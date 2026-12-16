@@ -1,0 +1,456 @@
+[
+ {
+  "name": "Charcoal",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Fire",
+  "cost": 1,
+  "text": "Recoil 1: give a friendly Fire Pokémon +4/+1."
+ },
+ {
+  "name": "Flame Orb",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Fire",
+  "cost": 2,
+  "text": "A friendly Fire Pokémon permanently gains \"Rage: gain +4 Atk.\""
+ },
+ {
+  "name": "Life Orb",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Fire",
+  "cost": 2,
+  "text": "Recoil 3: give your Fire Pokémon +3/+3."
+ },
+ {
+  "name": "Mystic Water",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Water",
+  "cost": 1,
+  "text": "Trigger a friendly Water Pokémon's Rest effect."
+ },
+ {
+  "name": "Big Root",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Water",
+  "cost": 2,
+  "text": "A friendly Water Pokémon Absorbs a Pokémon in the shop."
+ },
+ {
+  "name": "Damp Rock",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Water",
+  "cost": 2,
+  "text": "Your Water Pokémon's Rest effects trigger an extra time this turn."
+ },
+ {
+  "name": "Miracle Seed",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Grass",
+  "cost": 2,
+  "text": "Pokémon in the shop have +1/+1 for the rest of the game."
+ },
+ {
+  "name": "Grassy Seed",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Grass",
+  "cost": 2,
+  "text": "The next Grass Pokémon you play this turn triggers its Send Out effect an extra time."
+ },
+ {
+  "name": "Growth Mulch",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Grass",
+  "cost": 3,
+  "text": "Give your Grass Pokémon and every Pokémon in your current shop +3/+3."
+ },
+ {
+  "name": "Twisted Spoon",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Psychic",
+  "cost": 1,
+  "text": "Discard 1: give your Psychic Pokémon +1/+1."
+ },
+ {
+  "name": "Focus Sash",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Psychic",
+  "cost": 2,
+  "text": "A friendly Psychic Pokémon permanently gains Sturdy."
+ },
+ {
+  "name": "Odd Incense",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Psychic",
+  "cost": 3,
+  "text": "Trigger the Teleport effects of all Pokémon in your hand without discarding them."
+ },
+ {
+  "name": "Protein",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Fighting",
+  "cost": 1,
+  "text": "Get 2 Gems."
+ },
+ {
+  "name": "Black Belt",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Fighting",
+  "cost": 2,
+  "text": "A friendly Fighting Pokémon permanently gains \"Strike: gain +2/+2.\""
+ },
+ {
+  "name": "Macho Brace",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Fighting",
+  "cost": 3,
+  "text": "Your Gems give an extra +1/+1 for the rest of the game. Get a Gem."
+ },
+ {
+  "name": "Black Glasses",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Dark",
+  "cost": 1,
+  "text": "Trigger a friendly Dark Pokémon's Aftermath effect."
+ },
+ {
+  "name": "Toxic Orb",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Dark",
+  "cost": 2,
+  "text": "A friendly Dark Pokémon permanently gains Toxic."
+ },
+ {
+  "name": "Black Sludge",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Dark",
+  "cost": 2,
+  "text": "Make a friendly Pokémon faint for good. Give your Dark Pokémon +3/+3."
+ },
+ {
+  "name": "Dragon Fang",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Dragon",
+  "cost": 1,
+  "text": "Give a friendly Dragon Pokémon +3/+2."
+ },
+ {
+  "name": "Haban Berry",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Dragon",
+  "cost": 2,
+  "text": "A friendly Dragon Pokémon permanently gains \"Moxie: gain +3/+3.\""
+ },
+ {
+  "name": "Draco Plate",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Dragon",
+  "cost": 3,
+  "text": "A friendly Dragon Pokémon permanently gains Sweep."
+ },
+ {
+  "name": "Potion",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give a friendly Pokémon +1/+2."
+ },
+ {
+  "name": "X Attack",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give a friendly Pokémon +4 Atk for the next combat."
+ },
+ {
+  "name": "Poké Ball",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Discover a Pokémon of Badge 2 or lower."
+ },
+ {
+  "name": "Amulet Coin",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Gain 2 extra gold next turn."
+ },
+ {
+  "name": "Sitrus Berry",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give 3 random friendly Pokémon +1/+1."
+ },
+ {
+  "name": "Super Potion",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Give a friendly Pokémon +4/+4."
+ },
+ {
+  "name": "Escape Rope",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Refresh the shop. Every Pokémon in it is from your current badge."
+ },
+ {
+  "name": "Great Ball",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Discover a Pokémon of your current badge."
+ },
+ {
+  "name": "Exp. Share",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Give your Pokémon +1/+1."
+ },
+ {
+  "name": "Full Restore",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Your trainer gains 4 armor."
+ },
+ {
+  "name": "Ability Capsule",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Trigger a friendly Pokémon's Send Out, Anticipation or Rest effect."
+ },
+ {
+  "name": "Rare Candy",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Evolve a Pokémon into its default branch, with no Discover (GDD §8.4)."
+ },
+ {
+  "name": "Master Ball",
+  "badge": 6,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Discover a Badge 6 Pokémon."
+ },
+ {
+  "name": "Exp. Candy XL",
+  "badge": 6,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Give a friendly Pokémon +10/+10."
+ },
+ {
+  "name": "Fire Stone",
+  "badge": 2,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Eevee → Flareon, Vulpix → Ninetales",
+  "evolutions": [
+   {
+    "from": "Eevee",
+    "to": "Flareon"
+   },
+   {
+    "from": "Vulpix",
+    "to": "Ninetales"
+   }
+  ]
+ },
+ {
+  "name": "Water Stone",
+  "badge": 2,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Eevee → Vaporeon, Shellder → Cloyster",
+  "evolutions": [
+   {
+    "from": "Eevee",
+    "to": "Vaporeon"
+   },
+   {
+    "from": "Shellder",
+    "to": "Cloyster"
+   }
+  ]
+ },
+ {
+  "name": "Leaf Stone",
+  "badge": 2,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Eevee → Leafeon, Gloom → Vileplume",
+  "evolutions": [
+   {
+    "from": "Eevee",
+    "to": "Leafeon"
+   },
+   {
+    "from": "Gloom",
+    "to": "Vileplume"
+   }
+  ]
+ },
+ {
+  "name": "Tart Apple",
+  "badge": 2,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Applin → Flapple",
+  "evolutions": [
+   {
+    "from": "Applin",
+    "to": "Flapple"
+   }
+  ]
+ },
+ {
+  "name": "Sweet Apple",
+  "badge": 2,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Applin → Appletun",
+  "evolutions": [
+   {
+    "from": "Applin",
+    "to": "Appletun"
+   }
+  ]
+ },
+ {
+  "name": "Dawn Stone",
+  "badge": 3,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Eevee → Espeon, Kirlia → Gallade",
+  "evolutions": [
+   {
+    "from": "Eevee",
+    "to": "Espeon"
+   },
+   {
+    "from": "Kirlia",
+    "to": "Gallade"
+   }
+  ]
+ },
+ {
+  "name": "Dusk Stone",
+  "badge": 3,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Eevee → Umbreon, Misdreavus → Mismagius",
+  "evolutions": [
+   {
+    "from": "Eevee",
+    "to": "Umbreon"
+   },
+   {
+    "from": "Misdreavus",
+    "to": "Mismagius"
+   }
+  ]
+ },
+ {
+  "name": "Auspicious Armor",
+  "badge": 3,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Charcadet → Armarouge",
+  "evolutions": [
+   {
+    "from": "Charcadet",
+    "to": "Armarouge"
+   }
+  ]
+ },
+ {
+  "name": "Up-Grade",
+  "badge": 3,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Porygon → Porygon2",
+  "evolutions": [
+   {
+    "from": "Porygon",
+    "to": "Porygon2"
+   }
+  ]
+ },
+ {
+  "name": "Dubious Disc",
+  "badge": 4,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 2,
+  "text": "Porygon2 → Porygon-Z",
+  "evolutions": [
+   {
+    "from": "Porygon2",
+    "to": "Porygon-Z"
+   }
+  ]
+ },
+ {
+  "name": "Scroll of Darkness",
+  "badge": 5,
+  "kind": "Evolution",
+  "type": null,
+  "cost": 3,
+  "text": "Kubfu → Urshifu",
+  "evolutions": [
+   {
+    "from": "Kubfu",
+    "to": "Urshifu"
+   }
+  ]
+ }
+]

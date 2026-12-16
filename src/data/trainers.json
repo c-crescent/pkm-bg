@@ -1,0 +1,122 @@
+[
+ {
+  "name": "Flannery",
+  "type": "Fire",
+  "kind": "active",
+  "cost": 2,
+  "power": "Flame Charge",
+  "text": "Give a friendly Pokémon +3/+0. If it's Fire, also give your other Fire Pokémon +1/+0.",
+  "armor": 5,
+  "mvp": true
+ },
+ {
+  "name": "Nessa",
+  "type": "Water",
+  "kind": "passive",
+  "cost": 0,
+  "power": "Rain Dance",
+  "text": "End of Turn: give a random friendly Water Pokémon +1/+2.",
+  "armor": 6,
+  "mvp": true
+ },
+ {
+  "name": "Erika",
+  "type": "Grass",
+  "kind": "active",
+  "cost": 1,
+  "power": "Growth",
+  "text": "Give a friendly Grass Pokémon +1/+2. Can be used **twice** per turn.",
+  "armor": 6,
+  "mvp": true
+ },
+ {
+  "name": "Iono",
+  "type": "Electric",
+  "kind": "active",
+  "cost": 1,
+  "power": "Volt Switch",
+  "text": "Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less.",
+  "armor": 7,
+  "mvp": false
+ },
+ {
+  "name": "Sabrina",
+  "type": "Psychic",
+  "kind": "start",
+  "cost": 0,
+  "power": "Future Sight",
+  "text": "At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand at the start of turn 4.",
+  "armor": 8,
+  "mvp": true
+ },
+ {
+  "name": "Maylene",
+  "type": "Fighting",
+  "kind": "active",
+  "cost": 2,
+  "power": "Bulk Up",
+  "text": "Give a friendly Pokémon +2/+2. If it's Fighting, it also gains **Moxie (+1/+1)**.",
+  "armor": 4,
+  "mvp": true
+ },
+ {
+  "name": "Karen",
+  "type": "Dark",
+  "kind": "passive",
+  "cost": 0,
+  "power": "Favorites",
+  "text": "Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon.",
+  "armor": 7,
+  "mvp": true
+ },
+ {
+  "name": "Rika",
+  "type": "Ground",
+  "kind": "passive",
+  "cost": 0,
+  "power": "Sandstorm",
+  "text": "Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3).",
+  "armor": 5,
+  "mvp": false
+ },
+ {
+  "name": "Skyla",
+  "type": "Flying",
+  "kind": "active",
+  "cost": 1,
+  "power": "Tailwind",
+  "text": "Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1.",
+  "armor": 7,
+  "mvp": false
+ },
+ {
+  "name": "Nemona",
+  "type": null,
+  "kind": "active",
+  "cost": 2,
+  "power": "Copycat",
+  "text": "Add a base copy of a random Pokémon from your last opponent's board to your hand (at your current badge or lower).",
+  "armor": 6,
+  "mvp": true
+ },
+ {
+  "name": "Cynthia",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "power": "Ace",
+  "text": "In combat, your left-most Pokémon has +X/+X, where X is your current badge.",
+  "armor": 2,
+  "mvp": true
+ },
+ {
+  "name": "Sonia",
+  "type": null,
+  "kind": "start",
+  "cost": 0,
+  "power": "Starter Pick",
+  "text": "At game start, Discover a Badge 1 Pokémon from your rotation with +1/+1. If Fire/Water/Grass is in rotation, the options are starter basics.",
+  "armor": 10,
+  "mvp": true
+ }
+]

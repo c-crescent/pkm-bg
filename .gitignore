@@ -5,3 +5,8 @@ docs/reference/hsbg-cards.json
 # Python cache
 __pycache__/
 *.pyc
+
+# Node
+node_modules/
+dist/
+balance-runs/
