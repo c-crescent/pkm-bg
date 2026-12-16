@@ -302,7 +302,7 @@ Avenge, Magnetic, Spellcraft, Stealth, Tavern spells as minion-generated cards. 
 
 **Timing words for card text:** see the themed names in §6.3a (Send Out, Anticipation, Rest, Prankster, Aftermath, and so on).
 
-A **Shiny** Pokémon gets doubled numbers on its card text, and its Send Out and Aftermath effects trigger twice, as BG golden minions do. Megas and G-Max forms have their own text (§8.5).
+A **Shiny** Pokémon's effects are twice as strong: the numbers on its card text are doubled, and so are implicit counts ("a Gem" becomes 2 Gems). Its effects don't trigger twice. Recoil amounts and Training goals are not doubled. Megas and G-Max forms have their own text (§8.5).
 
 ### 6.3a Themed names (partly final)
 

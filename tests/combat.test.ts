@@ -91,6 +91,17 @@ describe('keywords', () => {
     expect(r.winner).toBe(0);
     expect(r.attacks).toBeLessThanOrEqual(4);
   });
+  it('Sweep neighbours take the target\'s damage, type multiplier included', () => {
+    const t = unit('Vulpix', { atk: 0, hp: 100, kw: ['taunt'] });
+    const l = unit('Magikarp', { atk: 0, hp: 100 }), r = unit('Magikarp', { atk: 0, hp: 100 });
+    const c = run([unit('Magikarp', { atk: 3, hp: 100, kw: ['cleave'] })], [l, t, r]);
+    c.run();
+    const ours = c.frames.findIndex(f => f.ev.t === 'attack' && f.ev.side === 0);
+    const first = (uid: number) => c.frames.slice(ours).find(f => f.ev.t === 'damage' && f.ev.uid === uid)!.ev;
+    expect(first(t.uid)).toMatchObject({ amount: 6 });
+    expect(first(l.uid)).toMatchObject({ amount: 6 });
+    expect(first(r.uid)).toMatchObject({ amount: 6 });
+  });
   it('Double Hit attacks twice', () => {
     const r = run([unit('Dartrix', { atk: 1, hp: 100 })], [unit('Magikarp', { atk: 0, hp: 4 })]).run();
     expect(r.frames.filter(f => f.ev.t === 'attack').length).toBe(2);
@@ -142,10 +153,22 @@ describe('triggers', () => {
     const f = c.frames[c.frames.findIndex(f => f.text.includes('Gyarados: Prankster')) + 1];
     expect(f.boards[1][0].atk).toBe(0);
   });
-  it('Shiny Aftermath triggers twice', () => {
+  it('Shiny Aftermath triggers once, twice as strong', () => {
     const c = run([unit('Golbat', { atk: 0, hp: 1, shiny: true })], [unit('Magikarp', { atk: 1, hp: 100 })]);
     c.run();
-    expect(c.frames.filter(f => f.text.includes('Golbat: Aftermath')).length).toBe(2);
+    const i = c.frames.findIndex(f => f.text.includes('Golbat: Aftermath'));
+    expect(c.frames.filter(f => f.text.includes('Golbat: Aftermath')).length).toBe(1);
+    expect(c.frames.slice(i).find(f => f.ev.t === 'damage')!.ev).toMatchObject({ amount: 6, effect: true });
+  });
+  it('extra-time cards stack: two Darkrai make Aftermath trigger three times', () => {
+    const c = run([unit('Darkrai', { atk: 0, hp: 100 }), unit('Darkrai', { atk: 0, hp: 100 }), unit('Golbat', { atk: 0, hp: 1 })], [unit('Magikarp', { atk: 1, hp: 100 })], 5);
+    c.run();
+    expect(c.frames.filter(f => f.text.includes('Golbat: Aftermath')).length).toBe(3);
+  });
+  it('a Shiny extra-time card counts twice', () => {
+    const c = run([unit('Darkrai', { atk: 0, hp: 100, shiny: true }), unit('Golbat', { atk: 0, hp: 1 })], [unit('Magikarp', { atk: 1, hp: 100 })], 5);
+    c.run();
+    expect(c.frames.filter(f => f.text.includes('Golbat: Aftermath')).length).toBe(3);
   });
   it('Duraludon lets adjacent Dragons keep combat stats', () => {
     const axew = unit('Axew', { atk: 4, hp: 50 });

@@ -167,14 +167,25 @@ describe('card mechanics in the recruit phase', () => {
     g.reroll(0);
     expect(p.shop.every(s => !s || (s.atk === 1 && s.hp === 1))).toBe(true);
   });
-  it('Recoil hits armor first and can be lethal', () => {
+  it('Recoil hits armor first and a lethal Recoil eliminates instantly', () => {
     const { g, p } = newGame();
     p.armor = 0; p.hp = 2;
     give(g, p, 'Cinderace');
     g.play(0, 0);
     expect(p.hp).toBe(0);
-    g.endTurn(aiTurn);
     expect(p.alive).toBe(false);
+    expect(p.placement).toBe(8);
+    expect(p.shop.length).toBe(0);
+    expect(poolTotal(g)).toBe(INITIAL);
+  });
+  it('a lethal Vulpix reroll does not refill the shop', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Vulpix'); g.play(0, 0);
+    p.armor = 0; p.hp = 1;
+    g.reroll(0);
+    expect(p.alive).toBe(false);
+    expect(p.shop.length).toBe(0);
+    expect(poolTotal(g)).toBe(INITIAL);
   });
   it('Torkoal makes the first Recoil each turn free but it still counts', () => {
     const { g, p } = newGame();

@@ -131,7 +131,7 @@ export class Game {
 
   extraTimes(p: Player, kind: TriggerKind): number {
     let n = 0;
-    for (const u of p.board) if (CARD_FX[u.card]?.extra === kind) n = Math.max(n, u.shiny ? 2 : 1);
+    for (const u of p.board) if (CARD_FX[u.card]?.extra === kind) n += u.shiny ? 2 : 1;
     return n;
   }
 
@@ -225,7 +225,7 @@ export class Game {
     return pairings;
   }
 
-  private checkOver(): boolean {
+  checkOver(): boolean {
     if (this.alive().length <= 1) { this.finish(); return true; }
     return false;
   }
@@ -458,7 +458,7 @@ export class Game {
   reroll(pid: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
-    if (vulpix) { p.turn.vulpix = 1; this.recoil(p, 1); }
+    if (vulpix) { p.turn.vulpix = 1; this.recoil(p, 1); if (!p.alive) return ok; }
     else { if (p.gold < RULES.rerollCost) return fail('Not enough gold'); p.gold -= RULES.rerollCost; }
     this.refreshShop(p);
     p.turn.rerolled = 1;
@@ -529,6 +529,7 @@ export class Game {
     try {
       if (fx?.recoil) {
         this.recoil(p, fx.recoil[0]);
+        if (!p.alive) return ok;
         fx.recoil[1](this.ctx(p, u, m));
       }
       if (fx?.discard1 && args.discard !== undefined && args.discard !== null && p.hand[args.discard]) {
@@ -621,6 +622,7 @@ export class Game {
     } finally {
       this.args = {};
     }
+    if (!p.alive) return ok;
     this.checkEvolutions(p);
     return ok;
   }
@@ -658,6 +660,12 @@ export class Game {
     }
     p.stats.recoilTaken += n;
     this.emit(p, { type: 'recoil', amount: n });
+    // Recoil can be lethal, and it eliminates you on the spot (decided).
+    if (p.hp <= 0 && p.alive) {
+      this.log(p, 'Knocked out by Recoil');
+      this.eliminate(p);
+      this.checkOver();
+    }
   }
 
   absorb(p: Player, into: FxUnit, how: 'choose' | 'highestHp', slot?: number): [number, number] | null {
@@ -920,9 +928,8 @@ export class Game {
     const own = fx?.[kind] as ((c: Ctx) => void) | undefined;
     const taught = u.taught.map(t => TAUGHT_FX[t][kind as 'rage' | 'strike' | 'moxie']).filter((f): f is (c: Ctx) => void => !!f);
     if (!own && !taught.length) return;
-    const twice = u.shiny && (kind === 'sendOut' || kind === 'aftermath');
-    const reps = (1 + this.extraTimes(p, kind) + bonusTimes) * (twice ? 2 : 1);
-    const m = u.shiny && !twice ? 2 : 1;
+    const reps = 1 + this.extraTimes(p, kind) + bonusTimes;
+    const m = u.shiny ? 2 : 1;
     for (let r = 0; r < reps; r++) {
       if (own) own(this.ctx(p, u, m));
       for (const f of taught) f(this.ctx(p, u, 1));

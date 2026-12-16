@@ -197,15 +197,15 @@ export const CARD_FX: Record<string, CardFx> = {
     rest: c => c.buff(c.others(u => c.is(u, 'Water')), c.m, 0),
   },
   Vaporeon: { on: { absorb: (c, ev) => { if (ev.by.uid !== c.self.uid) c.buff(c.self, ev.atk * c.m, ev.hp * c.m); } } },
-  Greninja: { kw: ['poisonous'], aftermath: c => c.buff(c.friends(u => c.is(u, 'Water')), 2, 2) },
+  Greninja: { kw: ['poisonous'], aftermath: c => c.buff(c.friends(u => c.is(u, 'Water')), 2 * c.m, 2 * c.m) },
   Gyarados: { prankster: c => c.buff(c.enemies(), -2 * c.m, 0) },
   Kyogre: { extra: 'rest' },
 
   // ───────────── Grass ─────────────
-  Treecko: { sendOut: c => c.gems(1) },
+  Treecko: { sendOut: c => c.gems(c.m) },
   Rowlet: { kw: ['revive'] },
-  Snivy: { sendOut: c => c.shopBuff(1, 1, 'forever') },
-  Grovyle: { sendOut: c => c.buff(c.others(u => c.is(u, 'Grass')), 1, 1) },
+  Snivy: { sendOut: c => c.shopBuff(c.m, c.m, 'forever') },
+  Grovyle: { sendOut: c => c.buff(c.others(u => c.is(u, 'Grass')), c.m, c.m) },
   Dartrix: { kw: ['doubleAttack'] },
   Tropius: { sendOut: c => c.gems(1), runaway: c => c.gems(c.m) },
   Servine: {
@@ -217,20 +217,23 @@ export const CARD_FX: Record<string, CardFx> = {
     },
   },
   Larvesta: { rage: c => c.buff(c.random(c.friends(u => c.is(u, 'Fire'))), 2 * c.m, 0) },
-  Sceptile: { sendOut: c => c.buff(c.others(u => c.is(u, 'Grass')), 2, 2) },
+  Sceptile: { sendOut: c => c.buff(c.others(u => c.is(u, 'Grass')), 2 * c.m, 2 * c.m) },
   Decidueye: {
     kw: ['revive'],
-    sendOut: c => c.give(c.target(u => other(c, u) && !c.has(u, 'revive')), 'revive', true),
+    sendOut: c => {
+      c.give(c.target(u => other(c, u) && !c.has(u, 'revive')), 'revive', true);
+      for (let i = 1; i < c.m; i++) c.give(c.random(c.others(u => !c.has(u, 'revive'))), 'revive', true);
+    },
     target: (c, u) => other(c, u),
   },
-  Leafeon: { sendOut: c => c.shopBuff(2, 2, 'forever') },
+  Leafeon: { sendOut: c => c.shopBuff(2 * c.m, 2 * c.m, 'forever') },
   Serperior: {
     sendOut: c => {
       const n = c.friends(u => c.is(u, 'Grass')).length;
-      c.buff(c.others(u => c.is(u, 'Grass')), n, n);
+      c.buff(c.others(u => c.is(u, 'Grass')), n * c.m, n * c.m);
     },
   },
-  Volcarona: { sendOut: c => c.buff(c.friends(u => c.is(u, 'Grass', 'Fire')), 3, 3) },
+  Volcarona: { sendOut: c => c.buff(c.friends(u => c.is(u, 'Grass', 'Fire')), 3 * c.m, 3 * c.m) },
   Shaymin: { on: { sendOut: c => c.shopBuff(c.m, c.m, 'forever') } },
 
   // ───────────── Psychic ─────────────
@@ -244,20 +247,20 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Spoink: { discard1: c => c.buff(c.self, 2 * c.m, 2 * c.m) },
   Ralts: { kw: ['revive'] },
-  Gastly: { aftermath: c => c.give(c.random(c.others(u => !c.has(u, 'revive'))), 'revive') },
+  Gastly: { aftermath: c => { for (const u of c.rng.sample(c.others(u => !c.has(u, 'revive')), c.m)) c.give(u, 'revive'); } },
   Kadabra: { teleport: c => c.buff(c.friends(u => c.is(u, 'Psychic')), c.m, 2 * c.m) },
   Grumpig: { engine: 'After your first other Psychic each turn, Game.play offers a discard (2 Psychic +2/+2).' },
-  Haunter: { kw: ['revive'], aftermath: c => c.damage(c.random(c.enemies()), 2) },
+  Haunter: { kw: ['revive'], aftermath: c => c.damage(c.random(c.enemies()), 2 * c.m) },
   Misdreavus: { teleport: c => c.give(c.random(c.friends(u => !c.has(u, 'revive'))), 'revive', true) },
   Alakazam: { on: { discard: c => c.buff(c.friends(u => c.is(u, 'Psychic')), c.m, c.m) } },
   Kirlia: { on: { revived: (c, ev) => c.buff(ev.unit, 2 * c.m, 4 * c.m) } },
-  Mismagius: { kw: ['revive'], aftermath: c => c.buff(c.others(u => c.is(u, 'Psychic')), 2, 1) },
+  Mismagius: { kw: ['revive'], aftermath: c => c.buff(c.others(u => c.is(u, 'Psychic')), 2 * c.m, c.m) },
   Armarouge: { kw: ['shield'], recoil: [2, c => c.buff(c.others(u => c.is(u, 'Fire', 'Psychic')), c.m, c.m)] },
   Espeon: { on: { discard: (c, ev) => { if (ev.unit) c.buff(c.self, ev.unit.atk * c.m, ev.unit.hp * c.m); } } },
   Gengar: { kw: ['poisonous', 'revive'] },
   Gallade: { kw: ['revive'], strike: c => c.buff(c.others(u => c.is(u, 'Psychic', 'Fighting')), c.m, 0) },
   Gardevoir: { on: { revived: c => c.buff(c.friends(u => c.is(u, 'Psychic')), 2 * c.m, 2 * c.m) } },
-  Celebi: { sendOut: c => c.buff(c.friends(), 3, 3), teleport: c => c.buff(c.friends(), 3 * c.m, 3 * c.m) },
+  Celebi: { sendOut: c => c.buff(c.friends(), 3 * c.m, 3 * c.m), teleport: c => c.buff(c.friends(), 3 * c.m, 3 * c.m) },
   Mewtwo: { extra: 'teleport', engine: 'After you play another Psychic, Game.play offers a discard.' },
   'Mega Gardevoir': {
     kw: ['shield'],
@@ -270,12 +273,12 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   'Mega Gengar': {
     kw: ['poisonous', 'revive'],
-    aftermath: c => { for (const u of c.rng.sample(c.others(u => !c.has(u, 'poisonous')), 2)) c.give(u, 'poisonous'); },
+    aftermath: c => { for (const u of c.rng.sample(c.others(u => !c.has(u, 'poisonous')), 2 * c.m)) c.give(u, 'poisonous'); },
   },
 
   // ───────────── Fighting ─────────────
   Machop: { strike: c => c.buff(c.self, c.m, 0) },
-  Riolu: { sendOut: c => c.counter('turn:fightingDiscount', 1) },
+  Riolu: { sendOut: c => c.counter('turn:fightingDiscount', c.m) },
   Mankey: {
     strike: c => {
       if (c.mode !== 'combat' || c.flag(c.self, 'mankeyGem')) return;
@@ -297,7 +300,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Medicham: { on: { discard: c => c.gems(c.m) } },
   Hawlucha: { prankster: c => c.attackNow(c.self), strike: c => c.buff(c.self, 2 * c.m, 0) },
   Kubfu: {
-    training: training('kubfu', 8, 'trigger 8 friendly Strikes', (_c, ev) => (ev.type === 'strike' ? 1 : 0), c => c.addItem('Scroll of Darkness')),
+    training: training('kubfu', 8, 'trigger 8 friendly Strikes', (_c, ev) => (ev.type === 'strike' ? 1 : 0), c => { for (let i = 0; i < c.m; i++) c.addItem('Scroll of Darkness'); }),
   },
   Conkeldurr: { engine: 'Gems give your Fighting Pokémon double stats (Game.useGem).' },
   Terrakion: {
@@ -315,24 +318,24 @@ export const CARD_FX: Record<string, CardFx> = {
   Zamazenta: { extra: 'strike' },
 
   // ───────────── Dark ─────────────
-  Zubat: { aftermath: c => c.buff(c.random(c.others()), 2, 1) },
-  Purrloin: { aftermath: c => c.goldNext(1) },
+  Zubat: { aftermath: c => c.buff(c.random(c.others()), 2 * c.m, c.m) },
+  Purrloin: { aftermath: c => c.goldNext(c.m) },
   Oddish: {
-    sendOut: c => c.buff(c.target(u => otherOf('Grass', 'Dark')(c, u)), 1, 2),
-    aftermath: c => c.buff(c.random(c.others(u => c.is(u, 'Grass', 'Dark'))), 1, 2),
+    sendOut: c => c.buff(c.target(u => otherOf('Grass', 'Dark')(c, u)), c.m, 2 * c.m),
+    aftermath: c => c.buff(c.random(c.others(u => c.is(u, 'Grass', 'Dark'))), c.m, 2 * c.m),
     target: otherOf('Grass', 'Dark'),
   },
-  Houndour: { aftermath: c => c.buff(c.friends(u => c.is(u, 'Dark', 'Fire')), 1, 0) },
+  Houndour: { aftermath: c => c.buff(c.friends(u => c.is(u, 'Dark', 'Fire')), c.m, 0) },
   Gloom: { kw: ['poisonous'] },
-  Golbat: { aftermath: c => c.damage(c.random(c.enemies()), 3) },
+  Golbat: { aftermath: c => c.damage(c.random(c.enemies()), 3 * c.m) },
   Deino: { absorb: 1 },
   Vileplume: { kw: ['poisonous'], on: { toxicUsed: c => c.buff(c.friends(), c.m, c.m) } },
   Crobat: { kw: ['poisonous', 'doubleAttack'] },
   Liepard: { discard1: c => { for (let i = 0; i < c.m; i++) c.discover('pokemon', { type: 'Dark' }, 'Liepard: Discover a Dark Pokémon'); } },
-  Houndoom: { rage: c => c.buff(c.self, 2 * c.m, 0), aftermath: c => c.damage(c.random(c.enemies()), c.self.atk) },
+  Houndoom: { rage: c => c.buff(c.self, 2 * c.m, 0), aftermath: c => c.damage(c.random(c.enemies()), c.self.atk * c.m) },
   Absol: { on: { aftermath: c => c.buff(c.self, c.m, c.m, true) } },
   Zweilous: { absorb: 2 },
-  Umbreon: { aftermath: c => c.darkBuff(1, 2) },
+  Umbreon: { aftermath: c => c.darkBuff(c.m, 2 * c.m) },
   Hydreigon: {
     kw: ['cleave'],
     on: { faint: (c, ev) => { if (ev.unit.uid !== c.self.uid) c.buff(c.self, 3 * c.m, 3 * c.m); } },
@@ -342,7 +345,7 @@ export const CARD_FX: Record<string, CardFx> = {
   // ───────────── Normal ─────────────
   Pidgey: { runaway: c => c.shopBuff(c.m, c.m, 'current') },
   Meowth: { runaway: c => c.goldNow(c.m) },
-  Eevee: { runaway: c => c.discover('item', {}, 'Eevee: Discover an evolution item') },
+  Eevee: { runaway: c => { for (let i = 0; i < c.m; i++) c.discover('item', {}, 'Eevee: Discover an evolution item'); } },
   'G-Max Eevee': { rest: c => c.buff(c.others(), 2 * c.m, 2 * c.m) },
   Lillipup: {
     training: training('lillipup', 4, 'buy 4 Pokémon', (_c, ev) => (ev.type === 'buy' ? 1 : 0), c => c.buff(c.self, 3 * c.m, 3 * c.m)),
@@ -357,7 +360,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Persian: { engine: 'The first time you sell a Pokémon each turn, gain 1 extra gold (Game.sell).' },
   Porygon: {
-    training: training('porygon', 2, 'buy 2 items', (_c, ev) => (ev.type === 'buyItem' ? 1 : 0), c => c.addItem('Up-Grade')),
+    training: training('porygon', 2, 'buy 2 items', (_c, ev) => (ev.type === 'buyItem' ? 1 : 0), c => { for (let i = 0; i < c.m; i++) c.addItem('Up-Grade'); }),
   },
   Lickitung: { rest: c => c.buff(c.adjacent(c.self), c.m, c.m) },
   Pidgeot: { kw: ['doubleAttack'], prankster: c => c.buff(c.friends(u => c.is(u, 'Normal', 'Flying')), 2 * c.m, 0) },
@@ -366,7 +369,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Vigoroth: { on: { reroll: c => c.buff(c.self, c.m, 0) } },
   Porygon2: {
-    training: training('porygon2', 3, 'buy 3 items', (_c, ev) => (ev.type === 'buyItem' ? 1 : 0), c => c.addItem('Dubious Disc')),
+    training: training('porygon2', 3, 'buy 3 items', (_c, ev) => (ev.type === 'buyItem' ? 1 : 0), c => { for (let i = 0; i < c.m; i++) c.addItem('Dubious Disc'); }),
   },
   Smeargle: {
     training: training('smeargle', 3, 'sell 3 Pokémon', (_c, ev) => (ev.type === 'sell' ? 1 : 0), c => {
@@ -401,12 +404,12 @@ export const CARD_FX: Record<string, CardFx> = {
   },
 
   // ───────────── Dragon ─────────────
-  Applin: { sendOut: c => c.buff(c.target(u => otherOf('Grass', 'Dragon')(c, u)), 2, 1), target: otherOf('Grass', 'Dragon') },
+  Applin: { sendOut: c => c.buff(c.target(u => otherOf('Grass', 'Dragon')(c, u)), 2 * c.m, c.m), target: otherOf('Grass', 'Dragon') },
   Dratini: { moxie: c => c.buff(c.self, c.m, c.m, true) },
   Gible: { kw: ['shield'] },
   Axew: { moxie: c => c.buff(c.self, 3 * c.m, 0) },
   Flapple: { prankster: c => { for (const u of c.rng.sample(c.enemies(), 2)) c.damage(u, 3 * c.m); } },
-  Appletun: { sendOut: c => c.shopBuff(1, 2, 'forever') },
+  Appletun: { sendOut: c => c.shopBuff(c.m, 2 * c.m, 'forever') },
   Gabite: { moxie: c => c.give(c.self, 'shield') },
   Fraxure: { recoil: [2, c => c.buff(c.others(u => c.is(u, 'Dragon')), 2 * c.m, c.m)] },
   Tatsugiri: {

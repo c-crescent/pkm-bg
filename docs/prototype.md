@@ -32,7 +32,7 @@
 
 ## 3. Rule interpretations (please review)
 
-Where the docs didn't settle a detail, the code does this:
+Where the docs didn't settle a detail, the code does this. Items marked **(decided)** are your calls; the rest are still mine to confirm.
 
 **Shop and pool**
 1. A shop Pokémon leaves the pool **when it appears in the shop**, not when it's bought (BG's behavior). Rerolls and the next turn's refresh return unbought copies. The pool total is the same either way.
@@ -42,8 +42,8 @@ Where the docs didn't settle a detail, the code does this:
 
 **Shiny**
 
-5. Following BG goldens, a Shiny's **Send Out and Aftermath trigger twice with normal numbers**; all other text has doubled numbers. Recoil amounts and Training goals are **not** doubled. "Triggers an extra time" becomes "2 extra times".
-6. Several "extra time" cards of the same kind (two Kyogres) **don't stack**: the best one applies, as with BG's Brann.
+5. **(decided)** A Shiny's effects are **twice as strong**; nothing triggers twice. Numbers in its text double, and so do implicit counts ("a Gem" → 2 Gems, "give another friendly Pokémon Sturdy" → 2 of them, "Discover" → Discover twice). Recoil amounts and Training goals are **not** doubled. A Shiny "extra time" card counts as 2 extra times. "Attack immediately" and Haxorus's "attack again" stay one attack.
+6. **(decided)** "Extra time" cards **stack**: two Kyogres make Rest effects trigger 3 times. (Brann doesn't stack in BG because it says "trigger twice"; these cards say "an extra time".)
 
 **Combat**
 
@@ -51,7 +51,7 @@ Where the docs didn't settle a detail, the code does this:
 8. **Rage** only triggers if the Pokémon survives the damage.
 9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
 10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
-11. **Sweep:** the neighbours take the attacker's damage (each with its own type multiplier) and don't hit back.
+11. **(decided)** **Sweep:** the neighbours take the same damage as the target, using the **target's** type multiplier, and don't hit back.
 12. **Sturdy:** Aftermath resolves first, then the Pokémon returns to its own slot. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
 13. A combat that reaches **300 attacks** (for example two 0-Atk boards) ends in a draw.
 14. **Duraludon** checks adjacency at the start of combat. Adjacent Dragons keep the stats they gained in that combat, even if they fainted.
@@ -66,7 +66,7 @@ Where the docs didn't settle a detail, the code does this:
 20. Effects that say "**a friendly X**" on Send Out or Recoil (Chimchar, Decidueye, Oddish, Applin, and items with a target) let the player choose. Other "a friendly" effects (Rest, Anticipation, Aftermath) pick at random.
 21. "Choose a Pokémon in the shop" for **Absorb** lets the player choose; the AI (and "Best one for me") takes the highest Atk+HP. Wailord takes the highest HP, with ties broken by Atk.
 22. **Grumpig and Mewtwo** ask for their optional discard right after you play the Psychic Pokémon.
-23. **Recoil damage** that takes you to 0 HP eliminates you at the end of the recruit phase, before combat.
+23. **(decided)** **Recoil damage** that takes you to 0 HP eliminates you **instantly**, mid-recruit.
 24. **Vulpix:** while it's on your board, your first reroll each turn always costs Recoil 1 (the button says so).
 25. Two **Persians** each give the extra gold.
 26. **Eevee's Runaway** offers 3 of the 11 evolution items.

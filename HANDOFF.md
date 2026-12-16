@@ -47,7 +47,7 @@ Lobby and economy (8 players, 40 HP + armor, 7 slots, gold 3→12, 6 badges); 9+
 
 ## Open decisions (ask the user)
 
-1. **Rule interpretations:** `docs/prototype.md` §3 lists 29. The ones most likely to matter: Shiny Send Out/Aftermath trigger twice instead of doubling numbers (5); "extra time" cards don't stack (6); Rage and Moxie need the Pokémon to survive (8, 9).
+1. **Rule interpretations:** `docs/prototype.md` §3 lists 29. The user decided 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant). Still open, most likely to matter: Rage and Moxie need the Pokémon to survive (8, 9).
 2. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
 3. **Balance findings** (below): which to act on.
 
@@ -55,7 +55,7 @@ Lobby and economy (8 players, 40 HP + armor, 7 slots, gold 3→12, 6 badges); 9+
 
 | Finding | Numbers |
 |---|---|
-| Game length is on target | 16.5 turns on average; 85% of games end in 14–18 |
+| Game length is on target | 16.5 turns on average; 84% of games end in 14–18 |
 | **Ho-Oh + Ninetales + Flareon** is the biggest combat outlier | A full Fire board gains about +228 Atk+HP in Prankster alone. Ninetales and Flareon multiply each other's triggers |
 | **Darkrai + Umbreon + Urshifu** snowballs as feared | About 2.3 Umbreon triggers per combat, each a permanent +1/+2 to every Dark Pokémon |
 | **Haxorus** clears boards | A big Haxorus makes about 5 of 7 small enemies faint in one attack turn |
@@ -65,7 +65,7 @@ Lobby and economy (8 players, 40 HP + armor, 7 slots, gold 3→12, 6 badges); 9+
 | **Duraludon + Dragonair** is *weak*, not strong | About +1.5 permanent stats a combat; the board loses to vanilla stand-ins |
 | Combat text far over its stat cost | Gyarados, Mega Charizard Y, Haunter, Terrakion, Dragonite, Houndoom, Armarouge, Pidgeot and others (see report §2) |
 | Combat text far under its stat cost | Gible, Axew, Dratini, Gabite (their Badge 3–4 bodies give up too many stats for small Moxie/Stalwart text) |
-| Trainers | Sonia (3.74 average placement) and Cynthia (4.06) lead; Maylene (5.07) and Flannery (5.05) trail. The AI uses active powers simply, which undersells active trainers |
+| Trainers | Sonia (3.73 average placement) and Cynthia (4.08) lead; Maylene (5.06) and Flannery (5.05) trail. The AI uses active powers simply, which undersells active trainers |
 
 **Toxic** still has only Vileplume as a payoff. **Follow Me** is implemented but no MVP card uses it.
 

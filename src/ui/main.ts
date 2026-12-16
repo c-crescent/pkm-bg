@@ -75,7 +75,12 @@ const termRe = new RegExp(`\\b(${TERMS.join('|')})\\b`, 'g');
 function richText(s: string) { return esc(s).replace(termRe, '<b>$1</b>'); }
 
 function toast(msg: string) { ui.toast = msg; render(); setTimeout(() => { if (ui.toast === msg) { ui.toast = ''; render(); } }, 2200); }
-function act(r: { ok: boolean; error?: string }) { if (!r.ok && r.error) toast(r.error); render(); }
+function act(r: { ok: boolean; error?: string }) {
+  if (!r.ok && r.error) toast(r.error);
+  // Recoil knocks you out instantly, mid-recruit.
+  if (ui.game && (!me().alive || g().phase === 'over')) ui.view = 'over';
+  render();
+}
 
 // ───────────────────────── cards ─────────────────────────
 function typeChips(types: string[]) { return h('div', { class: 'types' }, types.map(t => h('span', { class: `type t-${t}` }, t))); }
@@ -183,7 +188,7 @@ function detailBody(d: Detail): HTMLElement {
     h('div', { class: 'detail-row' }, typeChips(c.types), h('span', { class: 'muted' }, c.special ? 'Special form' : `Badge ${c.badge}`)),
     h('div', { class: 'detail-stats' }, u ? `${u.atk}/${u.hp}` : `${c.atk + (d.kind === 'card' ? d.bonus?.[0] ?? 0 : 0)}/${c.hp + (d.kind === 'card' ? d.bonus?.[1] ?? 0 : 0)}`, h('span', { class: 'muted' }, ` (base ${shiny ? `${c.atk * 2}/${c.hp * 2}` : `${c.atk}/${c.hp}`})`)),
     h('p', { html: richText(c.text) }),
-    shiny ? h('p', { class: 'muted' }, 'Shiny: numbers in its text are doubled, and Send Out and Aftermath trigger twice.') : null,
+    shiny ? h('p', { class: 'muted' }, 'Shiny: its effects are twice as strong (Recoil and Training goals are not doubled).') : null,
     u && u.nextCombatAtk ? h('p', {}, `+${u.nextCombatAtk} Atk next combat (X Attack).`) : null,
     extraKw.length ? h('p', {}, h('b', {}, 'Gained: '), extraKw.map(k => KEYWORD_NAMES[k]).join(', ')) : null,
     u?.taught.length ? h('p', {}, h('b', {}, 'Taught: '), u.taught.map(t => TAUGHT_TEXT[t]).join(' ')) : null,

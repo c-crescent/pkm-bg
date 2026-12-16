@@ -102,7 +102,7 @@ export class Combat {
   living(side: 0 | 1): CUnit[] { return this.boards[side].filter(u => !u.dead && u.hp > 0); }
   extraTimes(side: 0 | 1, kind: TriggerKind): number {
     let n = 0;
-    for (const u of this.living(side)) if (CARD_FX[u.card]?.extra === kind && !this.mute.has(u.uid)) n = Math.max(n, u.shiny ? 2 : 1);
+    for (const u of this.living(side)) if (CARD_FX[u.card]?.extra === kind && !this.mute.has(u.uid)) n += u.shiny ? 2 : 1;
     return n;
   }
 
@@ -158,9 +158,8 @@ export class Combat {
       if (f) fns.push(f);
     }
     if (!own && !fns.length) return;
-    const twice = u.shiny && (kind === 'sendOut' || kind === 'aftermath');
-    const reps = (1 + this.extraTimes(u.side, kind)) * (twice ? 2 : 1);
-    const m = u.shiny && !twice ? 2 : 1;
+    const reps = 1 + this.extraTimes(u.side, kind);
+    const m = u.shiny ? 2 : 1;
     for (let r = 0; r < reps; r++) {
       this.frame({ t: 'trigger', uid: u.uid, what: kind }, `${this.name(u)}: ${TRIGGER_NAMES[kind]}`);
       if (own) own(this.ctx(u, m));
@@ -257,7 +256,8 @@ export class Combat {
     if (typeMultiplier(aTypes, dTypes) > 1 && toDef > 0) this.frame({ t: 'trigger', uid: att.uid, what: 'super' }, `It's super effective!`);
     this.dealDamage(def, toDef, att, false);
     this.dealDamage(att, toAtt, def, false);
-    for (const a of adj) this.dealDamage(a, att.atk * typeMultiplier(aTypes, card(a.card).types), att, false);
+    // Sweep: neighbours take the same damage as the target, using the target's type multiplier.
+    for (const a of adj) this.dealDamage(a, toDef, att, false);
     const killed = [def, ...adj].some(u => u.hp <= 0 && !u.dead);
     this.processDeaths();
     if (killed && !att.dead && att.hp > 0) this.runTrigger(att, 'moxie');

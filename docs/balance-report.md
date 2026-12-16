@@ -5,7 +5,7 @@
 
 ## 1. Full AI games
 
-2000 eight-player games. **Average length 16.5 turns** (target 14–18); shortest 12, longest 31. 85% of games end inside the target. Final boards held 3905 Shinies and 156 Megas/G-Max forms in total. 0 players died to their own Recoil.
+2000 eight-player games. **Average length 16.5 turns** (target 14–18); shortest 13, longest 31. 84% of games end inside the target. Final boards held 3919 Shinies and 163 Megas/G-Max forms in total. 0 players died to their own Recoil.
 
 ### Trainers
 
@@ -13,15 +13,15 @@ Average placement is 4.5 for a perfectly fair trainer. AI picks are half random,
 
 | Trainer | Picks | Avg placement | Win rate |
 |---|---|---|---|
-| Flannery | 2077 | 5.05 | 10% |
-| Nessa | 978 | 4.31 | 15% |
-| Erika | 917 | 4.56 | 12% |
-| Sabrina | 884 | 4.13 | 14% |
-| Maylene | 3111 | 5.07 | 10% |
-| Karen | 1564 | 4.43 | 14% |
-| Nemona | 906 | 5.00 | 9% |
-| Cynthia | 4448 | 4.06 | 15% |
-| Sonia | 1115 | 3.74 | 15% |
+| Flannery | 2077 | 5.05 | 9% |
+| Nessa | 978 | 4.23 | 16% |
+| Erika | 917 | 4.57 | 12% |
+| Sabrina | 884 | 4.11 | 13% |
+| Maylene | 3111 | 5.06 | 10% |
+| Karen | 1564 | 4.46 | 15% |
+| Nemona | 906 | 5.02 | 9% |
+| Cynthia | 4448 | 4.08 | 14% |
+| Sonia | 1115 | 3.73 | 15% |
 
 ### Cards on final boards
 
@@ -29,21 +29,21 @@ A card on many top-4 boards is either strong or simply what the AI builds late. 
 
 | Best average placement | Boards | Avg place | Top 4 | | Worst average placement | Boards | Avg place | Top 4 |
 |---|---|---|---|---|---|---|---|---|
-| Mega Gengar | 71 | 2.21 | 92% | | Meowth | 35 | 7.94 | 0% |
-| Mega Charizard X | 33 | 2.39 | 91% | | Riolu | 75 | 7.76 | 1% |
-| Palkia | 1379 | 2.47 | 85% | | Pidgey | 57 | 7.75 | 2% |
-| Hydreigon | 1376 | 2.65 | 86% | | Abra | 87 | 7.67 | 3% |
-| Celebi | 1234 | 2.81 | 85% | | Spoink | 51 | 7.65 | 4% |
-| Gyarados | 1086 | 2.99 | 81% | | Eevee | 343 | 7.44 | 3% |
-| Wailord | 1303 | 3.05 | 75% | | Machop | 191 | 7.18 | 8% |
-| Volcarona | 1100 | 3.08 | 81% | | Porygon | 236 | 7.01 | 6% |
-| Dragonite | 834 | 3.08 | 80% | | Pidgeotto | 232 | 7.00 | 7% |
-| Kyogre | 1121 | 3.17 | 74% | | Misdreavus | 336 | 6.88 | 9% |
-| Darkrai | 1156 | 3.26 | 75% | | Persian | 190 | 6.80 | 9% |
-| Reshiram | 1192 | 3.34 | 73% | | Grumpig | 390 | 6.78 | 9% |
-| Slaking | 649 | 3.36 | 72% | | Kadabra | 390 | 6.76 | 10% |
-| Decidueye | 1080 | 3.39 | 72% | | Zubat | 62 | 6.74 | 18% |
-| Urshifu | 1510 | 3.40 | 72% | | Smeargle | 310 | 6.66 | 11% |
+| Mega Gengar | 74 | 2.19 | 91% | | Meowth | 39 | 7.90 | 0% |
+| Palkia | 1397 | 2.49 | 84% | | Abra | 93 | 7.81 | 1% |
+| Mega Charizard X | 37 | 2.62 | 84% | | Riolu | 74 | 7.74 | 1% |
+| Hydreigon | 1408 | 2.65 | 86% | | Pidgey | 56 | 7.71 | 4% |
+| Celebi | 1206 | 2.78 | 85% | | Spoink | 52 | 7.60 | 4% |
+| Gyarados | 1049 | 2.95 | 82% | | Eevee | 346 | 7.44 | 3% |
+| Wailord | 1283 | 3.05 | 74% | | Machop | 184 | 7.17 | 9% |
+| Dragonite | 818 | 3.06 | 79% | | Porygon | 229 | 7.09 | 5% |
+| Volcarona | 1100 | 3.07 | 81% | | Pidgeotto | 231 | 7.00 | 7% |
+| Kyogre | 1141 | 3.17 | 74% | | Persian | 195 | 6.90 | 8% |
+| Darkrai | 1174 | 3.32 | 73% | | Misdreavus | 341 | 6.87 | 11% |
+| Reshiram | 1214 | 3.33 | 74% | | Lickitung | 88 | 6.81 | 10% |
+| Slaking | 668 | 3.34 | 71% | | Kadabra | 388 | 6.78 | 8% |
+| Urshifu | 1468 | 3.39 | 72% | | Grumpig | 374 | 6.78 | 9% |
+| Decidueye | 1098 | 3.40 | 72% | | Zubat | 66 | 6.70 | 18% |
 
 ## 2. Card text audit (combat)
 
@@ -101,7 +101,7 @@ Each combo fights 2000 times against the same board with the combo cards replace
 - Against vanilla stand-ins: **96%** win share.
 - A 20/10 Haxorus against seven 3/8s makes **5.1 enemies faint** in its first attack turn (Sweep + "attack again" once).
 
-### Against real AI boards (turns 10–13, 20956 boards)
+### Against real AI boards (turns 10–13, 20911 boards)
 
 The combo boards above, at base stats plus +6/+6 each (a typical mid-game bonus), against real AI boards. This shows whether a combo board is ahead of what the AI actually builds.
 
@@ -109,8 +109,8 @@ The combo boards above, at base stats plus +6/+6 each (a typical mid-game bonus)
 |---|---|
 | Darkrai + Umbreon + Urshifu | 85% |
 | Ho-Oh + Ninetales + Flareon | 96% |
-| Duraludon + Dragonair | 74% |
-| Haxorus | 77% |
+| Duraludon + Dragonair | 73% |
+| Haxorus | 76% |
 
 ## 4. Watch-list combos: shop and items (scripted turns)
 
@@ -169,9 +169,9 @@ Confirmed in the engine: 3 Black Glasses on one Gastly give **3 other Pokémon p
 ## 5. What stands out
 
 - **Game length:** 16.5 turns on average, inside the 14–18 target.
-- **Trainers:** best Sonia (3.74), worst Maylene (5.07), a spread of 1.33 placements. That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare gold), which undersells active trainers.
+- **Trainers:** best Sonia (3.73), worst Maylene (5.06), a spread of 1.33 placements. That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare gold), which undersells active trainers.
 - **Combat text far above its stat cost (75%+):** Gyarados, Mega Charizard Y, Haunter, Terrakion, Dragonite, Houndoom, Armarouge, Pidgeot, Mega Charizard X, Gastly, Gallade, Mismagius, Haxorus, Mega Gengar, Garchomp.
 - **Combat text far below its stat cost (25% or less):** Gible, Axew, Dratini, Gabite.
 - These are first-pass numbers for the designer to review. Nothing in the card files was changed from them.
 
-_Run time 54 s._
+_Run time 67 s._
