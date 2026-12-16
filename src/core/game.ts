@@ -443,7 +443,7 @@ export class Game {
     p.gold += RULES.sellValue;
     if (!p.turn.sold) {
       const persian = p.board.filter(x => x.card === 'Persian');
-      if (persian.length) p.gold += Math.max(...persian.map(x => (x.shiny ? 2 : 1)));
+      p.gold += persian.reduce((n, x) => n + (x.shiny ? 2 : 1), 0);
     }
     p.turn.sold = (p.turn.sold ?? 0) + 1;
     this.log(p, `Sold ${u.card}`);

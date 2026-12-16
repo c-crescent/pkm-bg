@@ -218,18 +218,18 @@ const combos: ComboSpec[] = [
     },
   },
   {
-    name: 'Duraludon + Dragonair', cards: ['Dragonair', 'Duraludon', 'Haxorus'], fillers: ['Fraxure', 'Gabite', 'Axew', 'Dratini'],
+    name: 'Duraludon + Dragonair', cards: ['Axew', 'Duraludon', 'Dragonair'], fillers: ['Haxorus', 'Garchomp', 'Gabite', 'Fraxure'],
     note: n => {
       let kept = 0;
       for (let i = 0; i < n; i++) {
-        const units = [mk('Dragonair'), mk('Duraludon'), mk('Haxorus'), mk('Fraxure'), mk('Gabite'), mk('Axew'), mk('Dratini')];
+        const units = [mk('Axew'), mk('Duraludon'), mk('Dragonair'), mk('Haxorus'), mk('Garchomp'), mk('Gabite'), mk('Fraxure')];
         const before = units.reduce((s, u) => s + u.atk + u.hp, 0);
         const rec = { dark: 0, gems: 0, gold: 0 };
-        const foe = Array.from({ length: 7 }, () => mk('Magikarp', 4, 6));
+        const foe = Array.from({ length: 7 }, () => mk('Magikarp', 3, 5));
         new Combat([side(units, { owner: counterOwner(rec) }), side(foe)], new Rng(i), { mute: new Set(foe.map(u => u.uid)) }).run();
         kept += units.reduce((s, u) => s + u.atk + u.hp, 0) - before;
       }
-      return `Permanent stats kept per combat by the two Dragons next to Duraludon (Moxie board against seven 4/6s): **+${(kept / n).toFixed(1)} Atk+HP per combat**.`;
+      return `Permanent stats kept per combat by Axew and Dragonair, the two Dragons next to Duraludon (full Moxie board against seven 3/5s): **+${(kept / n).toFixed(1)} Atk+HP per combat**, every combat, for the rest of the game.`;
     },
   },
   {
@@ -471,7 +471,9 @@ const hotList = combatAudit.filter(a => a.w >= 0.75).map(a => a.n);
 const coldList = combatAudit.filter(a => a.w <= 0.25).map(a => a.n);
 say(`- **Game length:** ${avgTurns.toFixed(1)} turns on average${avgTurns >= 14 && avgTurns <= 18 ? ', inside the 14–18 target' : ', outside the 14–18 target'}.`);
 const tr = [...trainerStats.entries()].map(([n, s]) => ({ n, a: s.place / s.n })).sort((a, b) => a.a - b.a);
-say(`- **Trainers:** best ${tr[0].n} (${tr[0].a.toFixed(2)}), worst ${tr[tr.length - 1].n} (${tr[tr.length - 1].a.toFixed(2)}). A spread under ~0.8 placements is normal noise for AI play at this sample size.`);
+const spread = tr[tr.length - 1].a - tr[0].a;
+say(`- **Trainers:** best ${tr[0].n} (${tr[0].a.toFixed(2)}), worst ${tr[tr.length - 1].n} (${tr[tr.length - 1].a.toFixed(2)}), a spread of ${spread.toFixed(2)} placements. ` +
+  (spread > 0.8 ? 'That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare gold), which undersells active trainers.' : 'That is within normal AI noise.'));
 say(`- **Combat text far above its stat cost (75%+):** ${hotList.join(', ') || 'none'}.`);
 say(`- **Combat text far below its stat cost (25% or less):** ${coldList.join(', ') || 'none'}.`);
 say('- These are first-pass numbers for the designer to review. Nothing in the card files was changed from them.');

@@ -1,0 +1,43 @@
+# Pokémon Auto Battler (fan-made prototype)
+
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Megas and trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+
+## Run it
+
+Needs Node 22.
+
+```bash
+npm install
+```
+
+```bash
+npm run sprites   # optional: caches the 331 sprites locally in public/sprites (otherwise they load from GitHub)
+```
+
+```bash
+npm run dev       # then open the printed localhost URL
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the game in the browser |
+| `npm test` | Runs the test suite: the old Python checks, combat rules, game rules, full AI games |
+| `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item or trainer in `docs/` |
+| `npm run sim -- 10 1` | Plays 10 all-AI games from seed 1 and prints the results |
+| `npm run balance` | Runs 2,000 AI games and the combo tests, and writes `docs/balance-report.md` (about 1 minute) |
+| `npm run build` | Typechecks and builds a static site into `dist/` |
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `docs/` | The design: GDD, roster, card files, items. **The card data comes from here.** |
+| `docs/prototype.md` | How the prototype implements the rules, and every rule interpretation it had to make |
+| `docs/balance-report.md` | The latest balance run |
+| `src/core/` | The game itself, with no DOM: data, effects, combat, game engine, AI |
+| `src/ui/` | The browser interface |
+| `scripts/` | Data build, simulations, balance runs, sprite cache |
+| `tests/` | Vitest tests |
+| `tools/` | The original Python check scripts (`roster_check.py` is still the source of truth for badges and types) |

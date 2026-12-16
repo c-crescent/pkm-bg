@@ -523,6 +523,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 - **Deterministic combat sim:** seeded RNG, so combats can be replayed and tested.
 - **Data-driven cards:** Pokémon, items, trainers and the type chart are defined in JSON/TS data files.
 - **Sprites:** fetched from the PokeAPI sprites repo and cached locally. Includes shiny and Mega sprites.
+- **Built:** the MVP prototype implements this document. See [prototype.md](prototype.md) for the architecture and the rule interpretations the code made.
 
 ---
 
@@ -542,5 +543,5 @@ Later: the full roster, Easy and Hard AI, stats screen and run history.
 
 ## 12. Open Questions (next round)
 
-1. **Card design:** the Fire/Water/Grass slice and the [Psychic/Fighting/Dark triangle](cards-psychic-fighting-dark.md) are drafted, and so are [Normal and Dragon](cards-normal-dragon.md) (all 137 cards). The [items](items.md) are drafted too. Next: the prototype (§10). The [Fire/Water/Grass file](cards-fire-water-grass.md) has the stat budget.
+1. **Card design:** all 137 cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the [balance report](balance-report.md) and the rule interpretations in [prototype.md](prototype.md) §3.
 2. **Damage cap and timer values:** to tune in playtesting.

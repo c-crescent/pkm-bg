@@ -1,95 +1,79 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-16 · **The MVP design has a complete first draft.** There's no game code yet, only Python check scripts. The project is a git repo; the BG card database is gitignored.
-> Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG).
+> 2026-12-16 · **The MVP prototype is built and playable in the browser.** All 137 cards, 5 special forms, 46 items and 9 trainers work. 69 tests pass, and a balance report from 2,000 AI games is in `docs/balance-report.md`. Nothing has been playtested by a person yet.
+> Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
 
-- **Designed:** 137 Pokémon cards, 5 special forms, 46 items, 9 trainers and the economy. All numbers are first-pass and nothing has been playtested.
-- **Next:** the prototype. I proposed the plan under "Next work", and **the user hasn't approved it yet**. Git is set up, but ask before writing game code.
+- **Designed:** all 137 cards, the items, the trainers and the economy (unchanged in this round, all first-pass numbers).
+- **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
+- **Next:** the user playtests, reviews the 29 rule interpretations in `docs/prototype.md` §3, and decides on the balance findings below. **No card numbers were changed from the balance runs**; that's the user's call.
+
+## Run it
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+`npm run sprites` caches the sprites locally (optional). Node 22 is installed.
 
 ## Files
 
-| File | What it is | Version |
-|---|---|---|
-| `docs/GDD.md` | Rules: economy, combat, keywords, mechanic matrix, evolution, trainers, tech | v0.16 |
-| `docs/roster-mvp.md` | The 137 cards: badge, types, evolution method, copies, and the 42 cards cut to post-MVP | v1.0 |
-| `docs/cards-fire-water-grass.md` | 49 cards (with Eevee), Mega Charizard X/Y, G-Max Eevee. **Also has the stat budget (§1)** | v0.6 |
-| `docs/cards-psychic-fighting-dark.md` | 51 cards, Mega Gardevoir, Mega Gengar. Has the rules for Teleport, Discard, Sturdy and Strike | v0.2 |
-| `docs/cards-normal-dragon.md` | 37 cards. Has the rules for Runaway, Training, Moxie and Sweep | v0.2 |
-| `docs/items.md` | 46 items: 21 type, 14 neutral, 11 evolution | v0.2 |
-| `docs/reference/` | Saved BG card database (1,487 cards) for ideas. It's Blizzard's text, so don't ship it | — |
-| `docs/archive/`, `tools/archive/` | The old 8-badge, 179-card design. Historical only; ignore its numbers | — |
-
-**Dual types** are listed once, so a Fire card can be in another file (Armarouge is in Psychic/Fighting/Dark, Reshiram in Normal/Dragon).
-
-## Scripts (run after any change)
-
-| Command | Checks |
+| File | What it is |
 |---|---|
-| `python3 tools/roster_check.py` | Per-badge targets and the full-lines rule. **This script is the source of truth for cards, badges and types**; `--lines` prints the roster tables |
-| `python3 tools/cards_check.py` | Card files against the roster, plus stat budgets |
-| `python3 tools/items_check.py` | Item layout, costs, and evolution items against the roster. Its "1 of N shops" figures ignore the rule for which items can appear |
-| `python3 tools/bg_search.py "consume" --kind minion` | Searches the BG database |
+| `docs/GDD.md` (v0.16), `docs/roster-mvp.md`, `docs/cards-*.md`, `docs/items.md` | The design, as before. **The game data is built from these files.** |
+| `docs/prototype.md` | Architecture, what's built, and **the rule interpretations to review** (§3) |
+| `docs/balance-report.md` | Latest balance run (regenerate with `npm run balance`) |
+| `src/core/` | Engine: `data.ts`, `effects.ts` (every card and item), `combat.ts`, `game.ts`, `ai.ts` |
+| `src/ui/` | Browser UI (plain TypeScript + DOM, Vite) |
+| `scripts/` | `build-data.ts`, `sim.ts`, `balance.ts`, `fetch-sprites.ts` |
+| `tests/` | Data checks (the Python checks ported), combat rules, game rules, full games |
+| `tools/` | Python checks. `roster_check.py` is still the source of truth for badges and types |
 
-All three checks pass as of this handoff.
+## Changing cards
 
-## Locked decisions (don't reopen without the user)
+1. Edit the card file (or `tools/roster_check.py` for badge, type or evolution changes).
+2. Run `npm run data`, then `npm test`. The data test fails if you forget step 2.
+3. If the **text** changed, update the card's entry in `src/core/effects.ts` too. Numbers in effects are written in code, not parsed from text.
+4. Run the Python checks too if you like; they still pass.
 
-- **Lobby and economy:** 8 players, 40 HP plus trainer armor, 7 board slots. Gold goes 3→12. **6 Gym Badge tiers**, the top one mostly legendaries. The rest is in GDD §3.
-- **Types:** 9 triangle types plus 2 neutral types (Normal and Dragon). Ice folds into Water, Steel into Ground, Bug into Grass, Ghost and Fairy into Psychic, Poison into Dark. Weakness is ×2 only, with no resistances. Neutral types have no weakness and hit nothing super effectively.
-- **Mechanic matrix** (GDD §6.4) is LOCKED: each type has 2 strong and 2 weak mechanics.
-- **Keyword names:** GDD §6.3a. The *Final* names are fixed. The *WIP* names (Send Out, Rest, Strike, Teleport, Rage, Moxie, Double Hit, Follow Me, Toxic, Magic Guard, Sweep, Training, Move, Recoil) wait on the user's rename. Don't rename them yourself.
-- **Evolution:** every stage is its own shop card. Triple (3 identical cards) gives the default branch plus a Discover. Stone: a pair plus an item. Lines whose evolutions all need items give a Shiny when tripled (Eevee gives G-Max Eevee). Tripling a final gives its Mega, G-Max or regional form, or a Shiny. Full rules: GDD §8.
-- **Distribution target:** 21 cards per type, 2-3-4-5-4-3 across Badges 1–6. Dual types count toward both types. Dragon is late-skewed at 0-1-4-6-6-4 (my draft; shown to the user, who didn't object).
-- **Eeveelutions:** one per type (Vaporeon, Flareon, Leafeon, Espeon, Umbreon).
-- **MVP scope:** Fire/Water/Grass plus Psychic/Fighting/Dark plus Normal and Dragon = **137 cards**, every type exactly on target. Electric/Flying/Ground is post-MVP.
-- **Full-lines rule:** a Pokémon with earlier stages is included only along with those stages.
-- **Sturdy and Discard** (approved): Sturdy returns with 1 HP, keeps its Atk and restores Toxic/Stalwart, once per combat. "Discard 1: (effect)" is an approved wording: when you play this, you may discard a card; if you do, the effect happens.
-- **Copies per Pokémon** (set by the user): 18/15/13/11/9/6 for Badges 1–6.
-- **Items** (decided layout): each type except Normal gets 3 of its own, one each at Badges 3, 4 and 5. The rest are neutral. **Which can appear** (locked): neutral always, type items only if that type is on your board, evolution items only if you own a Pokémon that uses them.
-- **Moxie** (decided) triggers at most once per attack, even with Sweep.
-- **Arceus is out** (replaced by Terapagos). Don't suggest or mention it to the user until they bring it up.
-- **Trainers:** 12 female trainers named by the user (GDD §4). Iono, Rika and Skyla are benched until post-MVP, so the MVP has 9. The powers are my draft and the user accepted them.
+## Locked decisions (unchanged; don't reopen without the user)
+
+Lobby and economy (8 players, 40 HP + armor, 7 slots, gold 3→12, 6 badges); 9+2 types with ×2 weakness only; the locked mechanic matrix; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Open decisions (ask the user)
 
-1. **Prototype go-ahead:** TypeScript project (git repo is done), and the build order below.
-2. **Keyword renames** for the WIP names, which the user will supply. This doesn't block the prototype: use the GDD §6.3 working terms in code and the §6.3a names on cards.
+1. **Rule interpretations:** `docs/prototype.md` §3 lists 29. The ones most likely to matter: Shiny Send Out/Aftermath trigger twice instead of doubling numbers (5); "extra time" cards don't stack (6); Rage and Moxie need the Pokémon to survive (8, 9).
+2. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
+3. **Balance findings** (below): which to act on.
 
-## Next work: prototype (proposed)
+## Balance findings (from `docs/balance-report.md`)
 
-1. **Card data:** turn cards, items and trainers into data files, with the current checks as automated tests.
-2. **Combat simulator:** full combat rules, no graphics, seeded so any fight can be replayed.
-3. **Balance runs:** thousands of simulated fights to test the combat combos below.
-4. **Shop and turns:** gold, badges, evolution, items and simple AI opponents. Test the shop combos here.
-5. **Browser interface**, with sprites from PokeAPI.
+| Finding | Numbers |
+|---|---|
+| Game length is on target | 16.5 turns on average; 85% of games end in 14–18 |
+| **Ho-Oh + Ninetales + Flareon** is the biggest combat outlier | A full Fire board gains about +228 Atk+HP in Prankster alone. Ninetales and Flareon multiply each other's triggers |
+| **Darkrai + Umbreon + Urshifu** snowballs as feared | About 2.3 Umbreon triggers per combat, each a permanent +1/+2 to every Dark Pokémon |
+| **Haxorus** clears boards | A big Haxorus makes about 5 of 7 small enemies faint in one attack turn |
+| **Wailord + Kyogre** with shop buffs | Wailord gains 37 → 136 stats a turn over 6 turns (265/280 after 6 turns) |
+| **Shaymin + Druddigon** | Shop buff grows +6/+6 a turn with two Grass Send Outs |
+| **Meowth + Persian + Drampa** | Up to 9 buy-and-sell loops a turn with 10 gold, if Meowth keeps appearing |
+| **Duraludon + Dragonair** is *weak*, not strong | About +1.5 permanent stats a combat; the board loses to vanilla stand-ins |
+| Combat text far over its stat cost | Gyarados, Mega Charizard Y, Haunter, Terrakion, Dragonite, Houndoom, Armarouge, Pidgeot and others (see report §2) |
+| Combat text far under its stat cost | Gible, Axew, Dratini, Gabite (their Badge 3–4 bodies give up too many stats for small Moxie/Stalwart text) |
+| Trainers | Sonia (3.74 average placement) and Cynthia (4.06) lead; Maylene (5.07) and Flannery (5.05) trail. The AI uses active powers simply, which undersells active trainers |
 
-Node 22 and npm are installed.
+**Toxic** still has only Vileplume as a payoff. **Follow Me** is implemented but no MVP card uses it.
 
-## Balance watch list
+## Next work (suggested)
 
-| Where | Combo | Risk |
-|---|---|---|
-| Combat | Darkrai + Umbreon + Urshifu | Game-long Dark buffs several times per combat. Likeliest to need a cap |
-| Combat | Ho-Oh + Ninetales + Flareon | Huge start to every combat |
-| Combat | Duraludon + Dragonair | Every Moxie becomes a permanent buff |
-| Combat | Haxorus | Clears several enemies before they act |
-| Shop | Wailord + Kyogre + shop buffs | Eats two buffed Pokémon a turn. No cap for now |
-| Shop | Shaymin + Druddigon | Shop buffs grow fast |
-| Shop | Conkeldurr + Gurdurr + Macho Brace | Multiplies Gem value |
-| Shop | Meowth + Persian + Drampa | The first Meowth bought and sold each turn is free |
-| Shop | Espeon with shop buffs; Smeargle copying Badge 6 cards | Fast growth; faster triples |
-| Items | Miracle Seed, Macho Brace | Last all game, with no purchase limit |
-| Items | Black Glasses on Gastly | Permanent Sturdy for 1 gold |
-
-**Toxic** may be too thin as a build, since Vileplume is its only real payoff. **Follow Me** is on no MVP card; it mainly belongs to Ground, which is post-MVP.
-
-## Design guidelines for new cards
-
-- **Stat budget** (Atk+HP with no text): 6/8/10/12/15/18 for Badges 1–6. Text costs stats. Megas get roughly the final's budget +6.
-- **Mechanics:** build on a type's *strong* mechanics from the matrix, and use its *weak* ones lightly.
-- **Synergy** (from the BG review): pair something that repeats every turn with something that grows all game, e.g. Grass shop buffs + Wailord's Absorb.
+1. User playtest, then a round of rule and balance decisions.
+2. Smarter AI uses of active trainer powers, so the trainer numbers mean more.
+3. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
 
@@ -97,3 +81,4 @@ Node 22 and npm are installed.
 - Decides through multiple-choice rounds, then says "draft", "start" or "lock in".
 - Changes direction mid-task. Apply the change, re-run the checks and report honestly.
 - Wants script-checked counts, not claims.
+- Wants work done on `main`.

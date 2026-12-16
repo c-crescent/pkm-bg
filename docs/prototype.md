@@ -1,0 +1,82 @@
+# Prototype — implementation notes
+
+> Companion to [GDD.md](GDD.md). Describes the TypeScript prototype: how it's built, how the card text became code, and **every rule the code had to interpret**. The interpretations in §3 are the ones to review; each is a one-line change if you decide otherwise.
+
+---
+
+## 1. Architecture
+
+| Part | File | Notes |
+|---|---|---|
+| Data build | `scripts/build-data.ts` | Reads the roster from `tools/roster_check.py`, stats and text from `docs/cards-*.md`, items from `docs/items.md` and trainers from GDD §4.1. Writes `src/data/*.json`. A test fails if the JSON is out of date. |
+| Rules data | `src/core/data.ts` | Economy numbers (GDD §3), type chart (§6.2), lookups. |
+| Card effects | `src/core/effects.ts` | One entry per card (142) and per item (35 with effects). Each effect is written once against a context with a recruit and a combat version. |
+| Combat | `src/core/combat.ts` | Deterministic, seeded. Records frames for the combat viewer. |
+| Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer powers, turn loop, matchmaking, ghosts. |
+| AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
+| UI | `src/ui/` | Plain TypeScript and DOM, built with Vite. No framework. |
+
+**Card names are code names.** Card text in the UI uses the §6.3a names (Send Out, Rest, Strike…). Keywords use the §6.3 working terms in code (`shield` is Stalwart, `revive` is Sturdy, `poisonous` is Toxic, `cleave` is Sweep, `doubleAttack` is Double Hit, `effectImmune` is Magic Guard). When the WIP names change, only the docs and `KEYWORD_NAMES` in `src/core/types.ts` need updating; run `npm run data` afterwards.
+
+**Determinism.** Every random choice goes through a seeded RNG. A game seed replays the whole game, AI included. Each combat gets its own forked seed.
+
+## 2. Built and tested
+
+- **Core loop (GDD §2–3):** 8 players, 40 HP plus armor, gold 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, early damage cap of 5 on turns 1–4, hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
+- **Shared pool:** 1,582 copies (18/15/13/11/9/6). A test plays 20 full games and checks that no copy is ever created or lost.
+- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 10 triggers, ghosts, player damage = badge + surviving badges.
+- **Evolution (§8):** triples with the Discover reward, stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
+- **All 137 cards, 5 special forms, 46 items and 9 trainers** have working effects. A test checks every card and item has one.
+- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare gold; avoids lethal Recoil.
+- **UI:** title, trainer choice (1 of 4), recruit phase (click or drag to buy, play, reorder, sell), targeting for effects that pick a friendly Pokémon, discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars and boards, game over with standings.
+
+## 3. Rule interpretations (please review)
+
+Where the docs didn't settle a detail, the code does this:
+
+**Shop and pool**
+1. A shop Pokémon leaves the pool **when it appears in the shop**, not when it's bought (BG's behavior). Rerolls and the next turn's refresh return unbought copies. The pool total is the same either way.
+2. **Freeze** freezes the whole shop, Pokémon and item slots together. A reroll unfreezes it.
+3. **Escape Rope** refreshes the shop with Pokémon of exactly your current badge.
+4. Earning a badge adds its new shop slot at the next refresh.
+
+**Shiny**
+
+5. Following BG goldens, a Shiny's **Send Out and Aftermath trigger twice with normal numbers**; all other text has doubled numbers. Recoil amounts and Training goals are **not** doubled. "Triggers an extra time" becomes "2 extra times".
+6. Several "extra time" cards of the same kind (two Kyogres) **don't stack**: the best one applies, as with BG's Brann.
+
+**Combat**
+
+7. **Prankster order:** the side that attacks first resolves all its Prankster effects first, left to right, then the other side.
+8. **Rage** only triggers if the Pokémon survives the damage.
+9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
+10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
+11. **Sweep:** the neighbours take the attacker's damage (each with its own type multiplier) and don't hit back.
+12. **Sturdy:** Aftermath resolves first, then the Pokémon returns to its own slot. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
+13. A combat that reaches **300 attacks** (for example two 0-Atk boards) ends in a draw.
+14. **Duraludon** checks adjacency at the start of combat. Adjacent Dragons keep the stats they gained in that combat, even if they fainted.
+15. **Umbreon** raises the permanent Dark buff and also gives its Dark allies in that combat +1/+2.
+16. **Mankey's** and other combat Gems go to your hand straight away.
+17. **Terrakion's** combat Gems count as Gems used: they trigger Lucario and count for Gurdurr's Training.
+18. **Golduck** and **Urshifu** trigger another Pokémon's Rest or Aftermath with "extra time" cards applied (Kyogre, Darkrai). This is what makes Darkrai + Umbreon + Urshifu the watch-list combo.
+19. Special forms count as their base card's badge for player damage (Mega Charizard counts 5).
+
+**Recruit phase**
+
+20. Effects that say "**a friendly X**" on Send Out or Recoil (Chimchar, Decidueye, Oddish, Applin, and items with a target) let the player choose. Other "a friendly" effects (Rest, Anticipation, Aftermath) pick at random.
+21. "Choose a Pokémon in the shop" for **Absorb** lets the player choose; the AI (and "Best one for me") takes the highest Atk+HP. Wailord takes the highest HP, with ties broken by Atk.
+22. **Grumpig and Mewtwo** ask for their optional discard right after you play the Psychic Pokémon.
+23. **Recoil damage** that takes you to 0 HP eliminates you at the end of the recruit phase, before combat.
+24. **Vulpix:** while it's on your board, your first reroll each turn always costs Recoil 1 (the button says so).
+25. Two **Persians** each give the extra gold.
+26. **Eevee's Runaway** offers 3 of the 11 evolution items.
+27. A card generated into a **full hand** is lost (its pool copy stays in the pool). An evolution with a full hand goes to the board, or is lost if both are full.
+28. **Sabrina's** card leaves the pool when chosen at game start.
+29. "**Fight 3 combats**" (Regigigas) counts every combat, including against a ghost.
+
+## 4. Not in this prototype
+
+- Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
+- Electric/Flying/Ground, Iono, Rika and Skyla (post-MVP). Lobby rotation is built but has nothing to rotate in the MVP.
+- Save and load, sound, phone layouts.
+- Keyword renames: the WIP names are still used on cards.
