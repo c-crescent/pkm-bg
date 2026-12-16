@@ -45,11 +45,14 @@ npm run dev
 
 Lobby and economy (8 players, 40 HP + armor, 7 slots, gold 3→12, 6 badges); 9+2 types with ×2 weakness only; the locked mechanic matrix; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
+## Rule interpretations
+
+All 29 in `docs/prototype.md` §3 are approved. The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
+
 ## Open decisions (ask the user)
 
-1. **Rule interpretations:** `docs/prototype.md` §3 lists 29. The user decided 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant). Still open, most likely to matter: Rage and Moxie need the Pokémon to survive (8, 9).
-2. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
-3. **Balance findings** (below): which to act on.
+1. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
+2. **Balance findings** (below): which to act on.
 
 ## Balance findings (from `docs/balance-report.md`)
 

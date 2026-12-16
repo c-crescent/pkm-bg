@@ -30,9 +30,9 @@
 - **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare gold; avoids lethal Recoil.
 - **UI:** title, trainer choice (1 of 4), recruit phase (click or drag to buy, play, reorder, sell), targeting for effects that pick a friendly Pokémon, discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars and boards, game over with standings.
 
-## 3. Rule interpretations (please review)
+## 3. Rule interpretations
 
-Where the docs didn't settle a detail, the code does this. Items marked **(decided)** are your calls; the rest are still mine to confirm.
+Where the docs didn't settle a detail, the code does this. The user approved all 29: items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
 
 **Shop and pool**
 1. A shop Pokémon leaves the pool **when it appears in the shop**, not when it's bought (BG's behavior). Rerolls and the next turn's refresh return unbought copies. The pool total is the same either way.
