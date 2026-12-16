@@ -58,7 +58,7 @@ Dual-type cards may also use mechanics from their second type.
 | Charmander | 1 | Fire | 3/2 | Rage: gain +2 Atk. |
 | Chimchar | 1 | Fire | 2/2 | Recoil 1: give a friendly Fire Pokémon +3 Atk. |
 | Scorbunny | 2 | Fire | 3/3 | Whenever you take Recoil damage, gain +1/+1. |
-| Vulpix | 2 | Fire | 3/2 | Your first reroll each turn costs Recoil 1 instead of gold. |
+| Vulpix | 2 | Fire | 3/2 | Your first reroll each turn costs Recoil 1 instead of money. |
 | Charmeleon | 3 | Fire | 5/3 | Rage: give your Fire Pokémon +2 Atk. |
 | Monferno | 3 | Fire/Fighting | 4/4 | Recoil 2: gain +2/+2 and get a Gem. |
 | Charcadet | 3 | Fire | 4/3 | Rage: deal 3 damage to a random enemy. |

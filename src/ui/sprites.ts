@@ -1,8 +1,9 @@
 /**
- * Sprites from the PokeAPI sprite repository. `npm run sprites` caches them in public/sprites
- * (gitignored); the UI uses the local copy when the manifest is there, else loads from GitHub.
+ * Art from the PokeAPI sprite repository. `npm run sprites` caches it as webp in public/sprites
+ * (gitignored); the UI uses the local copy when the manifest has it, else loads from GitHub.
+ * Each function returns sources from best to worst; the UI moves to the next one on error.
  */
-const REMOTE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites';
+export const REMOTE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites';
 let local = new Set<string>();
 
 export async function loadSpriteManifest() {
@@ -16,14 +17,19 @@ export function itemSlug(name: string): string {
   return name.toLowerCase().replace(/é/g, 'e').replace(/\./g, '').replace(/['’]/g, '').replace(/\s+/g, '-');
 }
 
-export function pokemonSprite(dex: number, shiny: boolean): string {
-  const rel = `pokemon/${shiny ? 'shiny/' : ''}${dex}.png`;
-  return local.has(rel) ? `./sprites/${rel}` : `${REMOTE}/${rel}`;
-}
+const withLocal = (rel: string, remote: string[]) => (local.has(rel) ? [`./sprites/${rel}`, ...remote] : remote);
 
-export function itemSprite(name: string): string {
-  const rel = `items/${itemSlug(name)}.png`;
-  return local.has(rel) ? `./sprites/${rel}` : `${REMOTE}/${rel}`;
+/** Large renders (512px) first, then the 96px game sprite. */
+export function pokemonRemote(dex: number, shiny: boolean): string[] {
+  const s = shiny ? 'shiny/' : '';
+  return [`pokemon/other/home/${s}${dex}.png`, `pokemon/other/official-artwork/${s}${dex}.png`, `pokemon/${s}${dex}.png`].map(p => `${REMOTE}/${p}`);
 }
+export function itemRemote(name: string): string[] {
+  return [`items/dream-world/${itemSlug(name)}.png`, `items/${itemSlug(name)}.png`].map(p => `${REMOTE}/${p}`);
+}
+export const pokemonFile = (dex: number, shiny: boolean) => `pokemon/${shiny ? 'shiny/' : ''}${dex}.webp`;
+export const itemFile = (name: string) => `items/${itemSlug(name)}.webp`;
 
-export const GEM_SPRITE = () => itemSprite('Normal Gem');
+export const pokemonSprite = (dex: number, shiny: boolean) => withLocal(pokemonFile(dex, shiny), pokemonRemote(dex, shiny));
+export const itemSprite = (name: string) => withLocal(itemFile(name), itemRemote(name));
+export const GEM = 'Normal Gem';

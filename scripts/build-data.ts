@@ -74,6 +74,9 @@ export function parseRoster(): RosterRow[] {
   return rows;
 }
 
+/** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
+const plain = (s: string) => s.replace(/\*\*/g, '').trim();
+
 interface TextRow { name: string; badge: number | null; from: string | null; types: string[]; atk: number; hp: number; text: string; file: string }
 
 export function parseCardFiles(): TextRow[] {
@@ -83,8 +86,8 @@ export function parseCardFiles(): TextRow[] {
   const special = /^\| ([\w -]+?) \| ([\w-]+) ×3 \| ([\w/]+) \| (\d+)\/(\d+) \| (.+) \|$/gm;
   for (const f of files) {
     const txt = read(join('docs', f));
-    for (const m of txt.matchAll(normal)) out.push({ name: m[1], badge: +m[2], from: null, types: m[3].split('/'), atk: +m[4], hp: +m[5], text: m[6].trim(), file: f });
-    for (const m of txt.matchAll(special)) out.push({ name: m[1], badge: null, from: m[2], types: m[3].split('/'), atk: +m[4], hp: +m[5], text: m[6].trim(), file: f });
+    for (const m of txt.matchAll(normal)) out.push({ name: m[1], badge: +m[2], from: null, types: m[3].split('/'), atk: +m[4], hp: +m[5], text: plain(m[6]), file: f });
+    for (const m of txt.matchAll(special)) out.push({ name: m[1], badge: null, from: m[2], types: m[3].split('/'), atk: +m[4], hp: +m[5], text: plain(m[6]), file: f });
   }
   return out;
 }
@@ -95,7 +98,7 @@ export function parseItems() {
   return [...txt.matchAll(re)].map(m => {
     const kind = m[3] === 'Neutral' || m[3] === 'Evolution' ? m[3] : 'Type';
     const evolutions = kind === 'Evolution' ? [...m[5].matchAll(/([\w-]+) → ([\w-]+)/g)].map(e => ({ from: e[1], to: e[2] })) : undefined;
-    return { name: m[1].trim(), badge: +m[2], kind, type: kind === 'Type' ? m[3] : null, cost: +m[4], text: m[5].trim(), ...(evolutions ? { evolutions } : {}) };
+    return { name: m[1].trim(), badge: +m[2], kind, type: kind === 'Type' ? m[3] : null, cost: +m[4], text: plain(m[5]), ...(evolutions ? { evolutions } : {}) };
   });
 }
 
@@ -108,7 +111,7 @@ export function parseTrainers() {
     const t = tag.replace(/, .*$/, '');
     const type = ['Neutral'].includes(t) ? null : t;
     const kind = m[3].startsWith('Active') ? 'active' : m[3] === 'Passive' ? 'passive' : 'start';
-    return { name: m[1], type, kind, cost: m[4] ? +m[4] : 0, power: m[5].trim(), text: m[6].trim(), armor: +m[7], mvp: !postMvp };
+    return { name: m[1], type, kind, cost: m[4] ? +m[4] : 0, power: m[5].trim(), text: plain(m[6]), armor: +m[7], mvp: !postMvp };
   });
 }
 

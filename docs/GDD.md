@@ -31,7 +31,7 @@ Choose Trainer (1 of 4)
                                                      until 1 trainer remains
 ```
 
-1. **Recruit phase:** spend gold to buy Pokémon and items, sell, reroll, freeze, earn badges (upgrade the shop tier) and arrange the board.
+1. **Recruit phase:** spend money to buy Pokémon and items, sell, reroll, freeze, earn badges (upgrade the shop tier) and arrange the board.
 2. **Combat phase:** your board fights one opponent's board automatically.
 3. **Damage:** the loser takes damage to their HP. A trainer at 0 HP is eliminated.
 
@@ -45,9 +45,9 @@ Choose Trainer (1 of 4)
 | Starting HP | 40 (+ trainer-specific armor) |
 | Board slots | 7 |
 | Hand size | 10 |
-| Gold per turn | 3 on turn 1, +1 per turn, **cap 12** (reached on turn 10) |
-| Pokémon buy / sell | 3 / 1 gold |
-| Reroll | 1 gold |
+| Money per turn | 3 on turn 1, +1 per turn, **cap 12** (reached on turn 10) |
+| Pokémon buy / sell | 3 / 1 money |
+| Reroll | 1 money |
 | Freeze | Free; keeps the current shop for the next turn |
 | Recruit timer | Grows with turn number (draft: 45s on turn 1, +5s per turn, max 90s) |
 | Target game length | 14–18 turns |
@@ -91,7 +91,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover powers
 - **Power mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
 - Each trainer has one **power**:
-  - **Active:** costs gold and can be used once per turn (e.g. *Erika — Growth*).
+  - **Active:** costs money and can be used once per turn (e.g. *Erika — Growth*).
   - **Passive:** always on (e.g. *Nessa — Rain Dance*).
   - **Start-of-game:** a one-time effect (e.g. *Sonia — Starter Pick*).
 - Gym Leaders, Elite Four members and Champions tend to lean into their signature type. Rivals and others are type-neutral.
@@ -108,7 +108,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Nessa** (Water) | Passive | *Rain Dance* | End of Turn: give a random friendly Water Pokémon +1/+2. | 6 |
 | **Erika** (Grass) | Active · 1g | *Growth* | Give a friendly Grass Pokémon +1/+2. Can be used **twice** per turn. | 6 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 7 |
-| **Sabrina** (Psychic) | Start-of-game | *Future Sight* | At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand at the start of turn 4. | 8 |
+| **Sabrina** (Psychic) | Start-of-game | *Future Sight* | At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand, Boxed until turn 4. | 8 |
 | **Maylene** (Fighting) | Active · 2g | *Bulk Up* | Give a friendly Pokémon +2/+2. If it's Fighting, it also gains **Moxie (+1/+1)**. | 4 |
 | **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 7 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 5 |
@@ -283,7 +283,7 @@ This is the complete vocabulary that card text can use. **Working terms are func
 | D4 | **Summon** | Create a Pokémon or token on the board. Fizzles if the board is full. |
 | D5 | **Discover** | Choose 1 of 3 offered cards (rotation pool, §7). |
 | D6 | **Generate** | Add a specific card to the hand (fizzles if the hand is full). |
-| D7 | **Gain Gold** | Gain gold this turn (or next turn, as stated). |
+| D7 | **Gain Money** | Gain money this turn (or next turn, as stated). |
 | D8 | **Refresh** | Reroll the shop (free unless stated). |
 | D9 | **Freeze** | Keep the shop for next turn (or freeze a single slot). |
 | D10 | **Give keyword** | Grant a keyword from section B. |
@@ -292,6 +292,7 @@ This is the complete vocabulary that card text can use. **Working terms are func
 | D13 | **Copy** | Create a copy of a Pokémon or card. |
 | D14 | **Positional words** | Adjacent, left-most, right-most, random, highest/lowest Atk/HP. |
 | D15 | **Evolve** | Triple or item evolution (§8). Cards may refer to it ("after you evolve a Pokémon…"). |
+| D16 | **Boxed** | The card is in your hand and takes up a slot, but can't be played, discarded or evolved until it opens at the start of the stated turn. |
 
 #### E. BG mechanics presumed left out (not on your list)
 Avenge, Magnetic, Spellcraft, Stealth, Tavern spells as minion-generated cards. Two are kept in our own form: **On Kill** (≈ Overkill) and **On First Damage** (≈ Frenzy).
@@ -422,7 +423,7 @@ Uses the working terms from §6.3. Themed names come last.
 ## 7. Items (Shop Spells)
 
 - **Consumables only.** There is no held-item slot. Every item is spent when used.
-- Items have their **own badge tiers** and cost **1–3 gold**.
+- Items have their **own badge tiers** and cost **1–3 money**.
 - **Unlimited supply:** items are not a shared limited pool. The item slot rolls from items at your badge or lower: neutral items always, type items only if that type is on your board, and evolution items only if you own a Pokémon that uses them. They show up in the shop's dedicated item slot and go to the hand when bought.
 - **Discovers** (from evolutions, Poké Balls, etc.) draw only from **in-rotation** Pokémon at the target badge, and take copies from the shared pool. Out-of-rotation Pokémon come only from specific card or trainer effects that say so.
 - **Type items:** each type except Normal has 3 of its own, one each at Badges 3, 4 and 5. The rest are neutral. The full list is in [items.md](items.md).

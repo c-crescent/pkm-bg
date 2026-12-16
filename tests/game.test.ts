@@ -25,7 +25,6 @@ function poolTotal(g: Game): number {
     for (const s of p.shop) if (s) n++;
     if (!p.alive) continue;
     for (const u of [...p.board, ...g.handUnits(p)]) n += Object.values(u.copies).reduce((a, b) => a + b, 0);
-    n += p.delayed.length;
   }
   return n;
 }
@@ -265,5 +264,44 @@ describe('full games', () => {
       expect(poolTotal(g)).toBe(INITIAL);
       expect(g.turn).toBeGreaterThan(8);
     }
+  });
+});
+
+describe('Boxed cards (Sabrina)', () => {
+  const boxed = () => {
+    const { g, p } = newGame(1, 'Sabrina');
+    const name = p.pending[0].kind === 'discover' ? p.pending[0].options[1] : '';
+    const before = poolTotal(g);
+    g.choose(0, 1);
+    expect(poolTotal(g)).toBe(before);
+    return { g, p, name };
+  };
+  it('takes a hand slot at once, but cannot be played or discarded', () => {
+    const { g, p, name } = boxed();
+    expect(p.hand).toMatchObject([{ kind: 'unit', unit: { card: name }, boxed: 4 }]);
+    expect(g.play(0, 0).ok).toBe(false);
+    expect(g.canDiscard(p, 0)).toBe(false);
+    expect(p.board.length).toBe(0);
+  });
+  it('does not count toward a triple until it opens', () => {
+    const { g, p, name } = boxed();
+    give(g, p, name); give(g, p, name);
+    g.checkEvolutions(p);
+    expect(p.hand.length).toBe(3);
+    delete (p.hand[0] as { boxed?: number }).boxed;
+    g.checkEvolutions(p);
+    expect(p.stats.triples).toBe(1);
+  });
+  it('opens at the start of turn 4', () => {
+    const { g, p, name } = boxed();
+    p.hp = 1000;
+    for (let t = 2; t <= 4; t++) {
+      expect(g.isBoxed(p.hand[0])).toBe(true);
+      g.endTurn();
+      expect(g.turn).toBe(t);
+    }
+    expect(g.isBoxed(p.hand[0])).toBe(false);
+    expect(g.play(0, 0).ok).toBe(true);
+    expect(p.board.map(u => u.card)).toContain(name);
   });
 });

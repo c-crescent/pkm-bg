@@ -78,7 +78,7 @@ function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
     if (pd.kind === 'discard') {
-      const idx = p.hand.findIndex(h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'));
+      const idx = p.hand.findIndex(h => h.kind === 'unit' && !h.boxed && hasTrigger(h.unit.card, h.unit.taught, 'teleport'));
       g.choose(p.id, idx >= 0 ? idx : null);
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
@@ -99,7 +99,7 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   const fx = CARD_FX[u.card];
   const args: PlayArgs = {};
   if (fx?.discard1) {
-    const idx = p.hand.findIndex(h => h.kind === 'unit' && h.unit !== u && hasTrigger(h.unit.card, h.unit.taught, 'teleport'));
+    const idx = p.hand.findIndex(h => h.kind === 'unit' && !h.boxed && h.unit !== u && hasTrigger(h.unit.card, h.unit.taught, 'teleport'));
     const after = idx >= 0 ? idx - (p.hand.findIndex(h => h.kind === 'unit' && h.unit === u) < idx ? 1 : 0) : -1;
     if (after >= 0) args.discard = after;
   }
@@ -117,7 +117,7 @@ function playHand(g: Game, p: Player): boolean {
   for (let guard = 0; guard < 25; guard++) {
     resolvePending(g, p);
     // Pokémon
-    const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit') as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
+    const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
     const top = units.find(x => { const r = CARD_FX[x.h.unit.card]?.recoil; return !r || safeRecoil(p, r[0]); });
     if (top) {

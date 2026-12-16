@@ -92,7 +92,7 @@ Stats and keywords gained in combat last only for that combat, unless the card s
 | Card | B | Type | Atk/HP | Text |
 |---|---|---|---|---|
 | Zubat | 1 | Dark/Flying | 2/2 | Aftermath: give a friendly Pokémon +2/+1. |
-| Purrloin | 1 | Dark | 2/1 | Aftermath: gain 1 extra gold next turn. |
+| Purrloin | 1 | Dark | 2/1 | Aftermath: gain 1 extra money next turn. |
 | Oddish | 2 | Grass/Dark | 2/3 | Send Out and Aftermath: give another friendly Grass or Dark Pokémon +1/+2. |
 | Houndour | 2 | Dark/Fire | 3/2 | Aftermath: give your Dark and Fire Pokémon +1 Atk. |
 | Gloom | 3 | Grass/Dark | 2/4 | Toxic. |

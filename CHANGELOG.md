@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.1.0-alpha (2026-12-17)
+
+The first alpha: a playable browser prototype of the fan-made, non-commercial Pokémon auto battler.
+
+### The game
+- A lobby of 8: you against 7 AI trainers on Normal difficulty.
+- 137 Pokémon, 5 special forms, 46 items and 9 trainers.
+- Recruit turns with a shared Pokémon pool, shop, freeze, badges, hand and a 7-slot board, plus an optional turn timer.
+- Triples, stone evolutions, Megas, G-Max and Shinies.
+- Automatic, seeded combat with type weakness, keywords and ghost opponents.
+- Sabrina's Future Sight card waits in your hand, Boxed, until turn 4.
+
+### Interface
+- Built for desktop and landscape phones. Cards can be dragged with a mouse or a finger.
+- Trainer pick and Discover choices, targeting for effects, and a lobby with each player's board.
+- Card details on hover or tap, with keyword explanations and a gem for each badge tier.
+- Animations for bought and played cards, Discovers, unboxing, shop refreshes, and the switch between shop and opponent.
+- Combat playback at ×1, ×2 or ×4, with Skip. The opponent's details sit beside the field, the loser takes the damage over their health, and the shop returns by itself.
+
+### Tools
+- `npm run sprites` caches the art locally as webp.
+- `npm run balance` writes the balance report from AI games.
+- Game data is built from the design docs.
+
+### Not included yet
+- Easy and Hard AI, stats and run history, save and load, and sound.
+- Electric, Flying and Ground as shop types, and the trainers Iono, Rika and Skyla.
+- Final keyword names on cards.
+- Balance changes: card numbers are first-pass. See `docs/balance-report.md`.

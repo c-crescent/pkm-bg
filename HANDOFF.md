@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-`npm run sprites` caches the sprites locally (optional). Node 22 is installed.
+`npm run sprites` caches the art locally as webp (optional). The UI targets desktop and landscape phones, never portrait. Node 22 is installed.
 
 ## Files
 
@@ -43,7 +43,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 40 HP + armor, 7 slots, gold 3→12, 6 badges); 9+2 types with ×2 weakness only; the locked mechanic matrix; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 40 HP + armor, 7 slots, money 3→12, 6 badges); 9+2 types with ×2 weakness only; the locked mechanic matrix; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Rule interpretations
 
@@ -64,7 +64,7 @@ All 29 in `docs/prototype.md` §3 are approved. The user changed 5 (Shiny is twi
 | **Haxorus** clears boards | A big Haxorus makes about 5 of 7 small enemies faint in one attack turn |
 | **Wailord + Kyogre** with shop buffs | Wailord gains 37 → 136 stats a turn over 6 turns (265/280 after 6 turns) |
 | **Shaymin + Druddigon** | Shop buff grows +6/+6 a turn with two Grass Send Outs |
-| **Meowth + Persian + Drampa** | Up to 9 buy-and-sell loops a turn with 10 gold, if Meowth keeps appearing |
+| **Meowth + Persian + Drampa** | Up to 9 buy-and-sell loops a turn with 10 money, if Meowth keeps appearing |
 | **Duraludon + Dragonair** is *weak*, not strong | About +1.5 permanent stats a combat; the board loses to vanilla stand-ins |
 | Combat text far over its stat cost | Gyarados, Mega Charizard Y, Haunter, Terrakion, Dragonite, Houndoom, Armarouge, Pidgeot and others (see report §2) |
 | Combat text far under its stat cost | Gible, Axew, Dratini, Gabite (their Badge 3–4 bodies give up too many stats for small Moxie/Stalwart text) |

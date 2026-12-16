@@ -128,7 +128,7 @@ export const CARD_FX: Record<string, CardFx> = {
     target: t('Fire'),
   },
   Scorbunny: { on: { recoil: c => c.buff(c.self, c.m, c.m) } },
-  Vulpix: { engine: 'First reroll each turn costs Recoil 1 instead of gold (Game.reroll).' },
+  Vulpix: { engine: 'First reroll each turn costs Recoil 1 instead of money (Game.reroll).' },
   Charmeleon: { rage: c => c.buff(c.friends(u => c.is(u, 'Fire')), 2 * c.m, 0) },
   Monferno: { recoil: [2, c => { c.buff(c.self, 2 * c.m, 2 * c.m); c.gems(c.m); }] },
   Charcadet: { rage: c => c.damage(c.random(c.enemies()), 3 * c.m) },
@@ -358,7 +358,7 @@ export const CARD_FX: Record<string, CardFx> = {
     },
     engine: 'Game.sell raises the Pidgeotto counter after the Runaway resolves.',
   },
-  Persian: { engine: 'The first time you sell a Pokémon each turn, gain 1 extra gold (Game.sell).' },
+  Persian: { engine: 'The first time you sell a Pokémon each turn, gain 1 extra money (Game.sell).' },
   Porygon: {
     training: training('porygon', 2, 'buy 2 items', (_c, ev) => (ev.type === 'buyItem' ? 1 : 0), c => { for (let i = 0; i < c.m; i++) c.addItem('Up-Grade'); }),
   },

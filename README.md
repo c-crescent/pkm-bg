@@ -11,7 +11,7 @@ npm install
 ```
 
 ```bash
-npm run sprites   # optional: caches the 331 sprites locally in public/sprites (otherwise they load from GitHub)
+npm run sprites   # optional: caches the 331 images as webp in public/sprites (otherwise larger PNGs load from GitHub)
 ```
 
 ```bash

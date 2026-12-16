@@ -288,7 +288,7 @@ if (snapshots.length) {
 // ───────────────────────── 4. Shop combos ─────────────────────────
 say('## 4. Watch-list combos: shop and items (scripted turns)');
 say();
-say('Each scenario plays scripted recruit turns in the real engine (no combat) and measures growth. Gold is 10 a turn unless stated.');
+say('Each scenario plays scripted recruit turns in the real engine (no combat) and measures growth. Money is 10 a turn unless stated.');
 say();
 function scenario(seed: number, trainerName = 'Cynthia') {
   const g = new Game({ seed, humans: 1, trainers: [trainerName] });
@@ -380,7 +380,7 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
   say('|---|---|');
   for (const l of lines) say(l);
   say();
-  say('Gem bonuses add before Conkeldurr doubles them, so each +1/+1 bonus is worth +2/+2 on Fighting Pokémon. Protein (2 Gems for 1 gold) at +4/+4 bonus with Conkeldurr is +20/+20 for 1 gold.');
+  say('Gem bonuses add before Conkeldurr doubles them, so each +1/+1 bonus is worth +2/+2 on Fighting Pokémon. Protein (2 Gems for 1 money) at +4/+4 bonus with Conkeldurr is +20/+20 for 1 money.');
   say();
 }
 
@@ -407,7 +407,7 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
   }
   say('### Meowth + Persian + Drampa');
   say();
-  say(`With 10 gold and a Meowth in every shop, a player can buy and sell Meowth **${loops[0]} times a turn**. The first loop is free (3 gold in, 1 + 1 Persian + 1 Meowth back); later loops cost 1 gold each. ` +
+  say(`With 10 money and a Meowth in every shop, a player can buy and sell Meowth **${loops[0]} times a turn**. The first loop is free (3 money in, 1 + 1 Persian + 1 Meowth back); later loops cost 1 money each. ` +
     `Drampa gains **+${gains[0] / 2}/+${gains[0] / 2} a turn** (and so does every other Normal or Dragon Pokémon). In real shops Meowth isn't always there, so this is the ceiling.`);
   say();
 }
@@ -426,7 +426,7 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
   g.play(0, spoinkIdx, { discard: 0 });
   say('### Espeon with shop buffs');
   say();
-  say(`With a +4/+4 shop buff, one 3-gold Treecko discarded with Spoink gives Espeon **+${esp.atk + esp.hp - before} Atk+HP** (Treecko's 2/3 plus the buff). Every Discard enabler (Spoink, Meditite, Liepard, Grumpig, Mewtwo, Twisted Spoon) turns 3 gold into the shop buff plus the card's stats, so Espeon scales directly with Grass shop buffs.`);
+  say(`With a +4/+4 shop buff, one 3-cost Treecko discarded with Spoink gives Espeon **+${esp.atk + esp.hp - before} Atk+HP** (Treecko's 2/3 plus the buff). Every Discard enabler (Spoink, Meditite, Liepard, Grumpig, Mewtwo, Twisted Spoon) turns 3 money into the shop buff plus the card's stats, so Espeon scales directly with Grass shop buffs.`);
   say();
 }
 
@@ -461,7 +461,7 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
   const sturdy = targets.filter(u => u.kw.includes('revive')).length;
   say('### Black Glasses on Gastly');
   say();
-  say(`Confirmed in the engine: 3 Black Glasses on one Gastly give **${sturdy} other Pokémon permanent Sturdy** for 3 gold. Gastly itself stays on the board, so it can be used again every time the item shows up.`);
+  say(`Confirmed in the engine: 3 Black Glasses on one Gastly give **${sturdy} other Pokémon permanent Sturdy** for 3 money. Gastly itself stays on the board, so it can be used again every time the item shows up.`);
   say();
 }
 
@@ -473,7 +473,7 @@ say(`- **Game length:** ${avgTurns.toFixed(1)} turns on average${avgTurns >= 14 
 const tr = [...trainerStats.entries()].map(([n, s]) => ({ n, a: s.place / s.n })).sort((a, b) => a.a - b.a);
 const spread = tr[tr.length - 1].a - tr[0].a;
 say(`- **Trainers:** best ${tr[0].n} (${tr[0].a.toFixed(2)}), worst ${tr[tr.length - 1].n} (${tr[tr.length - 1].a.toFixed(2)}), a spread of ${spread.toFixed(2)} placements. ` +
-  (spread > 0.8 ? 'That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare gold), which undersells active trainers.' : 'That is within normal AI noise.'));
+  (spread > 0.8 ? 'That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare money), which undersells active trainers.' : 'That is within normal AI noise.'));
 say(`- **Combat text far above its stat cost (75%+):** ${hotList.join(', ') || 'none'}.`);
 say(`- **Combat text far below its stat cost (25% or less):** ${coldList.join(', ') || 'none'}.`);
 say('- These are first-pass numbers for the designer to review. Nothing in the card files was changed from them.');

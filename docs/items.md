@@ -55,7 +55,7 @@ Electric, Flying and Ground get their 3 items each when that triangle is added.
 | Potion | 1 | Neutral | 1 | Give a friendly Pokémon +1/+2. |
 | X Attack | 1 | Neutral | 1 | Give a friendly Pokémon +4 Atk for the next combat. |
 | Poké Ball | 2 | Neutral | 2 | Discover a Pokémon of Badge 2 or lower. |
-| Amulet Coin | 2 | Neutral | 1 | Gain 2 extra gold next turn. |
+| Amulet Coin | 2 | Neutral | 1 | Gain 2 extra money next turn. |
 | Sitrus Berry | 2 | Neutral | 1 | Give 3 random friendly Pokémon +1/+1. |
 | Super Potion | 3 | Neutral | 2 | Give a friendly Pokémon +4/+4. |
 | Escape Rope | 3 | Neutral | 2 | Refresh the shop. Every Pokémon in it is from your current badge. |
@@ -100,6 +100,6 @@ Example: at Badge 4 with two non-Normal types on the board and one evolution to 
 
 ## 6. Watch in playtesting
 
-- **Black Glasses** with Gastly gives permanent Sturdy for 1 gold.
+- **Black Glasses** with Gastly gives permanent Sturdy for 1 money.
 - **Miracle Seed** and **Macho Brace** scale for the rest of the game, and nothing limits how many you buy.
 - **Draco Plate** and **Toxic Orb** on a big Double Hit or Sweep attacker could be too strong.

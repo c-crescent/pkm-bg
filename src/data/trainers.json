@@ -25,7 +25,7 @@
   "kind": "active",
   "cost": 1,
   "power": "Growth",
-  "text": "Give a friendly Grass Pokémon +1/+2. Can be used **twice** per turn.",
+  "text": "Give a friendly Grass Pokémon +1/+2. Can be used twice per turn.",
   "armor": 6,
   "mvp": true
  },
@@ -45,7 +45,7 @@
   "kind": "start",
   "cost": 0,
   "power": "Future Sight",
-  "text": "At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand at the start of turn 4.",
+  "text": "At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand, Boxed until turn 4.",
   "armor": 8,
   "mvp": true
  },
@@ -55,7 +55,7 @@
   "kind": "active",
   "cost": 2,
   "power": "Bulk Up",
-  "text": "Give a friendly Pokémon +2/+2. If it's Fighting, it also gains **Moxie (+1/+1)**.",
+  "text": "Give a friendly Pokémon +2/+2. If it's Fighting, it also gains Moxie (+1/+1).",
   "armor": 4,
   "mvp": true
  },

@@ -24,7 +24,12 @@ export interface Result { ok: boolean; error?: string }
 const ok: Result = { ok: true };
 const fail = (error: string): Result => ({ ok: false, error });
 
-export interface Pairing { a: number; b: number | 'ghost'; result: CombatResult; damageTo: number | null; damage: number }
+export interface Vitals { hp: number; armor: number }
+export interface Pairing {
+  a: number; b: number | 'ghost'; result: CombatResult; damageTo: number | null; damage: number;
+  /** HP and armor of `a` and `b` as the fight began, for the viewer. The ghost has none. */
+  vitals: [Vitals, Vitals | null];
+}
 
 export interface GameOptions {
   seed: number;
@@ -72,7 +77,7 @@ export class Game {
         shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], counters: {}, turn: {}, powerUses: 0,
         lastOpponents: [], lastOpponentBoard: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
-        delayed: [], difficulty: 'normal', log: [],
+        difficulty: 'normal', log: [],
       });
     }
     const eligible = TRAINERS.filter(t => !t.type || this.rotation.includes(t.type) || NEUTRAL_TYPES.includes(t.type));
@@ -105,7 +110,14 @@ export class Game {
     return p.board.find(u => u.uid === uid);
   }
 
+  /** Every Pokémon in the hand, Boxed ones included. */
   handUnits(p: Player): Unit[] { return p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : [])); }
+  /** Pokémon in the hand that can be used: a Boxed one can't be played or discarded and doesn't count for evolving. */
+  readyUnits(p: Player): Unit[] { return p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])); }
+  isBoxed(h: HandCard | undefined): boolean { return h?.kind === 'unit' && !!h.boxed; }
+  canDiscard(p: Player, handIdx: number | null | undefined): handIdx is number {
+    return handIdx !== null && handIdx !== undefined && !!p.hand[handIdx] && !this.isBoxed(p.hand[handIdx]);
+  }
 
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
@@ -152,8 +164,12 @@ export class Game {
       if (p.trainer === 'Sabrina') {
         const opts = this.discoverOptions({ badge: 3 });
         p.pending.push({
-          kind: 'discover', what: 'pokemon', title: 'Future Sight: choose a Badge 3 Pokémon. It arrives at the start of turn 4.', options: opts,
-          resolve: i => { const name = opts[i]; if (name) { if (this.pool[name] > 0) this.pool[name]--; p.delayed.push({ turn: 4, card: name }); } },
+          kind: 'discover', what: 'pokemon', title: 'Future Sight: choose a Badge 3 Pokémon. It stays Boxed in your hand until turn 4.', options: opts,
+          resolve: i => {
+            const name = opts[i]; if (!name) return;
+            this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies: this.takeCopy(name) }), boxed: 4 });
+            this.log(p, `Future Sight: ${name} is Boxed until turn 4`);
+          },
         });
       }
       if (p.trainer === 'Sonia') {
@@ -175,11 +191,11 @@ export class Game {
       p.gold = Math.min(RULES.goldCap, RULES.startGold + this.turn - 1) + p.goldNext;
       p.goldNext = 0;
       if (this.turn > 1 && p.badge < 6) p.badgeCost = Math.max(0, p.badgeCost - 1);
-      for (const d of p.delayed.filter(d => d.turn === this.turn)) {
-        this.addToHand(p, { kind: 'unit', unit: this.newUnit(d.card, { copies: { [d.card]: 1 } }) });
-        this.log(p, `Future Sight delivers ${d.card}`);
+      for (const h of p.hand) {
+        if (h.kind !== 'unit' || !h.boxed || h.boxed > this.turn) continue;
+        delete h.boxed;
+        this.log(p, `${h.unit.card} is unboxed`);
       }
-      p.delayed = p.delayed.filter(d => d.turn !== this.turn);
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
         for (const s of p.shop) if (s) s.frozen = false;
@@ -306,12 +322,13 @@ export class Game {
       const res = new Combat([this.side(a), sideB], this.rng.fork(), { record }).run();
       const dmg = Math.min(cap, res.damage);
       let damageTo: number | null = null;
+      const vitals: Pairing['vitals'] = [{ hp: a.hp, armor: a.armor }, b === 'ghost' ? null : { hp: b.hp, armor: b.armor }];
       if (res.winner === 0 && b !== 'ghost') { this.damage(b, dmg); damageTo = b.id; }
       if (res.winner === 1) { this.damage(a, dmg); damageTo = a.id; }
       a.lastOpponents = [...a.lastOpponents, b === 'ghost' ? -1 : b.id].slice(-2);
       a.lastOpponentBoard = sideB.units.map(u => u.card);
       if (b !== 'ghost') { b.lastOpponents = [...b.lastOpponents, a.id].slice(-2); b.lastOpponentBoard = a.board.map(u => u.card); }
-      out.push({ a: a.id, b: b === 'ghost' ? 'ghost' : b.id, result: res, damageTo, damage: res.winner === null ? 0 : dmg });
+      out.push({ a: a.id, b: b === 'ghost' ? 'ghost' : b.id, result: res, damageTo, damage: res.winner === null ? 0 : dmg, vitals });
     }
     for (const p of this.alive()) {
       for (const u of p.board) u.nextCombatAtk = 0;
@@ -378,7 +395,7 @@ export class Game {
   /** Items that can appear for this player (items.md §5). */
   eligibleItems(p: Player): string[] {
     const boardTypes = new Set(p.board.flatMap(u => card(u.card).types));
-    const owned = new Set([...p.board, ...this.handUnits(p)].filter(u => !u.shiny).map(u => u.card));
+    const owned = new Set([...p.board, ...this.readyUnits(p)].filter(u => !u.shiny).map(u => u.card));
     return ITEMS.filter(i => {
       if (i.badge > p.badge) return false;
       if (i.kind === 'Neutral') return true;
@@ -405,7 +422,7 @@ export class Game {
     const s = p.shop[i]; if (!s) return fail('Empty slot');
     if (p.hand.length >= RULES.handSize) return fail('Hand is full');
     const cost = this.buyCost(p, s);
-    if (p.gold < cost) return fail('Not enough gold');
+    if (p.gold < cost) return fail('Not enough money');
     p.gold -= cost;
     if (isType(s.card, 'Fighting') && p.turn.fightingDiscount) p.turn.fightingDiscount = 0;
     p.shop[i] = null;
@@ -423,7 +440,7 @@ export class Game {
     const s = p.itemShop[i]; if (!s) return fail('Empty slot');
     if (p.hand.length >= RULES.handSize) return fail('Hand is full');
     const cost = item(s.item).cost;
-    if (p.gold < cost) return fail('Not enough gold');
+    if (p.gold < cost) return fail('Not enough money');
     p.gold -= cost;
     p.itemShop[i] = null;
     p.hand.push({ kind: 'item', item: s.item, id: this.newId() });
@@ -459,7 +476,7 @@ export class Game {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
     if (vulpix) { p.turn.vulpix = 1; this.recoil(p, 1); if (!p.alive) return ok; }
-    else { if (p.gold < RULES.rerollCost) return fail('Not enough gold'); p.gold -= RULES.rerollCost; }
+    else { if (p.gold < RULES.rerollCost) return fail('Not enough money'); p.gold -= RULES.rerollCost; }
     this.refreshShop(p);
     p.turn.rerolled = 1;
     p.stats.rerolls++;
@@ -483,7 +500,7 @@ export class Game {
   buyBadge(pid: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     if (p.badge >= 6) return fail('Already at the top badge');
-    if (p.gold < p.badgeCost) return fail('Not enough gold');
+    if (p.gold < p.badgeCost) return fail('Not enough money');
     p.gold -= p.badgeCost;
     p.badge++;
     p.badgeCost = p.badge < 6 ? RULES.badgeCosts[p.badge] : 0;
@@ -503,6 +520,7 @@ export class Game {
   play(pid: number, handIdx: number, args: PlayArgs = {}): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const h = p.hand[handIdx]; if (!h) return fail('No such card');
+    if (h.kind === 'unit' && h.boxed) return fail(`${h.unit.card} is Boxed until turn ${h.boxed}`);
     if (h.kind === 'unit') return this.playUnit(p, handIdx, args);
     if (h.kind === 'gem') {
       const t = this.findUnit(p, args.target) ?? this.rng.pick(p.board);
@@ -532,7 +550,7 @@ export class Game {
         if (!p.alive) return ok;
         fx.recoil[1](this.ctx(p, u, m));
       }
-      if (fx?.discard1 && args.discard !== undefined && args.discard !== null && p.hand[args.discard]) {
+      if (fx?.discard1 && this.canDiscard(p, args.discard)) {
         this.discard(p, args.discard);
         fx.discard1(this.ctx(p, u, m));
       }
@@ -560,14 +578,14 @@ export class Game {
           p.pending.push({
             kind: 'discard', title: 'Grumpig: discard a card to give 2 friendly Psychic Pokémon +2/+2?',
             resolve: i => {
-              if (i === null || !p.hand[i]) return;
+              if (!this.canDiscard(p, i)) return;
               this.discard(p, i);
               for (const t of this.rng.sample(p.board.filter(x => isType(x.card, 'Psychic')), 2)) this.buffUnit(p, t, 2 * gm, 2 * gm);
             },
           });
         }
         if (g.card === 'Mewtwo') {
-          p.pending.push({ kind: 'discard', title: 'Mewtwo: discard a card?', resolve: i => { if (i !== null && p.hand[i]) this.discard(p, i); } });
+          p.pending.push({ kind: 'discard', title: 'Mewtwo: discard a card?', resolve: i => { if (this.canDiscard(p, i)) this.discard(p, i); } });
         }
       }
     }
@@ -597,7 +615,7 @@ export class Game {
       const c = this.ctx(p, pseudo, 1);
       switch (h.item) {
         case 'Odd Incense':
-          for (const u of this.handUnits(p)) this.runTrigger(p, u, 'teleport');
+          for (const u of this.readyUnits(p)) this.runTrigger(p, u, 'teleport');
           break;
         case 'Black Sludge': {
           const t = target!;
@@ -614,7 +632,7 @@ export class Game {
         case 'Rare Candy': this.evolveSingle(p, target!); break;
         default:
           if (fx.discard1) {
-            if (args.discard === undefined || args.discard === null || !p.hand[args.discard]) break;
+            if (!this.canDiscard(p, args.discard)) break;
             this.discard(p, args.discard);
           }
           fx.use(c, target);
@@ -779,7 +797,7 @@ export class Game {
 
   /** Owned copies of a card that can still evolve, board first then hand, left to right. */
   private evolvable(p: Player, name: string): Unit[] {
-    return [...p.board, ...this.handUnits(p)].filter(u => u.card === name && !u.shiny && !card(u.card).special);
+    return [...p.board, ...this.readyUnits(p)].filter(u => u.card === name && !u.shiny && !card(u.card).special);
   }
 
   private removeOwned(p: Player, units: Unit[]) {
@@ -814,7 +832,7 @@ export class Game {
       if (h.kind !== 'item') continue;
       const def = item(h.item);
       if (def.kind !== 'Evolution') continue;
-      const owned = [...p.board, ...this.handUnits(p)];
+      const owned = [...p.board, ...this.readyUnits(p)];
       const order = owned.map(u => u.card);
       const evos = (def.evolutions ?? []).filter(e => this.evolvable(p, e.from).length >= 2)
         .sort((a, b) => order.indexOf(a.from) - order.indexOf(b.from));
@@ -835,7 +853,7 @@ export class Game {
 
   private tripleStep(p: Player): boolean {
     const counts = new Map<string, Unit[]>();
-    for (const u of [...p.board, ...this.handUnits(p)]) {
+    for (const u of [...p.board, ...this.readyUnits(p)]) {
       if (u.shiny || card(u.card).special) continue;
       counts.set(u.card, [...(counts.get(u.card) ?? []), u]);
     }
@@ -881,7 +899,7 @@ export class Game {
     const needsTarget = p.trainer !== 'Nemona';
     let reason: string | undefined;
     if (p.powerUses >= limit) reason = 'Already used this turn';
-    else if (p.gold < t.cost) reason = 'Not enough gold';
+    else if (p.gold < t.cost) reason = 'Not enough money';
     else if (p.trainer === 'Erika' && !p.board.some(u => isType(u.card, 'Grass'))) reason = 'No Grass Pokémon';
     else if (needsTarget && !p.board.length) reason = 'No Pokémon on board';
     else if (p.trainer === 'Nemona' && !this.copycatOptions(p).length) reason = 'No opponent board to copy yet';

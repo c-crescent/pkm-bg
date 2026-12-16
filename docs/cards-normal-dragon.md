@@ -18,7 +18,7 @@ Dual-type cards may also use mechanics from their other type. Teleport, Sturdy, 
 
 | Name | Rule |
 |---|---|
-| **Runaway: (effect)** | When you sell this. You still get the normal 1 gold. |
+| **Runaway: (effect)** | When you sell this. You still get the normal 1 money. |
 | **Training (goal): (reward)** | Progress counts while this is on your board and carries over between turns. The reward is paid once. |
 | **Moxie: (effect)** | After this makes an enemy faint by attacking. It triggers **at most once per attack**, even if Sweep makes several enemies faint (decided). |
 | **Sweep** | Also damages the Pokémon next to the target. |
@@ -34,11 +34,11 @@ Dual-type cards may also use mechanics from their other type. Teleport, Sturdy, 
 | Card | B | Type | Atk/HP | Text |
 |---|---|---|---|---|
 | Pidgey | 1 | Normal/Flying | 2/2 | Runaway: give the Pokémon in your current shop +1/+1. |
-| Meowth | 1 | Normal | 2/2 | Runaway: gain 1 extra gold. |
+| Meowth | 1 | Normal | 2/2 | Runaway: gain 1 extra money. |
 | Lillipup | 2 | Normal | 3/3 | Training (buy 4 Pokémon): gain +3/+3. |
 | Slakoth | 2 | Normal | 3/3 | Rest: if you didn't reroll this turn, gain +1/+1. |
 | Pidgeotto | 3 | Normal/Flying | 3/3 | Runaway: give your Normal and Flying Pokémon +1/+1. Your future Pidgeottos give +1/+1 more. |
-| Persian | 3 | Normal | 4/3 | The first time you sell a Pokémon each turn, gain 1 extra gold. |
+| Persian | 3 | Normal | 4/3 | The first time you sell a Pokémon each turn, gain 1 extra money. |
 | Porygon | 3 | Normal | 4/4 | Training (buy 2 items): get an Up-Grade. |
 | Lickitung | 3 | Normal | 3/4 | Rest: give adjacent Pokémon +1/+1. |
 | Pidgeot | 4 | Normal/Flying | 4/4 | Double Hit. Prankster: give your Normal and Flying Pokémon +2 Atk. |
@@ -50,7 +50,7 @@ Dual-type cards may also use mechanics from their other type. Teleport, Sturdy, 
 | Porygon-Z | 5 | Normal | 6/5 | Whenever you buy an item, gain +2/+2. |
 | Lickilicky | 5 | Normal | 5/6 | Rest: give adjacent Pokémon +2/+2. |
 | Drampa | 5 | Normal/Dragon | 5/6 | Whenever you sell a Pokémon, give your Normal and Dragon Pokémon +1/+1. |
-| Slaking | 6 | Normal | 8/7 | Magic Guard. Rest: gain +2/+2 for each unspent gold (max 3). |
+| Slaking | 6 | Normal | 8/7 | Magic Guard. Rest: gain +2/+2 for each 1 unspent money (max 3). |
 | **Terapagos** | 6 | Normal | 7/7 | Training (play Pokémon of 5 different types): give your Pokémon +6/+6. |
 | **Regigigas** | 6 | Normal | 7/7 | Training (fight 3 combats): gain +12/+12 and Magic Guard. |
 

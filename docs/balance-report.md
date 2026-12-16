@@ -114,7 +114,7 @@ The combo boards above, at base stats plus +6/+6 each (a typical mid-game bonus)
 
 ## 4. Watch-list combos: shop and items (scripted turns)
 
-Each scenario plays scripted recruit turns in the real engine (no combat) and measures growth. Gold is 10 a turn unless stated.
+Each scenario plays scripted recruit turns in the real engine (no combat) and measures growth. Money is 10 a turn unless stated.
 
 ### Wailord + Kyogre + shop buffs
 
@@ -144,15 +144,15 @@ Two Grass Send Out cards a turn (Treecko and Snivy). The shop buff after each tu
 | … plus 2 Gurdurr Trainings and 2 Macho Braces | +10/+10 |
 | … the same with a Shiny Conkeldurr | +15/+15 |
 
-Gem bonuses add before Conkeldurr doubles them, so each +1/+1 bonus is worth +2/+2 on Fighting Pokémon. Protein (2 Gems for 1 gold) at +4/+4 bonus with Conkeldurr is +20/+20 for 1 gold.
+Gem bonuses add before Conkeldurr doubles them, so each +1/+1 bonus is worth +2/+2 on Fighting Pokémon. Protein (2 Gems for 1 money) at +4/+4 bonus with Conkeldurr is +20/+20 for 1 money.
 
 ### Meowth + Persian + Drampa
 
-With 10 gold and a Meowth in every shop, a player can buy and sell Meowth **9 times a turn**. The first loop is free (3 gold in, 1 + 1 Persian + 1 Meowth back); later loops cost 1 gold each. Drampa gains **+9/+9 a turn** (and so does every other Normal or Dragon Pokémon). In real shops Meowth isn't always there, so this is the ceiling.
+With 10 money and a Meowth in every shop, a player can buy and sell Meowth **9 times a turn**. The first loop is free (3 money in, 1 + 1 Persian + 1 Meowth back); later loops cost 1 money each. Drampa gains **+9/+9 a turn** (and so does every other Normal or Dragon Pokémon). In real shops Meowth isn't always there, so this is the ceiling.
 
 ### Espeon with shop buffs
 
-With a +4/+4 shop buff, one 3-gold Treecko discarded with Spoink gives Espeon **+13 Atk+HP** (Treecko's 2/3 plus the buff). Every Discard enabler (Spoink, Meditite, Liepard, Grumpig, Mewtwo, Twisted Spoon) turns 3 gold into the shop buff plus the card's stats, so Espeon scales directly with Grass shop buffs.
+With a +4/+4 shop buff, one 3-cost Treecko discarded with Spoink gives Espeon **+13 Atk+HP** (Treecko's 2/3 plus the buff). Every Discard enabler (Spoink, Meditite, Liepard, Grumpig, Mewtwo, Twisted Spoon) turns 3 money into the shop buff plus the card's stats, so Espeon scales directly with Grass shop buffs.
 
 ### Smeargle copying Badge 6 cards
 
@@ -164,12 +164,12 @@ At Badge 4 with a Grass and a Fighting Pokémon on the board, 14 items can appea
 
 ### Black Glasses on Gastly
 
-Confirmed in the engine: 3 Black Glasses on one Gastly give **3 other Pokémon permanent Sturdy** for 3 gold. Gastly itself stays on the board, so it can be used again every time the item shows up.
+Confirmed in the engine: 3 Black Glasses on one Gastly give **3 other Pokémon permanent Sturdy** for 3 money. Gastly itself stays on the board, so it can be used again every time the item shows up.
 
 ## 5. What stands out
 
 - **Game length:** 16.5 turns on average, inside the 14–18 target.
-- **Trainers:** best Sonia (3.73), worst Maylene (5.06), a spread of 1.33 placements. That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare gold), which undersells active trainers.
+- **Trainers:** best Sonia (3.73), worst Maylene (5.06), a spread of 1.33 placements. That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare money), which undersells active trainers.
 - **Combat text far above its stat cost (75%+):** Gyarados, Mega Charizard Y, Haunter, Terrakion, Dragonite, Houndoom, Armarouge, Pidgeot, Mega Charizard X, Gastly, Gallade, Mismagius, Haxorus, Mega Gengar, Garchomp.
 - **Combat text far below its stat cost (25% or less):** Gible, Axew, Dratini, Gabite.
 - These are first-pass numbers for the designer to review. Nothing in the card files was changed from them.

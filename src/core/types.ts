@@ -82,7 +82,8 @@ export interface Unit {
 }
 
 export type HandCard =
-  | { kind: 'unit'; unit: Unit }
+  /** `boxed`: the turn it opens. Until then it only takes up a hand slot (see Game.isBoxed). */
+  | { kind: 'unit'; unit: Unit; boxed?: number }
   | { kind: 'item'; item: string; id: number }
   | { kind: 'gem'; id: number };
 
@@ -146,8 +147,6 @@ export interface Player {
   lastOpponentBoard: string[];
   pending: Pending[];
   stats: PlayerStats;
-  /** Sabrina: card delivered at the start of turn 4. */
-  delayed: { turn: number; card: string }[];
   difficulty: 'normal';
   log: string[];
 }
