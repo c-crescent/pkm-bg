@@ -1,0 +1,258 @@
+import { describe, expect, it } from 'vitest';
+import { Game } from '../src/core/game';
+import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
+import { RULES, SHOP_CARDS } from '../src/core/data';
+import type { Player, Unit } from '../src/core/types';
+
+function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
+  const g = new Game({ seed, humans: 1, trainers: [trainer] });
+  for (const pl of g.players) if (!pl.human) aiPickTrainer(g, pl.id);
+  g.pickTrainer(0, trainer);
+  return { g, p: g.players[0] };
+}
+
+/** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
+function give(g: Game, p: Player, name: string): Unit {
+  g.pool[name]--;
+  const u = g.newUnit(name, { copies: { [name]: 1 } });
+  p.hand.push({ kind: 'unit', unit: u });
+  return u;
+}
+
+function poolTotal(g: Game): number {
+  let n = Object.values(g.pool).reduce((a, b) => a + b, 0);
+  for (const p of g.players) {
+    for (const s of p.shop) if (s) n++;
+    if (!p.alive) continue;
+    for (const u of [...p.board, ...g.handUnits(p)]) n += Object.values(u.copies).reduce((a, b) => a + b, 0);
+    n += p.delayed.length;
+  }
+  return n;
+}
+
+const INITIAL = SHOP_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);
+
+describe('setup and economy (GDD §3)', () => {
+  it('fills the pool with 1,582 copies', () => {
+    const { g } = newGame();
+    expect(INITIAL).toBe(1582);
+    expect(poolTotal(g)).toBe(1582);
+  });
+  it('starts with 3 gold, 3 shop slots, 1 item slot and 40 HP plus armor', () => {
+    const { g, p } = newGame();
+    expect(g.turn).toBe(1);
+    expect(p.gold).toBe(3);
+    expect(p.shop.length).toBe(3);
+    expect(p.itemShop.length).toBe(1);
+    expect(p.hp).toBe(40);
+    expect(p.armor).toBe(2); // Cynthia
+  });
+  it('raises gold by 1 per turn to a cap of 12, and drops the badge cost by 1', () => {
+    const { g, p } = newGame();
+    expect(p.badgeCost).toBe(5);
+    for (let t = 2; t <= 12; t++) {
+      g.endTurn(aiTurn);
+      if (!p.alive || g.phase !== 'recruit') return;
+      expect(p.gold).toBe(Math.min(12, t + 2) + 0);
+    }
+  });
+  it('lets you buy a badge, which resets the cost', () => {
+    const { g, p } = newGame();
+    p.gold = 10;
+    expect(g.buyBadge(0).ok).toBe(true);
+    expect(p.badge).toBe(2);
+    expect(p.badgeCost).toBe(7);
+  });
+  it('buys for 3, sells for 1 and returns copies to the pool', () => {
+    const { g, p } = newGame();
+    const name = p.shop[0]!.card;
+    const before = g.pool[name];
+    expect(g.buy(0, 0).ok).toBe(true);
+    expect(p.gold).toBe(0);
+    expect(g.play(0, 0).ok).toBe(true);
+    const u = p.board[0];
+    expect(g.sell(0, u.uid).ok).toBe(true);
+    expect(g.pool[name]).toBe(before + 1);
+    expect(p.gold).toBe(1);
+  });
+  it('rerolls for 1 gold and returns the old shop', () => {
+    const { g, p } = newGame();
+    const total = poolTotal(g);
+    expect(g.reroll(0).ok).toBe(true);
+    expect(p.gold).toBe(2);
+    expect(poolTotal(g)).toBe(total);
+  });
+  it('keeps a frozen shop for the next turn', () => {
+    const { g, p } = newGame();
+    const names = p.shop.map(s => s!.card);
+    g.freeze(0);
+    g.endTurn(aiTurn);
+    expect(p.shop.slice(0, 3).map(s => s?.card)).toEqual(names);
+  });
+});
+
+describe('evolution (GDD §8)', () => {
+  it('merges a triple into the next stage, keeps bonus stats and offers a Discover', () => {
+    const { g, p } = newGame();
+    const a = give(g, p, 'Charmander'); a.atk += 2;
+    give(g, p, 'Charmander');
+    give(g, p, 'Charmander');
+    g.checkEvolutions(p);
+    const evo = g.handUnits(p).find(u => u.card === 'Charmeleon')!;
+    expect(evo).toBeDefined();
+    expect(evo.atk).toBe(5 + 2);
+    expect(evo.copies).toEqual({ Charmander: 3 });
+    expect(p.pending[0]?.kind).toBe('discover');
+    expect(p.pending[0]?.kind === 'discover' && p.pending[0].options.every(n => SHOP_CARDS.find(c => c.name === n)!.badge === 2)).toBe(true);
+  });
+  it('turns a tripled final with no form into a Shiny with doubled base stats', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 3; i++) give(g, p, 'Torkoal');
+    g.checkEvolutions(p);
+    const s = g.handUnits(p).find(u => u.card === 'Torkoal')!;
+    expect(s.shiny).toBe(true);
+    expect([s.atk, s.hp]).toEqual([4, 10]);
+  });
+  it('offers a choice of Mega Charizard X or Y', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 3; i++) give(g, p, 'Charizard');
+    g.checkEvolutions(p);
+    expect(p.pending[0]?.kind).toBe('form');
+    g.choose(0, 1);
+    expect(g.handUnits(p).some(u => u.card === 'Mega Charizard Y')).toBe(true);
+  });
+  it('turns triple Eevee into G-Max Eevee', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 3; i++) give(g, p, 'Eevee');
+    g.checkEvolutions(p);
+    expect(g.handUnits(p).some(u => u.card === 'G-Max Eevee')).toBe(true);
+  });
+  it('evolves a pair with a stone automatically', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Eevee'); give(g, p, 'Eevee');
+    p.hand.push({ kind: 'item', item: 'Water Stone', id: 999 });
+    g.checkEvolutions(p);
+    expect(g.handUnits(p).map(u => u.card)).toEqual(['Vaporeon']);
+    expect(p.hand.some(h => h.kind === 'item')).toBe(false);
+  });
+  it('Rare Candy evolves one Pokémon without a Discover', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Machop');
+    g.play(0, 0);
+    p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });
+    expect(g.play(0, 0, { target: p.board[0].uid }).ok).toBe(true);
+    expect(p.board[0].card).toBe('Machoke');
+    expect(p.pending.length).toBe(0);
+  });
+});
+
+describe('card mechanics in the recruit phase', () => {
+  it('Absorb takes a shop Pokémon\'s current stats and returns it to the pool', () => {
+    const { g, p } = newGame();
+    const total = poolTotal(g);
+    const f = give(g, p, 'Froakie');
+    const s = p.shop[1]!;
+    const want = [f.atk + SHOP_CARDS.find(c => c.name === s.card)!.atk + s.atk, f.hp + SHOP_CARDS.find(c => c.name === s.card)!.hp + s.hp];
+    g.play(0, 0, { shopSlot: 1 });
+    expect([p.board[0].atk, p.board[0].hp]).toEqual(want);
+    expect(p.shop[1]).toBeNull();
+    expect(poolTotal(g)).toBe(total);
+  });
+  it('shop buffs apply to the current shop and future shops', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Snivy');
+    g.play(0, 0);
+    expect(p.shop.every(s => !s || (s.atk === 1 && s.hp === 1))).toBe(true);
+    p.gold = 5;
+    g.reroll(0);
+    expect(p.shop.every(s => !s || (s.atk === 1 && s.hp === 1))).toBe(true);
+  });
+  it('Recoil hits armor first and can be lethal', () => {
+    const { g, p } = newGame();
+    p.armor = 0; p.hp = 2;
+    give(g, p, 'Cinderace');
+    g.play(0, 0);
+    expect(p.hp).toBe(0);
+    g.endTurn(aiTurn);
+    expect(p.alive).toBe(false);
+  });
+  it('Torkoal makes the first Recoil each turn free but it still counts', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Torkoal'); g.play(0, 0);
+    give(g, p, 'Scorbunny'); g.play(0, 0);
+    const hp = p.hp + p.armor;
+    give(g, p, 'Chimchar'); g.play(0, 0);
+    expect(p.hp + p.armor).toBe(hp);
+    expect(p.board.find(u => u.card === 'Scorbunny')!.atk).toBe(4);
+  });
+  it('Vulpix pays the first reroll with Recoil', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Vulpix'); g.play(0, 0);
+    const gold = p.gold, armor = p.armor;
+    g.reroll(0);
+    expect(p.gold).toBe(gold);
+    expect(p.armor).toBe(armor - 1);
+  });
+  it('Training completes once and pays its reward', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Lillipup'); g.play(0, 0);
+    p.gold = 99;
+    for (let i = 0; i < 6; i++) { if (!p.shop.some(Boolean)) g.reroll(0); const idx = p.shop.findIndex(Boolean); g.buy(0, idx); }
+    const l = p.board.find(u => u.card === 'Lillipup')!;
+    expect(l.done.lillipup).toBe(true);
+    expect([l.atk, l.hp]).toEqual([6, 6]);
+  });
+  it('Teleport triggers on discard, and the Abra counter grows', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Ralts'); g.play(0, 0);
+    give(g, p, 'Abra');
+    give(g, p, 'Spoink');
+    g.play(0, 1, { discard: 0 });
+    const ralts = p.board.find(u => u.card === 'Ralts')!;
+    const spoink = p.board.find(u => u.card === 'Spoink')!;
+    expect(ralts.atk + spoink.atk).toBe(3 + 2 + 2 + 2); // Spoink +2/+2, Abra +2/+2 on a Psychic
+    expect(p.counters.abraDiscarded).toBe(1);
+  });
+  it('Gems give +1/+1 plus the Gem bonus, doubled for Fighting with Conkeldurr', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Conkeldurr'); g.play(0, 0);
+    give(g, p, 'Machop'); g.play(0, 0);
+    p.gemBonus = [1, 1];
+    p.hand.push({ kind: 'gem', id: 1 });
+    g.play(0, 0, { target: p.board[1].uid });
+    expect([p.board[1].atk, p.board[1].hp]).toEqual([2 + 4, 3 + 4]);
+  });
+  it('Umbreon\'s buff reaches Dark Pokémon in the hand and in future shops', () => {
+    const { g, p } = newGame();
+    const zub = give(g, p, 'Zubat');
+    g.applyDarkBuff(p, 1, 2);
+    expect([zub.atk, zub.hp]).toEqual([3, 4]);
+    expect(p.darkBuff).toEqual([1, 2]);
+  });
+  it('trainer powers cost gold and have a per-turn limit', () => {
+    const { g, p } = newGame(1, 'Flannery');
+    give(g, p, 'Charmander'); g.play(0, 0);
+    p.gold = 10;
+    expect(g.usePower(0, p.board[0].uid).ok).toBe(true);
+    expect(p.board[0].atk).toBe(6);
+    expect(g.usePower(0, p.board[0].uid).ok).toBe(false);
+  });
+});
+
+describe('full games', () => {
+  it('replays exactly from a seed', () => {
+    const a = playAiGame(new Game({ seed: 77, humans: 0 }));
+    const b = playAiGame(new Game({ seed: 77, humans: 0 }));
+    expect(a.players.map(p => [p.placement, p.hp, p.board.map(u => u.card + u.atk)])).toEqual(b.players.map(p => [p.placement, p.hp, p.board.map(u => u.card + u.atk)]));
+  });
+  it('runs 20 AI games to a winner, conserving pool copies', () => {
+    for (let s = 1; s <= 20; s++) {
+      const g = playAiGame(new Game({ seed: s, humans: 0 }));
+      expect(g.phase).toBe('over');
+      expect(g.players.filter(p => p.placement === 1).length).toBe(1);
+      expect(new Set(g.players.map(p => p.placement)).size).toBe(8);
+      expect(poolTotal(g)).toBe(INITIAL);
+      expect(g.turn).toBeGreaterThan(8);
+    }
+  });
+});

@@ -342,7 +342,7 @@ export const CARD_FX: Record<string, CardFx> = {
   // ───────────── Normal ─────────────
   Pidgey: { runaway: c => c.shopBuff(c.m, c.m, 'current') },
   Meowth: { runaway: c => c.goldNow(c.m) },
-  Eevee: { runaway: c => c.discover('item', { names: ['Water Stone', 'Fire Stone', 'Leaf Stone', 'Dawn Stone', 'Dusk Stone'] }, 'Eevee: Discover an evolution item') },
+  Eevee: { runaway: c => c.discover('item', {}, 'Eevee: Discover an evolution item') },
   'G-Max Eevee': { rest: c => c.buff(c.others(), 2 * c.m, 2 * c.m) },
   Lillipup: {
     training: training('lillipup', 4, 'buy 4 Pokémon', (_c, ev) => (ev.type === 'buy' ? 1 : 0), c => c.buff(c.self, 3 * c.m, 3 * c.m)),

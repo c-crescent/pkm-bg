@@ -46,7 +46,12 @@ export interface CUnit extends FxUnit {
   gainedHp: number;
 }
 
-export interface CombatOptions { record?: boolean; maxAttacks?: number }
+export interface CombatOptions {
+  record?: boolean;
+  maxAttacks?: number;
+  /** uids whose text and keywords are switched off (balance tests: "vanilla" stand-ins). */
+  mute?: Set<number>;
+}
 
 export class Combat {
   readonly boards: [CUnit[], CUnit[]] = [[], []];
@@ -57,25 +62,27 @@ export class Combat {
   private attacks = 0;
   private maxAttacks: number;
   private duraludonAdj = new Set<CUnit>();
+  private mute: Set<number>;
   turnSide: 0 | 1 = 0;
 
   constructor(readonly sides: [CombatSide, CombatSide], readonly rng: Rng, opts: CombatOptions = {}) {
     this.record = opts.record ?? false;
     this.maxAttacks = opts.maxAttacks ?? 300;
+    this.mute = opts.mute ?? new Set();
     for (const s of [0, 1] as const) {
       this.boards[s] = sides[s].units.map(u => this.makeUnit(u, s));
       const first = this.boards[s][0];
       if (first && sides[s].aceBonus) { first.atk += sides[s].aceBonus; first.hp += sides[s].aceBonus; first.maxHp += sides[s].aceBonus; }
       // Duraludon: Dragons adjacent at the start of combat keep their combat gains.
       this.boards[s].forEach((u, i) => {
-        if (u.card !== 'Duraludon') return;
+        if (u.card !== 'Duraludon' || this.mute.has(u.uid)) return;
         for (const v of [this.boards[s][i - 1], this.boards[s][i + 1]]) if (v && isType(v.card, 'Dragon')) this.duraludonAdj.add(v);
       });
     }
   }
 
   private makeUnit(u: Unit, side: 0 | 1): CUnit {
-    const kw = new Set(unitKeywords(u));
+    const kw = new Set(this.mute.has(u.uid) ? [] : unitKeywords(u));
     return {
       uid: u.uid, card: u.card, atk: u.atk + u.nextCombatAtk, hp: u.hp, maxHp: u.hp, shiny: u.shiny, side,
       kw, startKw: new Set(kw), taught: [...u.taught], src: u, revived: false, raged: false, dead: false,
@@ -95,7 +102,7 @@ export class Combat {
   living(side: 0 | 1): CUnit[] { return this.boards[side].filter(u => !u.dead && u.hp > 0); }
   extraTimes(side: 0 | 1, kind: TriggerKind): number {
     let n = 0;
-    for (const u of this.living(side)) if (CARD_FX[u.card]?.extra === kind) n = Math.max(n, u.shiny ? 2 : 1);
+    for (const u of this.living(side)) if (CARD_FX[u.card]?.extra === kind && !this.mute.has(u.uid)) n = Math.max(n, u.shiny ? 2 : 1);
     return n;
   }
 
@@ -120,6 +127,7 @@ export class Combat {
   // ───── events ─────
   emit(side: 0 | 1, ev: GameEvent) {
     for (const u of this.living(side)) {
+      if (this.mute.has(u.uid)) continue;
       const fx = CARD_FX[u.card];
       const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
       if (h) h(this.ctx(u, u.shiny ? 2 : 1), ev);
@@ -141,6 +149,7 @@ export class Combat {
   }
 
   runTrigger(u: CUnit, kind: TriggerKind) {
+    if (this.mute.has(u.uid)) return;
     const fx = CARD_FX[u.card];
     const fns: ((c: Ctx) => void)[] = [];
     const own = fx?.[kind] as ((c: Ctx) => void) | undefined;

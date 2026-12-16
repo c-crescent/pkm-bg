@@ -57,6 +57,7 @@ function itemScore(g: Game, p: Player, name: string): number {
   const fx = ITEM_FX[name];
   if (fx.target && !p.board.length) return -100;
   if (fx.discard1) return -100; // keep it simple: the AI doesn't plan discards with items
+  if ((name === 'Charcoal' && !safeRecoil(p, 1)) || (name === 'Life Orb' && !safeRecoil(p, 3))) return -100;
   const map: Record<string, number> = {
     Potion: 4, 'X Attack': 3, 'Super Potion': 8, 'Exp. Share': p.board.length * 2, 'Exp. Candy XL': 20,
     'Sitrus Berry': 6, 'Amulet Coin': 3, 'Full Restore': 5, 'Rare Candy': 14, 'Poké Ball': 6, 'Great Ball': 10, 'Master Ball': 16,
@@ -91,6 +92,9 @@ function resolvePending(g: Game, p: Player) {
   }
 }
 
+/** Recoil can be lethal: don't pay it near 0 HP. */
+export function safeRecoil(p: Player, n: number): boolean { return p.hp + p.armor > n + 4; }
+
 function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   const fx = CARD_FX[u.card];
   const args: PlayArgs = {};
@@ -115,7 +119,7 @@ function playHand(g: Game, p: Player): boolean {
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit') as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
-    const top = units[0];
+    const top = units.find(x => { const r = CARD_FX[x.h.unit.card]?.recoil; return !r || safeRecoil(p, r[0]); });
     if (top) {
       if (p.board.length < RULES.boardSize) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -188,7 +192,9 @@ export function aiTurn(g: Game, p: Player) {
       const tgt = bestTarget(p, u => p.trainer !== 'Erika' || isType(u.card, 'Grass'));
       if (g.usePower(p.id, tgt?.uid).ok) continue;
     }
-    if (p.gold >= RULES.rerollCost && rerolls < maxRerolls && (p.gold >= RULES.buyCost + 1 || p.board.some(u => u.card === 'Vulpix'))) {
+    const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
+    if (vulpix && !safeRecoil(p, 1)) break;
+    if (p.gold >= RULES.rerollCost && rerolls < maxRerolls && (p.gold >= RULES.buyCost + 1 || vulpix)) {
       rerolls++;
       if (g.reroll(p.id).ok) continue;
     }
