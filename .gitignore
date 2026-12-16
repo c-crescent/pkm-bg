@@ -1,0 +1,7 @@
+# Blizzard's card text: local design reference only, don't publish.
+# To re-download, see docs/reference/README.md
+docs/reference/hsbg-cards.json
+
+# Python cache
+__pycache__/
+*.pyc
