@@ -375,27 +375,23 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .box i { position: absolute; left: 0; right: 0; height: 50%; display: flex; justify-content: center; font-style: normal; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #dff3ff; text-shadow: 0 1px 2px #000;
   background: repeating-linear-gradient(90deg, #ffffff14 0 1px, transparent 1px calc(var(--w) * .2)), repeating-linear-gradient(0deg, #ffffff14 0 1px, transparent 1px calc(var(--w) * .2)), linear-gradient(115deg, #ffffff38 0 18%, transparent 18% 26%, #ffffff1f 26% 32%, transparent 32%), #2a6f9e7a; }
 .box .lid { top: 0; border-bottom: calc(var(--w) * .035) solid #bfe6ff; }
-.box .base { bottom: 0; align-items: center; padding-top: calc(var(--w) * .12); border-top: calc(var(--w) * .035) solid #7fb4d6; }
+.box .base { bottom: 0; align-items: flex-start; padding-top: calc(var(--w) * .2); line-height: 1; /* Between the clasp and the stats. */ border-top: calc(var(--w) * .035) solid #7fb4d6; }
 .box .clasp { --c: calc(var(--w) * .36); position: absolute; left: 50%; top: 50%; width: var(--c); height: var(--c); margin: calc(var(--c) / -2); display: grid; place-items: center; border-radius: 50%; border: calc(var(--w) * .035) solid #12202e;
   background: radial-gradient(circle, #f7fbff 0 46%, #12202e 47% 56%, transparent 57%), linear-gradient(#e0404a 50%, #f2f5fa 50%); color: #12202e; font-size: calc(var(--w) * .17); line-height: 1; box-shadow: 0 2px 6px #000a; }
 .card.boxed { border-color: #7cc4ff; cursor: default; }
 .card.boxed .sprite { filter: grayscale(.6); }
-.card.boxed .tier, .card.unboxing .tier { z-index: 1; }
-.card.boxed :is(.stats, .kws, .edge, .emblems) { filter: grayscale(.8) brightness(.65); }
 .boxed-note { color: #a9dcff; }
 /* Shut: after the card has landed in the hand. */
 .arrived.boxed .lid { animation: lid .4s cubic-bezier(.5, 0, .9, .5) calc(var(--d) + .5s) backwards; }
 .arrived.boxed .base { animation: base .4s cubic-bezier(.5, 0, .9, .5) calc(var(--d) + .5s) backwards; }
 .arrived.boxed .clasp { animation: clasp .35s ease-out calc(var(--d) + .9s) backwards; }
-.arrived.boxed .sprite, .arrived.boxed :is(.stats, .kws, .edge, .emblems) { animation: wake .4s calc(var(--d) + .5s) backwards; }
+.arrived.boxed .sprite { animation: wake .4s calc(var(--d) + .5s) backwards; }
 /* Open: the clasp wobbles like a Poké Ball, pops, and the doors part. */
 .card.unboxing { animation: unboxed 1.7s both; }
 .unboxing .clasp { animation: wobble 1s var(--d) both; }
 .unboxing .lid { animation: lid .45s cubic-bezier(.2, .7, .3, 1) calc(var(--d) + .85s) reverse both; }
 .unboxing .base { animation: base .45s cubic-bezier(.2, .7, .3, 1) calc(var(--d) + .85s) reverse both; }
 .unboxing .sprite { animation: burst .8s calc(var(--d) + .85s) backwards; }
-.unboxing :is(.stats, .kws, .edge, .emblems) { animation: stir .4s calc(var(--d) + .85s) backwards; }
-@keyframes stir { from { filter: grayscale(.8) brightness(.65); } }
 @keyframes lid { from { transform: translateY(-101%); } to { transform: none; } }
 @keyframes base { from { transform: translateY(101%); } to { transform: none; } }
 @keyframes clasp { from { transform: scale(2.2); opacity: 0; } }

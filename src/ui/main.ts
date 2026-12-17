@@ -144,7 +144,7 @@ const statBadges = (atk: number, hp: number, maxHp = hp) => h('div', { class: 's
 const isWide = (atk: number, hp: number) => (Math.max(atk, hp) > 99 ? 'wide' : '');
 
 /** Compact card for the field: art, tier, lasting effects on its edges and stats. Name, types and text are in the popup. */
-function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
+function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; /** Over the art but behind the stats and effects. */ cover?: Kid; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
   const c = card(o.name);
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
@@ -152,6 +152,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
     ...o.props,
   },
   sprite(c.dex, !!o.shiny, c.name),
+  o.cover,
   edgeEffects(o.name, kws, o.taught),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
   kws.includes('effectImmune') ? h('div', { class: 'kws' }, MAGIC_GUARD) : null,
@@ -161,7 +162,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
 }
 
 const turnsLeft = (boxed: number) => { const n = boxed - g().turn; return `${n} turn${n === 1 ? '' : 's'}`; };
-/** Boxed: two glass doors shut over the card, held by a Poké Ball clasp that counts down the turns left. */
+/** Boxed: two glass doors shut over the art, held by a Poké Ball clasp that counts down the turns left. */
 function boxDoors(boxed?: number) {
   return h('div', { class: 'box', role: 'img', 'aria-label': boxed ? `Boxed, opens in ${turnsLeft(boxed)}` : 'Unboxed' },
     h('i', { class: 'lid' }), h('i', { class: 'base' }, 'Boxed'),
@@ -171,7 +172,7 @@ function boxDoors(boxed?: number) {
 function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false, outlet: Kid = null) {
   const tr = CARD_FX[u.card]?.training;
   const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`) : null;
-  return pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, extra: [prog, boxed || opening ? boxDoors(boxed) : null, outlet] });
+  return pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog, outlet] });
 }
 
 const itemClass = (d: ItemDef) => (d.kind === 'Type' ? `tb-${d.type} ${spellClass(d.type!)}` : spellClass(d.kind));
