@@ -1074,20 +1074,32 @@ function handCardEl(hc: HandCard, i: number, props: Record<string, unknown>, cls
   return itemCard(hc.item, `hand-${i}-${hc.item}`, cls, props, actions);
 }
 
-/** One coin per money you can have this turn. Spent coins fade, and stay visible as empty slots. */
-function coinStrip(p: Player) {
+/** The most coins the strip draws. Money past this shows only in the count. */
+const COIN_SLOTS = 10;
+
+/**
+ * Your money in its own strip: up to ten coins, and "now / most this turn" beside them. Spent coins stay
+ * as empty slots. Only a coin among the first ten fades when it is spent: spending down from 12 to 10
+ * changes the count but no coin.
+ */
+function moneyBar(p: Player) {
   const m = ui.money, turn = g().turn;
   if (m.turn !== turn) ui.money = { turn, now: p.gold, from: p.gold, at: 0 };
   else if (m.now !== p.gold) ui.money = { turn, now: p.gold, from: Math.max(m.now, p.gold), at: Date.now() };
   const { from, at } = ui.money;
-  const max = Math.max(p.gold, Math.min(RULES.goldCap, RULES.startGold + Math.max(1, turn) - 1) + p.maxGoldBonus);
+  const max = Math.max(p.gold, g().moneyMax(p));
   const elapsed = Date.now() - at;
-  return h('div', { class: 'coins', role: 'img', 'aria-label': `${p.gold} of ${max} money`, style: `--per:${max > 12 ? Math.ceil(max / 2) : 6}` },
-    Array.from({ length: Math.max(max, elapsed < 700 ? from : 0) }, (_, i) => {
+  const shown = Math.min(max, COIN_SLOTS);
+  return h('div', { class: 'ctrl money-bar', role: 'img', 'aria-label': `${p.gold} of ${max} money` },
+    h('div', { class: 'coins' }, Array.from({ length: shown }, (_, i) => {
       const fading = i >= p.gold && i < from && elapsed < 700;
       return h('span', { class: i < p.gold ? '' : fading ? 'spent fading' : 'spent', style: fading ? `animation-delay:${-elapsed}ms` : null });
-    }));
+    })),
+    h('div', { class: 'money-count' }, h('b', {}, p.gold), h('small', {}, ` / ${max}`)));
 }
+
+/** Your status above your money, as one cell of the right-hand column. */
+const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, money);
 
 function recruitScreen() {
   const game = g(), p = me();
@@ -1120,8 +1132,8 @@ function recruitScreen() {
     power && pinfo ? inspectable(h('button', { class: `power ${usable ? '' : 'off'}`, 'aria-disabled': usable ? null : 'true', onclick: usePower },
       h('span', { class: 'power-label' }, power.power), power.kind === 'active' ? coin(power.cost) : null),
     'power', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
-      : h('button', { class: 'power off', disabled: true }, h('span', { class: 'power-label' }, 'Trainer power')),
-    coinStrip(p));
+      : h('button', { class: 'power off', disabled: true }, h('span', { class: 'power-label' }, 'Trainer power')));
+  const youCol = youColumn(youPanel, moneyBar(p));
 
   const shopZone = dropZone(d => { if (d.from === 'board') act(game.sell(0, p.board[d.idx].uid)); }, d => d.from === 'board');
   const unfilled = game.phase === 'trainer';
@@ -1198,8 +1210,8 @@ function recruitScreen() {
   const side = h('div', { class: 'side' }, lobby(), menu());
 
   return h('div', { class: 'recruit' },
-    ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youPanel)
-      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youPanel, flowBanner()),
+    ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youCol)
+      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, flowBanner()),
     ui.view === 'trainer' ? trainerModal() : pendingModal(p), peekModal());
 }
 
@@ -1242,7 +1254,7 @@ const fainting = new Map<number, number>();
  */
 let kept: HTMLElement[] = [];
 function keepTable() {
-  kept = ['.side', '.hand', '.you'].map(q => app.querySelector<HTMLElement>(q)!);
+  kept = ['.side', '.hand', '.you', '.money-bar'].map(q => app.querySelector<HTMLElement>(q)!);
   kept.forEach(el => el.querySelectorAll('[data-grab]').forEach(x => x.removeAttribute('data-grab')));
   const power = kept[2].querySelector<HTMLButtonElement>('.power')!;
   power.disabled = true;
@@ -1415,7 +1427,7 @@ function combatScreen() {
   const done = ui.frame >= frames.length - 1;
   const lost = pr.result.winner === foeSide, won = pr.result.winner === mySide;
   const zone = (cls: string, label: Kid, s: number) => h('div', { class: cls }, h('div', { class: 'zone-label' }, label), row(s));
-  const [side, hand, you] = kept;
+  const [side, hand, you, money] = kept;
 
   // Both health totals are from the start of the fight until the loser takes the hit.
   const [mine, theirs] = mySide === 0 ? pr.vitals : [pr.vitals[1]!, pr.vitals[0]];
@@ -1441,7 +1453,7 @@ function combatScreen() {
       zone('shop', '\u00a0', foeSide),
       zone('board', me().name, mySide),
       h('i', { class: 'ball' }), null),
-    foePanel, playback, hand, you));
+    foePanel, playback, hand, youColumn(you, money)));
 }
 
 // ───────────────────────── game over ─────────────────────────
