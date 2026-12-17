@@ -48,8 +48,8 @@ export const RULES = {
   itemSlots: [1, 1, 1, 1, 2, 2],
   copies: [18, 15, 13, 11, 9, 6],
   budget: [6, 8, 10, 12, 15, 18],
-  earlyDamageCap: 5,
-  earlyDamageTurns: 4,
+  /** The most damage one combat can deal to a player. No limit once only the top 4 are left. */
+  damageCap: (turn: number, playersLeft: number) => (playersLeft <= 4 ? Infinity : turn < 4 ? 5 : turn < 8 ? 10 : 15),
   players: 8,
   timer: (turn: number) => Math.min(90, 45 + 5 * (turn - 1)),
 };

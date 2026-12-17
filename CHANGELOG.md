@@ -8,6 +8,7 @@
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
 
 ### Changed
+- The damage cap now lasts until the top 4. One combat deals at most 5 damage on turns 1–3, 10 on turns 4–7 and 15 from turn 8, and the cap is gone once 4 or fewer players are left. Before, it was 5 on turns 1–4 and then nothing.
 - The reward for evolving is now a Present card in your hand instead of a Discover on the spot. Play it whenever you like to Discover a Pokémon. Its badge is set when you evolve (one above yours at that moment) and doesn't go up while you keep it. It takes up a hand slot, and is lost if your hand is full when you evolve.
 - Dragging a card out of the shop buys it once a third of the card is below the line. Before, only the cursor counted, so a card held by its top could be well onto the board and still go back.
 

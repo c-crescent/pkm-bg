@@ -169,7 +169,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 5. A Pokémon at 0 HP or below **faints**, and its Aftermath effects resolve.
 6. Sides alternate until one board is empty, or both are (a draw).
 7. **Player damage** = winner's badge tier + the badge tiers of the winner's surviving Pokémon. A draw deals no damage.
-8. **Early damage cap:** player damage is capped on early turns (draft: **max 5 damage on turns 1–4**). After that it's uncapped.
+8. **Damage cap:** one combat deals at most **5 damage on turns 1–3, 10 on turns 4–7, and 15 from turn 8**. The cap is gone once **4 or fewer players** are left when combat starts, whatever the turn. Recoil isn't capped.
 
 ### 6.1a Combat edge rules
 - **Full board:** a summon (an Aftermath spawn, a token) with no free slot **fizzles**. Summons appear to the right of where the source unit was. Sturdy (Reborn) returns the unit to its own slot after its Aftermath, or not at all if the board is full.

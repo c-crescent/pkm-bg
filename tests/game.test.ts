@@ -827,6 +827,27 @@ describe('Boxed cards', () => {
   });
 });
 
+describe('damage cap (GDD §6.1)', () => {
+  it('is 5, then 10 from turn 4 and 15 from turn 8, until the top 4', () => {
+    const caps = (left: number) => [1, 3, 4, 7, 8, 20].map(t => RULES.damageCap(t, left));
+    expect(caps(8)).toEqual([5, 5, 10, 10, 15, 15]);
+    expect(caps(5)).toEqual(caps(8));
+    expect(caps(4)).toEqual(Array(6).fill(Infinity));
+  });
+  it.each([[1, 8, 5], [3, 8, 5], [4, 8, 10], [7, 8, 10], [8, 8, 15], [12, 6, 15], [12, 4, 48], [2, 4, 48]])(
+    'on turn %i with %i players left, a 48-damage win deals %i', (turn, left, dealt) => {
+      const { g, p } = newGame();
+      g.turn = turn;
+      g.players.forEach((q, i) => { q.board = []; q.hp = 1000; q.armor = 0; q.alive = i < left; });
+      p.badge = 6;
+      p.board = SHOP_CARDS.filter(c => c.badge === 6).slice(0, 7).map(c => g.newUnit(c.name)); // All different, so none evolve.
+      const fight = g.endTurn().find(x => x.a === 0 || x.b === 0)!;
+      expect(fight.result.damage).toBe(48);
+      expect(fight.damage).toBe(dealt);
+      expect(g.players[fight.damageTo!].hp).toBe(1000 - dealt);
+    });
+});
+
 describe('fight history', () => {
   it('keeps each player\'s last 5 combats, seen from their own side', () => {
     const { g } = newGame(3);

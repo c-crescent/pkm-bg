@@ -361,7 +361,7 @@ export class Game {
 
   private combatPhase(): Pairing[] {
     const out: Pairing[] = [];
-    const cap = this.turn <= RULES.earlyDamageTurns ? RULES.earlyDamageCap : Infinity;
+    const cap = RULES.damageCap(this.turn, this.alive().length);
     const pairs = this.pair();
     for (const [a, b] of pairs) {
       const record = this.opts.record === true || (this.opts.record === 'human' && (a.human || (b !== 'ghost' && b.human)));
