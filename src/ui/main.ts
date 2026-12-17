@@ -1734,7 +1734,7 @@ function recruitScreen() {
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'end', onclick: endTurn }, 'End turn', ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
+    h('button', { class: 'end', onclick: endTurn }, h('span', { class: 'end-label' }, 'End turn'), ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
 
   const hand = h('div', { class: 'hand' },
     h('div', { class: 'zone-label' }, `Hand ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the board to play')),
@@ -2054,8 +2054,10 @@ function combatScreen() {
     foe ? inspectable(skillTile(foe.trainer, { show: true }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer } }) : null, '☠');
 
   const playback = h('div', { class: 'ctrl' },
-    h('div', { class: 'speeds' }, [1, 2, 4].map(s => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } }, `×${s}`))),
-    h('button', { disabled: done, onclick: () => { clearCombatFx(); ui.frame = frames.length - 1; finishCombat(); } }, 'Skip'));
+    h('div', { class: 'speeds' }, [1, 2, 4].map((s, i) => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, 'aria-label': `Speed ×${s}`, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } },
+      h('span', { class: 'glyph' }, Array.from({ length: i + 1 }, () => h('i', { class: 'tri' }))), h('span', { class: 'rate' }, `×${s}`)))),
+    h('button', { class: 'skip', disabled: done, onclick: () => { clearCombatFx(); ui.frame = frames.length - 1; finishCombat(); } },
+      h('span', { class: 'glyph' }, h('i', { class: 'tri' }), h('i', { class: 'tri' }), h('i', { class: 'bar' })), 'Skip'));
 
   return h('div', { class: 'recruit combat' },
     table(side, playField(
@@ -2115,8 +2117,11 @@ function updateTimer() {
   const el = document.getElementById('timer');
   if (!el || ui.view !== 'recruit') return;
   const left = Math.max(0, Math.ceil((ui.timerEnd - Date.now()) / 1000));
-  el.textContent = `${left}s`;
-  el.parentElement!.classList.toggle('low', left <= 10);
+  el.textContent = `${left}`;
+  // The ring around the count drains with the time left.
+  const end = el.parentElement!;
+  end.style.setProperty('--left', String(Math.max(0, Math.min(1, (ui.timerEnd - Date.now()) / (RULES.timer(g().turn) * 1000)))));
+  end.classList.toggle('low', left <= 10);
 }
 
 setInterval(() => {
