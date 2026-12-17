@@ -1451,6 +1451,10 @@ function newGame() {
 
 function startTimer() { ui.timerEnd = Date.now() + RULES.timer(g().turn) * 1000; }
 
+/** A player's armor and HP in the list. The heart shows how much of the starting HP is left. */
+const lobbyHealth = (hp: number, armor: number) => h('div', { class: 'stats lobby-health', style: `--full:${fullness(hp, RULES.startHp)}`, role: 'img', 'aria-label': `${hp} HP, ${armor} armor` },
+  armor ? h('span', { class: 'armor' }, armor) : null, h('span', { class: 'hp' }, hp));
+
 function lobby() {
   const ps = [...g().players].sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || b.hp + b.armor - (a.hp + a.armor));
   const last = new Map<number, string>();
@@ -1472,7 +1476,7 @@ function lobby() {
     },
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
-    h('div', { class: 'hpbar' }, h('div', { class: 'hpfill', style: { width: `${Math.max(0, p.hp) / RULES.startHp * 100}%` } }), h('span', {}, `${Math.max(0, p.hp)}${p.armor ? ` +${p.armor}` : ''}`)),
+    lobbyHealth(Math.max(0, p.hp), p.armor),
     last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
   );
   markLog(el);

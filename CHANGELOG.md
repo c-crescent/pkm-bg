@@ -9,6 +9,7 @@
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
 
 ### Changed
+- The player list on the left now shows each player's armor as a blue shield and HP as a red heart that drains, in place of the health bar.
 - A Boxed card's Atk, HP and effects now sit in front of the glass at full brightness, so you can read them while it is shut.
 - A Pokémon's Atk is now an orange burst and its HP a red heart, so they differ by shape as well as color. In combat the heart drains as the Pokémon loses HP.
 - Atk, HP and damage of 1,000 or more are shortened on cards: 1231 shows as 1k2 and 33747 as 33k. The large card also gives the exact numbers.

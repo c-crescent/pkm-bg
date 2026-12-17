@@ -1,6 +1,7 @@
 /**
- * The Atk and HP badges: a burst and a heart, cut like the tier gems. The heart drains as a Pokémon loses HP.
- * Both are drawn once as CSS images (see .stats in style.css), so a badge holds nothing but its number.
+ * The Atk, HP and armor badges: a burst, a heart and a shield, cut like the tier gems. The heart drains as HP is lost.
+ * They are drawn once as CSS images (see .stats in style.css), so a badge holds nothing but its number.
+ * Cards show Atk and HP, and the player list shows armor and HP.
  */
 type Pt = [number, number];
 const C = 24;
@@ -14,7 +15,7 @@ export function crunch(n: number): string {
   return `${Math.floor(n / unit)}${'kmb'[i]}${tenth || ''}`;
 }
 
-/** How much of the heart is full. Any damage shows, and only a Pokémon at 0 HP has an empty one. */
+/** How much of the heart is full. Any damage shows, and only 0 HP leaves it empty. */
 export function fullness(hp: number, max: number): number {
   return hp >= max ? 1 : hp <= 0 ? 0 : Math.min(.9, Math.max(.12, hp / max));
 }
@@ -24,6 +25,7 @@ const BURST: Pt[] = Array.from({ length: 16 }, (_, i) => {
   return [C + r * Math.cos(a), C + r * Math.sin(a)];
 });
 const HEART: Pt[] = [[24, 9], [30, 3], [38, 1.5], [45, 6], [48, 14], [46, 23], [39, 33], [24, 47], [9, 33], [2, 23], [0, 14], [3, 6], [10, 1.5], [18, 3]];
+const SHIELD: Pt[] = [[24, 0], [34, 4], [46, 5], [46, 24], [42, 34], [34, 42], [24, 48], [14, 42], [6, 34], [2, 24], [2, 5], [14, 4]];
 
 const points = (pts: Pt[]) => pts.map(p => p.map(v => v.toFixed(1)).join()).join(' ');
 const image = (body: string) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 54 54" preserveAspectRatio="none" stroke-linejoin="round">${body}</svg>`)}")`;
@@ -39,5 +41,5 @@ function cut(pts: Pt[], color: string): string {
   return image(`<polygon points="${points(pts)}" stroke="#10131c" stroke-width="6"/><polygon points="${points(pts)}" fill="${color}" stroke="#f4f0dc" stroke-width="1.8"/>${facets}`);
 }
 
-export const statCss = () => `:root{--burst:${cut(BURST, '#e07a08')};--heart:${cut(HEART, '#d81f3a')};--heart-empty:${cut(HEART, '#4a1f2b')};`
+export const statCss = () => `:root{--burst:${cut(BURST, '#e07a08')};--heart:${cut(HEART, '#d81f3a')};--heart-empty:${cut(HEART, '#4a1f2b')};--shield:${cut(SHIELD, '#3f78d0')};`
   + `--heart-ring:${image(`<polygon points="${points(HEART)}" fill="none" stroke="#6df0a0" stroke-width="5"/>`)}}`;
