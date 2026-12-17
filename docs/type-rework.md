@@ -216,7 +216,7 @@ First cards (draft text):
 | Ripen | Serperior | 5 | After you play a Grass Pokémon (this one included), Grass Pokémon in the Mart have +2/+2 for the rest of the game. |
 | Absorb | Treecko | 1 | Send Out: gain +1/+1 for each Grass Pokémon in the Mart. |
 | Absorb | Grovyle | 3 | Send Out, and after you play 3 Grass Pokémon: Absorb. |
-| Absorb | Sceptile | 5 | Send Out, and after you play 2 Grass Pokémon: Absorb. |
+| Absorb | Sceptile | 5 | Send Out, and after you play 2 Grass Pokémon: Absorb the Mart Pokémon with the most HP. |
 
 ### Fuel cards (draft ideas)
 

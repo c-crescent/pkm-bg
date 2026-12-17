@@ -68,8 +68,8 @@ export interface Ctx {
   /** Reads or raises a counter; `turn:` ones reset each turn. Combat only reads them. */
   counter(key: string, delta?: number): number;
   recoil(n: number): void;
-  /** Asks which shop Pokémon `into` absorbs. */
-  absorb(into: FxUnit): void;
+  /** Asks which shop Pokémon `into` absorbs, or with `mostHp` takes the one with the most HP. */
+  absorb(into: FxUnit, mostHp?: boolean): void;
   discover(kind: 'pokemon' | 'item', filter: { maxBadge?: number; badge?: number; types?: PType[]; names?: string[] }, title: string, then?: (name: string) => void): void;
   choose(title: string, options: string[], then: (choice: number) => void): void;
   addItem(name: string): void;
@@ -162,6 +162,10 @@ const SPLASH: MoveFx = { name: 'Splash', text: 'It does nothing.', aimed: false,
 const ripen = (n: number): Fx => c => c.shopBuff(n * c.m, n * c.m);
 const ripenOnGrass = (n: number): Handlers['play'] => (c, ev) => { if (c.is(ev.unit, 'Grass')) c.shopBuff(n * c.m, n * c.m); };
 const absorb: Fx = c => times(c.m, () => c.absorb(c.self));
+const absorbHp: Fx = c => times(c.m, () => c.absorb(c.self, true));
+const absorbHpEvery = (n: number): Handlers['play'] => (c, ev) => {
+  if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Grass') && c.progress(c.self, 'grass', 1) % n === 0) absorbHp(c);
+};
 const absorbEvery = (n: number): Handlers['play'] => (c, ev) => {
   if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Grass') && c.progress(c.self, 'grass', 1) % n === 0) absorb(c);
 };
@@ -240,7 +244,7 @@ export const CARD_FX: Record<string, CardFx> = {
   // ───────────── Grass: shop buffs, Absorb, Sunkern, Runaway ─────────────
   Treecko: { sendOut: c => { const n = c.shopCount('Grass') * c.m; if (n) c.buff(c.self, n, n); } },
   Grovyle: { sendOut: absorb, on: { play: absorbEvery(3) } },
-  Sceptile: { sendOut: absorb, on: { play: absorbEvery(2) } },
+  Sceptile: { sendOut: absorbHp, on: { play: absorbHpEvery(2) } },
   Rowlet: { sendOut: c => c.buff(c.target(u => u.uid !== c.self.uid && c.is(u, 'Grass')), c.m, c.m), target: (c, u) => u.uid !== c.self.uid && c.is(u, 'Grass') },
   Dartrix: { sendOut: c => c.buff(rest(c, 'Grass'), c.m, c.m) },
   Decidueye: { sendOut: c => c.buff(ours(c, 'Grass', 'Psychic'), 3 * c.m, 3 * c.m), teleport: c => c.buff(ours(c, 'Grass', 'Psychic'), 3 * c.m, 3 * c.m) },

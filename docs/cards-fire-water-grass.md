@@ -67,7 +67,7 @@
 | Flapple | 4 | Grass/Dragon | 5/3 | Runaway: get a Sunkern. Whenever you use a Mart item, Grass Pokémon in the Mart have +1 Atk for the rest of the game. |
 | Appletun | 4 | Grass/Dragon | 3/5 | Runaway: get a Sunkern. Whenever you use a Mart item, Grass Pokémon in the Mart have +1 HP for the rest of the game. |
 | Larvesta | 4 | Grass/Fire | 4/5 | Whenever you reroll, give Fire and Grass Pokémon in the new Mart +1/+1. |
-| Sceptile | 5 | Grass | 5/5 | Send Out, and after you play 2 Grass Pokémon: Absorb. |
+| Sceptile | 5 | Grass | 5/5 | Send Out, and after you play 2 Grass Pokémon: Absorb the Mart Pokémon with the most HP. |
 | Decidueye | 5 | Grass/Psychic | 5/6 | Send Out and Teleport: give your Grass and Psychic Pokémon +3/+3. |
 | Serperior | 5 | Grass | 4/6 | After you play a Grass Pokémon (this one included), Grass Pokémon in the Mart have +2/+2 for the rest of the game. |
 | Volcarona | 6 | Grass/Fire | 6/8 | Whenever you reroll, give Fire and Grass Pokémon in the new Mart +3/+3. |

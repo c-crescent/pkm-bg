@@ -365,16 +365,20 @@ describe('Grass', () => {
     const { g, p } = newGame();
     const total = poolTotal(g);
     give(g, p, 'Sceptile');
+    const hp = (x: typeof p.shop[number]) => SHOP_CARDS.find(c => c.name === x!.card)!.hp + x!.hp;
+    const bi = p.shop.reduce((b, x, j) => (hp(x) > hp(p.shop[b]) ? j : b), 0);
+    const base = SHOP_CARDS.find(c => c.name === p.shop[bi]!.card)!, bonus = p.shop[bi]!;
     g.play(0, 0);
-    const s = p.board[0], slot = p.shop[1]!, base = SHOP_CARDS.find(c => c.name === slot.card)!;
-    expect(p.pending[0]).toMatchObject({ kind: 'absorb', uid: s.uid });
-    g.choose(0, 1);
-    expect(stats(s)).toEqual([5 + base.atk, 5 + base.hp]);
-    expect([p.shop[1], poolTotal(g)]).toEqual([null, total]);
+    const s = p.board[0];
+    expect(p.pending.length).toBe(0);
+    expect(stats(s)).toEqual([5 + base.atk + bonus.atk, 5 + base.hp + bonus.hp]);
+    expect([p.shop[bi], poolTotal(g)]).toEqual([null, total]);
+    const left = p.shop.filter(Boolean).length;
+    g.addCard(p, 'Sunkern'); g.play(0, 0);
+    expect(p.shop.filter(Boolean).length).toBe(left);
     g.addCard(p, 'Sunkern'); g.play(0, 0);
     expect(p.pending.length).toBe(0);
-    g.addCard(p, 'Sunkern'); g.play(0, 0);
-    expect(p.pending.length).toBe(1);
+    expect(p.shop.filter(Boolean).length).toBe(left - 1);
   });
   it('3 Sunkern become a Sunflora with a Present', () => {
     const { g, p } = newGame();

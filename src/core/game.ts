@@ -829,6 +829,13 @@ export class Game {
     }
   }
 
+  /** Absorbs the Mart Pokémon with the most HP, without asking. */
+  absorbMostHp(p: Player, into: Unit) {
+    const hp = (s: ShopSlot | null) => (s ? card(s.card).hp + s.hp : -1);
+    const i = p.shop.reduce((best, s, j) => (hp(s) > hp(p.shop[best]) ? j : best), 0);
+    if (p.shop[i]) this.absorb(p, into, i);
+  }
+
   /** Asks for a shop Pokémon to absorb. `null` takes the one with the most stats. */
   private askAbsorb(p: Player, into: Unit) {
     if (!p.shop.some(Boolean)) return;
@@ -957,6 +964,20 @@ export class Game {
   /** Owned copies of a card that can still evolve, board first then hand, left to right. */
   private evolvable(p: Player, name: string): Unit[] {
     return [...p.board, ...this.readyUnits(p)].filter(u => u.card === name && !u.shiny && !card(u.card).special);
+  }
+
+  /** True when buying this Mart Pokémon (kind 'shop') or item (kind 'itemShop') would trigger an evolution right away. */
+  completesEvolution(p: Player, kind: 'shop' | 'itemShop', i: number): boolean {
+    if (kind === 'itemShop') {
+      const s = p.itemShop[i];
+      const def = s && item(s.item);
+      return !!def && def.kind === 'Evolution' && (def.evolutions ?? []).some(e => this.evolvable(p, e.from).length >= 2);
+    }
+    const s = p.shop[i];
+    if (!s) return false;
+    const owned = this.evolvable(p, s.card).length;
+    if (owned >= 2) return true;
+    return owned >= 1 && p.hand.some(h => h.kind === 'item' && (item(h.item).evolutions ?? []).some(e => e.from === s.card));
   }
 
   private removeOwned(p: Player, units: Unit[]) {
@@ -1200,7 +1221,7 @@ export class Game {
         p.counters[key] = (p.counters[key] ?? 0) + d; return p.counters[key];
       },
       recoil: n => g.recoil(p, n),
-      absorb: into => g.askAbsorb(p, into as Unit),
+      absorb: (into, mostHp) => (mostHp ? g.absorbMostHp(p, into as Unit) : g.askAbsorb(p, into as Unit)),
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
       choose: (title, options, then) => { p.pending.push({ kind: 'option', title, card: self.card, options, resolve: then }); },
       addItem: n => { g.addToHand(p, { kind: 'item', item: n, id: g.newId() }); },

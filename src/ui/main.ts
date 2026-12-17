@@ -1759,7 +1759,7 @@ function recruitScreen() {
       goods.map((s, i) => s
         ? pokemonCard({
           name: s.card, atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp,
-          cls: `${step === 'shop' ? 'pickable' : ''} ${s.frozen ? 'iced' : ''}`,
+          cls: `${step === 'shop' ? 'pickable' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''}`,
           key: `shop-${i}-${s.card}`,
           info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp] } },
           extra: costCoin(game.buyCost(p, s)),
@@ -1767,7 +1767,7 @@ function recruitScreen() {
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
       items.map((s, i) => s
-        ? itemCard(s.item, `item-${i}-${s.item}`, s.frozen ? 'iced' : '', { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })) }, undefined, true)
+        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })) }, undefined, true)
         : unfilled ? h('div', { class: 'card empty item' }) : null),
     ));
 
