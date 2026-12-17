@@ -31,7 +31,7 @@ type Detail =
   | { kind: 'gem' }
   | { kind: 'trainer'; name: string };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** A player's most common type and recent combats, shown under their trainer. */ types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** A player's name and badge, most common type and recent combats, shown under their trainer. */ who?: string; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 const app = document.getElementById('app')!;
@@ -50,7 +50,6 @@ const ui = {
   /** When the loser of the fight took the hit, or 0 while it is still coming. */
   blow: 0,
   playing: null as number | null,
-  peek: null as number | null,
   log: false,
   /** The Pokédex, open in place of the field and hand. Its filters are kept while it is shut. */
   dex: false,
@@ -294,14 +293,14 @@ let drag: DragData | null = null;
 let pop: { key: string; pinned: boolean } | null = null;
 let pointer = { touch: false, x: -1, y: -1 };
 
-function inspectable(el: HTMLElement, key: string, info: Info, tap = true) {
+function inspectable(el: HTMLElement, key: string, info: Info) {
   el.dataset.key = key;
   infos.set(el, info);
   el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !drag) openPop(el, false); });
   el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !pop?.pinned) closePop(); });
   if (info.kwOnly) holdForKeywords(el);
   // While the game is asking for a pick, tapping a valid card picks it instead.
-  else if (tap) el.addEventListener('click', e => {
+  else el.addEventListener('click', e => {
     if (!pointer.touch || el.classList.contains('pickable')) return;
     e.stopImmediatePropagation();
     if (pop?.key === key) closePop(); else openPop(el, true);
@@ -359,6 +358,7 @@ function openPop(el: HTMLElement, pinned: boolean) {
   pop = { key: el.dataset.key!, pinned };
   popEl.className = `open ${pinned ? 'pinned' : ''}`;
   const shown = info.kwOnly ? null : fullCard(info.detail);
+  if (info.who) shown?.querySelector('.full-body')?.append(h('div', { class: 'detail-row' }, h('b', {}, info.who)));
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
   const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
@@ -1190,12 +1190,11 @@ function lobby() {
     log,
     ps.map(p => inspectable(h('div', {
       class: `lobby-row ${p.alive ? '' : 'dead'} ${p.human ? 'me' : ''}`,
-      onclick: () => { ui.peek = p.id; render(); },
     },
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
     h('div', { class: 'hpbar' }, h('div', { class: 'hpfill', style: { width: `${Math.max(0, p.hp) / RULES.startHp * 100}%` } }), h('span', {}, `${Math.max(0, p.hp)}${p.armor ? ` +${p.armor}` : ''}`)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, types: commonTypes(p), fights: [...p.fights] }, false)),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, who: `${p.human ? `${p.name} · ` : ''}Badge ${p.badge}`, types: commonTypes(p), fights: [...p.fights] })),
   );
   markLog(el);
   return el;
@@ -1232,7 +1231,7 @@ function leaveGame() {
   hushRibbon();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
-  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, peek: null, log: false, dex: false, dexScroll: 0, toast: '' });
+  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, log: false, dex: false, dexScroll: 0, toast: '' });
   ui.money.turn = 0;
   render();
 }
@@ -1250,18 +1249,6 @@ function commonTypes(p: Player) {
 function typeLine(top: string[]) {
   return h('div', { class: 'detail-row' }, h('span', { class: 'muted' }, 'Most common type'),
     !top.length ? h('span', {}, 'None yet') : top.length > 1 ? h('span', { class: 'type mixed' }, 'Mixed') : typeChips(top));
-}
-
-function peekModal() {
-  if (ui.peek === null) return null;
-  const p = g().players[ui.peek];
-  return h('div', { class: 'modal-back', onclick: () => { ui.peek = null; render(); } },
-    h('div', { class: 'modal', onclick: (e: Event) => e.stopPropagation() },
-      h('h3', {}, `${fullName(p)}, Badge ${p.badge}`),
-      h('div', { class: 'muted' }, h('b', {}, `${trainer(p.trainer).power}: `), trainer(p.trainer).text),
-      typeLine(commonTypes(p)),
-      fightList(p.fights),
-      h('button', { onclick: () => { ui.peek = null; render(); } }, 'Close')));
 }
 
 const pickCard = (d: Detail, key: string, onclick: () => void) => inspectable(fullCard(d, 'pickable', { onclick }), key, { detail: d, kwOnly: true });
@@ -1469,7 +1456,7 @@ function recruitScreen() {
   return h('div', { class: 'recruit' },
     ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youCol)
       : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, flowBanner()),
-    ui.view === 'trainer' ? trainerModal() : pendingModal(p), peekModal());
+    ui.view === 'trainer' ? trainerModal() : pendingModal(p));
 }
 
 /** HP and armor. With `damage`, the hit from a lost fight: armor soaks it first, and a burst shows the number. */
@@ -1632,7 +1619,6 @@ function finishCombat() {
 
 function afterCombat() {
   stopCombat();
-  ui.peek = null;
   const game = g();
   if (!me().alive || game.phase === 'over') { ui.view = 'over'; render(); return; }
   openTurn();
@@ -1784,7 +1770,7 @@ document.addEventListener('keydown', e => {
     const asked = currentFlow()?.kind === 'pending';
     if (e.key === 'r' && !asked) act(g().reroll(0));
     if (e.key === 'f' && !asked) act(g().freeze(0));
-    if (e.key === 'Escape') { ui.flow = null; ui.selected = null; ui.peek = null; ui.log = false; render(); }
+    if (e.key === 'Escape') { ui.flow = null; ui.selected = null; ui.log = false; render(); }
   }
 });
 

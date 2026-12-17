@@ -6,6 +6,7 @@
 - Send Out effects have an animation: a Poké Ball opens over the Pokémon, which bursts out in a flash of its type's color. A ring goes out for each time the effect triggers, so extra triggers show. Any buffs it gives follow the burst.
 
 ### Changed
+- Clicking a player in the list no longer opens a window. Hovering them shows everything, now including their badge; on a touch screen, tap them for the same popup.
 - Choosing a target now shows an arrow from the card to your cursor. Items and Gems that need a target no longer follow the cursor: drag one and let go over the target to use it in one move, or anywhere else to cancel. The same arrow shows for Pokémon effects, discards, Absorb and trainer powers.
 - A Pokémon whose effect needs a choice now stands on the board while you choose. Grumpig and Mewtwo ask for their discard straight from your hand instead of in a window.
 - A Pokémon's Atk and HP now animate when they change, in the shop phase and in combat: the number counts to its new value and a +2 or −2 shows over the badge. Atk gains flash, HP gains send out rings and losses sink. A buff from an item or Gem shows as it lands.

@@ -199,7 +199,6 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .full .fight b, .fight b { color: var(--muted); }
 .full .fight.won b, .fight.won b { color: var(--good); }
 .full .fight.lost b, .fight.lost b { color: var(--bad); }
-.modal .fights { width: min(20em, 100%); flex: none; }
 .pop-actions { display: flex; gap: 6px; margin-top: 12px; }
 .pop-actions button { flex: 1; min-height: 40px; padding: 4px 6px; white-space: nowrap; font-weight: 700; box-shadow: 0 4px 14px #000a; }
 .pop-actions .main-action { flex: 3; background: var(--good); border-color: #79e2a3; color: #0b2015; }
@@ -242,7 +241,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 
 /* ── Side panels ── */
 .lobby { flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; overflow: auto; }
-.lobby-row { padding: 6px 8px; border-radius: 8px; cursor: pointer; margin-bottom: 4px; border: 1px solid transparent; }
+.lobby-row { padding: 6px 8px; border-radius: 8px; margin-bottom: 4px; border: 1px solid transparent; }
 .lobby-row:hover { background: var(--panel2); }
 .lobby-row.me { border-color: #6d9ef0; }
 .lobby-row.dead { opacity: .45; }
