@@ -53,3 +53,27 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that feed each tribe, all 11 of them.
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons), the Poochyena tokens to Bug (Beasts) and money to Flying (Pirates).
+
+## Normal (draft mapping, in progress)
+
+21 cards at 2-3-4-5-4-3. The user gives the mechanics and picks the Pokémon. An evolution keeps its previous stage's effect and adds the one listed.
+
+| Badge | Mechanic | Pokémon |
+|---|---|---|
+| 1 | 2/3. Gain +4/+4 after you buy 4 cards. | Munchlax (evolves into Snorlax) |
+| 1 | Patron Gatherer | Chatot |
+| 2 | Obsessive Artisan | Smeargle |
+| 2 | Patient Scout | Kecleon |
+| 2 | 2/1. Aftermath: give a friendly minion Divine Shield. | Audino |
+| 3 | Deadly Spore | Zangoose |
+| 3 | Iron Groundskeeper, plus Munchlax's effect | Snorlax |
+| 3 | Intrepid Botanist | *open* |
+| 3 | 1/5. Avenge (3): give adjacent minions +2/+2 permanently. | Kangaskhan |
+| 4 | Support for the 5 tribes in the lobby; rotates with the lobby (later) | *later* (5 slots) |
+| 5 | Brann Bronzebeard | Drampa |
+| 5 | Drakkari Enchanter | *open* |
+| 5 | Titus Rivendare | Ditto |
+| 5 | Leeroy the Reckless | Bouffalant |
+| 6 | Balinda Stonehearth | Oranguru |
+| 6 | Rodeo Performer | Tauros |
+| 6 | 10/10. Battlecry: get a random Tier 5 minion. | *open* |
