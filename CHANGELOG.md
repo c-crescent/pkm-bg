@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- Sonia's Starter Pick now Discovers a Badge 1 Pokémon that starts a three-stage line (no longer +1/+1, and no longer limited to starter basics), then gives you another copy of it every other turn, starting on turn 2.
 - Cynthia's Ace is gone. She now has Amulet Coin, which was Erika's Growth: for 3 money, gain 1 maximum money. Erika's new power is Overgrowth: after you buy 5 Grass Pokémon, your Send Out effects trigger an extra time. Her button shows how many you have bought.
 - Nemona's Copycat now costs 1 and replaces your shop with plain copies (no Shiny or Mega, any badge) of your last opponent's board, and the items in the shop are gone, instead of adding one copy to your hand.
 - Maylene's Bulk Up is now free: once a turn, give a friendly Pokémon +1/+1, doubled for a Fighting Pokémon. The bonus grows by 1/1 every turn. It no longer gives Moxie.

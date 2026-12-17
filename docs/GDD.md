@@ -93,7 +93,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - Each trainer has one **power**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Nessa — Rain Dance*).
-  - **Start-of-game:** a one-time effect (e.g. *Sonia — Starter Pick*).
+  - **Start-of-game:** an effect that starts with the game and may carry on after it (e.g. *Sonia — Starter Pick*).
 - Gym Leaders, Elite Four members and Champions tend to lean into their signature type. Rivals and others are type-neutral.
 - Trainers have different starting **armor** as a balance lever (stronger power, less armor).
 - A trainer whose power favors a type that isn't in the rotation is **rerolled out** of the selection.
@@ -115,7 +115,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 7 |
 | **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone. | 6 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 2 |
-| **Sonia** (Neutral, professor) | Start-of-game | *Starter Pick* | At game start, Discover a Badge 1 Pokémon from your rotation with +1/+1. If Fire/Water/Grass is in rotation, the options are starter basics. | 10 |
+| **Sonia** (Neutral, professor) | Start-of-game | *Starter Pick* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). Get another copy of it every other turn, the first on turn 2. | 10 |
 
 **Design notes:**
 - **Mix:** 7 active (Nessa, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 4 passive (Flannery, Erika, Karen, Rika), 1 start-of-game (Sonia).

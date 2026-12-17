@@ -150,6 +150,8 @@ export interface Player {
   powerUses: number;
   lastOpponents: number[];
   lastOpponentBoard: string[];
+  /** Sonia's Starter Pick: the Pokémon she chose, which she gets another copy of every other turn. */
+  starter: string | null;
   /** The latest combats, oldest first. */
   fights: Fight[];
   pending: Pending[];

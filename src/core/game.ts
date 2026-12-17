@@ -75,7 +75,7 @@ export class Game {
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], counters: {}, turn: {}, powerUses: 0,
-        lastOpponents: [], lastOpponentBoard: [], fights: [], pending: [],
+        lastOpponents: [], lastOpponentBoard: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
       });
@@ -168,10 +168,8 @@ export class Game {
     this.phase = 'recruit';
     for (const p of this.players) {
       if (p.trainer === 'Sonia') {
-        const starters = ['Charmander', 'Chimchar', 'Totodile', 'Treecko', 'Rowlet'].filter(n => this.inRotation(n) && this.pool[n] > 0);
-        const fwg = ['Fire', 'Water', 'Grass'].some(t => this.rotation.includes(t as PType));
-        const opts = fwg && starters.length >= 3 ? this.rng.sample(starters, 3) : this.discoverOptions({ badge: 1 });
-        this.pushDiscover(p, opts, 'Starter Pick: Discover a Badge 1 Pokémon with +1/+1', [1, 1]);
+        const opts = this.rng.sample(this.starterLines().filter(n => this.pool[n] > 0), 3);
+        this.pushDiscover(p, opts, 'Starter Pick: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; });
       }
     }
     this.startTurn();
@@ -197,6 +195,7 @@ export class Game {
         this.log(p, `${h.unit.card} is unboxed`);
       }
       if (p.trainer === 'Flannery' && this.turn >= 4) this.flameCharge(p);
+      if (p.trainer === 'Sonia' && this.turn % 2 === 0) this.starterCopy(p);
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
         for (const s of p.shop) if (s) s.frozen = false;
@@ -207,6 +206,19 @@ export class Game {
       this.checkEvolutions(p);
     }
     this.phase = 'recruit';
+  }
+
+  /** Sonia's choices: Badge 1 Pokémon in the rotation that evolve twice (a stage 1 with a stage 3). */
+  private starterLines(): string[] {
+    const stages = (n: string): number => 1 + Math.max(0, ...card(n).evolutions.filter(e => CARDS.some(c => c.name === e.to && !c.special)).map(e => stages(e.to)));
+    return CARDS.filter(c => c.badge === 1 && !c.from && !c.special && this.inRotation(c.name) && stages(c.name) >= 3).map(c => c.name);
+  }
+
+  /** Starter Pick: another copy of her Pokémon on every even turn. */
+  private starterCopy(p: Player) {
+    if (!p.starter || p.hand.length >= RULES.handSize) return;
+    this.addCard(p, p.starter);
+    this.log(p, `Starter Pick: got ${p.starter}`);
   }
 
   private flameCharge(p: Player) {
@@ -763,7 +775,7 @@ export class Game {
     return this.rng.sample(cands, n);
   }
 
-  pushDiscover(p: Player, options: string[], title: string, bonus?: [number, number]) {
+  pushDiscover(p: Player, options: string[], title: string, bonus?: [number, number], then?: (name: string) => void) {
     if (!options.length) return;
     p.pending.push({
       kind: 'discover', what: 'pokemon', title, options, bonus,
@@ -772,6 +784,7 @@ export class Game {
         const copies = this.takeCopy(name);
         this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies, bonus }) });
         this.log(p, `Discovered ${name}`);
+        then?.(name);
       },
     });
   }

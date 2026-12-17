@@ -351,6 +351,34 @@ describe('Erika', () => {
   });
 });
 
+describe('Sonia', () => {
+  it('Discovers a Badge 1 stage 1 with a stage 3, then gets another copy every other turn from turn 2', () => {
+    const { g, p } = newGame(1, 'Sonia');
+    const pd = p.pending[0];
+    expect(pd.kind).toBe('discover');
+    const options = (pd as { options: string[] }).options;
+    expect(options.length).toBe(3);
+    for (const n of options) {
+      const c = SHOP_CARDS.find(x => x.name === n)!;
+      expect(c.badge).toBe(1);
+      expect(c.from).toBeNull();
+      const mid = SHOP_CARDS.find(x => x.name === c.evolutions[0].to)!;
+      expect(mid.evolutions.length).toBeGreaterThan(0);
+    }
+    expect(g.choose(0, 1).ok).toBe(true);
+    const name = options[1];
+    expect(p.starter).toBe(name);
+    const copies = () => g.handUnits(p).filter(u => u.card === name).length;
+    expect(copies()).toBe(1);
+    g.startTurn(); // turn 2
+    expect(copies()).toBe(2);
+    g.startTurn(); // turn 3
+    expect(copies()).toBe(2);
+    g.startTurn(); // turn 4: the third copy triples into the next stage
+    expect([...g.handUnits(p), ...p.board].some(u => u.card === SHOP_CARDS.find(x => x.name === name)!.evolutions[0].to)).toBe(true);
+  });
+});
+
 describe('Sabrina', () => {
   it('discards a card for a random Psychic Pokémon', () => {
     const { g, p } = newGame(1, 'Sabrina');
