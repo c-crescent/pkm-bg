@@ -136,6 +136,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 
 /* ── Cards: everything scales with --w, the card width ── */
 .card { --w: min(17vh, 11.5vw); position: relative; flex: none; width: var(--w); height: calc(var(--w) / .74); border-radius: calc(var(--w) * .1); background: linear-gradient(170deg, var(--panel2), #161b28); border: 2px solid var(--tc, var(--line)); display: grid; place-items: center; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: transform .1s, box-shadow .1s; box-shadow: 0 3px 10px #0006; }
+.card.bd { transition: transform .1s, box-shadow .1s, background-size .5s ease-out; }
 .card.empty { border: 2px dashed var(--line); background: transparent; box-shadow: none; cursor: default; }
 .card .sprite { width: calc(var(--w) * .94); height: calc(var(--w) * .94); margin-top: calc(var(--w) * -.08); }
 .card .item-sprite { width: calc(var(--w) * .66); height: calc(var(--w) * .66); margin: 0; }
@@ -149,6 +150,26 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .stats span { min-width: var(--s); height: var(--s); padding: 0 calc(var(--s) * .16); border-radius: calc(var(--s) / 2); display: grid; place-items: center; font-weight: 800; font-size: calc(var(--s) * .56); line-height: 1; border: 2px solid #0008; text-shadow: 0 1px 2px #000; }
 .stats .atk { background: #d88a1e; }
 .stats .hp { background: #c22f3c; }
+
+/* ── Backdrops: what fills a card behind its art. --bd is the drawing (backdrops.ts), --wash a tint over it ── */
+.bd { --wash: linear-gradient(transparent, transparent); --floor: linear-gradient(transparent, transparent);
+  --glow: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tc) 58%, #10131f), color-mix(in srgb, var(--tc) 24%, #10131f) 90%);
+  background: var(--wash), var(--bd, none) center / 100% 100% no-repeat, var(--floor), var(--glow); }
+.bd.spell { --glow: radial-gradient(circle, color-mix(in srgb, var(--tc) 78%, #fff), color-mix(in srgb, var(--tc) 42%, #10131f) 46%, color-mix(in srgb, var(--tc) 16%, #0c0e17) 85%); }
+.bd:is(.floor-Fire, .floor-Water, .floor-Grass, .floor-Psychic, .floor-Fighting, .floor-Dark, .floor-Normal, .floor-Dragon, .floor-Flying, .floor-Ground, .floor-Electric) { --floor: linear-gradient(transparent 55%, color-mix(in srgb, var(--tc2) 60%, transparent)); }
+.floor-Fire { --tc2: var(--t-Fire); } .floor-Water { --tc2: var(--t-Water); } .floor-Grass { --tc2: var(--t-Grass); } .floor-Psychic { --tc2: var(--t-Psychic); }
+.floor-Fighting { --tc2: var(--t-Fighting); } .floor-Dark { --tc2: var(--t-Dark); } .floor-Normal { --tc2: var(--t-Normal); } .floor-Dragon { --tc2: var(--t-Dragon); }
+.floor-Flying { --tc2: var(--t-Flying); } .floor-Ground { --tc2: var(--t-Ground); } .floor-Electric { --tc2: var(--t-Electric); }
+.spell-Neutral { --tc: #8f9ab5; } .spell-Evolution { --tc: #d9b84a; } .spell-Gem { --tc: #b9bce0; }
+.wrap-1 { --tc: #8d99ae; } .wrap-2 { --tc: #c9773a; } .wrap-3 { --tc: #25a25a; } .wrap-4 { --tc: #2b86e8; } .wrap-5 { --tc: #9346e0; } .wrap-6 { --tc: #eaa400; }
+.bd.special { --wash: linear-gradient(160deg, #d94dff80, #7a1fa030 45%, #d94dff4d); }
+.bd.shiny { --wash: linear-gradient(160deg, #ffe08a99, #ffd76a1f 45%, #ffd76a66); }
+.card.bd .sprite { filter: drop-shadow(0 calc(var(--w) * .025) calc(var(--w) * .025) #0008); }
+/* A full card shows its backdrop behind the art, fading to a dark panel for the text. --art is where the text starts. */
+.full.bd { --art: 10.4em; --up: -3em; background: linear-gradient(transparent calc(var(--art) - 2.2em), #141826e6 calc(var(--art) + .6em)), var(--wash), var(--bd, none) 50% var(--up) / 100% auto no-repeat, var(--glow), #141826; }
+.full.bd.spell { --glow: radial-gradient(circle at 50% 4em, color-mix(in srgb, var(--tc) 78%, #fff), color-mix(in srgb, var(--tc) 42%, #10131f) 6em, color-mix(in srgb, var(--tc) 16%, #0c0e17) 12em); }
+.full.bd:has(> .small) { --art: 6.4em; --up: -7.5em; }
+.full.bd .full-art { background: none; }
 
 /* A stat that changes. --d is when it starts and --ms how long it runs, set where it is drawn. */
 .card > .stats { isolation: isolate; } /* Flashes go behind the badges, not behind the card. */
@@ -195,6 +216,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .cost { --c: max(calc(var(--w) * .25), 16px); position: absolute; top: calc(var(--w) * .05); left: calc(var(--w) * .05); width: var(--c); height: var(--c); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffe9a0, var(--gold) 45%, #c98a12); border: 2px solid #7a5200; color: #3a2400; font-weight: 900; font-size: calc(var(--c) * .58); line-height: 1; }
 .prog { position: absolute; top: 2px; right: 4px; font-size: calc(var(--w) * .12); background: #000a; border-radius: 6px; padding: 0 4px; color: #ffd76a; }
 @media (hover: hover) {
+  .card.bd:hover { background-size: auto, 114% 114%, auto, auto; } /* The scene leans in. */
   .card:not(.empty):hover { transform: translateY(-3px); box-shadow: 0 6px 18px #000a; }
 }
 
@@ -231,6 +253,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .pinned .pop-main { pointer-events: auto; }
 .pop-main { padding-top: 28px; z-index: 41; }
 .pop-main.compact .full-art .sprite { width: 3.4em; height: 3.4em; }
+.pop-main.compact .full.bd { --art: 4.8em; } .pop-main.compact .full.bd.spell { --up: -8.3em; }
 .pop-notes { display: flex; gap: 6px; align-items: flex-start; font-size: clamp(11px, 1.75vh, 15px); line-height: 1.3; }
 .pop-col { display: flex; flex-direction: column; gap: 6px; width: 15em; }
 .pop-notes.flat .pop-col { flex-direction: row; width: auto; }
@@ -249,23 +272,20 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .pop-actions button { flex: 1; min-height: 40px; padding: 4px 6px; white-space: nowrap; font-weight: 700; box-shadow: 0 4px 14px #000a; }
 .pop-actions .main-action { flex: 3; background: var(--good); border-color: #79e2a3; color: #0b2015; }
 
-.card.item.k-Evolution { border-color: #e8d36a; }
-.card.item.k-Neutral { border-color: #8f9ab5; }
-.card.gem { border-color: #d0d0e8; }
 /* A Move is gone at the end of the turn, so its edge is broken like a shop stamp. */
-.card.move { border: 2px dashed #6ec3ff; background: radial-gradient(circle at 50% 45%, #1f4a6e, #101b2b 75%); }
+.card.move { border-style: dashed; }
 .card.move .move-tag { position: absolute; inset: auto 0 2px; text-align: center; font-size: calc(var(--w) * .14); font-weight: 700; color: #cfeaff; text-shadow: 0 1px 3px #000; }
 .card .outlet { position: absolute; left: 50%; top: -10px; transform: translateX(-50%); z-index: 3; min-height: 0; padding: 2px 8px; font-size: calc(var(--w) * .13); font-weight: 700; line-height: 1.3; border-radius: 999px; background: #7b3fa6; border-color: #d9a6ff; color: #fff; }
 .card .outlet:hover { background: #9a55cb; }
 .full .now { color: var(--good); font-weight: 700; }
-.card.present { border-color: #ffd76a; background: radial-gradient(circle at 50% 55%, #5a3a1c, #1d1523 75%); box-shadow: 0 0 14px #ffd76a66; }
+.card.present { box-shadow: 0 0 14px #ffd76a66; }
 .card .present-art { width: calc(var(--w) * .8); height: calc(var(--w) * .8); }
 .present-art svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 3px 4px #000a); }
 .hand .card.present .present-art { transform-origin: 50% 94%; animation: present-nudge 4s ease-in-out infinite; }
 @keyframes present-nudge { 0%, 84%, 100% { transform: none; } 87%, 93% { transform: rotate(-5deg); } 90%, 96% { transform: rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { .hand .card.present .present-art { animation: none; } }
-.card.shiny, .full.shiny { background: linear-gradient(160deg, #3b3320, #1d1a12 70%); box-shadow: 0 0 14px #ffd76a66; }
-.card.special, .full.special { background: linear-gradient(160deg, #3a1f45, #1a1222 70%); box-shadow: 0 0 14px #c77dff77; }
+.card.shiny, .full.shiny { box-shadow: 0 0 14px #ffd76a66; }
+.card.special, .full.special { box-shadow: 0 0 14px #c77dff77; }
 .card.iced { box-shadow: 0 0 0 3px #7cc4ff, 0 3px 10px #0006; }
 .card.selected { box-shadow: 0 0 0 3px #fff, 0 6px 18px #000a; transform: translateY(-4px); }
 .card.pickable { box-shadow: 0 0 0 3px var(--good), 0 0 16px #4cc27a88; animation: bob 1s infinite; }

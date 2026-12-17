@@ -5,13 +5,14 @@ import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type Keyword, type PType, type Player, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
 import { KEYWORD_RE, MAGIC_GUARD, keywordNotes } from './keywords';
 import { edgeEffects, edgeIcon } from './edges';
 import { presentArt } from './present';
+import { backdropCss, sceneClass, spellClass } from './backdrops';
 
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
@@ -39,6 +40,7 @@ type Detail =
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
+document.head.append(h('style', {}, backdropCss()));
 const app = document.getElementById('app')!;
 const ui = {
   view: 'title' as View,
@@ -140,7 +142,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; key: string; in
   const c = card(o.name);
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
-    class: `card poke tb-${c.types[0]} ${Math.max(o.atk, o.hp) > 99 ? 'wide' : ''} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
+    class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${Math.max(o.atk, o.hp) > 99 ? 'wide' : ''} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
     ...o.props,
   },
   sprite(c.dex, !!o.shiny, c.name),
@@ -166,9 +168,12 @@ function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknow
   return pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, extra: [prog, boxed || opening ? boxDoors(boxed) : null, outlet] });
 }
 
+const itemClass = (d: ItemDef) => (d.kind === 'Type' ? `tb-${d.type} ${spellClass(d.type!)}` : spellClass(d.kind));
+const presentClass = (badge: number) => `${spellClass('Present')} wrap-${badge}`;
+
 function itemCard(name: string, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[], cost = false) {
   const d = item(name);
-  const el = h('div', { class: `card item k-${d.kind} ${d.type ? `tb-${d.type}` : ''} ${cls}`, ...props },
+  const el = h('div', { class: `card item ${itemClass(d)} ${cls}`, ...props },
     itemArt(name),
     tierGem(d.badge),
     cost ? costCoin(d.cost) : null);
@@ -176,7 +181,7 @@ function itemCard(name: string, key: string, cls = '', props: Record<string, unk
 }
 
 function gemCard(key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
-  const el = h('div', { class: `card item gem ${cls}`, ...props }, itemArt(GEM));
+  const el = h('div', { class: `card item gem ${spellClass('Gem')} ${cls}`, ...props }, itemArt(GEM));
   return inspectable(el, key, { detail: { kind: 'gem' }, actions });
 }
 
@@ -184,12 +189,12 @@ const moveOf = (from: string) => CARD_FX[from].move!;
 /** A Move: the Pokémon that gave it, in an item's frame. */
 function moveCard(mv: Extract<HandCard, { kind: 'move' }>, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
   const c = card(mv.from);
-  const el = h('div', { class: `card item move ${mv.m > 1 ? 'shiny' : ''} ${cls}`, ...props }, sprite(c.dex, mv.m > 1, moveOf(mv.from).name), h('div', { class: 'move-tag' }, 'Move'));
+  const el = h('div', { class: `card item move tb-${c.types[0]} ${spellClass('Move')} ${mv.m > 1 ? 'shiny' : ''} ${cls}`, ...props }, sprite(c.dex, mv.m > 1, moveOf(mv.from).name), h('div', { class: 'move-tag' }, 'Move'));
   return inspectable(el, key, { detail: { kind: 'move', from: mv.from, m: mv.m }, actions });
 }
 
 function presentCard(p: Extract<HandCard, { kind: 'present' }>, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
-  const el = h('div', { class: `card item present ${cls}`, ...props }, presentArt(p.badge), tierGem(p.badge));
+  const el = h('div', { class: `card item present ${presentClass(p.badge)} ${cls}`, ...props }, presentArt(p.badge), tierGem(p.badge));
   return inspectable(el, key, { detail: { kind: 'present', badge: p.badge, from: p.from }, actions });
 }
 
@@ -278,7 +283,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   if (d.kind === 'unit' || d.kind === 'card') {
     const c = card(d.kind === 'unit' ? d.unit.card : d.name);
     const st = cardStats(d);
-    return h('div', { class: `full tb-${c.types[0]} ${st.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${cls}`, ...props },
+    return h('div', { class: `full tb-${c.types[0]} ${sceneClass(c.types)} ${st.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${cls}`, ...props },
       tierGem(c.badge, c.special),
       h('div', { class: 'full-art' }, sprite(c.dex, st.shiny, c.name)),
       body,
@@ -286,10 +291,11 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   }
   if (d.kind === 'move' || d.kind === 'option') {
     const c = card(d.from);
-    return h('div', { class: `full tb-${c.types[0]} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
+    return h('div', { class: `full tb-${c.types[0]} ${d.kind === 'move' ? `${spellClass('Move')} ${d.m > 1 ? 'shiny' : ''}` : sceneClass(c.types)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
   }
-  const type = d.kind === 'item' ? item(d.name).type : d.kind === 'trainer' ? trainer(d.name).type : null;
-  return h('div', { class: `full ${type ? `tb-${type}` : ''} ${cls}`, ...props },
+  const type = d.kind === 'trainer' ? trainer(d.name).type : null;
+  const look = d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
+  return h('div', { class: `full ${look} ${cls}`, ...props },
     d.kind === 'item' ? tierGem(item(d.name).badge) : d.kind === 'present' ? tierGem(d.badge) : null,
     d.kind === 'trainer' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
 }

@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Cards now have a background. Each Pokémon stands in a scene of its type, such as flames, waves or a moonlit hill, over a floor in the color of its second type. Type items sit in a ring of their type's symbol, and neutral items, evolution items, Gems, Moves and Presents each have a pattern of their own. Shiny and special cards keep theirs under a gold or purple tint.
 - Evolving now has an animation: the copies (and the stone, if one was used) fly to the middle of the field, spin together and merge in a flash, and the evolved Pokémon bursts out with its reward. You can keep playing while it runs.
 - A card an effect adds to your hand, such as a Gem, now drops in with a flash instead of just appearing. If a Send Out gave it, it follows the Poké Ball opening; if it came during combat, it arrives once the shop is back.
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
