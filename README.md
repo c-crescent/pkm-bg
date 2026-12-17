@@ -29,6 +29,12 @@ npm run dev       # then open the printed localhost URL
 | `npm run balance` | Runs 2,000 AI games and the combo tests, and writes `docs/balance-report.md` (about 1 minute) |
 | `npm run build` | Typechecks and builds a static site into `dist/` |
 
+## Deploy
+
+Every push to `main` runs `.github/workflows/pages.yml`, which tests, builds and publishes to https://c-crescent.github.io/pkm-bg/. One-time setup: in the repository's **Settings → Pages**, set **Source** to **GitHub Actions**.
+
+The published site loads images from the PokeAPI repository on GitHub; it doesn't host any.
+
 ## Where things are
 
 | Path | What it is |
