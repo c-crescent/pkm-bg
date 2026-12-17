@@ -50,7 +50,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); 9+2 types with ×2 weakness only; the type identities in `docs/type-rework.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/type-rework.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Rule interpretations
 
@@ -67,7 +67,7 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 ## Goal for 0.2
 
-Restructure the game design so that cards can have more varied effects, by giving evolutions more unique upgrades. See `docs/goal-0.2.md`, including its open questions. It reopens the evolution rule, so nothing is decided until the user picks.
+Rebased 2026-12-18. The user decided: **no type advantage** (no ×2, no triangles), **11 types + neutral**, **more unique types, and evolutions with their own effects instead of bigger numbers**, and **trainer skills change later**. See `docs/goal-0.2.md`, including its open questions. It reopens the type chart, the rotation and the evolution rule; nothing else is decided until the user picks.
 
 ## Next work (suggested)
 
