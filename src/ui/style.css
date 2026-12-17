@@ -63,10 +63,8 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .portrait span { position: absolute; inset: 0 0 22%; display: grid; place-items: center; font-size: 104px; font-weight: 900; line-height: 1; color: #10131f; opacity: .42; }
 .trainer-name { position: absolute; top: 8px; left: var(--pad); right: var(--pad); display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
 .trainer-card .trainer-name .tier { --t: 30px; position: static; margin: 0; flex: none; }
-.hp-now { --w: 90px; position: absolute; left: var(--pad); bottom: var(--pad); min-width: 60px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 32px; font-weight: 800; line-height: 1; text-shadow: 0 2px 4px #000; }
-.hp-total { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
-.hp-now .heart { color: #ee4358; font-size: .8em; }
-.hp-now .armor { display: grid; place-items: center; width: 1.9em; height: 2.1em; padding-bottom: .2em; font-size: 15px; color: #fff; background: linear-gradient(135deg, #a9c8ff, #4c74b8 50%, #2b4779); clip-path: polygon(50% 0, 100% 14%, 100% 60%, 82% 82%, 50% 100%, 18% 82%, 0 60%, 0 14%); }
+.hp-now { --w: 90px; --s: 42px; position: absolute; left: var(--pad); bottom: var(--pad); min-width: var(--s); min-height: var(--s); }
+@media (min-width: 1501px) { .hp-now { --s: 52px; } }
 .trainer-card .power { display: flex; align-items: center; justify-content: center; font-weight: 700; position: absolute; right: var(--pad); bottom: var(--pad); width: var(--tile); height: var(--tile); padding: 3px; border: 3px solid #fff; border-radius: 14px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tc, #8a93ad) 80%, #fff), color-mix(in srgb, var(--tc, #8a93ad) 50%, #10131f)); box-shadow: 0 3px 10px #000a; opacity: 1; }
 .trainer-card .power:hover:not(:disabled, .off) { border-color: #fff; filter: brightness(1.12); }
 .trainer-card .power img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
@@ -155,6 +153,8 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .stats .hp::before { background-image: var(--heart-empty); }
 .stats .hp::after { background-image: var(--heart); clip-path: inset(calc((1 - var(--full, 1)) * 92%) 0 0); }
 .stats .hp.bumped::after { animation: heart-level calc(var(--ms) * .4) var(--d) backwards; }
+/* A player's health: the shield's place is kept, so the heart stays put when the armor is gone. */
+.stats.health { --s: inherit; position: static; display: grid; grid-template-columns: repeat(2, max-content); gap: 3px; }
 @keyframes heart-level { from { clip-path: inset(calc((1 - var(--was)) * 92%) 0 0); } }
 
 /* ── Backdrops: what fills a card behind its art. --bd is the drawing (backdrops.ts), --wash a tint over it ── */
@@ -244,8 +244,8 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .trainer-head .portrait span { font-size: 6.5em; }
 .trainer-head .trainer-name { top: .5em; font-size: 1.2em; gap: .4em; }
 .trainer-head.trainer-card .trainer-name .tier { --t: 1.9em; }
-.trainer-head .hp-now { left: .4em; bottom: .4em; font-size: 2em; gap: .15em; min-width: 0; }
-.trainer-head .hp-now .armor { font-size: .5em; }
+.trainer-head .hp-now { min-width: 0; min-height: 0; }
+.trainer-head .health span { font-size: 1.6em; width: 1.92em; height: 1.92em; }
 .trainer-card.trainer-head .power { padding: .2em; border-width: .18em; border-radius: .9em; cursor: inherit; }
 .trainer-head .power-label { font-size: .68em; }
 .trainer-head .power .coin { font-size: .95em; top: -.7em; right: -.6em; }
@@ -332,7 +332,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .lobby-row.dead { opacity: .45; }
 .lobby-name { font-weight: 600; font-size: 13px; }
 .lobby-meta, .lobby-last { font-size: 11px; color: var(--muted); }
-.stats.lobby-health { --s: 36px; position: static; grid-area: 1 / 2 / span 3; align-self: center; justify-content: flex-end; gap: 3px; }
+.lobby-health { --s: 36px; grid-area: 1 / 2 / span 3; align-self: center; width: calc(var(--s) * 2 + 3px); }
 .type.mixed { --c: #6b7390; }
 .detail-row { display: flex; align-items: center; gap: 8px; }
 .evo { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: .85em; }
@@ -485,9 +485,10 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 /* Shaken and drained of color long enough to read the damage, then it topples away. */
 @keyframes faint { 0% { transform: none; filter: none; opacity: 1; } 12% { transform: translateX(-6px) rotate(-3deg); } 24% { transform: translateX(6px) rotate(3deg); } 36% { transform: translateX(-4px) rotate(-2deg); } 55% { transform: none; filter: grayscale(1) brightness(.7); opacity: 1; } 100% { transform: translateY(30%) rotate(12deg) scale(.55); filter: grayscale(1) brightness(.4); opacity: 0; } }
 /* The opponent's panel, and the hit the loser takes. */
+.hp-now .dmg { inset: auto auto -6px 0; margin: 0; }
 .hp-now .dmg span { line-height: 1; }
 .hp-now.struck { z-index: 3; animation: struck .5s var(--d) both; }
-@keyframes struck { 0% { transform: none; color: #ff5468; } 20% { transform: translateX(-8px) scale(1.15); } 40% { transform: translateX(8px) scale(1.15); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } 100% { transform: none; } }
+@keyframes struck { 0% { transform: none; } 20% { transform: translateX(-8px) scale(1.15); } 40% { transform: translateX(8px) scale(1.15); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } 100% { transform: none; } }
 .standings { text-align: left; display: inline-block; }
 .standings .me { color: #ffd76a; font-weight: 700; }
 .over { display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -508,8 +509,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .portrait span { font-size: 50px; inset: 0 0 12%; }
   .trainer-name { top: 4px; font-size: 11px; gap: 4px; }
   .trainer-card .trainer-name .tier { --t: 18px; }
-  .hp-now { --w: 56px; font-size: 21px; gap: 2px; min-width: 40px; }
-  .hp-now .armor { font-size: 10px; }
+  .hp-now { --w: 56px; --s: 30px; }
   .trainer-card .power { padding: 1px; border-width: 2px; border-radius: 9px; }
   .trainer-card .power img { border-radius: 6px; }
   .power-label { font-size: 7px; }
@@ -537,7 +537,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .dex-list .row { gap: 12px 8px; padding-top: 12px; }
   .lobby-row { grid-template-columns: minmax(0, 1fr); padding: 0 5px; margin-bottom: 0; min-height: 0; }
   .lobby-name { font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stats.lobby-health { --s: 17px; grid-area: auto; justify-content: flex-start; gap: 2px; }
+  .lobby-health { --s: 17px; grid-area: auto; }
   .hand, .field { border-radius: 10px; }
   .shop, .board, .hand { flex-direction: row; padding: 3px 6px 3px 3px; }
   .midline .ball { width: 16px; height: 16px; }
@@ -562,6 +562,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 }
 @media (max-height: 560px) and (max-width: 740px) {
   .center { --side: 112px; }
+  .hp-now { --s: 23px; }
   .ctrl button { font-size: 12px; gap: 4px; padding: 2px 4px; }
   .ctrl .tier { --t: 25px; }
   .lobby h4 { font-size: 11px; margin-left: 3px; }

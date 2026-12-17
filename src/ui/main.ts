@@ -1451,9 +1451,9 @@ function newGame() {
 
 function startTimer() { ui.timerEnd = Date.now() + RULES.timer(g().turn) * 1000; }
 
-/** A player's armor and HP in the list. The heart shows how much of the starting HP is left. */
-const lobbyHealth = (hp: number, armor: number) => h('div', { class: 'stats lobby-health', style: `--full:${fullness(hp, RULES.startHp)}`, role: 'img', 'aria-label': `${hp} HP, ${armor} armor` },
-  armor ? h('span', { class: 'armor' }, armor) : null, h('span', { class: 'hp' }, hp));
+/** A player's HP as a heart, which shows how much of the starting HP is left, then any armor as a shield. The heart never moves. */
+const healthBadges = (hp: number, armor: number) => h('div', { class: 'stats health', style: `--full:${fullness(hp, RULES.startHp)}` },
+  h('span', { class: 'hp' }, hp), armor ? h('span', { class: 'armor' }, armor) : null);
 
 function lobby() {
   const ps = [...g().players].sort((a, b) => (b.alive ? 1 : 0) - (a.alive ? 1 : 0) || b.hp + b.armor - (a.hp + a.armor));
@@ -1476,7 +1476,7 @@ function lobby() {
     },
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
-    lobbyHealth(Math.max(0, p.hp), p.armor),
+    h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
     last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
   );
   markLog(el);
@@ -1798,7 +1798,7 @@ function vitals(v: Vitals, damage?: number) {
   const hp = Math.max(0, v.hp - ((damage ?? 0) - soaked));
   const since = ui.blow - Date.now();
   return h('div', { class: `hp-now ${damage === undefined ? '' : 'struck'}`, style: damage === undefined ? null : `--d:${since}ms`, role: 'status', 'aria-label': `${damage === undefined ? '' : `${damage} damage taken. `}${hp} HP, ${armor} armor` },
-    armor ? h('span', { class: 'armor' }, armor) : null, h('span', { class: 'hp-total' }, h('span', { class: 'heart' }, '♥'), hp),
+    healthBadges(hp, armor),
     damage === undefined ? null : h('div', { class: 'dmg', style: `animation-delay:${since}ms` }, h('span', {}, `-${damage}`)));
 }
 

@@ -1,7 +1,7 @@
 /**
  * The Atk, HP and armor badges: a burst, a heart and a shield, cut like the tier gems. The heart drains as HP is lost.
  * They are drawn once as CSS images (see .stats in style.css), so a badge holds nothing but its number.
- * Cards show Atk and HP, and the player list shows armor and HP.
+ * Cards show Atk and HP, and players show HP and armor.
  */
 type Pt = [number, number];
 const C = 24;
