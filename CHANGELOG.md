@@ -9,6 +9,7 @@
 
 ### Changed
 - The reward for evolving is now a Present card in your hand instead of a Discover on the spot. Play it whenever you like to Discover a Pokémon. Its badge is set when you evolve (one above yours at that moment) and doesn't go up while you keep it. It takes up a hand slot, and is lost if your hand is full when you evolve.
+- Dragging a card out of the shop buys it once a third of the card is below the line. Before, only the cursor counted, so a card held by its top could be well onto the board and still go back.
 
 ## 0.1.4 (2026-12-17)
 

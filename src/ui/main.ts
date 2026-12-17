@@ -453,7 +453,7 @@ addEventListener('resize', closePop);
 // every render, so what moves is a copy on top of the page, while the real card waits hidden.
 const FLIGHT = 380;
 /** Where the card being dragged was let go: a flight starts there, not where the card came from. */
-let dropAt: { x: number; y: number } | null = null;
+let dropAt: { x: number; y: number; h: number } | null = null;
 /** Cards still in the air: a hand card, or the uid of a board Pokémon. */
 const inFlight = new Set<HandCard | number>();
 type Landing = HandCard | number;
@@ -1274,7 +1274,7 @@ function letGo(e?: PointerEvent) {
     app.querySelectorAll('.held').forEach(x => x.classList.remove('held'));
     if (e) {
       const r = held.ghost.getBoundingClientRect();
-      dropAt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      dropAt = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height };
       dropPos = at;
       // Only a zone that takes the dragover gets the drop.
       if (sendDrag('dragover', e)) sendDrag('drop', e);
@@ -1330,8 +1330,14 @@ function dropZone(onDrop: (d: DragData) => void, accept: (d: DragData) => boolea
 const fromShop = (d: DragData) => d.from === 'shop' || d.from === 'itemShop';
 const ontoBoard = (d: DragData) => !fromShop(d);
 
-// Letting go of a shop card anywhere outside the shop buys it.
-const leftShop = (e: DragEvent) => !!drag && fromShop(drag) && !(e.target as Element).closest?.('.shop');
+// Letting go of a shop card outside the shop buys it. It is out once the pointer is, or once a third of the
+// card is below the line: held by its top, a card can be well onto the board with the pointer still above.
+function leftShop(e: DragEvent) {
+  if (!drag || !fromShop(drag)) return false;
+  if (!(e.target as Element).closest?.('.shop')) return true;
+  const line = app.querySelector('.midline')?.getBoundingClientRect();
+  return !!line && !!dropAt && dropAt.y + dropAt.h / 2 - line.bottom > dropAt.h / 3;
+}
 document.addEventListener('dragover', e => {
   if (leftShop(e)) e.preventDefault();
 });
