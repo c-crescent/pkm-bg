@@ -126,14 +126,14 @@ const coin = (n: number | string) => h('span', { class: 'coin' }, n);
 const costCoin = (cost: number) => (cost === RULES.buyCost ? null : h('div', { class: 'cost' }, cost));
 
 /** Compact card for the field: art, tier, keywords and stats. Name, types and text are in the popup. */
-function pokemonCard(o: { name: string; atk: number; hp: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; cls?: string; extra?: Kid; props?: Record<string, unknown> }) {
+function pokemonCard(o: { name: string; atk: number; hp: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; cls?: string; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
   const c = card(o.name);
   const el = h('div', {
     class: `card poke tb-${c.types[0]} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
     ...o.props,
   },
   sprite(c.dex, !!o.shiny, c.name),
-  tierGem(c.badge, c.special),
+  o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
   kwIcons(o.kw ?? (CARD_FX[o.name]?.kw ?? [])),
   h('div', { class: 'stats' }, h('span', { class: 'atk' }, o.atk), h('span', { class: 'hp' }, o.hp)),
   o.extra);
@@ -151,7 +151,7 @@ function boxDoors(boxed?: number) {
 function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false) {
   const tr = CARD_FX[u.card]?.training;
   const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`) : null;
-  return pokemonCard({ name: u.card, atk: u.atk + u.nextCombatAtk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), cls, props, key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, extra: [prog, boxed || opening ? boxDoors(boxed) : null] });
+  return pokemonCard({ name: u.card, atk: u.atk + u.nextCombatAtk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, extra: [prog, boxed || opening ? boxDoors(boxed) : null] });
 }
 
 function itemCard(name: string, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[], cost = false) {
@@ -1379,7 +1379,7 @@ function combatScreen() {
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
-    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, cls: cls(u.uid), key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw } } } });
+    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw } } } });
     const dying = fainting.get(u.uid);
     if (dying) {
       el.classList.add('fainting');

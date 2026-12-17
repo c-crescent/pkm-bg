@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- Cards on either board no longer show their tier, in or out of combat.
 - Discovers, form choices and the trainer pick no longer open a window: the choices sit under a ribbon.
 
 ### Added
