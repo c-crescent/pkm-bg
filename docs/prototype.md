@@ -12,7 +12,7 @@
 | Rules data | `src/core/data.ts` | Economy numbers (GDD §3), type chart (§6.2), lookups. |
 | Card effects | `src/core/effects.ts` | One entry per card (145, with special forms and tokens) and per item (36 with effects). Each effect is written once against a context with a recruit and a combat version. |
 | Combat | `src/core/combat.ts` | Deterministic, seeded. Records frames for the combat viewer. |
-| Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer powers, turn loop, matchmaking, ghosts. |
+| Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer skills, turn loop, matchmaking, ghosts. |
 | AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
 | UI | `src/ui/` | Plain TypeScript and DOM, built with Vite. No framework. |
 
@@ -27,7 +27,7 @@
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
 - **All 137 cards, 5 special forms, 3 tokens, 47 items and 9 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
-- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare money; avoids lethal Recoil; uses its Moves; discards Teleport cards, leftover Moves and spare Sunkern to Outlets. It picks its trainer at random.
+- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer skill with spare money; avoids lethal Recoil; uses its Moves; discards Teleport cards, leftover Moves and spare Sunkern to Outlets. It picks its trainer at random.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and Moves are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations

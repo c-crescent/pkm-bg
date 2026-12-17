@@ -237,14 +237,14 @@ export function aiTurn(g: Game, p: Player) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
     }
-    // Trainer power with leftover gold.
-    const pw = g.powerInfo(p);
+    // Trainer skill with leftover gold.
+    const pw = g.skillInfo(p);
     // Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
     const invest = p.trainer === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
     if (pw.usable && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
-      if (junk !== null && g.usePower(p.id, tgt?.uid, junk).ok) continue;
+      if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
     }
     const burns = g.recoilReroll(p) && safeRecoil(p, 1);
     if (g.recoilReroll(p) && !burns) break;
@@ -260,7 +260,7 @@ export function aiTurn(g: Game, p: Player) {
   arrange(g, p);
 }
 
-/** The hand card the AI gives up for a power: a Teleport Pokémon, an item or Gem, or a lone Pokémon. */
+/** The hand card the AI gives up for a skill: a Teleport Pokémon, an item or Gem, or a lone Pokémon. */
 function aiDiscard(g: Game, p: Player): number | null {
   const owned = [...p.board, ...g.handUnits(p)];
   const tests: ((h: HandCard) => boolean)[] = [

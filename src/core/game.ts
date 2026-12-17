@@ -70,7 +70,7 @@ export class Game {
         id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
-        shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, powerUses: 0,
+        shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
         lastOpponents: [], lastOpponentBoard: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
@@ -204,7 +204,7 @@ export class Game {
     for (const p of this.alive()) {
       p.turn = {};
       for (const u of [...p.board, ...this.handUnits(p)]) this.endTemp(u);
-      p.powerUses = 0;
+      p.skillUses = 0;
       p.gold = this.moneyMax(p) + p.goldNext;
       p.goldNext = 0;
       if (this.turn > 1 && p.badge < 6) p.badgeCost = Math.max(0, p.badgeCost - 1);
@@ -1053,14 +1053,14 @@ export class Game {
     else make(results[0]);
   }
 
-  // ───────────────────────── trainer powers ─────────────────────────
-  powerInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; reason?: string } {
+  // ───────────────────────── trainer skills ─────────────────────────
+  skillInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; reason?: string } {
     const t = trainer(p.trainer);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.trainer === 'Sabrina';
     const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene'].includes(p.trainer);
     let reason: string | undefined;
-    if (p.powerUses >= 1) reason = 'Already used this turn';
+    if (p.skillUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough money';
     else if (p.trainer === 'Maylene' && p.hand.length >= RULES.handSize) reason = 'Hand is full';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
@@ -1069,7 +1069,7 @@ export class Game {
     return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, reason };
   }
 
-  /** Whether the player's trainer power may be aimed at this Pokémon. */
+  /** Whether the player's trainer skill may be aimed at this Pokémon. */
   canTarget(p: Player, u: Unit): boolean {
     if (p.trainer === 'Nessa') return hasTrigger(u.card, u.taught, 'rest');
     return true;
@@ -1096,9 +1096,9 @@ export class Game {
     p.shop = chosen.sort((a, b) => a - b).map(i => this.shopSlot(p, names[i]));
   }
 
-  usePower(pid: number, targetUid?: number, discardIdx?: number): Result {
+  useSkill(pid: number, targetUid?: number, discardIdx?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
-    const info = this.powerInfo(p);
+    const info = this.skillInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
     if (info.needsDiscard && !this.canDiscard(p, discardIdx)) return fail('Choose a card to discard');
     const t = trainer(p.trainer);
@@ -1113,11 +1113,11 @@ export class Game {
         this.randomPokemon(p, 'Psychic');
         break;
       }
-      default: return fail('Not an active power');
+      default: return fail('Not an active skill');
     }
     p.gold -= t.cost;
-    p.powerUses++;
-    this.log(p, `Used ${t.power}`);
+    p.skillUses++;
+    this.log(p, `Used ${t.skill}`);
     this.checkEvolutions(p);
     return ok;
   }

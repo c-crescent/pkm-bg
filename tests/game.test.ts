@@ -545,12 +545,12 @@ describe('Normal', () => {
     for (let i = 0; i < 3; i++) g.emit(p, { type: 'combatFought' });
     expect(stats(r)).toEqual([8 + 5 + 8, 16]);
   });
-  it('trainer powers cost money and have a per-turn limit', () => {
+  it('trainer skills cost money and have a per-turn limit', () => {
     const { g, p } = newGame(1, 'Cynthia');
     p.gold = 10;
-    expect(g.usePower(0).ok).toBe(true);
+    expect(g.useSkill(0).ok).toBe(true);
     expect(p.gold).toBe(7);
-    expect(g.usePower(0).ok).toBe(false);
+    expect(g.useSkill(0).ok).toBe(false);
   });
 });
 
@@ -640,9 +640,9 @@ describe('the computer player', () => {
 describe('Maylene', () => {
   it('gets a Gem for free, once a turn', () => {
     const { g, p } = newGame(1, 'Maylene');
-    expect(g.usePower(0).ok).toBe(true);
+    expect(g.useSkill(0).ok).toBe(true);
     expect([p.hand.map(h => h.kind), p.gold]).toEqual([['gem'], 3]);
-    expect(g.usePower(0).ok).toBe(false);
+    expect(g.useSkill(0).ok).toBe(false);
   });
 });
 
@@ -664,30 +664,30 @@ describe('Nemona', () => {
   it('Copycat costs 1 and replaces the shop with plain copies from the last opponent, using the pool', () => {
     const { g, p } = newGame(1, 'Nemona');
     p.gold = 5;
-    expect(g.usePower(0).ok).toBe(false); // nothing to copy yet
+    expect(g.useSkill(0).ok).toBe(false); // nothing to copy yet
     p.lastOpponentBoard = ['Machop', 'Charmander', 'Mega Gengar', 'Machop'];
     g.refreshShop(p);
     expect(p.itemShop.length).toBeGreaterThan(0);
     const total = poolTotal(g);
-    expect(g.usePower(0).ok).toBe(true);
+    expect(g.useSkill(0).ok).toBe(true);
     expect(p.gold).toBe(4);
     const names = p.shop.map(s => s!.card);
     expect(names.sort()).toEqual(['Charmander', 'Machop', 'Machop']);
     expect(p.shop.every(s => s && !s.frozen)).toBe(true);
     expect(p.itemShop.filter(Boolean)).toEqual([]);
     expect(poolTotal(g)).toBe(total);
-    expect(g.usePower(0).ok).toBe(false); // once a turn
+    expect(g.useSkill(0).ok).toBe(false); // once a turn
   });
   it('Copycat ignores your badge and fills only as many slots as fit', () => {
     const { g, p } = newGame(1, 'Nemona');
     p.gold = 5;
     p.lastOpponentBoard = ['Machop', 'Charmander', 'Riolu', 'Mankey', 'Machoke', 'Zubat', 'Machamp'];
     expect(p.badge).toBe(1);
-    expect(g.usePower(0).ok).toBe(true);
+    expect(g.useSkill(0).ok).toBe(true);
     expect(p.shop.length).toBe(g.shopSize(p));
     p.lastOpponentBoard = ['Machamp', 'Machamp', 'Machamp', 'Machamp', 'Machamp', 'Machamp', 'Machamp'];
-    p.powerUses = 0;
-    expect(g.usePower(0).ok).toBe(true);
+    p.skillUses = 0;
+    expect(g.useSkill(0).ok).toBe(true);
     expect(p.shop.every(s => s?.card === 'Machamp')).toBe(true);
   });
 });
@@ -696,13 +696,13 @@ describe('Nessa', () => {
   it("triggers a friendly Rest for free, once per turn", () => {
     const { g, p } = newGame(1, 'Nessa');
     give(g, p, 'Magikarp'); g.play(0, 0);
-    expect(g.powerInfo(p).usable).toBe(false);
+    expect(g.skillInfo(p).usable).toBe(false);
     give(g, p, 'Slakoth'); g.play(0, p.hand.findIndex(h => h.kind === 'unit'));
     const toto = p.board.find(u => u.card === 'Slakoth')!;
     const atk = toto.atk, gold = p.gold;
-    expect(g.usePower(0, toto.uid).ok).toBe(true);
+    expect(g.useSkill(0, toto.uid).ok).toBe(true);
     expect([toto.atk, p.gold]).toEqual([atk + 1, gold]);
-    expect(g.usePower(0, toto.uid).ok).toBe(false);
+    expect(g.useSkill(0, toto.uid).ok).toBe(false);
   });
 });
 
@@ -759,10 +759,10 @@ describe('Sabrina', () => {
   it('discards a card for a random Psychic Pokémon', () => {
     const { g, p } = newGame(1, 'Sabrina');
     expect(p.pending.length).toBe(0);
-    expect(g.usePower(0).ok).toBe(false);
+    expect(g.useSkill(0).ok).toBe(false);
     give(g, p, 'Charmander');
-    expect(g.usePower(0).ok).toBe(false);
-    expect(g.usePower(0, undefined, 0).ok).toBe(true);
+    expect(g.useSkill(0).ok).toBe(false);
+    expect(g.useSkill(0, undefined, 0).ok).toBe(true);
     const got = g.handUnits(p).map(u => SHOP_CARDS.find(c => c.name === u.card)!);
     expect(got.length).toBe(1);
     expect(got[0].types.includes('Psychic') && got[0].badge <= p.badge).toBe(true);

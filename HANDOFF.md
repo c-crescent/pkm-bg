@@ -7,9 +7,9 @@
 
 - **Designed:** all 137 cards, the items, the trainers and the economy (all first-pass numbers).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
-- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. Cynthia now has Amulet Coin (Erika's old Growth), and Erika now has Overgrowth. Sonia's Lucky Egg gives a free copy on every odd turn, Boxed until the next turn. **The MVP remake is finished.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
+- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. Cynthia now has Amulet Coin (Erika's old Growth), and Erika now has Overgrowth. Sonia's Lucky Egg gives a free copy on every odd turn, Boxed until the next turn. **The MVP remake is finished.** For each one, show the type's identity, the current skill and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
-- **Stale:** `docs/balance-report.md` predates the new powers and the type rework. The combos scripted in `scripts/balance.ts` (sections 3 and 4) do too, so rewrite them before the next run. Armor values are unchanged until then.
+- **Stale:** `docs/balance-report.md` predates the new skills and the type rework. The combos scripted in `scripts/balance.ts` (sections 3 and 4) do too, so rewrite them before the next run. Armor values are unchanged until then.
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests and reviews rules 31–45 in `docs/prototype.md` §3, which the rework added.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`.
@@ -24,7 +24,7 @@ npm install
 npm run dev
 ```
 
-**Trainer art:** add `<trainer>.webp` (or png, jpg; lowercase, such as `flannery.webp`) to `src/ui/trainers/portraits/` and `src/ui/trainers/powers/`. It replaces the text placeholder; no code changes needed.
+**Trainer art:** add `<trainer>.webp` (or png, jpg; lowercase, such as `flannery.webp`) to `src/ui/trainers/portraits/` and `src/ui/trainers/skills/`. It replaces the text placeholder; no code changes needed.
 
 `npm run sprites` caches the art locally as webp (optional). The UI targets desktop and landscape phones, never portrait. Node 22 is installed.
 
@@ -54,7 +54,7 @@ Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); 9
 
 ## Rule interpretations
 
-Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer powers). The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
+Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer skills). The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
 
 ## Open decisions (ask the user)
 
@@ -69,7 +69,7 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 1. User playtest, then a round of rule and number decisions.
 2. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-3. Smarter AI uses of active trainer powers, so the trainer numbers mean more.
+3. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
 4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works

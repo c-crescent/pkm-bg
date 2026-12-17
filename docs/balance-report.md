@@ -169,7 +169,7 @@ Confirmed in the engine: 3 Black Glasses on one Gastly give **3 other Pokémon p
 ## 5. What stands out
 
 - **Game length:** 16.5 turns on average, inside the 14–18 target.
-- **Trainers:** best Sonia (3.73), worst Maylene (5.06), a spread of 1.33 placements. That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare money), which undersells active trainers.
+- **Trainers:** best Sonia (3.73), worst Maylene (5.06), a spread of 1.33 placements. That is wider than AI noise, so the extremes deserve a look, but the AI uses active skills simply (on its best Pokémon, with spare money), which undersells active trainers.
 - **Combat text far above its stat cost (75%+):** Gyarados, Mega Charizard Y, Haunter, Terrakion, Dragonite, Houndoom, Armarouge, Pidgeot, Mega Charizard X, Gastly, Gallade, Mismagius, Haxorus, Mega Gengar, Garchomp.
 - **Combat text far below its stat cost (25% or less):** Gible, Axew, Dratini, Gabite.
 - These are first-pass numbers for the designer to review. Nothing in the card files was changed from them.

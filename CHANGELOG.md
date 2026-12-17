@@ -23,9 +23,9 @@
 - Send Out effects have an animation: a Poké Ball opens over the Pokémon, which bursts out in a flash of its type's color. A ring goes out for each time the effect triggers, so extra triggers show. Any buffs it gives follow the burst.
 
 ### Changed
-- Your trainer and your opponent's are now cards: the portrait fills the panel, with their name, health and armor on top and the power as a tile. The tile glows when you can use the power, dims when you can't, and has a bolt (or Erika's progress) if it works by itself. The same card tops each choice when you pick your trainer, and the details shown for a player in the list, with their current health and badge. Portraits and power art are text for now.
+- Your trainer and your opponent's are now cards: the portrait fills the panel, with their name, health and armor on top and the skill as a tile. The tile glows when you can use the skill, dims when you can't, and has a bolt (or Erika's progress) if it works by itself. The same card tops each choice when you pick your trainer, and the details shown for a player in the list, with their current health and badge. Portraits and power art are text for now.
 - Clicking a player in the list no longer opens a window. Hovering them shows everything, now including their badge; on a touch screen, tap them for the same popup.
-- Choosing a target now shows an arrow from the card to your cursor. Items and Gems that need a target no longer follow the cursor: drag one and let go over the target to use it in one move, or anywhere else to cancel. The same arrow shows for Pokémon effects, discards, Absorb and trainer powers.
+- Choosing a target now shows an arrow from the card to your cursor. Items and Gems that need a target no longer follow the cursor: drag one and let go over the target to use it in one move, or anywhere else to cancel. The same arrow shows for Pokémon effects, discards, Absorb and trainer skills.
 - A Pokémon whose effect needs a choice now stands on the board while you choose. Grumpig and Mewtwo ask for their discard straight from your hand instead of in a window.
 - A Pokémon's Atk and HP now animate when they change, in the shop phase and in combat: the number counts to its new value and a +2 or −2 shows over the badge. Atk gains flash, HP gains send out rings and losses sink. A buff from an item or Gem shows as it lands.
 - Sonia's Lucky Egg now gives one Pokémon every other turn. The Pokémon you Discover on turn 1 goes to your hand Boxed and opens on turn 2. Each odd turn after that brings another Boxed copy, which opens on the next turn.
@@ -37,10 +37,10 @@
 
 ### Changed
 - Sonia's Starter Pick is now called Lucky Egg. It Discovers a Badge 1 Pokémon that starts a three-stage line (no longer +1/+1, and no longer limited to starter basics), then gives you another copy of it every other turn, starting on turn 2.
-- Cynthia's Ace is gone. She now has Amulet Coin, which was Erika's Growth: for 3 money, gain 1 maximum money. Erika's new power is Overgrowth: after you buy 5 Grass Pokémon, your Send Out effects trigger an extra time. Her button shows how many you have bought.
+- Cynthia's Ace is gone. She now has Amulet Coin, which was Erika's Growth: for 3 money, gain 1 maximum money. Erika's new skill is Overgrowth: after you buy 5 Grass Pokémon, your Send Out effects trigger an extra time. Her button shows how many you have bought.
 - Nemona's Copycat now costs 1 and replaces your shop with plain copies (no Shiny or Mega, any badge) of your last opponent's board, and the items in the shop are gone, instead of adding one copy to your hand.
 - Maylene's Bulk Up is now free: once a turn, give a friendly Pokémon +1/+1, doubled for a Fighting Pokémon. The bonus grows by 1/1 every turn. It no longer gives Moxie.
-- Money has its own strip at the bottom right, under your health and trainer power. It shows up to 10 coins and a count of money left over the most you have this turn (for example 9 / 12). A coin fades only when you spend one of your first 10.
+- Money has its own strip at the bottom right, under your health and trainer skill. It shows up to 10 coins and a count of money left over the most you have this turn (for example 9 / 12). A coin fades only when you spend one of your first 10.
 
 ## 0.1.2 (2026-12-17)
 

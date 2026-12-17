@@ -54,7 +54,7 @@ export interface TrainerDef {
   type: PType | null;
   kind: 'active' | 'passive' | 'start';
   cost: number;
-  power: string;
+  skill: string;
   text: string;
   armor: number;
   mvp: boolean;
@@ -161,7 +161,7 @@ export interface Player {
   counters: Record<string, number>;
   /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`, `outlet<uid>`… */
   turn: Record<string, number>;
-  powerUses: number;
+  skillUses: number;
   lastOpponents: number[];
   lastOpponentBoard: string[];
   /** Sonia's Lucky Egg: the Pokémon she chose, which she gets a Boxed copy of on every odd turn. */

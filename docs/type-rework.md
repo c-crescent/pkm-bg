@@ -816,12 +816,12 @@ Tokens never appear in the shop.
 
 ## Trainers (decided)
 
-| Trainer | Kind | Power | Effect | Armor |
+| Trainer | Kind | Skill | Effect | Armor |
 |---|---|---|---|---|
 | Erika | Passive | *Overgrowth* | Every time you buy 3 Grass Pokémon, get a Sunkern. | 8 |
 | Maylene | Active, free | *Bulk Up* | Get a Gem. | 8 (placeholder, untested) |
 
-The other seven MVP trainers keep their powers.
+The other seven MVP trainers keep their skills.
 
 ---
 

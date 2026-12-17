@@ -457,7 +457,7 @@ say(`- **Game length:** ${avgTurns.toFixed(1)} turns on average${avgTurns >= 14 
 const tr = [...trainerStats.entries()].map(([n, s]) => ({ n, a: s.place / s.n })).sort((a, b) => a.a - b.a);
 const spread = tr[tr.length - 1].a - tr[0].a;
 say(`- **Trainers:** best ${tr[0].n} (${tr[0].a.toFixed(2)}), worst ${tr[tr.length - 1].n} (${tr[tr.length - 1].a.toFixed(2)}), a spread of ${spread.toFixed(2)} placements. ` +
-  (spread > 0.8 ? 'That is wider than AI noise, so the extremes deserve a look, but the AI uses active powers simply (on its best Pokémon, with spare money), which undersells active trainers.' : 'That is within normal AI noise.'));
+  (spread > 0.8 ? 'That is wider than AI noise, so the extremes deserve a look, but the AI uses active skills simply (on its best Pokémon, with spare money), which undersells active trainers.' : 'That is within normal AI noise.'));
 say(`- **Combat text far above its stat cost (75%+):** ${hotList.join(', ') || 'none'}.`);
 say(`- **Combat text far below its stat cost (25% or less):** ${coldList.join(', ') || 'none'}.`);
 say('- These are first-pass numbers for the designer to review. Nothing in the card files was changed from them.');

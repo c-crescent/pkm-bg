@@ -119,7 +119,7 @@ export function parseTrainers() {
     const t = tag.replace(/, .*$/, '');
     const type = ['Neutral'].includes(t) ? null : t;
     const kind = m[3].startsWith('Active') ? 'active' : m[3] === 'Passive' ? 'passive' : 'start';
-    return { name: m[1], type, kind, cost: m[4] ? +m[4] : 0, power: m[5].trim(), text: plain(m[6]), armor: +m[7], mvp: !postMvp };
+    return { name: m[1], type, kind, cost: m[4] ? +m[4] : 0, skill: m[5].trim(), text: plain(m[6]), armor: +m[7], mvp: !postMvp };
   });
 }
 

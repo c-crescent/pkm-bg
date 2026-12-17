@@ -19,7 +19,7 @@ type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
 interface Flow {
   /** `pending` is a question a Pokémon on the board asks: what to Absorb. `outlet` discards a card to one. */
-  kind: 'unit' | 'item' | 'gem' | 'power' | 'outlet' | 'pending';
+  kind: 'unit' | 'item' | 'gem' | 'skill' | 'outlet' | 'pending';
   handIdx: number;
   /** The Pokémon whose effect is being aimed. One being played already stands on the board. */
   source?: number;
@@ -240,7 +240,7 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'trainer') {
     const t = trainer(d.name);
     return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
-      h('p', { html: `<b>${esc(t.power)}:</b> ${richText(t.text)}` }));
+      h('p', { html: `<b>${esc(t.skill)}:</b> ${richText(t.text)}` }));
   }
   if (d.kind === 'gem') {
     const p = me();
@@ -1034,7 +1034,7 @@ function runFlow(f: Flow) {
 
 function finishFlow(f: Flow) {
   ui.flow = null;
-  if (f.kind === 'power') return act(g().usePower(0, f.args.target, f.args.discard ?? undefined));
+  if (f.kind === 'skill') return act(g().useSkill(0, f.args.target, f.args.discard ?? undefined));
   if (f.kind === 'outlet') return act(g().outlet(0, f.source!, f.args.discard!));
   const hc = me().hand[f.handIdx];
   const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
@@ -1062,7 +1062,7 @@ function flowPick(kind: Step, value: number | null) {
   const f = currentFlow();
   if (!f || f.steps[0] !== kind) return;
   if (f.kind === 'pending') return act(g().choose(0, value));
-  // A played card has left the hand by the time of its discard; a power or an Outlet takes no card with it.
+  // A played card has left the hand by the time of its discard; a skill or an Outlet takes no card with it.
   if (kind === 'discard') f.args.discard = value === null ? null : f.handIdx >= 0 && value > f.handIdx ? value - 1 : value;
   if (kind === 'target' && value !== null) f.args.target = value;
   f.steps.shift();
@@ -1219,7 +1219,7 @@ const pickUnder = (x: number, y: number) => document.elementFromPoint(x, y)?.clo
 /** The card or button the arrow starts from. */
 function aimSource(f: Flow): HTMLElement | null {
   if (f.source !== undefined) return landingEl(f.source);
-  if (f.kind === 'power') return app.querySelector<HTMLElement>('.you .power');
+  if (f.kind === 'skill') return app.querySelector<HTMLElement>('.you .skill');
   return app.querySelectorAll<HTMLElement>('.hand .row > .card')[f.handIdx] ?? null;
 }
 
@@ -1647,18 +1647,18 @@ function recruitScreen() {
   const step = f?.steps[0];
   // With the Pokédex open the shop and board are out of sight, and a Pokémon's question comes first.
   const locked = ui.dex || f?.kind === 'pending';
-  // Before the trainer pick there is no power and nothing in the shop yet.
-  const power = p.trainer ? trainer(p.trainer) : null;
-  const pinfo = power ? game.powerInfo(p) : null;
+  // Before the trainer pick there is no skill and nothing in the shop yet.
+  const skill = p.trainer ? trainer(p.trainer) : null;
+  const pinfo = skill ? game.skillInfo(p) : null;
   const frozen = game.isFrozen(p);
 
   const usable = !!pinfo?.usable && !locked;
-  const usePower = () => {
-    if (!power || !usable) return;
-    if (pinfo.needsDiscard) return runFlow({ kind: 'power', handIdx: -1, args: {}, steps: ['discard'], label: power.power, valid: () => false });
-    if (!pinfo.needsTarget) return act(game.usePower(0));
+  const useSkill = () => {
+    if (!skill || !usable) return;
+    if (pinfo.needsDiscard) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['discard'], label: skill.skill, valid: () => false });
+    if (!pinfo.needsTarget) return act(game.useSkill(0));
     const valid = (u: Unit) => game.canTarget(p, u);
-    runFlow({ kind: 'power', handIdx: -1, args: {}, steps: ['target'], label: power.power, valid });
+    runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['target'], label: skill.skill, valid });
   };
 
   const burns = game.recoilReroll(p);
@@ -1670,9 +1670,9 @@ function recruitScreen() {
 
   const growth = p.trainer === 'Erika' ? game.overgrowth(p) : null;
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
-    power ? inspectable(powerTile(p.trainer, { usable, onclick: usePower, tag: growth === null ? null : `${growth}/${RULES.overgrowthGrass}` }),
-      'power', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
-      : h('button', { class: 'power off', disabled: true }, h('span', { class: 'power-label' }, 'Trainer power')));
+    skill ? inspectable(skillTile(p.trainer, { usable, onclick: useSkill, tag: growth === null ? null : `${growth}/${RULES.overgrowthGrass}` }),
+      'skill', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
+      : h('button', { class: 'skill off', disabled: true }, h('span', { class: 'skill-label' }, 'Trainer skill')));
   const youCol = youColumn(youPanel, moneyBar(p));
 
   const shopZone = dropZone(d => { if (d.from === 'board') act(game.sell(0, p.board[d.idx].uid)); }, d => d.from === 'board');
@@ -1739,7 +1739,7 @@ function recruitScreen() {
   const hand = h('div', { class: 'hand' },
     h('div', { class: 'zone-label' }, `Hand ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the board to play')),
     h('div', { class: 'row fit', style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
-      const isActive = f && f.handIdx === i && f.kind !== 'power';
+      const isActive = f && f.handIdx === i && f.kind !== 'skill';
       const boxed = game.isBoxed(hc);
       const discardable = step === 'discard' && !isActive && !boxed;
       if (boxed) ui.boxes.set(hc, 0);
@@ -1768,28 +1768,29 @@ function portrait(name: string | null, missing = '?') {
   return src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { 'aria-hidden': 'true' }, name ? name[0] : missing);
 }
 
-/** A trainer's panel: the portrait fills it, with the name, health and power on top. */
-const trainerCard = (cls: string, name: string | null, title: Kid, health: Kid, power: Kid, missing?: string) =>
+/** A trainer's panel: the portrait fills it, with the name, health and skill on top. */
+const trainerCard = (cls: string, name: string | null, title: Kid, health: Kid, skill: Kid, missing?: string) =>
   h('div', { class: `ctrl trainer-card ${cls} ${name && trainer(name).type ? `tb-${trainer(name).type}` : ''}` },
-    h('div', { class: 'portrait' }, portrait(name, missing)), h('div', { class: 'trainer-name' }, title), health, power);
+    h('div', { class: 'portrait' }, portrait(name, missing)), h('div', { class: 'trainer-name' }, title), health, skill);
 
-/** Tops a trainer's full card with their trainer card. It shows the name, armor and cost, so the text under it doesn't. */
+/** Tops a trainer's full card with their portrait and name, and ends it with their armor, health and skill, so the portrait stays clear. */
 function addTrainerHead(el: HTMLElement, name: string, title: Kid, health: Vitals) {
   const t = trainer(name);
   el.querySelector('h3')!.remove();
   el.querySelector('.muted')!.textContent = `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? 'Active' : t.kind === 'passive' ? 'Passive' : 'Start of game'}`;
   el.prepend(h('div', { class: 'trainer-card trainer-head' },
-    h('div', { class: 'portrait' }, portrait(name)), h('div', { class: 'trainer-name' }, title), vitals(health), powerTile(name, { show: true })));
+    h('div', { class: 'portrait' }, portrait(name)), h('div', { class: 'trainer-name' }, title)));
+  el.append(h('div', { class: 'trainer-card trainer-foot' }, vitals(health), skillTile(name, { show: true })));
   return el;
 }
 
-/** The power as a tile: its price on the corner, or a bolt (or progress) when it works by itself. */
-function powerTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; on?: boolean; /** Only shows the power: it isn't yours to use here. */ show?: boolean } = {}) {
-  const t = trainer(name), src = trainerArt('powers', name), active = t.kind === 'active';
+/** The skill as a tile: its price on the corner, or a bolt (or progress) when it works by itself. */
+function skillTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; on?: boolean; /** Only shows the skill: it isn't yours to use here. */ show?: boolean } = {}) {
+  const t = trainer(name), src = trainerArt('skills', name), active = t.kind === 'active';
   const state = !active ? `passive ${o.on ? 'lit' : ''}` : o.usable ? 'ready' : o.show ? '' : 'off';
-  return h(o.show ? 'div' : 'button', { class: `power ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.power}, ${active ? `costs ${t.cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
-    src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { class: 'power-label' }, t.power),
-    active ? coin(t.cost) : h('span', { class: `power-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
+  return h(o.show ? 'div' : 'button', { class: `skill ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.skill}, ${active ? `costs ${t.cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
+    src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { class: 'skill-label' }, t.skill),
+    active ? coin(t.cost) : h('span', { class: `skill-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
 }
 
 /** HP and armor. With `damage`, the hit from a lost fight: armor soaks it first, and a burst shows the number. */
@@ -1834,11 +1835,11 @@ let kept: HTMLElement[] = [];
 function keepTable() {
   kept = ['.side', '.hand', '.you', '.money-bar'].map(q => app.querySelector<HTMLElement>(q)!);
   kept.forEach(el => el.querySelectorAll('[data-grab]').forEach(x => x.removeAttribute('data-grab')));
-  const power = kept[2].querySelector<HTMLButtonElement>('.power')!;
-  power.disabled = true;
+  const skill = kept[2].querySelector<HTMLButtonElement>('.skill')!;
+  skill.disabled = true;
   kept[0].querySelector<HTMLButtonElement>('.dex-btn')!.disabled = true;
-  const info = infos.get(power);
-  if (info) infos.set(power, { detail: info.detail });
+  const info = infos.get(skill);
+  if (info) infos.set(skill, { detail: info.detail });
 }
 
 /**
@@ -2018,7 +2019,7 @@ function combatScreen() {
     // The ghost has no health to lose, but a win against it still shows what it was worth.
     theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` },
       hit(won) ? h('div', { class: 'dmg', style: `animation-delay:${ui.blow - Date.now()}ms` }, h('span', {}, `-${pr.damage}`)) : null),
-    foe ? inspectable(powerTile(foe.trainer, { show: true }), 'foe-power', { detail: { kind: 'trainer', name: foe.trainer } }) : null, '☠');
+    foe ? inspectable(skillTile(foe.trainer, { show: true }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer } }) : null, '☠');
 
   const playback = h('div', { class: 'ctrl' },
     h('div', { class: 'speeds' }, [1, 2, 4].map(s => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } }, `×${s}`))),

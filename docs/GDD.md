@@ -88,21 +88,21 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
 - **MVP pool: 9 trainers.** Iono, Rika and Skyla are benched until Electric/Flying/Ground arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
   - **9 type slots**, one per consolidated type (a Gym Leader or Elite Four member who fits)
-  - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover powers
-- **Power mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
-- Each trainer has one **power**:
+  - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover skills
+- **Skill mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
+- Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Nessa — Rain Dance*).
   - **Start-of-game:** an effect that starts with the game and may carry on after it (e.g. *Sonia — Lucky Egg*).
 - Gym Leaders, Elite Four members and Champions tend to lean into their signature type. Rivals and others are type-neutral.
-- Trainers have different starting **armor** as a balance lever (stronger power, less armor).
-- A trainer whose power favors a type that isn't in the rotation is **rerolled out** of the selection.
+- Trainers have different starting **armor** as a balance lever (stronger skill, less armor).
+- A trainer whose skill favors a type that isn't in the rotation is **rerolled out** of the selection.
 
-### 4.1 Trainer powers (draft)
+### 4.1 Trainer skills (draft)
 
-**Theme:** female trainers from across the regions. Powers are listed by trainer. Armor is a balance lever on top of 30 HP. Numbers are first-pass values for playtesting.
+**Theme:** female trainers from across the regions. Skills are listed by trainer. Armor is a balance lever on top of 30 HP. Numbers are first-pass values for playtesting.
 
-| Slot | Kind | Power | Effect | Armor |
+| Slot | Kind | Skill | Effect | Armor |
 |---|---|---|---|---|
 | **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 8 |
 | **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 8 |
@@ -516,7 +516,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
   - Tempo (raw stats for the current badge)
   - Evolution progress (owned copies, held stones)
   - Economy (when to earn a badge or reroll)
-- Difficulty controls scoring accuracy, how much rerolling they do, positioning skill and how sensibly they use their trainer power.
+- Difficulty controls scoring accuracy, how much rerolling they do, positioning skill and how sensibly they use their trainer skill.
 - **Matchmaking:** a random opponent, avoiding the last 2 opponents faced where possible. With an odd number of trainers alive, one fights the **ghost** (final board) of the most recently eliminated trainer.
 - **Ghosts are BG-style:** a ghost **can deal damage** to the live player but can't be eliminated again. A newer elimination replaces the current ghost.
 
