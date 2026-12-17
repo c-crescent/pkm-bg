@@ -80,7 +80,9 @@ const ui = {
   name: localStorage.getItem('pkm-name') ?? 'You',
 };
 
-const g = () => ui.game!;
+/** Before a game starts, the Pokédex reads cards through a stand-in: the default rotation and a fresh player. */
+let preview: Game | null = null;
+const g = () => ui.game ?? (preview ??= new Game({ seed: 0, humans: 1, humanName: 'You' }));
 const me = () => g().players[0];
 /** A bot is named after its trainer, so only yours needs adding. */
 const fullName = (p: Player) => (p.human ? `${p.name} (${p.trainer})` : p.name);
@@ -1442,10 +1444,20 @@ function titleScreen() {
         h('label', { class: 'chip' }, h('span', {}, 'Seed'),
           h('input', { class: 'seed', value: ui.seed, type: 'number', oninput: (e: Event) => { ui.seed = +(e.target as HTMLInputElement).value; } }),
           h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = Math.floor(Math.random() * 1e9); render(); } }, '⟳'))),
-      h('button', { class: 'how', onclick: () => { ui.howTo = true; render(); } }, 'How to play')),
+      h('div', { class: 'title-links' },
+        h('button', { class: 'how', onclick: () => { ui.howTo = true; render(); } }, 'How to play'),
+        h('button', { class: 'how', onclick: () => { ui.dex = true; render(); } }, 'Pokédex'))),
     h('p', { class: 'legal' }, 'Fan-made and non-commercial. Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company. Sprites load from the PokeAPI sprite repository.'),
     ui.howTo ? howToModal() : null,
+    ui.dex ? dexModal() : null,
   );
+}
+
+function dexModal() {
+  const close = () => { closePop(); ui.dex = false; render(); };
+  return h('div', { class: 'modal-back', onclick: (e: Event) => { if (e.target === e.currentTarget) close(); } },
+    h('div', { class: 'modal dex-modal' }, h('h3', { class: 'ribbon' }, 'Pokédex'), dexPanel(),
+      h('button', { class: 'small ghost dex-close', 'aria-label': 'Close', onclick: close }, '✕')));
 }
 
 function howToModal() {
@@ -2160,7 +2172,7 @@ document.addEventListener('keydown', e => {
   // Nothing may change the rows under a held card.
   if (holding()) { if (e.key === 'Escape') letGo(); return; }
   if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
-  if (ui.view === 'title' && ui.howTo) { if (e.key === 'Escape') { ui.howTo = false; render(); } return; }
+  if (ui.view === 'title' && (ui.howTo || ui.dex)) { if (e.key === 'Escape') { closePop(); ui.howTo = ui.dex = false; render(); } return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
     const asked = currentFlow()?.kind === 'pending';
     if (e.key === 'r' && !asked) act(g().reroll(0));
