@@ -13,6 +13,7 @@ import { KEYWORD_RE, MAGIC_GUARD, keywordNotes } from './keywords';
 import { edgeEffects, edgeIcon } from './edges';
 import { presentArt } from './present';
 import { backdropCss, sceneClass, spellClass } from './backdrops';
+import { crunch, fullness, statCss } from './stats';
 
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
@@ -29,7 +30,7 @@ interface Flow {
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
-  | { kind: 'card'; name: string; bonus?: [number, number]; now?: { atk: number; hp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
+  | { kind: 'card'; name: string; bonus?: [number, number]; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
   | { kind: 'move'; from: string; m: number }
@@ -40,7 +41,7 @@ type Detail =
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
-document.head.append(h('style', {}, backdropCss()));
+document.head.append(h('style', {}, backdropCss(), statCss()));
 const app = document.getElementById('app')!;
 const ui = {
   view: 'title' as View,
@@ -137,19 +138,24 @@ const coin = (n: number | string) => h('span', { class: 'coin' }, n);
 /** Only an unusual price is shown: 3 money is the norm. */
 const costCoin = (cost: number) => (cost === RULES.buyCost ? null : h('div', { class: 'cost' }, cost));
 
+/** Atk and HP. `maxHp` is only given in combat, where the heart shows how much is left. */
+const statBadges = (atk: number, hp: number, maxHp = hp) => h('div', { class: 'stats', style: `--full:${fullness(hp, maxHp)}` },
+  h('span', { class: 'atk', 'data-v': atk }, crunch(atk)), h('span', { class: 'hp', 'data-v': hp, 'data-max': maxHp }, crunch(hp)));
+const isWide = (atk: number, hp: number) => (Math.max(atk, hp) > 99 ? 'wide' : '');
+
 /** Compact card for the field: art, tier, lasting effects on its edges and stats. Name, types and text are in the popup. */
-function pokemonCard(o: { name: string; atk: number; hp: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
+function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
   const c = card(o.name);
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
-    class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${Math.max(o.atk, o.hp) > 99 ? 'wide' : ''} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
+    class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(o.atk, o.hp)} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
     ...o.props,
   },
   sprite(c.dex, !!o.shiny, c.name),
   edgeEffects(o.name, kws, o.taught),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
   kws.includes('effectImmune') ? h('div', { class: 'kws' }, MAGIC_GUARD) : null,
-  h('div', { class: 'stats' }, h('span', { class: 'atk', 'data-v': o.atk }, o.atk), h('span', { class: 'hp', 'data-v': o.hp }, o.hp)),
+  statBadges(o.atk, o.hp, o.maxHp),
   o.extra);
   return inspectable(el, o.key, o.info);
 }
@@ -265,6 +271,7 @@ function detailBody(d: Detail): HTMLElement {
     h('h3', {}, (shiny ? '✨ Shiny ' : '') + c.name),
     h('div', { class: 'detail-row' }, typeChips(c.types), c.special ? h('span', { class: 'muted' }, 'Special form') : null),
     atk !== base[0] || hp !== base[1] ? h('div', { class: 'muted' }, `Base ${base[0]}/${base[1]}`) : null,
+    Math.max(atk, hp) > 999 ? h('div', { class: 'muted' }, `Exactly ${atk.toLocaleString('en')}/${hp.toLocaleString('en')}`) : null, // The badges shorten it.
     d.kind === 'unit' && d.boxed ? h('p', { class: 'boxed-note' }, h('b', {}, 'Boxed: '), `opens at the start of turn ${d.boxed} (in ${turnsLeft(d.boxed)}).`) : null,
     h('p', { html: richText(c.text) }),
     nowText(name, d) ? h('p', { class: 'now' }, nowText(name, d)) : null,
@@ -283,11 +290,11 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   if (d.kind === 'unit' || d.kind === 'card') {
     const c = card(d.kind === 'unit' ? d.unit.card : d.name);
     const st = cardStats(d);
-    return h('div', { class: `full tb-${c.types[0]} ${sceneClass(c.types)} ${st.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${cls}`, ...props },
+    return h('div', { class: `full tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(st.atk, st.hp)} ${st.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${cls}`, ...props },
       tierGem(c.badge, c.special),
       h('div', { class: 'full-art' }, sprite(c.dex, st.shiny, c.name)),
       body,
-      h('div', { class: 'stats' }, h('span', { class: 'atk' }, st.atk), h('span', { class: 'hp' }, st.hp)));
+      statBadges(st.atk, st.hp, d.kind === 'card' ? d.now?.maxHp : undefined));
   }
   if (d.kind === 'move' || d.kind === 'option') {
     const c = card(d.from);
@@ -583,7 +590,7 @@ function holdArrivals(ms: number) {
 
 // ───────────────────────── stat changes ─────────────────────────
 // When a Pokémon's Atk or HP changes, its number counts over to the new value and the badge reacts: Atk
-// throws off a spiked flash, HP sends out rings, and a loss sinks. Each render compares the cards with the
+// throws off a spiked flash, HP sends out heart rings, and a loss sinks. Each render compares the cards with the
 // last one, so anything that changes a stat is covered.
 const BUMP = 1000, COUNT = .4;
 const STATS = ['atk', 'hp'] as const;
@@ -638,7 +645,7 @@ function clearBumps(el: HTMLElement) {
   el.querySelectorAll('.bump, .sheen').forEach(x => x.remove());
   for (const b of el.querySelectorAll<HTMLElement>('.bumped')) {
     b.classList.remove('bumped', 'up', 'down');
-    b.textContent = b.dataset.v!;
+    b.textContent = crunch(Number(b.dataset.v));
   }
 }
 
@@ -652,8 +659,8 @@ function paintBumps() {
       const way = b.to > b.from ? 'up' : 'down', time = `--d:${b.at - now}ms;--ms:${b.ms}ms`;
       const badge = badgeOf(el, b.stat);
       badge.classList.add('bumped', way);
-      badge.style.cssText = time;
-      if (!b.quiet) badge.parentElement!.append(h('i', { class: `bump of-${b.stat} ${way}`, style: time, 'aria-hidden': 'true' }, h('b', {}, `${way === 'up' ? '+' : '−'}${Math.abs(b.to - b.from)}`)));
+      badge.style.cssText = b.stat === 'hp' ? `${time};--was:${fullness(b.from, Number(badge.dataset.max))}` : time;
+      if (!b.quiet) badge.parentElement!.append(h('i', { class: `bump of-${b.stat} ${way}`, style: time, 'aria-hidden': 'true' }, h('b', {}, `${way === 'up' ? '+' : '−'}${crunch(Math.abs(b.to - b.from))}`)));
     }
     const up = list.find(b => b.to > b.from);
     if (up) el.append(h('i', { class: 'sheen', style: `--d:${up.at - now}ms;--ms:${up.ms}ms`, 'aria-hidden': 'true' }));
@@ -668,7 +675,7 @@ function count() {
   let more = false;
   for (const { el, id } of statCards()) for (const b of bumps.get(id) ?? []) {
     const t = Math.max(0, Math.min(1, (now - b.at) / (b.ms * COUNT)));
-    const text = String(Math.round(b.from + (b.to - b.from) * t));
+    const text = crunch(Math.round(b.from + (b.to - b.from) * t));
     const badge = badgeOf(el, b.stat);
     if (badge.textContent !== text) badge.textContent = text;
     if (t < 1) more = true;
@@ -1978,7 +1985,7 @@ function combatScreen() {
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
-    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, taught: u.taught, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, taught: u.taught } } } });
+    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught } } } });
     const dying = fainting.get(u.uid);
     if (dying) {
       el.classList.add('fainting');
@@ -1987,7 +1994,7 @@ function combatScreen() {
     const sp = splats.get(u.uid), life = SPLAT / ui.speed;
     // A fainting Pokémon keeps its number until it is gone.
     if (sp && (dying || Date.now() - sp.at < life)) {
-      el.append(h('div', { class: 'dmg', style: dying ? 'animation:none' : `animation-duration:${life}ms;animation-delay:${sp.at - Date.now()}ms` }, h('span', {}, `-${sp.amount}`)));
+      el.append(h('div', { class: 'dmg', style: dying ? 'animation:none' : `animation-duration:${life}ms;animation-delay:${sp.at - Date.now()}ms` }, h('span', {}, `-${crunch(sp.amount)}`)));
     }
     return el;
   }));

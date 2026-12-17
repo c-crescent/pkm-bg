@@ -134,7 +134,7 @@ export class Combat {
   }
 
   // ───── views and log ─────
-  private view(u: CUnit): CombatUnitView { return { uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: [...u.kw], taught: u.taught }; }
+  private view(u: CUnit): CombatUnitView { return { uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.maxHp, shiny: u.shiny, kw: [...u.kw], taught: u.taught }; }
   frame(ev: CombatEvent, text: string) {
     if (!this.record) return;
     this.frames.push({ ev, text, boards: [this.boards[0].map(u => this.view(u)), this.boards[1].map(u => this.view(u))] });
