@@ -65,6 +65,10 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 Everything measured so far was before the type rework, so none of it applies to the current cards. Older findings are in `docs/balance-report.md` and in git history.
 
+## Goal for 0.2
+
+Restructure the game design so that cards can have more varied effects, by giving evolutions more unique upgrades. See `docs/goal-0.2.md`, including its open questions. It reopens the evolution rule, so nothing is decided until the user picks.
+
 ## Next work (suggested)
 
 1. User playtest, then a round of rule and number decisions.
