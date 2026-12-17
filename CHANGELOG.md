@@ -4,6 +4,8 @@
 
 ### Added
 - Evolving now has an animation: the copies (and the stone, if one was used) fly to the middle of the field, spin together and merge in a flash, and the evolved Pokémon bursts out with its reward. You can keep playing while it runs.
+- A card an effect adds to your hand, such as a Gem, now drops in with a flash instead of just appearing. If a Send Out gave it, it follows the Poké Ball opening; if it came during combat, it arrives once the shop is back.
+- Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
 
 ### Changed
 - The reward for evolving is now a Present card in your hand instead of a Discover on the spot. Play it whenever you like to Discover a Pokémon. Its badge is set when you evolve (one above yours at that moment) and doesn't go up while you keep it. It takes up a hand slot, and is lost if your hand is full when you evolve.

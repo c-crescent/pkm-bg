@@ -61,8 +61,12 @@ const ui = {
   dexScroll: 0,
   /** The option just picked in a Discover, while it lingers on screen. */
   picked: null as { i: number; at: number; timer: number } | null,
-  /** Cards that just came out of a Discover, highlighted in the hand. */
-  arrived: { cards: new Set<HandCard>(), at: 0 },
+  /** Cards that just came to the hand, out of a Discover or (`gained`) from an effect. `fresh` until something holds them back. */
+  arrived: new Map<HandCard, { at: number; gained: boolean; fresh: boolean }>(),
+  /** The hand as last shown, so cards an effect added stand out. */
+  seen: new Set<HandCard>(),
+  /** The Discover on screen, and when it starts to open. `over`: it follows another, so the table is already dimmed. */
+  opening: { of: null as object | null, at: 0, over: false },
   /** Boxed cards seen in the hand: 0 while shut, then the time they opened. */
   boxes: new Map<HandCard, number>(),
   money: { turn: 0, now: 0, from: 0, at: 0 },
@@ -472,7 +476,7 @@ function liftCard(el: Element | null | undefined) {
 /** A card to float over the page, at the size it has now. */
 function copyCard(el: HTMLElement, width = el.offsetWidth) {
   const copy = el.cloneNode(true) as HTMLElement;
-  copy.classList.remove('pickable', 'dim', 'active', 'held', 'selected', 'arrived', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
+  copy.classList.remove('pickable', 'dim', 'active', 'held', 'selected', 'arrived', 'gained', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
   copy.classList.add('flying');
   clearBumps(copy);
   clearSendOut(copy);
@@ -488,7 +492,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to === 'number') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to === 'number') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdArrivals(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -506,12 +510,42 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
 function buy(kind: 'shop' | 'itemShop', i: number) {
   const slot = kind === 'shop' ? me().shop[i] : me().itemShop[i];
   const from = liftCard(slot && app.querySelector(`[data-deal="slot-${slot.id}"]`));
-  const before = new Set(me().hand);
+  const before = new Set(me().hand), name = slot && ('card' in slot ? slot.card : slot.item);
   comboOrigin = from;
-  act(kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i));
+  const result = kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i);
+  const got = me().hand.find(c => !before.has(c) && name === (c.kind === 'unit' ? c.unit.card : c.kind === 'item' ? c.item : null));
+  if (got) ui.seen.add(got); // It flies in, so it needs no arrival of its own.
+  act(result);
   comboOrigin = null;
-  const got = me().hand.find(c => !before.has(c));
   if (got && !inFlight.has(got)) fly(from, got); // One that evolved at once is already on its way.
+}
+
+// ───────────────────────── arrivals ─────────────────────────
+// A card an effect adds to the hand (a Gem, a generated Pokémon or item) drops in with a flash. Each render
+// compares the hand with the last one, so every effect is covered. Bought, evolved and Discovered cards
+// have their own way in.
+const ARRIVE = 1400, ARRIVE_GAP = 110;
+
+/** Call before drawing the hand. */
+function noticeArrivals() {
+  const now = Date.now(), hand = me().hand;
+  for (const [c, a] of ui.arrived) { if (now >= a.at + ARRIVE || !hand.includes(c)) ui.arrived.delete(c); else a.fresh = false; }
+  const gained = still() ? [] : hand.filter(c => !ui.seen.has(c) && !ui.arrived.has(c) && !isEvolving(c));
+  // What a fight or a new turn brought waits for the shop to return; what a Send Out gives follows its ball opening.
+  const wait = farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0;
+  gained.forEach((c, i) => ui.arrived.set(c, { at: now + wait + i * ARRIVE_GAP, gained: true, fresh: true }));
+  ui.seen = new Set(hand);
+}
+
+/** Puts off the ones the latest render started. */
+function holdArrivals(ms: number) {
+  for (const [c, a] of ui.arrived) {
+    if (!a.fresh) continue;
+    a.at += ms;
+    a.fresh = false;
+    const el = landingEl(c);
+    if (el) el.style.cssText = since(a.at);
+  }
 }
 
 // ───────────────────────── stat changes ─────────────────────────
@@ -781,6 +815,9 @@ function endCombos() {
   comboFree = 0;
 }
 
+const burst = () => [h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('i', { class: 'ring', style: '--n:140ms' }),
+  ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'spark', style: `--a:${i * 360 / 14 + (i % 2) * 9}deg;--far:${i % 2 ? 2.1 : 2.8}` }))];
+
 function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
   const hc = me().hand.find(x => x.kind === 'unit' && x.unit === c.to);
   const landings: Landing[] = [hc ?? c.to.uid, ...(c.present ? [c.present] : [])];
@@ -837,9 +874,7 @@ function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
 
   window.setTimeout(() => {
     if (!box.isConnected) return;
-    box.append(h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('i', { class: 'ring', style: '--n:140ms' }),
-      ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'spark', style: `--a:${i * 360 / 14 + (i % 2) * 9}deg;--far:${i % 2 ? 2.1 : 2.8}` })),
-      h('div', { class: 'combo-name', role: 'status' }, `${c.to.shiny ? 'Shiny ' : ''}${c.to.card}!`));
+    box.append(...burst(), h('div', { class: 'combo-name', role: 'status' }, `${c.to.shiny ? 'Shiny ' : ''}${c.to.card}!`));
   }, wait + GATHER);
 
   window.setTimeout(() => {
@@ -857,6 +892,35 @@ function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
       };
     });
   }, wait + GATHER + REVEAL);
+}
+
+// ───────────────────────── opening a Discover ─────────────────────────
+// A Present or item that Discovers flies to the middle, shakes and bursts, and the choices fan out of it.
+// Any other Discover dims the table first and then fans out. Nothing can be picked until the choices are out.
+const UNWRAP = 900, DEAL_OUT = 420, DEAL_GAP = 90;
+/** How long the next Discover waits for what brings it: a card bursting, a Pokémon landing, a ribbon passing. */
+let openLead = 0;
+
+/** Works out when a Discover opens, the first time it is drawn. */
+function noteOpening(of: object) {
+  if (ui.opening.of === of) return;
+  ui.opening = { of, at: Date.now() + openLead, over: !openLead && !!app.querySelector('.modal-back') };
+}
+
+function burstOpen(from: NonNullable<ReturnType<typeof liftCard>>) {
+  const el = from.ghost, mid = { x: innerWidth / 2, y: innerHeight / 2 };
+  const box = h('div', { class: 'combo opener', style: `left:${mid.x}px;top:${mid.y}px;--w:${from.w * 1.3}px` }, el);
+  document.body.append(box);
+  const at = `translate(${mid.x - from.x}px, ${mid.y - from.y}px)`;
+  el.animate([
+    { transform: 'none', filter: 'brightness(1)', easing: 'ease-in-out' },
+    { transform: `${at} scale(1.7)`, offset: .42 },
+    ...[-9, 9, -11, 11].map((deg, i) => ({ transform: `${at} scale(${1.7 + i * .05}) rotate(${deg}deg)`, filter: `brightness(${1 + i * .2})`, offset: .52 + i * .09 })),
+    { transform: `${at} scale(1.5)`, filter: 'brightness(2)', opacity: 1, offset: .88 },
+    { transform: `${at} scale(2.5)`, filter: 'brightness(6)', opacity: 0 },
+  ], { duration: UNWRAP, fill: 'both' }).onfinish = () => el.remove();
+  window.setTimeout(() => { if (box.isConnected) box.append(...burst()); }, UNWRAP * .88);
+  window.setTimeout(() => box.remove(), UNWRAP + 1000);
 }
 
 // ───────────────────────── play flows ─────────────────────────
@@ -924,8 +988,13 @@ function finishFlow(f: Flow) {
   const hc = me().hand[f.handIdx];
   const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
   const before = new Set(me().board.map(u => u.uid));
+  const asked = me().pending[0];
   const r = g().play(0, f.handIdx, f.args);
+  const asks = me().pending[0], opens = !!from && !!asks && asks !== asked && asks.kind === 'discover';
+  if (opens) openLead = hc?.kind !== 'unit' ? UNWRAP : f.source === undefined ? FLIGHT + SEND_OPEN : SEND_OPEN;
+  if (opens && hc?.kind !== 'unit') burstOpen(from);
   act(r);
+  openLead = 0;
   if (!r.ok || !hc) return;
   if (hc.kind !== 'unit') {
     if (f.args.target !== undefined) fly(from, f.args.target, true);
@@ -1313,6 +1382,8 @@ function titleScreen() {
 function newGame() {
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
   sendOuts.clear();
+  ui.arrived.clear(); ui.seen.clear();
+  itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
   g().onEvolve = (p, e) => { if (p.human) noteEvolution(e); };
   g().onTrigger = (p, u, kind, times) => {
@@ -1406,7 +1477,7 @@ function typeLine(top: string[]) {
 const pickCard = (d: Detail, key: string, onclick: () => void) => inspectable(fullCard(d, 'pickable', { onclick }), key, { detail: d, kwOnly: true });
 const holdHint = () => h('div', { class: 'muted hold-hint' }, 'Tap a card to pick it. Hold it to read its keywords.');
 
-const LINGER = 1000, ARRIVE = 1400, UNBOX = 1700;
+const LINGER = 1000, UNBOX = 1700;
 /** Discover: the other options vanish at once, the picked one stays for a second, then it goes to the hand. */
 function pickOption(i: number) {
   if (ui.picked) return;
@@ -1428,7 +1499,7 @@ function finishPick() {
   if (comboOrigin) comboOrigin.w = app.querySelector<HTMLElement>('.hand .row > .card')?.offsetWidth ?? comboOrigin.w;
   const result = g().choose(0, i);
   comboOrigin = null;
-  ui.arrived = { cards: new Set(me().hand.filter(c => !before.has(c) && !isEvolving(c))), at: Date.now() };
+  for (const c of me().hand) if (!before.has(c) && !isEvolving(c)) ui.arrived.set(c, { at: Date.now(), gained: false, fresh: false });
   act(result);
 }
 /** Keeps a CSS animation going across re-renders. */
@@ -1440,12 +1511,22 @@ function option(d: Detail, i: number, key: string) {
   return pickCard(d, key, () => pickOption(i));
 }
 /** A pick-one has no window: just the choices over the dimmed table, under a ribbon. */
-const pickModal = (ribbon: string, options: Kid, cls = '') =>
-  h('div', { class: 'modal-back' }, h('div', { class: 'modal pick' }, h('h3', { class: 'ribbon' }, ribbon), holdHint(), h('div', { class: `row ${cls}` }, options)));
+function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '') {
+  noteOpening(of);
+  const { at, over } = ui.opening, end = at + DEAL_OUT + (options.length - 1) * DEAL_GAP, left = end - Date.now();
+  const opening = !ui.picked && !still() && left > 0;
+  if (opening) options.forEach((el, i) => {
+    el.classList.add('fan');
+    el.style.cssText += `;--from:${(options.length - 1) / 2 - i};animation-delay:${at + i * DEAL_GAP - Date.now()}ms`;
+  });
+  const el = h('div', { class: `modal-back ${opening ? 'opening' : ''} ${over ? 'over' : ''}`, style: opening ? `--d:${at - Date.now()}ms` : null }, h('div', { class: 'modal pick' }, h('h3', { class: 'ribbon' }, ribbon), holdHint(), h('div', { class: `row ${cls}` }, options)));
+  if (opening) window.setTimeout(() => el.classList.remove('opening'), left);
+  return el;
+}
 
 /** The first pick of the game: a Discover over the empty board. */
 function trainerModal() {
-  return pickModal('Choose your trainer', g().offers[0].map((n, i) => {
+  return pickModal(g(), 'Choose your trainer', g().offers[0].map((n, i) => {
     const el = option({ kind: 'trainer', name: n }, i, `pick-${n}`);
     return addTrainerHead(el, n, n, { hp: RULES.startHp, armor: trainer(n).armor });
   }), 'trainers');
@@ -1454,7 +1535,7 @@ function trainerModal() {
 function pendingModal(p: Player) {
   const pd = p.pending[0];
   if (!pd || pd.kind === 'discard') return null; // A discard is picked from the hand itself.
-  return pickModal('Choose one', pd.options.map((n, i) => {
+  return pickModal(pd, 'Choose one', pd.options.map((n, i) => {
     const d: Detail = pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined };
     return option(d, i, `pick-${i}-${n}`);
@@ -1497,6 +1578,7 @@ const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, 
 
 function recruitScreen() {
   const game = g(), p = me();
+  noticeArrivals();
   const f = currentFlow();
   const step = f?.steps[0];
   // With the Pokédex open the shop and board are out of sight, and a Pokémon's question comes first.
@@ -1597,12 +1679,12 @@ function recruitScreen() {
       else if (ui.boxes.get(hc) === 0) ui.boxes.set(hc, Date.now());
       const openedAt = ui.boxes.get(hc) ?? 0;
       const opening = !boxed && Date.now() - openedAt < UNBOX;
-      const isNew = ui.arrived.cards.has(hc) && Date.now() - ui.arrived.at < ARRIVE;
+      const isNew = ui.arrived.get(hc);
       return handCardEl(hc, i, {
-        style: opening ? since(openedAt) : isNew ? since(ui.arrived.at) : null,
+        style: opening ? since(openedAt) : isNew ? since(isNew.at) : null,
         ...(step || boxed ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
-      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? 'arrived' : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
+      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
     })));
 
   const side = h('div', { class: 'side' }, lobby(), menu());
@@ -1814,7 +1896,9 @@ function openTurn() {
   g().playAI(aiTurn);
   ui.view = g().phase === 'over' ? 'over' : 'recruit';
   startTimer();
+  openLead = still() ? 0 : AFTER_FIGHT; // A Discover lets the ribbon pass.
   render();
+  openLead = 0;
   if (ui.view === 'recruit') announce('Shop phase begins');
 }
 
