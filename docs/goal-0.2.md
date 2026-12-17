@@ -29,6 +29,24 @@
 16. **Rare Candy can't be used on a final.** Only tripling a final makes a Shiny.
 17. **Normal does both:** one or more cards that feed each type's mechanic, plus the trigger doublers and generic payoffs any type can use. **Normal covers all 11 types' mechanics,** not only the MVP's, so the cards that feed post-MVP types are designed now.
 
+### Round 4 (2026-12-18): one Battlegrounds tribe per type
+
+18. Each type is modeled on one tribe:
+
+| Type | Tribe | Change from the type rework |
+|---|---|---|
+| Fire | Demons | Same |
+| Water | Naga | Same |
+| Grass | Elementals | Same |
+| Psychic | Aberrations | Same |
+| Fighting | Quilboar | Same |
+| Dark | Undead | Was Undead + Beasts |
+| Bug | Beasts | New type |
+| Steel | Mechs | New type (Ground had Mechs) |
+| Flying | Pirates | Was Murlocs |
+| Ground | Murlocs | Was Mechs |
+| Electric | Dragons | Was Pirates; Dragon's shop-item core comes here |
+
 ## What this changes
 
 ### 1. The type chart goes
@@ -81,5 +99,5 @@ In 0.2 **an evolution keeps its previous stage's effects and adds one different 
 ## Open questions
 
 1. **The MVP's 5 types:** to be decided (the user said TBD).
-2. **Cores for the types that aren't designed yet:** Electric, Flying, Ground, Steel and Bug. Normal has to feed them, so they come first.
-3. **Orphaned mechanics:** Dragon's shop-item synergy, Sweep, Toxic, Moxie, Magic Guard and Training have no strong owner after the split.
+2. **Cores from the tribes** for Dark, Bug, Steel, Flying, Ground and Electric (proposed in the conversation, not yet picked).
+3. **Still orphaned:** Sweep, Moxie, Magic Guard and Training.
