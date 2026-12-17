@@ -141,8 +141,14 @@ export class Game {
 
   log(p: Player, text: string) { p.log.push(`T${this.turn}: ${text}`); if (p.log.length > 200) p.log.shift(); }
 
+  /** Erika's Overgrowth: bought Grass Pokémon so far, and whether the 5 have been reached. */
+  overgrowth(p: Player): { bought: number; active: boolean } {
+    const bought = p.counters.grassBought ?? 0;
+    return { bought, active: p.trainer === 'Erika' && bought >= RULES.overgrowthGrass };
+  }
+
   extraTimes(p: Player, kind: TriggerKind): number {
-    let n = 0;
+    let n = kind === 'sendOut' && this.overgrowth(p).active ? 1 : 0;
     for (const u of p.board) if (CARD_FX[u.card]?.extra === kind) n += u.shiny ? 2 : 1;
     return n;
   }
@@ -454,6 +460,7 @@ export class Game {
     const u = this.newUnit(s.card, { bonus: [s.atk, s.hp], copies: { [s.card]: 1 } });
     p.hand.push({ kind: 'unit', unit: u });
     p.stats.pokemonBought++;
+    if (p.trainer === 'Erika' && isType(s.card, 'Grass') && (p.counters.grassBought = (p.counters.grassBought ?? 0) + 1) === RULES.overgrowthGrass) this.log(p, 'Overgrowth is active');
     this.log(p, `Bought ${s.card}`);
     this.emit(p, { type: 'buy', unit: u });
     this.checkEvolutions(p);
@@ -921,7 +928,7 @@ export class Game {
     const t = trainer(p.trainer);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.trainer === 'Sabrina';
-    const needsTarget = !['Nemona', 'Erika', 'Cynthia', 'Sabrina'].includes(p.trainer);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina'].includes(p.trainer);
     let reason: string | undefined;
     if (p.powerUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough money';
@@ -972,7 +979,7 @@ export class Game {
     const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.trainer) {
       case 'Nessa': this.runTrigger(p, pick(), 'rest'); break;
-      case 'Erika': case 'Cynthia': p.maxGoldBonus++; break;
+      case 'Cynthia': p.maxGoldBonus++; break;
       case 'Maylene': {
         const u = pick();
         const n = this.bulkUpBonus(u);

@@ -91,7 +91,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover powers
 - **Power mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
 - Each trainer has one **power**:
-  - **Active:** costs money and can be used once per turn (e.g. *Erika — Growth*).
+  - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Nessa — Rain Dance*).
   - **Start-of-game:** a one-time effect (e.g. *Sonia — Starter Pick*).
 - Gym Leaders, Elite Four members and Champions tend to lean into their signature type. Rivals and others are type-neutral.
@@ -106,7 +106,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 |---|---|---|---|---|
 | **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 5 |
 | **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 6 |
-| **Erika** (Grass) | Active · 3g | *Growth* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 6 |
+| **Erika** (Grass) | Passive | *Overgrowth* | After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game. | 6 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 7 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 8 |
 | **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting). | 4 |
@@ -118,13 +118,14 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Sonia** (Neutral, professor) | Start-of-game | *Starter Pick* | At game start, Discover a Badge 1 Pokémon from your rotation with +1/+1. If Fire/Water/Grass is in rotation, the options are starter basics. | 10 |
 
 **Design notes:**
-- **Mix:** 8 active (Nessa, Erika, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 3 passive (Flannery, Karen, Rika), 1 start-of-game (Sonia).
+- **Mix:** 7 active (Nessa, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 4 passive (Flannery, Erika, Karen, Rika), 1 start-of-game (Sonia).
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.
   - Tailwind against the "more Pokémon attacks first" rule: the Tailwind unit attacks before either side's normal first attacker. If both players have a Tailwind unit, the larger board's goes first.
   - Copycat after a ghost fight: copies from the ghost's board. Its copies come from the shared pool like any shop slot, so a card the pool has run out of is skipped. The copies can be above your badge.
-  - Amulet Coin is Cynthia's copy of Erika's Growth until Erika is remade. Cynthia has the lowest armor.
+  - Overgrowth counts Grass Pokémon bought from the shop (dual types count), not ones you are given. It stacks with Grassy Seed.
+  - Cynthia has the lowest armor, a leftover from her old Ace.
   - Favorites' extra slot takes copies from the shared pool like any other slot.
 
 ---

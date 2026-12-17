@@ -440,9 +440,9 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
 
 // Items: Miracle Seed, Macho Brace, Black Glasses on Gastly
 {
-  const gEl = new Game({ seed: 5, humans: 1, trainers: ['Erika'] });
+  const gEl = new Game({ seed: 5, humans: 1, trainers: ['Cynthia'] });
   for (const pl of gEl.players) if (!pl.human) aiPickTrainer(gEl, pl.id);
-  gEl.pickTrainer(0, 'Erika');
+  gEl.pickTrainer(0, 'Cynthia');
   const p = gEl.players[0];
   p.badge = 4;
   p.board = [gEl.newUnit('Treecko'), gEl.newUnit('Machop')];

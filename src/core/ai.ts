@@ -184,8 +184,8 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Trainer power with leftover gold.
     const pw = g.powerInfo(p);
-    // Growth and Amulet Coin are an investment: early on, the AI takes it whenever it can still buy afterwards.
-    const invest = (p.trainer === 'Erika' || p.trainer === 'Cynthia') && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
+    // Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
+    const invest = p.trainer === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
     if (pw.usable && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;

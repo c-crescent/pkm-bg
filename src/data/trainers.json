@@ -22,10 +22,10 @@
  {
   "name": "Erika",
   "type": "Grass",
-  "kind": "active",
-  "cost": 3,
-  "power": "Growth",
-  "text": "Gain 1 maximum money. It arrives empty, so it can't be spent until next turn.",
+  "kind": "passive",
+  "cost": 0,
+  "power": "Overgrowth",
+  "text": "After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game.",
   "armor": 6,
   "mvp": true
  },

@@ -240,7 +240,7 @@ describe('card mechanics in the recruit phase', () => {
     expect(p.darkBuff).toEqual([1, 2]);
   });
   it('trainer powers cost gold and have a per-turn limit', () => {
-    const { g, p } = newGame(1, 'Erika');
+    const { g, p } = newGame(1, 'Cynthia');
     p.gold = 10;
     expect(g.usePower(0).ok).toBe(true);
     expect(p.gold).toBe(7);
@@ -325,27 +325,29 @@ describe('Nessa', () => {
 });
 
 describe('Erika', () => {
-  it('adds an empty coin that fills from next turn, above the cap', () => {
+  it('Overgrowth turns on after 5 Grass Pokémon are bought and makes Send Out trigger an extra time', () => {
     const { g, p } = newGame(1, 'Erika');
-    expect(g.usePower(0).ok).toBe(true);
-    expect([p.gold, p.maxGoldBonus]).toEqual([0, 1]);
-    expect(g.usePower(0).ok).toBe(false);
-    g.startTurn();
-    expect(p.gold).toBe(5);
-    for (let t = 3; t <= 12; t++) g.startTurn();
-    expect(p.gold).toBe(13);
+    expect(g.powerInfo(p).usable).toBe(false);
+    p.gold = 99;
+    const buy = (name: string) => { p.shop[0] = { card: name, atk: 0, hp: 0, frozen: false, id: 9000 + p.hand.length }; expect(g.buy(0, 0).ok).toBe(true); };
+    const playSnivy = () => expect(g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === 'Snivy')).ok).toBe(true);
+    for (const n of ['Snivy', 'Treecko', 'Tropius', 'Grovyle']) buy(n);
+    buy('Machop'); // not Grass: it doesn't count
+    expect(g.overgrowth(p)).toEqual({ bought: 4, active: false });
+    playSnivy();
+    expect(p.shopBuff).toEqual([1, 1]);
+    buy('Leafeon');
+    expect(g.overgrowth(p)).toEqual({ bought: 5, active: true });
+    buy('Snivy');
+    playSnivy();
+    expect(p.shopBuff).toEqual([3, 3]);
   });
-});
-
-describe('Cynthia', () => {
-  it("Amulet Coin works like Erika's Growth and her Ace is gone", () => {
+  it("doesn't count Grass for other trainers", () => {
     const { g, p } = newGame(1, 'Cynthia');
-    expect(g.powerInfo(p).cost).toBe(3);
-    expect(g.usePower(0).ok).toBe(true);
-    expect([p.gold, p.maxGoldBonus]).toEqual([0, 1]);
-    expect(g.usePower(0).ok).toBe(false);
-    g.startTurn();
-    expect(p.gold).toBe(5);
+    p.gold = 9;
+    p.shop[0] = { card: 'Snivy', atk: 0, hp: 0, frozen: false, id: 9001 };
+    g.buy(0, 0);
+    expect(g.overgrowth(p)).toEqual({ bought: 0, active: false });
   });
 });
 

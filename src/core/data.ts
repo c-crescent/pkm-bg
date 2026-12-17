@@ -37,6 +37,8 @@ export const RULES = {
   boardSize: 7,
   handSize: 10,
   goldCap: 12,
+  /** Grass Pokémon Erika must buy before Overgrowth turns on. */
+  overgrowthGrass: 5,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

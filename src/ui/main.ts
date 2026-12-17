@@ -1130,7 +1130,7 @@ function recruitScreen() {
   const youPanel = h('div', { class: 'ctrl you' },
     vitals(p),
     power && pinfo ? inspectable(h('button', { class: `power ${usable ? '' : 'off'}`, 'aria-disabled': usable ? null : 'true', onclick: usePower },
-      h('span', { class: 'power-label' }, power.power), power.kind === 'active' ? coin(power.cost) : null),
+      h('span', { class: 'power-label' }, power.power, p.trainer === 'Erika' ? h('small', {}, game.overgrowth(p).active ? ' on' : ` ${game.overgrowth(p).bought}/${RULES.overgrowthGrass}`) : null), power.kind === 'active' ? coin(power.cost) : null),
     'power', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
       : h('button', { class: 'power off', disabled: true }, h('span', { class: 'power-label' }, 'Trainer power')));
   const youCol = youColumn(youPanel, moneyBar(p));

@@ -5,7 +5,7 @@ For each trainer: pick a direction, draft the text, lock it, then update `docs/G
 ## MVP
 - [x] 1. Flannery (Fire): *Flame Charge*, now a passive Fire Pokémon each turn from turn 4
 - [x] 2. Nessa (Water): *Rain Dance*, now active (0): trigger a friendly Rest
-- [ ] 3. Erika (Grass): needs a new power again. Cynthia took *Growth* as Amulet Coin (until then Erika keeps the same code)
+- [x] 3. Erika (Grass): *Overgrowth*, now passive: after you buy 5 Grass Pokémon, Send Out effects trigger an extra time (Cynthia took *Growth* as Amulet Coin)
 - [x] 4. Sabrina (Psychic): *Future Sight*, now active (1): discard a card, get a random Psychic
 - [x] 5. Maylene (Fighting): *Bulk Up*, now active (0): +1/+1 (double for Fighting), growing by 1/1 every turn
 - [x] 6. Karen (Dark): *Favorites*, kept as it is
