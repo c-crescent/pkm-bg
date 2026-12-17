@@ -83,7 +83,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Snorlax is 2/3,** not Iron Groundskeeper's 2/2, because an evolution never has less Atk or HP than its previous stage.
 - **Tauros** is 6/7 (user's buff), because Rodeo Performer's 3/4 is a Tier 5 body.
 - **Munchlax's +4/+4 happens once** (user), so it's written as Training.
+- **Snorlax keeps the Training count** from the Munchlax copies it evolved from (user).
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, Moves, Gems, Poké Dolls and the rest.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game and still needs a themed name.
 - **Training** is the game's name for Mission.
+
+## Fire (Demons, next)
+
+Core: damage your own hero for power (Recoil), and eat Tavern minions (Consume). 21 cards at 2-3-4-5-4-3. Waiting for the user's mechanic list.
