@@ -127,6 +127,8 @@ export interface Player {
   gold: number;
   /** Gold to add at the start of next turn (Amulet Coin, Purrloin…). */
   goldNext: number;
+  /** Permanent extra money each turn, above the usual cap (Erika). */
+  maxGoldBonus: number;
   badge: number;
   badgeCost: number;
   board: Unit[];

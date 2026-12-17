@@ -72,7 +72,7 @@ export class Game {
       const human = i < humans;
       this.players.push({
         id: i, name: human ? opts.humanName ?? 'You' : names[i], human, trainer: '',
-        hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
+        hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], counters: {}, turn: {}, powerUses: 0,
         lastOpponents: [], lastOpponentBoard: [], fights: [], pending: [],
@@ -161,17 +161,6 @@ export class Game {
   private begin() {
     this.phase = 'recruit';
     for (const p of this.players) {
-      if (p.trainer === 'Sabrina') {
-        const opts = this.discoverOptions({ badge: 3 });
-        p.pending.push({
-          kind: 'discover', what: 'pokemon', title: 'Future Sight: choose a Badge 3 Pokémon. It stays Boxed in your hand until turn 4.', options: opts,
-          resolve: i => {
-            const name = opts[i]; if (!name) return;
-            this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies: this.takeCopy(name) }), boxed: 4 });
-            this.log(p, `Future Sight: ${name} is Boxed until turn 4`);
-          },
-        });
-      }
       if (p.trainer === 'Sonia') {
         const starters = ['Charmander', 'Chimchar', 'Totodile', 'Treecko', 'Rowlet'].filter(n => this.inRotation(n) && this.pool[n] > 0);
         const fwg = ['Fire', 'Water', 'Grass'].some(t => this.rotation.includes(t as PType));
@@ -188,7 +177,7 @@ export class Game {
     for (const p of this.alive()) {
       p.turn = {};
       p.powerUses = 0;
-      p.gold = Math.min(RULES.goldCap, RULES.startGold + this.turn - 1) + p.goldNext;
+      p.gold = Math.min(RULES.goldCap, RULES.startGold + this.turn - 1) + p.maxGoldBonus + p.goldNext;
       p.goldNext = 0;
       if (this.turn > 1 && p.badge < 6) p.badgeCost = Math.max(0, p.badgeCost - 1);
       for (const h of p.hand) {
@@ -196,6 +185,7 @@ export class Game {
         delete h.boxed;
         this.log(p, `${h.unit.card} is unboxed`);
       }
+      if (p.trainer === 'Flannery' && this.turn >= 4) this.flameCharge(p);
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
         for (const s of p.shop) if (s) s.frozen = false;
@@ -206,6 +196,14 @@ export class Game {
       this.checkEvolutions(p);
     }
     this.phase = 'recruit';
+  }
+
+  private flameCharge(p: Player) {
+    if (p.hand.length >= RULES.handSize) return;
+    const [name] = this.discoverOptions({ type: 'Fire', maxBadge: p.badge }, 1);
+    if (!name) return;
+    this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies: this.takeCopy(name) }) });
+    this.log(p, `Flame Charge: got ${name}`);
   }
 
   /**
@@ -236,10 +234,6 @@ export class Game {
         if (!p.board.includes(u)) continue;
         const damp = p.turn.dampRock && isType(u.card, 'Water') ? p.turn.dampRock : 0;
         this.runTrigger(p, u, 'rest', damp);
-      }
-      if (p.trainer === 'Nessa') {
-        const w = this.rng.pick(p.board.filter(u => isType(u.card, 'Water')));
-        if (w) this.buffUnit(p, w, 1, 2);
       }
       this.checkEvolutions(p);
       while (p.pending.length) this.choose(p.id, 0);
@@ -913,45 +907,53 @@ export class Game {
   }
 
   // ───────────────────────── trainer powers ─────────────────────────
-  powerInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; reason?: string } {
+  powerInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; reason?: string } {
     const t = trainer(p.trainer);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
-    const limit = p.trainer === 'Erika' ? 2 : 1;
-    const needsTarget = p.trainer !== 'Nemona';
+    const needsDiscard = p.trainer === 'Sabrina';
+    const needsTarget = !['Nemona', 'Erika', 'Sabrina'].includes(p.trainer);
     let reason: string | undefined;
-    if (p.powerUses >= limit) reason = 'Already used this turn';
+    if (p.powerUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough money';
-    else if (p.trainer === 'Erika' && !p.board.some(u => isType(u.card, 'Grass'))) reason = 'No Grass Pokémon';
-    else if (needsTarget && !p.board.length) reason = 'No Pokémon on board';
+    else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.trainer === 'Nessa' ? 'No Rest Pokémon' : 'No Pokémon on board';
     else if (p.trainer === 'Nemona' && !this.copycatOptions(p).length) reason = 'No opponent board to copy yet';
-    return { usable: !reason, cost: t.cost, needsTarget, reason };
+    return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, reason };
+  }
+
+  /** Whether the player's trainer power may be aimed at this Pokémon. */
+  canTarget(p: Player, u: Unit): boolean {
+    if (p.trainer === 'Nessa') return hasTrigger(u.card, u.taught, 'rest');
+    return true;
   }
 
   private copycatOptions(p: Player): string[] {
     return p.lastOpponentBoard.filter(n => !card(n).special && card(n).badge <= p.badge);
   }
 
-  usePower(pid: number, targetUid?: number): Result {
+  usePower(pid: number, targetUid?: number, discardIdx?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const info = this.powerInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
+    if (info.needsDiscard && !this.canDiscard(p, discardIdx)) return fail('Choose a card to discard');
     const t = trainer(p.trainer);
-    const pick = (f: (u: Unit) => boolean) => p.board.find(u => u.uid === targetUid && f(u)) ?? this.rng.pick(p.board.filter(f));
+    const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.trainer) {
-      case 'Flannery': {
-        const u = pick(() => true)!;
-        this.buffUnit(p, u, 3, 0);
-        if (isType(u.card, 'Fire')) for (const o of p.board) if (o !== u && isType(o.card, 'Fire')) this.buffUnit(p, o, 1, 0);
-        break;
-      }
-      case 'Erika': this.buffUnit(p, pick(u => isType(u.card, 'Grass'))!, 1, 2); break;
+      case 'Nessa': this.runTrigger(p, pick(), 'rest'); break;
+      case 'Erika': p.maxGoldBonus++; break;
       case 'Maylene': {
-        const u = pick(() => true)!;
+        const u = pick();
         this.buffUnit(p, u, 2, 2);
         if (isType(u.card, 'Fighting') && !u.taught.includes('moxie+1/+1')) u.taught.push('moxie+1/+1');
         break;
       }
       case 'Nemona': this.addCard(p, this.rng.pick(this.copycatOptions(p))!); break;
+      case 'Sabrina': {
+        this.discard(p, discardIdx!);
+        const [name] = this.discoverOptions({ type: 'Psychic', maxBadge: p.badge }, 1);
+        if (name) this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies: this.takeCopy(name) }) });
+        break;
+      }
       default: return fail('Not an active power');
     }
     p.gold -= t.cost;

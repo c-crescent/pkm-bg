@@ -1,0 +1,23 @@
+# TODO: remake the trainer abilities, one at a time
+
+For each trainer: pick a direction, draft the text, lock it, then update `docs/GDD.md` §4.1, run `npm run data`, update the code (`src/core/game.ts`, `src/core/ai.ts`, `src/core/effects.ts` as needed) and run `npm test`.
+
+## MVP
+- [x] 1. Flannery (Fire): *Flame Charge*, now a passive Fire Pokémon each turn from turn 4
+- [x] 2. Nessa (Water): *Rain Dance*, now active (0): trigger a friendly Rest
+- [x] 3. Erika (Grass): *Growth*, now active (3): +1 maximum money
+- [x] 4. Sabrina (Psychic): *Future Sight*, now active (1): discard a card, get a random Psychic
+- [ ] 5. Maylene (Fighting): *Bulk Up*
+- [ ] 6. Karen (Dark): *Favorites*
+- [ ] 7. Nemona: *Copycat*
+- [ ] 8. Cynthia: *Ace*
+- [ ] 9. Sonia: *Starter Pick*
+
+## Benched
+- [ ] 10. Iono (Electric): *Volt Switch*
+- [ ] 11. Rika (Ground): *Sandstorm*
+- [ ] 12. Skyla (Flying): *Tailwind*
+
+## After all of them
+- [ ] Update the AI's trainer preference list (`aiPickTrainer`)
+- [ ] `npm run balance` and set armor from the results

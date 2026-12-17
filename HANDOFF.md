@@ -1,13 +1,18 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-16 · **The MVP prototype is built and playable in the browser.** All 137 cards, 5 special forms, 46 items and 9 trainers work. 69 tests pass, and a balance report from 2,000 AI games is in `docs/balance-report.md`. Nothing has been playtested by a person yet.
+> 2026-12-17 · **The MVP prototype is playable, and the trainer powers are being remade one at a time** (4 of 12 done; see `docs/trainers-todo.md`). 82 tests pass. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
 
 - **Designed:** all 137 cards, the items, the trainers and the economy (unchanged in this round, all first-pass numbers).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
-- **Next:** the user playtests, reviews the 29 rule interpretations in `docs/prototype.md` §3, and decides on the balance findings below. **No card numbers were changed from the balance runs**; that's the user's call.
+- **Trainer remake (in progress):** Flannery, Nessa, Erika and Sabrina are done. **Next is Maylene.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
+- **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
+- **Stale:** `docs/balance-report.md` predates the new powers. Armor values are unchanged until a new run.
+- **Watch in that run:** Flannery's free cards, Nessa with Wailord, Erika's money above the cap of 12, and Sabrina's weak early turns (she needs a card to discard).
+- **Unused:** the Boxed card mechanic, since Sabrina no longer uses it. Kept in case another power wants it.
+- **After that:** the user playtests, reviews the 29 rule interpretations in `docs/prototype.md` §3, and decides on the balance findings below. **No card numbers were changed from the balance runs**; that's the user's call.
 
 ## Run it
 
@@ -47,14 +52,14 @@ Lobby and economy (8 players, 40 HP + armor, 7 slots, money 3→12, 6 badges); 9
 
 ## Rule interpretations
 
-All 29 in `docs/prototype.md` §3 are approved. The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
+Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer powers). The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
 
 ## Open decisions (ask the user)
 
 1. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
 2. **Balance findings** (below): which to act on.
 
-## Balance findings (from `docs/balance-report.md`)
+## Balance findings (from `docs/balance-report.md`, run before the trainer remake)
 
 | Finding | Numbers |
 |---|---|
@@ -74,9 +79,10 @@ All 29 in `docs/prototype.md` §3 are approved. The user changed 5 (Shiny is twi
 
 ## Next work (suggested)
 
-1. User playtest, then a round of rule and balance decisions.
-2. Smarter AI uses of active trainer powers, so the trainer numbers mean more.
-3. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
+1. Finish the trainer remake, update `aiPickTrainer`'s preference list, run `npm run balance` and set armor.
+2. User playtest, then a round of rule and balance decisions.
+3. Smarter AI uses of active trainer powers, so the trainer numbers mean more.
+4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
 

@@ -240,12 +240,68 @@ describe('card mechanics in the recruit phase', () => {
     expect(p.darkBuff).toEqual([1, 2]);
   });
   it('trainer powers cost gold and have a per-turn limit', () => {
-    const { g, p } = newGame(1, 'Flannery');
+    const { g, p } = newGame(1, 'Maylene');
     give(g, p, 'Charmander'); g.play(0, 0);
     p.gold = 10;
     expect(g.usePower(0, p.board[0].uid).ok).toBe(true);
-    expect(p.board[0].atk).toBe(5);
+    expect(p.board[0].atk).toBe(4);
     expect(g.usePower(0, p.board[0].uid).ok).toBe(false);
+  });
+});
+
+describe('Flannery', () => {
+  it('gets a random Fire Pokémon at the start of each turn from turn 4', () => {
+    const { g, p } = newGame(1, 'Flannery');
+    for (let t = 2; t <= 3; t++) g.startTurn();
+    expect(p.hand.length).toBe(0);
+    g.startTurn();
+    g.startTurn();
+    const got = g.handUnits(p).map(u => SHOP_CARDS.find(c => c.name === u.card)!);
+    expect(got.length).toBe(2);
+    expect(got.every(c => c.types.includes('Fire') && c.badge <= p.badge)).toBe(true);
+    expect(poolTotal(g)).toBe(INITIAL);
+  });
+});
+
+describe('Nessa', () => {
+  it("triggers a friendly Rest for free, once per turn", () => {
+    const { g, p } = newGame(1, 'Nessa');
+    give(g, p, 'Magikarp'); g.play(0, 0);
+    expect(g.powerInfo(p).usable).toBe(false);
+    give(g, p, 'Totodile'); g.play(0, 0);
+    const toto = p.board.find(u => u.card === 'Totodile')!;
+    const atk = toto.atk, gold = p.gold;
+    expect(g.usePower(0, toto.uid).ok).toBe(true);
+    expect([toto.atk, p.gold]).toEqual([atk + 1, gold]);
+    expect(g.usePower(0, toto.uid).ok).toBe(false);
+  });
+});
+
+describe('Erika', () => {
+  it('adds an empty coin that fills from next turn, above the cap', () => {
+    const { g, p } = newGame(1, 'Erika');
+    expect(g.usePower(0).ok).toBe(true);
+    expect([p.gold, p.maxGoldBonus]).toEqual([0, 1]);
+    expect(g.usePower(0).ok).toBe(false);
+    g.startTurn();
+    expect(p.gold).toBe(5);
+    for (let t = 3; t <= 12; t++) g.startTurn();
+    expect(p.gold).toBe(13);
+  });
+});
+
+describe('Sabrina', () => {
+  it('discards a card for a random Psychic Pokémon', () => {
+    const { g, p } = newGame(1, 'Sabrina');
+    expect(p.pending.length).toBe(0);
+    expect(g.usePower(0).ok).toBe(false);
+    give(g, p, 'Charmander');
+    expect(g.usePower(0).ok).toBe(false);
+    expect(g.usePower(0, undefined, 0).ok).toBe(true);
+    const got = g.handUnits(p).map(u => SHOP_CARDS.find(c => c.name === u.card)!);
+    expect(got.length).toBe(1);
+    expect(got[0].types.includes('Psychic') && got[0].badge <= p.badge).toBe(true);
+    expect([p.gold, poolTotal(g)]).toEqual([2, INITIAL]);
   });
 });
 
@@ -267,13 +323,12 @@ describe('full games', () => {
   });
 });
 
-describe('Boxed cards (Sabrina)', () => {
+describe('Boxed cards', () => {
   const boxed = () => {
-    const { g, p } = newGame(1, 'Sabrina');
-    const name = p.pending[0].kind === 'discover' ? p.pending[0].options[1] : '';
-    const before = poolTotal(g);
-    g.choose(0, 1);
-    expect(poolTotal(g)).toBe(before);
+    const { g, p } = newGame();
+    const name = 'Charmander';
+    give(g, p, name);
+    (p.hand[0] as { boxed?: number }).boxed = 4;
     return { g, p, name };
   };
   it('takes a hand slot at once, but cannot be played or discarded', () => {

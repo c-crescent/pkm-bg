@@ -188,9 +188,12 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Trainer power with leftover gold.
     const pw = g.powerInfo(p);
-    if (pw.usable && p.gold >= pw.cost && (p.gold < RULES.buyCost || !affordable.length)) {
-      const tgt = bestTarget(p, u => p.trainer !== 'Erika' || isType(u.card, 'Grass'));
-      if (g.usePower(p.id, tgt?.uid).ok) continue;
+    // Growth is an investment: early on, the AI takes it whenever it can still buy afterwards.
+    const invest = p.trainer === 'Erika' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
+    if (pw.usable && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+      const tgt = bestTarget(p, u => g.canTarget(p, u));
+      const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
+      if (junk !== null && g.usePower(p.id, tgt?.uid, junk).ok) continue;
     }
     const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
     if (vulpix && !safeRecoil(p, 1)) break;
@@ -203,6 +206,21 @@ export function aiTurn(g: Game, p: Player) {
   playHand(g, p);
   resolvePending(g, p);
   arrange(g, p);
+}
+
+/** The hand card the AI gives up for a power: a Teleport Pokémon, an item or Gem, or a lone Pokémon. */
+function aiDiscard(g: Game, p: Player): number | null {
+  const owned = [...p.board, ...g.handUnits(p)];
+  const tests: ((h: HandCard) => boolean)[] = [
+    h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
+    h => h.kind !== 'unit',
+    h => h.kind === 'unit' && !h.unit.shiny && owned.filter(u => u.card === h.unit.card).length < 2,
+  ];
+  for (const f of tests) {
+    const i = p.hand.findIndex((h, j) => g.canDiscard(p, j) && f(h));
+    if (i >= 0) return i;
+  }
+  return null;
 }
 
 /** Picks a trainer for an AI from its offers. */

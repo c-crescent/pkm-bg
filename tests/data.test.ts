@@ -100,10 +100,10 @@ describe('items (tools/items_check.py)', () => {
 });
 
 describe('trainers', () => {
-  it('has 9 MVP trainers: 4 active, 3 passive, 2 start-of-game', () => {
+  it('has 9 MVP trainers: 5 active, 3 passive, 1 start-of-game', () => {
     expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Nessa', 'Erika', 'Sabrina', 'Maylene', 'Karen', 'Nemona', 'Cynthia', 'Sonia']);
-    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(4);
+    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(5);
     expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(3);
-    expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(2);
+    expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(1);
   });
 });

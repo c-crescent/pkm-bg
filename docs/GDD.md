@@ -104,11 +104,11 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 | Slot | Kind | Power | Effect | Armor |
 |---|---|---|---|---|
-| **Flannery** (Fire) | Active · 2g | *Flame Charge* | Give a friendly Pokémon +3/+0. If it's Fire, also give your other Fire Pokémon +1/+0. | 5 |
-| **Nessa** (Water) | Passive | *Rain Dance* | End of Turn: give a random friendly Water Pokémon +1/+2. | 6 |
-| **Erika** (Grass) | Active · 1g | *Growth* | Give a friendly Grass Pokémon +1/+2. Can be used **twice** per turn. | 6 |
+| **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 5 |
+| **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 6 |
+| **Erika** (Grass) | Active · 3g | *Growth* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 6 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 7 |
-| **Sabrina** (Psychic) | Start-of-game | *Future Sight* | At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand, Boxed until turn 4. | 8 |
+| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 8 |
 | **Maylene** (Fighting) | Active · 2g | *Bulk Up* | Give a friendly Pokémon +2/+2. If it's Fighting, it also gains **Moxie (+1/+1)**. | 4 |
 | **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 7 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 5 |
@@ -118,7 +118,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Sonia** (Neutral, professor) | Start-of-game | *Starter Pick* | At game start, Discover a Badge 1 Pokémon from your rotation with +1/+1. If Fire/Water/Grass is in rotation, the options are starter basics. | 10 |
 
 **Design notes:**
-- **Mix:** 6 active (Flannery, Erika, Iono, Maylene, Skyla, Nemona), 4 passive (Nessa, Karen, Rika, Cynthia), 2 start-of-game (Sabrina, Sonia), as planned.
+- **Mix:** 7 active (Nessa, Erika, Sabrina, Iono, Maylene, Skyla, Nemona), 4 passive (Flannery, Karen, Rika, Cynthia), 1 start-of-game (Sonia).
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.

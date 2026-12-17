@@ -616,7 +616,7 @@ function runFlow(f: Flow) {
 
 function finishFlow(f: Flow) {
   ui.flow = null;
-  if (f.kind === 'power') return act(g().usePower(0, f.args.target));
+  if (f.kind === 'power') return act(g().usePower(0, f.args.target, f.args.discard ?? undefined));
   const hc = me().hand[f.handIdx];
   const from = liftCard(app.querySelectorAll('.hand .row > *')[f.handIdx]);
   const before = new Set(me().board.map(u => u.uid));
@@ -635,7 +635,8 @@ function finishFlow(f: Flow) {
 function flowPick(kind: Step, value: number | null) {
   const f = ui.flow;
   if (!f || f.steps[0] !== kind) return;
-  if (kind === 'discard') f.args.discard = value === null ? null : value > f.handIdx ? value - 1 : value;
+  // A played card has left the hand by the time of its discard; a power takes no card with it.
+  if (kind === 'discard') f.args.discard = value === null ? null : f.kind !== 'power' && value > f.handIdx ? value - 1 : value;
   if (kind === 'target' && value !== null) f.args.target = value;
   if (kind === 'shop' && value !== null) f.args.shopSlot = value;
   f.steps.shift();
@@ -646,11 +647,11 @@ function flowBanner(): HTMLElement | null {
   const f = ui.flow;
   if (!f) return null;
   const step = f.steps[0];
-  const text = step === 'discard' ? `${f.label}: click a card in your hand to discard it, or skip (no effect).`
+  const text = step === 'discard' ? `${f.label}: click a card in your hand to discard it${f.kind === 'power' ? '.' : ', or skip (no effect).'}`
     : step === 'target' ? `${f.label}: choose a Pokémon on your board.`
       : `${f.label}: choose a Pokémon in the shop to Absorb.`;
   return h('div', { class: `flow-banner ${step === 'shop' ? 'low' : ''}` }, text,
-    step === 'discard' ? h('button', { onclick: () => flowPick('discard', null) }, 'Don\'t discard') : null,
+    step === 'discard' && f.kind !== 'power' ? h('button', { onclick: () => flowPick('discard', null) }, 'Don\'t discard') : null,
     step === 'shop' ? h('button', { onclick: () => { f.steps.shift(); if (!f.steps.length) finishFlow(f); else render(); } }, 'Best one for me') : null,
     h('button', { class: 'ghost', onclick: () => { ui.flow = null; render(); } }, 'Cancel'));
 }
@@ -1079,7 +1080,7 @@ function coinStrip(p: Player) {
   if (m.turn !== turn) ui.money = { turn, now: p.gold, from: p.gold, at: 0 };
   else if (m.now !== p.gold) ui.money = { turn, now: p.gold, from: Math.max(m.now, p.gold), at: Date.now() };
   const { from, at } = ui.money;
-  const max = Math.max(p.gold, Math.min(RULES.goldCap, RULES.startGold + Math.max(1, turn) - 1));
+  const max = Math.max(p.gold, Math.min(RULES.goldCap, RULES.startGold + Math.max(1, turn) - 1) + p.maxGoldBonus);
   const elapsed = Date.now() - at;
   return h('div', { class: 'coins', role: 'img', 'aria-label': `${p.gold} of ${max} money`, style: `--per:${max > 12 ? Math.ceil(max / 2) : 6}` },
     Array.from({ length: Math.max(max, elapsed < 700 ? from : 0) }, (_, i) => {
@@ -1101,8 +1102,9 @@ function recruitScreen() {
   const usable = !!pinfo?.usable && !ui.dex;
   const usePower = () => {
     if (!power || !usable) return;
+    if (pinfo.needsDiscard) return runFlow({ kind: 'power', handIdx: -1, args: {}, steps: ['discard'], label: power.power, valid: () => false });
     if (!pinfo.needsTarget) return act(game.usePower(0));
-    const valid = (u: Unit) => p.trainer !== 'Erika' || card(u.card).types.includes('Grass');
+    const valid = (u: Unit) => game.canTarget(p, u);
     runFlow({ kind: 'power', handIdx: -1, args: {}, steps: ['target'], label: power.power, valid });
   };
 

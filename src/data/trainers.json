@@ -2,20 +2,20 @@
  {
   "name": "Flannery",
   "type": "Fire",
-  "kind": "active",
-  "cost": 2,
+  "kind": "passive",
+  "cost": 0,
   "power": "Flame Charge",
-  "text": "Give a friendly Pokémon +3/+0. If it's Fire, also give your other Fire Pokémon +1/+0.",
+  "text": "From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower).",
   "armor": 5,
   "mvp": true
  },
  {
   "name": "Nessa",
   "type": "Water",
-  "kind": "passive",
+  "kind": "active",
   "cost": 0,
   "power": "Rain Dance",
-  "text": "End of Turn: give a random friendly Water Pokémon +1/+2.",
+  "text": "Trigger a friendly Pokémon's Rest.",
   "armor": 6,
   "mvp": true
  },
@@ -23,9 +23,9 @@
   "name": "Erika",
   "type": "Grass",
   "kind": "active",
-  "cost": 1,
+  "cost": 3,
   "power": "Growth",
-  "text": "Give a friendly Grass Pokémon +1/+2. Can be used twice per turn.",
+  "text": "Gain 1 maximum money. It arrives empty, so it can't be spent until next turn.",
   "armor": 6,
   "mvp": true
  },
@@ -42,10 +42,10 @@
  {
   "name": "Sabrina",
   "type": "Psychic",
-  "kind": "start",
-  "cost": 0,
+  "kind": "active",
+  "cost": 1,
   "power": "Future Sight",
-  "text": "At game start, choose 1 of 3 Badge 3 Pokémon from your rotation. It goes to your hand, Boxed until turn 4.",
+  "text": "Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower).",
   "armor": 8,
   "mvp": true
  },
