@@ -28,13 +28,11 @@
 - **Type rotation (GDD §3.3) loses its basis.** It rolled whole triangles so every type had a counter. It needs a new rule (question 3).
 - With no counters, a type's only defense against another is its own plan. Pidgeot and Smeargle (Normal) become the main answers to walls and to one huge Pokémon, so they matter more.
 
-### 2. From 9+2 to 11+1
+### 2. Steel in, Dragon out
 
-Today there are 10 non-Normal types: Fire, Water, Grass, Electric, Psychic, Fighting, Dark, Ground, Flying and Dragon (neutral today). Reaching 11 means:
-
-- **Dragon becomes a full type** (no longer neutral, so it rotates like the others), unless you say otherwise.
-- **One more type**, split out of a group that's folded today (question 1).
-- The MVP now has 6 full types plus Normal; Electric, Ground and Flying are post-MVP. The 11th type and the MVP's size are question 4.
+- **Steel** leaves Ground and becomes a type. Duraludon (Dragon/Ground today) becomes Steel/Dragon.
+- **Dragon** stops being a type. Its cards stay in the roster as late-game bosses of other types, so its 21-card slot and its item core go. Dragon's items (Dragon Fang, Haban Berry, Draco Plate) and Sweep need new homes or get cut.
+- **Rotation:** 5 types per lobby plus Normal. The MVP has exactly 5, so rotation stays inactive there.
 
 ### 3. Every type gets a sharper identity
 
@@ -44,14 +42,14 @@ The type rework already gave 7 types a core and a secondary mechanic. 0.2 checks
 
 The rule "**an evolution does at least everything its previous stage did, at least as well, plus something more**" spends a three-stage line on one effect: Charmander, Charmeleon and Charizard all say "After you play another Fire Pokémon, Recoil 1 and gain +2/+1", each adding a clause. The interesting choice is what to evolve, not what you get, and finals are the longest cards.
 
-In 0.2 each stage keeps its line's theme and the type's core, but **its text doesn't have to contain the previous stage's text**. A basic can be an enabler, its middle stage a payoff, its final something else. Options for how far to go are in question 5.
+In 0.2 **an evolution keeps its previous stage's effects and adds one different effect** (decision 9). The old rule let the addition be bigger numbers; the new one doesn't. Basics stay simple, and a final has three effects that each do something different.
 
 ## Scope
 
 **In:**
-- Removing the type chart from the rules, code, UI help text and tests.
-- A new rotation rule for 11 types.
-- The 11th type: its mapping, identity and (if it's in the MVP) its cards.
+- Removing the type chart, Megas, G-Max and regional forms from the rules, code, UI and tests.
+- The new rotation rule (5 types per lobby + Normal).
+- Steel: its mapping and identity, and its cards if it joins the MVP. Dragon: which type each Dragon joins, and its role as a boss.
 - A sharper identity per type, and a new evolution rule, with every MVP line rewritten to fit, type by type.
 - New keywords, items or reward types this needs, with art.
 - Updating the GDD (§3.3, §6.2, §8, §11), `type-rework.md`, `roster-mvp.md`, the card files, `effects.ts`, `tools/roster_check.py` and the tests.
