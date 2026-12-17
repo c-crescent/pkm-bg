@@ -102,10 +102,10 @@
  {
   "name": "Cynthia",
   "type": null,
-  "kind": "passive",
-  "cost": 0,
-  "power": "Ace",
-  "text": "In combat, your left-most Pokémon has +X/+X, where X is your current badge.",
+  "kind": "active",
+  "cost": 3,
+  "power": "Amulet Coin",
+  "text": "Gain 1 maximum money. It arrives empty, so it can't be spent until next turn.",
   "armor": 2,
   "mvp": true
  },

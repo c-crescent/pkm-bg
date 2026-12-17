@@ -337,6 +337,18 @@ describe('Erika', () => {
   });
 });
 
+describe('Cynthia', () => {
+  it("Amulet Coin works like Erika's Growth and her Ace is gone", () => {
+    const { g, p } = newGame(1, 'Cynthia');
+    expect(g.powerInfo(p).cost).toBe(3);
+    expect(g.usePower(0).ok).toBe(true);
+    expect([p.gold, p.maxGoldBonus]).toEqual([0, 1]);
+    expect(g.usePower(0).ok).toBe(false);
+    g.startTurn();
+    expect(p.gold).toBe(5);
+  });
+});
+
 describe('Sabrina', () => {
   it('discards a card for a random Psychic Pokémon', () => {
     const { g, p } = newGame(1, 'Sabrina');

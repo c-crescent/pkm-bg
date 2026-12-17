@@ -182,9 +182,4 @@ describe('triggers', () => {
     new Combat([side([unit('Umbreon', { atk: 0, hp: 1 })], { owner }), side([unit('Magikarp', { atk: 5, hp: 5 })])], new Rng(2)).run();
     expect(dark).toBe(1);
   });
-  it('Cynthia gives the left-most Pokémon +badge/+badge', () => {
-    const c = run([unit('Magikarp'), unit('Magikarp')], [unit('Magikarp')], 1, { aceBonus: 4 });
-    expect(c.boards[0][0].atk).toBe(5);
-    expect(c.boards[0][1].atk).toBe(1);
-  });
 });

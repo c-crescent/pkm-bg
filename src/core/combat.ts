@@ -26,8 +26,6 @@ export interface CombatSide {
   badge: number;
   owner: Owner | null;
   gemBonus: [number, number];
-  /** Cynthia's Ace. */
-  aceBonus: number;
   name: string;
 }
 
@@ -71,8 +69,6 @@ export class Combat {
     this.mute = opts.mute ?? new Set();
     for (const s of [0, 1] as const) {
       this.boards[s] = sides[s].units.map(u => this.makeUnit(u, s));
-      const first = this.boards[s][0];
-      if (first && sides[s].aceBonus) { first.atk += sides[s].aceBonus; first.hp += sides[s].aceBonus; first.maxHp += sides[s].aceBonus; }
       // Duraludon: Dragons adjacent at the start of combat keep their combat gains.
       this.boards[s].forEach((u, i) => {
         if (u.card !== 'Duraludon' || this.mute.has(u.uid)) return;

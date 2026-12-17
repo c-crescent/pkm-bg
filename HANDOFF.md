@@ -1,13 +1,13 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-17 · **The MVP prototype is playable, and the trainer powers are being remade one at a time** (7 of 12 done; see `docs/trainers-todo.md`). 85 tests pass. Nothing has been playtested by a person yet.
+> 2026-12-17 · **The MVP prototype is playable, and the trainer powers are being remade one at a time** (7 of 12 done, with Erika to redo; see `docs/trainers-todo.md`). 85 tests pass. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
 
 - **Designed:** all 137 cards, the items, the trainers and the economy (unchanged in this round, all first-pass numbers).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
-- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. **Next is Cynthia.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
+- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. Cynthia now has Amulet Coin (Erika's old Growth), so **Erika needs a new power; then Sonia.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
 - **Stale:** `docs/balance-report.md` predates the new powers. Armor values are unchanged until a new run.
 - **Watch in that run:** Flannery's free cards, Nessa with Wailord, Erika's money above the cap of 12, Sabrina's weak early turns (she needs a card to discard), and Maylene's free Bulk Up (+1/+1 per turn, doubled for Fighting, so about +10/+10 on turn 5 for a Fighting Pokémon; her armor of 4 is a placeholder), and Nemona's Copycat (it can put Pokémon above your badge in the shop, and the AI uses it like a reroll).

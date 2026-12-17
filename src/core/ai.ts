@@ -154,10 +154,6 @@ function playHand(g: Game, p: Player): boolean {
 }
 
 function arrange(g: Game, p: Player) {
-  if (p.trainer === 'Cynthia' && p.board.length > 1) {
-    const best = [...p.board].sort((a, b) => b.atk + b.hp - (a.atk + a.hp))[0];
-    g.move(p.id, p.board.indexOf(best), 0);
-  }
   // Duraludon in the middle of the Dragons; units with Prankster attacks or Sweep on the left so they swing first.
   const d = p.board.findIndex(u => u.card === 'Duraludon');
   if (d >= 0 && p.board.length >= 3) g.move(p.id, d, Math.floor(p.board.length / 2));
@@ -188,8 +184,8 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Trainer power with leftover gold.
     const pw = g.powerInfo(p);
-    // Growth is an investment: early on, the AI takes it whenever it can still buy afterwards.
-    const invest = p.trainer === 'Erika' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
+    // Growth and Amulet Coin are an investment: early on, the AI takes it whenever it can still buy afterwards.
+    const invest = (p.trainer === 'Erika' || p.trainer === 'Cynthia') && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
     if (pw.usable && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;

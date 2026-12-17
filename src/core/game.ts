@@ -305,7 +305,7 @@ export class Game {
   side(p: Player): CombatSide {
     return {
       units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus],
-      aceBonus: p.trainer === 'Cynthia' ? p.badge : 0, name: p.name,
+      name: p.name,
     };
   }
 
@@ -331,7 +331,7 @@ export class Game {
       let sideB: CombatSide;
       if (b === 'ghost') {
         const g = this.ghost!;
-        sideB = { units: g.board, badge: g.badge, owner: null, gemBonus: g.gemBonus, aceBonus: 0, name: g.name };
+        sideB = { units: g.board, badge: g.badge, owner: null, gemBonus: g.gemBonus, name: g.name };
       } else sideB = this.side(b);
       const res = new Combat([this.side(a), sideB], this.rng.fork(), { record }).run();
       const dmg = Math.min(cap, res.damage);
@@ -921,7 +921,7 @@ export class Game {
     const t = trainer(p.trainer);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.trainer === 'Sabrina';
-    const needsTarget = !['Nemona', 'Erika', 'Sabrina'].includes(p.trainer);
+    const needsTarget = !['Nemona', 'Erika', 'Cynthia', 'Sabrina'].includes(p.trainer);
     let reason: string | undefined;
     if (p.powerUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough money';
@@ -972,7 +972,7 @@ export class Game {
     const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.trainer) {
       case 'Nessa': this.runTrigger(p, pick(), 'rest'); break;
-      case 'Erika': p.maxGoldBonus++; break;
+      case 'Erika': case 'Cynthia': p.maxGoldBonus++; break;
       case 'Maylene': {
         const u = pick();
         const n = this.bulkUpBonus(u);

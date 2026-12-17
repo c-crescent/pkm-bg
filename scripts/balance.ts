@@ -43,7 +43,7 @@ function vanillaStats(name: string): [number, number] {
 function vanilla(name: string): Unit { const [a, h] = vanillaStats(name); return mk(name, a, h); }
 function clone(u: Unit): Unit { return { ...u, uid: uidSeq++, kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done }, copies: {} }; }
 function side(units: Unit[], extra: Partial<CombatSide> = {}): CombatSide {
-  return { units, badge: 5, owner: null, gemBonus: [0, 0], aceBonus: 0, name: 'x', ...extra };
+  return { units, badge: 5, owner: null, gemBonus: [0, 0], name: 'x', ...extra };
 }
 
 /** Win share of side A (draws count half). */

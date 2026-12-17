@@ -12,5 +12,5 @@ export function unit(name: string, opts: { atk?: number; hp?: number; shiny?: bo
 }
 
 export function side(units: Unit[], extra: Partial<CombatSide> = {}): CombatSide {
-  return { units, badge: 1, owner: null, gemBonus: [0, 0], aceBonus: 0, name: 'S', ...extra };
+  return { units, badge: 1, owner: null, gemBonus: [0, 0], name: 'S', ...extra };
 }
