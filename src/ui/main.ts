@@ -3,7 +3,7 @@ import './style.css';
 import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
-import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, card, item, trainer } from '../core/data';
+import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
@@ -61,6 +61,8 @@ const ui = {
   log: false,
   /** The Pokédex, open in place of the field and hand. Its filters are kept while it is shut. */
   dex: false,
+  /** The rules, open over the title screen. */
+  howTo: false,
   dexType: 'All',
   dexTier: 0,
   dexScroll: 0,
@@ -1409,30 +1411,49 @@ function dropOnBoard(d: DragData) {
 const playField = (far: HTMLElement, near: HTMLElement, onLine: Kid, over: Kid = null) =>
   h('div', { class: 'field' }, far, h('div', { class: 'midline' }, onLine), near, over);
 const table = (...parts: Kid[]) => h('div', { class: 'main' }, parts[0], h('div', { class: 'center' }, parts.slice(1)));
+const RULES_TEXT = [
+  'Buy Pokémon (3 money) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.',
+  'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or Move straight onto its target; right-click or Esc cancels.',
+  'Moves are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
+  'A Pokémon with a Discard button can throw away one card from your bench each turn for its effect.',
+  'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher. Two copies plus the right stone evolve too.',
+  'Earn Gym Badges to unlock stronger Pokémon. A badge gets 1 money cheaper each turn.',
+  'Combat is automatic. Type weakness doubles attack damage: Fire → Grass → Water → Fire, Psychic → Fighting → Dark → Psychic.',
+  'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (1 money). Hover any card to read it.',
+];
+
 function titleScreen() {
+  // The trainers with art stand side by side; the middle one leads until another is pointed at.
+  const lineup = TRAINERS.filter(t => trainerArt('portraits', t.name));
+  const lead = Math.floor((lineup.length - 1) / 2);
   return h('div', { class: 'screen title' },
-    h('div', { class: 'logo' }, h('span', {}, 'Pokémon'), ' Auto Battler'),
-    h('p', { class: 'tag' }, 'A fan-made, non-commercial prototype in the style of Hearthstone Battlegrounds.'),
-    h('div', { class: 'panel narrow' },
-      h('label', {}, 'Your name ', h('input', { value: ui.name, oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
-      h('label', {}, 'Seed ', h('input', { value: ui.seed, type: 'number', oninput: (e: Event) => { ui.seed = +(e.target as HTMLInputElement).value; } })),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: ui.timerOn, onchange: (e: Event) => { ui.timerOn = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.timerOn ? 'on' : 'off'); } }), ' Turn timer (45s, +5s a turn, max 90s)'),
-      h('button', { class: 'big', onclick: newGame }, 'Start a game'),
-    ),
-    h('div', { class: 'panel narrow rules' },
-      h('h3', {}, 'How to play'),
-      h('ul', {},
-        h('li', {}, 'Buy Pokémon (3 money) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.'),
-        h('li', {}, 'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or Move straight onto its target; right-click or Esc cancels.'),
-        h('li', {}, 'Moves are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.'),
-        h('li', {}, 'A Pokémon with a Discard button can throw away one card from your bench each turn for its effect.'),
-        h('li', {}, 'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher. Two copies plus the right stone evolve too.'),
-        h('li', {}, 'Earn Gym Badges to unlock stronger Pokémon. A badge gets 1 money cheaper each turn.'),
-        h('li', {}, 'Combat is automatic. Type weakness doubles attack damage: Fire → Grass → Water → Fire, Psychic → Fighting → Dark → Psychic.'),
-        h('li', {}, 'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (1 money). Hover any card to read it.'),
-      )),
-    h('p', { class: 'legal' }, 'Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company. Sprites load from the PokeAPI sprite repository. This project has no monetization of any kind.'),
+    h('header', {},
+      h('div', { class: 'logo' }, h('span', {}, 'Pokémon'), ' Auto Battler'),
+      h('p', { class: 'tag' }, 'Recruit, evolve and outlast seven other trainers.')),
+    h('div', { class: 'lineup' }, lineup.map((t, i) => h('div', { class: `lineup-trainer ${i === lead ? 'lead' : ''}`, style: `--tc:var(--t-${t.type ?? 'None'}, #8a93ad)` },
+      h('img', { src: trainerArt('portraits', t.name)!, alt: '', draggable: 'false' }), h('span', {}, t.name)))),
+    h('div', { class: 'title-actions' },
+      h('button', { class: 'play', onclick: newGame }, h('span', {}, 'Play'), h('i', { class: 'knob' }), h('span', {}, 'Battle')),
+      h('div', { class: 'title-chips' },
+        h('label', { class: 'chip' }, h('span', {}, 'Trainer name'),
+          h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
+        h('label', { class: 'chip', title: '45s, +5s a turn, max 90s' }, h('span', {}, 'Turn timer'),
+          h('input', { type: 'checkbox', class: 'toggle', checked: ui.timerOn, onchange: (e: Event) => { ui.timerOn = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.timerOn ? 'on' : 'off'); } })),
+        h('label', { class: 'chip' }, h('span', {}, 'Seed'),
+          h('input', { class: 'seed', value: ui.seed, type: 'number', oninput: (e: Event) => { ui.seed = +(e.target as HTMLInputElement).value; } }),
+          h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = Math.floor(Math.random() * 1e9); render(); } }, '⟳'))),
+      h('button', { class: 'how', onclick: () => { ui.howTo = true; render(); } }, 'How to play')),
+    h('p', { class: 'legal' }, 'Fan-made and non-commercial. Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company. Sprites load from the PokeAPI sprite repository.'),
+    ui.howTo ? howToModal() : null,
   );
+}
+
+function howToModal() {
+  const close = () => { ui.howTo = false; render(); };
+  return h('div', { class: 'modal-back', onclick: (e: Event) => { if (e.target === e.currentTarget) close(); } },
+    h('div', { class: 'modal how-to' }, h('h3', { class: 'ribbon' }, 'How to play'),
+      h('ul', {}, RULES_TEXT.map(r => h('li', {}, r))),
+      h('button', { class: 'big', onclick: close }, 'Got it')));
 }
 
 function newGame() {
@@ -1514,7 +1535,7 @@ function leaveGame() {
   hushRibbon();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
-  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, log: false, dex: false, dexScroll: 0, toast: '' });
+  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, log: false, dex: false, howTo: false, dexScroll: 0, toast: '' });
   ui.money.turn = 0;
   render();
 }
@@ -2139,6 +2160,7 @@ document.addEventListener('keydown', e => {
   // Nothing may change the rows under a held card.
   if (holding()) { if (e.key === 'Escape') letGo(); return; }
   if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
+  if (ui.view === 'title' && ui.howTo) { if (e.key === 'Escape') { ui.howTo = false; render(); } return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
     const asked = currentFlow()?.kind === 'pending';
     if (e.key === 'r' && !asked) act(g().reroll(0));
