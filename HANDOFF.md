@@ -77,9 +77,13 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 **Toxic** still has only Vileplume as a payoff. **Follow Me** is implemented but no MVP card uses it.
 
+## Trainer strength after the remake (1500 all-AI games, random picks, 4.5 = fair)
+
+Maylene 2.03 (44% wins), Sonia 3.30, Flannery 4.19, Karen 4.70, Sabrina 4.83, Nessa 5.06, Nemona 5.27, Erika 5.36, Cynthia 5.62. **Maylene's free, growing Bulk Up is far too strong**, and Sonia's free copies are strong; armor alone (4 and 10) won't fix that. Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
+
 ## Next work (suggested)
 
-1. Update `aiPickTrainer`'s preference list for the remade trainers, run `npm run balance` and set armor.
+1. Run `npm run balance` and set armor. `aiPickTrainer`'s preference list is already updated for the remade trainers.
 2. User playtest, then a round of rule and balance decisions.
 3. Smarter AI uses of active trainer powers, so the trainer numbers mean more.
 4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
