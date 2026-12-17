@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.4 (2026-12-17)
 
 ### Added
 - Send Out effects have an animation: a Poké Ball opens over the Pokémon, which bursts out in a flash of its type's color. A ring goes out for each time the effect triggers, so extra triggers show. Any buffs it gives follow the burst.
