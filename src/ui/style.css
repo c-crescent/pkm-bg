@@ -118,7 +118,6 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .zone-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
 .zone-label button { text-transform: none; letter-spacing: 0; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
-.divider { width: 1px; height: 80%; background: var(--line); margin: 0 6px; }
 .slot { width: 10px; align-self: stretch; }
 .drop-hot { outline: 2px dashed var(--good); outline-offset: 3px; }
 

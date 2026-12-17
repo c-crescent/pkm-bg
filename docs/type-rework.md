@@ -211,10 +211,10 @@ First cards (draft text):
 
 | Pillar | Card | Badge | Text |
 |---|---|---|---|
-| Ripen | Snivy | 2 | Send Out: Grass Pokémon in the shop have +1/+1 for the rest of the game. |
-| Ripen | Servine | 4 | After you play a Grass Pokémon (this one included), Grass Pokémon in the shop have +1/+1 for the rest of the game. |
-| Ripen | Serperior | 5 | After you play a Grass Pokémon (this one included), Grass Pokémon in the shop have +2/+2 for the rest of the game. |
-| Absorb | Treecko | 1 | Send Out: gain +1/+1 for each Grass Pokémon in the shop. |
+| Ripen | Snivy | 2 | Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
+| Ripen | Servine | 4 | After you play a Grass Pokémon (this one included), Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
+| Ripen | Serperior | 5 | After you play a Grass Pokémon (this one included), Grass Pokémon in the Mart have +2/+2 for the rest of the game. |
+| Absorb | Treecko | 1 | Send Out: gain +1/+1 for each Grass Pokémon in the Mart. |
 | Absorb | Grovyle | 3 | Send Out, and after you play 3 Grass Pokémon: Absorb. |
 | Absorb | Sceptile | 5 | Send Out, and after you play 2 Grass Pokémon: Absorb. |
 
@@ -231,7 +231,7 @@ First cards (draft text):
 | Rowlet | 1 | Send Out: give another friendly Grass Pokémon +1/+1. |
 | Dartrix | 3 | Send Out: give your other Grass Pokémon +1/+1. |
 | Leafeon | 5 | Rest: get a Sunkern. |
-| Shaymin | 6 | Shop buffs you give are doubled. |
+| Shaymin | 6 | Mart buffs you give are doubled. |
 
 ### Open
 
@@ -408,22 +408,22 @@ Spoink and Grumpig also have **Follow Me**.
 
 | Pillar | Card | Badge | Text |
 |---|---|---|---|
-| Payoff | Dratini | 3 | Whenever you use a shop item, gain +1/+1. |
-| Payoff | Dragonair | 5 | Whenever you use a shop item, give your Dragon Pokémon +1/+1. |
-| Payoff | Dragonite | 6 | Whenever you use a shop item, give your Dragon Pokémon +2/+2. |
-| Power | Axew | 3 | Send Out: your shop items give an extra +1 Atk for the rest of the game. |
-| Power | Fraxure | 4 | Send Out and Rest: your shop items give an extra +1 Atk for the rest of the game. |
-| Power | Haxorus | 5 | Send Out and Rest: your shop items give an extra +1/+1 for the rest of the game. |
-| Supply | Gible | 3 | Send Out: get a random shop item. |
-| Supply | Gabite | 4 | Send Out and Rest: get a random shop item. |
-| Supply | Garchomp | 5 | Send Out and Rest: get 2 random shop items. |
+| Payoff | Dratini | 3 | Whenever you use a Mart item, gain +1/+1. |
+| Payoff | Dragonair | 5 | Whenever you use a Mart item, give your Dragon Pokémon +1/+1. |
+| Payoff | Dragonite | 6 | Whenever you use a Mart item, give your Dragon Pokémon +2/+2. |
+| Power | Axew | 3 | Send Out: your Mart items give an extra +1 Atk for the rest of the game. |
+| Power | Fraxure | 4 | Send Out and Rest: your Mart items give an extra +1 Atk for the rest of the game. |
+| Power | Haxorus | 5 | Send Out and Rest: your Mart items give an extra +1/+1 for the rest of the game. |
+| Supply | Gible | 3 | Send Out: get a random Mart item. |
+| Supply | Gabite | 4 | Send Out and Rest: get a random Mart item. |
+| Supply | Garchomp | 5 | Send Out and Rest: get 2 random Mart items. |
 
 ### More cards (draft text)
 
 | Card | Badge | Text |
 |---|---|---|
 | Duraludon | 4 | Stalwart. Sweep. |
-| Druddigon | 5 | Follow Me. Shop items used on this give double stats. |
+| Druddigon | 5 | Follow Me. Mart items used on this give double stats. |
 
 ### Open
 
@@ -450,14 +450,14 @@ Spoink and Grumpig also have **Follow Me**.
 | | Stoutland | 5 | Follow Me. Aftermath: give your Pokémon +2/+2. Your Aftermath effects trigger an extra time. |
 | Drakkari | Lickitung | 3 | Follow Me. Rest: give adjacent Pokémon +1/+1. |
 | | Lickilicky | 5 | Follow Me. Rest: give adjacent Pokémon +1/+1. Your Rest effects trigger an extra time. |
-| Balinda | Porygon-Z | 5 | Send Out: your shop items give an extra +1/+1 for the rest of the game. Shop items, Moves and Gems you use on a friendly Pokémon trigger an extra time. |
+| Balinda | Porygon-Z | 5 | Send Out: your Mart items give an extra +1/+1 for the rest of the game. Mart items, Moves and Gems you use on a friendly Pokémon trigger an extra time. |
 
 ### Utility (draft text)
 
 | BG model | Card | Badge | Text |
 |---|---|---|---|
-| Botanist | Porygon | 3 | Send Out: choose +1 Atk or +1 HP. Your shop items give that much extra for the rest of the game. Training (use 2 shop items): get an Up-Grade. |
-| | Porygon2 | 4 | Send Out: your shop items give an extra +1/+1 for the rest of the game. Training (use 3 shop items): get a Dubious Disc. |
+| Botanist | Porygon | 3 | Send Out: choose +1 Atk or +1 HP. Your Mart items give that much extra for the rest of the game. Training (use 2 Mart items): get an Up-Grade. |
+| | Porygon2 | 4 | Send Out: your Mart items give an extra +1/+1 for the rest of the game. Training (use 3 Mart items): get a Dubious Disc. |
 | Leeroy | Smeargle | 4 | Aftermath: destroy the Pokémon that knocked this out. |
 | Sin'dorei Straight Shot | Pidgey | 1 | Stalwart. |
 | | Pidgeotto | 3 | Stalwart. Double Hit. |
@@ -499,22 +499,22 @@ Spoink and Grumpig also have **Follow Me**.
 | Fire/Fighting | Infernape | 5 | Send Out: Recoil 1. Your first 2 rerolls each turn cost Recoil 1 instead of money. Whenever you take Recoil damage, get a Gem. |
 | Fire/Dark | Houndour | 2 | Aftermath: give this Pokémon's Atk to another friendly Pokémon. |
 | Fire/Dark | Houndoom | 4 | Aftermath: summon a Poochyena. Give this Pokémon's Atk to it and another friendly Pokémon. |
-| Fire/Grass | Larvesta | 4 | Whenever you reroll, give Fire and Grass Pokémon in the new shop +1/+1. |
-| Fire/Grass | Volcarona | 6 | Whenever you reroll, give Fire and Grass Pokémon in the new shop +3/+3. |
+| Fire/Grass | Larvesta | 4 | Whenever you reroll, give Fire and Grass Pokémon in the new Mart +1/+1. |
+| Fire/Grass | Volcarona | 6 | Whenever you reroll, give Fire and Grass Pokémon in the new Mart +3/+3. |
 | Fire/Psychic | Armarouge | 4 | Send Out: Discover a Fire or Psychic Pokémon. Recoil equal to its badge. |
-| Fire/Dragon | Reshiram | 6 | Sweep. Whenever you use a shop item, Recoil 1. Whenever you take Recoil damage, give your Fire and Dragon Pokémon +2/+1. |
+| Fire/Dragon | Reshiram | 6 | Sweep. Whenever you use a Mart item, Recoil 1. Whenever you take Recoil damage, give your Fire and Dragon Pokémon +2/+1. |
 | Water/Fighting | Quaquaval | 5 | Whenever you use a Move, gain +1/+1 and get a Gem. |
 | Water/Dark | Greninja | 5 | Move: give a Pokémon +1/+1. Aftermath: give your Water and Dark Pokémon +1/+1. Improves by +1/+1 for every 4 Moves and items you've used this game. |
-| Water/Dragon | Tatsugiri | 4 | Rest: give your Water and Dragon Pokémon +1/+1 for each shop item you used this turn. |
-| Water/Dragon | Palkia | 6 | Sweep. Rest: give your Water and Dragon Pokémon +1/+1 for each Move and shop item you used this turn. |
+| Water/Dragon | Tatsugiri | 4 | Rest: give your Water and Dragon Pokémon +1/+1 for each Mart item you used this turn. |
+| Water/Dragon | Palkia | 6 | Sweep. Rest: give your Water and Dragon Pokémon +1/+1 for each Move and Mart item you used this turn. |
 | Grass/Dark | Oddish | 2 | Runaway and Aftermath: give your Pokémon +1 HP. Selling this adds +1 HP to that effect on every Oddish, Gloom and Vileplume for the rest of the game. |
 | Grass/Dark | Gloom | 3 | Runaway and Aftermath: give your Pokémon +1/+1. Selling this adds +1/+1 to that effect on every Oddish, Gloom and Vileplume for the rest of the game. |
 | Grass/Dark | Vileplume | 4 | Runaway and Aftermath: give your Pokémon +2/+2. Selling this adds +2/+2 to that effect on every Oddish, Gloom and Vileplume for the rest of the game. |
 | Grass/Dragon | Applin | 2 | Runaway: get a Sunkern. |
-| Grass/Dragon | Flapple | 4 | Runaway: get a Sunkern. Whenever you use a shop item, Grass Pokémon in the shop have +1 Atk for the rest of the game. |
-| Grass/Dragon | Appletun | 4 | Runaway: get a Sunkern. Whenever you use a shop item, Grass Pokémon in the shop have +1 HP for the rest of the game. |
+| Grass/Dragon | Flapple | 4 | Runaway: get a Sunkern. Whenever you use a Mart item, Grass Pokémon in the Mart have +1 Atk for the rest of the game. |
+| Grass/Dragon | Appletun | 4 | Runaway: get a Sunkern. Whenever you use a Mart item, Grass Pokémon in the Mart have +1 HP for the rest of the game. |
 | Grass/Psychic | Decidueye | 5 | Send Out and Teleport: give your Grass and Psychic Pokémon +3/+3. |
-| Grass/Psychic | Celebi | 6 | Whenever you discard a card, Grass Pokémon in the shop have +1/+1 for the rest of the game. |
+| Grass/Psychic | Celebi | 6 | Whenever you discard a card, Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
 | Psychic/Dark | Gastly | 2 | Aftermath: summon a Poochyena. |
 | Psychic/Dark | Haunter | 3 | Sturdy. Aftermath: summon a Poochyena. |
 | Psychic/Dark | Gengar | 5 | Sturdy. Aftermath: summon 2 Poochyena, with +1/+1 for each card you discarded this turn. |
@@ -522,9 +522,9 @@ Spoink and Grumpig also have **Follow Me**.
 | Psychic/Fighting | Medicham | 4 | Outlet: once per turn, discard a card to get 2 Gems. Whenever you discard a card, get a Gem. |
 | Psychic/Fighting | Gallade | 5 | Double Hit. Whenever you discard a card, give your Psychic and Fighting Pokémon +1/+1. |
 | Fighting/Dark | Urshifu | 6 | Strike: trigger a random friendly Aftermath. |
-| Dark/Dragon | Deino | 3 | Aftermath: get a random shop item. |
-| Dark/Dragon | Zweilous | 5 | Aftermath: get 2 random shop items. |
-| Dark/Dragon | Hydreigon | 6 | Sweep. Aftermath: get 2 random shop items. Whenever another friendly Pokémon faints, gain +3/+3. |
+| Dark/Dragon | Deino | 3 | Aftermath: get a random Mart item. |
+| Dark/Dragon | Zweilous | 5 | Aftermath: get 2 random Mart items. |
+| Dark/Dragon | Hydreigon | 6 | Sweep. Aftermath: get 2 random Mart items. Whenever another friendly Pokémon faints, gain +3/+3. |
 | Normal/Dragon | Drampa | 5 | Your Send Out effects trigger an extra time. |
 
 **Oddish's line:** selling one permanently adds that card's printed amount to all three. Earlier improvements aren't added again, so it grows steadily instead of doubling. Fainting doesn't improve them.
@@ -758,12 +758,12 @@ Atk + HP by level, set from Battlegrounds' solo shop minions. It replaces the ol
 | Mystic Water | 3 | Water | 1 | Trigger a friendly Water Pokémon's Rest effect. | No |
 | Sea Incense | 4 | Water | 2 | Your Water Pokémon give you their Moves again. | Yes |
 | Damp Rock | 5 | Water | 2 | Your Water Pokémon's Rest effects trigger an extra time this turn. | No |
-| Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the shop have +1/+1 for the rest of the game. | Yes |
-| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Absorbs a Pokémon in the shop. | Yes |
-| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current shop +3/+3. | Yes |
+| Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the Mart have +1/+1 for the rest of the game. | Yes |
+| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Absorbs a Pokémon in the Mart. | Yes |
+| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current Mart +3/+3. | Yes |
 | Twisted Spoon | 3 | Psychic | 1 | Discard 1: give your Psychic Pokémon +1/+1. | No |
 | Mental Herb | 4 | Psychic | 2 | Get 2 Abras. | Yes |
-| Odd Incense | 5 | Psychic | 3 | Trigger the Teleport effects of all Pokémon in your hand without discarding them. | No |
+| Odd Incense | 5 | Psychic | 3 | Trigger the Teleport effects of all Pokémon on your bench without discarding them. | No |
 | Protein | 3 | Fighting | 1 | Get 2 Gems. | No |
 | Black Belt | 4 | Fighting | 2 | A friendly Fighting Pokémon permanently gains "Strike: use a Gem on this." | Yes |
 | Macho Brace | 5 | Fighting | 3 | Your Gems give an extra +1/+1 for the rest of the game. Get a Gem. | No |
@@ -771,7 +771,7 @@ Atk + HP by level, set from Battlegrounds' solo shop minions. It replaces the ol
 | Focus Sash | 4 | Dark | 2 | A friendly Dark Pokémon permanently gains Sturdy. | Yes |
 | Black Sludge | 5 | Dark | 2 | Make a friendly Pokémon faint for good. Give your Dark Pokémon +3/+3. | No |
 | Dragon Fang | 3 | Dragon | 1 | Give a friendly Dragon Pokémon +3/+2. | No |
-| Haban Berry | 4 | Dragon | 2 | Give a friendly Dragon Pokémon +3/+3. Get a random shop item. | Yes |
+| Haban Berry | 4 | Dragon | 2 | Give a friendly Dragon Pokémon +3/+3. Get a random Mart item. | Yes |
 | Draco Plate | 5 | Dragon | 3 | A friendly Dragon Pokémon permanently gains Sweep. | No |
 
 **Dropped:** Grassy Seed, and Toxic Orb until Flying arrives.
@@ -809,7 +809,7 @@ Each form has its final stage's total plus 6 and keeps everything that stage did
 | Token | Type | Atk/HP | Where | Text |
 |---|---|---|---|---|
 | Sunkern | Grass | 1/1 | Hand and board | 3 Sunkern become a Sunflora, with a Present. Counts as Badge 1. |
-| Sunflora | Grass | 3/3 | Hand and board | Send Out: Grass Pokémon in the shop have +1/+1 for the rest of the game. Counts as Badge 2. 3 of them go Shiny. |
+| Sunflora | Grass | 3/3 | Hand and board | Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game. Counts as Badge 2. 3 of them go Shiny. |
 | Poochyena | Dark | 1/1 | Combat only | Counts as Badge 1. |
 
 Tokens never appear in the shop.

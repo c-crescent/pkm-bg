@@ -26,12 +26,12 @@
 | Mystic Water | 3 | Water | 1 | Trigger a friendly Water Pokémon's Rest effect. |
 | Sea Incense | 4 | Water | 2 | Your Water Pokémon give you their Moves again. |
 | Damp Rock | 5 | Water | 2 | Your Water Pokémon's Rest effects trigger an extra time this turn. |
-| Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the shop have +1/+1 for the rest of the game. |
-| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Absorbs a Pokémon in the shop. |
-| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current shop +3/+3. |
+| Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
+| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Absorbs a Pokémon in the Mart. |
+| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current Mart +3/+3. |
 | Twisted Spoon | 3 | Psychic | 1 | Discard 1: give your Psychic Pokémon +1/+1. |
 | Mental Herb | 4 | Psychic | 2 | Get 2 Abras. |
-| Odd Incense | 5 | Psychic | 3 | Trigger the Teleport effects of all Pokémon in your hand without discarding them. |
+| Odd Incense | 5 | Psychic | 3 | Trigger the Teleport effects of all Pokémon on your bench without discarding them. |
 | Protein | 3 | Fighting | 1 | Get 2 Gems. |
 | Black Belt | 4 | Fighting | 2 | A friendly Fighting Pokémon permanently gains "Strike: use a Gem on this." |
 | Macho Brace | 5 | Fighting | 3 | Your Gems give an extra +1/+1 for the rest of the game. Get a Gem. |
@@ -39,7 +39,7 @@
 | Focus Sash | 4 | Dark | 2 | A friendly Dark Pokémon permanently gains Sturdy. |
 | Black Sludge | 5 | Dark | 2 | Make a friendly Pokémon faint for good. Give your Dark Pokémon +3/+3. |
 | Dragon Fang | 3 | Dragon | 1 | Give a friendly Dragon Pokémon +3/+2. |
-| Haban Berry | 4 | Dragon | 2 | Give a friendly Dragon Pokémon +3/+3. Get a random shop item. |
+| Haban Berry | 4 | Dragon | 2 | Give a friendly Dragon Pokémon +3/+3. Get a random Mart item. |
 | Draco Plate | 5 | Dragon | 3 | A friendly Dragon Pokémon permanently gains Sweep. |
 
 **Black Sludge:** the Pokémon leaves your board, its copies return to the pool, and its Aftermath triggers first. Sturdy doesn't save it.
@@ -59,7 +59,7 @@ Electric, Flying and Ground get their 3 items each when that triangle is added.
 | Amulet Coin | 2 | Neutral | 1 | Gain 2 extra money next turn. |
 | Sitrus Berry | 2 | Neutral | 1 | Give 3 random friendly Pokémon +1/+1. |
 | Super Potion | 3 | Neutral | 2 | Give a friendly Pokémon +4/+4. |
-| Escape Rope | 3 | Neutral | 2 | Refresh the shop. Every Pokémon in it is from your current badge. |
+| Escape Rope | 3 | Neutral | 2 | Refresh the Mart. Every Pokémon in it is from your current badge. |
 | Great Ball | 4 | Neutral | 3 | Discover a Pokémon of your current badge. |
 | Exp. Share | 4 | Neutral | 2 | Give your Pokémon +1/+1. |
 | Full Restore | 4 | Neutral | 2 | Your trainer gains 4 armor. |

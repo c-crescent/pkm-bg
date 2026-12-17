@@ -53,7 +53,7 @@
   "kind": "Type",
   "type": "Grass",
   "cost": 2,
-  "text": "Grass Pokémon in the shop have +1/+1 for the rest of the game."
+  "text": "Grass Pokémon in the Mart have +1/+1 for the rest of the game."
  },
  {
   "name": "Big Root",
@@ -61,7 +61,7 @@
   "kind": "Type",
   "type": "Grass",
   "cost": 2,
-  "text": "A friendly Grass Pokémon Absorbs a Pokémon in the shop."
+  "text": "A friendly Grass Pokémon Absorbs a Pokémon in the Mart."
  },
  {
   "name": "Growth Mulch",
@@ -69,7 +69,7 @@
   "kind": "Type",
   "type": "Grass",
   "cost": 3,
-  "text": "Give your Grass Pokémon and Grass Pokémon in your current shop +3/+3."
+  "text": "Give your Grass Pokémon and Grass Pokémon in your current Mart +3/+3."
  },
  {
   "name": "Twisted Spoon",
@@ -93,7 +93,7 @@
   "kind": "Type",
   "type": "Psychic",
   "cost": 3,
-  "text": "Trigger the Teleport effects of all Pokémon in your hand without discarding them."
+  "text": "Trigger the Teleport effects of all Pokémon on your bench without discarding them."
  },
  {
   "name": "Protein",
@@ -157,7 +157,7 @@
   "kind": "Type",
   "type": "Dragon",
   "cost": 2,
-  "text": "Give a friendly Dragon Pokémon +3/+3. Get a random shop item."
+  "text": "Give a friendly Dragon Pokémon +3/+3. Get a random Mart item."
  },
  {
   "name": "Draco Plate",
@@ -229,7 +229,7 @@
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Refresh the shop. Every Pokémon in it is from your current badge."
+  "text": "Refresh the Mart. Every Pokémon in it is from your current badge."
  },
  {
   "name": "Great Ball",

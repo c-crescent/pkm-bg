@@ -12,7 +12,7 @@
 | Gastly | 2 | Psychic/Dark | 4/2 | Aftermath: summon a Poochyena. |
 | Ralts | 2 | Psychic | 2/3 | Whenever you discard a card, gain +1/+1. |
 | Kadabra | 3 | Psychic | 3/4 | Send Out and Aftermath: get an Abra. |
-| Grumpig | 3 | Psychic | 2/4 | Follow Me. Outlet: once per turn, discard a card to gain +2/+2 and get a random shop item. |
+| Grumpig | 3 | Psychic | 2/4 | Follow Me. Outlet: once per turn, discard a card to gain +2/+2 and get a random Mart item. |
 | Haunter | 3 | Psychic/Dark | 5/2 | Sturdy. Aftermath: summon a Poochyena. |
 | Misdreavus | 3 | Psychic | 3/3 | Prankster: give your Psychic Pokémon +1/+1 for each card you discarded this turn. |
 | Alakazam | 4 | Psychic | 3/5 | Send Out, and at the start of your turn: get an Abra. |
@@ -53,13 +53,13 @@
 | Purrloin | 1 | Dark | 2/2 | Follow Me. Sturdy. |
 | Houndour | 2 | Dark/Fire | 4/2 | Aftermath: give this Pokémon's Atk to another friendly Pokémon. |
 | Golbat | 3 | Dark/Flying | 4/2 | Aftermath: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are. |
-| Deino | 3 | Dark/Dragon | 4/3 | Aftermath: get a random shop item. |
+| Deino | 3 | Dark/Dragon | 4/3 | Aftermath: get a random Mart item. |
 | Crobat | 4 | Dark/Flying | 5/3 | Aftermath: your Dark Pokémon have +2 Atk for the rest of the game, wherever they are. |
 | Liepard | 4 | Dark | 5/4 | Follow Me. Sturdy. Aftermath: give another friendly Dark Pokémon Sturdy. |
 | Houndoom | 4 | Dark/Fire | 6/3 | Aftermath: summon a Poochyena. Give this Pokémon's Atk to it and another friendly Pokémon. |
 | Absol | 4 | Dark | 5/3 | Whenever you summon a Pokémon in combat, give it +3/+3. |
-| Zweilous | 5 | Dark/Dragon | 6/5 | Aftermath: get 2 random shop items. |
-| Hydreigon | 6 | Dark/Dragon | 7/5 | Sweep. Aftermath: get 2 random shop items. Whenever another friendly Pokémon faints, gain +3/+3. |
+| Zweilous | 5 | Dark/Dragon | 6/5 | Aftermath: get 2 random Mart items. |
+| Hydreigon | 6 | Dark/Dragon | 7/5 | Sweep. Aftermath: get 2 random Mart items. Whenever another friendly Pokémon faints, gain +3/+3. |
 | **Darkrai** | 6 | Dark | 6/6 | Whenever a friendly Pokémon with Aftermath faints, your Dark Pokémon have +1 Atk for the rest of the game, wherever they are. |
 
 ## Special forms
@@ -81,5 +81,5 @@ They never appear in the shop.
 | Card | Token | Type | Atk/HP | Text |
 |---|---|---|---|---|
 | Sunkern | token 1, triple → Sunflora | Grass | 1/1 | Three of these evolve into a Sunflora. |
-| Sunflora | token 2 | Grass | 3/3 | Send Out: Grass Pokémon in the shop have +1/+1 for the rest of the game. |
+| Sunflora | token 2 | Grass | 3/3 | Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
 | Poochyena | token 1 | Dark | 1/1 | Summoned in combat. |

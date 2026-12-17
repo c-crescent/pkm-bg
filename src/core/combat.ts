@@ -367,7 +367,7 @@ export class Combat {
     const before = owner ? [...owner.hand()] : [];
     const out = add();
     const cards = owner ? owner.hand().filter(c => !before.includes(c)) : [];
-    if (cards.length) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the hand`);
+    if (cards.length) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the bench`);
     return out;
   }
 

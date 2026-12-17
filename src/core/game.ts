@@ -478,7 +478,7 @@ export class Game {
   buy(pid: number, i: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const s = p.shop[i]; if (!s) return fail('Empty slot');
-    if (p.hand.length >= RULES.handSize) return fail('Hand is full');
+    if (p.hand.length >= RULES.handSize) return fail('Bench is full');
     const cost = this.buyCost(p, s);
     if (p.gold < cost) return fail('Not enough money');
     p.gold -= cost;
@@ -498,7 +498,7 @@ export class Game {
   buyItem(pid: number, i: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const s = p.itemShop[i]; if (!s) return fail('Empty slot');
-    if (p.hand.length >= RULES.handSize) return fail('Hand is full');
+    if (p.hand.length >= RULES.handSize) return fail('Bench is full');
     const cost = item(s.item).cost;
     if (p.gold < cost) return fail('Not enough money');
     p.gold -= cost;
@@ -513,7 +513,7 @@ export class Game {
   sell(pid: number, uid: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const idx = p.board.findIndex(u => u.uid === uid);
-    if (idx < 0) return fail('Not on your board');
+    if (idx < 0) return fail('Not on your field');
     const u = p.board[idx];
     p.board.splice(idx, 1);
     p.gold += RULES.sellValue;
@@ -610,7 +610,7 @@ export class Game {
   }
 
   private playUnit(p: Player, handIdx: number, args: PlayArgs): Result {
-    if (p.board.length >= RULES.boardSize) return fail('Board is full');
+    if (p.board.length >= RULES.boardSize) return fail('Field is full');
     const h = p.hand[handIdx] as Extract<HandCard, { kind: 'unit' }>;
     const u = h.unit;
     p.hand.splice(handIdx, 1);
@@ -830,7 +830,7 @@ export class Game {
   /** Asks for a shop Pokémon to absorb. `null` takes the one with the most stats. */
   private askAbsorb(p: Player, into: Unit) {
     if (!p.shop.some(Boolean)) return;
-    p.pending.push({ kind: 'absorb', title: `${into.card}: choose a Pokémon in the shop to Absorb.`, uid: into.uid, resolve: i => this.absorb(p, into, i) });
+    p.pending.push({ kind: 'absorb', title: `${into.card}: choose a Pokémon in the Mart to Absorb.`, uid: into.uid, resolve: i => this.absorb(p, into, i) });
   }
 
   private absorb(p: Player, into: Unit, slot: number | null) {
@@ -976,7 +976,7 @@ export class Game {
   private givePresent(p: Player, from: string): HandCard | null {
     const present: HandCard = { kind: 'present', badge: Math.min(6, p.badge + 1), from, id: this.newId() };
     if (this.addToHand(p, present)) return present;
-    this.log(p, 'No room in hand for the Present');
+    this.log(p, 'No room on the bench for the Present');
     return null;
   }
 
@@ -1064,10 +1064,10 @@ export class Game {
     let reason: string | undefined;
     if (p.skillUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough money';
-    else if (p.trainer === 'Maylene' && p.hand.length >= RULES.handSize) reason = 'Hand is full';
+    else if (p.trainer === 'Maylene' && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.trainer === 'Nessa' ? 'No Rest Pokémon' : 'No Pokémon on board';
-    else if (p.trainer === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent board to copy yet';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.trainer === 'Nessa' ? 'No Rest Pokémon' : 'No Pokémon on your field';
+    else if (p.trainer === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
     return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, reason };
   }
 

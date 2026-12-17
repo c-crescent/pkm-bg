@@ -258,7 +258,7 @@ function detailBody(d: Detail): HTMLElement {
     const i = item(d.name);
     return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `${i.kind === 'Type' ? `${i.type} item` : `${i.kind} item`} · costs ${i.cost}`),
       h('p', { html: richText(i.text) }),
-      me().itemBonus.some(Boolean) && /\+\d/.test(i.text) ? h('p', {}, `Your shop items give an extra +${me().itemBonus[0]}/+${me().itemBonus[1]}.`) : null,
+      me().itemBonus.some(Boolean) && /\+\d/.test(i.text) ? h('p', {}, `Your Mart items give an extra +${me().itemBonus[0]}/+${me().itemBonus[1]}.`) : null,
       i.kind === 'Evolution' ? h('p', { class: 'muted' }, 'Used automatically when you own 2 copies of a Pokémon that uses it.') : null);
   }
   const name = d.kind === 'unit' ? d.unit.card : d.name;
@@ -977,7 +977,7 @@ function startPlay(handIdx: number, pos?: number) {
   ui.selected = null;
   const others = p.hand.some((c, i) => i !== handIdx && !g().isBoxed(c));
   if (hc.kind === 'unit') {
-    if (p.board.length >= RULES.boardSize) return toast('Board is full (7). Sell a Pokémon first.');
+    if (p.board.length >= RULES.boardSize) return toast('Field is full (7). Sell a Pokémon first.');
     const fx = CARD_FX[hc.unit.card];
     const ctx = g().ctx(p, hc.unit, 1);
     const valid = (u: Unit) => !!fx?.target && fx.target(ctx, u);
@@ -1001,7 +1001,7 @@ function startPlay(handIdx: number, pos?: number) {
   const ctx = g().ctx(p, probeUnit(), 1);
   const valid = (u: Unit) => !!fx.target && fx.target(ctx, u);
   const steps: Step[] = [];
-  if (fx.discard1) { if (!others) return toast(`${hc.item} needs another card in your hand to discard.`); steps.push('discard'); }
+  if (fx.discard1) { if (!others) return toast(`${hc.item} needs another card on your bench to discard.`); steps.push('discard'); }
   if (fx.target) { if (!p.board.some(valid)) return toast(`No valid target for ${hc.item}.`); steps.push('target'); }
   runFlow({ kind: 'item', handIdx, args: {}, steps, label: hc.item, valid });
 }
@@ -1073,8 +1073,8 @@ function flowBanner(): HTMLElement | null {
   const f = currentFlow();
   if (!f) return null;
   const step = f.steps[0];
-  const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: choose a card in your hand to discard.`
-    : `${f.label}: choose a Pokémon on your board.`;
+  const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: choose a card on your bench to discard.`
+    : `${f.label}: choose a Pokémon on your field.`;
   return h('div', { class: `flow-banner ${step === 'shop' ? 'low' : ''}` }, text,
     step === 'shop' ? h('button', { onclick: () => flowPick('shop', null) }, 'Best one for me') : null,
     f.kind === 'pending' ? null : h('button', { class: 'ghost', onclick: cancelFlow }, 'Cancel'));
@@ -1422,14 +1422,14 @@ function titleScreen() {
     h('div', { class: 'panel narrow rules' },
       h('h3', {}, 'How to play'),
       h('ul', {},
-        h('li', {}, 'Buy Pokémon (3 money) by dragging them out of the shop. They go to your hand; drag them onto your board (7 slots) to play them.'),
+        h('li', {}, 'Buy Pokémon (3 money) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.'),
         h('li', {}, 'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or Move straight onto its target; right-click or Esc cancels.'),
         h('li', {}, 'Moves are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.'),
-        h('li', {}, 'A Pokémon with a Discard button can throw away one card from your hand each turn for its effect.'),
+        h('li', {}, 'A Pokémon with a Discard button can throw away one card from your bench each turn for its effect.'),
         h('li', {}, 'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher. Two copies plus the right stone evolve too.'),
         h('li', {}, 'Earn Gym Badges to unlock stronger Pokémon. A badge gets 1 money cheaper each turn.'),
         h('li', {}, 'Combat is automatic. Type weakness doubles attack damage: Fire → Grass → Water → Fire, Psychic → Fighting → Dark → Psychic.'),
-        h('li', {}, 'Drag a board Pokémon to reorder it, or onto the shop to sell it (1 money). Hover any card to read it.'),
+        h('li', {}, 'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (1 money). Hover any card to read it.'),
       )),
     h('p', { class: 'legal' }, 'Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company. Sprites load from the PokeAPI sprite repository. This project has no monetization of any kind.'),
   );
@@ -1680,7 +1680,7 @@ function recruitScreen() {
   const goods = unfilled ? [...Array<null>(game.shopSize(p)).fill(null)] : p.shop;
   const items = unfilled ? [...Array<null>(RULES.itemSlots[p.badge - 1]).fill(null)] : p.itemShop;
   const shop = h('div', { class: `shop ${frozen ? 'frozen' : ''}`, ...shopZone },
-    h('div', { class: 'zone-label' }, 'Shop', h('span', { class: 'muted' }, ' · drag a Pokémon here to sell it')),
+    h('div', { class: 'zone-label' }, 'Mart', h('span', { class: 'muted' }, ' · drag a Pokémon here to sell it')),
     h('div', { class: 'row fit', style: `--n:${goods.length + items.length}` },
       goods.map((s, i) => s
         ? pokemonCard({
@@ -1692,7 +1692,6 @@ function recruitScreen() {
           props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); } },
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
-      h('div', { class: 'divider', 'data-slide': 'divider' }),
       items.map((s, i) => s
         ? itemCard(s.item, `item-${i}-${s.item}`, s.frozen ? 'iced' : '', { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })) }, undefined, true)
         : unfilled ? h('div', { class: 'card empty item' }) : null),
@@ -1726,7 +1725,7 @@ function recruitScreen() {
   const sel = p.board.find(u => u.uid === ui.selected);
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
-    h('div', { class: 'zone-label' }, `Board ${shown.length}/${RULES.boardSize}`,
+    h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
       countsUses(p) ? h('span', { class: 'muted' }, ` · Moves and items used: ${p.counters.used ?? 0}`) : null,
       sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
@@ -1737,7 +1736,7 @@ function recruitScreen() {
     h('button', { class: 'end', onclick: endTurn }, h('span', { class: 'end-label' }, 'End turn'), ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
 
   const hand = h('div', { class: 'hand' },
-    h('div', { class: 'zone-label' }, `Hand ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the board to play')),
+    h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play')),
     h('div', { class: 'row fit', style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
       const isActive = f && f.handIdx === i && f.kind !== 'skill';
       const boxed = game.isBoxed(hc);
@@ -1865,7 +1864,7 @@ function dealIntoHand(cards: HandCard[]) {
     row.append(el);
   });
   row.style.setProperty('--n', String(Math.max(RULES.boardSize, row.children.length)));
-  label.textContent = `Hand ${row.children.length}/${RULES.handSize}`;
+  label.textContent = `Bench ${row.children.length}/${RULES.handSize}`;
 }
 
 /**
@@ -1998,7 +1997,7 @@ function openTurn() {
   openLead = still() ? 0 : AFTER_FIGHT; // A Discover lets the ribbon pass.
   render();
   openLead = 0;
-  if (ui.view === 'recruit') announce('Shop phase begins');
+  if (ui.view === 'recruit') announce('Mart phase begins');
 }
 
 function combatScreen() {

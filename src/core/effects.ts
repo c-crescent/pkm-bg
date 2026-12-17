@@ -352,10 +352,10 @@ export const CARD_FX: Record<string, CardFx> = {
   Lickitung: { kw: ['taunt'], rest: c => c.buff(c.adjacent(c.self), c.m, c.m) },
   Lickilicky: { kw: ['taunt'], rest: c => c.buff(c.adjacent(c.self), c.m, c.m), extra: 'rest' },
   Porygon: {
-    sendOut: c => c.choose('Your shop items give extra:', [`+${c.m} Atk`, `+${c.m} HP`], i => (i ? c.itemBonus(0, c.m) : c.itemBonus(c.m, 0))),
-    training: training('porygon', 2, 'use 2 shop items', count('itemUsed'), c => times(c.m, () => c.addItem('Up-Grade'))),
+    sendOut: c => c.choose('Your Mart items give extra:', [`+${c.m} Atk`, `+${c.m} HP`], i => (i ? c.itemBonus(0, c.m) : c.itemBonus(c.m, 0))),
+    training: training('porygon', 2, 'use 2 Mart items', count('itemUsed'), c => times(c.m, () => c.addItem('Up-Grade'))),
   },
-  Porygon2: { sendOut: itemPower(1, 1), training: training('porygon2', 3, 'use 3 shop items', count('itemUsed'), c => times(c.m, () => c.addItem('Dubious Disc'))) },
+  Porygon2: { sendOut: itemPower(1, 1), training: training('porygon2', 3, 'use 3 Mart items', count('itemUsed'), c => times(c.m, () => c.addItem('Dubious Disc'))) },
   'Porygon-Z': { sendOut: itemPower(1, 1), extra: 'use' },
   Smeargle: { aftermath: c => c.destroyKiller() },
   Pidgey: { kw: ['shield'] },

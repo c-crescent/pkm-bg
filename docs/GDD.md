@@ -107,13 +107,13 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 8 |
 | **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 8 |
 | **Erika** (Grass) | Passive | *Overgrowth* | Every time you buy 3 Grass Pokémon, get a Sunkern. | 8 |
-| **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 9 |
+| **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less. | 9 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 9 |
 | **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Get a Gem. | 8 |
-| **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 9 |
+| **Karen** (Dark) | Passive | *Favorites* | Your Mart has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 9 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 8 |
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 9 |
-| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone. | 8 |
+| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 8 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 6 |
 | **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 7 |
 
