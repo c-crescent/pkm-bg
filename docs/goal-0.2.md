@@ -47,6 +47,8 @@
 | Ground | Murlocs | Was Mechs |
 | Electric | Dragons | Was Pirates; Dragon's shop-item core comes here |
 
+19. **Rebase on Battlegrounds mechanics first.** All 11 types are built from their tribe's mechanics, in Battlegrounds terms; the Pokémon themes and specifics are sprinkled back in afterwards. The working sheet is [types-bg.md](types-bg.md).
+
 ## What this changes
 
 ### 1. The type chart goes
@@ -99,5 +101,5 @@ In 0.2 **an evolution keeps its previous stage's effects and adds one different 
 ## Open questions
 
 1. **The MVP's 5 types:** to be decided (the user said TBD).
-2. **Cores from the tribes** for Dark, Bug, Steel, Flying, Ground and Electric (proposed in the conversation, not yet picked).
+2. **Cores from the tribes:** drafted in [types-bg.md](types-bg.md), with its own open questions.
 3. **Still orphaned:** Sweep, Moxie, Magic Guard and Training.
