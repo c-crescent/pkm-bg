@@ -14,9 +14,9 @@ type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'cleave' | 'shield';
 type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
 
 /** These share one emblem. The card's text says which it is. */
-const MISC: TriggerKind[] = ['prankster', 'anticipation', 'rest', 'rage', 'moxie'];
+const MISC: TriggerKind[] = ['prankster', 'anticipation', 'rest', 'moxie'];
 /** So do cards that react to something without a keyword for it, like Absol and Persian. */
-const REACTS = /(^|\. )(Whenever|After (you|every)|The first time you)\b/;
+const REACTS = /(^|\. )(Whenever|After (you|every)|The first time (you|this))\b/;
 
 // Card units: the card is 100 wide and 135 tall, and the drawing reaches 16 past every side.
 const frame = (body: string) => `<svg viewBox="-16 -16 132 167.1" aria-hidden="true">${body}</svg>`;

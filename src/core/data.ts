@@ -29,16 +29,16 @@ export function trainer(name: string): TrainerDef {
 }
 export const hasCard = (name: string) => cardMap.has(name);
 
-/** Shop cards: every roster card (special forms are never in the shop). */
-export const SHOP_CARDS = CARDS.filter(c => !c.special);
+/** Shop cards: every roster card (special forms and tokens are never in the shop). */
+export const SHOP_CARDS = CARDS.filter(c => !c.special && !c.token);
 
 export const RULES = {
   startHp: 30,
   boardSize: 7,
   handSize: 10,
   goldCap: 12,
-  /** Grass Pokémon Erika must buy before Overgrowth turns on. */
-  overgrowthGrass: 5,
+  /** Grass Pokémon Erika buys for each Sunkern. */
+  overgrowthGrass: 3,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

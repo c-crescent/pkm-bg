@@ -1,5 +1,8 @@
 /**
  * Balance runs. Writes docs/balance-report.md.
+ *
+ * STALE: sections 3 and 4 still script the combos from before the type rework, so rewrite them before trusting a run.
+ *
  *   npm run balance                 # default sizes
  *   npm run balance -- --games 1000 --fights 1000
  *
@@ -18,7 +21,7 @@ import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn } from '../src/core/ai';
 import { Rng } from '../src/core/rng';
 import type { Player, Unit } from '../src/core/types';
-import { baseStats, gemStats, isType } from '../src/core/units';
+import { baseStats, isType } from '../src/core/units';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k: string, d: number) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? +process.argv[i + 1] : d; };
@@ -32,7 +35,7 @@ const t0 = Date.now();
 let uidSeq = 1_000_000;
 function mk(name: string, atk?: number, hp?: number): Unit {
   const [a, h] = baseStats(name, false);
-  return { uid: uidSeq++, card: name, atk: atk ?? a, hp: hp ?? h, shiny: false, kw: [], taught: [], copies: {}, prog: {}, done: {}, nextCombatAtk: 0 };
+  return { uid: uidSeq++, card: name, atk: atk ?? a, hp: hp ?? h, shiny: false, kw: [], taught: [], copies: {}, prog: {}, done: {}, temp: { atk: 0, hp: 0, kw: [] } };
 }
 function vanillaStats(name: string): [number, number] {
   const c = card(name);
@@ -187,7 +190,7 @@ say();
 say(`Each combo fights ${FIGHTS} times against the same board with the combo cards replaced by vanilla copies at full budget. Fillers are text-less Badge 4 stand-ins.`);
 say();
 function counterOwner(rec: { dark: number; gems: number; gold: number }): Owner {
-  return { gems: n => { rec.gems += n; }, goldNext: n => { rec.gold += n; }, darkBuff: (a, h) => { rec.dark += a + h; }, gemBonus() {}, addItem() {}, addCard() {}, armor() {}, counter: () => 0 };
+  return { gems: n => { rec.gems += n; }, darkBuff: (a, h) => { rec.dark += a + h; }, gemBonus() {}, addItem() {}, addCard() {}, randomItem() {}, randomPokemon: () => undefined };
 }
 interface ComboSpec { name: string; cards: string[]; fillers: string[]; note: (n: number) => string }
 const combos: ComboSpec[] = [
@@ -364,25 +367,6 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
   say();
 }
 
-// Conkeldurr + Gurdurr + Macho Brace
-{
-  const bonus: [number, number] = [0, 0];
-  const lines: string[] = [];
-  const val = (b: [number, number], board: string[]) => gemStats(b, 'Machamp', false, board.map(c => ({ card: c, shiny: false })));
-  lines.push(`| One Gem on a Fighting Pokémon | +${val(bonus, [])[0]}/+${val(bonus, [])[1]} |`);
-  lines.push(`| … with Conkeldurr on the board | +${val(bonus, ['Conkeldurr'])[0]}/+${val(bonus, ['Conkeldurr'])[1]} |`);
-  lines.push(`| … plus 1 Gurdurr Training done | +${val([1, 1], ['Conkeldurr'])[0]}/+${val([1, 1], ['Conkeldurr'])[1]} |`);
-  lines.push(`| … plus 2 Gurdurr Trainings and 2 Macho Braces | +${val([4, 4], ['Conkeldurr'])[0]}/+${val([4, 4], ['Conkeldurr'])[1]} |`);
-  lines.push(`| … the same with a Shiny Conkeldurr | +${gemStats([4, 4], 'Machamp', false, [{ card: 'Conkeldurr', shiny: true }]).join('/+')} |`);
-  say('### Conkeldurr + Gurdurr + Macho Brace');
-  say();
-  say('| Gem value | Stats |');
-  say('|---|---|');
-  for (const l of lines) say(l);
-  say();
-  say('Gem bonuses add before Conkeldurr doubles them, so each +1/+1 bonus is worth +2/+2 on Fighting Pokémon. Protein (2 Gems for 1 money) at +4/+4 bonus with Conkeldurr is +20/+20 for 1 money.');
-  say();
-}
 
 // Meowth + Persian + Drampa
 {

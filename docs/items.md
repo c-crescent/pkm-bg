@@ -21,25 +21,25 @@
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
 | Charcoal | 3 | Fire | 1 | Recoil 1: give a friendly Fire Pokémon +4/+1. |
-| Flame Orb | 4 | Fire | 2 | A friendly Fire Pokémon permanently gains "Rage: gain +4 Atk." |
+| Flame Orb | 4 | Fire | 2 | A friendly Fire Pokémon permanently gains "Whenever you take Recoil damage, gain +1/+1." |
 | Life Orb | 5 | Fire | 2 | Recoil 3: give your Fire Pokémon +3/+3. |
 | Mystic Water | 3 | Water | 1 | Trigger a friendly Water Pokémon's Rest effect. |
-| Big Root | 4 | Water | 2 | A friendly Water Pokémon Absorbs a Pokémon in the shop. |
+| Sea Incense | 4 | Water | 2 | Your Water Pokémon give you their Moves again. |
 | Damp Rock | 5 | Water | 2 | Your Water Pokémon's Rest effects trigger an extra time this turn. |
-| Miracle Seed | 3 | Grass | 2 | Pokémon in the shop have +1/+1 for the rest of the game. |
-| Grassy Seed | 4 | Grass | 2 | The next Grass Pokémon you play this turn triggers its Send Out effect an extra time. |
-| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and every Pokémon in your current shop +3/+3. |
+| Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the shop have +1/+1 for the rest of the game. |
+| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Absorbs a Pokémon in the shop. |
+| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current shop +3/+3. |
 | Twisted Spoon | 3 | Psychic | 1 | Discard 1: give your Psychic Pokémon +1/+1. |
-| Focus Sash | 4 | Psychic | 2 | A friendly Psychic Pokémon permanently gains Sturdy. |
+| Mental Herb | 4 | Psychic | 2 | Get 2 Abras. |
 | Odd Incense | 5 | Psychic | 3 | Trigger the Teleport effects of all Pokémon in your hand without discarding them. |
 | Protein | 3 | Fighting | 1 | Get 2 Gems. |
-| Black Belt | 4 | Fighting | 2 | A friendly Fighting Pokémon permanently gains "Strike: gain +2/+2." |
+| Black Belt | 4 | Fighting | 2 | A friendly Fighting Pokémon permanently gains "Strike: use a Gem on this." |
 | Macho Brace | 5 | Fighting | 3 | Your Gems give an extra +1/+1 for the rest of the game. Get a Gem. |
 | Black Glasses | 3 | Dark | 1 | Trigger a friendly Dark Pokémon's Aftermath effect. |
-| Toxic Orb | 4 | Dark | 2 | A friendly Dark Pokémon permanently gains Toxic. |
+| Focus Sash | 4 | Dark | 2 | A friendly Dark Pokémon permanently gains Sturdy. |
 | Black Sludge | 5 | Dark | 2 | Make a friendly Pokémon faint for good. Give your Dark Pokémon +3/+3. |
 | Dragon Fang | 3 | Dragon | 1 | Give a friendly Dragon Pokémon +3/+2. |
-| Haban Berry | 4 | Dragon | 2 | A friendly Dragon Pokémon permanently gains "Moxie: gain +3/+3." |
+| Haban Berry | 4 | Dragon | 2 | Give a friendly Dragon Pokémon +3/+3. Get a random shop item. |
 | Draco Plate | 5 | Dragon | 3 | A friendly Dragon Pokémon permanently gains Sweep. |
 
 **Black Sludge:** the Pokémon leaves your board, its copies return to the pool, and its Aftermath triggers first. Sturdy doesn't save it.
@@ -48,10 +48,11 @@ Electric, Flying and Ground get their 3 items each when that triangle is added.
 
 ---
 
-## 3. Neutral items (14)
+## 3. Neutral items (15)
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
+| Poké Doll | 1 | Neutral | 1 | Give a friendly Pokémon +3 HP and Follow Me. |
 | Potion | 1 | Neutral | 1 | Give a friendly Pokémon +1/+2. |
 | X Attack | 1 | Neutral | 1 | Give a friendly Pokémon +4 Atk for the next combat. |
 | Poké Ball | 2 | Neutral | 2 | Discover a Pokémon of Badge 2 or lower. |
@@ -96,10 +97,10 @@ These aren't type items, even when only one type uses them. The evolution uses u
 - **Evolution items** appear only if you own a Pokémon that uses them (board or hand).
 - An item must also be at your badge or lower. The rule is checked each time the shop refreshes.
 
-Example: at Badge 4 with two non-Normal types on the board and one evolution to chase, that's 10 + 4 + 1 = 15 possible items instead of 34.
+Example: at Badge 4 with two non-Normal types on the board and one evolution to chase, that's 11 + 4 + 1 = 16 possible items instead of 35.
 
 ## 6. Watch in playtesting
 
-- **Black Glasses** with Gastly gives permanent Sturdy for 1 money.
-- **Miracle Seed** and **Macho Brace** scale for the rest of the game, and nothing limits how many you buy.
-- **Draco Plate** and **Toxic Orb** on a big Double Hit or Sweep attacker could be too strong.
+- **Black Glasses** can trigger a lasting Dark buff for 1 money.
+- **Macho Brace** and **Miracle Seed** scale for the rest of the game, and nothing limits how many you buy.
+- **Exp. Share** and **Sitrus Berry** scale hard with Dragon's extra item stats.

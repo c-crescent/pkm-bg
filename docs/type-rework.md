@@ -1,6 +1,6 @@
 # Type rework: mechanical identities from the ground up
 
-> Started 2026-12-17. One type at a time, beginning with Fire. **Design only:** the game still runs on the `cards-*.md` files, which haven't changed. A type moves there once all its cards are drafted and approved.
+> Started 2026-12-17. One type at a time, beginning with Fire. **Built in the game on 2026-12-17.** The card files (`cards-*.md`, `items.md`) hold the current text and stats; this file explains the design behind them.
 > Where this file and the mechanic matrix (GDD §6.4) disagree, this file is newer.
 
 ## Approach (decided)
@@ -278,7 +278,7 @@ Spoink and Grumpig also have **Follow Me**.
 |---|---|---|
 | Spoink | 1 | gain +2/+2. |
 | Grumpig | 3 | gain +2/+2 and get a random shop item. |
-| Mewtwo | 6 | trigger its Teleport effect an extra time, if it has one. |
+| Mewtwo | 6 | …and trigger its Teleport effect an extra time, if it has one. |
 
 ### More cards (draft text)
 
@@ -359,7 +359,7 @@ Spoink and Grumpig also have **Follow Me**.
 ### Rules (decided)
 
 1. **"Wherever they are"** covers your board, hand and shop, plus tokens summoned later.
-2. **Sturdy resolves before tokens.** The Pokémon returns to its own slot first, then tokens fill any space left. Tokens with no room are lost.
+2. **Sturdy resolves after Aftermath.** Tokens take the space first, then the Pokémon returns behind them. With no space left, it doesn't come back.
 3. **Tokens are real Pokémon in combat.** They're Dark, they count as fainting, and a surviving one adds 1 to the damage you deal.
 4. **Sturdy works once per combat for each Pokémon,** so it can trigger an Aftermath twice.
 
@@ -507,9 +507,9 @@ Spoink and Grumpig also have **Follow Me**.
 | Water/Dark | Greninja | 5 | Move: give a Pokémon +1/+1. Aftermath: give your Water and Dark Pokémon +1/+1. Improves by +1/+1 for every 4 Moves and items you've used this game. |
 | Water/Dragon | Tatsugiri | 4 | Rest: give your Water and Dragon Pokémon +1/+1 for each shop item you used this turn. |
 | Water/Dragon | Palkia | 6 | Sweep. Rest: give your Water and Dragon Pokémon +1/+1 for each Move and shop item you used this turn. |
-| Grass/Dark | Oddish | 2 | Runaway and Aftermath: give your Pokémon +1 HP. |
-| Grass/Dark | Gloom | 3 | Runaway and Aftermath: give your Pokémon +1/+1. |
-| Grass/Dark | Vileplume | 4 | Runaway and Aftermath: give your Pokémon +2/+2. |
+| Grass/Dark | Oddish | 2 | Runaway and Aftermath: give your Pokémon +1 HP. Selling this adds +1 HP to that effect on every Oddish, Gloom and Vileplume for the rest of the game. |
+| Grass/Dark | Gloom | 3 | Runaway and Aftermath: give your Pokémon +1/+1. Selling this adds +1/+1 to that effect on every Oddish, Gloom and Vileplume for the rest of the game. |
+| Grass/Dark | Vileplume | 4 | Runaway and Aftermath: give your Pokémon +2/+2. Selling this adds +2/+2 to that effect on every Oddish, Gloom and Vileplume for the rest of the game. |
 | Grass/Dragon | Applin | 2 | Runaway: get a Sunkern. |
 | Grass/Dragon | Flapple | 4 | Runaway: get a Sunkern. Whenever you use a shop item, Grass Pokémon in the shop have +1 Atk for the rest of the game. |
 | Grass/Dragon | Appletun | 4 | Runaway: get a Sunkern. Whenever you use a shop item, Grass Pokémon in the shop have +1 HP for the rest of the game. |
@@ -527,11 +527,10 @@ Spoink and Grumpig also have **Follow Me**.
 | Dark/Dragon | Hydreigon | 6 | Sweep. Aftermath: get 2 random shop items. Whenever another friendly Pokémon faints, gain +3/+3. |
 | Normal/Dragon | Drampa | 5 | Your Send Out effects trigger an extra time. |
 
-**Oddish's line:** selling one permanently improves all three by the amount on the card you sold. Fainting doesn't improve them.
+**Oddish's line:** selling one permanently adds that card's printed amount to all three. Earlier improvements aren't added again, so it grows steadily instead of doubling. Fainting doesn't improve them.
 
 ### Open
 
-1. **Oddish's line** needs its exact improvement wording.
 2. **Reshiram** forces Recoil on every shop item, so it needs a negator or plenty of HP.
 3. **Gem supply:** Infernape and Quaquaval can each make several Gems a turn.
 
@@ -826,17 +825,8 @@ The other seven MVP trainers keep their powers.
 
 ---
 
-## Next: build it
+## Built
 
-The design is complete but untested. Nothing here is in the game yet. New systems the game needs:
-
-- Move cards and the Moves and items count
-- Outlets (drag a card onto a Pokémon once per turn) and Discard counts per turn
-- Recoil as an action, with Undo
-- Sunkern, Sunflora and Poochyena
-- Lasting buffs "wherever they are" for Dark
-- Extra stats for shop items, and extra uses (Porygon-Z)
-- Grass-only shop buffs, and Absorb on a play counter
-- Removing keywords in combat (Pidgeot) and destroying an attacker (Smeargle)
+All of it is in the game, and none of it is balanced or playtested. The details the code had to settle are in [prototype.md](prototype.md) §3, rules 31–45. One difference from the rules above: you discard to an Outlet with a **Discard button** on the Pokémon, not by dragging a card onto it, because dropping a card there already plays it or uses it.
 
 Don't run AI games to balance it without the user's consent.

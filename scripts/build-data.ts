@@ -44,6 +44,7 @@ export const DEX: Record<string, number> = {
   'Porygon-Z': 474, Lickitung: 108, Lickilicky: 463, Smeargle: 235, Terapagos: 1024, Regigigas: 486,
   Dratini: 147, Dragonair: 148, Dragonite: 149, Gible: 443, Gabite: 444, Garchomp: 445,
   Axew: 610, Fraxure: 611, Haxorus: 612, Duraludon: 884, Druddigon: 621, Drampa: 780,
+  Sunkern: 191, Sunflora: 192, Poochyena: 261,
   'Mega Charizard X': 10034, 'Mega Charizard Y': 10035, 'Mega Gardevoir': 10051,
   'Mega Gengar': 10038, 'G-Max Eevee': 10205,
 };
@@ -92,6 +93,13 @@ export function parseCardFiles(): TextRow[] {
   return out;
 }
 
+/** Tokens: never in the shop or the roster. `triple` is what three of them evolve into. */
+export function parseTokens() {
+  const re = /^\| ([\w-]+) \| token (\d)(?:, triple → (\w+))? \| (\w+) \| (\d+)\/(\d+) \| (.+) \|$/gm;
+  return [...read('docs/cards-psychic-fighting-dark.md').matchAll(re)]
+    .map(m => ({ name: m[1], badge: +m[2], triple: m[3] as string | undefined, type: m[4], atk: +m[5], hp: +m[6], text: plain(m[7]) }));
+}
+
 export function parseItems() {
   const txt = read('docs/items.md');
   const re = /^\| ([^|]+) \| (\d) \| (\w+) \| (\d) \| (.+) \|$/gm;
@@ -132,7 +140,7 @@ export function buildData() {
       name: r.name, badge: r.badge, types: r.types, atk: t.atk, hp: t.hp, text: t.text,
       dex: DEX[r.name], legendary: r.legendary, section: r.section, line: r.line,
       from: r.from, method: r.method === null ? null : r.method === 'T' ? 'triple' : r.method,
-      evolutions, special: false as boolean, specialFrom: null as string | null,
+      evolutions, token: false as boolean, special: false as boolean, specialFrom: null as string | null,
     };
   }).filter(<T>(x: T | null): x is T => x !== null);
 
@@ -143,10 +151,20 @@ export function buildData() {
     cards.push({
       name: t.name, badge: base.badge, types: t.types, atk: t.atk, hp: t.hp, text: t.text,
       dex: DEX[t.name], legendary: base.legendary, section: base.section, line: base.line,
-      from: t.from, method: 'special', evolutions: [], special: true, specialFrom: t.from,
+      from: t.from, method: 'special', evolutions: [], token: false, special: true, specialFrom: t.from,
     });
   }
   for (const t of texts) if (!t.from && !roster.some(r => r.name === t.name)) errors.push(`${t.name}: in card files but not in roster`);
+
+  const tokens = parseTokens();
+  for (const t of tokens) {
+    const from = tokens.find(x => x.triple === t.name)?.name ?? null;
+    cards.push({
+      name: t.name, badge: t.badge, types: [t.type], atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
+      section: t.type, line: 0, from, method: from ? 'triple' : null,
+      evolutions: t.triple ? [{ to: t.triple, method: 'triple' }] : [], token: true, special: false, specialFrom: null,
+    });
+  }
 
   const items = parseItems();
   const trainers = parseTrainers();

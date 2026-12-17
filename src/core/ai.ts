@@ -3,9 +3,9 @@
  * type synergy with the board, evolution progress and economy, then buys, plays and levels on a curve.
  */
 import { RULES, card, item } from './data';
-import { CARD_FX, ITEM_FX } from './effects';
+import { CARD_FX, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
-import type { HandCard, Player, Unit } from './types';
+import type { HandCard, PType, Player, Unit } from './types';
 import { hasTrigger, isType } from './units';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
@@ -57,17 +57,23 @@ function itemScore(g: Game, p: Player, name: string): number {
   const fx = ITEM_FX[name];
   if (fx.target && !p.board.length) return -100;
   if (fx.discard1) return -100; // keep it simple: the AI doesn't plan discards with items
-  if ((name === 'Charcoal' && !safeRecoil(p, 1)) || (name === 'Life Orb' && !safeRecoil(p, 3))) return -100;
+  if (fx.target && !p.board.some(u => fx.target!(g.ctx(p, u, 1), u))) return -100;
+  const burn = (name === 'Charcoal' ? 1 : name === 'Life Orb' ? 3 : 0) + reshirams(p);
+  if (burn && !safeRecoil(p, burn)) return -100;
+  const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
+  /** Every Dragon payoff and item Training likes any item. */
+  const liked = p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed && u.card !== 'Reshiram').length * 3;
   const map: Record<string, number> = {
-    Potion: 4, 'X Attack': 3, 'Super Potion': 8, 'Exp. Share': p.board.length * 2, 'Exp. Candy XL': 20,
+    Potion: 4, 'X Attack': 3, 'Poké Doll': 3, 'Super Potion': 8, 'Exp. Share': p.board.length * 2, 'Exp. Candy XL': 20,
     'Sitrus Berry': 6, 'Amulet Coin': 3, 'Full Restore': 5, 'Rare Candy': 14, 'Poké Ball': 6, 'Great Ball': 10, 'Master Ball': 16,
-    Protein: 6, 'Macho Brace': 8, 'Dragon Fang': 5, 'Draco Plate': 9, 'Haban Berry': 7, 'Black Belt': 7, 'Toxic Orb': 7, 'Focus Sash': 8,
-    'Flame Orb': 6, 'Life Orb': 3 * p.board.filter(u => isType(u.card, 'Fire')).length + 2, 'Charcoal': 5,
-    'Growth Mulch': 3 * p.board.filter(u => isType(u.card, 'Grass')).length + 2,
-    'Miracle Seed': 4, 'Grassy Seed': 2, 'Big Root': 7, 'Mystic Water': 4, 'Damp Rock': 2, 'Black Glasses': 4,
-    'Black Sludge': -100, 'Odd Incense': 2, 'Escape Rope': 1, 'Ability Capsule': 4,
+    Protein: 6, 'Macho Brace': 8, 'Black Belt': 7, 'Dragon Fang': 5, 'Draco Plate': 9, 'Haban Berry': 8,
+    Charcoal: 5, 'Flame Orb': 6, 'Life Orb': 3 * of('Fire') + 2,
+    'Miracle Seed': 4, 'Big Root': 7, 'Growth Mulch': 3 * of('Grass') + 2,
+    'Mystic Water': 4, 'Damp Rock': 2, 'Sea Incense': 2 * p.board.filter(u => CARD_FX[u.card]?.move).length,
+    'Mental Herb': p.board.some(u => CARD_FX[u.card]?.outlet) ? 8 : 5, 'Odd Incense': 2,
+    'Black Glasses': 4, 'Focus Sash': 8, 'Black Sludge': -100, 'Escape Rope': 1, 'Ability Capsule': 4,
   };
-  return (map[name] ?? 2) - d.cost * 2.5;
+  return (map[name] ?? 2) + liked - d.cost * 2.5;
 }
 
 function bestTarget(p: Player, f: (u: Unit) => boolean): Unit | undefined {
@@ -77,9 +83,8 @@ function bestTarget(p: Player, f: (u: Unit) => boolean): Unit | undefined {
 function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
-    if (pd.kind === 'discard') {
-      const idx = p.hand.findIndex(h => h.kind === 'unit' && !h.boxed && hasTrigger(h.unit.card, h.unit.taught, 'teleport'));
-      g.choose(p.id, idx >= 0 ? idx : null);
+    if (pd.kind === 'absorb') {
+      g.choose(p.id, null); // The one with the most stats.
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
       pd.options.forEach((n, i) => { const s = cardScore(g, p, n); if (s > bs) { bs = s; best = i; } });
@@ -92,17 +97,20 @@ function resolvePending(g: Game, p: Player) {
   }
 }
 
-/** Recoil can be lethal: don't pay it near 0 HP. */
-export function safeRecoil(p: Player, n: number): boolean { return p.hp + p.armor > n + 4; }
+/** Recoil can be lethal: don't pay it near 0 HP, unless something undoes it. */
+export function safeRecoil(p: Player, n: number): boolean { return !n || p.board.some(u => CARD_FX[u.card]?.negates) || p.hp + p.armor > n + 4; }
+const reshirams = (p: Player) => p.board.filter(u => u.card === 'Reshiram').length;
+
+/** The most Recoil that playing this Pokémon can cost: its own, plus each Charmander's. */
+function recoilToPlay(p: Player, name: string): number {
+  const own = ['Chimchar', 'Monferno', 'Infernape'].includes(name) ? 1 : ['Charcadet', 'Armarouge'].includes(name) ? p.badge : 0;
+  const payers = isType(name, 'Fire') ? ['Charmander', 'Charmeleon', 'Charizard', 'Mega Charizard X', 'Mega Charizard Y'] : isType(name, 'Dragon') ? ['Mega Charizard X'] : [];
+  return own + p.board.filter(u => payers.includes(u.card)).length;
+}
 
 function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   const fx = CARD_FX[u.card];
   const args: PlayArgs = {};
-  if (fx?.discard1) {
-    const idx = p.hand.findIndex(h => h.kind === 'unit' && !h.boxed && h.unit !== u && hasTrigger(h.unit.card, h.unit.taught, 'teleport'));
-    const after = idx >= 0 ? idx - (p.hand.findIndex(h => h.kind === 'unit' && h.unit === u) < idx ? 1 : 0) : -1;
-    if (after >= 0) args.discard = after;
-  }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
     const t = bestTarget(p, x => x !== u && fx.target!(c, x));
@@ -111,10 +119,44 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   return args;
 }
 
+/** Hand cards that cost little to discard, best first: Teleport, leftover Moves, spare Sunkern, then Gems when discards pay. */
+function fodder(g: Game, p: Player, early: boolean): number {
+  const pays = p.board.some(u => CARD_FX[u.card]?.on?.discard || CARD_FX[u.card]?.prankster && u.card !== 'Hawlucha');
+  const sunkern = g.handUnits(p).filter(u => u.card === 'Sunkern').length + p.board.filter(u => u.card === 'Sunkern').length;
+  const tests: ((h: HandCard) => boolean)[] = [
+    h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
+    h => h.kind === 'move',
+    h => h.kind === 'unit' && h.unit.card === 'Sunkern' && sunkern !== 2,
+    h => pays && h.kind === 'gem',
+  ];
+  for (const f of early ? tests.slice(0, 1) : tests) {
+    const i = p.hand.findIndex((h, j) => g.canDiscard(p, j) && f(h));
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+
+/** Discards with every outlet that has something cheap to throw away. Early in the turn that is only Teleport cards. */
+function useOutlets(g: Game, p: Player, early = false) {
+  // Mewtwo first, so the Teleport it repeats is the best one.
+  for (const u of [...p.board].sort((a, b) => Number(b.card === 'Mewtwo') - Number(a.card === 'Mewtwo'))) {
+    if (!p.board.includes(u) || !g.outletReady(p, u)) continue;
+    const i = fodder(g, p, early);
+    if (i >= 0 && g.outlet(p.id, u.uid, i).ok) resolvePending(g, p);
+  }
+}
+
+/** Where a Move does the most: on a Pokémon that keeps it, else the sturdiest for Follow Me, or the best one. */
+function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
+  const keeps = bestTarget(p, u => g.keepsMoves(p, u));
+  if (keeps) return keeps;
+  return fx.kw.includes('taunt') ? [...p.board].sort((a, b) => b.hp - a.hp)[0] : bestTarget(p, () => true);
+}
+
 /** Plays everything useful from the hand. Returns true if anything happened. */
 function playHand(g: Game, p: Player): boolean {
   let acted = false;
-  for (let guard = 0; guard < 25; guard++) {
+  for (let guard = 0; guard < 40; guard++) {
     resolvePending(g, p);
     // Presents: opened at once
     const pi = p.hand.findIndex(h => h.kind === 'present');
@@ -122,7 +164,9 @@ function playHand(g: Game, p: Player): boolean {
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
-    const top = units.find(x => { const r = CARD_FX[x.h.unit.card]?.recoil; return !r || safeRecoil(p, r[0]); });
+    const outlet = p.board.some(u => CARD_FX[u.card]?.outlet);
+    const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card))
+      && !(outlet && x.h.unit.card === 'Abra')); // Abra waits in the hand to be discarded.
     if (top) {
       if (p.board.length < RULES.boardSize) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -134,6 +178,12 @@ function playHand(g: Game, p: Player): boolean {
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
         }
       }
+    }
+    // Moves: free, and gone at the end of the turn.
+    const mi = p.hand.findIndex(h => h.kind === 'move');
+    if (mi >= 0) {
+      const fx = CARD_FX[(p.hand[mi] as Extract<HandCard, { kind: 'move' }>).from].move!;
+      if (g.play(p.id, mi, { target: moveTarget(g, p, fx)?.uid }).ok) { acted = true; continue; }
     }
     // Gems
     const gi = p.hand.findIndex(h => h.kind === 'gem');
@@ -157,18 +207,20 @@ function playHand(g: Game, p: Player): boolean {
 }
 
 function arrange(g: Game, p: Player) {
-  // Duraludon in the middle of the Dragons; units with Prankster attacks or Sweep on the left so they swing first.
-  const d = p.board.findIndex(u => u.card === 'Duraludon');
+  // Those that help their neighbours go in the middle.
+  const d = p.board.findIndex(u => ['Wailord', 'Vaporeon', 'Lickilicky', 'Lickitung', 'Machoke'].includes(u.card));
   if (d >= 0 && p.board.length >= 3) g.move(p.id, d, Math.floor(p.board.length / 2));
 }
 
 export function aiTurn(g: Game, p: Player) {
   resolvePending(g, p);
+  useOutlets(g, p, true); // Before the turn's cards are played.
   const target = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
   let rerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
   for (let guard = 0; guard < 60; guard++) {
     playHand(g, p);
+    if (!p.alive) return;
     // Level up on the curve, or when it is free.
     if (p.badge < 6 && (p.badgeCost === 0 || (p.badge < target && p.gold >= p.badgeCost))) {
       if (g.buyBadge(p.id).ok) continue;
@@ -194,14 +246,15 @@ export function aiTurn(g: Game, p: Player) {
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.usePower(p.id, tgt?.uid, junk).ok) continue;
     }
-    const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
-    if (vulpix && !safeRecoil(p, 1)) break;
-    if (p.gold >= RULES.rerollCost && rerolls < maxRerolls && (p.gold >= RULES.buyCost + 1 || vulpix)) {
+    const burns = g.recoilReroll(p) && safeRecoil(p, 1);
+    if (g.recoilReroll(p) && !burns) break;
+    if (p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < maxRerolls && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
-      if (g.reroll(p.id).ok) continue;
+      if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }
     break;
   }
+  useOutlets(g, p); // Again, for outlets and fodder that came this turn.
   playHand(g, p);
   resolvePending(g, p);
   arrange(g, p);
@@ -212,7 +265,7 @@ function aiDiscard(g: Game, p: Player): number | null {
   const owned = [...p.board, ...g.handUnits(p)];
   const tests: ((h: HandCard) => boolean)[] = [
     h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
-    h => h.kind === 'item' || h.kind === 'gem',
+    h => h.kind === 'move' || h.kind === 'item' || h.kind === 'gem',
     h => h.kind === 'unit' && !h.unit.shiny && owned.filter(u => u.card === h.unit.card).length < 2,
   ];
   for (const f of tests) {
@@ -224,13 +277,9 @@ function aiDiscard(g: Game, p: Player): number | null {
 
 /** Picks a trainer for an AI, from 4 of those still free. Anyone who should choose first must have picked by now. */
 export function aiPickTrainer(g: Game, pid: number) {
-  // Best first, by average placement in 1500 all-AI games with uniformly random picks (2026-12-17, after the
-  // trainer remake and the armor change): Maylene 2.05, Sonia 3.28, Flannery 3.96, Karen 4.74, Sabrina 4.95,
-  // Nessa 5.10, Nemona 5.33, Erika 5.39, Cynthia 5.56. Re-run after any trainer change.
-  const prefer = ['Maylene', 'Sonia', 'Flannery', 'Karen', 'Sabrina', 'Nessa', 'Nemona', 'Erika', 'Cynthia'];
+  // Picks at random: the last strength ranking was measured before the type rework, so it no longer holds.
   if (!g.offers[pid].length) g.offers[pid] = g.rng.sample(g.freeTrainers(), 4);
-  const offers = g.offers[pid];
-  const choice = g.rng.chance(0.5) ? g.rng.pick(offers)! : prefer.find(t => offers.includes(t)) ?? offers[0];
+  const choice = g.rng.pick(g.offers[pid])!;
   g.pickTrainer(pid, choice);
 }
 

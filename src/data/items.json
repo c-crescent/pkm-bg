@@ -13,7 +13,7 @@
   "kind": "Type",
   "type": "Fire",
   "cost": 2,
-  "text": "A friendly Fire Pokémon permanently gains \"Rage: gain +4 Atk.\""
+  "text": "A friendly Fire Pokémon permanently gains \"Whenever you take Recoil damage, gain +1/+1.\""
  },
  {
   "name": "Life Orb",
@@ -32,12 +32,12 @@
   "text": "Trigger a friendly Water Pokémon's Rest effect."
  },
  {
-  "name": "Big Root",
+  "name": "Sea Incense",
   "badge": 4,
   "kind": "Type",
   "type": "Water",
   "cost": 2,
-  "text": "A friendly Water Pokémon Absorbs a Pokémon in the shop."
+  "text": "Your Water Pokémon give you their Moves again."
  },
  {
   "name": "Damp Rock",
@@ -53,15 +53,15 @@
   "kind": "Type",
   "type": "Grass",
   "cost": 2,
-  "text": "Pokémon in the shop have +1/+1 for the rest of the game."
+  "text": "Grass Pokémon in the shop have +1/+1 for the rest of the game."
  },
  {
-  "name": "Grassy Seed",
+  "name": "Big Root",
   "badge": 4,
   "kind": "Type",
   "type": "Grass",
   "cost": 2,
-  "text": "The next Grass Pokémon you play this turn triggers its Send Out effect an extra time."
+  "text": "A friendly Grass Pokémon Absorbs a Pokémon in the shop."
  },
  {
   "name": "Growth Mulch",
@@ -69,7 +69,7 @@
   "kind": "Type",
   "type": "Grass",
   "cost": 3,
-  "text": "Give your Grass Pokémon and every Pokémon in your current shop +3/+3."
+  "text": "Give your Grass Pokémon and Grass Pokémon in your current shop +3/+3."
  },
  {
   "name": "Twisted Spoon",
@@ -80,12 +80,12 @@
   "text": "Discard 1: give your Psychic Pokémon +1/+1."
  },
  {
-  "name": "Focus Sash",
+  "name": "Mental Herb",
   "badge": 4,
   "kind": "Type",
   "type": "Psychic",
   "cost": 2,
-  "text": "A friendly Psychic Pokémon permanently gains Sturdy."
+  "text": "Get 2 Abras."
  },
  {
   "name": "Odd Incense",
@@ -109,7 +109,7 @@
   "kind": "Type",
   "type": "Fighting",
   "cost": 2,
-  "text": "A friendly Fighting Pokémon permanently gains \"Strike: gain +2/+2.\""
+  "text": "A friendly Fighting Pokémon permanently gains \"Strike: use a Gem on this.\""
  },
  {
   "name": "Macho Brace",
@@ -128,12 +128,12 @@
   "text": "Trigger a friendly Dark Pokémon's Aftermath effect."
  },
  {
-  "name": "Toxic Orb",
+  "name": "Focus Sash",
   "badge": 4,
   "kind": "Type",
   "type": "Dark",
   "cost": 2,
-  "text": "A friendly Dark Pokémon permanently gains Toxic."
+  "text": "A friendly Dark Pokémon permanently gains Sturdy."
  },
  {
   "name": "Black Sludge",
@@ -157,7 +157,7 @@
   "kind": "Type",
   "type": "Dragon",
   "cost": 2,
-  "text": "A friendly Dragon Pokémon permanently gains \"Moxie: gain +3/+3.\""
+  "text": "Give a friendly Dragon Pokémon +3/+3. Get a random shop item."
  },
  {
   "name": "Draco Plate",
@@ -166,6 +166,14 @@
   "type": "Dragon",
   "cost": 3,
   "text": "A friendly Dragon Pokémon permanently gains Sweep."
+ },
+ {
+  "name": "Poké Doll",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give a friendly Pokémon +3 HP and Follow Me."
  },
  {
   "name": "Potion",

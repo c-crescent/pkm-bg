@@ -7,7 +7,7 @@ export function unit(name: string, opts: { atk?: number; hp?: number; shiny?: bo
   const [a, h] = baseStats(name, !!opts.shiny);
   return {
     uid: uid++, card: name, atk: opts.atk ?? a, hp: opts.hp ?? h, shiny: !!opts.shiny, kw: opts.kw ?? [], taught: opts.taught ?? [],
-    copies: {}, prog: {}, done: {}, nextCombatAtk: 0,
+    copies: {}, prog: {}, done: {}, temp: { atk: 0, hp: 0, kw: [] },
   };
 }
 

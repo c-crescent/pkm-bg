@@ -5,9 +5,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Follow Me. Rage: gain +2 Atk.",
+  "atk": 1,
+  "hp": 3,
+  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+1.",
   "dex": 4,
   "legendary": false,
   "section": "Fire",
@@ -20,6 +20,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -29,9 +30,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 5,
+  "atk": 3,
   "hp": 3,
-  "text": "Rage: give your Fire Pokémon +2 Atk.",
+  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+1. Whenever you reroll, gain +1/+1.",
   "dex": 5,
   "legendary": false,
   "section": "Fire",
@@ -44,6 +45,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -54,9 +56,9 @@
    "Fire",
    "Flying"
   ],
-  "atk": 8,
+  "atk": 5,
   "hp": 5,
-  "text": "Prankster: deal 4 damage to the enemy with the highest Atk. Rage: gain +4 Atk.",
+  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+1. Whenever you reroll, give your Fire Pokémon +1/+1.",
   "dex": 6,
   "legendary": false,
   "section": "Fire",
@@ -64,6 +66,7 @@
   "from": "Charmeleon",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -73,9 +76,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Recoil 1: give a friendly Fire Pokémon +3 Atk.",
+  "atk": 3,
+  "hp": 1,
+  "text": "Send Out: Recoil 1 and get a Gem.",
   "dex": 390,
   "legendary": false,
   "section": "Fire",
@@ -88,6 +91,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -99,8 +103,8 @@
    "Fighting"
   ],
   "atk": 4,
-  "hp": 4,
-  "text": "Recoil 2: gain +2/+2 and get a Gem.",
+  "hp": 3,
+  "text": "Send Out: Recoil 1 and get a Gem. Your first 2 rerolls each turn cost Recoil 1 instead of money.",
   "dex": 391,
   "legendary": false,
   "section": "Fire",
@@ -113,6 +117,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -124,8 +129,8 @@
    "Fighting"
   ],
   "atk": 7,
-  "hp": 6,
-  "text": "Strike: gain +2 Atk. Moxie: give your other Fire Pokémon +2 Atk.",
+  "hp": 4,
+  "text": "Send Out: Recoil 1. Your first 2 rerolls each turn cost Recoil 1 instead of money. Whenever you take Recoil damage, get a Gem.",
   "dex": 392,
   "legendary": false,
   "section": "Fire",
@@ -133,6 +138,7 @@
   "from": "Monferno",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -142,7 +148,7 @@
   "types": [
    "Fire"
   ],
-  "atk": 3,
+  "atk": 2,
   "hp": 3,
   "text": "Whenever you take Recoil damage, gain +1/+1.",
   "dex": 813,
@@ -157,6 +163,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -166,9 +173,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Whenever you take Recoil damage, give your other Fire Pokémon +1 Atk.",
+  "atk": 4,
+  "hp": 4,
+  "text": "Whenever you take Recoil damage, gain +1/+1 and give your other Fire Pokémon +1 Atk.",
   "dex": 814,
   "legendary": false,
   "section": "Fire",
@@ -181,6 +188,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -190,9 +198,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 7,
-  "hp": 5,
-  "text": "Recoil 2: give your other Fire Pokémon +2/+2.",
+  "atk": 6,
+  "hp": 4,
+  "text": "Whenever you take Recoil damage, give your Fire Pokémon +1/+1.",
   "dex": 815,
   "legendary": false,
   "section": "Fire",
@@ -200,6 +208,7 @@
   "from": "Raboot",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -209,9 +218,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 3,
+  "atk": 4,
   "hp": 2,
-  "text": "Your first reroll each turn costs Recoil 1 instead of money.",
+  "text": "Whenever you take Recoil damage, undo it and gain +2 HP.",
   "dex": 37,
   "legendary": false,
   "section": "Fire",
@@ -224,6 +233,7 @@
     "method": "Fire Stone"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -233,9 +243,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Whenever a friendly Rage triggers, give your Fire Pokémon +1/+1.",
+  "atk": 5,
+  "hp": 4,
+  "text": "Whenever you take Recoil damage, undo it, gain +2 HP and give your other Fire Pokémon +1 HP.",
   "dex": 38,
   "legendary": false,
   "section": "Fire",
@@ -243,6 +253,7 @@
   "from": "Vulpix",
   "method": "Fire Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -253,8 +264,8 @@
    "Fire"
   ],
   "atk": 4,
-  "hp": 3,
-  "text": "Rage: deal 3 damage to a random enemy.",
+  "hp": 2,
+  "text": "Send Out: get a random Fire Pokémon of your badge or lower. Recoil equal to its badge.",
   "dex": 935,
   "legendary": false,
   "section": "Fire",
@@ -267,6 +278,7 @@
     "method": "Auspicious Armor"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -278,8 +290,8 @@
    "Psychic"
   ],
   "atk": 5,
-  "hp": 4,
-  "text": "Stalwart. Recoil 2: give your other Fire and Psychic Pokémon +1/+1.",
+  "hp": 3,
+  "text": "Send Out: Discover a Fire or Psychic Pokémon. Recoil equal to its badge.",
   "dex": 936,
   "legendary": false,
   "section": "Fire",
@@ -287,6 +299,7 @@
   "from": "Charcadet",
   "method": "Auspicious Armor",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -298,7 +311,7 @@
   ],
   "atk": 1,
   "hp": 5,
-  "text": "Follow Me. The first Recoil damage you take each turn costs no armor or HP, but still counts as taken.",
+  "text": "Follow Me. Aftermath: get a random Fire Pokémon.",
   "dex": 324,
   "legendary": false,
   "section": "Fire",
@@ -306,6 +319,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -317,8 +331,8 @@
    "Fire"
   ],
   "atk": 7,
-  "hp": 6,
-  "text": "Sweep. Whenever you take Recoil damage, give your Fire and Dragon Pokémon +2/+1.",
+  "hp": 5,
+  "text": "Sweep. Whenever you use a shop item, Recoil 1. Whenever you take Recoil damage, give your Fire and Dragon Pokémon +2/+1.",
   "dex": 643,
   "legendary": true,
   "section": "Fire",
@@ -326,6 +340,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -336,9 +351,9 @@
    "Fire",
    "Flying"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Prankster: deal 1 damage to each of your Fire Pokémon. Your Rage effects trigger an extra time.",
+  "atk": 8,
+  "hp": 8,
+  "text": "The first time this faints each combat, it returns with full HP.",
   "dex": 250,
   "legendary": true,
   "section": "Fire",
@@ -346,6 +361,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -356,8 +372,8 @@
    "Water"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Rest: gain +1 Atk.",
+  "hp": 2,
+  "text": "After you play another Water Pokémon, gain +1 Atk.",
   "dex": 158,
   "legendary": false,
   "section": "Water",
@@ -370,6 +386,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -379,9 +396,9 @@
   "types": [
    "Water"
   ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Rest: gain +1/+1. If you have 3+ Water Pokémon, gain +2/+2 instead.",
+  "atk": 3,
+  "hp": 3,
+  "text": "After you play another Water Pokémon, gain +1/+1. Improves by +1/+1 for every 6 Moves and items you've used this game.",
   "dex": 159,
   "legendary": false,
   "section": "Water",
@@ -394,6 +411,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -403,9 +421,9 @@
   "types": [
    "Water"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Rest: give your Water Pokémon +1/+1.",
+  "atk": 5,
+  "hp": 5,
+  "text": "After you play another Water Pokémon, gain +1/+1. Improves by +1/+1 for every 4 Moves and items you've used this game.",
   "dex": 160,
   "legendary": false,
   "section": "Water",
@@ -413,6 +431,7 @@
   "from": "Croconaw",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -423,8 +442,8 @@
    "Water"
   ],
   "atk": 3,
-  "hp": 3,
-  "text": "Anticipation: give another friendly Water Pokémon +1/+1.",
+  "hp": 2,
+  "text": "Whenever you use a Move, gain +1 Atk.",
   "dex": 912,
   "legendary": false,
   "section": "Water",
@@ -437,6 +456,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -446,9 +466,9 @@
   "types": [
    "Water"
   ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Rest: give a friendly Water or Fighting Pokémon +2 Atk.",
+  "atk": 3,
+  "hp": 3,
+  "text": "Whenever you use a Move, gain +1/+1.",
   "dex": 913,
   "legendary": false,
   "section": "Water",
@@ -461,6 +481,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -471,9 +492,9 @@
    "Water",
    "Fighting"
   ],
-  "atk": 7,
-  "hp": 6,
-  "text": "Strike: gain +1/+1. Rest: give your other Water Pokémon +1 Atk.",
+  "atk": 5,
+  "hp": 5,
+  "text": "Whenever you use a Move, gain +1/+1 and get a Gem.",
   "dex": 914,
   "legendary": false,
   "section": "Water",
@@ -481,6 +502,7 @@
   "from": "Quaxwell",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -491,8 +513,8 @@
    "Water"
   ],
   "atk": 2,
-  "hp": 2,
-  "text": "Absorb.",
+  "hp": 3,
+  "text": "Move: give a Pokémon +1/+1.",
   "dex": 656,
   "legendary": false,
   "section": "Water",
@@ -505,6 +527,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -516,7 +539,7 @@
   ],
   "atk": 4,
   "hp": 4,
-  "text": "Absorb. Also give the absorbed stats to another friendly Water Pokémon.",
+  "text": "Move: give a Pokémon +1/+1. Aftermath: give your Water Pokémon +1/+1. Improves by +1/+1 for every 6 Moves and items you've used this game.",
   "dex": 657,
   "legendary": false,
   "section": "Water",
@@ -529,6 +552,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -540,8 +564,8 @@
    "Dark"
   ],
   "atk": 6,
-  "hp": 5,
-  "text": "Toxic. Aftermath: give your Water Pokémon +2/+2.",
+  "hp": 4,
+  "text": "Move: give a Pokémon +1/+1. Aftermath: give your Water and Dark Pokémon +1/+1. Improves by +1/+1 for every 4 Moves and items you've used this game.",
   "dex": 658,
   "legendary": false,
   "section": "Water",
@@ -549,6 +573,7 @@
   "from": "Frogadier",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -560,7 +585,7 @@
   ],
   "atk": 1,
   "hp": 1,
-  "text": "*Splash.* No effect. (Three of them become a Badge 6 Gyarados.)",
+  "text": "Move: Splash. It does nothing.",
   "dex": 129,
   "legendary": false,
   "section": "Water",
@@ -573,6 +598,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -583,9 +609,9 @@
    "Water",
    "Flying"
   ],
-  "atk": 10,
-  "hp": 7,
-  "text": "Prankster: enemies get −2 Atk.",
+  "atk": 8,
+  "hp": 6,
+  "text": "Move: Splash. Whenever you use a Move, gain +4/+4.",
   "dex": 130,
   "legendary": false,
   "section": "Water",
@@ -593,6 +619,7 @@
   "from": "Magikarp",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -603,8 +630,8 @@
    "Water"
   ],
   "atk": 1,
-  "hp": 4,
-  "text": "Follow Me. Whenever another friendly Pokémon Absorbs, gain +1/+2.",
+  "hp": 5,
+  "text": "Moves used on this are permanent.",
   "dex": 320,
   "legendary": false,
   "section": "Water",
@@ -617,6 +644,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -626,9 +654,9 @@
   "types": [
    "Water"
   ],
-  "atk": 3,
-  "hp": 5,
-  "text": "Rest: Absorb the highest-HP Pokémon in the shop.",
+  "atk": 2,
+  "hp": 7,
+  "text": "Moves used on this or adjacent Pokémon are permanent.",
   "dex": 321,
   "legendary": false,
   "section": "Water",
@@ -636,6 +664,7 @@
   "from": "Wailmer",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -645,9 +674,9 @@
   "types": [
    "Water"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 4,
-  "text": "Rest: give a random friendly Pokémon +2/+1.",
+  "text": "Rest: give another friendly Water Pokémon +1/+1.",
   "dex": 54,
   "legendary": false,
   "section": "Water",
@@ -660,6 +689,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -670,8 +700,8 @@
    "Water"
   ],
   "atk": 4,
-  "hp": 5,
-  "text": "Anticipation: trigger a random friendly Rest effect.",
+  "hp": 4,
+  "text": "Rest: give your other Water Pokémon +1/+1.",
   "dex": 55,
   "legendary": false,
   "section": "Water",
@@ -679,6 +709,7 @@
   "from": "Psyduck",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -690,7 +721,7 @@
   ],
   "atk": 1,
   "hp": 6,
-  "text": "Follow Me. Rest: gain +2 HP.",
+  "text": "Move: give a Pokémon +4 HP and Follow Me.",
   "dex": 90,
   "legendary": false,
   "section": "Water",
@@ -703,6 +734,7 @@
     "method": "Water Stone"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -714,7 +746,7 @@
   ],
   "atk": 2,
   "hp": 7,
-  "text": "Rest: gain +1 Atk for each Water Pokémon you have.",
+  "text": "Move: give a Pokémon +4 HP, Follow Me and Stalwart.",
   "dex": 91,
   "legendary": false,
   "section": "Water",
@@ -722,6 +754,7 @@
   "from": "Shellder",
   "method": "Water Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -732,9 +765,9 @@
    "Dragon",
    "Water"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 5,
-  "text": "Prankster: give your left-most other Dragon or Water Pokémon this Pokémon's Atk and HP.",
+  "text": "Rest: give your Water and Dragon Pokémon +1/+1 for each shop item you used this turn.",
   "dex": 978,
   "legendary": false,
   "section": "Water",
@@ -742,6 +775,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -751,9 +785,9 @@
   "types": [
    "Water"
   ],
-  "atk": 7,
+  "atk": 5,
   "hp": 7,
-  "text": "Your Rest effects trigger an extra time.",
+  "text": "Your Moves trigger an extra time.",
   "dex": 382,
   "legendary": true,
   "section": "Water",
@@ -761,6 +795,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -771,9 +806,9 @@
    "Water",
    "Dragon"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Sweep. Rest: give your Water and Dragon Pokémon +1/+2.",
+  "atk": 6,
+  "hp": 6,
+  "text": "Sweep. Rest: give your Water and Dragon Pokémon +1/+1 for each Move and shop item you used this turn.",
   "dex": 484,
   "legendary": true,
   "section": "Water",
@@ -781,6 +816,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -791,8 +827,8 @@
    "Grass"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Send Out: get a Gem.",
+  "hp": 2,
+  "text": "Send Out: gain +1/+1 for each Grass Pokémon in the shop.",
   "dex": 252,
   "legendary": false,
   "section": "Grass",
@@ -805,6 +841,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -814,9 +851,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Send Out: give your other Grass Pokémon +1/+1.",
+  "atk": 3,
+  "hp": 3,
+  "text": "Send Out, and after you play 3 Grass Pokémon: Absorb.",
   "dex": 253,
   "legendary": false,
   "section": "Grass",
@@ -829,6 +866,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -838,9 +876,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Send Out: give your other Grass Pokémon +2/+2.",
+  "atk": 5,
+  "hp": 5,
+  "text": "Send Out, and after you play 2 Grass Pokémon: Absorb.",
   "dex": 254,
   "legendary": false,
   "section": "Grass",
@@ -848,6 +886,7 @@
   "from": "Grovyle",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -860,7 +899,7 @@
   ],
   "atk": 2,
   "hp": 2,
-  "text": "Sturdy.",
+  "text": "Send Out: give another friendly Grass Pokémon +1/+1.",
   "dex": 722,
   "legendary": false,
   "section": "Grass",
@@ -873,6 +912,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -885,7 +925,7 @@
   ],
   "atk": 3,
   "hp": 4,
-  "text": "Double Hit.",
+  "text": "Send Out: give your other Grass Pokémon +1/+1.",
   "dex": 723,
   "legendary": false,
   "section": "Grass",
@@ -898,6 +938,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -908,9 +949,9 @@
    "Grass",
    "Psychic"
   ],
-  "atk": 6,
+  "atk": 5,
   "hp": 6,
-  "text": "Sturdy. Send Out: give a friendly Pokémon Sturdy.",
+  "text": "Send Out and Teleport: give your Grass and Psychic Pokémon +3/+3.",
   "dex": 724,
   "legendary": false,
   "section": "Grass",
@@ -918,6 +959,7 @@
   "from": "Dartrix",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -927,9 +969,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 1,
-  "hp": 4,
-  "text": "Follow Me. Send Out: Pokémon in the shop have +1/+1 for the rest of the game.",
+  "atk": 2,
+  "hp": 3,
+  "text": "Send Out: Grass Pokémon in the shop have +1/+1 for the rest of the game.",
   "dex": 495,
   "legendary": false,
   "section": "Grass",
@@ -942,6 +984,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -951,9 +994,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 5,
-  "text": "After every 3 Grass Pokémon you play, Pokémon in the shop have +1/+1 for the rest of the game.",
+  "text": "After you play a Grass Pokémon (this one included), Grass Pokémon in the shop have +1/+1 for the rest of the game.",
   "dex": 496,
   "legendary": false,
   "section": "Grass",
@@ -966,6 +1009,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -975,9 +1019,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 6,
-  "text": "Send Out: give your other Grass Pokémon +1/+1 for each Grass Pokémon you have.",
+  "text": "After you play a Grass Pokémon (this one included), Grass Pokémon in the shop have +2/+2 for the rest of the game.",
   "dex": 497,
   "legendary": false,
   "section": "Grass",
@@ -985,6 +1029,7 @@
   "from": "Servine",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -996,8 +1041,8 @@
    "Dark"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Send Out and Aftermath: give another friendly Grass or Dark Pokémon +1/+2.",
+  "hp": 4,
+  "text": "Runaway and Aftermath: give your Pokémon +1 HP. Selling this adds +1 HP to that effect on every Oddish, Gloom and Vileplume for the rest of the game.",
   "dex": 43,
   "legendary": false,
   "section": "Grass",
@@ -1010,6 +1055,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1020,9 +1066,9 @@
    "Grass",
    "Dark"
   ],
-  "atk": 2,
+  "atk": 3,
   "hp": 4,
-  "text": "Toxic.",
+  "text": "Runaway and Aftermath: give your Pokémon +1/+1. Selling this adds +1/+1 to that effect on every Oddish, Gloom and Vileplume for the rest of the game.",
   "dex": 44,
   "legendary": false,
   "section": "Grass",
@@ -1035,6 +1081,7 @@
     "method": "Leaf Stone"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1045,9 +1092,9 @@
    "Grass",
    "Dark"
   ],
-  "atk": 3,
+  "atk": 4,
   "hp": 5,
-  "text": "Toxic. Whenever a friendly Pokémon uses up its Toxic, give your Pokémon +1/+1.",
+  "text": "Runaway and Aftermath: give your Pokémon +2/+2. Selling this adds +2/+2 to that effect on every Oddish, Gloom and Vileplume for the rest of the game.",
   "dex": 45,
   "legendary": false,
   "section": "Grass",
@@ -1055,6 +1102,7 @@
   "from": "Gloom",
   "method": "Leaf Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1065,9 +1113,9 @@
    "Grass",
    "Dragon"
   ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Send Out: give another friendly Grass or Dragon Pokémon +2/+1.",
+  "atk": 3,
+  "hp": 3,
+  "text": "Runaway: get a Sunkern.",
   "dex": 840,
   "legendary": false,
   "section": "Grass",
@@ -1084,6 +1132,7 @@
     "method": "Sweet Apple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1095,8 +1144,8 @@
    "Dragon"
   ],
   "atk": 5,
-  "hp": 4,
-  "text": "Prankster: deal 3 damage to 2 random enemies.",
+  "hp": 3,
+  "text": "Runaway: get a Sunkern. Whenever you use a shop item, Grass Pokémon in the shop have +1 Atk for the rest of the game.",
   "dex": 841,
   "legendary": false,
   "section": "Grass",
@@ -1104,6 +1153,7 @@
   "from": "Applin",
   "method": "Tart Apple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1115,8 +1165,8 @@
    "Dragon"
   ],
   "atk": 3,
-  "hp": 6,
-  "text": "Send Out: Pokémon in the shop have +1/+2 for the rest of the game.",
+  "hp": 5,
+  "text": "Runaway: get a Sunkern. Whenever you use a shop item, Grass Pokémon in the shop have +1 HP for the rest of the game.",
   "dex": 842,
   "legendary": false,
   "section": "Grass",
@@ -1124,6 +1174,7 @@
   "from": "Applin",
   "method": "Sweet Apple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1134,9 +1185,9 @@
    "Grass",
    "Fire"
   ],
-  "atk": 3,
-  "hp": 6,
-  "text": "Rage: give a friendly Fire Pokémon +2 Atk.",
+  "atk": 4,
+  "hp": 5,
+  "text": "Whenever you reroll, give Fire and Grass Pokémon in the new shop +1/+1.",
   "dex": 636,
   "legendary": false,
   "section": "Grass",
@@ -1149,6 +1200,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1159,9 +1211,9 @@
    "Grass",
    "Fire"
   ],
-  "atk": 8,
-  "hp": 9,
-  "text": "Send Out: give your Grass and Fire Pokémon +3/+3.",
+  "atk": 6,
+  "hp": 8,
+  "text": "Whenever you reroll, give Fire and Grass Pokémon in the new shop +3/+3.",
   "dex": 637,
   "legendary": false,
   "section": "Grass",
@@ -1169,6 +1221,7 @@
   "from": "Larvesta",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1179,9 +1232,9 @@
    "Grass",
    "Flying"
   ],
-  "atk": 3,
+  "atk": 2,
   "hp": 4,
-  "text": "Send Out and Runaway: get a Gem.",
+  "text": "Follow Me. Send Out and Aftermath: get a Sunkern.",
   "dex": 357,
   "legendary": false,
   "section": "Grass",
@@ -1189,6 +1242,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1199,9 +1253,9 @@
    "Psychic",
    "Grass"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Send Out and Teleport: give your Pokémon +3/+3.",
+  "atk": 6,
+  "hp": 6,
+  "text": "Whenever you discard a card, Grass Pokémon in the shop have +1/+1 for the rest of the game.",
   "dex": 251,
   "legendary": true,
   "section": "Grass",
@@ -1209,6 +1263,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1218,9 +1273,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 6,
+  "atk": 5,
   "hp": 7,
-  "text": "Whenever a friendly Send Out triggers, Pokémon in the shop have +1/+1 for the rest of the game.",
+  "text": "Shop buffs you give are doubled.",
   "dex": 492,
   "legendary": true,
   "section": "Grass",
@@ -1228,6 +1283,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1239,7 +1295,7 @@
   ],
   "atk": 1,
   "hp": 3,
-  "text": "Teleport: give a friendly Psychic Pokémon +2/+2. Your future Abras give +1/+1 more.",
+  "text": "Teleport: give your Psychic Pokémon +1/+1. Your future Abras give +1/+1 more.",
   "dex": 63,
   "legendary": false,
   "section": "Psychic",
@@ -1252,6 +1308,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1263,7 +1320,7 @@
   ],
   "atk": 3,
   "hp": 4,
-  "text": "Teleport: give your Psychic Pokémon +1/+2.",
+  "text": "Send Out and Aftermath: get an Abra.",
   "dex": 64,
   "legendary": false,
   "section": "Psychic",
@@ -1276,6 +1333,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1285,9 +1343,9 @@
   "types": [
    "Psychic"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 5,
-  "text": "Whenever you discard a card, give your Psychic Pokémon +1/+1.",
+  "text": "Send Out, and at the start of your turn: get an Abra.",
   "dex": 65,
   "legendary": false,
   "section": "Psychic",
@@ -1295,6 +1353,7 @@
   "from": "Kadabra",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1304,9 +1363,9 @@
   "types": [
    "Psychic"
   ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Discard 1: gain +2/+2.",
+  "atk": 1,
+  "hp": 3,
+  "text": "Follow Me. Outlet: once per turn, discard a card to gain +2/+2.",
   "dex": 325,
   "legendary": false,
   "section": "Psychic",
@@ -1319,6 +1378,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1328,9 +1388,9 @@
   "types": [
    "Psychic"
   ],
-  "atk": 3,
+  "atk": 2,
   "hp": 4,
-  "text": "After you play your first other Psychic Pokémon each turn, you may discard a card to give 2 friendly Psychic Pokémon +2/+2.",
+  "text": "Follow Me. Outlet: once per turn, discard a card to gain +2/+2 and get a random shop item.",
   "dex": 326,
   "legendary": false,
   "section": "Psychic",
@@ -1338,6 +1398,7 @@
   "from": "Spoink",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1348,9 +1409,9 @@
    "Psychic",
    "Dark"
   ],
-  "atk": 3,
+  "atk": 4,
   "hp": 2,
-  "text": "Aftermath: give another friendly Pokémon Sturdy.",
+  "text": "Aftermath: summon a Poochyena.",
   "dex": 92,
   "legendary": false,
   "section": "Psychic",
@@ -1363,6 +1424,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1373,9 +1435,9 @@
    "Psychic",
    "Dark"
   ],
-  "atk": 4,
+  "atk": 5,
   "hp": 2,
-  "text": "Sturdy. Aftermath: deal 2 damage to a random enemy.",
+  "text": "Sturdy. Aftermath: summon a Poochyena.",
   "dex": 93,
   "legendary": false,
   "section": "Psychic",
@@ -1388,6 +1450,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1398,9 +1461,9 @@
    "Psychic",
    "Dark"
   ],
-  "atk": 5,
+  "atk": 7,
   "hp": 4,
-  "text": "Toxic. Sturdy.",
+  "text": "Sturdy. Aftermath: summon 2 Poochyena, with +1/+1 for each card you discarded this turn.",
   "dex": 94,
   "legendary": false,
   "section": "Psychic",
@@ -1408,6 +1471,7 @@
   "from": "Haunter",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1419,7 +1483,7 @@
   ],
   "atk": 2,
   "hp": 3,
-  "text": "Follow Me. Sturdy.",
+  "text": "Whenever you discard a card, gain +1/+1.",
   "dex": 280,
   "legendary": false,
   "section": "Psychic",
@@ -1432,6 +1496,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1443,7 +1508,7 @@
   ],
   "atk": 3,
   "hp": 5,
-  "text": "Follow Me. Whenever a friendly Pokémon returns with Sturdy, give it +2/+4.",
+  "text": "Whenever you discard a card, give your Psychic Pokémon +1/+1.",
   "dex": 281,
   "legendary": false,
   "section": "Psychic",
@@ -1460,6 +1525,7 @@
     "method": "Dawn Stone"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1469,9 +1535,9 @@
   "types": [
    "Psychic"
   ],
-  "atk": 6,
-  "hp": 8,
-  "text": "Whenever a friendly Pokémon returns with Sturdy, give your Psychic Pokémon +2/+2.",
+  "atk": 5,
+  "hp": 7,
+  "text": "Whenever you discard a card, give your Psychic Pokémon +3/+3.",
   "dex": 282,
   "legendary": false,
   "section": "Psychic",
@@ -1479,6 +1545,7 @@
   "from": "Kirlia",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1489,9 +1556,9 @@
    "Psychic",
    "Fighting"
   ],
-  "atk": 6,
+  "atk": 5,
   "hp": 5,
-  "text": "Sturdy. Strike: give your other Psychic and Fighting Pokémon +1 Atk.",
+  "text": "Double Hit. Whenever you discard a card, give your Psychic and Fighting Pokémon +1/+1.",
   "dex": 475,
   "legendary": false,
   "section": "Psychic",
@@ -1499,6 +1566,7 @@
   "from": "Kirlia",
   "method": "Dawn Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1508,9 +1576,9 @@
   "types": [
    "Psychic"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 3,
-  "text": "Teleport: give a friendly Pokémon Sturdy permanently.",
+  "text": "Prankster: give your Psychic Pokémon +1/+1 for each card you discarded this turn.",
   "dex": 200,
   "legendary": false,
   "section": "Psychic",
@@ -1523,6 +1591,7 @@
     "method": "Dusk Stone"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1533,8 +1602,8 @@
    "Psychic"
   ],
   "atk": 4,
-  "hp": 4,
-  "text": "Sturdy. Aftermath: give your other Psychic Pokémon +2/+1.",
+  "hp": 5,
+  "text": "Prankster: give your Psychic Pokémon +2/+1 for each card you discarded this turn.",
   "dex": 429,
   "legendary": false,
   "section": "Psychic",
@@ -1542,6 +1611,7 @@
   "from": "Misdreavus",
   "method": "Dusk Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1551,9 +1621,9 @@
   "types": [
    "Psychic"
   ],
-  "atk": 6,
-  "hp": 7,
-  "text": "After you play another Psychic Pokémon, you may discard a card. Your Teleport effects trigger an extra time.",
+  "atk": 8,
+  "hp": 6,
+  "text": "Outlet: once per turn, discard a card and trigger its Teleport effect an extra time, if it has one.",
   "dex": 150,
   "legendary": true,
   "section": "Psychic",
@@ -1561,6 +1631,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1571,8 +1642,8 @@
    "Fighting"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Strike: gain +1 Atk.",
+  "hp": 2,
+  "text": "Strike: use a Gem on this.",
   "dex": 66,
   "legendary": false,
   "section": "Fighting",
@@ -1585,6 +1656,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1594,9 +1666,9 @@
   "types": [
    "Fighting"
   ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Strike: give your other Fighting Pokémon +1/+1.",
+  "atk": 3,
+  "hp": 3,
+  "text": "Strike: use a Gem on this and adjacent Pokémon.",
   "dex": 67,
   "legendary": false,
   "section": "Fighting",
@@ -1609,6 +1681,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1618,9 +1691,9 @@
   "types": [
    "Fighting"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 5,
-  "text": "Double Hit. Strike: gain +1/+1.",
+  "text": "Double Hit. Strike: use a Gem on each of your Pokémon.",
   "dex": 68,
   "legendary": false,
   "section": "Fighting",
@@ -1628,6 +1701,7 @@
   "from": "Machoke",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1637,9 +1711,9 @@
   "types": [
    "Fighting"
   ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Send Out: the next Fighting Pokémon you buy this turn costs 1 less.",
+  "atk": 1,
+  "hp": 3,
+  "text": "Send Out: get 2 Gems.",
   "dex": 447,
   "legendary": false,
   "section": "Fighting",
@@ -1652,6 +1726,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1664,7 +1739,7 @@
   ],
   "atk": 3,
   "hp": 4,
-  "text": "Whenever you use a Gem on this, give another friendly Fighting Pokémon +1/+1.",
+  "text": "Send Out: get 2 Gems. Whenever a Gem is used on this, use a Gem on another friendly Pokémon.",
   "dex": 448,
   "legendary": false,
   "section": "Fighting",
@@ -1672,6 +1747,7 @@
   "from": "Riolu",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1684,7 +1760,7 @@
   ],
   "atk": 3,
   "hp": 3,
-  "text": "Discard 1: get 2 Gems.",
+  "text": "Outlet: once per turn, discard a card to get 2 Gems.",
   "dex": 307,
   "legendary": false,
   "section": "Fighting",
@@ -1697,6 +1773,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1707,9 +1784,9 @@
    "Fighting",
    "Psychic"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 4,
-  "text": "Whenever you discard a card, get a Gem.",
+  "text": "Outlet: once per turn, discard a card to get 2 Gems. Whenever you discard a card, get a Gem.",
   "dex": 308,
   "legendary": false,
   "section": "Fighting",
@@ -1717,6 +1794,7 @@
   "from": "Meditite",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1727,8 +1805,8 @@
    "Fighting"
   ],
   "atk": 3,
-  "hp": 3,
-  "text": "Strike: get a Gem (once per combat).",
+  "hp": 2,
+  "text": "Strike: get a Gem.",
   "dex": 56,
   "legendary": false,
   "section": "Fighting",
@@ -1741,6 +1819,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1751,8 +1830,8 @@
    "Fighting"
   ],
   "atk": 5,
-  "hp": 4,
-  "text": "Strike: permanently gain +1/+1.",
+  "hp": 3,
+  "text": "Strike: get a Gem, and your Gems give an extra +1 Atk for the rest of the game.",
   "dex": 57,
   "legendary": false,
   "section": "Fighting",
@@ -1760,6 +1839,7 @@
   "from": "Mankey",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1770,8 +1850,8 @@
    "Fighting"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Follow Me. Gems used on this give an extra +1/+1.",
+  "hp": 4,
+  "text": "Send Out: your Gems give an extra +1 HP for the rest of the game.",
   "dex": 532,
   "legendary": false,
   "section": "Fighting",
@@ -1784,6 +1864,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1793,9 +1874,9 @@
   "types": [
    "Fighting"
   ],
-  "atk": 4,
+  "atk": 2,
   "hp": 4,
-  "text": "Training (use 4 Gems): your Gems give an extra +1/+1 for the rest of the game.",
+  "text": "Send Out and Aftermath: your Gems give an extra +1 HP for the rest of the game.",
   "dex": 533,
   "legendary": false,
   "section": "Fighting",
@@ -1808,6 +1889,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1817,9 +1899,9 @@
   "types": [
    "Fighting"
   ],
-  "atk": 6,
-  "hp": 5,
-  "text": "Gems give your Fighting Pokémon double stats.",
+  "atk": 4,
+  "hp": 6,
+  "text": "Send Out and Aftermath: your Gems give an extra +1/+1 for the rest of the game.",
   "dex": 534,
   "legendary": false,
   "section": "Fighting",
@@ -1827,6 +1909,7 @@
   "from": "Gurdurr",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1839,7 +1922,7 @@
   ],
   "atk": 5,
   "hp": 4,
-  "text": "Prankster: attack immediately. Strike: gain +2 Atk.",
+  "text": "Double Hit. Prankster: attack immediately.",
   "dex": 701,
   "legendary": false,
   "section": "Fighting",
@@ -1847,6 +1930,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1856,7 +1940,7 @@
   "types": [
    "Fighting"
   ],
-  "atk": 5,
+  "atk": 6,
   "hp": 5,
   "text": "Training (trigger 8 friendly Strikes): get a Scroll of Darkness.",
   "dex": 891,
@@ -1871,6 +1955,7 @@
     "method": "Scroll of Darkness"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1881,9 +1966,9 @@
    "Fighting",
    "Dark"
   ],
-  "atk": 8,
-  "hp": 6,
-  "text": "Strike: trigger a random friendly Pokémon's Aftermath.",
+  "atk": 7,
+  "hp": 5,
+  "text": "Strike: trigger a random friendly Aftermath.",
   "dex": 892,
   "legendary": true,
   "section": "Fighting",
@@ -1891,6 +1976,7 @@
   "from": "Kubfu",
   "method": "Scroll of Darkness",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1900,8 +1986,8 @@
   "types": [
    "Fighting"
   ],
-  "atk": 6,
-  "hp": 7,
+  "atk": 4,
+  "hp": 8,
   "text": "Follow Me. Your Strike effects trigger an extra time.",
   "dex": 889,
   "legendary": true,
@@ -1910,6 +1996,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1920,9 +2007,9 @@
    "Ground",
    "Fighting"
   ],
-  "atk": 6,
-  "hp": 8,
-  "text": "Stalwart. Strike: use a Gem on each of your other Fighting Pokémon.",
+  "atk": 5,
+  "hp": 7,
+  "text": "Stalwart. Rest: use a Gem on each of your Pokémon.",
   "dex": 639,
   "legendary": true,
   "section": "Fighting",
@@ -1930,6 +2017,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1942,7 +2030,7 @@
   ],
   "atk": 2,
   "hp": 2,
-  "text": "Aftermath: give a friendly Pokémon +2/+1.",
+  "text": "Aftermath: give your Dark Pokémon +1 Atk.",
   "dex": 41,
   "legendary": false,
   "section": "Dark",
@@ -1955,6 +2043,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1966,8 +2055,8 @@
    "Flying"
   ],
   "atk": 4,
-  "hp": 3,
-  "text": "Aftermath: deal 3 damage to a random enemy.",
+  "hp": 2,
+  "text": "Aftermath: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are.",
   "dex": 42,
   "legendary": false,
   "section": "Dark",
@@ -1980,6 +2069,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -1992,7 +2082,7 @@
   ],
   "atk": 5,
   "hp": 3,
-  "text": "Toxic. Double Hit.",
+  "text": "Aftermath: your Dark Pokémon have +2 Atk for the rest of the game, wherever they are.",
   "dex": 169,
   "legendary": false,
   "section": "Dark",
@@ -2000,6 +2090,7 @@
   "from": "Golbat",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2009,9 +2100,9 @@
   "types": [
    "Dark"
   ],
-  "atk": 1,
-  "hp": 1,
-  "text": "Follow Me. Aftermath: gain 1 extra money next turn.",
+  "atk": 2,
+  "hp": 2,
+  "text": "Follow Me. Sturdy.",
   "dex": 509,
   "legendary": false,
   "section": "Dark",
@@ -2024,6 +2115,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2035,7 +2127,7 @@
   ],
   "atk": 5,
   "hp": 4,
-  "text": "Discard 1: Discover a Dark Pokémon of your badge or lower.",
+  "text": "Follow Me. Sturdy. Aftermath: give another friendly Dark Pokémon Sturdy.",
   "dex": 510,
   "legendary": false,
   "section": "Dark",
@@ -2043,6 +2135,7 @@
   "from": "Purrloin",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2053,9 +2146,9 @@
    "Dark",
    "Fire"
   ],
-  "atk": 3,
+  "atk": 4,
   "hp": 2,
-  "text": "Aftermath: give your Dark and Fire Pokémon +1 Atk.",
+  "text": "Aftermath: give this Pokémon's Atk to another friendly Pokémon.",
   "dex": 228,
   "legendary": false,
   "section": "Dark",
@@ -2068,6 +2161,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2078,9 +2172,9 @@
    "Dark",
    "Fire"
   ],
-  "atk": 5,
+  "atk": 6,
   "hp": 3,
-  "text": "Rage: gain +2 Atk. Aftermath: deal damage equal to this Pokémon's Atk to a random enemy.",
+  "text": "Aftermath: summon a Poochyena. Give this Pokémon's Atk to it and another friendly Pokémon.",
   "dex": 229,
   "legendary": false,
   "section": "Dark",
@@ -2088,6 +2182,7 @@
   "from": "Houndour",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2098,9 +2193,9 @@
    "Dark",
    "Dragon"
   ],
-  "atk": 3,
+  "atk": 4,
   "hp": 3,
-  "text": "Absorb.",
+  "text": "Aftermath: get a random shop item.",
   "dex": 633,
   "legendary": false,
   "section": "Dark",
@@ -2113,6 +2208,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2123,9 +2219,9 @@
    "Dark",
    "Dragon"
   ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Absorb 2 Pokémon.",
+  "atk": 6,
+  "hp": 5,
+  "text": "Aftermath: get 2 random shop items.",
   "dex": 634,
   "legendary": false,
   "section": "Dark",
@@ -2138,6 +2234,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2148,9 +2245,9 @@
    "Dark",
    "Dragon"
   ],
-  "atk": 8,
-  "hp": 6,
-  "text": "Sweep. Whenever another friendly Pokémon faints, gain +3/+3.",
+  "atk": 7,
+  "hp": 5,
+  "text": "Sweep. Aftermath: get 2 random shop items. Whenever another friendly Pokémon faints, gain +3/+3.",
   "dex": 635,
   "legendary": false,
   "section": "Dark",
@@ -2158,6 +2255,7 @@
   "from": "Zweilous",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2168,8 +2266,8 @@
    "Dark"
   ],
   "atk": 5,
-  "hp": 4,
-  "text": "Whenever a friendly Aftermath triggers, permanently gain +1/+1.",
+  "hp": 3,
+  "text": "Whenever you summon a Pokémon in combat, give it +3/+3.",
   "dex": 359,
   "legendary": false,
   "section": "Dark",
@@ -2177,6 +2275,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2186,9 +2285,9 @@
   "types": [
    "Dark"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Your Aftermath effects trigger an extra time.",
+  "atk": 6,
+  "hp": 6,
+  "text": "Whenever a friendly Pokémon with Aftermath faints, your Dark Pokémon have +1 Atk for the rest of the game, wherever they are.",
   "dex": 491,
   "legendary": true,
   "section": "Dark",
@@ -2196,6 +2295,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2208,7 +2308,7 @@
   ],
   "atk": 2,
   "hp": 2,
-  "text": "Runaway: give the Pokémon in your current shop +1/+1.",
+  "text": "Stalwart.",
   "dex": 16,
   "legendary": false,
   "section": "Normal",
@@ -2221,6 +2321,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2233,7 +2334,7 @@
   ],
   "atk": 3,
   "hp": 3,
-  "text": "Runaway: give your Normal and Flying Pokémon +1/+1. Your future Pidgeottos give +1/+1 more.",
+  "text": "Stalwart. Double Hit.",
   "dex": 17,
   "legendary": false,
   "section": "Normal",
@@ -2246,6 +2347,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2258,7 +2360,7 @@
   ],
   "atk": 4,
   "hp": 4,
-  "text": "Double Hit. Prankster: give your Normal and Flying Pokémon +2 Atk.",
+  "text": "Stalwart. Double Hit. Strike: remove Follow Me and Sturdy from the target.",
   "dex": 18,
   "legendary": false,
   "section": "Normal",
@@ -2266,6 +2368,7 @@
   "from": "Pidgeotto",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2290,6 +2393,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2301,7 +2405,7 @@
   ],
   "atk": 4,
   "hp": 3,
-  "text": "The first time you sell a Pokémon each turn, gain 1 extra money.",
+  "text": "Send Out: get 2 Poké Dolls. Runaway: gain 1 extra money.",
   "dex": 53,
   "legendary": false,
   "section": "Normal",
@@ -2309,6 +2413,7 @@
   "from": "Meowth",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2319,7 +2424,7 @@
    "Normal"
   ],
   "atk": 3,
-  "hp": 4,
+  "hp": 3,
   "text": "Runaway: Discover an evolution item.",
   "dex": 133,
   "legendary": false,
@@ -2349,6 +2454,7 @@
     "method": "Dusk Stone"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2359,8 +2465,8 @@
    "Water"
   ],
   "atk": 4,
-  "hp": 9,
-  "text": "Whenever another friendly Pokémon Absorbs, this gains the same stats.",
+  "hp": 7,
+  "text": "Rest: give adjacent Pokémon +3/+3.",
   "dex": 134,
   "legendary": false,
   "section": "Normal",
@@ -2368,6 +2474,7 @@
   "from": "Eevee",
   "method": "Water Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2377,9 +2484,9 @@
   "types": [
    "Fire"
   ],
-  "atk": 9,
-  "hp": 4,
-  "text": "Whenever another friendly Fire Pokémon gains Atk, this gains the same amount.",
+  "atk": 6,
+  "hp": 5,
+  "text": "Whenever you take Recoil damage, undo it and gain +2/+2.",
   "dex": 136,
   "legendary": false,
   "section": "Normal",
@@ -2387,6 +2494,7 @@
   "from": "Eevee",
   "method": "Fire Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2396,9 +2504,9 @@
   "types": [
    "Grass"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 7,
-  "text": "Follow Me. Send Out: Pokémon in the shop have +2/+2 for the rest of the game.",
+  "text": "Rest: get a Sunkern.",
   "dex": 470,
   "legendary": false,
   "section": "Normal",
@@ -2406,6 +2514,7 @@
   "from": "Eevee",
   "method": "Leaf Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2415,7 +2524,7 @@
   "types": [
    "Psychic"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 6,
   "text": "Whenever you discard a Pokémon, this gains its Atk and HP.",
   "dex": 196,
@@ -2425,6 +2534,7 @@
   "from": "Eevee",
   "method": "Dawn Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2444,6 +2554,7 @@
   "from": "Eevee",
   "method": "Dusk Stone",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2454,8 +2565,8 @@
    "Normal"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Follow Me. Training (buy 4 Pokémon): gain +3/+3.",
+  "hp": 4,
+  "text": "Follow Me. Aftermath: give another friendly Pokémon +2/+2.",
   "dex": 506,
   "legendary": false,
   "section": "Normal",
@@ -2468,6 +2579,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2477,9 +2589,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Follow Me. Training (play 5 Pokémon): give your Normal Pokémon +2/+2.",
+  "atk": 3,
+  "hp": 6,
+  "text": "Follow Me. Aftermath: give your Pokémon +2/+2.",
   "dex": 507,
   "legendary": false,
   "section": "Normal",
@@ -2492,6 +2604,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2501,9 +2614,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 6,
-  "hp": 5,
-  "text": "Whenever you complete a Training, give your Pokémon +2/+2.",
+  "atk": 3,
+  "hp": 7,
+  "text": "Follow Me. Aftermath: give your Pokémon +2/+2. Your Aftermath effects trigger an extra time.",
   "dex": 508,
   "legendary": false,
   "section": "Normal",
@@ -2511,6 +2624,7 @@
   "from": "Herdier",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2520,9 +2634,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 3,
+  "atk": 2,
   "hp": 3,
-  "text": "Rest: if you didn't reroll this turn, gain +1/+1.",
+  "text": "Rest: gain +1/+1.",
   "dex": 287,
   "legendary": false,
   "section": "Normal",
@@ -2535,6 +2649,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2545,8 +2660,8 @@
    "Normal"
   ],
   "atk": 4,
-  "hp": 5,
-  "text": "Whenever you reroll, gain +1 Atk.",
+  "hp": 4,
+  "text": "Rest: gain +2/+2.",
   "dex": 288,
   "legendary": false,
   "section": "Normal",
@@ -2559,6 +2674,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2569,8 +2685,8 @@
    "Normal"
   ],
   "atk": 8,
-  "hp": 7,
-  "text": "Magic Guard. Rest: gain +2/+2 for each 1 unspent money (max 3).",
+  "hp": 8,
+  "text": "Rest: gain +5/+5.",
   "dex": 289,
   "legendary": false,
   "section": "Normal",
@@ -2578,6 +2694,7 @@
   "from": "Vigoroth",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2587,9 +2704,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 4,
+  "atk": 3,
   "hp": 4,
-  "text": "Training (buy 2 items): get an Up-Grade.",
+  "text": "Send Out: choose +1 Atk or +1 HP. Your shop items give that much extra for the rest of the game. Training (use 2 shop items): get an Up-Grade.",
   "dex": 137,
   "legendary": false,
   "section": "Normal",
@@ -2602,6 +2719,7 @@
     "method": "Up-Grade"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2611,9 +2729,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 5,
-  "text": "Training (buy 3 items): get a Dubious Disc.",
+  "text": "Send Out: your shop items give an extra +1/+1 for the rest of the game. Training (use 3 shop items): get a Dubious Disc.",
   "dex": 233,
   "legendary": false,
   "section": "Normal",
@@ -2626,6 +2744,7 @@
     "method": "Dubious Disc"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2635,9 +2754,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 6,
+  "atk": 5,
   "hp": 5,
-  "text": "Whenever you buy an item, gain +2/+2.",
+  "text": "Send Out: your shop items give an extra +1/+1 for the rest of the game. Shop items, Moves and Gems you use on a friendly Pokémon trigger an extra time.",
   "dex": 474,
   "legendary": false,
   "section": "Normal",
@@ -2645,6 +2764,7 @@
   "from": "Porygon2",
   "method": "Dubious Disc",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2669,6 +2789,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2678,9 +2799,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 5,
-  "hp": 6,
-  "text": "Rest: give adjacent Pokémon +2/+2.",
+  "atk": 3,
+  "hp": 7,
+  "text": "Follow Me. Rest: give adjacent Pokémon +1/+1. Your Rest effects trigger an extra time.",
   "dex": 463,
   "legendary": false,
   "section": "Normal",
@@ -2688,6 +2809,7 @@
   "from": "Lickitung",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2697,9 +2819,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Training (sell 3 Pokémon): get a base copy of your left-most Pokémon.",
+  "atk": 6,
+  "hp": 3,
+  "text": "Aftermath: destroy the Pokémon that knocked this out.",
   "dex": 235,
   "legendary": false,
   "section": "Normal",
@@ -2707,6 +2829,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2716,9 +2839,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 7,
+  "atk": 5,
   "hp": 7,
-  "text": "Training (play Pokémon of 5 different types): give your Pokémon +6/+6.",
+  "text": "Rest: give a friendly Pokémon of each type +4/+4.",
   "dex": 1024,
   "legendary": true,
   "section": "Normal",
@@ -2726,6 +2849,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2735,9 +2859,9 @@
   "types": [
    "Normal"
   ],
-  "atk": 7,
-  "hp": 7,
-  "text": "Training (fight 3 combats): gain +12/+12 and Magic Guard.",
+  "atk": 8,
+  "hp": 8,
+  "text": "Training (fight 3 combats): double this Pokémon's stats.",
   "dex": 486,
   "legendary": true,
   "section": "Normal",
@@ -2745,6 +2869,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2754,9 +2879,9 @@
   "types": [
    "Dragon"
   ],
-  "atk": 3,
+  "atk": 2,
   "hp": 4,
-  "text": "Follow Me. Moxie: permanently gain +1/+1.",
+  "text": "Whenever you use a shop item, gain +1/+1.",
   "dex": 147,
   "legendary": false,
   "section": "Dragon",
@@ -2769,6 +2894,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2778,9 +2904,9 @@
   "types": [
    "Dragon"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 6,
-  "text": "Whenever a friendly Moxie triggers, give your Dragon Pokémon +1/+1.",
+  "text": "Whenever you use a shop item, give your Dragon Pokémon +1/+1.",
   "dex": 148,
   "legendary": false,
   "section": "Dragon",
@@ -2793,6 +2919,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2803,9 +2930,9 @@
    "Dragon",
    "Flying"
   ],
-  "atk": 8,
+  "atk": 6,
   "hp": 6,
-  "text": "Sweep. Prankster: attack immediately.",
+  "text": "Whenever you use a shop item, give your Dragon Pokémon +2/+2.",
   "dex": 149,
   "legendary": false,
   "section": "Dragon",
@@ -2813,6 +2940,7 @@
   "from": "Dragonair",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2824,8 +2952,8 @@
    "Ground"
   ],
   "atk": 4,
-  "hp": 3,
-  "text": "Stalwart.",
+  "hp": 2,
+  "text": "Send Out: get a random shop item.",
   "dex": 443,
   "legendary": false,
   "section": "Dragon",
@@ -2838,6 +2966,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2850,7 +2979,7 @@
   ],
   "atk": 4,
   "hp": 4,
-  "text": "Moxie: gain Stalwart.",
+  "text": "Send Out and Rest: get a random shop item.",
   "dex": 444,
   "legendary": false,
   "section": "Dragon",
@@ -2863,6 +2992,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2873,9 +3003,9 @@
    "Dragon",
    "Ground"
   ],
-  "atk": 6,
-  "hp": 4,
-  "text": "Sweep. Moxie: gain Stalwart.",
+  "atk": 5,
+  "hp": 5,
+  "text": "Send Out and Rest: get 2 random shop items.",
   "dex": 445,
   "legendary": false,
   "section": "Dragon",
@@ -2883,6 +3013,7 @@
   "from": "Gabite",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2893,8 +3024,8 @@
    "Dragon"
   ],
   "atk": 4,
-  "hp": 4,
-  "text": "Moxie: gain +3 Atk.",
+  "hp": 3,
+  "text": "Send Out: your shop items give an extra +1 Atk for the rest of the game.",
   "dex": 610,
   "legendary": false,
   "section": "Dragon",
@@ -2907,6 +3038,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2917,8 +3049,8 @@
    "Dragon"
   ],
   "atk": 5,
-  "hp": 4,
-  "text": "Recoil 2: give your other Dragon Pokémon +2/+1.",
+  "hp": 3,
+  "text": "Send Out and Rest: your shop items give an extra +1 Atk for the rest of the game.",
   "dex": 611,
   "legendary": false,
   "section": "Dragon",
@@ -2931,6 +3063,7 @@
     "method": "triple"
    }
   ],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2940,9 +3073,9 @@
   "types": [
    "Dragon"
   ],
-  "atk": 7,
+  "atk": 6,
   "hp": 4,
-  "text": "Sweep. Moxie: attack again (once per attack turn).",
+  "text": "Send Out and Rest: your shop items give an extra +1/+1 for the rest of the game.",
   "dex": 612,
   "legendary": false,
   "section": "Dragon",
@@ -2950,6 +3083,7 @@
   "from": "Fraxure",
   "method": "triple",
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2961,8 +3095,8 @@
    "Ground"
   ],
   "atk": 3,
-  "hp": 5,
-  "text": "Stalwart. Adjacent Dragon Pokémon permanently keep stats they gain in combat.",
+  "hp": 6,
+  "text": "Stalwart. Sweep.",
   "dex": 884,
   "legendary": false,
   "section": "Dragon",
@@ -2970,6 +3104,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2980,8 +3115,8 @@
    "Dragon"
   ],
   "atk": 4,
-  "hp": 6,
-  "text": "Follow Me. Your Send Out effects trigger an extra time.",
+  "hp": 7,
+  "text": "Follow Me. Shop items used on this give double stats.",
   "dex": 621,
   "legendary": false,
   "section": "Dragon",
@@ -2989,6 +3124,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -2999,9 +3135,9 @@
    "Normal",
    "Dragon"
   ],
-  "atk": 5,
-  "hp": 6,
-  "text": "Whenever you sell a Pokémon, give your Normal and Dragon Pokémon +1/+1.",
+  "atk": 3,
+  "hp": 7,
+  "text": "Your Send Out effects trigger an extra time.",
   "dex": 780,
   "legendary": false,
   "section": "Dragon",
@@ -3009,6 +3145,7 @@
   "from": null,
   "method": null,
   "evolutions": [],
+  "token": false,
   "special": false,
   "specialFrom": null
  },
@@ -3019,9 +3156,9 @@
    "Fire",
    "Dragon"
   ],
-  "atk": 12,
-  "hp": 10,
-  "text": "Sweep. Moxie: give your other Fire Pokémon +2 Atk.",
+  "atk": 9,
+  "hp": 7,
+  "text": "Sweep. After you play another Fire or Dragon Pokémon, Recoil 1 and gain +4/+2. Whenever you reroll, give your Fire and Dragon Pokémon +2/+2.",
   "dex": 10034,
   "legendary": false,
   "section": "Fire",
@@ -3029,6 +3166,7 @@
   "from": "Charizard",
   "method": "special",
   "evolutions": [],
+  "token": false,
   "special": true,
   "specialFrom": "Charizard"
  },
@@ -3039,9 +3177,9 @@
    "Fire",
    "Flying"
   ],
-  "atk": 14,
-  "hp": 8,
-  "text": "Prankster: deal 6 damage to each of the 2 highest-Atk enemies.",
+  "atk": 9,
+  "hp": 7,
+  "text": "After you play another Fire Pokémon, Recoil 1 and gain +4/+2. Whenever you reroll, give your Fire Pokémon +3/+3.",
   "dex": 10035,
   "legendary": false,
   "section": "Fire",
@@ -3049,27 +3187,9 @@
   "from": "Charizard",
   "method": "special",
   "evolutions": [],
+  "token": false,
   "special": true,
   "specialFrom": "Charizard"
- },
- {
-  "name": "G-Max Eevee",
-  "badge": 2,
-  "types": [
-   "Normal"
-  ],
-  "atk": 8,
-  "hp": 8,
-  "text": "Rest: give your other Pokémon +2/+2.",
-  "dex": 10205,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "special",
-  "evolutions": [],
-  "special": true,
-  "specialFrom": "Eevee"
  },
  {
   "name": "Mega Gardevoir",
@@ -3079,7 +3199,7 @@
   ],
   "atk": 8,
   "hp": 10,
-  "text": "Stalwart. Whenever a friendly Pokémon returns with Sturdy, give it Stalwart and give your Psychic Pokémon +3/+3.",
+  "text": "Outlet: once per turn, discard a card to get a random Psychic Pokémon. Whenever you discard a card, give your Psychic Pokémon +4/+4.",
   "dex": 10051,
   "legendary": false,
   "section": "Psychic",
@@ -3087,6 +3207,7 @@
   "from": "Gardevoir",
   "method": "special",
   "evolutions": [],
+  "token": false,
   "special": true,
   "specialFrom": "Gardevoir"
  },
@@ -3097,9 +3218,9 @@
    "Psychic",
    "Dark"
   ],
-  "atk": 9,
-  "hp": 6,
-  "text": "Toxic. Sturdy. Aftermath: give 2 other friendly Pokémon Toxic.",
+  "atk": 10,
+  "hp": 7,
+  "text": "Sturdy. Aftermath: summon 2 Poochyena with Sturdy, with +2/+2 for each card you discarded this turn.",
   "dex": 10038,
   "legendary": false,
   "section": "Psychic",
@@ -3107,7 +3228,93 @@
   "from": "Gengar",
   "method": "special",
   "evolutions": [],
+  "token": false,
   "special": true,
   "specialFrom": "Gengar"
+ },
+ {
+  "name": "G-Max Eevee",
+  "badge": 2,
+  "types": [
+   "Normal"
+  ],
+  "atk": 6,
+  "hp": 6,
+  "text": "Rest: give your other Pokémon +1/+1.",
+  "dex": 10205,
+  "legendary": false,
+  "section": "Normal",
+  "line": 51,
+  "from": "Eevee",
+  "method": "special",
+  "evolutions": [],
+  "token": false,
+  "special": true,
+  "specialFrom": "Eevee"
+ },
+ {
+  "name": "Sunkern",
+  "badge": 1,
+  "types": [
+   "Grass"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "Three of these evolve into a Sunflora.",
+  "dex": 191,
+  "legendary": false,
+  "section": "Grass",
+  "line": 0,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Sunflora",
+    "method": "triple"
+   }
+  ],
+  "token": true,
+  "special": false,
+  "specialFrom": null
+ },
+ {
+  "name": "Sunflora",
+  "badge": 2,
+  "types": [
+   "Grass"
+  ],
+  "atk": 3,
+  "hp": 3,
+  "text": "Send Out: Grass Pokémon in the shop have +1/+1 for the rest of the game.",
+  "dex": 192,
+  "legendary": false,
+  "section": "Grass",
+  "line": 0,
+  "from": "Sunkern",
+  "method": "triple",
+  "evolutions": [],
+  "token": true,
+  "special": false,
+  "specialFrom": null
+ },
+ {
+  "name": "Poochyena",
+  "badge": 1,
+  "types": [
+   "Dark"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "Summoned in combat.",
+  "dex": 261,
+  "legendary": false,
+  "section": "Dark",
+  "line": 0,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": true,
+  "special": false,
+  "specialFrom": null
  }
 ]

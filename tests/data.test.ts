@@ -4,11 +4,11 @@ import { buildData } from '../scripts/build-data';
 import cardsJson from '../src/data/cards.json';
 import itemsJson from '../src/data/items.json';
 import trainersJson from '../src/data/trainers.json';
-import { CARDS, ITEMS, RULES, TRAINERS, card } from '../src/core/data';
+import { CARDS, ITEMS, RULES, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
 
 const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Psychic', 'Fighting', 'Dark', 'Normal', 'Dragon'];
-const roster = CARDS.filter(c => !c.special);
+const roster = CARDS.filter(c => !c.special && !c.token);
 
 describe('generated data', () => {
   it('is in sync with the docs (run `npm run data` after editing docs)', () => {
@@ -50,6 +50,36 @@ describe('roster (tools/roster_check.py)', () => {
   });
 });
 
+describe('stat guide (docs/type-rework.md)', () => {
+  it('gives every card the total of its level, except Magikarp', () => {
+    const levels = [[4, 5], [5, 6, 7], [6, 7, 8], [8, 9, 11], [10, 11, 13], [12, 14, 16]];
+    for (const c of roster) if (c.name !== 'Magikarp') expect(levels[c.badge - 1], c.name).toContain(c.atk + c.hp);
+  });
+  it('never lowers Atk or HP on evolution', () => {
+    for (const c of CARDS) {
+      if (!c.from) continue;
+      const prev = card(c.from);
+      expect(c.atk, c.name).toBeGreaterThanOrEqual(prev.atk);
+      expect(c.hp, c.name).toBeGreaterThanOrEqual(prev.hp);
+    }
+  });
+  it('has 3 tokens, none of them in the shop', () => {
+    expect(CARDS.filter(c => c.token).map(c => c.name)).toEqual(['Sunkern', 'Sunflora', 'Poochyena']);
+    expect(SHOP_CARDS.length).toBe(137);
+  });
+  it('marks every Move, outlet and Training card as one', () => {
+    for (const c of CARDS) {
+      const fx = CARD_FX[c.name];
+      expect(!!fx.move, c.name).toBe(/(^|\. )Move: /.test(c.text));
+      expect(!!fx.outlet, c.name).toBe(/Outlet: /.test(c.text));
+      expect(!!fx.training, c.name).toBe(/Training \(/.test(c.text));
+      for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Send Out', 'sendOut'], ['Runaway', 'runaway'], ['Prankster', 'prankster'], ['Strike', 'strike'], ['Teleport', 'teleport']] as const) {
+        expect(!!fx[kind], `${c.name} ${word}`).toBe(new RegExp(`(^|\\. )(\\w+( Out)? and )?${word}( and \\w+)?(, and [^:]+)?: `).test(c.text));
+      }
+    }
+  });
+});
+
 describe('cards (tools/cards_check.py)', () => {
   it('keeps every card with text under its badge budget', () => {
     for (const c of roster) expect(c.atk + c.hp, c.name).toBeLessThan(RULES.budget[c.badge - 1]);
@@ -74,10 +104,10 @@ describe('cards (tools/cards_check.py)', () => {
 });
 
 describe('items (tools/items_check.py)', () => {
-  it('has 46 items: 21 type, 14 neutral, 11 evolution', () => {
-    expect(ITEMS.length).toBe(46);
+  it('has 47 items: 21 type, 15 neutral, 11 evolution', () => {
+    expect(ITEMS.length).toBe(47);
     expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(21);
-    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(14);
+    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(15);
     expect(ITEMS.filter(i => i.kind === 'Evolution').length).toBe(11);
   });
   it('gives each type 3 items at Badges 3/4/5, and Normal none', () => {

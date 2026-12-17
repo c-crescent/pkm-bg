@@ -25,7 +25,7 @@
   "kind": "passive",
   "cost": 0,
   "power": "Overgrowth",
-  "text": "After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game.",
+  "text": "Every time you buy 3 Grass Pokémon, get a Sunkern.",
   "armor": 8,
   "mvp": true
  },
@@ -55,8 +55,8 @@
   "kind": "active",
   "cost": 0,
   "power": "Bulk Up",
-  "text": "Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting).",
-  "armor": 2,
+  "text": "Get a Gem.",
+  "armor": 8,
   "mvp": true
  },
  {

@@ -12,7 +12,7 @@ export function cardKeywords(name: string): Keyword[] {
 }
 
 export function unitKeywords(u: Unit): Keyword[] {
-  return [...new Set([...cardKeywords(u.card), ...u.kw])];
+  return [...new Set([...cardKeywords(u.card), ...u.kw, ...u.temp.kw])];
 }
 
 export function typesOf(name: string): PType[] {
@@ -26,20 +26,11 @@ export function isType(name: string, ...types: PType[]): boolean {
 
 export function hasTrigger(name: string, taught: readonly Taught[], kind: TriggerKind): boolean {
   if (CARD_FX[name]?.[kind]) return true;
-  if (kind === 'sendOut' || kind === 'rest' || kind === 'anticipation' || kind === 'runaway' || kind === 'teleport' || kind === 'prankster' || kind === 'aftermath') return false;
-  return taught.some(t => TAUGHT_FX[t][kind as 'rage' | 'strike' | 'moxie']);
+  return (kind === 'strike' || kind === 'moxie') && taught.some(t => TAUGHT_FX[t][kind]);
 }
 
-/** Stats one Gem gives a target (GDD C3, Timburr, Conkeldurr). */
-export function gemStats(gemBonus: readonly [number, number], targetCard: string, targetShiny: boolean, friendCards: { card: string; shiny: boolean }[]): [number, number] {
-  let a = 1 + gemBonus[0], h = 1 + gemBonus[1];
-  if (targetCard === 'Timburr') { const k = targetShiny ? 2 : 1; a += k; h += k; }
-  if (isType(targetCard, 'Fighting')) {
-    const conk = friendCards.filter(f => f.card === 'Conkeldurr');
-    if (conk.length) { const k = 1 + Math.max(...conk.map(f => (f.shiny ? 2 : 1))); a *= k; h *= k; }
-  }
-  return [a, h];
-}
+/** Stats one Gem gives. */
+export const gemStats = (gemBonus: readonly [number, number]): [number, number] => [1 + gemBonus[0], 1 + gemBonus[1]];
 
 /** Badge used for player damage: special forms use their base card's badge. */
 export function damageBadge(name: string): number {

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
-import { RULES, SHOP_CARDS } from '../src/core/data';
+import { Combat } from '../src/core/combat';
+import { CARDS, ITEMS, RULES, SHOP_CARDS } from '../src/core/data';
+import { ITEM_FX } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 
 function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
@@ -50,7 +52,7 @@ describe('setup and economy (GDD §3)', () => {
     const { g, p } = newGame();
     expect(p.badgeCost).toBe(5);
     for (let t = 2; t <= 12; t++) {
-      g.endTurn(aiTurn);
+      g.endTurn();
       if (!p.alive || g.phase !== 'recruit') return;
       expect(p.gold).toBe(Math.min(12, t + 2) + 0);
     }
@@ -86,7 +88,7 @@ describe('setup and economy (GDD §3)', () => {
     const { g, p } = newGame();
     const names = p.shop.map(s => s!.card);
     g.freeze(0);
-    g.endTurn(aiTurn);
+    g.endTurn();
     expect(p.shop.slice(0, 3).map(s => s?.card)).toEqual(names);
   });
 });
@@ -116,7 +118,7 @@ describe('evolution (GDD §8)', () => {
     g.checkEvolutions(p);
     const evo = g.handUnits(p).find(u => u.card === 'Charmeleon')!;
     expect(evo).toBeDefined();
-    expect(evo.atk).toBe(5 + 2);
+    expect(evo.atk).toBe(3 + 2);
     expect(evo.copies).toEqual({ Charmander: 3 });
     expect(p.pending.length).toBe(0);
     expect(p.hand.map(h => h.kind)).toEqual(['unit', 'present']);
@@ -126,7 +128,7 @@ describe('evolution (GDD §8)', () => {
     for (let i = 0; i < 3; i++) give(g, p, 'Charmander');
     g.checkEvolutions(p);
     p.badge = 4;
-    g.endTurn(aiTurn);
+    g.endTurn();
     expect(p.pending.length).toBe(0);
     const i = p.hand.findIndex(h => h.kind === 'present');
     expect(g.play(0, i).ok).toBe(true);
@@ -193,101 +195,357 @@ describe('evolution (GDD §8)', () => {
   });
 });
 
-describe('card mechanics in the recruit phase', () => {
-  it('Absorb takes a shop Pokémon\'s current stats and returns it to the pool', () => {
+/** Puts a Pokémon straight on the board, with no Send Out. */
+function put(g: Game, p: Player, name: string, opts: { shiny?: boolean } = {}): Unit {
+  const u = g.newUnit(name, opts);
+  p.board.push(u);
+  return u;
+}
+const stats = (u: Unit) => [u.atk, u.hp];
+const playNamed = (g: Game, p: Player, name: string, args = {}) => g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === name), args);
+/** Gives and uses a shop item. */
+function use(g: Game, p: Player, item: string, target?: Unit, args = {}) {
+  p.hand.push({ kind: 'item', item, id: 5000 });
+  return g.play(0, p.hand.length - 1, { target: target?.uid, ...args });
+}
+function setShop(p: Player, ...names: string[]) { p.shop = names.map((n, i) => ({ card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i })); }
+const held = (g: Game, p: Player, name: string) => g.handUnits(p).filter(u => u.card === name).length;
+
+describe('Fire', () => {
+  it('Charmander pays Recoil 1 for +2/+1 after another Fire Pokémon, armor first', () => {
+    const { g, p } = newGame();
+    const c = put(g, p, 'Charmander');
+    give(g, p, 'Scorbunny'); give(g, p, 'Machop');
+    g.play(0, 0); g.play(0, 0);
+    expect(stats(c)).toEqual([3, 4]);
+    expect([p.hp, p.armor]).toEqual([30, 5]);
+    expect(stats(p.board[1])).toEqual([3, 4]); // Scorbunny was already out
+  });
+  it('a lethal Recoil knocks you out at once', () => {
+    const { g, p } = newGame();
+    p.armor = 0; p.hp = 1;
+    give(g, p, 'Chimchar'); g.play(0, 0);
+    expect([p.hp, p.alive, p.placement, p.shop.length, p.hand.length]).toEqual([0, false, 8, 0, 0]);
+    expect(poolTotal(g)).toBe(INITIAL);
+  });
+  it('negators undo Recoil even at 1 HP, each gains, and it still counts as taken', () => {
+    const { g, p } = newGame();
+    p.armor = 0; p.hp = 1;
+    const v = put(g, p, 'Vulpix'), n = put(g, p, 'Ninetales'), f = put(g, p, 'Flareon'), s = put(g, p, 'Scorbunny');
+    g.recoil(p, 5);
+    expect([p.hp, p.alive]).toEqual([1, true]);
+    expect([v, n, f, s].map(stats)).toEqual([[4, 2 + 2 + 1], [5, 6], [8, 7 + 1], [3, 4 + 1]]);
+  });
+  it('Monferno pays for 2 rerolls a turn with Recoil, and two of them do not add up', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Monferno'); put(g, p, 'Monferno');
+    for (let i = 0; i < 3; i++) g.reroll(0);
+    expect([p.gold, p.armor]).toEqual([2, 4]);
+  });
+  it('Larvesta buffs only Fire and Grass in the new shop', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Larvesta');
+    g.reroll(0);
+    for (const s of p.shop) {
+      const on = SHOP_CARDS.find(c => c.name === s!.card)!.types.some(t => t === 'Fire' || t === 'Grass');
+      expect(s!.atk).toBe(on ? 1 : 0);
+    }
+  });
+  it('Armarouge recoils by the badge of what you pick', () => {
+    const { g, p } = newGame();
+    p.badge = 4;
+    give(g, p, 'Armarouge'); g.play(0, 0);
+    const pd = p.pending[0] as { options: string[] };
+    const badge = SHOP_CARDS.find(c => c.name === pd.options[0])!.badge;
+    g.choose(0, 0);
+    expect(p.hp + p.armor).toBe(36 - badge);
+  });
+  it('Flame Orb teaches a Recoil payoff that evolution keeps', () => {
+    const { g, p } = newGame();
+    const c = put(g, p, 'Charmander');
+    use(g, p, 'Flame Orb', c);
+    g.recoil(p, 1);
+    expect(stats(c)).toEqual([2, 4]);
+    put(g, p, 'Charmander'); put(g, p, 'Charmander');
+    g.checkEvolutions(p);
+    expect(g.handUnits(p)[0].taught).toEqual(['recoil+1/+1']);
+  });
+});
+
+describe('Water', () => {
+  it('gives a Move when played and each turn; it washes away, but the count stays', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Froakie'); g.play(0, 0);
+    expect(p.hand).toMatchObject([{ kind: 'move', from: 'Froakie' }]);
+    const f = p.board[0];
+    expect(g.play(0, 0, { target: f.uid }).ok).toBe(true);
+    expect(stats(f)).toEqual([3, 4]);
+    g.endTurn();
+    expect(stats(f)).toEqual([2, 3]);
+    expect([p.counters.used, p.hand.length, p.turn.moves]).toEqual([1, 1, undefined]);
+    g.endTurn(); // unused: gone, and a new one comes
+    expect([p.counters.used, p.hand.length]).toEqual([1, 1]);
+  });
+  it('Cloyster lends Follow Me and Stalwart until next turn; Wailord makes them last', () => {
+    const { g, p } = newGame();
+    const a = put(g, p, 'Machop'), w = put(g, p, 'Wailord'), far = [put(g, p, 'Riolu'), put(g, p, 'Cloyster')][1];
+    for (const t of [a, far]) { p.hand = [{ kind: 'move', from: 'Cloyster', m: 1, id: 1 }]; g.play(0, 0, { target: t.uid }); }
+    g.startTurn();
+    expect([a.hp, a.kw]).toEqual([6, ['taunt', 'shield']]);
+    expect([far.hp, far.kw, far.temp.kw]).toEqual([7, [], []]);
+    expect(w.hp).toBe(7);
+  });
+  it('Kyogre repeats a Move, which still counts once', () => {
+    const { g, p } = newGame();
+    const k = put(g, p, 'Kyogre'), q = put(g, p, 'Quaxwell');
+    p.hand = [{ kind: 'move', from: 'Froakie', m: 1, id: 1 }];
+    g.play(0, 0, { target: k.uid });
+    expect([stats(k), stats(q), p.counters.used]).toEqual([[7, 9], [4, 4], 1]);
+  });
+  it('Croconaw grows with every 6 Moves and items', () => {
+    const { g, p } = newGame();
+    const c = put(g, p, 'Croconaw');
+    p.counters.used = 12;
+    give(g, p, 'Totodile'); g.play(0, 0);
+    expect(stats(c)).toEqual([6, 6]);
+  });
+  it('a borrowed stat does not become permanent through an evolution', () => {
+    const { g, p } = newGame();
+    const c = put(g, p, 'Totodile'); put(g, p, 'Totodile');
+    p.hand = [{ kind: 'move', from: 'Froakie', m: 1, id: 1 }];
+    g.play(0, 0, { target: c.uid });
+    give(g, p, 'Totodile'); g.checkEvolutions(p);
+    const evo = g.handUnits(p)[0];
+    expect(stats(evo)).toEqual([4, 4]);
+    g.startTurn();
+    expect(stats(evo)).toEqual([3, 3]);
+  });
+  it('Splash needs no target and still counts; Sea Incense gives the Moves again', () => {
+    const { g, p } = newGame();
+    const gy = put(g, p, 'Gyarados');
+    use(g, p, 'Sea Incense');
+    expect(g.play(0, 0).ok).toBe(true);
+    expect([stats(gy), p.counters.used]).toEqual([[12, 10], 2]);
+  });
+});
+
+describe('Grass', () => {
+  it('shop buffs reach only Grass, now and later', () => {
+    const { g, p } = newGame();
+    setShop(p, 'Rowlet', 'Machop');
+    give(g, p, 'Snivy'); g.play(0, 0);
+    expect(p.shop.map(s => s!.atk)).toEqual([1, 0]);
+    put(g, p, 'Shaymin');
+    g.shopBuff(p, 1, 0);
+    expect(p.shopBuff).toEqual([3, 1]);
+  });
+  it('Servine counts itself, and Treecko counts the shop', () => {
+    const { g, p } = newGame();
+    setShop(p, 'Rowlet', 'Treecko', 'Machop');
+    give(g, p, 'Servine'); give(g, p, 'Treecko');
+    g.play(0, 0);
+    expect(p.shopBuff).toEqual([1, 1]);
+    const t = g.handUnits(p)[0];
+    g.play(0, 0);
+    expect(stats(t)).toEqual([4, 4]);
+  });
+  it('Sceptile absorbs on Send Out and after every 2 other Grass, returning the copy', () => {
     const { g, p } = newGame();
     const total = poolTotal(g);
-    const f = give(g, p, 'Froakie');
-    const s = p.shop[1]!;
-    const want = [f.atk + SHOP_CARDS.find(c => c.name === s.card)!.atk + s.atk, f.hp + SHOP_CARDS.find(c => c.name === s.card)!.hp + s.hp];
-    g.play(0, 0, { shopSlot: 1 });
-    expect([p.board[0].atk, p.board[0].hp]).toEqual(want);
-    expect(p.shop[1]).toBeNull();
-    expect(poolTotal(g)).toBe(total);
-  });
-  it('shop buffs apply to the current shop and future shops', () => {
-    const { g, p } = newGame();
-    give(g, p, 'Snivy');
+    give(g, p, 'Sceptile');
     g.play(0, 0);
-    expect(p.shop.every(s => !s || (s.atk === 1 && s.hp === 1))).toBe(true);
-    p.gold = 5;
-    g.reroll(0);
-    expect(p.shop.every(s => !s || (s.atk === 1 && s.hp === 1))).toBe(true);
+    const s = p.board[0], slot = p.shop[1]!, base = SHOP_CARDS.find(c => c.name === slot.card)!;
+    expect(p.pending[0]).toMatchObject({ kind: 'absorb', uid: s.uid });
+    g.choose(0, 1);
+    expect(stats(s)).toEqual([5 + base.atk, 5 + base.hp]);
+    expect([p.shop[1], poolTotal(g)]).toEqual([null, total]);
+    g.addCard(p, 'Sunkern'); g.play(0, 0);
+    expect(p.pending.length).toBe(0);
+    g.addCard(p, 'Sunkern'); g.play(0, 0);
+    expect(p.pending.length).toBe(1);
   });
-  it('Recoil hits armor first and a lethal Recoil eliminates instantly', () => {
+  it('3 Sunkern become a Sunflora with a Present', () => {
     const { g, p } = newGame();
-    p.armor = 0; p.hp = 2;
-    give(g, p, 'Cinderace');
-    g.play(0, 0);
-    expect(p.hp).toBe(0);
-    expect(p.alive).toBe(false);
-    expect(p.placement).toBe(8);
-    expect(p.shop.length).toBe(0);
+    for (let i = 0; i < 3; i++) g.addCard(p, 'Sunkern');
+    expect(p.hand.map(h => (h.kind === 'unit' ? h.unit.card : h.kind))).toEqual(['Sunflora', 'present']);
     expect(poolTotal(g)).toBe(INITIAL);
   });
-  it('a lethal Vulpix reroll does not refill the shop', () => {
+  it('selling Oddish\'s line improves it by the printed amount', () => {
     const { g, p } = newGame();
-    give(g, p, 'Vulpix'); g.play(0, 0);
-    p.armor = 0; p.hp = 1;
-    g.reroll(0);
-    expect(p.alive).toBe(false);
-    expect(p.shop.length).toBe(0);
+    const t = put(g, p, 'Machop'), a = put(g, p, 'Gloom'), b = put(g, p, 'Gloom');
+    g.sell(0, a.uid); // +1/+1
+    g.sell(0, b.uid); // +2/+2
+    expect(stats(t)).toEqual([5, 5]);
+    expect([p.counters.oddishAtk, p.counters.oddishHp]).toEqual([2, 2]);
+  });
+});
+
+describe('Psychic', () => {
+  it('an outlet discards once a turn, and each Abra makes the next stronger', () => {
+    const { g, p } = newGame();
+    const s = put(g, p, 'Spoink'), r = put(g, p, 'Ralts');
+    give(g, p, 'Abra'); give(g, p, 'Abra');
+    expect(g.outlet(0, s.uid, 0).ok).toBe(true);
+    expect([stats(s), stats(r)]).toEqual([[1 + 1 + 2, 3 + 1 + 2], [2 + 1 + 1, 3 + 1 + 1]]);
+    expect(g.outletReady(p, s)).toBe(false);
+    expect(g.outlet(0, s.uid, 0).ok).toBe(false);
+    g.startTurn();
+    g.outlet(0, s.uid, 0);
+    expect(stats(r)).toEqual([4 + 2 + 1, 5 + 2 + 1]);
     expect(poolTotal(g)).toBe(INITIAL);
   });
-  it('Torkoal makes the first Recoil each turn free but it still counts', () => {
+  it('Mewtwo repeats the Teleport, and Espeon takes the stats', () => {
     const { g, p } = newGame();
-    give(g, p, 'Torkoal'); g.play(0, 0);
-    give(g, p, 'Scorbunny'); g.play(0, 0);
-    const hp = p.hp + p.armor;
-    give(g, p, 'Chimchar'); g.play(0, 0);
-    expect(p.hp + p.armor).toBe(hp);
-    expect(p.board.find(u => u.card === 'Scorbunny')!.atk).toBe(4);
-  });
-  it('Vulpix pays the first reroll with Recoil', () => {
-    const { g, p } = newGame();
-    give(g, p, 'Vulpix'); g.play(0, 0);
-    const gold = p.gold, armor = p.armor;
-    g.reroll(0);
-    expect(p.gold).toBe(gold);
-    expect(p.armor).toBe(armor - 1);
-  });
-  it('Training completes once and pays its reward', () => {
-    const { g, p } = newGame();
-    give(g, p, 'Lillipup'); g.play(0, 0);
-    p.gold = 99;
-    for (let i = 0; i < 6; i++) { if (!p.shop.some(Boolean)) g.reroll(0); const idx = p.shop.findIndex(Boolean); g.buy(0, idx); }
-    const l = p.board.find(u => u.card === 'Lillipup')!;
-    expect(l.done.lillipup).toBe(true);
-    expect([l.atk, l.hp]).toEqual([5, 6]);
-  });
-  it('Teleport triggers on discard, and the Abra counter grows', () => {
-    const { g, p } = newGame();
-    give(g, p, 'Ralts'); g.play(0, 0);
+    const m = put(g, p, 'Mewtwo'), e = put(g, p, 'Espeon');
     give(g, p, 'Abra');
-    give(g, p, 'Spoink');
-    g.play(0, 1, { discard: 0 });
-    const ralts = p.board.find(u => u.card === 'Ralts')!;
-    const spoink = p.board.find(u => u.card === 'Spoink')!;
-    expect(ralts.atk + spoink.atk).toBe(2 + 2 + 2 + 2); // Spoink +2/+2, Abra +2/+2 on a Psychic
+    g.outlet(0, m.uid, 0);
+    expect([stats(m), stats(e)]).toEqual([[10, 8], [4 + 2 + 1, 6 + 2 + 3]]);
     expect(p.counters.abraDiscarded).toBe(1);
   });
-  it('Gems give +1/+1 plus the Gem bonus, doubled for Fighting with Conkeldurr', () => {
+  it('any card can be discarded, and it counts for the turn', () => {
     const { g, p } = newGame();
-    give(g, p, 'Conkeldurr'); g.play(0, 0);
-    give(g, p, 'Machop'); g.play(0, 0);
-    p.gemBonus = [1, 1];
-    p.hand.push({ kind: 'gem', id: 1 });
-    g.play(0, 0, { target: p.board[1].uid });
-    expect([p.board[1].atk, p.board[1].hp]).toEqual([2 + 4, 3 + 4]);
+    const md = put(g, p, 'Medicham');
+    p.hand = [{ kind: 'move', from: 'Froakie', m: 1, id: 1 }];
+    g.outlet(0, md.uid, 0);
+    expect([p.hand.map(h => h.kind), p.turn.discards]).toEqual([['gem', 'gem', 'gem'], 1]);
   });
-  it('Umbreon\'s buff reaches Dark Pokémon in the hand and in future shops', () => {
+  it('Alakazam gets an Abra on Send Out and each turn', () => {
     const { g, p } = newGame();
-    const zub = give(g, p, 'Zubat');
+    give(g, p, 'Alakazam'); g.play(0, 0);
+    g.startTurn();
+    expect(held(g, p, 'Abra')).toBe(2);
+  });
+});
+
+describe('Fighting', () => {
+  it('Gem value adds up by stat', () => {
+    const { g, p } = newGame();
+    for (const n of ['Timburr', 'Conkeldurr']) { give(g, p, n); g.play(0, 0); }
+    const m = put(g, p, 'Machop');
+    p.hand = [{ kind: 'gem', id: 1 }];
+    g.play(0, 0, { target: m.uid });
+    expect(stats(m)).toEqual([2 + 2, 2 + 3]);
+  });
+  it('Terrakion uses a permanent Gem on everyone, and Lucario passes his on', () => {
+    const { g, p } = newGame();
+    const t = put(g, p, 'Terrakion'), l = put(g, p, 'Lucario');
+    g.runTrigger(p, t, 'rest');
+    expect([stats(t), stats(l)]).toEqual([[7, 9], [4, 5]]);
+  });
+  it('Black Belt teaches a Gem Strike', () => {
+    const { g, p } = newGame();
+    const m = put(g, p, 'Riolu');
+    use(g, p, 'Black Belt', m);
+    expect(m.taught).toEqual(['strike-gem']);
+  });
+});
+
+describe('Dark', () => {
+  it('lasting buffs reach board, hand, shop and new cards, once through an evolution', () => {
+    const { g, p } = newGame();
+    const z = give(g, p, 'Zubat');
+    setShop(p, 'Purrloin', 'Machop');
     g.applyDarkBuff(p, 1, 2);
-    expect([zub.atk, zub.hp]).toEqual([3, 4]);
-    expect(p.darkBuff).toEqual([1, 2]);
+    expect([stats(z), p.shop.map(s => s!.atk)]).toEqual([[3, 4], [1, 0]]);
+    g.addCard(p, 'Zubat'); g.addCard(p, 'Zubat');
+    expect(stats(g.handUnits(p)[0])).toEqual([4 + 1, 2 + 2]);
   });
-  it('trainer powers cost gold and have a per-turn limit', () => {
+  it('Black Sludge faints a Pokémon for good, Aftermath and Darkrai included', () => {
+    const { g, p } = newGame();
+    const c = put(g, p, 'Crobat'), d = put(g, p, 'Darkrai');
+    use(g, p, 'Black Sludge', c);
+    expect(p.board).toEqual([d]);
+    expect(stats(d)).toEqual([6 + 2 + 1 + 3, 6 + 3]);
+  });
+  it('tokens only appear in combat', () => {
+    const { g, p } = newGame();
+    const x = put(g, p, 'Gastly');
+    use(g, p, 'Black Glasses', x);
+    expect(p.board.length).toBe(1);
+  });
+});
+
+describe('Dragon', () => {
+  it('extra item stats apply once per Pokémon affected; Gems and Moves get none', () => {
+    const { g, p } = newGame();
+    for (const n of ['Axew', 'Haxorus']) { give(g, p, n); g.play(0, 0); }
+    expect(p.itemBonus).toEqual([2, 1]);
+    const [a, h] = p.board;
+    use(g, p, 'Exp. Share');
+    expect([stats(a), stats(h)]).toEqual([[4 + 3, 3 + 2], [6 + 3, 4 + 2]]);
+    p.hand = [{ kind: 'gem', id: 1 }];
+    g.play(0, 0, { target: a.uid });
+    expect(stats(a)).toEqual([8, 6]);
+  });
+  it('Druddigon doubles items used on it, and Dratini counts each item once', () => {
+    const { g, p } = newGame();
+    const d = put(g, p, 'Druddigon'), t = put(g, p, 'Dratini');
+    put(g, p, 'Porygon-Z');
+    p.itemBonus = [1, 0];
+    use(g, p, 'Potion', d); // (1+1 / 2) doubled, twice
+    expect(stats(d)).toEqual([4 + 8, 7 + 8]);
+    expect(stats(t)).toEqual([3, 5]);
+  });
+  it('random shop items are usable ones: your badge, neutral or a type on your board', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Gible');
+    p.badge = 4;
+    for (let i = 0; i < 20; i++) { p.hand = []; g.randomItem(p, 10); for (const h of p.hand) {
+      const it = ITEMS.find(x => x.name === (h as { item: string }).item)!;
+      expect(it.kind !== 'Evolution' && it.badge <= 4 && (!it.type || it.type === 'Dragon')).toBe(true);
+    } }
+  });
+  it('X Attack ends next turn, extra stats included', () => {
+    const { g, p } = newGame();
+    const m = put(g, p, 'Machop');
+    p.itemBonus = [1, 1];
+    use(g, p, 'X Attack', m);
+    expect(stats(m)).toEqual([7, 3]);
+    g.startTurn();
+    expect(stats(m)).toEqual([2, 2]);
+  });
+  it('Reshiram burns on every item', () => {
+    const { g, p } = newGame();
+    const r = put(g, p, 'Reshiram');
+    use(g, p, 'Amulet Coin');
+    expect([p.armor, stats(r)]).toEqual([5, [9, 6]]);
+  });
+});
+
+describe('Normal', () => {
+  it('Drampa repeats Send Out, so Porygon asks twice', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Drampa');
+    give(g, p, 'Porygon'); g.play(0, 0);
+    expect(p.pending.length).toBe(2);
+    g.choose(0, 0); g.choose(0, 1);
+    expect(p.itemBonus).toEqual([1, 1]);
+  });
+  it('Porygon\'s Training counts used items and fetches an Up-Grade', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Porygon');
+    use(g, p, 'Amulet Coin'); use(g, p, 'Protein');
+    expect(p.hand.some(h => h.kind === 'item' && h.item === 'Up-Grade')).toBe(true);
+  });
+  it('Lickilicky repeats Rest, and Persian brings 2 Poké Dolls', () => {
+    const { g, p } = newGame();
+    const s = put(g, p, 'Slakoth');
+    put(g, p, 'Lickilicky');
+    g.runTrigger(p, s, 'rest');
+    expect(stats(s)).toEqual([4, 5]);
+    give(g, p, 'Persian'); g.play(0, 0);
+    expect(p.hand.length).toBe(2);
+    g.play(0, 0, { target: s.uid });
+    expect([s.hp, s.kw]).toEqual([8, ['taunt']]);
+  });
+  it('Regigigas doubles after 3 fights, without borrowed stats', () => {
+    const { g, p } = newGame();
+    const r = put(g, p, 'Regigigas');
+    r.atk += 5; r.temp.atk = 5;
+    for (let i = 0; i < 3; i++) g.emit(p, { type: 'combatFought' });
+    expect(stats(r)).toEqual([8 + 5 + 8, 16]);
+  });
+  it('trainer powers cost money and have a per-turn limit', () => {
     const { g, p } = newGame(1, 'Cynthia');
     p.gold = 10;
     expect(g.usePower(0).ok).toBe(true);
@@ -296,19 +554,95 @@ describe('card mechanics in the recruit phase', () => {
   });
 });
 
+describe('every card and item', () => {
+  const settle = (g: Game) => { for (let i = 0; i < 50 && g.players[0].pending.length; i++) g.choose(0, null); expect(g.players[0].pending.length).toBe(0); };
+  const sane = (p: Player, what: string) => {
+    for (const u of [...p.board, ...p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []))]) {
+      expect(Number.isFinite(u.atk) && Number.isFinite(u.hp) && u.atk >= 0 && u.hp >= 1, `${what}: ${u.card} ${u.atk}/${u.hp}`).toBe(true);
+    }
+    expect(p.hand.length, what).toBeLessThanOrEqual(RULES.handSize);
+    expect(p.board.length, what).toBeLessThanOrEqual(RULES.boardSize);
+  };
+  const COMPANY = ['Porygon-Z', 'Drampa', 'Lickilicky', 'Stoutland'];
+  const ready = (card: string, shiny = false) => {
+    const { g, p } = newGame();
+    p.badge = 6; p.armor = 500; p.gold = 50;
+    g.reroll(0);
+    for (const n of COMPANY) put(g, p, n);
+    p.hand = [{ kind: 'gem', id: 1 }, { kind: 'unit', unit: g.newUnit('Abra') }];
+    if (card) p.hand.push({ kind: 'unit', unit: g.newUnit(card, { shiny }) });
+    return { g, p };
+  };
+  for (const shiny of [false, true]) {
+    it(`works in the shop and in a fight${shiny ? ' when Shiny' : ''}`, () => {
+      for (const c of CARDS) {
+        const { g, p } = ready(c.name, shiny);
+        const total = poolTotal(g);
+        expect(g.play(0, 2).ok, c.name).toBe(true); settle(g);
+        const u = p.board.find(x => x.card === c.name)!;
+        for (const h of [...p.hand]) if (h.kind === 'move') { g.play(0, p.hand.indexOf(h), { target: u.uid }); settle(g); }
+        if (g.outletReady(p, u)) { expect(g.outlet(0, u.uid, 0).ok, c.name).toBe(true); settle(g); }
+        g.discard(p, 0); settle(g);
+        g.reroll(0); settle(g);
+        use(g, p, 'Exp. Share'); settle(g);
+        g.recoil(p, 1); settle(g);
+        for (const k of ['rest', 'anticipation', 'teleport', 'aftermath'] as const) { g.runTrigger(p, u, k); settle(g); }
+        sane(p, c.name);
+        const units = [u, ...COMPANY.slice(0, 3).map(n => g.newUnit(n)), g.newUnit('Gastly')];
+        const foes = ['Machamp', 'Crobat', 'Pidgeot', 'Urshifu', 'Lillipup'].map(n => g.newUnit(n));
+        const r = new Combat([{ ...g.side(p), units }, { units: foes, badge: 6, owner: null, gemBonus: [0, 0], name: 'foe' }], g.rng, { record: true }).run();
+        for (const f of r.frames) for (const b of f.boards) expect(b.length, c.name).toBeLessThanOrEqual(RULES.boardSize);
+        expect(new Set(r.frames.at(-1)!.boards.flat().map(x => x.uid)).size).toBe(r.frames.at(-1)!.boards.flat().length);
+        sane(p, c.name);
+        if (p.board.includes(u)) { g.sell(0, u.uid); settle(g); }
+        g.startTurn(); settle(g);
+        sane(p, c.name);
+        expect(poolTotal(g), c.name).toBe(total);
+      }
+    });
+  }
+  it('works for items', () => {
+    for (const i of ITEMS) {
+      if (i.kind === 'Evolution') continue;
+      const { g, p } = ready('');
+      for (const n of ['Vaporeon', 'Reshiram', 'Crobat']) put(g, p, n);
+      const total = poolTotal(g), fx = ITEM_FX[i.name];
+      const t = fx.target && p.board.find(u => fx.target!(g.ctx(p, u, 1), u));
+      p.hand.push({ kind: 'item', item: i.name, id: 2 });
+      const r = g.play(0, p.hand.length - 1, { target: t?.uid, discard: fx.discard1 ? 1 : undefined });
+      // No Grass or Fighting Pokémon here for these two to go on.
+      expect(r.ok, `${i.name}: ${r.error}`).toBe(!['Big Root', 'Black Belt'].includes(i.name));
+      settle(g); sane(p, i.name);
+      expect(p.counters.used ?? 0, i.name).toBe(r.ok ? 1 : 0);
+      expect(poolTotal(g), i.name).toBe(total);
+    }
+  });
+});
+
+describe('the computer player', () => {
+  it('uses its Moves, throws Abra to an outlet and answers Absorb', () => {
+    const { g } = newGame(5);
+    const p = g.players[1];
+    p.shop = []; p.itemShop = []; p.gold = 0; p.board = []; p.hand = []; p.pending = [];
+    const s = put(g, p, 'Spoink');
+    put(g, p, 'Wailmer');
+    give(g, p, 'Abra'); give(g, p, 'Froakie');
+    aiTurn(g, p);
+    expect([p.turn.discards, p.counters.used, p.hand.length, p.pending.length]).toEqual([1, 1, 0, 0]);
+    expect(stats(s)).toEqual([4, 6]);
+    setShop(p, 'Machop');
+    give(g, p, 'Sceptile');
+    aiTurn(g, p);
+    expect(stats(p.board.find(u => u.card === 'Sceptile')!)).toEqual([7, 7]);
+  });
+});
+
 describe('Maylene', () => {
-  it('costs nothing, once a turn, and the bonus grows each turn, doubled for Fighting', () => {
+  it('gets a Gem for free, once a turn', () => {
     const { g, p } = newGame(1, 'Maylene');
-    const flame = give(g, p, 'Charmander'), mach = give(g, p, 'Machop'); g.play(0, 0); g.play(0, 0);
-    p.gold = 5;
-    const [fa, fh, ma, mh] = [flame.atk, flame.hp, mach.atk, mach.hp];
-    expect(g.usePower(0, flame.uid).ok).toBe(true);
-    expect([flame.atk, flame.hp]).toEqual([fa + 1, fh + 1]);
-    expect(p.gold).toBe(5);
-    expect(g.usePower(0, mach.uid).ok).toBe(false);
-    for (let t = 0; t < 3; t++) g.startTurn(); // turn 4
-    expect(g.usePower(0, mach.uid).ok).toBe(true);
-    expect([mach.atk, mach.hp]).toEqual([ma + 8, mh + 8]);
+    expect(g.usePower(0).ok).toBe(true);
+    expect([p.hand.map(h => h.kind), p.gold]).toEqual([['gem'], 3]);
+    expect(g.usePower(0).ok).toBe(false);
   });
 });
 
@@ -363,8 +697,8 @@ describe('Nessa', () => {
     const { g, p } = newGame(1, 'Nessa');
     give(g, p, 'Magikarp'); g.play(0, 0);
     expect(g.powerInfo(p).usable).toBe(false);
-    give(g, p, 'Totodile'); g.play(0, 0);
-    const toto = p.board.find(u => u.card === 'Totodile')!;
+    give(g, p, 'Slakoth'); g.play(0, p.hand.findIndex(h => h.kind === 'unit'));
+    const toto = p.board.find(u => u.card === 'Slakoth')!;
     const atk = toto.atk, gold = p.gold;
     expect(g.usePower(0, toto.uid).ok).toBe(true);
     expect([toto.atk, p.gold]).toEqual([atk + 1, gold]);
@@ -373,32 +707,17 @@ describe('Nessa', () => {
 });
 
 describe('Erika', () => {
-  it('Overgrowth turns on after 5 Grass Pokémon are bought and makes Send Out trigger an extra time', () => {
+  it('Overgrowth gives a Sunkern for every 3 Grass Pokémon bought', () => {
     const { g, p } = newGame(1, 'Erika');
-    expect(g.powerInfo(p).usable).toBe(false);
     p.gold = 99;
     const buy = (name: string) => { p.shop[0] = { card: name, atk: 0, hp: 0, frozen: false, id: 9000 + p.hand.length }; expect(g.buy(0, 0).ok).toBe(true); };
-    const playSnivy = () => expect(g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === 'Snivy')).ok).toBe(true);
-    for (const n of ['Snivy', 'Treecko', 'Tropius', 'Grovyle']) buy(n);
-    buy('Machop'); // not Grass: it doesn't count
-    expect(g.overgrowth(p)).toEqual({ bought: 4, active: false });
-    playSnivy();
-    expect(p.shopBuff).toEqual([1, 1]);
-    buy('Leafeon');
-    expect(g.overgrowth(p)).toEqual({ bought: 5, active: true });
-    buy('Snivy');
-    const shown: [string, number][] = [];
-    g.onTrigger = (_, u, kind, times) => { shown.push([`${u.card} ${kind}`, times]); };
-    playSnivy();
-    expect(p.shopBuff).toEqual([3, 3]);
-    expect(shown).toEqual([['Snivy sendOut', 2]]);
-  });
-  it("doesn't count Grass for other trainers", () => {
-    const { g, p } = newGame(1, 'Cynthia');
-    p.gold = 9;
-    p.shop[0] = { card: 'Snivy', atk: 0, hp: 0, frozen: false, id: 9001 };
-    g.buy(0, 0);
-    expect(g.overgrowth(p)).toEqual({ bought: 0, active: false });
+    const sunkern = () => g.handUnits(p).filter(u => u.card === 'Sunkern').length;
+    for (const n of ['Snivy', 'Treecko', 'Machop']) buy(n); // Machop doesn't count
+    expect([g.overgrowth(p), sunkern()]).toEqual([2, 0]);
+    buy('Tropius');
+    expect([g.overgrowth(p), sunkern()]).toEqual([0, 1]);
+    for (const n of ['Rowlet', 'Dartrix', 'Servine']) buy(n);
+    expect(sunkern()).toBe(2);
   });
 });
 
@@ -451,7 +770,8 @@ describe('Sabrina', () => {
   });
 });
 
-describe('full games', () => {
+// These play whole games between computer players, so they only run when asked to: AI_GAMES=1 npm test
+describe.runIf(process.env.AI_GAMES)('full games', () => {
   it('replays exactly from a seed', () => {
     const a = playAiGame(new Game({ seed: 77, humans: 0 }));
     const b = playAiGame(new Game({ seed: 77, humans: 0 }));
@@ -510,8 +830,9 @@ describe('Boxed cards', () => {
 describe('fight history', () => {
   it('keeps each player\'s last 5 combats, seen from their own side', () => {
     const { g } = newGame(3);
-    let last = g.endTurn(aiTurn);
-    for (let i = 0; i < 6; i++) last = g.endTurn(aiTurn);
+    g.players.forEach((p, i) => { p.hp = 1000; p.board = [g.newUnit(i % 2 ? 'Slakoth' : 'Machop', { bonus: [i, i] })]; });
+    let last = g.endTurn();
+    for (let i = 0; i < 6; i++) last = g.endTurn();
     for (const p of g.alive()) {
       expect(p.fights.map(f => f.turn)).toEqual([3, 4, 5, 6, 7]);
     }

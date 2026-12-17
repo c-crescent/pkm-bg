@@ -106,10 +106,10 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 |---|---|---|---|---|
 | **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 8 |
 | **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 8 |
-| **Erika** (Grass) | Passive | *Overgrowth* | After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game. | 8 |
+| **Erika** (Grass) | Passive | *Overgrowth* | Every time you buy 3 Grass Pokémon, get a Sunkern. | 8 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 9 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 9 |
-| **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting). | 2 |
+| **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Get a Gem. | 8 |
 | **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 9 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 8 |
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 9 |
@@ -172,7 +172,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 8. **Early damage cap:** player damage is capped on early turns (draft: **max 5 damage on turns 1–4**). After that it's uncapped.
 
 ### 6.1a Combat edge rules
-- **Full board:** a summon (an Aftermath spawn, a token) with no free slot **fizzles**. Summons appear to the right of where the source unit was. Sturdy (Reborn) returns the unit to its own slot.
+- **Full board:** a summon (an Aftermath spawn, a token) with no free slot **fizzles**. Summons appear to the right of where the source unit was. Sturdy (Reborn) returns the unit to its own slot after its Aftermath, or not at all if the board is full.
 - **Zero attack:** Atk floors at 0. A 0-Atk Pokémon still takes its attack turn and still receives counter-damage, but deals no damage.
 - **Multi-hit and splash:** type multipliers are worked out **per hit and per target**. Each Double Attack hit and each Cleave target uses its own matchup.
 
@@ -320,7 +320,7 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 | On Attack | Fighting / Fire | **Strike** | — | WIP |
 | On Sell | Normal / Flying | **Runaway** | The Ability Run Away | ✅ Final |
 | On Discard | Psychic / Dark | **Teleport** | The move Teleport | WIP |
-| On First Damage | Fire / Ground | **Rage** | The move Rage | WIP |
+| On First Damage | Fire / Ground | **Rage** | The move Rage | Unused since the type rework |
 | On Kill | Dragon / Fire | **Moxie** | The Ability Moxie | WIP |
 | Shield (Divine Shield) | Ground / Psychic | **Stalwart** | The Ability Stalwart | ✅ Final |
 | Double Attack | Flying / Fighting | **Double Hit** | The move Double Hit | WIP |
@@ -345,7 +345,7 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 
 ### 6.4 Mechanic identity matrix (LOCKED)
 
-> **Being reworked, one type at a time (from 2026-12-17).** See [type-rework.md](type-rework.md), which is newer than this section. The game still uses the matrix below.
+> **Being reworked, one type at a time (from 2026-12-17).** See [type-rework.md](type-rework.md), which replaces this section and is what the game uses. The matrix below is history.
 
 Uses the working terms from §6.3. Themed names come last.
 

@@ -10,7 +10,7 @@
 |---|---|---|
 | Data build | `scripts/build-data.ts` | Reads the roster from `tools/roster_check.py`, stats and text from `docs/cards-*.md`, items from `docs/items.md` and trainers from GDD §4.1. Writes `src/data/*.json`. A test fails if the JSON is out of date. |
 | Rules data | `src/core/data.ts` | Economy numbers (GDD §3), type chart (§6.2), lookups. |
-| Card effects | `src/core/effects.ts` | One entry per card (142) and per item (35 with effects). Each effect is written once against a context with a recruit and a combat version. |
+| Card effects | `src/core/effects.ts` | One entry per card (145, with special forms and tokens) and per item (36 with effects). Each effect is written once against a context with a recruit and a combat version. |
 | Combat | `src/core/combat.ts` | Deterministic, seeded. Records frames for the combat viewer. |
 | Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer powers, turn loop, matchmaking, ghosts. |
 | AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
@@ -23,16 +23,16 @@
 ## 2. Built and tested
 
 - **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, early damage cap of 5 on turns 1–4, hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
-- **Shared pool:** 1,582 copies (18/15/13/11/9/6). A test plays 20 full games and checks that no copy is ever created or lost.
-- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 10 triggers, ghosts, player damage = badge + surviving badges.
+- **Shared pool:** 1,582 copies (18/15/13/11/9/6). Tests check that no copy is ever created or lost. The one that plays full AI games only runs with `AI_GAMES=1 npm test`.
+- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
-- **All 137 cards, 5 special forms, 46 items and 9 trainers** have working effects. A test checks every card and item has one.
-- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare money; avoids lethal Recoil.
-- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items and Gems are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
+- **All 137 cards, 5 special forms, 3 tokens, 47 items and 9 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
+- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare money; avoids lethal Recoil; uses its Moves; discards Teleport cards, leftover Moves and spare Sunkern to Outlets. It picks its trainer at random.
+- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and Moves are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations
 
-Where the docs didn't settle a detail, the code does this. The user approved all 29: items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
+Where the docs didn't settle a detail, the code does this. The user approved 1–29 before the type rework. **31–45 come from the rework and haven't been reviewed.** Items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
 
 **Shop and pool**
 1. A shop Pokémon leaves the pool **when it appears in the shop**, not when it's bought (BG's behavior). Rerolls and the next turn's refresh return unbought copies. The pool total is the same either way.
@@ -42,38 +42,56 @@ Where the docs didn't settle a detail, the code does this. The user approved all
 
 **Shiny**
 
-5. **(decided)** A Shiny's effects are **twice as strong**; nothing triggers twice. Numbers in its text double, and so do implicit counts ("a Gem" → 2 Gems, "give another friendly Pokémon Sturdy" → 2 of them, "Discover" → Discover twice). Recoil amounts and Training goals are **not** doubled. A Shiny "extra time" card counts as 2 extra times. "Attack immediately" and Haxorus's "attack again" stay one attack.
-6. **(decided)** "Extra time" cards **stack**: two Kyogres make Rest effects trigger 3 times. (Brann doesn't stack in BG because it says "trigger twice"; these cards say "an extra time".)
+5. **(decided)** A Shiny's effects are **twice as strong**; nothing triggers twice. Numbers in its text double, and so do implicit counts ("a Gem" → 2 Gems, "give another friendly Pokémon Sturdy" → 2 of them, "Discover" → Discover twice). Recoil amounts and Training goals are **not** doubled. A Shiny "extra time" card counts as 2 extra times. "Attack immediately" stays one attack.
+6. **(decided)** "Extra time" cards **stack**: two Lickilickys make Rest effects trigger 3 times. (Brann doesn't stack in BG because it says "trigger twice"; these cards say "an extra time".)
 
 **Combat**
 
 7. **Prankster order:** the side that attacks first resolves all its Prankster effects first, left to right, then the other side.
-8. **Rage** only triggers if the Pokémon survives the damage.
+8. *(Rage was removed in the type rework.)*
 9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
 10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
 11. **(decided)** **Sweep:** the neighbours take the same damage as the target, using the **target's** type multiplier, and don't hit back.
-12. **Sturdy:** Aftermath resolves first, then the Pokémon returns to its own slot. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
+12. **(decided)** **Sturdy:** all Aftermaths resolve first, then the Pokémon returns to its place, behind its tokens. If the board is full by then, it doesn't come back. Ho-Oh's return follows the same order. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
 13. A combat that reaches **300 attacks** (for example two 0-Atk boards) ends in a draw.
-14. **Duraludon** checks adjacency at the start of combat. Adjacent Dragons keep the stats they gained in that combat, even if they fainted.
-15. **Umbreon** raises the permanent Dark buff and also gives its Dark allies in that combat +1/+2.
+14. *(Duraludon no longer depends on its neighbours.)*
+15. **Lasting Dark buffs** gained in combat also reach the Dark Pokémon in that fight, and tokens summoned later in it.
 16. **Mankey's** and other combat Gems go to your hand straight away.
-17. **Terrakion's** combat Gems count as Gems used: they trigger Lucario and count for Gurdurr's Training.
-18. **Golduck** and **Urshifu** trigger another Pokémon's Rest or Aftermath with "extra time" cards applied (Kyogre, Darkrai). This is what makes Darkrai + Umbreon + Urshifu the watch-list combo.
+17. **Gems used by effects** count as Gems used, so they trigger Lucario. A Gem that came from a Lucario doesn't trigger another one.
+18. **Urshifu** and items that trigger an effect do so with "extra time" cards applied (Stoutland, Lickilicky).
 19. Special forms count as their base card's badge for player damage (Mega Charizard counts 5).
 
 **Recruit phase**
 
-20. Effects that say "**a friendly X**" on Send Out or Recoil (Chimchar, Decidueye, Oddish, Applin, and items with a target) let the player choose. Other "a friendly" effects (Rest, Anticipation, Aftermath) pick at random.
-21. "Choose a Pokémon in the shop" for **Absorb** lets the player choose; the AI (and "Best one for me") takes the highest Atk+HP. Wailord takes the highest HP, with ties broken by Atk.
-22. **Grumpig and Mewtwo** ask for their optional discard right after you play the Psychic Pokémon.
+20. Effects that say "**a friendly X**" on Send Out (Rowlet, and items with a target) let the player choose. Other "a friendly" effects (Rest, Anticipation, Aftermath) pick at random.
+21. "Choose a Pokémon in the shop" for **Absorb** lets the player choose; the AI (and "Best one for me") takes the highest Atk+HP.
+22. *(Replaced by Outlets, rule 36.)*
 23. **(decided)** **Recoil damage** that takes you to 0 HP eliminates you **instantly**, mid-recruit.
-24. **Vulpix:** while it's on your board, your first reroll each turn always costs Recoil 1 (the button says so).
-25. Two **Persians** each give the extra money.
+24. **Monferno and Infernape:** while one is on your board, your first 2 rerolls each turn always cost Recoil 1 (the button says so). Two of them don't add up; a Shiny one pays for 4.
+25. *(Persian now pays only when sold.)*
 26. **Eevee's Runaway** offers 3 of the 11 evolution items.
 27. A card generated into a **full hand** is lost (its pool copy stays in the pool). An evolution with a full hand goes to the board, or is lost if both are full. The evolved Pokémon takes its place before its Present.
 28. **Trainer draws** (Flannery, Sabrina) are random from the pool, at your current badge or lower, weighted by the copies left; dual types count. Flannery gets nothing with a full hand. Sabrina may discard any card that isn't Boxed, and its Teleport and discard effects fire before the draw.
 29. "**Fight 3 combats**" (Regigigas) counts every combat, including against a ghost.
-30. **Boxed** cards (Sonia's Lucky Egg makes them) take up a hand slot but can't be played or discarded, and don't count toward triples or evolution items until they open. Odd Incense skips them. Umbreon's Dark buff still reaches them, since it applies wherever the Pokémon is.
+30. **Boxed** cards (Sonia's Lucky Egg makes them) take up a hand slot but can't be played or discarded, and don't count toward triples or evolution items until they open. Odd Incense skips them. Lasting Dark buffs still reach them, since it applies wherever the Pokémon is.
+
+**Type rework (not reviewed yet)**
+
+31. **Recoil undone** by Vulpix, Ninetales or Flareon still counts as Recoil taken, so every payoff triggers. Each of them gains, if you have several. A Shiny payer takes the same Recoil for double stats.
+32. **Charcadet and Torkoal** draw from the pool at your badge or lower. Charcadet costs no Recoil if your hand is full.
+33. **Moves** are lost at the end of your turn, before Rest effects. Stats and keywords from one last until the start of your next turn, so they count in the fight between. Playing a Pokémon gives its Move straight away.
+34. **Moves and items used:** every Move, shop item and evolution item counts once, however often it triggers. Gems and Presents don't count. Splash counts.
+35. **Borrowed stats** (Moves, X Attack) move to the evolution and still end on time. Regigigas doesn't double them.
+36. **Outlets:** each one discards one card a turn. The card is discarded first, then the Outlet's own effect happens. Mewtwo's extra time adds to other extra times.
+37. **Abra** counts up after its own Teleport, so a Teleport that triggers twice uses the same number twice. Odd Incense doesn't count as discarding it.
+38. **Grass shop buffs** reach only Pokémon that were in the shop. Sunkern and Discovered Pokémon don't get them. Two Shaymins triple them.
+39. **Absorb** returns the absorbed copy to the pool. Nothing happens with an empty shop.
+40. **The Oddish line** adds its printed amount on each sale (double for a Shiny), after its own Runaway.
+41. **Extra stats for shop items** count once per Pokémon the item gives stats to, or per shop Pokémon for Growth Mulch. Lasting shop buffs (Miracle Seed) get none. Druddigon doubles the total.
+42. **Porygon-Z** repeats any item used on one of your Pokémon, Recoil included. It can't repeat Rare Candy or Black Sludge. The item still counts once.
+43. **Random shop items** are never evolution items, are your badge or lower, and are neutral or of a type on your board.
+44. **Tokens** appear where the Pokémon fainted. With 7 on the board they are lost. They attack in that place, so tokens of a Pokémon that fainted while attacking go next. If it comes back, it waits for the next round. Shiny makes a token Shiny.
+45. **Cards gained in a fight** go to your hand at once, but nothing evolves until it ends.
 
 ## 4. Not in this prototype
 
