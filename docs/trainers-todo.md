@@ -9,7 +9,7 @@ For each trainer: pick a direction, draft the text, lock it, then update `docs/G
 - [x] 4. Sabrina (Psychic): *Future Sight*, now active (1): discard a card, get a random Psychic
 - [x] 5. Maylene (Fighting): *Bulk Up*, now active (0): +1/+1 (double for Fighting), growing by 1/1 every turn
 - [x] 6. Karen (Dark): *Favorites*, kept as it is
-- [x] 7. Nemona: *Copycat*, now active (1): replace the shop with plain copies of your last opponent's board
+- [x] 7. Nemona: *Copycat*, now active (1): replace the shop (items too) with plain copies of your last opponent's board, any badge
 - [ ] 8. Cynthia: *Ace*
 - [ ] 9. Sonia: *Starter Pick*
 

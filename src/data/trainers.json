@@ -95,7 +95,7 @@
   "kind": "active",
   "cost": 1,
   "power": "Copycat",
-  "text": "Replace your Pokémon shop with plain copies of Pokémon from your last opponent's board (no Shiny or Mega forms, at your current badge or lower). It fills as many slots as it can.",
+  "text": "Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone.",
   "armor": 6,
   "mvp": true
  },

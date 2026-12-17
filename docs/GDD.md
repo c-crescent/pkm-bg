@@ -113,7 +113,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 7 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 5 |
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 7 |
-| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Pokémon shop with plain copies of Pokémon from your last opponent's board (no Shiny or Mega forms, at your current badge or lower). It fills as many slots as it can. | 6 |
+| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone. | 6 |
 | **Cynthia** (Neutral, champion) | Passive | *Ace* | In combat, your left-most Pokémon has +X/+X, where X is your current badge. | 2 |
 | **Sonia** (Neutral, professor) | Start-of-game | *Starter Pick* | At game start, Discover a Badge 1 Pokémon from your rotation with +1/+1. If Fire/Water/Grass is in rotation, the options are starter basics. | 10 |
 
@@ -123,7 +123,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.
   - Tailwind against the "more Pokémon attacks first" rule: the Tailwind unit attacks before either side's normal first attacker. If both players have a Tailwind unit, the larger board's goes first.
-  - Copycat after a ghost fight: copies from the ghost's board. Its copies come from the shared pool like any shop slot, so a card the pool has run out of is skipped.
+  - Copycat after a ghost fight: copies from the ghost's board. Its copies come from the shared pool like any shop slot, so a card the pool has run out of is skipped. The copies can be above your badge.
   - Ace on Badge 6 (+6/+6): left-most placement becomes a real decision. Balanced by the lowest armor.
   - Favorites' extra slot takes copies from the shared pool like any other slot.
 

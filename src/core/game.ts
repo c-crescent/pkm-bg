@@ -942,13 +942,17 @@ export class Game {
     return true;
   }
 
-  /** Copycat: the plain forms on your last opponent's board, at your badge or lower, in board order. */
+  /** Copycat: the plain forms on your last opponent's board, whatever their badge, in board order. */
   private copycatOptions(p: Player): string[] {
-    return p.lastOpponentBoard.filter(n => !card(n).special && card(n).badge <= p.badge);
+    return p.lastOpponentBoard.filter(n => !card(n).special);
   }
 
-  /** Copycat: the Pokémon shop becomes copies from the last opponent's board (as many as fit and the pool has). */
+  /**
+   * Copycat: the shop becomes copies from the last opponent's board (as many as fit and the pool has).
+   * The item shop is emptied: it fills again next turn or with a new badge.
+   */
   private copycat(p: Player) {
+    p.itemShop = [];
     for (const s of p.shop) if (s) this.pool[s.card]++;
     const names = this.copycatOptions(p);
     const chosen: number[] = [];

@@ -10,7 +10,7 @@
 - **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. **Next is Cynthia.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
 - **Stale:** `docs/balance-report.md` predates the new powers. Armor values are unchanged until a new run.
-- **Watch in that run:** Flannery's free cards, Nessa with Wailord, Erika's money above the cap of 12, Sabrina's weak early turns (she needs a card to discard), and Maylene's free Bulk Up (+1/+1 per turn, doubled for Fighting, so about +10/+10 on turn 5 for a Fighting Pokémon; her armor of 4 is a placeholder), and Nemona's Copycat (it fills the shop only up to the pool and the badge cap, and the AI uses it like a reroll).
+- **Watch in that run:** Flannery's free cards, Nessa with Wailord, Erika's money above the cap of 12, Sabrina's weak early turns (she needs a card to discard), and Maylene's free Bulk Up (+1/+1 per turn, doubled for Fighting, so about +10/+10 on turn 5 for a Fighting Pokémon; her armor of 4 is a placeholder), and Nemona's Copycat (it can put Pokémon above your badge in the shop, and the AI uses it like a reroll).
 - **Unused:** the Boxed card mechanic, since Sabrina no longer uses it. Kept in case another power wants it.
 - **After that:** the user playtests, reviews the 29 rule interpretations in `docs/prototype.md` §3, and decides on the balance findings below. **No card numbers were changed from the balance runs**; that's the user's call.
 
