@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Money has its own strip at the bottom right, under your health and trainer power. It shows up to 10 coins and a count of money left over the most you have this turn (for example 9 / 12). A coin fades only when you spend one of your first 10.
+
 ## 0.1.2 (2026-12-17)
 
 ### Changed

@@ -172,12 +172,17 @@ export class Game {
   }
 
   // ───────────────────────── turn flow ─────────────────────────
+  /** The money a player starts this turn with, not counting what was banked from last turn (`goldNext`). */
+  moneyMax(p: Player): number {
+    return Math.min(RULES.goldCap, RULES.startGold + Math.max(1, this.turn) - 1) + p.maxGoldBonus;
+  }
+
   startTurn() {
     this.turn++;
     for (const p of this.alive()) {
       p.turn = {};
       p.powerUses = 0;
-      p.gold = Math.min(RULES.goldCap, RULES.startGold + this.turn - 1) + p.maxGoldBonus + p.goldNext;
+      p.gold = this.moneyMax(p) + p.goldNext;
       p.goldNext = 0;
       if (this.turn > 1 && p.badge < 6) p.badgeCost = Math.max(0, p.badgeCost - 1);
       for (const h of p.hand) {
