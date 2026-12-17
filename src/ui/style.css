@@ -272,6 +272,10 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .modal-back { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; z-index: 20; }
 .modal { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 24px 20px; max-width: 96vw; max-height: 96vh; max-height: 96dvh; overflow: auto; display: flex; flex-direction: column; gap: 16px; align-items: center; }
 .modal .row { padding: 18px 10px 12px; gap: 22px; align-items: stretch; }
+/* The room around the choices holds the picked one as it swells, so no scrollbar flashes up. */
+.modal.pick { background: none; border: 0; padding: 12px 24px 28px; }
+.ribbon { margin: 0; padding: 8px 56px; background: linear-gradient(#3d63a6, #2f4f86); border-block: 2px solid #6d9ef0; color: #fff; font-size: 20px; letter-spacing: .05em; text-shadow: 0 1px 2px #0008; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%); }
+.pick .hold-hint { color: #e8ecf8; }
 /* Four trainers stay side by side, even on a landscape phone. */
 .modal .row.trainers { flex-wrap: nowrap; gap: min(22px, 1.6vw); }
 .trainers .full { width: 14em; font-size: clamp(9px, min(2vh, 1.45vw), 17px); }
@@ -361,6 +365,8 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .screen { padding: 8px 12px; }
   .flow-banner { padding: 4px 10px; font-size: 12px; }
   .modal { padding: 8px 14px 10px; gap: 6px; }
+  .modal.pick { padding: 4px 14px 12px; }
+  .ribbon { font-size: 15px; padding: 4px 40px; }
   .combat-text { font-size: 12px; padding: 1px 10px; bottom: 2px; }
   .row.combat-row { gap: 7px; }
   .speeds { gap: 3px; }

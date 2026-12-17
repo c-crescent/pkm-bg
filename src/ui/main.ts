@@ -1033,13 +1033,14 @@ function finishPick() {
 /** Keeps a CSS animation going across re-renders. */
 const since = (at: number) => `animation-delay:${at - Date.now()}ms;--d:${at - Date.now()}ms`;
 
-/** One option of a pick-one modal. Once one is picked, it lingers and the others vanish. */
+/** One option of a pick-one. Once one is picked, it lingers and the others vanish. */
 function option(d: Detail, i: number, key: string) {
   if (ui.picked) return ui.picked.i === i ? fullCard(d, 'picked', { style: since(ui.picked.at) }) : fullCard(d, 'passed');
   return pickCard(d, key, () => pickOption(i));
 }
-const pickModal = (title: string, options: Kid, cls = '') =>
-  h('div', { class: 'modal-back' }, h('div', { class: 'modal' }, h('h3', {}, title), holdHint(), h('div', { class: `row ${cls}` }, options)));
+/** A pick-one has no window: just the choices over the dimmed table, under a ribbon. */
+const pickModal = (ribbon: string, options: Kid, cls = '') =>
+  h('div', { class: 'modal-back' }, h('div', { class: 'modal pick' }, h('h3', { class: 'ribbon' }, ribbon), holdHint(), h('div', { class: `row ${cls}` }, options)));
 
 /** The first pick of the game: a Discover over the empty board. */
 function trainerModal() {
@@ -1059,7 +1060,7 @@ function pendingModal(p: Player) {
       h('div', { class: 'row' }, p.hand.map((hc, i) => (g().isBoxed(hc) ? null : pickCard(handDetail(hc), `pick-${i}`, () => act(g().choose(0, i)))))),
       h('button', { onclick: () => act(g().choose(0, null)) }, 'Don\'t discard')));
   }
-  return pickModal(pd.title, pd.options.map((n, i) => {
+  return pickModal('Choose one', pd.options.map((n, i) => {
     const d: Detail = pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined };
     return option(d, i, `pick-${i}-${n}`);

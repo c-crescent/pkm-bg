@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- Discovers, form choices and the trainer pick no longer open a window: the choices sit under a ribbon.
+
 ### Added
 - Hovering over a player also shows their most common Pokémon type.
 - A Pokédex listing every card in the game's rotation, with filters by type, items and tier.
