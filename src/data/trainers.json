@@ -53,9 +53,9 @@
   "name": "Maylene",
   "type": "Fighting",
   "kind": "active",
-  "cost": 2,
+  "cost": 0,
   "power": "Bulk Up",
-  "text": "Give a friendly Pokémon +2/+2. If it's Fighting, it also gains Moxie (+1/+1).",
+  "text": "Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting).",
   "armor": 4,
   "mvp": true
  },

@@ -109,7 +109,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Erika** (Grass) | Active · 3g | *Growth* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 6 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 7 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 8 |
-| **Maylene** (Fighting) | Active · 2g | *Bulk Up* | Give a friendly Pokémon +2/+2. If it's Fighting, it also gains **Moxie (+1/+1)**. | 4 |
+| **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting). | 4 |
 | **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 7 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 5 |
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 7 |

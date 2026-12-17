@@ -926,6 +926,11 @@ export class Game {
     return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, reason };
   }
 
+  /** Maylene's Bulk Up: +1/+1 on turn 1 and 1 more each turn, doubled for a Fighting Pokémon. */
+  bulkUpBonus(u: Unit): number {
+    return Math.max(1, this.turn) * (isType(u.card, 'Fighting') ? 2 : 1);
+  }
+
   /** Whether the player's trainer power may be aimed at this Pokémon. */
   canTarget(p: Player, u: Unit): boolean {
     if (p.trainer === 'Nessa') return hasTrigger(u.card, u.taught, 'rest');
@@ -948,8 +953,8 @@ export class Game {
       case 'Erika': p.maxGoldBonus++; break;
       case 'Maylene': {
         const u = pick();
-        this.buffUnit(p, u, 2, 2);
-        if (isType(u.card, 'Fighting') && !u.taught.includes('moxie+1/+1')) u.taught.push('moxie+1/+1');
+        const n = this.bulkUpBonus(u);
+        this.buffUnit(p, u, n, n);
         break;
       }
       case 'Nemona': this.addCard(p, this.rng.pick(this.copycatOptions(p))!); break;

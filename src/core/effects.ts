@@ -437,7 +437,7 @@ function highest(list: FxUnit[], key: 'atk' | 'hp', c: Ctx): FxUnit | undefined 
   return c.random(list.filter(u => u[key] === max));
 }
 
-/** Effects taught by items (Flame Orb, Black Belt, Haban Berry) and by Maylene. */
+/** Effects taught by items (Flame Orb, Black Belt, Haban Berry). */
 export const TAUGHT_FX: Record<Taught, Partial<Pick<CardFx, 'rage' | 'strike' | 'moxie'>>> = {
   'rage+4': { rage: c => c.buff(c.self, 4, 0) },
   'strike+2/+2': { strike: c => c.buff(c.self, 2, 2) },

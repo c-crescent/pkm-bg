@@ -240,12 +240,27 @@ describe('card mechanics in the recruit phase', () => {
     expect(p.darkBuff).toEqual([1, 2]);
   });
   it('trainer powers cost gold and have a per-turn limit', () => {
-    const { g, p } = newGame(1, 'Maylene');
-    give(g, p, 'Charmander'); g.play(0, 0);
+    const { g, p } = newGame(1, 'Erika');
     p.gold = 10;
-    expect(g.usePower(0, p.board[0].uid).ok).toBe(true);
-    expect(p.board[0].atk).toBe(4);
-    expect(g.usePower(0, p.board[0].uid).ok).toBe(false);
+    expect(g.usePower(0).ok).toBe(true);
+    expect(p.gold).toBe(7);
+    expect(g.usePower(0).ok).toBe(false);
+  });
+});
+
+describe('Maylene', () => {
+  it('costs nothing, once a turn, and the bonus grows each turn, doubled for Fighting', () => {
+    const { g, p } = newGame(1, 'Maylene');
+    const flame = give(g, p, 'Charmander'), mach = give(g, p, 'Machop'); g.play(0, 0); g.play(0, 0);
+    p.gold = 5;
+    const [fa, fh, ma, mh] = [flame.atk, flame.hp, mach.atk, mach.hp];
+    expect(g.usePower(0, flame.uid).ok).toBe(true);
+    expect([flame.atk, flame.hp]).toEqual([fa + 1, fh + 1]);
+    expect(p.gold).toBe(5);
+    expect(g.usePower(0, mach.uid).ok).toBe(false);
+    for (let t = 0; t < 3; t++) g.startTurn(); // turn 4
+    expect(g.usePower(0, mach.uid).ok).toBe(true);
+    expect([mach.atk, mach.hp]).toEqual([ma + 8, mh + 8]);
   });
 });
 

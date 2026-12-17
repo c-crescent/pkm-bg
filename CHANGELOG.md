@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Changed
+- Maylene's Bulk Up is now free: once a turn, give a friendly Pokémon +1/+1, doubled for a Fighting Pokémon. The bonus grows by 1/1 every turn. It no longer gives Moxie.
 - Money has its own strip at the bottom right, under your health and trainer power. It shows up to 10 coins and a count of money left over the most you have this turn (for example 9 / 12). A coin fades only when you spend one of your first 10.
 
 ## 0.1.2 (2026-12-17)
