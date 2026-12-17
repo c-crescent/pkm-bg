@@ -8,7 +8,7 @@ For each trainer: pick a direction, draft the text, lock it, then update `docs/G
 - [x] 3. Erika (Grass): *Growth*, now active (3): +1 maximum money
 - [x] 4. Sabrina (Psychic): *Future Sight*, now active (1): discard a card, get a random Psychic
 - [x] 5. Maylene (Fighting): *Bulk Up*, now active (0): +1/+1 (double for Fighting), growing by 1/1 every turn
-- [ ] 6. Karen (Dark): *Favorites*
+- [x] 6. Karen (Dark): *Favorites*, kept as it is
 - [ ] 7. Nemona: *Copycat*
 - [ ] 8. Cynthia: *Ace*
 - [ ] 9. Sonia: *Starter Pick*
