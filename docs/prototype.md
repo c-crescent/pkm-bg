@@ -22,7 +22,7 @@
 
 ## 2. Built and tested
 
-- **Core loop (GDD §2–3):** 8 players, 40 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, early damage cap of 5 on turns 1–4, hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
+- **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, early damage cap of 5 on turns 1–4, hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
 - **Shared pool:** 1,582 copies (18/15/13/11/9/6). A test plays 20 full games and checks that no copy is ever created or lost.
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 10 triggers, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with the Discover reward, stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.

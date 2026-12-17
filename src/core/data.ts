@@ -33,7 +33,7 @@ export const hasCard = (name: string) => cardMap.has(name);
 export const SHOP_CARDS = CARDS.filter(c => !c.special);
 
 export const RULES = {
-  startHp: 40,
+  startHp: 30,
   boardSize: 7,
   handSize: 10,
   goldCap: 12,

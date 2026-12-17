@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Everyone starts with 30 HP instead of 40, and every trainer has 10 more armor, so total health is unchanged. Armor: Flannery 15, Nessa 16, Erika 16, Sabrina 18, Maylene 14, Karen 17, Nemona 16, Cynthia 12, Sonia 20.
+
 ## 0.1.3 (2026-12-17)
 
 ### Changed

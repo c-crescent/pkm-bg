@@ -37,14 +37,14 @@ describe('setup and economy (GDD §3)', () => {
     expect(INITIAL).toBe(1582);
     expect(poolTotal(g)).toBe(1582);
   });
-  it('starts with 3 gold, 3 shop slots, 1 item slot and 40 HP plus armor', () => {
+  it('starts with 3 gold, 3 shop slots, 1 item slot and 30 HP plus armor', () => {
     const { g, p } = newGame();
     expect(g.turn).toBe(1);
     expect(p.gold).toBe(3);
     expect(p.shop.length).toBe(3);
     expect(p.itemShop.length).toBe(1);
-    expect(p.hp).toBe(40);
-    expect(p.armor).toBe(2); // Cynthia
+    expect(p.hp).toBe(30);
+    expect(p.armor).toBe(12); // Cynthia
   });
   it('raises gold by 1 per turn to a cap of 12, and drops the badge cost by 1', () => {
     const { g, p } = newGame();

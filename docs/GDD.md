@@ -42,7 +42,7 @@ Choose Trainer (1 of 4)
 | Parameter | Value |
 |---|---|
 | Players | 8 (1 human, 7 AI) |
-| Starting HP | 40 (+ trainer-specific armor) |
+| Starting HP | 30 (+ trainer-specific armor) |
 | Board slots | 7 |
 | Hand size | 10 |
 | Money per turn | 3 on turn 1, +1 per turn, **cap 12** (reached on turn 10) |
@@ -100,22 +100,22 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 4.1 Trainer powers (draft)
 
-**Theme:** female trainers from across the regions. Powers are listed by trainer. Armor is a balance lever on top of 40 HP. Numbers are first-pass values for playtesting.
+**Theme:** female trainers from across the regions. Powers are listed by trainer. Armor is a balance lever on top of 30 HP. Numbers are first-pass values for playtesting.
 
 | Slot | Kind | Power | Effect | Armor |
 |---|---|---|---|---|
-| **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 5 |
-| **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 6 |
-| **Erika** (Grass) | Passive | *Overgrowth* | After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game. | 6 |
-| **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 7 |
-| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 8 |
-| **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting). | 4 |
-| **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 7 |
-| **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 5 |
-| **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 7 |
-| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone. | 6 |
-| **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 2 |
-| **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). Get another copy of it every other turn, the first on turn 2. | 10 |
+| **Flannery** (Fire) | Passive | *Flame Charge* | From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower). | 15 |
+| **Nessa** (Water) | Active · 0g | *Rain Dance* | Trigger a friendly Pokémon's Rest. | 16 |
+| **Erika** (Grass) | Passive | *Overgrowth* | After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game. | 16 |
+| **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less. | 17 |
+| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 18 |
+| **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting). | 14 |
+| **Karen** (Dark) | Passive | *Favorites* | Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon. | 17 |
+| **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 15 |
+| **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 17 |
+| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone. | 16 |
+| **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 12 |
+| **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). Get another copy of it every other turn, the first on turn 2. | 20 |
 
 **Design notes:**
 - **Mix:** 7 active (Nessa, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 4 passive (Flannery, Erika, Karen, Rika), 1 start-of-game (Sonia).

@@ -48,7 +48,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 40 HP + armor, 7 slots, money 3→12, 6 badges); 9+2 types with ×2 weakness only; the locked mechanic matrix; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); 9+2 types with ×2 weakness only; the locked mechanic matrix; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Rule interpretations
 
@@ -79,7 +79,7 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 ## Trainer strength after the remake (1500 all-AI games, random picks, 4.5 = fair)
 
-Maylene 2.03 (44% wins), Sonia 3.30, Flannery 4.19, Karen 4.70, Sabrina 4.83, Nessa 5.06, Nemona 5.27, Erika 5.36, Cynthia 5.62. **Maylene's free, growing Bulk Up is far too strong**, and Sonia's free copies are strong; armor alone (4 and 10) won't fix that. Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
+(Re-run after the change to 30 HP with 10 more armor each: identical results.) Maylene 2.03 (44% wins), Sonia 3.30, Flannery 4.19, Karen 4.70, Sabrina 4.83, Nessa 5.06, Nemona 5.27, Erika 5.36, Cynthia 5.62. **Maylene's free, growing Bulk Up is far too strong**, and Sonia's free copies are strong; armor alone (4 and 10) won't fix that. Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
 
 ## Next work (suggested)
 
