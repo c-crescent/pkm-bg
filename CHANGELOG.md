@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3 (2026-12-17)
 
 ### Changed
 - Sonia's Starter Pick is now called Lucky Egg. It Discovers a Badge 1 Pokémon that starts a three-stage line (no longer +1/+1, and no longer limited to starter basics), then gives you another copy of it every other turn, starting on turn 2.
