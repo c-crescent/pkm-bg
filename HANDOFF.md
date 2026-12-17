@@ -67,7 +67,7 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 ## Goal for 0.2
 
-Rebased 2026-12-18 in two rounds. Decided: no type advantage; Steel splits from Ground; Dragon is no longer a type (Dragons are dual-type late-game bosses of other types); 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; evolutions keep the previous stage and add a different effect; tripling a final always gives Shiny (no Megas, G-Max or regional forms); trainer skills later; work starts with Normal. See `docs/goal-0.2.md` and its open questions.
+Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; evolutions keep the previous stage and add a different effect; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later; work starts with Normal, which feeds all 11 types' mechanics. See `docs/goal-0.2.md` and its open questions.
 
 ## Next work (suggested)
 
