@@ -549,7 +549,9 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .standings { text-align: left; display: inline-block; }
 .standings .me { color: #ffd76a; font-weight: 700; }
 .over { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.over .row { margin: 20px 0; }
+.over { max-width: none; }
+.over .row { margin: 20px 0; flex-wrap: nowrap; }
+.over .row .card { --w: min(17vh, 11.5vw, calc((100vw - 40px - 6 * 8px) / 7)); }
 
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes pulse { 50% { opacity: .5; } }
