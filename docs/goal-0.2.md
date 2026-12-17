@@ -20,6 +20,15 @@
 10. **Shiny is the only upgrade past a final.** Tripling a final always gives a Shiny. Megas, G-Max forms and regional forms are removed.
 11. **Work starts with Normal,** because it's in every lobby and has to support every type's mechanic in some way.
 
+### Round 3 (2026-12-18)
+
+12. **Bug splits out of Grass.** The 11 types are Fire, Water, Grass, Bug, Electric, Psychic, Fighting, Dark, Ground, Steel and Flying, plus Normal.
+13. **Pure Dragons:** a Dragon line joins the second type of its final (Dratini's line joins Flying through Dragonite). A line with no second type anywhere can be cut.
+14. **Dragon stays a type on cards,** so cards can name it ("your Dragons"). It's never one of the 11 rolled types: a Dragon is in the pool when its other type is.
+15. **Shiny stays "double everything".**
+16. **Rare Candy can't be used on a final.** Only tripling a final makes a Shiny.
+17. **Normal does both:** one or more cards that feed each type's mechanic, plus the trigger doublers and generic payoffs any type can use. **Normal covers all 11 types' mechanics,** not only the MVP's, so the cards that feed post-MVP types are designed now.
+
 ## What this changes
 
 ### 1. The type chart goes
@@ -71,11 +80,6 @@ In 0.2 **an evolution keeps its previous stage's effects and adds one different 
 
 ## Open questions
 
-Answered in round 2: the 11th type (Steel), Dragon, rotation, MVP size, the evolution rule, the strength floor, Shiny and where to start.
-
-1. **Type count:** with Dragon gone and Steel added, there are 10 types besides Normal (Fire, Water, Grass, Electric, Psychic, Fighting, Dark, Ground, Steel, Flying). Is 10 + Normal right, or does another group split to make 11?
-2. **The 5 MVP types:** the MVP has 6 today (Fire, Water, Grass, Psychic, Fighting, Dark). Which one goes, or does Steel come in?
-3. **Pure Dragons:** Dratini, Dragonair, Axew, Fraxure, Haxorus and Druddigon have no second type in the game. Which type does each boss join? (Dragonite is Dragon/Flying, and Flying is post-MVP.)
-4. **"Dragon" on cards:** does it stay as a tag that cards can name ("your Dragons"), or is it only flavor?
-5. **Shiny:** still "double everything", as today?
-6. **Rare Candy on a final:** makes it Shiny, with no Present?
+1. **The MVP's 5 types:** to be decided (the user said TBD).
+2. **Cores for the types that aren't designed yet:** Electric, Flying, Ground, Steel and Bug. Normal has to feed them, so they come first.
+3. **Orphaned mechanics:** Dragon's shop-item synergy, Sweep, Toxic, Moxie, Magic Guard and Training have no strong owner after the split.
