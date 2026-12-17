@@ -44,7 +44,7 @@ describe('setup and economy (GDD §3)', () => {
     expect(p.shop.length).toBe(3);
     expect(p.itemShop.length).toBe(1);
     expect(p.hp).toBe(30);
-    expect(p.armor).toBe(12); // Cynthia
+    expect(p.armor).toBe(6); // Cynthia
   });
   it('raises gold by 1 per turn to a cap of 12, and drops the badge cost by 1', () => {
     const { g, p } = newGame();

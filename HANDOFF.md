@@ -79,7 +79,9 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 ## Trainer strength after the remake (1500 all-AI games, random picks, 4.5 = fair)
 
-(Re-run after the change to 30 HP with 10 more armor each: identical results.) Maylene 2.03 (44% wins), Sonia 3.30, Flannery 4.19, Karen 4.70, Sabrina 4.83, Nessa 5.06, Nemona 5.27, Erika 5.36, Cynthia 5.62. **Maylene's free, growing Bulk Up is far too strong**, and Sonia's free copies are strong; armor alone (4 and 10) won't fix that. Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
+Armor: Flannery 8, Nessa 8, Erika 8, Sabrina 9, Maylene 2, Karen 9, Nemona 8, Cynthia 6, Sonia 7 (30 base HP).
+
+Maylene 2.05 (47% wins), Sonia 3.28, Flannery 3.96, Karen 4.74, Sabrina 4.95, Nessa 5.10, Nemona 5.33, Erika 5.39, Cynthia 5.56. **Maylene is still far too strong even with armor 2**: her free, growing Bulk Up is the cause, so armor won't fix it. Sonia's free copies are strong too. Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
 
 ## Next work (suggested)
 

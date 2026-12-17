@@ -222,8 +222,8 @@ function aiDiscard(g: Game, p: Player): number | null {
 /** Picks a trainer for an AI from its offers. */
 export function aiPickTrainer(g: Game, pid: number) {
   // Best first, by average placement in 1500 all-AI games with uniformly random picks (2026-12-17, after the
-  // trainer remake): Maylene 2.03, Sonia 3.30, Flannery 4.19, Karen 4.70, Sabrina 4.83, Nessa 5.06, Nemona 5.27,
-  // Erika 5.36, Cynthia 5.62. Re-run after any trainer change.
+  // trainer remake and the armor change): Maylene 2.05, Sonia 3.28, Flannery 3.96, Karen 4.74, Sabrina 4.95,
+  // Nessa 5.10, Nemona 5.33, Erika 5.39, Cynthia 5.56. Re-run after any trainer change.
   const prefer = ['Maylene', 'Sonia', 'Flannery', 'Karen', 'Sabrina', 'Nessa', 'Nemona', 'Erika', 'Cynthia'];
   const offers = g.offers[pid];
   const choice = g.rng.chance(0.5) ? g.rng.pick(offers)! : prefer.find(t => offers.includes(t)) ?? offers[0];

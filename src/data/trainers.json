@@ -6,7 +6,7 @@
   "cost": 0,
   "power": "Flame Charge",
   "text": "From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower).",
-  "armor": 15,
+  "armor": 8,
   "mvp": true
  },
  {
@@ -16,7 +16,7 @@
   "cost": 0,
   "power": "Rain Dance",
   "text": "Trigger a friendly Pokémon's Rest.",
-  "armor": 16,
+  "armor": 8,
   "mvp": true
  },
  {
@@ -26,7 +26,7 @@
   "cost": 0,
   "power": "Overgrowth",
   "text": "After you buy 5 Grass Pokémon, your Send Out effects trigger an extra time for the rest of the game.",
-  "armor": 16,
+  "armor": 8,
   "mvp": true
  },
  {
@@ -36,7 +36,7 @@
   "cost": 1,
   "power": "Volt Switch",
   "text": "Reroll the shop. The new shop always has an Electric Pokémon, and it costs 1 less.",
-  "armor": 17,
+  "armor": 9,
   "mvp": false
  },
  {
@@ -46,7 +46,7 @@
   "cost": 1,
   "power": "Future Sight",
   "text": "Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower).",
-  "armor": 18,
+  "armor": 9,
   "mvp": true
  },
  {
@@ -56,7 +56,7 @@
   "cost": 0,
   "power": "Bulk Up",
   "text": "Give a friendly Pokémon +1/+1, or double that if it's Fighting. The bonus grows by 1/1 every turn (turn 5: +5/+5, or +10/+10 for Fighting).",
-  "armor": 14,
+  "armor": 2,
   "mvp": true
  },
  {
@@ -66,7 +66,7 @@
   "cost": 0,
   "power": "Favorites",
   "text": "Your shop has 1 extra Pokémon slot, which always shows a Dark Pokémon.",
-  "armor": 17,
+  "armor": 9,
   "mvp": true
  },
  {
@@ -76,7 +76,7 @@
   "cost": 0,
   "power": "Sandstorm",
   "text": "Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3).",
-  "armor": 15,
+  "armor": 8,
   "mvp": false
  },
  {
@@ -86,7 +86,7 @@
   "cost": 1,
   "power": "Tailwind",
   "text": "Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1.",
-  "armor": 17,
+  "armor": 9,
   "mvp": false
  },
  {
@@ -96,7 +96,7 @@
   "cost": 1,
   "power": "Copycat",
   "text": "Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone.",
-  "armor": 16,
+  "armor": 8,
   "mvp": true
  },
  {
@@ -106,7 +106,7 @@
   "cost": 3,
   "power": "Amulet Coin",
   "text": "Gain 1 maximum money. It arrives empty, so it can't be spent until next turn.",
-  "armor": 12,
+  "armor": 6,
   "mvp": true
  },
  {
@@ -116,7 +116,7 @@
   "cost": 0,
   "power": "Lucky Egg",
   "text": "At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). Get another copy of it every other turn, the first on turn 2.",
-  "armor": 20,
+  "armor": 7,
   "mvp": true
  }
 ]
