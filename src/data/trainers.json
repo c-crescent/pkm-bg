@@ -93,9 +93,9 @@
   "name": "Nemona",
   "type": null,
   "kind": "active",
-  "cost": 2,
+  "cost": 1,
   "power": "Copycat",
-  "text": "Add a base copy of a random Pokémon from your last opponent's board to your hand (at your current badge or lower).",
+  "text": "Replace your Pokémon shop with plain copies of Pokémon from your last opponent's board (no Shiny or Mega forms, at your current badge or lower). It fills as many slots as it can.",
   "armor": 6,
   "mvp": true
  },

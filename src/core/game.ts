@@ -376,11 +376,16 @@ export class Game {
       r -= this.pool[c.name];
       if (r < 0) {
         this.pool[c.name]--;
-        const dark = isType(c.name, 'Dark') ? p.darkBuff : [0, 0];
-        return { card: c.name, atk: p.shopBuff[0] + dark[0], hp: p.shopBuff[1] + dark[1], frozen: false, id: this.newId() };
+        return this.shopSlot(p, c.name);
       }
     }
     return null;
+  }
+
+  /** A shop slot for `name`, with the player's shop buffs. The caller takes the copy from the pool. */
+  private shopSlot(p: Player, name: string): ShopSlot {
+    const dark = isType(name, 'Dark') ? p.darkBuff : [0, 0];
+    return { card: name, atk: p.shopBuff[0] + dark[0], hp: p.shopBuff[1] + dark[1], frozen: false, id: this.newId() };
   }
 
   private slotFilter(p: Player, i: number, exactBadge: boolean) {
@@ -922,7 +927,7 @@ export class Game {
     else if (p.gold < t.cost) reason = 'Not enough money';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.trainer === 'Nessa' ? 'No Rest Pokémon' : 'No Pokémon on board';
-    else if (p.trainer === 'Nemona' && !this.copycatOptions(p).length) reason = 'No opponent board to copy yet';
+    else if (p.trainer === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent board to copy yet';
     return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, reason };
   }
 
@@ -937,8 +942,21 @@ export class Game {
     return true;
   }
 
+  /** Copycat: the plain forms on your last opponent's board, at your badge or lower, in board order. */
   private copycatOptions(p: Player): string[] {
     return p.lastOpponentBoard.filter(n => !card(n).special && card(n).badge <= p.badge);
+  }
+
+  /** Copycat: the Pokémon shop becomes copies from the last opponent's board (as many as fit and the pool has). */
+  private copycat(p: Player) {
+    for (const s of p.shop) if (s) this.pool[s.card]++;
+    const names = this.copycatOptions(p);
+    const chosen: number[] = [];
+    for (const i of this.rng.shuffle(names.map((_, i) => i))) {
+      if (chosen.length >= this.shopSize(p)) break;
+      if (this.pool[names[i]] > 0) { this.pool[names[i]]--; chosen.push(i); }
+    }
+    p.shop = chosen.sort((a, b) => a - b).map(i => this.shopSlot(p, names[i]));
   }
 
   usePower(pid: number, targetUid?: number, discardIdx?: number): Result {
@@ -957,7 +975,7 @@ export class Game {
         this.buffUnit(p, u, n, n);
         break;
       }
-      case 'Nemona': this.addCard(p, this.rng.pick(this.copycatOptions(p))!); break;
+      case 'Nemona': this.copycat(p); break;
       case 'Sabrina': {
         this.discard(p, discardIdx!);
         const [name] = this.discoverOptions({ type: 'Psychic', maxBadge: p.badge }, 1);

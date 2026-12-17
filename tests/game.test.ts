@@ -278,6 +278,34 @@ describe('Flannery', () => {
   });
 });
 
+describe('Nemona', () => {
+  it('Copycat costs 1 and replaces the shop with plain copies from the last opponent, using the pool', () => {
+    const { g, p } = newGame(1, 'Nemona');
+    p.gold = 5;
+    expect(g.usePower(0).ok).toBe(false); // nothing to copy yet
+    p.lastOpponentBoard = ['Machop', 'Charmander', 'Mega Gengar', 'Machop'];
+    p.badge = 2;
+    g.refreshShop(p);
+    const total = poolTotal(g);
+    expect(g.usePower(0).ok).toBe(true);
+    expect(p.gold).toBe(4);
+    const names = p.shop.map(s => s!.card);
+    expect(names.sort()).toEqual(['Charmander', 'Machop', 'Machop']);
+    expect(p.shop.every(s => s && !s.frozen)).toBe(true);
+    expect(poolTotal(g)).toBe(total);
+    expect(g.usePower(0).ok).toBe(false); // once a turn
+  });
+  it('Copycat leaves out cards above your badge and fills only as many slots as fit', () => {
+    const { g, p } = newGame(1, 'Nemona');
+    p.gold = 5;
+    p.lastOpponentBoard = ['Machop', 'Charmander', 'Riolu', 'Mankey', 'Machoke', 'Zubat', 'Machamp'];
+    expect(p.badge).toBe(1);
+    expect(g.usePower(0).ok).toBe(true);
+    expect(p.shop.length).toBeLessThanOrEqual(g.shopSize(p));
+    expect(p.shop.every(s => s && SHOP_CARDS.find(c => c.name === s.card)!.badge <= 1)).toBe(true);
+  });
+});
+
 describe('Nessa', () => {
   it("triggers a friendly Rest for free, once per turn", () => {
     const { g, p } = newGame(1, 'Nessa');
