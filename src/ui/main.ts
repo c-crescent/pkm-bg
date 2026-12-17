@@ -2051,6 +2051,8 @@ function combatScreen() {
     if (ev.t === 'shield' && ev.uid === uid) c.push('blocked');
     if (ev.t === 'revive' && ev.uid === uid) c.push('revived');
     if (ev.t === 'trigger' && ev.uid === uid) c.push('triggering');
+    // The bolt emblem is what Prankster, Anticipation, Rest and Moxie share, so it glows when one of them triggers.
+    if (ev.t === 'trigger' && ev.uid === uid && ['prankster', 'anticipation', 'rest', 'moxie'].includes(ev.what)) c.push('bolt-lit');
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {

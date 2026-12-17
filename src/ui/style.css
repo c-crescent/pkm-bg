@@ -467,6 +467,9 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .emblems { --room: .46; --m: min(calc(var(--w) * .29), calc(var(--w) * var(--room) / var(--e))); position: absolute; left: 0; right: 0; bottom: calc(var(--w) * -.12 - 2px); display: flex; justify-content: center; pointer-events: none; }
 .wide .emblems { --room: .42; }
 .emblem { flex: none; width: var(--m); height: var(--m); filter: drop-shadow(0 1px 2px #000a); }
+/* A gentle glow on the bolt when its effect triggers. */
+.card.bolt-lit .emblem.e-trigger { animation: bolt-lit .7s ease-out; }
+@keyframes bolt-lit { 0% { filter: drop-shadow(0 1px 2px #000a) brightness(1); } 25% { filter: drop-shadow(0 0 .35em #ffe35a) drop-shadow(0 0 .15em #fff3a0) brightness(1.35); } 100% { filter: drop-shadow(0 1px 2px #000a) brightness(1); } }
 .edge-icon { --w: 2em; display: inline-block; position: relative; width: 1.7em; height: 1.7em; margin-right: .35em; vertical-align: middle; }
 .edge-icon.mini { width: var(--w); height: calc(var(--w) / .74); margin: .3em .65em .3em .3em; border: 2px solid #55648f; border-radius: calc(var(--w) * .1); background: #242a3d; }
 
