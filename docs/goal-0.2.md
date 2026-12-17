@@ -49,6 +49,8 @@
 
 19. **Rebase on Battlegrounds mechanics first.** All 11 types are built from their tribe's mechanics, in Battlegrounds terms; the Pokémon themes and specifics are sprinkled back in afterwards. The working sheet is [types-bg.md](types-bg.md).
 
+20. **The MVP's 5 types are Fire, Water, Grass, Fighting and Dark,** plus Normal and their Dragons. Psychic leaves the MVP.
+
 ## What this changes
 
 ### 1. The type chart goes
@@ -100,6 +102,5 @@ In 0.2 **an evolution keeps its previous stage's effects and adds one different 
 
 ## Open questions
 
-1. **The MVP's 5 types:** to be decided (the user said TBD).
-2. **Cores from the tribes:** drafted in [types-bg.md](types-bg.md), with its own open questions.
-3. **Still orphaned:** Sweep, Moxie, Magic Guard and Training.
+1. **Cores from the tribes:** drafted in [types-bg.md](types-bg.md). Settling them one type at a time, Normal first.
+2. **Still orphaned:** Sweep, Moxie, Magic Guard and Training.
