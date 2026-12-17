@@ -54,9 +54,9 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons), the Poochyena tokens to Bug (Beasts) and money to Flying (Pirates).
 
-## Normal (draft mapping, in progress)
+## Normal (draft mapping)
 
-21 cards at 2-3-4-5-4-3. The user gives the mechanics and picks the Pokémon. An evolution keeps its previous stage's effect and adds the one listed.
+21 cards at 2-3-4-5-4-3; all but the 5 Badge 4 slots are mapped. The user gives the mechanics and picks the Pokémon. An evolution keeps its previous stage's effect and adds the one listed.
 
 | Badge | Mechanic | Pokémon |
 |---|---|---|
@@ -67,13 +67,13 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | 2/1. Aftermath: give a friendly minion Divine Shield. | Audino |
 | 3 | Deadly Spore | Zangoose |
 | 3 | Iron Groundskeeper, plus Munchlax's effect | Snorlax |
-| 3 | Intrepid Botanist | *open* |
+| 3 | Intrepid Botanist | Farfetch'd |
 | 3 | 1/5. Avenge (3): give adjacent minions +2/+2 permanently. | Kangaskhan |
 | 4 | Support for the 5 tribes in the lobby; rotates with the lobby (later) | *later* (5 slots) |
 | 5 | Brann Bronzebeard | Drampa |
-| 5 | Drakkari Enchanter | *open* |
+| 5 | Drakkari Enchanter | Castform |
 | 5 | Titus Rivendare | Ditto |
 | 5 | Leeroy the Reckless | Bouffalant |
 | 6 | Balinda Stonehearth | Oranguru |
 | 6 | Rodeo Performer | Tauros |
-| 6 | 10/10. Battlecry: get a random Tier 5 minion. | *open* |
+| 6 | 10/10. Battlecry: get a random Tier 5 minion. | Regigigas |
