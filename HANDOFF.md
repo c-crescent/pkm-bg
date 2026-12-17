@@ -67,7 +67,7 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 ## Goal for 0.2
 
-Rebased 2026-12-18. The user decided: **no type advantage** (no ×2, no triangles), **11 types + neutral**, **more unique types, and evolutions with their own effects instead of bigger numbers**, and **trainer skills change later**. See `docs/goal-0.2.md`, including its open questions. It reopens the type chart, the rotation and the evolution rule; nothing else is decided until the user picks.
+Rebased 2026-12-18 in two rounds. Decided: no type advantage; Steel splits from Ground; Dragon is no longer a type (Dragons are dual-type late-game bosses of other types); 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; evolutions keep the previous stage and add a different effect; tripling a final always gives Shiny (no Megas, G-Max or regional forms); trainer skills later; work starts with Normal. See `docs/goal-0.2.md` and its open questions.
 
 ## Next work (suggested)
 

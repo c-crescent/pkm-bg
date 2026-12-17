@@ -10,6 +10,16 @@
 3. **Types are more mechanically unique, and evolutions stop being bigger numbers.** An evolution is an upgrade with its own effect, not a longer copy of its previous stage.
 4. **Trainer skills change later.** They're out of 0.2's scope, even where a type change makes one stale.
 
+### Round 2 (2026-12-18)
+
+5. **Steel splits out of Ground** and becomes its own type.
+6. **Dragon is no longer a type.** Every Dragon Pokémon is a dual type with another type, and acts as a **late-game boss for that type**. Dragon's item core goes with it.
+7. **Rotation: 5 types per lobby,** plus Normal in every lobby.
+8. **MVP: 5 types + Normal, plus the Dragons** that belong to those 5.
+9. **Evolution rule: an evolution keeps its previous stage's effects, then adds another, different effect.** It's always better than its previous stage. The added effect is a new effect, not bigger numbers or a stronger copy of a clause, so basics stay short and simple.
+10. **Shiny is the only upgrade past a final.** Tripling a final always gives a Shiny. Megas, G-Max forms and regional forms are removed.
+11. **Work starts with Normal,** because it's in every lobby and has to support every type's mechanic in some way.
+
 ## What this changes
 
 ### 1. The type chart goes
@@ -63,11 +73,11 @@ In 0.2 each stage keeps its line's theme and the type's core, but **its text doe
 
 ## Open questions
 
-1. **The 11th type:** which group splits? Steel out of Ground, Ghost out of Psychic, Poison out of Dark, Bug out of Grass, Ice out of Water, or Fairy out of Psychic.
-2. **Dragon:** becomes a full rotating type (default), or stays neutral beside Normal (then 10 + 2, so a 12th split is needed)?
-3. **Rotation:** how many of the 11 types per lobby? For example 5 (like BG's 5 tribes), or all 11 at once.
-4. **MVP size:** keep 6 types + Normal and add the new types later, or bring in the 11th type (or Electric, Ground and Flying) now?
-5. **Evolution rule:** (a) each stage gets a new effect on its line's theme; (b) evolving also lets you pick one of a few upgrades; (c) some lines get their own evolution reward instead of a Present; (d) a mix.
-6. **Strength floor:** must an evolution be at least as strong as its previous stage, or only worth at least as much as the copies it used?
-7. **Shiny:** keep "double everything", or give it a unique upgrade per card like Megas?
-8. **Order of work:** rewrite every type in 0.2, or start with one (Fire first, as in the type rework)?
+Answered in round 2: the 11th type (Steel), Dragon, rotation, MVP size, the evolution rule, the strength floor, Shiny and where to start.
+
+1. **Type count:** with Dragon gone and Steel added, there are 10 types besides Normal (Fire, Water, Grass, Electric, Psychic, Fighting, Dark, Ground, Steel, Flying). Is 10 + Normal right, or does another group split to make 11?
+2. **The 5 MVP types:** the MVP has 6 today (Fire, Water, Grass, Psychic, Fighting, Dark). Which one goes, or does Steel come in?
+3. **Pure Dragons:** Dratini, Dragonair, Axew, Fraxure, Haxorus and Druddigon have no second type in the game. Which type does each boss join? (Dragonite is Dragon/Flying, and Flying is post-MVP.)
+4. **"Dragon" on cards:** does it stay as a tag that cards can name ("your Dragons"), or is it only flavor?
+5. **Shiny:** still "double everything", as today?
+6. **Rare Candy on a final:** makes it Shiny, with no Present?
