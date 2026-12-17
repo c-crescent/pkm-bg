@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1 (2026-12-17)
+
+### Added
+- Dragged cards follow the mouse or finger. The row closes up behind them, the board parts to show where a Pokémon will land, and a card that is put back glides to its old place.
+- A menu under the player list, with New game and a placeholder Pokédex.
+- Each player's last 5 combats, on hover or in the window a click opens.
+
+### Changed
+- The log is now behind a button on the player list, takes the list's place and shows every entry.
+- Buying a card closes up its place in the shop.
+- Clicking a player shows their most common Pokémon type instead of their board.
+- AI players take their turns as yours opens, so what you see of them is current. They also get first pick from the shared pool.
+
 ## 0.1.0-alpha (2026-12-17)
 
 The first alpha: a playable browser prototype of the fan-made, non-commercial Pokémon auto battler.

@@ -305,3 +305,40 @@ describe('Boxed cards (Sabrina)', () => {
     expect(p.board.map(u => u.card)).toContain(name);
   });
 });
+
+describe('fight history', () => {
+  it('keeps each player\'s last 5 combats, seen from their own side', () => {
+    const { g } = newGame(3);
+    let last = g.endTurn(aiTurn);
+    for (let i = 0; i < 6; i++) last = g.endTurn(aiTurn);
+    for (const p of g.alive()) {
+      expect(p.fights.map(f => f.turn)).toEqual([3, 4, 5, 6, 7]);
+    }
+    for (const pr of last) {
+      const a = g.players[pr.a].fights.at(-1)!;
+      expect(a.result).toBe(pr.result.winner === null ? 'drew' : pr.result.winner === 0 ? 'won' : 'lost');
+      if (pr.b === 'ghost') continue;
+      const b = g.players[pr.b].fights.at(-1)!;
+      expect(b.opponent).toBe(g.players[pr.a].name);
+      expect(b.result).toBe(a.result === 'drew' ? 'drew' : a.result === 'won' ? 'lost' : 'won');
+      expect(b.damage).toBe(a.damage);
+    }
+  });
+});
+
+describe('AI turns as a turn opens', () => {
+  it('fills the AI boards before End turn, and does not let them move twice', () => {
+    const { g } = newGame(3);
+    g.playAI(aiTurn);
+    const others = g.players.slice(1);
+    expect(others.every(p => p.board.length > 0)).toBe(true);
+    const before = others.map(p => [p.gold, p.board.map(u => u.uid)]);
+    let calls = 0;
+    g.playAI(() => { calls++; });
+    g.endTurn(() => { calls++; });
+    expect(calls).toBe(0);
+    expect(others.map(p => p.board.map(u => u.uid))).toEqual(before.map(b => b[1]));
+    g.playAI(() => { calls++; });
+    expect(calls).toBe(g.alive().length - 1);
+  });
+});

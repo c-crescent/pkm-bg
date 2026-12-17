@@ -75,7 +75,7 @@ export class Game {
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], counters: {}, turn: {}, powerUses: 0,
-        lastOpponents: [], lastOpponentBoard: [], pending: [],
+        lastOpponents: [], lastOpponentBoard: [], fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
       });
@@ -208,11 +208,26 @@ export class Game {
     this.phase = 'recruit';
   }
 
+  /**
+   * The AI players' recruit turns. The browser game calls this as a turn opens, so their boards are
+   * current while you play. endTurn runs any that haven't moved.
+   */
+  playAI(ai: (g: Game, p: Player) => void) {
+    if (this.phase !== 'recruit') return;
+    for (const p of this.alive()) {
+      if (p.human || p.turn.moved) continue;
+      ai(this, p);
+      while (p.pending.length) this.choose(p.id, 0);
+      p.turn.moved = 1;
+    }
+    this.checkOver(); // Recoil can be lethal.
+  }
+
   /** Ends the recruit phase for everyone: AI turns, End of Turn effects, combat. */
   endTurn(ai?: (g: Game, p: Player) => void): Pairing[] {
     if (this.phase !== 'recruit') return [];
     for (const p of this.alive()) {
-      if (!p.human && ai) ai(this, p);
+      if (!p.human && ai && !p.turn.moved) ai(this, p);
       while (p.pending.length) this.choose(p.id, 0);
     }
     // End of Turn (Rest)
@@ -327,6 +342,8 @@ export class Game {
       if (res.winner === 1) { this.damage(a, dmg); damageTo = a.id; }
       a.lastOpponents = [...a.lastOpponents, b === 'ghost' ? -1 : b.id].slice(-2);
       a.lastOpponentBoard = sideB.units.map(u => u.card);
+      this.noteFight(a, sideB.name, res.winner === null ? null : res.winner === 0, damageTo === null ? 0 : dmg);
+      if (b !== 'ghost') this.noteFight(b, a.name, res.winner === null ? null : res.winner === 1, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') { b.lastOpponents = [...b.lastOpponents, a.id].slice(-2); b.lastOpponentBoard = a.board.map(u => u.card); }
       out.push({ a: a.id, b: b === 'ghost' ? 'ghost' : b.id, result: res, damageTo, damage: res.winner === null ? 0 : dmg, vitals });
     }
@@ -336,6 +353,10 @@ export class Game {
     }
     this.eliminateDead();
     return out;
+  }
+
+  private noteFight(p: Player, opponent: string, won: boolean | null, damage: number) {
+    p.fights = [...p.fights, { turn: this.turn, opponent, result: won === null ? 'drew' as const : won ? 'won' as const : 'lost' as const, damage }].slice(-5);
   }
 
   private damage(p: Player, n: number) {

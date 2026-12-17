@@ -114,6 +114,9 @@ export interface PlayerStats {
   plays: number;
 }
 
+/** One combat from a player's side. `damage` is what the loser took: 0 for a draw or a win over the ghost. */
+export interface Fight { turn: number; opponent: string; result: 'won' | 'lost' | 'drew'; damage: number }
+
 export interface Player {
   id: number;
   name: string;
@@ -145,6 +148,8 @@ export interface Player {
   powerUses: number;
   lastOpponents: number[];
   lastOpponentBoard: string[];
+  /** The latest combats, oldest first. */
+  fights: Fight[];
   pending: Pending[];
   stats: PlayerStats;
   difficulty: 'normal';

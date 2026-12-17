@@ -4,7 +4,7 @@ import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { RULES, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type HandCard, type Keyword, type Player, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type Keyword, type Player, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -27,7 +27,7 @@ type Detail =
   | { kind: 'gem' }
   | { kind: 'trainer'; name: string };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** A player's recent combats, shown under their trainer. */ fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 const app = document.getElementById('app')!;
@@ -274,6 +274,15 @@ function holdForKeywords(el: HTMLElement) {
   el.addEventListener('click', e => { if (held) { held = false; e.stopImmediatePropagation(); } }, true);
 }
 
+/** A player's last five combats, newest first. */
+function fightList(fights: Fight[]) {
+  return h('div', { class: 'fights' }, h('h4', {}, 'Last 5 combats'),
+    fights.length ? [...fights].reverse().map(f => h('div', { class: `fight ${f.result}` },
+      h('span', { class: 'muted' }, `T${f.turn}`), h('b', {}, f.result[0].toUpperCase() + f.result.slice(1)), h('span', { class: 'foe-of' }, `vs ${f.opponent}`),
+      h('span', {}, f.damage ? `${f.result === 'won' ? '+' : '−'}${f.damage}` : '')))
+      : h('div', { class: 'muted' }, 'None yet'));
+}
+
 /** Everything on the card that can hold a keyword: its text, plus what it gained or was taught. */
 function notesFor(d: Detail) {
   if (d.kind === 'gem') return [];
@@ -301,7 +310,9 @@ function openPop(el: HTMLElement, pinned: boolean) {
   if (info.kwOnly && !boxes.length) return closePop();
   pop = { key: el.dataset.key!, pinned };
   popEl.className = `open ${pinned ? 'pinned' : ''}`;
-  const main = info.kwOnly ? null : h('div', { class: 'pop-main' }, fullCard(info.detail), pinned && info.actions?.length
+  const shown = info.kwOnly ? null : fullCard(info.detail);
+  if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
+  const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
     ? h('div', { class: 'pop-actions' }, info.actions.map(a => h('button', { class: a.main ? 'main-action' : '', onclick: () => { closePop(); a.run(); } }, a.label))) : null);
   const notes = h('div', { class: 'pop-notes' }, h('div', { class: 'pop-col' }, boxes));
   popEl.replaceChildren(main ?? '', boxes.length ? notes : '');
@@ -372,10 +383,6 @@ addEventListener('resize', closePop);
 const FLIGHT = 380;
 /** Where the card being dragged was let go: a flight starts there, not where the card came from. */
 let dropAt: { x: number; y: number } | null = null;
-document.addEventListener('drop', e => {
-  dropAt = { x: e.clientX, y: e.clientY };
-  setTimeout(() => { dropAt = null; });
-}, true);
 /** Cards still in the air: a hand card, or the uid of a board Pokémon. */
 const inFlight = new Set<HandCard | number>();
 type Landing = HandCard | number;
@@ -398,9 +405,9 @@ function liftCard(el: Element | null | undefined) {
 /** A card to float over the page, at the size it has now. */
 function copyCard(el: HTMLElement, width = el.offsetWidth) {
   const copy = el.cloneNode(true) as HTMLElement;
-  copy.classList.remove('pickable', 'dim', 'active', 'dragging', 'selected', 'arrived', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
+  copy.classList.remove('pickable', 'dim', 'active', 'held', 'selected', 'arrived', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
   copy.classList.add('flying');
-  for (const a of ['data-key', 'data-deal', 'draggable', 'style']) copy.removeAttribute(a);
+  for (const a of ['data-key', 'data-deal', 'data-grab', 'data-slide', 'style']) copy.removeAttribute(a);
   copy.style.setProperty('--w', `${width}px`);
   return copy;
 }
@@ -427,8 +434,8 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
 
 /** Buys from the shop, and flies the card into the hand. */
 function buy(kind: 'shop' | 'itemShop', i: number) {
-  const slot = kind === 'shop' ? i : me().shop.length + 1 + i; // Items sit after the divider.
-  const from = liftCard(app.querySelectorAll('.shop .row > *')[slot]);
+  const slot = kind === 'shop' ? me().shop[i] : me().itemShop[i];
+  const from = liftCard(slot && app.querySelector(`[data-deal="slot-${slot.id}"]`));
   const before = new Set(me().hand);
   act(kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i));
   const got = me().hand.find(c => !before.has(c));
@@ -605,67 +612,185 @@ function flowBanner(): HTMLElement | null {
 
 // ───────────────────────── drag and drop ─────────────────────────
 type DragData = { from: 'hand'; idx: number } | { from: 'board'; idx: number } | { from: 'shop'; idx: number } | { from: 'itemShop'; idx: number };
+/** What a card needs to be picked up, by mouse or finger. */
 function draggable(d: DragData) {
   return {
-    draggable: 'true',
-    ondragstart: (e: DragEvent) => {
-      if (pointer.touch) return e.preventDefault(); // Fingers are handled below, the same on every phone.
-      drag = d; closePop(); e.dataTransfer?.setData('text/plain', 'x'); (e.target as HTMLElement).classList.add('dragging');
-    },
-    // A card that was put back stays on screen as it is, so take its fade off.
-    ondragend: (e: DragEvent) => { (e.target as HTMLElement).classList.remove('dragging'); endDrag(); },
+    'data-grab': true,
     onpointerdown: (e: PointerEvent) => {
-      if (ui.view === 'recruit' && e.pointerType !== 'mouse' && e.isPrimary) press = { d, el: e.currentTarget as HTMLElement, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null };
+      if (ui.view === 'recruit' && e.isPrimary && e.button === 0 && !press?.held) press = { d, el: e.currentTarget as HTMLElement, id: e.pointerId, x: e.clientX, y: e.clientY, held: null };
     },
     oncontextmenu: (e: Event) => { if (pointer.touch) e.preventDefault(); }, // A long press is not a right click.
   };
 }
 function unlight() { document.querySelectorAll('.drop-hot').forEach(x => x.classList.remove('drop-hot')); }
-function endDrag() { drag = null; unlight(); }
-// Touch screens don't drag and drop reliably, so a finger drives the same drop zones by hand: a copy
-// of the card follows it, and whatever is underneath gets the events a mouse drag would send.
-const SLOP = 8;
-/** A finger down on a card that can be dragged. It becomes a drag, with a ghost, once it moves. */
-let press: { d: DragData; el: HTMLElement; id: number; x: number; y: number; ghost: HTMLElement | null } | null = null;
+
+// A held card leaves its place: a copy follows the pointer and the row closes up behind it. On the
+// board, the other cards part where it would land. Drop zones get the events `sendDrag` makes up.
+const SLOP = 8, SLIDE = 180, GLIDE = 220;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** What a card is, however the screen is rebuilt around it: a board uid, or the hand card or shop slot itself. */
+type Ref = number | object;
+interface Held { ghost: HTMLElement; ref: Ref; left: number; top: number; w: number; h: number }
+/** A pointer down on a card that can be dragged. It holds the card once it moves. */
+let press: { d: DragData; el: HTMLElement; id: number; x: number; y: number; held: Held | null } | null = null;
+/** Where on the board the held Pokémon would land, counted without it. */
+let gapAt: number | null = null;
+/** Cards on their way home after being let go. */
+const gliding = new Map<Ref, DragData>();
 let swallowClick = false;
 
-/** Sends a drag event to whatever is under the finger. */
+const refOf = (d: DragData): Ref => (d.from === 'hand' ? me().hand[d.idx] : d.from === 'board' ? me().board[d.idx].uid : d.from === 'shop' ? me().shop[d.idx]! : me().itemShop[d.idx]!);
+function cardOf(d: DragData, ref: Ref): HTMLElement | null {
+  if (d.from === 'board') return app.querySelector<HTMLElement>(`[data-key="board-${ref}"]`);
+  if (d.from === 'hand') return app.querySelectorAll<HTMLElement>('.hand .row > .card:not(.gap)')[me().hand.indexOf(ref as HandCard)] ?? null;
+  return app.querySelector<HTMLElement>(`[data-deal="slot-${(ref as { id: number }).id}"]`);
+}
+
+/** Makes a change to the rows, then slides every card from where it was to where it now is. */
+function slide(change: () => void) {
+  const items = () => [...app.querySelectorAll<HTMLElement>('.row.fit > :is([data-key], [data-deal], [data-slide])')];
+  const id = (el: HTMLElement) => el.dataset.deal ?? el.dataset.key ?? el.dataset.slide!;
+  const before = new Map(items().filter(el => el.offsetWidth).map(el => [id(el), el.getBoundingClientRect().left]));
+  change();
+  for (const el of items()) {
+    for (const a of el.getAnimations()) if (a.id === 'slide') a.cancel();
+    const was = before.get(id(el));
+    if (was === undefined || !el.offsetWidth || still()) continue;
+    const dx = was - el.getBoundingClientRect().left;
+    if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out', id: 'slide' });
+  }
+}
+
+const boardRow = () => app.querySelector<HTMLElement>('.field > .board .board-row');
+const boardCards = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>(':scope > .card:not(.held):not(.gap)')];
+const clearGap = () => app.querySelectorAll('.gap, .gap-slot').forEach(x => x.remove());
+
+/** Takes held and gliding cards out of the rows as drawn. Every render needs it again. */
+function applyHeld() {
+  clearGap();
+  for (const [ref, d] of gliding) cardOf(d, ref)?.classList.add('inflight');
+  if (!press?.held) return;
+  const el = cardOf(press.d, press.held.ref);
+  el?.classList.add('held');
+  if (press.d.from === 'board') el?.nextElementSibling?.classList.add('held'); // The spacer goes with it.
+  const row = boardRow();
+  if (row && gapAt !== null) {
+    const next = boardCards(row)[gapAt] ?? null;
+    row.insertBefore(h('div', { class: 'card gap' }), next);
+    row.insertBefore(h('div', { class: 'slot gap-slot' }), next);
+  }
+}
+
+/**
+ * The board position under the pointer, worked out from where the cards will settle rather than where
+ * they are mid-slide. It leans toward the current gap, so the cards don't flicker between two places.
+ */
+function gapUnder(e: PointerEvent): number | null {
+  const d = press!.d, ref = press!.held!.ref;
+  const unit = d.from === 'board' || (d.from === 'hand' && (ref as HandCard).kind === 'unit' && !g().isBoxed(ref as HandCard));
+  const row = boardRow();
+  if (!unit || !row || !document.elementFromPoint(e.clientX, e.clientY)?.closest('.field > .board')) return null;
+  const cards = boardCards(row), k = cards.length;
+  if (k >= RULES.boardSize) return null;
+  if (!k) return 0;
+  const spacer = row.querySelector<HTMLElement>(':scope > .slot:not(.held):not(.gap-slot)')!;
+  const pitch = cards[0].offsetWidth + spacer.offsetWidth + 2 * parseFloat(getComputedStyle(row).columnGap);
+  const r = row.getBoundingClientRect();
+  const at = (e.clientX - r.left - r.width / 2) / pitch + k / 2;
+  return gapAt !== null && gapAt <= k && Math.abs(at - gapAt) < .65 ? gapAt : Math.max(0, Math.min(k, Math.round(at)));
+}
+
+/** Sends a drag event to whatever is under the pointer. True if a drop zone takes it. */
 function sendDrag(type: 'dragover' | 'drop', e: PointerEvent) {
   const under = document.elementFromPoint(e.clientX, e.clientY);
   return under?.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })) === false;
 }
-function cancelPress() {
-  if (!press) return;
-  if (press.ghost) { press.ghost.remove(); press.el.classList.remove('dragging'); endDrag(); }
-  press = null;
+
+function pickUp(e: PointerEvent) {
+  const p = press!;
+  closePop();
+  const r = p.el.getBoundingClientRect(), w = p.el.offsetWidth, ht = p.el.offsetHeight;
+  const left = r.left + r.width / 2 - w / 2, top = r.top + r.height / 2 - ht / 2;
+  const ghost = copyCard(p.el);
+  ghost.classList.replace('flying', 'dragged');
+  Object.assign(ghost.style, { left: `${left}px`, top: `${top}px` });
+  document.body.append(ghost);
+  document.body.classList.add('holding');
+  drag = p.d;
+  slide(() => {
+    p.held = { ghost, ref: refOf(p.d), left, top, w, h: ht };
+    applyHeld();
+    gapAt = gapUnder(e);
+    applyHeld();
+  });
 }
+
+/** The let-go card goes to where it now belongs, or fades if it was used up. */
+function settle(d: DragData, { ghost, ref, left, top, w, h: ht }: Held) {
+  const home = cardOf(d, ref);
+  if (still() || (!home && document.querySelector('.card.flying'))) return ghost.remove(); // A flight has taken over.
+  if (!home) {
+    ghost.animate([{ opacity: 1 }, { transform: `${ghost.style.transform} scale(.4)`, opacity: 0 }], { duration: GLIDE, fill: 'forwards' }).onfinish = () => ghost.remove();
+    return;
+  }
+  const r = home.getBoundingClientRect();
+  gliding.set(ref, d);
+  home.classList.add('inflight');
+  const to = `translate(${r.left + r.width / 2 - left - w / 2}px, ${r.top + r.height / 2 - top - ht / 2}px) scale(${home.offsetWidth / w})`;
+  ghost.animate([{ transform: ghost.style.transform }, { transform: to }], { duration: GLIDE, easing: 'ease-out', fill: 'forwards' }).onfinish = () => {
+    ghost.remove();
+    gliding.delete(ref);
+    cardOf(d, ref)?.classList.remove('inflight');
+  };
+}
+
+/** Ends a drag. With the pointer's last event, the card is dropped there; without, it goes home. */
+function letGo(e?: PointerEvent) {
+  const p = press;
+  press = null;
+  if (!p?.held) return;
+  const held = p.held;
+  swallowClick = true; // Letting go is not also a tap.
+  document.body.classList.remove('holding');
+  if (ui.view !== 'recruit') { held.ghost.remove(); drag = null; gapAt = null; return; }
+  slide(() => {
+    const at = gapAt;
+    gapAt = null;
+    clearGap();
+    app.querySelectorAll('.held').forEach(x => x.classList.remove('held'));
+    if (e) {
+      const r = held.ghost.getBoundingClientRect();
+      dropAt = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      dropPos = at;
+      // Only a zone that takes the dragover gets the drop.
+      if (sendDrag('dragover', e)) sendDrag('drop', e);
+      dropAt = dropPos = null;
+    }
+    drag = null;
+    unlight();
+    settle(p.d, held);
+  });
+}
+
 document.addEventListener('pointermove', e => {
   if (!press || e.pointerId !== press.id) return;
   const dx = e.clientX - press.x, dy = e.clientY - press.y;
-  if (!press.ghost) {
+  // The button came up somewhere we didn't hear about it.
+  if (e.pointerType === 'mouse' && !e.buttons) return letGo();
+  if (!press.held) {
     if (Math.hypot(dx, dy) < SLOP) return;
-    closePop();
-    const r = press.el.getBoundingClientRect();
-    press.ghost = copyCard(press.el);
-    Object.assign(press.ghost.style, { left: `${r.left}px`, top: `${r.top}px` });
-    document.body.append(press.ghost);
-    press.el.classList.add('dragging');
-    drag = press.d;
+    pickUp(e);
   }
-  press.ghost.style.transform = `translate(${dx}px, ${dy}px)`;
+  press.held!.ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+  const at = gapUnder(e);
+  if (at !== gapAt) slide(() => { gapAt = at; applyHeld(); });
   unlight();
   sendDrag('dragover', e);
 });
-document.addEventListener('pointerup', e => {
-  if (!press || e.pointerId !== press.id) return;
-  if (press.ghost) {
-    swallowClick = true; // Letting go is not also a tap.
-    // As with a mouse, only a zone that took the last dragover gets the drop.
-    if (sendDrag('dragover', e)) sendDrag('drop', e);
-  }
-  cancelPress();
-});
-document.addEventListener('pointercancel', e => { if (press?.id === e.pointerId) cancelPress(); });
+document.addEventListener('pointerup', e => { if (press?.id === e.pointerId) letGo(e); });
+document.addEventListener('pointercancel', e => { if (press?.id === e.pointerId) letGo(); });
+document.addEventListener('contextmenu', e => { if (press?.held) { e.preventDefault(); letGo(); } });
+addEventListener('blur', () => letGo());
 document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
 document.addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); } }, true);
 
@@ -696,11 +821,11 @@ document.addEventListener('drop', e => {
   if (d.from === 'shop' || d.from === 'itemShop') buy(d.from, d.idx);
 });
 
-function dropOnBoard(pos: number) {
-  return (d: DragData) => {
-    if (d.from === 'board') return act(g().move(0, d.idx, pos > d.idx ? pos - 1 : pos));
-    if (d.from === 'hand') return startPlay(d.idx, pos);
-  };
+/** The gap the card was let go over, for the board's drop. */
+let dropPos: number | null = null;
+function dropOnBoard(d: DragData) {
+  if (d.from === 'board') { if (dropPos !== null) act(g().move(0, d.idx, dropPos)); return; }
+  if (d.from === 'hand') return startPlay(d.idx, dropPos ?? undefined);
 }
 
 // ───────────────────────── screens ─────────────────────────
@@ -749,8 +874,13 @@ function lobby() {
     last.set(pr.a, res);
     if (pr.b !== 'ghost') last.set(pr.b, pr.result.winner === null ? 'draw' : pr.result.winner === 1 ? `beat ${name(pr.a)}` : `lost to ${name(pr.a)}`);
   }
-  return h('div', { class: 'lobby' },
-    h('h4', {}, `Turn ${g().turn}`, h('button', { class: 'small ghost log-btn', onclick: () => { ui.log = true; render(); } }, 'Log')),
+  // The log takes the player list's place. It is switched on the page itself, not by a render,
+  // because combat keeps this panel as it was so that nothing gives the result away.
+  const toggle = h('button', { class: 'small ghost log-btn', onclick: () => showLog(!ui.log) });
+  const log = h('div', { class: 'log' }, [...me().log].reverse().map(l => h('div', {}, l)));
+  const el = h('div', { class: 'lobby' },
+    h('h4', {}, `Turn ${g().turn}`, toggle),
+    log,
     ps.map(p => inspectable(h('div', {
       class: `lobby-row ${p.alive ? '' : 'dead'} ${p.human ? 'me' : ''}`,
       onclick: () => { ui.peek = p.id; render(); },
@@ -758,8 +888,54 @@ function lobby() {
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
     h('div', { class: 'lobby-meta' }, `${p.trainer || 'Choosing…'} · B${p.badge}`),
     h('div', { class: 'hpbar' }, h('div', { class: 'hpfill', style: { width: `${Math.max(0, p.hp) / RULES.startHp * 100}%` } }), h('span', {}, `${Math.max(0, p.hp)}${p.armor ? ` +${p.armor}` : ''}`)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer } }, false)),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, fights: [...p.fights] }, false)),
   );
+  markLog(el);
+  return el;
+}
+
+function markLog(lobby: Element) {
+  lobby.classList.toggle('show-log', ui.log);
+  lobby.querySelector('.log-btn')!.textContent = ui.log ? 'Players' : 'Log';
+}
+function showLog(on: boolean) {
+  ui.log = on;
+  const el = app.querySelector('.lobby');
+  if (el) { markLog(el); el.scrollTop = 0; }
+}
+
+/** Below the player list. Leaving a game takes a second press, since it can't be undone. */
+function menu() {
+  let armed = 0;
+  const quit = h('button', {
+    onclick: () => {
+      if (armed) { clearTimeout(armed); return leaveGame(); }
+      quit.textContent = 'Quit this one?';
+      quit.classList.add('armed');
+      armed = window.setTimeout(() => { armed = 0; quit.textContent = 'New game'; quit.classList.remove('armed'); }, 3000);
+    },
+  }, 'New game');
+  return h('div', { class: 'menu' }, quit, h('button', { onclick: () => toast('The Pokédex is not built yet.') }, 'Pokédex'));
+}
+
+/** Back to the title screen, with a fresh seed and nothing left over from the last game. */
+function leaveGame() {
+  stopCombat();
+  clearCombatFx();
+  clearTimeout(ui.picked?.timer);
+  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, peek: null, log: false, toast: '' });
+  ui.money.turn = 0;
+  render();
+}
+
+/** All a player gives away about their board: the type most of it shares. A dual type counts for both. */
+function favoriteType(p: Player) {
+  const count = new Map<string, number>();
+  for (const u of p.board) for (const t of card(u.card).types) count.set(t, (count.get(t) ?? 0) + 1);
+  const most = Math.max(...count.values());
+  const top = [...count.keys()].filter(t => count.get(t) === most);
+  return h('div', { class: 'detail-row' }, h('span', { class: 'muted' }, 'Most common type'),
+    !top.length ? h('span', {}, 'None yet') : top.length > 1 ? h('span', { class: 'type mixed' }, 'Mixed') : typeChips(top));
 }
 
 function peekModal() {
@@ -769,15 +945,9 @@ function peekModal() {
     h('div', { class: 'modal', onclick: (e: Event) => e.stopPropagation() },
       h('h3', {}, `${p.name} — ${p.trainer}, Badge ${p.badge}`),
       h('div', { class: 'muted' }, h('b', {}, `${trainer(p.trainer).power}: `), trainer(p.trainer).text),
-      h('div', { class: 'row' }, p.board.length ? p.board.map(u => unitCard(u, 'board')) : h('div', { class: 'muted' }, 'Empty board')),
+      favoriteType(p),
+      fightList(p.fights),
       h('button', { onclick: () => { ui.peek = null; render(); } }, 'Close')));
-}
-
-function logList() { return [...me().log].slice(-12).reverse().map(l => h('div', {}, l)); }
-function logModal() {
-  if (!ui.log) return null;
-  const close = () => { ui.log = false; render(); };
-  return h('div', { class: 'modal-back', onclick: close }, h('div', { class: 'modal log-modal' }, h('h3', {}, 'Log'), h('div', {}, logList()), h('button', { onclick: close }, 'Close')));
 }
 
 function handDetail(hc: HandCard): Detail {
@@ -801,9 +971,7 @@ function finishPick() {
   ui.picked = null;
   if (ui.view === 'trainer') {
     g().pickTrainer(0, g().offers[0][i]);
-    ui.view = 'recruit';
-    startTimer();
-    return render();
+    return openTurn();
   }
   const before = new Set(me().hand);
   const result = g().choose(0, i);
@@ -914,22 +1082,20 @@ function recruitScreen() {
           extra: costCoin(game.buyCost(p, s)),
           props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); } },
         })
-        : h('div', { class: 'card empty' })),
-      h('div', { class: 'divider' }),
+        : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
+      h('div', { class: 'divider', 'data-slide': 'divider' }),
       items.map((s, i) => s
         ? itemCard(s.item, `item-${i}-${s.item}`, s.frozen ? 'iced' : '', { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })) }, undefined, true)
-        : h('div', { class: 'card empty item' })),
+        : unfilled ? h('div', { class: 'card empty item' }) : null),
     ));
 
   const boardSlots: HTMLElement[] = [];
-  const slot = (pos: number) => h('div', { class: 'slot', ...dropZone(dropOnBoard(pos), ontoBoard) });
-  boardSlots.push(slot(0));
+  const slot = () => h('div', { class: 'slot' });
+  boardSlots.push(slot());
   p.board.forEach((u, i) => {
     const valid = step === 'target' && f!.valid(u);
     const props = {
       ...(step ? {} : draggable({ from: 'board', idx: i })),
-      // Dropping on a card puts the new one just before it, so light that gap.
-      ...dropZone(dropOnBoard(i), ontoBoard, z => z.previousElementSibling),
       onclick: () => {
         if (step === 'target') { if (valid) flowPick('target', u.uid); return; }
         ui.selected = ui.selected === u.uid ? null : u.uid; render();
@@ -940,10 +1106,11 @@ function recruitScreen() {
       { label: ['Sell ', coin(`+${RULES.sellValue}`)], run: () => act(game.sell(0, u.uid)), main: true },
       ...(i < p.board.length - 1 ? [{ label: '▶', run: () => act(game.move(0, i, i + 1)) }] : []),
     ]));
-    boardSlots.push(slot(i + 1));
+    boardSlots.push(slot());
   });
   const sel = p.board.find(u => u.uid === ui.selected);
-  const board = h('div', { class: 'board', ...dropZone(dropOnBoard(p.board.length), ontoBoard, () => null) },
+  // Pokémon show where they'll land by parting the cards; an item lights the whole board.
+  const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Board ${p.board.length}/${RULES.boardSize}`,
       sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
@@ -971,11 +1138,11 @@ function recruitScreen() {
       }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? 'arrived' : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? 'active' : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
     })));
 
-  const side = h('div', { class: 'side' }, lobby(), h('div', { class: 'log' }, h('h4', {}, 'Log'), logList()));
+  const side = h('div', { class: 'side' }, lobby(), menu());
 
   return h('div', { class: 'recruit' },
     table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youPanel, flowBanner()),
-    ui.view === 'trainer' ? trainerModal() : pendingModal(p), peekModal(), logModal());
+    ui.view === 'trainer' ? trainerModal() : pendingModal(p), peekModal());
 }
 
 /** HP and armor. With `damage`, the hit from a lost fight: armor soaks it first, and a burst shows the number. */
@@ -1017,7 +1184,7 @@ const fainting = new Map<number, number>();
 let kept: HTMLElement[] = [];
 function keepTable() {
   kept = ['.side', '.hand', '.you'].map(q => app.querySelector<HTMLElement>(q)!);
-  kept.forEach(el => el.querySelectorAll('[draggable]').forEach(x => x.removeAttribute('draggable')));
+  kept.forEach(el => el.querySelectorAll('[data-grab]').forEach(x => x.removeAttribute('data-grab')));
   const power = kept[2].querySelector<HTMLButtonElement>('.power')!;
   power.disabled = true;
   const info = infos.get(power);
@@ -1120,10 +1287,16 @@ function finishCombat() {
 
 function afterCombat() {
   stopCombat();
-  ui.peek = null; ui.log = false;
+  ui.peek = null;
   const game = g();
   if (!me().alive || game.phase === 'over') { ui.view = 'over'; render(); return; }
-  ui.view = 'recruit';
+  openTurn();
+}
+
+/** A new recruit phase. The AI players make their moves at once, so the lobby shows what they have now. */
+function openTurn() {
+  g().playAI(aiTurn);
+  ui.view = g().phase === 'over' ? 'over' : 'recruit';
   startTimer();
   render();
 }
@@ -1207,7 +1380,7 @@ function overScreen() {
     h('h3', {}, finished ? 'Final standings' : 'Standings so far'),
     h('ol', { class: 'standings' }, standings.map(x => h('li', { class: x.human ? 'me' : '' }, `${x.name} (${x.trainer})${x.alive && !finished ? ' — still playing' : ''}`))),
     !finished ? h('button', { onclick: () => { for (let i = 0; i < 60 && game.phase === 'recruit'; i++) game.endTurn(aiTurn); render(); } }, 'Simulate the rest') : null,
-    h('button', { class: 'big', onclick: () => { ui.seed = Math.floor(Math.random() * 1e9); ui.view = 'title'; render(); } }, 'New game'),
+    h('button', { class: 'big', onclick: leaveGame }, 'New game'),
   );
 }
 
@@ -1222,10 +1395,11 @@ function render() {
     case 'combat': view = combatScreen(); break;
     default: view = overScreen();
   }
-  if (ui.view !== 'recruit') { cancelPress(); document.querySelectorAll('.flying').forEach(x => x.remove()); inFlight.clear(); }
+  if (ui.view !== 'recruit') { letGo(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
   const swapped = planTransition(view, old);
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
+  applyHeld();
   if (swapped) app.querySelector('.field > .shop > .zone-label')?.classList.add('swapped');
   refreshPop();
   updateTimer();
@@ -1243,6 +1417,8 @@ setInterval(() => {
   if (ui.view !== 'recruit' || !ui.timerOn || !ui.game) return;
   updateTimer();
   if (Date.now() >= ui.timerEnd) {
+    if (press?.held) return letGo();
+    if (gliding.size) return; // A card let go gets home before the turn ends.
     finishPick();
     while (me().pending.length) g().choose(0, me().pending[0].kind === 'discard' ? null : 0);
     endTurn();
@@ -1250,6 +1426,8 @@ setInterval(() => {
 }, 250);
 
 document.addEventListener('keydown', e => {
+  // Nothing may change the rows under a held card.
+  if (press?.held) { if (e.key === 'Escape') letGo(); return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
     if (e.key === 'r') act(g().reroll(0));
     if (e.key === 'f') act(g().freeze(0));
