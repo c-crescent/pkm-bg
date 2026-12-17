@@ -14,6 +14,8 @@
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests, reviews the 29 rule interpretations in `docs/prototype.md` §3, and decides on the balance findings below. **No card numbers were changed from the balance runs**; that's the user's call.
 
+- **Type rework (in progress):** every MVP type is being redesigned from the ground up, one at a time, starting with Fire. Decisions and open questions are in `docs/type-rework.md`. This reopens the locked mechanic matrix. **The design is complete and locked** (text and stats for all 137 cards, items, special forms, tokens, trainers), but untested. Next: build it in the game (see the last section there). No card data or code has changed for it yet. **Don't run AI games without the user's consent.**
+
 ## Run it
 
 ```bash

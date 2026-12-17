@@ -345,6 +345,8 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 
 ### 6.4 Mechanic identity matrix (LOCKED)
 
+> **Being reworked, one type at a time (from 2026-12-17).** See [type-rework.md](type-rework.md), which is newer than this section. The game still uses the matrix below.
+
 Uses the working terms from §6.3. Themed names come last.
 
 **Structure:**
