@@ -202,6 +202,8 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .lobby.show-log .lobby-row { display: none; }
 .menu { flex: none; display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
 .menu button { flex: 1; min-width: 0; padding: 7px 4px; }
+.menu button.on, .menu button.on:hover { background: #2f4f86; border-color: #6d9ef0; box-shadow: inset 0 0 0 1px #6d9ef0; }
+.menu button:disabled { opacity: .45; }
 .menu button.armed { background: var(--bad); border-color: #ff9dab; color: #fff; }
 .flow-banner { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; z-index: 5; box-shadow: 0 6px 20px #000a; background: #2f4f86; border: 1px solid #6d9ef0; border-radius: 10px; padding: 8px 12px; display: flex; gap: 10px; align-items: center; justify-content: center; font-weight: 600; }
 .flow-banner.low { top: auto; bottom: 0; }
@@ -256,6 +258,15 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 @keyframes wobble { 0%, 24%, 48%, 72% { transform: none; } 8%, 56% { transform: rotate(-24deg); } 16%, 32%, 64% { transform: rotate(24deg); } 40% { transform: rotate(-24deg); } 84% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes burst { 0% { filter: grayscale(.6); } 25% { filter: brightness(2.4) drop-shadow(0 0 12px #bfe6ff); transform: scale(1.12); } 100% { filter: none; transform: none; } }
 @keyframes unboxed { 0%, 50% { transform: none; box-shadow: 0 0 0 2px #7cc4ff; } 60% { transform: scale(1.12); box-shadow: 0 0 0 4px #dff3ff, 0 0 50px #7cc4ff; } 80% { transform: none; } 100% { box-shadow: 0 3px 10px #0006; } }
+
+/* ── Pokédex: the filters stay put and only the list scrolls ── */
+.dex { grid-row: span 3; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.dex-filters { flex: none; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.dex-filters div { display: flex; flex-wrap: wrap; gap: 4px; }
+.dex-list { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 16px; }
+.dex-list h4 { margin: 10px 0 0; }
+.dex-list .row { justify-content: flex-start; gap: 16px 14px; padding: 16px 4px 4px; }
+.dex-list .card { --w: max(70px, min(15vh, 9vw)); }
 
 /* ── Modals and toast ── */
 .modal-back { position: fixed; inset: 0; background: #000a; display: grid; place-items: center; z-index: 20; }
@@ -326,6 +337,13 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .log { font-size: 10px; }
   .menu { flex-direction: column; gap: 3px; padding: 3px; border-radius: 10px; }
   .menu button { font-size: 11px; padding: 3px; }
+  .dex { border-radius: 10px; }
+  .dex-filters { padding: 4px 6px; gap: 3px; }
+  .dex-filters div { gap: 2px; }
+  .dex-filters button.small { padding: 1px 4px; font-size: 10px; border-radius: 6px; }
+  .dex-list { padding: 0 6px 10px; }
+  .dex-list h4 { margin-top: 5px; font-size: 12px; }
+  .dex-list .row { gap: 12px 8px; padding-top: 12px; }
   .lobby-row { padding: 1px 5px; margin-bottom: 0; }
   .lobby-name { font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lobby .hpbar { height: 10px; }

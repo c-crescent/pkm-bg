@@ -28,7 +28,7 @@
 - **Evolution (§8):** triples with the Discover reward, stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
 - **All 137 cards, 5 special forms, 46 items and 9 trainers** have working effects. A test checks every card and item has one.
 - **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare money; avoids lethal Recoil.
-- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), targeting for effects that pick a friendly Pokémon, discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, game over with standings.
+- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), targeting for effects that pick a friendly Pokémon, discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations
 

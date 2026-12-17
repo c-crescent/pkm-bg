@@ -2,9 +2,9 @@
 import './style.css';
 import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { aiPickTrainer, aiTurn } from '../core/ai';
-import { RULES, card, item, trainer } from '../core/data';
+import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type Keyword, type Player, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type Keyword, type PType, type Player, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -48,6 +48,11 @@ const ui = {
   playing: null as number | null,
   peek: null as number | null,
   log: false,
+  /** The Pokédex, open in place of the field and hand. Its filters are kept while it is shut. */
+  dex: false,
+  dexType: 'All',
+  dexTier: 0,
+  dexScroll: 0,
   /** The option just picked in a Discover, while it lingers on screen. */
   picked: null as { i: number; at: number; timer: number } | null,
   /** Cards that just came out of a Discover, highlighted in the hand. */
@@ -96,9 +101,11 @@ function act(r: { ok: boolean; error?: string }) {
 // ───────────────────────── cards ─────────────────────────
 function typeChips(types: string[]) { return h('div', { class: 'types' }, types.map(t => h('span', { class: `type t-${t}` }, t))); }
 
+/** On while the Pokédex is drawn: its art loads as it is scrolled to. */
+let lazyArt = false;
 /** Tries each source in turn, then falls back to a text placeholder. */
 function art(sources: string[], alt: string, missing: string, cls = '') {
-  const img = h('img', { class: `sprite ${cls}`, alt, draggable: 'false', decoding: 'sync' }) as HTMLImageElement;
+  const img = h('img', { class: `sprite ${cls}`, alt, draggable: 'false', decoding: 'sync', loading: lazyArt ? 'lazy' : null }) as HTMLImageElement;
   let i = 0;
   img.onerror = () => { if (++i < sources.length) img.src = sources[i]; else img.replaceWith(h('div', { class: 'sprite missing' }, missing)); };
   img.onload = () => img.classList.toggle('pixel', img.naturalWidth <= 48);
@@ -236,6 +243,43 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   return h('div', { class: `full ${type ? `tb-${type}` : ''} ${cls}`, ...props },
     d.kind === 'item' ? tierGem(item(d.name).badge) : null,
     d.kind === 'trainer' ? null : h('div', { class: 'full-art small' }, itemArt(d.kind === 'item' ? d.name : GEM)), body);
+}
+
+// ───────────────────────── Pokédex ─────────────────────────
+const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Psychic', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Ground'];
+
+function showDex(on: boolean) {
+  ui.dex = on;
+  ui.flow = null; ui.selected = null;
+  closePop();
+  render();
+}
+
+/** Every card in this game's rotation, by tier: Pokémon first, then items. */
+function dexPanel() {
+  const t = ui.dexType, tier = ui.dexTier;
+  const inPlay = (type: PType) => g().rotation.includes(type) || NEUTRAL_TYPES.includes(type);
+  const pokemon = CARDS.filter(c => g().inRotation(c.name) && (t === 'All' || (c.types as string[]).includes(t)));
+  const items = ITEMS.filter(i => (i.kind !== 'Type' || inPlay(i.type!)) && (t === 'All' || t === 'Items' || i.type === t));
+  const filter = (label: string | number, on: boolean, pick: () => void, cls = '') =>
+    h('button', { class: `small ${on ? 'on' : ''} ${cls}`, 'aria-pressed': String(on), onclick: () => { pick(); ui.dexScroll = 0; render(); } }, label);
+
+  lazyArt = true;
+  const sections = [1, 2, 3, 4, 5, 6].filter(n => !tier || n === tier).map(n => {
+    const cards = [
+      ...pokemon.filter(c => c.badge === n).map(c => pokemonCard({ name: c.name, atk: c.atk, hp: c.hp, key: `dex-${c.name}`, info: { detail: { kind: 'card', name: c.name } } })),
+      ...items.filter(i => i.badge === n).map(i => itemCard(i.name, `dex-item-${i.name}`, '', {}, undefined, true)),
+    ];
+    return cards.length ? h('section', {}, h('h4', {}, `Tier ${n}`), h('div', { class: 'row' }, cards)) : null;
+  }).filter(Boolean);
+  lazyArt = false;
+
+  return h('div', { class: 'dex' },
+    h('div', { class: 'dex-filters' },
+      h('div', { role: 'group', 'aria-label': 'Type' }, ['All', ...DEX_TYPES, 'Items'].map(x => filter(x, t === x, () => { ui.dexType = x; }))),
+      h('div', { role: 'group', 'aria-label': 'Tier' }, [0, 1, 2, 3, 4, 5, 6].map(n => filter(n ? `Tier ${n}` : 'All tiers', tier === n, () => { ui.dexTier = n; })))),
+    h('div', { class: 'dex-list', onscroll: (e: Event) => { ui.dexScroll = (e.target as HTMLElement).scrollTop; if (pop?.pinned) closePop(); } },
+      sections.length ? sections : h('p', { class: 'muted' }, 'No cards match these filters.')));
 }
 
 // ───────────────────────── card popup ─────────────────────────
@@ -489,6 +533,7 @@ function sweepOut(cards: Measured, kind: Transition) {
  * True when the shop and the opponent are trading places.
  */
 function planTransition(next: HTMLElement, old: Measured) {
+  if (ui.dex) return false; // The shop is only covered, so it isn't dealt again when it comes back.
   const side = ui.view === 'combat' ? 'foe' : ui.view === 'recruit' || ui.view === 'trainer' ? 'shop' : null;
   const cards = farEls(next).map(el => el.dataset.deal!);
   const before = farCards, from = farSide;
@@ -907,6 +952,7 @@ function showLog(on: boolean) {
 
 /** Below the player list. Leaving a game takes a second press, since it can't be undone. */
 function menu() {
+  const dex = h('button', { class: `dex-btn ${ui.dex ? 'on' : ''}`, 'aria-pressed': String(ui.dex), onclick: () => showDex(!ui.dex) }, 'Pokédex');
   let armed = 0;
   const quit = h('button', {
     onclick: () => {
@@ -916,7 +962,7 @@ function menu() {
       armed = window.setTimeout(() => { armed = 0; quit.textContent = 'New game'; quit.classList.remove('armed'); }, 3000);
     },
   }, 'New game');
-  return h('div', { class: 'menu' }, quit, h('button', { onclick: () => toast('The Pokédex is not built yet.') }, 'Pokédex'));
+  return h('div', { class: 'menu' }, quit, dex);
 }
 
 /** Back to the title screen, with a fresh seed and nothing left over from the last game. */
@@ -924,7 +970,7 @@ function leaveGame() {
   stopCombat();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
-  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, peek: null, log: false, toast: '' });
+  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, peek: null, log: false, dex: false, dexScroll: 0, toast: '' });
   ui.money.turn = 0;
   render();
 }
@@ -1050,8 +1096,10 @@ function recruitScreen() {
   const pinfo = power ? game.powerInfo(p) : null;
   const frozen = game.isFrozen(p);
 
+  // With the Pokédex open the shop and board are out of sight, so nothing may act on them.
+  const usable = !!pinfo?.usable && !ui.dex;
   const usePower = () => {
-    if (!power || !pinfo?.usable) return;
+    if (!power || !usable) return;
     if (!pinfo.needsTarget) return act(game.usePower(0));
     const valid = (u: Unit) => p.trainer !== 'Erika' || card(u.card).types.includes('Grass');
     runFlow({ kind: 'power', handIdx: -1, args: {}, steps: ['target'], label: power.power, valid });
@@ -1059,16 +1107,16 @@ function recruitScreen() {
 
   const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
   const shopPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'upgrade', disabled: p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(game.buyBadge(0)), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ${p.badgeCost} money` },
+    h('button', { class: 'upgrade', disabled: ui.dex || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(game.buyBadge(0)), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ${p.badgeCost} money` },
       tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
-    h('button', { onclick: () => act(game.reroll(0)), title: vulpix ? 'Vulpix: this reroll costs Recoil 1 instead of money' : null }, 'Reroll ', vulpix ? h('span', { class: 'recoil' }, '−1 HP') : coin(RULES.rerollCost)),
-    h('button', { class: frozen ? 'on' : '', onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
+    h('button', { disabled: ui.dex, onclick: () => act(game.reroll(0)), title: vulpix ? 'Vulpix: this reroll costs Recoil 1 instead of money' : null }, 'Reroll ', vulpix ? h('span', { class: 'recoil' }, '−1 HP') : coin(RULES.rerollCost)),
+    h('button', { class: frozen ? 'on' : '', disabled: ui.dex, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
   const youPanel = h('div', { class: 'ctrl you' },
     vitals(p),
-    power && pinfo ? inspectable(h('button', { class: `power ${pinfo.usable ? '' : 'off'}`, 'aria-disabled': pinfo.usable ? null : 'true', onclick: usePower },
+    power && pinfo ? inspectable(h('button', { class: `power ${usable ? '' : 'off'}`, 'aria-disabled': usable ? null : 'true', onclick: usePower },
       h('span', { class: 'power-label' }, power.power), power.kind === 'active' ? coin(power.cost) : null),
-    'power', { detail: { kind: 'trainer', name: p.trainer }, actions: pinfo.usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
+    'power', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
       : h('button', { class: 'power off', disabled: true }, h('span', { class: 'power-label' }, 'Trainer power')),
     coinStrip(p));
 
@@ -1147,7 +1195,8 @@ function recruitScreen() {
   const side = h('div', { class: 'side' }, lobby(), menu());
 
   return h('div', { class: 'recruit' },
-    table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youPanel, flowBanner()),
+    ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youPanel)
+      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youPanel, flowBanner()),
     ui.view === 'trainer' ? trainerModal() : pendingModal(p), peekModal());
 }
 
@@ -1164,7 +1213,7 @@ function vitals(v: Vitals, damage?: number) {
 // ───────────────────────── combat viewer ─────────────────────────
 function endTurn() {
   if (me().pending.length) return toast('Make your choice first.');
-  ui.flow = null; ui.selected = null;
+  ui.flow = null; ui.selected = null; ui.dex = false; // The fight needs the field.
   inFlight.clear();
   render();
   keepTable();
@@ -1193,6 +1242,7 @@ function keepTable() {
   kept.forEach(el => el.querySelectorAll('[data-grab]').forEach(x => x.removeAttribute('data-grab')));
   const power = kept[2].querySelector<HTMLButtonElement>('.power')!;
   power.disabled = true;
+  kept[0].querySelector<HTMLButtonElement>('.dex-btn')!.disabled = true;
   const info = infos.get(power);
   if (info) infos.set(power, { detail: info.detail });
 }
@@ -1406,6 +1456,8 @@ function render() {
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
   applyHeld();
+  const list = app.querySelector('.dex-list');
+  if (list) list.scrollTop = ui.dexScroll;
   if (swapped) app.querySelector('.field > .shop > .zone-label')?.classList.add('swapped');
   refreshPop();
   updateTimer();
@@ -1434,6 +1486,7 @@ setInterval(() => {
 document.addEventListener('keydown', e => {
   // Nothing may change the rows under a held card.
   if (press?.held) { if (e.key === 'Escape') letGo(); return; }
+  if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
     if (e.key === 'r') act(g().reroll(0));
     if (e.key === 'f') act(g().freeze(0));

@@ -4,6 +4,7 @@
 
 ### Added
 - Hovering over a player also shows their most common Pokémon type.
+- A Pokédex listing every card in the game's rotation, with filters by type, items and tier.
 
 ## 0.1.1 (2026-12-17)
 
