@@ -120,6 +120,12 @@ export class Game {
   /** Told of each effect about to trigger in the recruit phase, and how many times, so the UI can show it. */
   onTrigger?: (p: Player, u: Unit, kind: TriggerKind, times: number) => void;
 
+  /**
+   * Told of each evolution by triple or item, once the new Pokémon and its Present (null if the hand was
+   * full) are in place, so the UI can show it.
+   */
+  onEvolve?: (p: Player, e: { from: Unit[]; item?: string; to: Unit; present: HandCard | null }) => void;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize) {
@@ -570,7 +576,7 @@ export class Game {
     return ok;
   }
 
-  /** Plays a card from the hand: a Pokémon to the board, an item, or a Gem. */
+  /** Plays a card from the hand: a Pokémon to the board, an item, a Gem, or a Present. */
   play(pid: number, handIdx: number, args: PlayArgs = {}): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const h = p.hand[handIdx]; if (!h) return fail('No such card');
@@ -583,7 +589,18 @@ export class Game {
       this.useGem(p, t);
       return ok;
     }
+    if (h.kind === 'present') return this.openPresent(p, handIdx);
     return this.useItem(p, handIdx, args);
+  }
+
+  private openPresent(p: Player, handIdx: number): Result {
+    const h = p.hand[handIdx] as Extract<HandCard, { kind: 'present' }>;
+    const options = this.discoverOptions({ badge: h.badge });
+    if (!options.length) return fail(`No Badge ${h.badge} Pokémon left to Discover`);
+    p.hand.splice(handIdx, 1);
+    this.log(p, `Opened a Badge ${h.badge} Present`);
+    this.pushDiscover(p, options, `Present: Discover a Badge ${h.badge} Pokémon`);
+    return ok;
   }
 
   private playUnit(p: Player, handIdx: number, args: PlayArgs): Result {
@@ -710,7 +727,7 @@ export class Game {
       this.returnCopies(h.unit);
       this.emit(p, { type: 'discard', unit: h.unit });
     } else {
-      this.log(p, `Discarded ${h.kind === 'gem' ? 'a Gem' : h.item}`);
+      this.log(p, `Discarded ${h.kind === 'gem' ? 'a Gem' : h.kind === 'present' ? 'a Present' : h.item}`);
       this.emit(p, { type: 'discard', unit: null });
     }
   }
@@ -870,9 +887,12 @@ export class Game {
     else this.returnCopies(u);
   }
 
-  private rewardDiscover(p: Player, why: string) {
-    const b = Math.min(6, p.badge + 1);
-    this.pushDiscover(p, this.discoverOptions({ badge: b }), `${why}: Discover a Badge ${b} Pokémon`);
+  /** The reward for evolving: a Present for one badge above yours now, however late it is opened. */
+  private givePresent(p: Player, from: string): HandCard | null {
+    const present: HandCard = { kind: 'present', badge: Math.min(6, p.badge + 1), from, id: this.newId() };
+    if (this.addToHand(p, present)) return present;
+    this.log(p, 'No room in hand for the Present');
+    return null;
   }
 
   checkEvolutions(p: Player) {
@@ -900,7 +920,8 @@ export class Game {
       this.placeEvolved(p, nu);
       p.stats.triples++;
       this.log(p, `${e.from} evolved into ${e.to} with a ${h.item}!`);
-      this.rewardDiscover(p, `${e.to}`);
+      const present = this.givePresent(p, e.from);
+      this.onEvolve?.(p, { from: pair, item: h.item, to: nu, present });
       return true;
     }
     return false;
@@ -922,17 +943,18 @@ export class Game {
         const nu = this.merge(three, r.to, r.shiny);
         this.placeEvolved(p, nu);
         this.log(p, `Triple! 3 ${name} became ${r.shiny ? 'Shiny ' : ''}${r.to}`);
+        const present = this.givePresent(p, name);
+        this.onEvolve?.(p, { from: three, to: nu, present });
       };
       if (results.length > 1) {
         p.pending.unshift({ kind: 'form', title: `Triple! Choose ${name}'s form`, options: results.map(r => r.to), resolve: i => make(results[i] ?? results[0]) });
       } else make(results[0]);
-      this.rewardDiscover(p, `Triple ${name}`);
       return true;
     }
     return false;
   }
 
-  /** Rare Candy (GDD §8.4): default branch, no Discover. */
+  /** Rare Candy (GDD §8.4): default branch, no Present. */
   private evolveSingle(p: Player, u: Unit) {
     if (u.shiny || card(u.card).special) return;
     const results = this.tripleResult(u.card);

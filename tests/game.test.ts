@@ -108,7 +108,7 @@ describe('evolution (GDD §8)', () => {
     }
   });
 
-  it('merges a triple into the next stage, keeps bonus stats and offers a Discover', () => {
+  it('merges a triple into the next stage, keeps bonus stats and gives a Present', () => {
     const { g, p } = newGame();
     const a = give(g, p, 'Charmander'); a.atk += 2;
     give(g, p, 'Charmander');
@@ -118,8 +118,37 @@ describe('evolution (GDD §8)', () => {
     expect(evo).toBeDefined();
     expect(evo.atk).toBe(5 + 2);
     expect(evo.copies).toEqual({ Charmander: 3 });
-    expect(p.pending[0]?.kind).toBe('discover');
-    expect(p.pending[0]?.kind === 'discover' && p.pending[0].options.every(n => SHOP_CARDS.find(c => c.name === n)!.badge === 2)).toBe(true);
+    expect(p.pending.length).toBe(0);
+    expect(p.hand.map(h => h.kind)).toEqual(['unit', 'present']);
+  });
+  it('keeps a Present until it is played, at the badge it was earned for', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 3; i++) give(g, p, 'Charmander');
+    g.checkEvolutions(p);
+    p.badge = 4;
+    g.endTurn(aiTurn);
+    expect(p.pending.length).toBe(0);
+    const i = p.hand.findIndex(h => h.kind === 'present');
+    expect(g.play(0, i).ok).toBe(true);
+    expect(p.hand.some(h => h.kind === 'present')).toBe(false);
+    const pd = p.pending[0];
+    if (pd?.kind !== 'discover') throw new Error('no Discover');
+    expect(pd.options.length).toBe(3);
+    expect(pd.options.every(n => SHOP_CARDS.find(c => c.name === n)!.badge === 2)).toBe(true);
+    g.choose(0, 1);
+    expect(g.handUnits(p).some(u => u.card === pd.options[1])).toBe(true);
+    expect(poolTotal(g)).toBe(INITIAL);
+  });
+  it('puts the evolved Pokémon before the Present when the hand has one slot left', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 2; i++) { give(g, p, 'Charizard'); g.play(0, 0); }
+    give(g, p, 'Charizard');
+    for (let i = 0; i < 9; i++) p.hand.push({ kind: 'gem', id: 900 + i });
+    g.checkEvolutions(p);
+    expect(p.pending[0]?.kind).toBe('form');
+    g.choose(0, 0);
+    expect(g.handUnits(p).map(u => u.card)).toEqual(['Mega Charizard X']);
+    expect(p.hand.some(h => h.kind === 'present')).toBe(false);
   });
   it('turns a tripled final with no form into a Shiny with doubled base stats', () => {
     const { g, p } = newGame();
@@ -150,14 +179,16 @@ describe('evolution (GDD §8)', () => {
     g.checkEvolutions(p);
     expect(g.handUnits(p).map(u => u.card)).toEqual(['Vaporeon']);
     expect(p.hand.some(h => h.kind === 'item')).toBe(false);
+    expect(p.hand.filter(h => h.kind === 'present').length).toBe(1);
   });
-  it('Rare Candy evolves one Pokémon without a Discover', () => {
+  it('Rare Candy evolves one Pokémon without a Present', () => {
     const { g, p } = newGame();
     give(g, p, 'Machop');
     g.play(0, 0);
     p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });
     expect(g.play(0, 0, { target: p.board[0].uid }).ok).toBe(true);
     expect(p.board[0].card).toBe('Machoke');
+    expect(p.hand.length).toBe(0);
     expect(p.pending.length).toBe(0);
   });
 });

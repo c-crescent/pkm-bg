@@ -85,7 +85,9 @@ export type HandCard =
   /** `boxed`: the turn it opens. Until then it only takes up a hand slot (see Game.isBoxed). */
   | { kind: 'unit'; unit: Unit; boxed?: number }
   | { kind: 'item'; item: string; id: number }
-  | { kind: 'gem'; id: number };
+  | { kind: 'gem'; id: number }
+  /** The reward for an evolution: play it to Discover a Pokémon of `badge`, set when it was earned. `from` is what evolved. */
+  | { kind: 'present'; badge: number; from: string; id: number };
 
 export interface ShopSlot {
   card: string;

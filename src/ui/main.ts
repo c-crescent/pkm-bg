@@ -11,6 +11,7 @@ import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
 import { KEYWORD_RE, MAGIC_GUARD, keywordNotes } from './keywords';
 import { edgeEffects, edgeIcon } from './edges';
+import { presentArt } from './present';
 
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
@@ -30,6 +31,7 @@ type Detail =
   | { kind: 'card'; name: string; bonus?: [number, number]; now?: { atk: number; hp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
+  | { kind: 'present'; badge: number; from: string }
   | { kind: 'trainer'; name: string };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
@@ -172,6 +174,11 @@ function gemCard(key: string, cls = '', props: Record<string, unknown> = {}, act
   return inspectable(el, key, { detail: { kind: 'gem' }, actions });
 }
 
+function presentCard(p: Extract<HandCard, { kind: 'present' }>, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
+  const el = h('div', { class: `card item present ${cls}`, ...props }, presentArt(p.badge), tierGem(p.badge));
+  return inspectable(el, key, { detail: { kind: 'present', badge: p.badge, from: p.from }, actions });
+}
+
 // ───────────────────────── full card ─────────────────────────
 function evoLines(name: string): string[] {
   const c = card(name);
@@ -193,7 +200,14 @@ function cardStats(d: Detail & { kind: 'unit' | 'card' }) {
   return { atk: c.atk + (d.bonus?.[0] ?? 0), hp: c.hp + (d.bonus?.[1] ?? 0), shiny: false };
 }
 
+const presentText = (badge: number) => `Discover a Badge ${badge} Pokémon.`;
+
 function detailBody(d: Detail): HTMLElement {
+  if (d.kind === 'present') {
+    return h('div', {}, h('h3', {}, 'Present'), h('div', { class: 'muted' }, `From evolving ${d.from}`),
+      h('p', { html: richText(presentText(d.badge)) }),
+      h('p', { class: 'muted' }, 'Keep it as long as you like. Its badge stays the same.'));
+  }
   if (d.kind === 'trainer') {
     const t = trainer(d.name);
     return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
@@ -245,8 +259,8 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   }
   const type = d.kind === 'item' ? item(d.name).type : d.kind === 'trainer' ? trainer(d.name).type : null;
   return h('div', { class: `full ${type ? `tb-${type}` : ''} ${cls}`, ...props },
-    d.kind === 'item' ? tierGem(item(d.name).badge) : null,
-    d.kind === 'trainer' ? null : h('div', { class: 'full-art small' }, itemArt(d.kind === 'item' ? d.name : GEM)), body);
+    d.kind === 'item' ? tierGem(item(d.name).badge) : d.kind === 'present' ? tierGem(d.badge) : null,
+    d.kind === 'trainer' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
@@ -335,7 +349,7 @@ function fightList(fights: Fight[]) {
 function notesFor(d: Detail) {
   if (d.kind === 'gem') return [];
   const p = me();
-  const text = d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
+  const text = d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
     card(d.kind === 'unit' ? d.unit.card : d.name).text,
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
     ...(d.kind === 'unit' ? d.unit.taught : d.now?.taught ?? []).map(t => TAUGHT_TEXT[t]),
@@ -493,9 +507,11 @@ function buy(kind: 'shop' | 'itemShop', i: number) {
   const slot = kind === 'shop' ? me().shop[i] : me().itemShop[i];
   const from = liftCard(slot && app.querySelector(`[data-deal="slot-${slot.id}"]`));
   const before = new Set(me().hand);
+  comboOrigin = from;
   act(kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i));
+  comboOrigin = null;
   const got = me().hand.find(c => !before.has(c));
-  if (got) fly(from, got);
+  if (got && !inFlight.has(got)) fly(from, got); // One that evolved at once is already on its way.
 }
 
 // ───────────────────────── stat changes ─────────────────────────
@@ -714,6 +730,135 @@ function dealIn() {
   }
 }
 
+// ───────────────────────── evolutions ─────────────────────────
+// The copies that combine fly up to the middle of the field, circle each other and merge in a flash. The
+// evolved Pokémon bursts out with its Present, and both go to the hand. The game has already moved on by
+// then, so the real cards wait hidden, as they do for a flight. Nothing here blocks a click.
+const GATHER = 1000, REVEAL = 950, DELIVER = 420;
+interface Spot { x: number; y: number; w: number }
+interface Combo { from: { card: () => HTMLElement; spot: Spot | null }[]; to: Unit; present: HandCard | null; tc: string }
+/** Evolutions the next shop screen will show. One that happens as a turn ends waits for the fight to finish. */
+let combos: Combo[] = [];
+/** Where a card that isn't in the hand or on the board yet comes from: the shop, or a Discover. */
+let comboOrigin: Spot | null = null;
+/** When the last evolution on screen makes way for the next. */
+let comboFree = 0;
+
+const spotOf = (el: Element | null | undefined): Spot | null => {
+  const r = el?.getBoundingClientRect();
+  return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: (el as HTMLElement).offsetWidth } : null;
+};
+
+/** Called while the page still shows the cards that are about to combine. */
+function noteEvolution(e: { from: Unit[]; item?: string; to: Unit; present: HandCard | null }) {
+  const name = e.item;
+  combos.push({
+    from: [
+      ...e.from.map(u => ({ card: () => unitCard(u, 'hand'), spot: spotOf(app.querySelector(`:is(.hand, .field) :is([data-key="hand-${u.uid}"], [data-key="board-${u.uid}"])`)) ?? comboOrigin })),
+      ...(name ? [{ card: () => itemCard(name, ''), spot: spotOf([...app.querySelectorAll<HTMLElement>('.hand .card.item')].find(x => x.dataset.key?.endsWith(`-${name}`))) ?? comboOrigin }] : []),
+    ],
+    to: e.to, present: e.present, tc: card(e.to.card).types[0],
+  });
+}
+
+const isEvolving = (c: HandCard) => combos.some(q => q.present === c || (c.kind === 'unit' && c.unit === q.to));
+
+/** Starts every evolution waiting, one after another. `lead` holds back the first. */
+function startCombos(lead: number) {
+  const list = combos;
+  combos = [];
+  const field = app.querySelector('.field')?.getBoundingClientRect();
+  if (!field || still()) return;
+  for (const c of list) {
+    const now = Date.now(), at = Math.max(now + lead, comboFree);
+    comboFree = at + GATHER + REVEAL;
+    playCombo(c, at - now, { x: field.left + field.width / 2, y: field.top + field.height / 2 });
+  }
+}
+
+function endCombos() {
+  document.querySelectorAll('.combo').forEach(x => x.remove());
+  comboFree = 0;
+}
+
+function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
+  const hc = me().hand.find(x => x.kind === 'unit' && x.unit === c.to);
+  const landings: Landing[] = [hc ?? c.to.uid, ...(c.present ? [c.present] : [])];
+  for (const l of landings) { inFlight.add(l); landingEl(l)?.classList.add('inflight'); }
+  const handEl = landings.map(landingEl).find(Boolean) ?? app.querySelector<HTMLElement>('.hand .row > .card');
+  const w = handEl?.offsetWidth || 90;
+  const row = app.querySelector('.hand')!.getBoundingClientRect();
+  const home: Spot = { x: row.left + row.width / 2, y: row.top + row.height / 2, w };
+
+  const box = h('div', { class: `combo tb-${c.tc}`, style: `left:${mid.x}px;top:${mid.y}px;--w:${w}px;--d:${wait}ms;--gather:${GATHER}ms` }, h('i', { class: 'glow' }));
+  document.body.append(box);
+  /** Puts a newly made card on the stage, centered on the middle. */
+  const place = (el: HTMLElement) => {
+    delete el.dataset.key; // It stands for no card on the page.
+    el.classList.add('flying');
+    el.style.setProperty('--w', `${w}px`);
+    box.append(el);
+    Object.assign(el.style, { left: `${mid.x - w / 2}px`, top: `${mid.y - el.offsetHeight / 2}px` });
+    return el;
+  };
+
+  // Each copy leaves its place for a ring around the middle, which spins faster as it closes in.
+  const n = c.from.length, STEPS = 24;
+  c.from.forEach(({ card: make, spot }, i) => {
+    const el = place(make());
+    // Copies from the same place fan out, so each one shows.
+    const s = spot ?? home, same = c.from.slice(0, i).filter(o => (o.spot ?? home) === s).length;
+    const sx = s.x - mid.x + same * w * .3, sy = s.y - mid.y, size = s.w / w;
+    el.animate(Array.from({ length: STEPS + 1 }, (_, k) => {
+      const t = k / STEPS, go = Math.min(1, t / .42), ease = go * go * (3 - 2 * go), close = Math.max(0, (t - .5) / .5);
+      const a = (-90 + i * 360 / n + 560 * t * t) * Math.PI / 180, r = w * 1.2 * (1 - close * close);
+      const x = sx + (Math.cos(a) * r - sx) * ease, y = sy + (Math.sin(a) * r * .8 - sy) * ease;
+      return { transform: `translate(${x}px, ${y}px) scale(${size + (1 - .45 * close - size) * ease})`, filter: `brightness(${1 + close * close * 5})`, opacity: 1 };
+    }), { duration: GATHER, delay: wait, fill: 'both' }).onfinish = () => el.remove();
+    // While it waits its turn, its place on the page may be taken, so it stays out of sight.
+    if (wait) el.animate([{ opacity: 0 }, { opacity: 0, offset: .999 }, { opacity: 1 }], { duration: wait });
+  });
+
+  const evolved = place(unitCard(c.to, 'hand'));
+  const gift = c.present?.kind === 'present' ? place(presentCard(c.present, '')) : null;
+  const apart = gift ? w * .62 : 0;
+  const shown = [
+    { el: evolved, x: -apart, big: 1.35, late: 0 },
+    ...(gift ? [{ el: gift, x: apart * 1.3, big: 1.1, late: 260 }] : []),
+  ];
+  for (const { el, x, big, late } of shown) {
+    el.animate([
+      { transform: `scale(.3)`, filter: 'brightness(6)', opacity: 0 },
+      { transform: `translate(${x}px, ${late ? -w * .5 : 0}px) scale(${big * 1.15})`, filter: 'brightness(2.2)', opacity: 1, offset: .4 },
+      { transform: `translate(${x}px, 0) scale(${big * .96})`, filter: 'brightness(1)', offset: .7 },
+      { transform: `translate(${x}px, 0) scale(${big})`, filter: 'brightness(1)', opacity: 1 },
+    ], { duration: 520, delay: wait + GATHER + late, easing: 'ease-out', fill: 'both' });
+  }
+
+  window.setTimeout(() => {
+    if (!box.isConnected) return;
+    box.append(h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('i', { class: 'ring', style: '--n:140ms' }),
+      ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'spark', style: `--a:${i * 360 / 14 + (i % 2) * 9}deg;--far:${i % 2 ? 2.1 : 2.8}` })),
+      h('div', { class: 'combo-name', role: 'status' }, `${c.to.shiny ? 'Shiny ' : ''}${c.to.card}!`));
+  }, wait + GATHER);
+
+  window.setTimeout(() => {
+    if (!box.isConnected) return;
+    shown.forEach(({ el, x, big }, i) => {
+      const to = landings[i], end = landingEl(to), spot = spotOf(end) ?? { ...home, w: w * .3 };
+      el.animate([
+        { transform: `translate(${x}px, 0) scale(${big})`, opacity: 1 },
+        { transform: `translate(${spot.x - mid.x}px, ${spot.y - mid.y}px) scale(${spot.w / w})`, opacity: end ? 1 : 0 },
+      ], { duration: DELIVER, delay: i * 90, easing: 'ease-in-out', fill: 'both' }).onfinish = () => {
+        el.remove();
+        inFlight.delete(to);
+        landingEl(to)?.classList.remove('inflight');
+        if (i === shown.length - 1) box.remove();
+      };
+    });
+  }, wait + GATHER + REVEAL);
+}
+
 // ───────────────────────── play flows ─────────────────────────
 function probeUnit(): Unit {
   return { uid: -1, card: 'Magikarp', atk: 0, hp: 0, shiny: false, kw: [], taught: [], copies: {}, prog: {}, done: {}, nextCombatAtk: 0 };
@@ -741,6 +886,7 @@ function startPlay(handIdx: number, pos?: number) {
     if (!p.board.length) return toast('Play a Pokémon first.');
     return runFlow({ kind: 'gem', handIdx, args: {}, steps: ['target'], label: 'Gem', valid: () => true });
   }
+  if (hc.kind === 'present') return runFlow({ kind: 'item', handIdx, args: {}, steps: [], label: 'Present', valid: () => false });
   const d = item(hc.item);
   if (d.kind === 'Evolution') return toast('Evolution items work automatically: own 2 copies of a Pokémon that uses it.');
   const fx = ITEM_FX[hc.item];
@@ -789,7 +935,7 @@ function finishFlow(f: Flow) {
   const landed = me().board.find(u => u.uid === hc.unit.uid) ?? me().board.find(u => !before.has(u.uid));
   const sent = sendOuts.get(hc.unit.uid);
   if (sent && landed && landed.uid !== hc.unit.uid) { sendOuts.delete(hc.unit.uid); sendOuts.set(landed.uid, sent); paintSendOuts(); }
-  if (landed && landed.uid !== f.source) fly(from, landed.uid);
+  if (landed && landed.uid !== f.source && !inFlight.has(landed.uid)) fly(from, landed.uid);
 }
 
 function flowPick(kind: Step, value: number | null) {
@@ -1155,7 +1301,7 @@ function titleScreen() {
       h('ul', {},
         h('li', {}, 'Buy Pokémon (3 money) by dragging them out of the shop. They go to your hand; drag them onto your board (7 slots) to play them.'),
         h('li', {}, 'When a card needs a target, an arrow points from it to your cursor. Drag an item or Gem straight onto its target; right-click or Esc cancels.'),
-        h('li', {}, 'Three copies of the same Pokémon evolve, with a Discover from one badge higher. Two copies plus the right stone evolve too.'),
+        h('li', {}, 'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher. Two copies plus the right stone evolve too.'),
         h('li', {}, 'Earn Gym Badges to unlock stronger Pokémon. A badge gets 1 money cheaper each turn.'),
         h('li', {}, 'Combat is automatic. Type weakness doubles attack damage: Fire → Grass → Water → Fire, Psychic → Fighting → Dark → Psychic.'),
         h('li', {}, 'Drag a board Pokémon to reorder it, or onto the shop to sell it (1 money). Hover any card to read it.'),
@@ -1167,6 +1313,8 @@ function titleScreen() {
 function newGame() {
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
   sendOuts.clear();
+  combos = [];
+  g().onEvolve = (p, e) => { if (p.human) noteEvolution(e); };
   g().onTrigger = (p, u, kind, times) => {
     if (p.human && kind === 'sendOut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
   };
@@ -1276,8 +1424,11 @@ function finishPick() {
     return openTurn();
   }
   const before = new Set(me().hand);
+  comboOrigin = spotOf(app.querySelector('.full.picked'));
+  if (comboOrigin) comboOrigin.w = app.querySelector<HTMLElement>('.hand .row > .card')?.offsetWidth ?? comboOrigin.w;
   const result = g().choose(0, i);
-  ui.arrived = { cards: new Set(me().hand.filter(c => !before.has(c))), at: Date.now() };
+  comboOrigin = null;
+  ui.arrived = { cards: new Set(me().hand.filter(c => !before.has(c) && !isEvolving(c))), at: Date.now() };
   act(result);
 }
 /** Keeps a CSS animation going across re-renders. */
@@ -1313,6 +1464,7 @@ function pendingModal(p: Player) {
 function handCardEl(hc: HandCard, i: number, props: Record<string, unknown>, cls = '', actions?: Action[], opening = false) {
   if (hc.kind === 'unit') return unitCard(hc.unit, 'hand', props, cls, actions, hc.boxed, opening);
   if (hc.kind === 'gem') return gemCard(`hand-gem-${i}`, cls, props, actions);
+  if (hc.kind === 'present') return presentCard(hc, `hand-present-${hc.id}`, cls, props, actions);
   return itemCard(hc.item, `hand-${i}-${hc.item}`, cls, props, actions);
 }
 
@@ -1505,6 +1657,7 @@ function vitals(v: Vitals, damage?: number) {
 function endTurn() {
   if (me().pending.length) return toast('Make your choice first.');
   ui.flow = null; ui.selected = null; ui.dex = false; // The fight needs the field.
+  endCombos();
   inFlight.clear();
   render();
   keepTable();
@@ -1746,6 +1899,8 @@ function overScreen() {
 }
 
 // ───────────────────────── render loop ─────────────────────────
+/** An evolution from the end or start of a turn lets the shop come back and the ribbon pass. */
+const AFTER_FIGHT = 1600;
 function render() {
   const old = measureFar();
   let view: HTMLElement;
@@ -1756,12 +1911,13 @@ function render() {
     case 'combat': view = combatScreen(); break;
     default: view = overScreen();
   }
-  if (ui.view !== 'recruit') { letGo(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
+  if (ui.view !== 'recruit') { letGo(); endCombos(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
   const swapped = planTransition(view, old);
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
   noticeStats();
   paintSendOuts();
+  if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : 0);
   applyHeld();
   drawArrow();
   const list = app.querySelector('.dex-list');

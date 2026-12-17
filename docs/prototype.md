@@ -25,7 +25,7 @@
 - **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, early damage cap of 5 on turns 1–4, hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
 - **Shared pool:** 1,582 copies (18/15/13/11/9/6). A test plays 20 full games and checks that no copy is ever created or lost.
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 10 triggers, ghosts, player damage = badge + surviving badges.
-- **Evolution (§8):** triples with the Discover reward, stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
+- **Evolution (§8):** triples with a Present as the reward (play it to Discover), stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
 - **All 137 cards, 5 special forms, 46 items and 9 trainers** have working effects. A test checks every card and item has one.
 - **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare money; avoids lethal Recoil.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items and Gems are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
@@ -70,7 +70,7 @@ Where the docs didn't settle a detail, the code does this. The user approved all
 24. **Vulpix:** while it's on your board, your first reroll each turn always costs Recoil 1 (the button says so).
 25. Two **Persians** each give the extra money.
 26. **Eevee's Runaway** offers 3 of the 11 evolution items.
-27. A card generated into a **full hand** is lost (its pool copy stays in the pool). An evolution with a full hand goes to the board, or is lost if both are full.
+27. A card generated into a **full hand** is lost (its pool copy stays in the pool). An evolution with a full hand goes to the board, or is lost if both are full. The evolved Pokémon takes its place before its Present.
 28. **Trainer draws** (Flannery, Sabrina) are random from the pool, at your current badge or lower, weighted by the copies left; dual types count. Flannery gets nothing with a full hand. Sabrina may discard any card that isn't Boxed, and its Teleport and discard effects fire before the draw.
 29. "**Fight 3 combats**" (Regigigas) counts every combat, including against a ghost.
 30. **Boxed** cards (Sonia's Lucky Egg makes them) take up a hand slot but can't be played or discarded, and don't count toward triples or evolution items until they open. Odd Incense skips them. Umbreon's Dark buff still reaches them, since it applies wherever the Pokémon is.

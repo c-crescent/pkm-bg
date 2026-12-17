@@ -116,6 +116,9 @@ function playHand(g: Game, p: Player): boolean {
   let acted = false;
   for (let guard = 0; guard < 25; guard++) {
     resolvePending(g, p);
+    // Presents: opened at once
+    const pi = p.hand.findIndex(h => h.kind === 'present');
+    if (pi >= 0 && g.play(p.id, pi).ok) { acted = true; continue; }
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
@@ -209,7 +212,7 @@ function aiDiscard(g: Game, p: Player): number | null {
   const owned = [...p.board, ...g.handUnits(p)];
   const tests: ((h: HandCard) => boolean)[] = [
     h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
-    h => h.kind !== 'unit',
+    h => h.kind === 'item' || h.kind === 'gem',
     h => h.kind === 'unit' && !h.unit.shiny && owned.filter(u => u.card === h.unit.card).length < 2,
   ];
   for (const f of tests) {

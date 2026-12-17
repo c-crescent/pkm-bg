@@ -471,18 +471,18 @@ Example: **Kirlia** (mixed methods)
 ### 8.2 Triple evolution
 - Only **identical cards at the same stage** count (2 Charmander + 1 Charmeleon is not a triple).
 - The result goes to the **hand**.
-- **Reward:** Discover a Pokémon from **one badge higher** than your current badge (capped at Badge 6).
+- **Reward:** a **Present** card in your hand. Play it at any time, this turn or later, to Discover a Pokémon from **one badge higher** than your badge when you evolved (capped at Badge 6). Its badge is fixed then; the three options are drawn when it is opened. It takes up a hand slot.
 
 ### 8.3 Stone evolution
 - When you have 2 copies of a stone-eligible Pokémon plus the matching stone, the evolution **triggers automatically**.
 - It's **fully automatic, with no confirmation prompt**. It triggers the moment the condition is met (buying the second copy or the item).
 - The stone determines the branch (Eevee + Water Stone → Vaporeon).
-- **Reward:** a full Discover, the same as a triple (one badge higher).
+- **Reward:** a Present, the same as a triple.
 - If the condition is met for more than one line at once, they resolve left to right (board first, then hand).
 
 ### 8.4 Rare Candy
-- Instantly evolves **one** Pokémon into its **default** branch, with no Discover reward.
-- **It works on fully evolved Pokémon too:** they become their Mega/special form (the player picks if there are several), or go Shiny if they have none. The same rules as §8.5 apply, but with no Discover reward.
+- Instantly evolves **one** Pokémon into its **default** branch, with no Present.
+- **It works on fully evolved Pokémon too:** they become their Mega/special form (the player picks if there are several), or go Shiny if they have none. The same rules as §8.5 apply, but with no Present.
 - High item tier and rare.
 
 ### 8.5 Fully evolved and non-evolving Pokémon
@@ -491,7 +491,7 @@ Tripling a Pokémon that has no further evolution:
 2. If it has **several** (Charizard → Mega X / Mega Y, Mewtwo → Mega X / Mega Y), the **player picks**.
 3. If it has **none**, it becomes **Shiny**: double base stats, doubled card text, shiny sprite.
 
-These upgrades also give the triple Discover reward.
+These upgrades also give a Present.
 
 **How a final was reached doesn't matter.** Finals reached by item (Gengar via Linking Cord, Vaporeon via Water Stone) triple into Mega/Shiny exactly like finals reached by triple.
 

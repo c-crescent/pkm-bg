@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Evolving now has an animation: the copies (and the stone, if one was used) fly to the middle of the field, spin together and merge in a flash, and the evolved Pokémon bursts out with its reward. You can keep playing while it runs.
+
+### Changed
+- The reward for evolving is now a Present card in your hand instead of a Discover on the spot. Play it whenever you like to Discover a Pokémon. Its badge is set when you evolve (one above yours at that moment) and doesn't go up while you keep it. It takes up a hand slot, and is lost if your hand is full when you evolve.
+
 ## 0.1.4 (2026-12-17)
 
 ### Added
