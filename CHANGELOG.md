@@ -6,6 +6,7 @@
 - Send Out effects have an animation: a Poké Ball opens over the Pokémon, which bursts out in a flash of its type's color. A ring goes out for each time the effect triggers, so extra triggers show. Any buffs it gives follow the burst.
 
 ### Changed
+- Your trainer and your opponent's are now cards: the portrait fills the panel, with their name, health and armor on top and the power as a tile. The tile glows when you can use the power, dims when you can't, and has a bolt (or Erika's progress) if it works by itself. The same card tops each choice when you pick your trainer, and the details shown for a player in the list, with their current health and badge. Portraits and power art are text for now.
 - Clicking a player in the list no longer opens a window. Hovering them shows everything, now including their badge; on a touch screen, tap them for the same popup.
 - Choosing a target now shows an arrow from the card to your cursor. Items and Gems that need a target no longer follow the cursor: drag one and let go over the target to use it in one move, or anywhere else to cancel. The same arrow shows for Pokémon effects, discards, Absorb and trainer powers.
 - A Pokémon whose effect needs a choice now stands on the board while you choose. Grumpig and Mewtwo ask for their discard straight from your hand instead of in a window.

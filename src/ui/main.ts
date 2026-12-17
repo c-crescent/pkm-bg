@@ -1,6 +1,7 @@
 /** Browser UI: plain TypeScript and DOM, re-rendered from the game state after every action. */
 import './style.css';
 import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
+import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
@@ -31,7 +32,7 @@ type Detail =
   | { kind: 'gem' }
   | { kind: 'trainer'; name: string };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** A player's name and badge, most common type and recent combats, shown under their trainer. */ who?: string; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 const app = document.getElementById('app')!;
@@ -358,7 +359,10 @@ function openPop(el: HTMLElement, pinned: boolean) {
   pop = { key: el.dataset.key!, pinned };
   popEl.className = `open ${pinned ? 'pinned' : ''}`;
   const shown = info.kwOnly ? null : fullCard(info.detail);
-  if (info.who) shown?.querySelector('.full-body')?.append(h('div', { class: 'detail-row' }, h('b', {}, info.who)));
+  if (info.player && shown && info.detail.kind === 'trainer') {
+    const { title, badge, health } = info.player;
+    addTrainerHead(shown, info.detail.name, [tierGem(badge), h('span', {}, title)], health);
+  }
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
   const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
@@ -1194,7 +1198,7 @@ function lobby() {
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
     h('div', { class: 'hpbar' }, h('div', { class: 'hpfill', style: { width: `${Math.max(0, p.hp) / RULES.startHp * 100}%` } }), h('span', {}, `${Math.max(0, p.hp)}${p.armor ? ` +${p.armor}` : ''}`)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, who: `${p.human ? `${p.name} · ` : ''}Badge ${p.badge}`, types: commonTypes(p), fights: [...p.fights] })),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
   );
   markLog(el);
   return el;
@@ -1292,8 +1296,7 @@ const pickModal = (ribbon: string, options: Kid, cls = '') =>
 function trainerModal() {
   return pickModal('Choose your trainer', g().offers[0].map((n, i) => {
     const el = option({ kind: 'trainer', name: n }, i, `pick-${n}`);
-    el.prepend(h('div', { class: 'avatar' }, n[0]));
-    return el;
+    return addTrainerHead(el, n, n, { hp: RULES.startHp, armor: trainer(n).armor });
   }), 'trainers');
 }
 
@@ -1367,11 +1370,10 @@ function recruitScreen() {
     h('button', { disabled: locked, onclick: () => act(game.reroll(0)), title: vulpix ? 'Vulpix: this reroll costs Recoil 1 instead of money' : null }, 'Reroll ', vulpix ? h('span', { class: 'recoil' }, '−1 HP') : coin(RULES.rerollCost)),
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
-  const youPanel = h('div', { class: 'ctrl you' },
-    vitals(p),
-    power && pinfo ? inspectable(h('button', { class: `power ${usable ? '' : 'off'}`, 'aria-disabled': usable ? null : 'true', onclick: usePower },
-      h('span', { class: 'power-label' }, power.power, p.trainer === 'Erika' ? h('small', {}, game.overgrowth(p).active ? ' on' : ` ${game.overgrowth(p).bought}/${RULES.overgrowthGrass}`) : null), power.kind === 'active' ? coin(power.cost) : null),
-    'power', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
+  const growth = p.trainer === 'Erika' ? game.overgrowth(p) : null;
+  const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
+    power ? inspectable(powerTile(p.trainer, { usable, onclick: usePower, on: growth?.active, tag: growth && (growth.active ? 'On' : `${growth.bought}/${RULES.overgrowthGrass}`) }),
+      'power', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: usePower, main: true }] : [] })
       : h('button', { class: 'power off', disabled: true }, h('span', { class: 'power-label' }, 'Trainer power')));
   const youCol = youColumn(youPanel, moneyBar(p));
 
@@ -1459,13 +1461,43 @@ function recruitScreen() {
     ui.view === 'trainer' ? trainerModal() : pendingModal(p));
 }
 
+/** A trainer's picture, or their initial until there is one. */
+function portrait(name: string | null, missing = '?') {
+  const src = name ? trainerArt('portraits', name) : undefined;
+  return src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { 'aria-hidden': 'true' }, name ? name[0] : missing);
+}
+
+/** A trainer's panel: the portrait fills it, with the name, health and power on top. */
+const trainerCard = (cls: string, name: string | null, title: Kid, health: Kid, power: Kid, missing?: string) =>
+  h('div', { class: `ctrl trainer-card ${cls} ${name && trainer(name).type ? `tb-${trainer(name).type}` : ''}` },
+    h('div', { class: 'portrait' }, portrait(name, missing)), h('div', { class: 'trainer-name' }, title), health, power);
+
+/** Tops a trainer's full card with their trainer card. It shows the name, armor and cost, so the text under it doesn't. */
+function addTrainerHead(el: HTMLElement, name: string, title: Kid, health: Vitals) {
+  const t = trainer(name);
+  el.querySelector('h3')!.remove();
+  el.querySelector('.muted')!.textContent = `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? 'Active' : t.kind === 'passive' ? 'Passive' : 'Start of game'}`;
+  el.prepend(h('div', { class: 'trainer-card trainer-head' },
+    h('div', { class: 'portrait' }, portrait(name)), h('div', { class: 'trainer-name' }, title), vitals(health), powerTile(name, { show: true })));
+  return el;
+}
+
+/** The power as a tile: its price on the corner, or a bolt (or progress) when it works by itself. */
+function powerTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; on?: boolean; /** Only shows the power: it isn't yours to use here. */ show?: boolean } = {}) {
+  const t = trainer(name), src = trainerArt('powers', name), active = t.kind === 'active';
+  const state = !active ? `passive ${o.on ? 'lit' : ''}` : o.usable ? 'ready' : o.show ? '' : 'off';
+  return h(o.show ? 'div' : 'button', { class: `power ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.power}, ${active ? `costs ${t.cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
+    src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { class: 'power-label' }, t.power),
+    active ? coin(t.cost) : h('span', { class: `power-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
+}
+
 /** HP and armor. With `damage`, the hit from a lost fight: armor soaks it first, and a burst shows the number. */
 function vitals(v: Vitals, damage?: number) {
   const soaked = Math.min(v.armor, damage ?? 0), armor = v.armor - soaked;
   const hp = Math.max(0, v.hp - ((damage ?? 0) - soaked));
   const since = ui.blow - Date.now();
   return h('div', { class: `hp-now ${damage === undefined ? '' : 'struck'}`, style: damage === undefined ? null : `--d:${since}ms`, role: 'status', 'aria-label': `${damage === undefined ? '' : `${damage} damage taken. `}${hp} HP, ${armor} armor` },
-    h('span', { class: 'heart' }, '♥'), hp, armor ? h('span', { class: 'armor' }, `+${armor}🛡`) : null,
+    armor ? h('span', { class: 'armor' }, armor) : null, h('span', { class: 'hp-total' }, h('span', { class: 'heart' }, '♥'), hp),
     damage === undefined ? null : h('div', { class: 'dmg', style: `animation-delay:${since}ms` }, h('span', {}, `-${damage}`)));
 }
 
@@ -1678,14 +1710,11 @@ function combatScreen() {
   you.querySelector('.hp-now')!.replaceWith(vitals(mine, hit(lost)));
 
   const badge = foe ? foe.badge : g().ghost?.badge ?? 1;
-  const power = foe ? trainer(foe.trainer) : null;
-  const foePanel = h('div', { class: 'ctrl foe' },
-    h('div', { class: 'foe-name' }, tierGem(badge), h('span', {}, foeName)),
+  const foePanel = trainerCard('foe', foe?.trainer ?? null, [tierGem(badge), h('span', {}, foeName)],
     // The ghost has no health to lose, but a win against it still shows what it was worth.
-    theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` }, h('span', {}, '☠'),
+    theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` },
       hit(won) ? h('div', { class: 'dmg', style: `animation-delay:${ui.blow - Date.now()}ms` }, h('span', {}, `-${pr.damage}`)) : null),
-    foe && power ? inspectable(h('button', { class: 'power' }, h('span', { class: 'power-label' }, power.power)),
-      'foe-power', { detail: { kind: 'trainer', name: foe.trainer } }) : null);
+    foe ? inspectable(powerTile(foe.trainer, { show: true }), 'foe-power', { detail: { kind: 'trainer', name: foe.trainer } }) : null, '☠');
 
   const playback = h('div', { class: 'ctrl' },
     h('div', { class: 'speeds' }, [1, 2, 4].map(s => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } }, `×${s}`))),

@@ -24,6 +24,8 @@ npm install
 npm run dev
 ```
 
+**Trainer art:** add `<trainer>.webp` (or png, jpg; lowercase, such as `flannery.webp`) to `src/ui/trainers/portraits/` and `src/ui/trainers/powers/`. It replaces the text placeholder; no code changes needed.
+
 `npm run sprites` caches the art locally as webp (optional). The UI targets desktop and landscape phones, never portrait. Node 22 is installed.
 
 ## Files

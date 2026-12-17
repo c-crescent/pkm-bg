@@ -54,12 +54,32 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .ctrl .arrow { color: var(--muted); }
 .ctrl .recoil { color: #ff8c9b; }
 .coin { --c: 1.75em; display: inline-grid; place-items: center; min-width: var(--c); height: var(--c); padding: 0 .3em; border-radius: 1em; background: radial-gradient(circle at 35% 30%, #ffe9a0, var(--gold) 45%, #c98a12); border: 2px solid #7a5200; color: #3a2400; font-size: .85em; font-weight: 900; line-height: 1; vertical-align: middle; }
-.hp-now { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 38px; font-weight: 800; line-height: 1; }
-.hp-now .heart { color: #ee4358; }
-.hp-now .armor { font-size: 19px; color: #9fc3ff; }
-.ctrl .power { border-color: #b088ff; }
-.ctrl .power.off { opacity: .5; cursor: default; }
-.power-label { white-space: normal; line-height: 1.1; min-width: 0; }
+/* ── Trainer card: the portrait fills the panel, with everything else on top ── */
+.trainer-card { --tile: 76px; --pad: 11px; position: relative; overflow: hidden; padding: 0; background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--tc, #8a93ad) 72%, #fff), color-mix(in srgb, var(--tc, #8a93ad) 45%, #10131f) 85%); }
+.trainer-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 58%, #ffffff1c 58.5%); }
+.portrait, .portrait::after { position: absolute; inset: 0; }
+.portrait::after { content: ''; background: linear-gradient(#0b0e1888, transparent 28%, transparent 45%, #0b0e18ee); }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.portrait span { position: absolute; inset: 0 0 22%; display: grid; place-items: center; font-size: 104px; font-weight: 900; line-height: 1; color: #10131f; opacity: .42; }
+.trainer-name { position: absolute; top: 8px; left: var(--pad); right: var(--pad); display: flex; align-items: center; gap: 7px; font-size: 16px; font-weight: 800; line-height: 1.15; text-shadow: 0 1px 3px #000, 0 0 2px #000; }
+.trainer-card .trainer-name .tier { --t: 30px; position: static; margin: 0; flex: none; }
+.hp-now { --w: 90px; position: absolute; left: var(--pad); bottom: var(--pad); min-width: 60px; display: flex; flex-direction: column; align-items: flex-start; gap: 5px; font-size: 32px; font-weight: 800; line-height: 1; text-shadow: 0 2px 4px #000; }
+.hp-total { display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.hp-now .heart { color: #ee4358; font-size: .8em; }
+.hp-now .armor { display: grid; place-items: center; width: 1.9em; height: 2.1em; padding-bottom: .2em; font-size: 15px; color: #fff; background: linear-gradient(135deg, #a9c8ff, #4c74b8 50%, #2b4779); clip-path: polygon(50% 0, 100% 14%, 100% 60%, 82% 82%, 50% 100%, 18% 82%, 0 60%, 0 14%); }
+.trainer-card .power { display: flex; align-items: center; justify-content: center; font-weight: 700; position: absolute; right: var(--pad); bottom: var(--pad); width: var(--tile); height: var(--tile); padding: 3px; border: 3px solid #fff; border-radius: 14px; background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--tc, #8a93ad) 80%, #fff), color-mix(in srgb, var(--tc, #8a93ad) 50%, #10131f)); box-shadow: 0 3px 10px #000a; opacity: 1; }
+.trainer-card .power:hover:not(:disabled, .off) { border-color: #fff; filter: brightness(1.12); }
+.trainer-card .power img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; }
+.power-label { white-space: normal; text-align: center; font-size: 11px; line-height: 1.15; min-width: 0; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
+.trainer-card .power.off, .trainer-card .power:disabled:not(.passive) { filter: grayscale(.75) brightness(.68); cursor: default; }
+.trainer-card .power.passive { cursor: default; }
+.power.ready::after, .power.lit::after { content: ''; position: absolute; inset: -6px; border: 3px solid #7dffa8; border-radius: 17px; box-shadow: 0 0 12px #4cc27a; pointer-events: none; }
+.power.ready:not(:disabled)::after { animation: power-ready 1.6s ease-in-out infinite alternate; }
+.power.ready:disabled::after { display: none; }
+@keyframes power-ready { from { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .power.ready:not(:disabled)::after { animation: none; } }
+.power .coin { position: absolute; z-index: 1; top: -11px; right: -9px; font-size: 14px; }
+.power-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border: 1.5px solid var(--gold); border-radius: 1em; background: #1b2233; color: #ffe08a; font-size: 12px; line-height: 1.15; z-index: 1; }
 .you-col { display: flex; flex-direction: column; gap: var(--g); min-width: 0; min-height: 0; }
 .you-col > .you { flex: 1; min-height: 0; }
 /* The money strip: ten coins in a row, and the count under them. */
@@ -175,7 +195,18 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .full h3 { font-size: 1.25em; margin: .3em 0 .2em; line-height: 1.15; }
 .full p { margin: .5em 0; }
 .full b { color: #ffd76a; }
-.full .avatar { align-self: center; flex: none; width: 3.6em; height: 3.6em; border-radius: 50%; background: var(--tc, var(--line)); display: grid; place-items: center; font-size: 1.3em; font-weight: 800; color: #fff; text-shadow: 0 1px 2px #0008; }
+/* The trainer card on top of a full card, sized with its text. */
+.trainer-head.trainer-card { --tile: 5em; --pad: .8em; height: 10.5em; margin: -1.4em -.9em .8em; border-radius: .85em .85em 0 0; }
+.trainer-head .portrait span { font-size: 6.5em; }
+.trainer-head .trainer-name { top: .5em; font-size: 1.2em; gap: .4em; }
+.trainer-head.trainer-card .trainer-name .tier { --t: 1.9em; }
+.trainer-head .hp-now { left: .4em; bottom: .4em; font-size: 2em; gap: .15em; min-width: 0; }
+.trainer-head .hp-now .armor { font-size: .5em; }
+.trainer-card.trainer-head .power { padding: .2em; border-width: .18em; border-radius: .9em; cursor: inherit; }
+.trainer-head .power-label { font-size: .68em; }
+.trainer-head .power .coin { font-size: .95em; top: -.7em; right: -.6em; }
+.trainer-head .power-tag { font-size: .8em; bottom: -.6em; padding: .1em .6em; }
+.compact .trainer-head.trainer-card { --tile: 4.4em; height: 6.6em; }
 .full.pickable { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .full.pickable, .full.special.pickable, .full.shiny.pickable { cursor: pointer; box-shadow: 0 0 0 2px var(--good); transition: transform .1s; }
 .full.pickable.pickable:hover { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--good), 0 0 22px #4cc27a88; }
@@ -391,11 +422,6 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 /* Shaken and drained of color long enough to read the damage, then it topples away. */
 @keyframes faint { 0% { transform: none; filter: none; opacity: 1; } 12% { transform: translateX(-6px) rotate(-3deg); } 24% { transform: translateX(6px) rotate(3deg); } 36% { transform: translateX(-4px) rotate(-2deg); } 55% { transform: none; filter: grayscale(1) brightness(.7); opacity: 1; } 100% { transform: translateY(30%) rotate(12deg) scale(.55); filter: grayscale(1) brightness(.4); opacity: 0; } }
 /* The opponent's panel, and the hit the loser takes. */
-.ctrl.foe { gap: 6px; justify-content: center; }
-.foe-name { display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; line-height: 1.15; min-width: 0; }
-.ctrl .foe-name .tier { --t: 32px; }
-.ctrl.foe .power small { display: block; font-size: .75em; font-weight: 400; color: var(--muted); }
-.hp-now { position: relative; --w: 90px; }
 .hp-now .dmg span { line-height: 1; }
 .hp-now.struck { z-index: 3; animation: struck .5s var(--d) both; }
 @keyframes struck { 0% { transform: none; color: #ff5468; } 20% { transform: translateX(-8px) scale(1.15); } 40% { transform: translateX(8px) scale(1.15); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } 100% { transform: none; } }
@@ -415,11 +441,18 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .ctrl { padding: 5px; gap: 4px; border-radius: 10px; }
   .ctrl button { font-size: 13px; border-radius: 8px; }
   .ctrl .tier { --t: 28px; }
-  .hp-now { font-size: 23px; gap: 5px; }
-  .hp-now .armor { font-size: 13px; }
-  .hp-now { --w: 56px; }
-  .foe-name { font-size: 11px; gap: 4px; }
-  .ctrl .foe-name .tier { --t: 20px; }
+  .trainer-card { --tile: 50px; --pad: 6px; }
+  .portrait span { font-size: 50px; inset: 0 0 12%; }
+  .trainer-name { top: 4px; font-size: 11px; gap: 4px; }
+  .trainer-card .trainer-name .tier { --t: 18px; }
+  .hp-now { --w: 56px; font-size: 21px; gap: 2px; min-width: 40px; }
+  .hp-now .armor { font-size: 10px; }
+  .trainer-card .power { padding: 1px; border-width: 2px; border-radius: 9px; }
+  .trainer-card .power img { border-radius: 6px; }
+  .power-label { font-size: 7px; }
+  .power.ready::after, .power.lit::after { inset: -4px; border-width: 2px; border-radius: 11px; }
+  .power .coin { font-size: 10px; top: -8px; right: -5px; }
+  .power-tag { font-size: 8px; padding: 1px 5px; bottom: -5px; }
   .money-bar { gap: 3px; }
   .coins { gap: 1px; }
   .coins span { border-width: 1px; box-shadow: none; }
