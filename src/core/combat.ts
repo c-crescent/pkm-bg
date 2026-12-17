@@ -165,7 +165,10 @@ export class Combat {
       if (this.mute.has(u.uid)) continue;
       const fx = CARD_FX[u.card];
       const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
-      if (h) h(this.ctx(u, u.shiny ? 2 : 1), ev);
+      if (h) {
+        this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
+        h(this.ctx(u, u.shiny ? 2 : 1), ev);
+      }
       for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as typeof h)?.(this.ctx(u, 1), ev);
       const tr = fx?.training;
       if (tr && u.src && !u.src.done[tr.key]) {

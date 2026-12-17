@@ -537,7 +537,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to === 'number') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdArrivals(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to === 'number') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -686,6 +686,44 @@ function count() {
     if (t < 1) more = true;
   }
   if (more) counting = requestAnimationFrame(count);
+}
+
+// ───────────────────────── emblem glow ─────────────────────────
+// When an effect shown by an emblem on the card's bottom edge triggers, the emblem glows (`lit-<emblem>` on the card).
+const LIT = 700;
+/** The emblem that shows an effect: the bolt for Prankster, Anticipation, Rest, Moxie and reactions. */
+function emblemOf(what: string): string | null {
+  switch (what) {
+    case 'prankster': case 'anticipation': case 'rest': case 'moxie': case 'react': return 'trigger';
+    case 'strike': case 'aftermath': return what;
+    case 'toxic': return 'poisonous';
+    default: return null;
+  }
+}
+/** By board uid, for the recruit phase: the emblems lit and when. */
+const lights = new Map<number, { at: number; emblems: Set<string> }>();
+function light(uid: number, what: string) {
+  const e = emblemOf(what);
+  if (!e || still()) return;
+  const l = lights.get(uid) ?? { at: Date.now(), emblems: new Set<string>() };
+  l.at = Date.now(); l.emblems.add(e);
+  lights.set(uid, l);
+}
+/** Puts off the ones the latest render started. */
+function holdLights(ms: number) {
+  const now = Date.now();
+  for (const l of lights.values()) if (now - l.at < 100) l.at += ms;
+  paintLights();
+}
+function paintLights() {
+  const now = Date.now();
+  for (const [uid, l] of lights) {
+    if (now >= l.at + LIT) { lights.delete(uid); continue; }
+    const el = landingEl(uid);
+    if (!el) continue;
+    for (const e of l.emblems) el.classList.add(`lit-${e}`);
+    el.style.setProperty('--lit-delay', `${l.at - now}ms`);
+  }
 }
 
 // ───────────────────────── Send Out ─────────────────────────
@@ -1470,14 +1508,17 @@ function howToModal() {
 
 function newGame() {
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear();
+  sendOuts.clear(); lights.clear();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
   g().onEvolve = (p, e) => { if (p.human) noteEvolution(e); };
   g().onTrigger = (p, u, kind, times) => {
-    if (p.human && kind === 'sendOut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
+    if (!p.human) return;
+    if (kind === 'sendOut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
+    else light(u.uid, kind);
   };
+  g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
   ui.view = 'trainer';
   render();
 }
@@ -2051,8 +2092,8 @@ function combatScreen() {
     if (ev.t === 'shield' && ev.uid === uid) c.push('blocked');
     if (ev.t === 'revive' && ev.uid === uid) c.push('revived');
     if (ev.t === 'trigger' && ev.uid === uid) c.push('triggering');
-    // The bolt emblem is what Prankster, Anticipation, Rest and Moxie share, so it glows when one of them triggers.
-    if (ev.t === 'trigger' && ev.uid === uid && ['prankster', 'anticipation', 'rest', 'moxie'].includes(ev.what)) c.push('bolt-lit');
+    const lit = ev.t === 'trigger' && ev.uid === uid ? emblemOf(ev.what) : null;
+    if (lit) c.push(`lit-${lit}`);
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
@@ -2137,6 +2178,7 @@ function render() {
   dealIn();
   noticeStats();
   paintSendOuts();
+  paintLights();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : 0);
   applyHeld();
   drawArrow();

@@ -124,6 +124,8 @@ export class Game {
 
   /** Told of each effect about to trigger in the recruit phase, and how many times, so the UI can show it. */
   onTrigger?: (p: Player, u: Unit, kind: TriggerKind, times: number) => void;
+  /** A Pokémon's reaction to something ("Whenever you reroll...") is about to run. */
+  onReact?: (p: Player, u: Unit) => void;
 
   /**
    * Told of each evolution by triple or item, once the new Pokémon and its Present (null if the hand was
@@ -1144,7 +1146,7 @@ export class Game {
       if (!p.board.includes(u) || !p.alive) continue;
       const fx = CARD_FX[u.card];
       const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
-      if (h) h(this.ctx(p, u, u.shiny ? 2 : 1), ev);
+      if (h) { this.onReact?.(p, u); h(this.ctx(p, u, u.shiny ? 2 : 1), ev); }
       for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as typeof h)?.(this.ctx(p, u, 1), ev);
       const tr = fx?.training;
       if (tr && !u.done[tr.key]) {
