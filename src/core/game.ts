@@ -348,6 +348,7 @@ export class Game {
 
   owner(p: Player): Owner {
     return {
+      hand: () => p.hand,
       gems: n => { for (let i = 0; i < n; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); },
       darkBuff: (a, h) => this.applyDarkBuff(p, a, h),
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },
@@ -1048,6 +1049,7 @@ export class Game {
       const i = p.board.indexOf(u);
       if (i >= 0) p.board[i] = nu; else this.placeEvolved(p, nu);
       this.log(p, `Rare Candy: ${u.card} became ${r.shiny ? 'Shiny ' : ''}${r.to}`);
+      this.onEvolve?.(p, { from: [u], item: 'Rare Candy', to: nu, present: null });
     };
     if (results.length > 1) p.pending.unshift({ kind: 'form', title: `Rare Candy: choose ${u.card}'s form`, options: results.map(r => r.to), resolve: i => make(results[i] ?? results[0]) });
     else make(results[0]);

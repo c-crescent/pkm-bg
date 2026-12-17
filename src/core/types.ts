@@ -183,6 +183,8 @@ export type CombatEvent =
   | { t: 'revive'; uid: number }
   | { t: 'summon'; uid: number }
   | { t: 'trigger'; uid: number; what: string }
+  /** Cards an effect put in the owner's hand, as they happen. */
+  | { t: 'gain'; cards: HandCard[] }
   | { t: 'end'; winner: 0 | 1 | null; damage: number };
 
 export interface CombatUnitView {

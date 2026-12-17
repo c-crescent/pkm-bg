@@ -5,12 +5,14 @@
 import { RULES, card, typeMultiplier } from './data';
 import { CARD_FX, TAUGHT_FX, type Ctx, type FxUnit, type ExtraKind, type GameEvent, type TriggerKind } from './effects';
 import { Rng } from './rng';
-import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, Keyword, PType, Taught, Unit } from './types';
+import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PType, Taught, Unit } from './types';
 import { baseStats, damageBadge, gemStats, hasTrigger, isType, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
 
 /** What combat can change outside the fight, for a live player. Ghosts have no owner. */
 export interface Owner {
+  /** The hand, so the fight can show what an effect added. */
+  hand(): readonly HandCard[];
   gems(n: number): void;
   darkBuff(atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
@@ -360,6 +362,15 @@ export class Combat {
     return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks };
   }
 
+  /** Runs something that may add to the owner's hand, and records what it added, so the fight can show it at once. */
+  gaining<T>(owner: Owner | null, add: () => T): T {
+    const before = owner ? [...owner.hand()] : [];
+    const out = add();
+    const cards = owner ? owner.hand().filter(c => !before.includes(c)) : [];
+    if (cards.length) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the hand`);
+    return out;
+  }
+
   // ───── effect context ─────
   ctx(self: CUnit, m: number): Ctx {
     const cb = this;
@@ -388,7 +399,7 @@ export class Combat {
       target: f => cb.rng.pick(cb.living(side).filter(f)),
       random: l => cb.rng.pick(l),
       adjacent: u => { const b = cb.boards[side]; const i = b.indexOf(u as CUnit); return [b[i - 1], b[i + 1]].filter((x): x is CUnit => !!x && !x.dead); },
-      gems: n => owner?.gems(n),
+      gems: n => cb.gaining(owner, () => owner?.gems(n)),
       useGem: (u, fromLucario = false) => {
         if (!u) return;
         const [a, h] = gemStats(cb.sides[side].gemBonus);
@@ -414,10 +425,10 @@ export class Combat {
       absorb: () => {},
       discover: () => {},
       choose: () => {},
-      addItem: n => owner?.addItem(n),
-      addCard: n => owner?.addCard(n),
-      randomItem: n => owner?.randomItem(n),
-      randomPokemon: t => owner?.randomPokemon(t),
+      addItem: n => cb.gaining(owner, () => owner?.addItem(n)),
+      addCard: n => cb.gaining(owner, () => owner?.addCard(n)),
+      randomItem: n => cb.gaining(owner, () => owner?.randomItem(n)),
+      randomPokemon: t => cb.gaining(owner, () => owner?.randomPokemon(t)),
       attackTarget: () => self.target,
       destroyKiller: () => cb.destroyKiller(self),
       summon: (name, o) => cb.summon(self, name, o),

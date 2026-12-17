@@ -193,6 +193,18 @@ describe('evolution (GDD §8)', () => {
     expect(p.hand.length).toBe(0);
     expect(p.pending.length).toBe(0);
   });
+  it('Rare Candy reports its evolution, so the screen can play it', () => {
+    const { g, p } = newGame();
+    give(g, p, 'Machop');
+    g.play(0, 0);
+    const before = p.board[0];
+    const seen: { from: Unit[]; item?: string; to: Unit }[] = [];
+    g.onEvolve = (_p, e) => seen.push(e);
+    p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });
+    g.play(0, 0, { target: before.uid });
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({ from: [before], item: 'Rare Candy', to: p.board[0] });
+  });
 });
 
 /** Puts a Pokémon straight on the board, with no Send Out. */

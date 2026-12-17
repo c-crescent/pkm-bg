@@ -3,6 +3,7 @@ import { Combat, simulate, type Owner } from '../src/core/combat';
 import { typeMultiplier } from '../src/core/data';
 import { Rng } from '../src/core/rng';
 import { side, unit } from './helpers';
+import type { HandCard } from '../src/core/types';
 
 const run = (a: ReturnType<typeof unit>[], b: ReturnType<typeof unit>[], seed = 1, ea = {}, eb = {}) =>
   new Combat([side(a, ea), side(b, eb)], new Rng(seed), { record: true });
@@ -111,7 +112,7 @@ describe('keywords', () => {
 
 const texts = (c: Combat) => c.frames.map(f => f.text);
 const count = (c: Combat, t: string) => texts(c).filter(x => x.includes(t)).length;
-const owner = (o: Partial<Owner> = {}): Owner => ({ gems() {}, darkBuff() {}, gemBonus() {}, addItem() {}, addCard() {}, randomItem() {}, randomPokemon: () => undefined, ...o });
+const owner = (o: Partial<Owner> = {}): Owner => ({ hand: () => [], gems() {}, darkBuff() {}, gemBonus() {}, addItem() {}, addCard() {}, randomItem() {}, randomPokemon: () => undefined, ...o });
 const punch = (atk = 50, hp = 100) => unit('Magikarp', { atk, hp });
 
 describe('triggers', () => {
@@ -252,5 +253,22 @@ describe('Strike', () => {
     const c = run([unit('Urshifu', { atk: 1, hp: 100 }), unit('Gastly', { atk: 0, hp: 100 })], [punch(0, 2)]);
     c.run();
     expect(c.frames.find(f => f.ev.t === 'summon')!.boards[0].map(u => u.card)).toEqual(['Urshifu', 'Gastly', 'Poochyena']);
+  });
+});
+
+describe('cards added to the hand', () => {
+  it('shows up as its own frame right after the effect, and only when something was added', () => {
+    const hand: HandCard[] = [];
+    const o = owner({ hand: () => hand, randomPokemon: () => { hand.push({ kind: 'unit', unit: unit('Charmander') }); return 'Charmander'; } });
+    const c = run([unit('Torkoal', { atk: 0, hp: 1 })], [punch(50, 100)], 1, { owner: o });
+    c.run();
+    const i = c.frames.findIndex(f => f.ev.t === 'gain');
+    expect(i).toBeGreaterThan(c.frames.findIndex(f => f.ev.t === 'faint'));
+    expect((c.frames[i].ev as { cards: HandCard[] }).cards).toEqual(hand);
+    expect(c.frames.filter(f => f.ev.t === 'gain').length).toBe(1);
+    // An owner that adds nothing records nothing.
+    const none = run([unit('Torkoal', { atk: 0, hp: 1 })], [punch(50, 100)], 1, { owner: owner() });
+    none.run();
+    expect(none.frames.some(f => f.ev.t === 'gain')).toBe(false);
   });
 });

@@ -1811,6 +1811,7 @@ function endTurn() {
   inFlight.clear();
   render();
   keepTable();
+  handDeals.length = 0;
   const pairings = g().endTurn(aiTurn);
   ui.mine = pairings.find(pr => pr.a === 0 || pr.b === 0) ?? null;
   if (ui.mine && ui.mine.result.frames.length) {
@@ -1840,6 +1841,31 @@ function keepTable() {
   kept[0].querySelector<HTMLButtonElement>('.dex-btn')!.disabled = true;
   const info = infos.get(skill);
   if (info) infos.set(skill, { detail: info.detail });
+}
+
+/** The cards dropped into the hand during this fight, and when each arrives. */
+const handDeals: { el: HTMLElement; at: number }[] = [];
+/** Every render puts the hand back in the page, which would play an arrival again, so it picks up where it was. */
+function resumeDealt() {
+  const now = Date.now();
+  for (const d of handDeals) {
+    if (now >= d.at + ARRIVE) d.el.classList.remove('arrived', 'gained');
+    else d.el.style.cssText = since(d.at);
+  }
+}
+/** Drops cards an effect added into the hand on screen as the fight reaches them, instead of when it is over. */
+function dealIntoHand(cards: HandCard[]) {
+  const row = kept[1].querySelector<HTMLElement>('.row')!, label = kept[1].querySelector('.zone-label')!.firstChild!;
+  const now = Date.now();
+  cards.forEach((hc, k) => {
+    ui.seen.add(hc); // The next shop screen has nothing left to announce for it.
+    if (row.children.length >= RULES.handSize) return;
+    const el = handCardEl(hc, row.children.length, { style: since(now + k * ARRIVE_GAP) }, 'arrived gained');
+    handDeals.push({ el, at: now + k * ARRIVE_GAP });
+    row.append(el);
+  });
+  row.style.setProperty('--n', String(Math.max(RULES.boardSize, row.children.length)));
+  label.textContent = `Hand ${row.children.length}/${RULES.handSize}`;
 }
 
 /**
@@ -1904,6 +1930,11 @@ function playNext() {
     later(FAINT, () => { fainting.clear(); ui.frame = to; render(); later(220, playNext); });
   } else if (ev.t === 'damage') {
     land(i, runEnd(i, e => e.t === 'damage'));
+    later(520, playNext);
+  } else if (ev.t === 'gain') {
+    ui.frame = i;
+    render();
+    dealIntoHand(ev.cards);
     later(520, playNext);
   } else {
     ui.frame = i;
@@ -2008,6 +2039,7 @@ function combatScreen() {
   const lost = pr.result.winner === foeSide, won = pr.result.winner === mySide;
   const zone = (cls: string, label: Kid, s: number) => h('div', { class: cls }, h('div', { class: 'zone-label' }, label), row(s));
   const [side, hand, you, money] = kept;
+  resumeDealt();
 
   // Both health totals are from the start of the fight until the loser takes the hit.
   const [mine, theirs] = mySide === 0 ? pr.vitals : [pr.vitals[1]!, pr.vitals[0]];

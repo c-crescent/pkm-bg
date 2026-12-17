@@ -7,6 +7,8 @@
 - Evolving now has an animation: the copies (and the stone, if one was used) fly to the middle of the field, spin together and merge in a flash, and the evolved Pokémon bursts out with its reward. You can keep playing while it runs.
 - A card an effect adds to your hand, such as a Gem, now drops in with a flash instead of just appearing. If a Send Out gave it, it follows the Poké Ball opening; if it came during combat, it arrives once the shop is back.
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
+- Rare Candy now plays the evolution animation too: the Pokémon and the candy fly to the middle and merge.
+- A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
 
 ### Changed
 - A player's HP is now a red heart that drains and their armor a blue shield to its right, in the player list (in place of the health bar) and on the trainer cards.
