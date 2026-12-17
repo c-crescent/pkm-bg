@@ -27,7 +27,7 @@ type Detail =
   | { kind: 'gem' }
   | { kind: 'trainer'; name: string };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** A player's recent combats, shown under their trainer. */ fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** A player's most common type and recent combats, shown under their trainer. */ types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 const app = document.getElementById('app')!;
@@ -311,6 +311,7 @@ function openPop(el: HTMLElement, pinned: boolean) {
   pop = { key: el.dataset.key!, pinned };
   popEl.className = `open ${pinned ? 'pinned' : ''}`;
   const shown = info.kwOnly ? null : fullCard(info.detail);
+  if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
   const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
     ? h('div', { class: 'pop-actions' }, info.actions.map(a => h('button', { class: a.main ? 'main-action' : '', onclick: () => { closePop(); a.run(); } }, a.label))) : null);
@@ -888,7 +889,7 @@ function lobby() {
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
     h('div', { class: 'lobby-meta' }, `${p.trainer || 'Choosing…'} · B${p.badge}`),
     h('div', { class: 'hpbar' }, h('div', { class: 'hpfill', style: { width: `${Math.max(0, p.hp) / RULES.startHp * 100}%` } }), h('span', {}, `${Math.max(0, p.hp)}${p.armor ? ` +${p.armor}` : ''}`)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, fights: [...p.fights] }, false)),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, types: commonTypes(p), fights: [...p.fights] }, false)),
   );
   markLog(el);
   return el;
@@ -928,12 +929,17 @@ function leaveGame() {
   render();
 }
 
-/** All a player gives away about their board: the type most of it shares. A dual type counts for both. */
-function favoriteType(p: Player) {
+/**
+ * All a player gives away about their board: the type most of it shares, or every type tied for that.
+ * A dual type counts for both.
+ */
+function commonTypes(p: Player) {
   const count = new Map<string, number>();
   for (const u of p.board) for (const t of card(u.card).types) count.set(t, (count.get(t) ?? 0) + 1);
   const most = Math.max(...count.values());
-  const top = [...count.keys()].filter(t => count.get(t) === most);
+  return [...count.keys()].filter(t => count.get(t) === most);
+}
+function typeLine(top: string[]) {
   return h('div', { class: 'detail-row' }, h('span', { class: 'muted' }, 'Most common type'),
     !top.length ? h('span', {}, 'None yet') : top.length > 1 ? h('span', { class: 'type mixed' }, 'Mixed') : typeChips(top));
 }
@@ -945,7 +951,7 @@ function peekModal() {
     h('div', { class: 'modal', onclick: (e: Event) => e.stopPropagation() },
       h('h3', {}, `${p.name} — ${p.trainer}, Badge ${p.badge}`),
       h('div', { class: 'muted' }, h('b', {}, `${trainer(p.trainer).power}: `), trainer(p.trainer).text),
-      favoriteType(p),
+      typeLine(commonTypes(p)),
       fightList(p.fights),
       h('button', { onclick: () => { ui.peek = null; render(); } }, 'Close')));
 }

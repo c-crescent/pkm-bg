@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Hovering over a player also shows their most common Pokémon type.
+
 ## 0.1.1 (2026-12-17)
 
 ### Added
