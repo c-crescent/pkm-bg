@@ -7,11 +7,11 @@
 
 - **Designed:** all 137 cards, the items, the trainers and the economy (unchanged in this round, all first-pass numbers).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
-- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. Cynthia now has Amulet Coin (Erika's old Growth), and Erika now has Overgrowth. Sonia's Lucky Egg gives a free copy every other turn. **The MVP remake is finished.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
+- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. Cynthia now has Amulet Coin (Erika's old Growth), and Erika now has Overgrowth. Sonia's Lucky Egg gives a free copy on every odd turn, Boxed until the next turn. **The MVP remake is finished.** For each one, show the type's identity, the current power and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
 - **Stale:** `docs/balance-report.md` predates the new powers. Armor values are unchanged until a new run.
 - **Watch in that run:** Flannery's free cards, Nessa with Wailord, Cynthia's money above the cap of 12, Erika's Overgrowth (how soon 5 Grass Pokémon are bought, and Send Out chains), Sabrina's weak early turns (she needs a card to discard), and Maylene's free Bulk Up (+1/+1 per turn, doubled for Fighting, so about +10/+10 on turn 5 for a Fighting Pokémon; her armor of 4 is a placeholder), and Sonia's free copies (armor 10 is probably too high now), Nemona's Copycat (it can put Pokémon above your badge in the shop, and the AI uses it like a reroll).
-- **Unused:** the Boxed card mechanic, since Sabrina no longer uses it. Kept in case another power wants it.
+- **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests, reviews the 29 rule interpretations in `docs/prototype.md` §3, and decides on the balance findings below. **No card numbers were changed from the balance runs**; that's the user's call.
 
 ## Run it
@@ -81,7 +81,7 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 Armor: Flannery 8, Nessa 8, Erika 8, Sabrina 9, Maylene 2, Karen 9, Nemona 8, Cynthia 6, Sonia 7 (30 base HP).
 
-Maylene 2.05 (47% wins), Sonia 3.28, Flannery 3.96, Karen 4.74, Sabrina 4.95, Nessa 5.10, Nemona 5.33, Erika 5.39, Cynthia 5.56. **Maylene is still far too strong even with armor 2**: her free, growing Bulk Up is the cause, so armor won't fix it. Sonia's free copies are strong too. Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
+Maylene 2.05 (47% wins), Sonia 3.28, Flannery 3.96, Karen 4.74, Sabrina 4.95, Nessa 5.10, Nemona 5.33, Erika 5.39, Cynthia 5.56. **Maylene is still far too strong even with armor 2**: her free, growing Bulk Up is the cause, so armor won't fix it. Sonia's free copies are strong too (measured before they came Boxed, a turn later). Cynthia and Erika trail. The user decides what to change. The AI picks its trainer from the list in `aiPickTrainer` half the time, so the list is ordered by this table.
 
 ## Next work (suggested)
 

@@ -64,9 +64,10 @@ describe('setup and economy (GDD §3)', () => {
   });
   it('buys for 3, sells for 1 and returns copies to the pool', () => {
     const { g, p } = newGame();
-    const name = p.shop[0]!.card;
+    const slot = p.shop.findIndex(s => s!.card !== 'Meowth'); // Meowth adds money to a sale.
+    const name = p.shop[slot]!.card;
     const before = g.pool[name];
-    expect(g.buy(0, 0).ok).toBe(true);
+    expect(g.buy(0, slot).ok).toBe(true);
     expect(p.gold).toBe(0);
     expect(g.play(0, 0).ok).toBe(true);
     const u = p.board[0];
@@ -91,6 +92,22 @@ describe('setup and economy (GDD §3)', () => {
 });
 
 describe('evolution (GDD §8)', () => {
+  it('gives every player a different trainer, with bots picking after you and named after theirs', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const g = new Game({ seed, humans: 1, humanName: 'Ana' });
+      const mine = g.offers[0][3];
+      expect(g.pickTrainer(0, mine).ok).toBe(true);
+      expect(g.phase).toBe('trainer');
+      g.offers[1] = [mine];
+      expect(g.pickTrainer(1, mine).ok).toBe(false);
+      g.offers[1] = [];
+      for (const p of g.players) if (!p.human) aiPickTrainer(g, p.id);
+      expect(g.phase).toBe('recruit');
+      expect(new Set(g.players.map(p => p.trainer)).size).toBe(8);
+      expect(g.players.map(p => p.name)).toEqual(['Ana', ...g.players.slice(1).map(p => p.trainer)]);
+    }
+  });
+
   it('merges a triple into the next stage, keeps bonus stats and offers a Discover', () => {
     const { g, p } = newGame();
     const a = give(g, p, 'Charmander'); a.atk += 2;
@@ -339,8 +356,11 @@ describe('Erika', () => {
     buy('Leafeon');
     expect(g.overgrowth(p)).toEqual({ bought: 5, active: true });
     buy('Snivy');
+    const shown: [string, number][] = [];
+    g.onTrigger = (_, u, kind, times) => { shown.push([`${u.card} ${kind}`, times]); };
     playSnivy();
     expect(p.shopBuff).toEqual([3, 3]);
+    expect(shown).toEqual([['Snivy sendOut', 2]]);
   });
   it("doesn't count Grass for other trainers", () => {
     const { g, p } = newGame(1, 'Cynthia');
@@ -352,7 +372,7 @@ describe('Erika', () => {
 });
 
 describe('Sonia', () => {
-  it('Discovers a Badge 1 stage 1 with a stage 3, then gets another copy every other turn from turn 2', () => {
+  it('Discovers a Badge 1 stage 1 with a stage 3, then gets a copy on every odd turn, Boxed until the next turn', () => {
     const { g, p } = newGame(1, 'Sonia');
     const pd = p.pending[0];
     expect(pd.kind).toBe('discover');
@@ -368,13 +388,19 @@ describe('Sonia', () => {
     expect(g.choose(0, 1).ok).toBe(true);
     const name = options[1];
     expect(p.starter).toBe(name);
-    const copies = () => g.handUnits(p).filter(u => u.card === name).length;
-    expect(copies()).toBe(1);
-    g.startTurn(); // turn 2
-    expect(copies()).toBe(2);
+    /** Copies that can be used, and Boxed ones. */
+    const copies = () => [g.readyUnits(p), g.handUnits(p)].map(us => us.filter(u => u.card === name).length);
+    expect(copies()).toEqual([0, 1]);
+    expect(g.play(0, 0).ok).toBe(false);
+    g.startTurn(); // turn 2: it opens, and no other comes
+    expect(copies()).toEqual([1, 1]);
     g.startTurn(); // turn 3
-    expect(copies()).toBe(2);
-    g.startTurn(); // turn 4: the third copy triples into the next stage
+    expect(copies()).toEqual([1, 2]);
+    g.startTurn(); // turn 4
+    expect(copies()).toEqual([2, 2]);
+    g.startTurn(); // turn 5: the third is Boxed, so nothing evolves yet
+    expect(copies()).toEqual([2, 3]);
+    g.startTurn(); // turn 6: it opens, and the three triple into the next stage
     expect([...g.handUnits(p), ...p.board].some(u => u.card === SHOP_CARDS.find(x => x.name === name)!.evolutions[0].to)).toBe(true);
   });
 });

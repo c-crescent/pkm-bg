@@ -85,7 +85,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ## 4. Trainers (Heroes)
 
-- At game start, choose **1 of 4** random trainers.
+- At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
 - **MVP pool: 9 trainers.** Iono, Rika and Skyla are benched until Electric/Flying/Ground arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
   - **9 type slots**, one per consolidated type (a Gym Leader or Elite Four member who fits)
   - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover powers
@@ -115,7 +115,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 9 |
 | **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your shop with plain copies of Pokémon from your last opponent's board, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the shop are gone. | 8 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 6 |
-| **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). Get another copy of it every other turn, the first on turn 2. | 7 |
+| **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 7 |
 
 **Design notes:**
 - **Mix:** 7 active (Nessa, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 4 passive (Flannery, Erika, Karen, Rika), 1 start-of-game (Sonia).

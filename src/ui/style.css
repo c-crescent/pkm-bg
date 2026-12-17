@@ -114,6 +114,47 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .stats span { min-width: var(--s); height: var(--s); padding: 0 calc(var(--s) * .16); border-radius: calc(var(--s) / 2); display: grid; place-items: center; font-weight: 800; font-size: calc(var(--s) * .56); line-height: 1; border: 2px solid #0008; text-shadow: 0 1px 2px #000; }
 .stats .atk { background: #d88a1e; }
 .stats .hp { background: #c22f3c; }
+
+/* A stat that changes. --d is when it starts and --ms how long it runs, set where it is drawn. */
+.card > .stats { isolation: isolate; } /* Flashes go behind the badges, not behind the card. */
+.stats .bumped.up { animation: stat-up var(--ms) var(--d) both; }
+.stats .bumped.down { animation: stat-down var(--ms) var(--d) both; }
+.bump { position: absolute; bottom: 0; width: var(--s); height: var(--s); pointer-events: none; font-style: normal; }
+.bump.of-atk { left: 0; --x: -34%; } .bump.of-hp { right: 0; --x: -66%; } /* Numbers lean in, clear of the next card. */
+.bump b { position: absolute; left: 50%; bottom: 100%; z-index: 2; font-size: calc(var(--w) * .25); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: calc(var(--w) * .045) #2a0d00; paint-order: stroke fill; animation: stat-rise var(--ms) var(--d) both; }
+.bump.of-atk b { color: #ffd257; }
+.bump.of-hp b { color: #86f7ae; -webkit-text-stroke-color: #06301a; }
+.bump.down b { color: #d5d9e6; -webkit-text-stroke-color: #1b1f2c; animation-name: stat-sink; }
+.bump.up::before, .bump.up.of-hp::after { content: ''; position: absolute; z-index: -1; }
+.bump.up.of-atk::before { inset: -55%; background: radial-gradient(circle, #fff6c4 25%, #ffb52e 50%, #f0641e 70%); clip-path: polygon(50% 0, 58% 30%, 85% 15%, 70% 42%, 100% 50%, 70% 58%, 85% 85%, 58% 70%, 50% 100%, 42% 70%, 15% 85%, 30% 58%, 0 50%, 30% 42%, 15% 15%, 42% 30%); animation: stat-spikes var(--ms) var(--d) both; }
+.bump.up.of-hp::before, .bump.up.of-hp::after { inset: 0; border-radius: 50%; border: calc(var(--w) * .035) solid #6df0a0; box-shadow: 0 0 calc(var(--w) * .1) #4cc27a; animation: stat-ring calc(var(--ms) * .7) var(--d) both; }
+.bump.up.of-hp::after { animation-delay: calc(var(--d) + var(--ms) * .16); }
+.sheen { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(to top, transparent 35%, #fff6 48%, #ffe9a088 52%, transparent 65%) 0 -120% / 100% 250% no-repeat; animation: stat-sheen calc(var(--ms) * .7) var(--d) both; }
+@keyframes stat-up { 0% { transform: none; } 14% { transform: scale(1.55); filter: brightness(1.5); } 28% { transform: scale(.92); } 40% { transform: scale(1.12); filter: none; } 52%, 100% { transform: none; } }
+@keyframes stat-down { 0% { transform: none; } 12% { transform: scale(.72); filter: grayscale(.8) brightness(.7); } 24% { transform: scale(.8) rotate(-12deg); } 36% { transform: scale(.88) rotate(10deg); } 48% { transform: rotate(-5deg); filter: none; } 60%, 100% { transform: none; } }
+@keyframes stat-rise { 0% { transform: translate(var(--x), 90%) scale(.3); opacity: 0; } 16% { transform: translate(var(--x), -12%) scale(1.3); opacity: 1; } 28%, 70% { transform: translate(var(--x), 0); opacity: 1; } 100% { transform: translate(var(--x), -70%); opacity: 0; } }
+@keyframes stat-sink { 0% { transform: translate(var(--x), -70%); opacity: 0; } 18%, 60% { transform: translate(var(--x), 0); opacity: 1; } 100% { transform: translate(var(--x), 80%) scale(.7); opacity: 0; } }
+@keyframes stat-spikes { 0% { transform: scale(.3) rotate(-40deg); opacity: 0; } 14% { transform: scale(1.15) rotate(0); opacity: 1; } 30% { opacity: 1; } 55%, 100% { transform: scale(1.5) rotate(35deg); opacity: 0; } }
+@keyframes stat-ring { 0% { transform: scale(.8); opacity: 0; } 10% { opacity: 1; } 100% { transform: scale(2.5); opacity: 0; } }
+@keyframes stat-sheen { 0% { background-position: 0 -20%; opacity: 0; } 15% { opacity: 1; } 100% { background-position: 0 120%; opacity: 0; } }
+/* Send Out: a Poké Ball opens over the card. --send is when it starts, --n the wait before a repeat's ring.
+   The ball opens a third of the way in (SEND_OPEN in main.ts). */
+.sendout { --b: calc(var(--w) * .72); position: absolute; z-index: 1; left: 50%; top: 44%; width: 0; height: 0; pointer-events: none; }
+.sendout i { position: absolute; }
+.sendout .half { width: var(--b); height: calc(var(--b) / 2); left: calc(var(--b) / -2); box-sizing: border-box; border: calc(var(--w) * .035) solid #12202e; overflow: hidden; }
+.sendout .half::after { content: ''; position: absolute; left: 50%; width: calc(var(--b) * .26); height: calc(var(--b) * .26); margin-left: calc(var(--b) * -.13); box-sizing: border-box; border: calc(var(--w) * .035) solid #12202e; border-radius: 50%; background: #f7fbff; }
+.sendout .top { bottom: 0; border-radius: var(--b) var(--b) 0 0; background: linear-gradient(115deg, #ff8d92 0 22%, #e0404a 40%); animation: send-top .9s var(--send) both; }
+.sendout .top::after { bottom: calc(var(--b) * -.13); }
+.sendout .bottom { top: 0; border-radius: 0 0 var(--b) var(--b); background: linear-gradient(#f2f5fa, #c3cad8); animation: send-bottom .9s var(--send) both; }
+.sendout .bottom::after { top: calc(var(--b) * -.13); }
+.sendout .rays { inset: calc(var(--w) * -.95); border-radius: 50%; background: radial-gradient(circle, #fff 12%, transparent 45%), repeating-conic-gradient(var(--tc, #ffd76a) 0 9deg, transparent 9deg 30deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: send-rays .9s var(--send) both; }
+.sendout .ring { inset: calc(var(--w) * -.4); border-radius: 50%; border: calc(var(--w) * .045) solid #fff; box-shadow: 0 0 calc(var(--w) * .14) var(--tc, #ffd76a), inset 0 0 calc(var(--w) * .14) var(--tc, #ffd76a); animation: send-ring .55s ease-out calc(var(--send) + .32s + var(--n)) both; }
+.card.sent > .sprite { animation: send-burst .9s var(--send) backwards; }
+@keyframes send-top { 0% { transform: scale(.3); opacity: 0; } 12% { transform: scale(1.12); opacity: 1; } 20% { transform: none; } 27% { transform: rotate(-5deg); } 35% { transform: none; opacity: 1; } 60%, 100% { transform: translateY(-85%) rotate(-16deg); opacity: 0; } }
+@keyframes send-bottom { 0% { transform: scale(.3); opacity: 0; } 12% { transform: scale(1.12); opacity: 1; } 20% { transform: none; } 27% { transform: rotate(-5deg); } 35% { transform: none; opacity: 1; } 60%, 100% { transform: translateY(85%) rotate(12deg); opacity: 0; } }
+@keyframes send-rays { 0%, 33% { transform: scale(.2); opacity: 0; } 45% { transform: scale(.9) rotate(8deg); opacity: 1; } 100% { transform: scale(1.15) rotate(30deg); opacity: 0; } }
+@keyframes send-ring { 0% { transform: scale(.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+@keyframes send-burst { 0% { transform: none; filter: none; } 12%, 34% { transform: scale(.35); filter: brightness(0) invert(1); } 56% { transform: scale(1.2); filter: brightness(1.9); } 74% { transform: scale(.96); filter: none; } 100% { transform: none; filter: none; } }
 .tier { --t: max(calc(var(--w) * .34), 19px); position: absolute; top: calc(var(--t) * -.5 - 1px); left: 50%; width: var(--t); height: var(--t); margin-left: calc(var(--t) / -2); pointer-events: none; filter: drop-shadow(0 2px 3px #000a); }
 .tier svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .cost { --c: max(calc(var(--w) * .25), 16px); position: absolute; top: calc(var(--w) * .05); left: calc(var(--w) * .05); width: var(--c); height: var(--c); border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffe9a0, var(--gold) 45%, #c98a12); border: 2px solid #7a5200; color: #3a2400; font-weight: 900; font-size: calc(var(--c) * .58); line-height: 1; }
@@ -171,11 +212,21 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .card.iced { box-shadow: 0 0 0 3px #7cc4ff, 0 3px 10px #0006; }
 .card.selected { box-shadow: 0 0 0 3px #fff, 0 6px 18px #000a; transform: translateY(-4px); }
 .card.pickable { box-shadow: 0 0 0 3px var(--good), 0 0 16px #4cc27a88; animation: bob 1s infinite; }
+.card.pickable.aimed { box-shadow: 0 0 0 4px var(--good), 0 0 26px 6px var(--good); animation: none; }
 .card.dim { opacity: .4; }
 .card.active { box-shadow: 0 0 0 3px var(--gold); }
 .card.held, .slot.held { display: none; }
 .card.gap { visibility: hidden; }
 .card.dragged { box-shadow: 0 22px 40px #000c; }
+/* Picking a target: the arrow's tip stands in for the cursor. */
+.aim-arrow { --c: var(--gold); position: fixed; inset: 0; z-index: 16; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 5px 5px #000a); }
+.aim-arrow.locked { --c: var(--good); }
+.aim-arrow path { stroke-linejoin: round; stroke-linecap: round; }
+.aim-arrow .shaft, .aim-arrow .head { fill: var(--c); stroke: #12151f; stroke-width: 3; paint-order: stroke; }
+.aim-arrow .flow { fill: none; stroke: #fffc; stroke-width: 3; stroke-dasharray: 10 16; animation: aim-flow .6s linear infinite; }
+@keyframes aim-flow { to { stroke-dashoffset: -26; } }
+@media (prefers-reduced-motion: reduce) { .aim-arrow .flow { animation: none; } }
+body.aiming, body.aiming * { cursor: none !important; user-select: none; -webkit-user-select: none; }
 body.holding, body.holding * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 .shop .card[data-grab], .hand .card[data-grab] { cursor: grab; }
 .card[data-grab] { touch-action: none; } /* A finger on it drags the card, not the page. */

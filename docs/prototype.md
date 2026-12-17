@@ -28,7 +28,7 @@
 - **Evolution (§8):** triples with the Discover reward, stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
 - **All 137 cards, 5 special forms, 46 items and 9 trainers** have working effects. A test checks every card and item has one.
 - **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer power with spare money; avoids lethal Recoil.
-- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), targeting for effects that pick a friendly Pokémon, discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
+- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items and Gems are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations
 
@@ -73,7 +73,7 @@ Where the docs didn't settle a detail, the code does this. The user approved all
 27. A card generated into a **full hand** is lost (its pool copy stays in the pool). An evolution with a full hand goes to the board, or is lost if both are full.
 28. **Trainer draws** (Flannery, Sabrina) are random from the pool, at your current badge or lower, weighted by the copies left; dual types count. Flannery gets nothing with a full hand. Sabrina may discard any card that isn't Boxed, and its Teleport and discard effects fire before the draw.
 29. "**Fight 3 combats**" (Regigigas) counts every combat, including against a ghost.
-30. **Boxed** cards (no card or trainer makes one at the moment) take up a hand slot but can't be played or discarded, and don't count toward triples or evolution items until they open. Odd Incense skips them. Umbreon's Dark buff still reaches them, since it applies wherever the Pokémon is.
+30. **Boxed** cards (Sonia's Lucky Egg makes them) take up a hand slot but can't be played or discarded, and don't count toward triples or evolution items until they open. Odd Incense skips them. Umbreon's Dark buff still reaches them, since it applies wherever the Pokémon is.
 
 ## 4. Not in this prototype
 

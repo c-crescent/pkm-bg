@@ -14,8 +14,11 @@ import { edgeEffects, edgeIcon } from './edges';
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
 interface Flow {
-  kind: 'unit' | 'item' | 'gem' | 'power';
+  /** `pending` is a question a Pokémon on the board asks, such as Mewtwo's discard. */
+  kind: 'unit' | 'item' | 'gem' | 'power' | 'pending';
   handIdx: number;
+  /** The Pokémon whose effect is being aimed. One being played already stands on the board. */
+  source?: number;
   args: PlayArgs;
   steps: Step[];
   label: string;
@@ -66,6 +69,8 @@ const ui = {
 
 const g = () => ui.game!;
 const me = () => g().players[0];
+/** A bot is named after its trainer, so only yours needs adding. */
+const fullName = (p: Player) => (p.human ? `${p.name} (${p.trainer})` : p.name);
 
 // ───────────────────────── DOM helper ─────────────────────────
 type Kid = Node | string | number | null | undefined | false | Kid[];
@@ -134,7 +139,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; key: string; in
   edgeEffects(o.name, kws, o.taught),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
   kws.includes('effectImmune') ? h('div', { class: 'kws' }, MAGIC_GUARD) : null,
-  h('div', { class: 'stats' }, h('span', { class: 'atk' }, o.atk), h('span', { class: 'hp' }, o.hp)),
+  h('div', { class: 'stats' }, h('span', { class: 'atk', 'data-v': o.atk }, o.atk), h('span', { class: 'hp', 'data-v': o.hp }, o.hp)),
   o.extra);
   return inspectable(el, o.key, o.info);
 }
@@ -451,6 +456,8 @@ function copyCard(el: HTMLElement, width = el.offsetWidth) {
   const copy = el.cloneNode(true) as HTMLElement;
   copy.classList.remove('pickable', 'dim', 'active', 'held', 'selected', 'arrived', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
   copy.classList.add('flying');
+  clearBumps(copy);
+  clearSendOut(copy);
   for (const a of ['data-key', 'data-deal', 'data-grab', 'data-slide', 'style']) copy.removeAttribute(a);
   copy.style.setProperty('--w', `${width}px`);
   return copy;
@@ -463,6 +470,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
+  if (typeof to === 'number') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -484,6 +492,138 @@ function buy(kind: 'shop' | 'itemShop', i: number) {
   act(kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i));
   const got = me().hand.find(c => !before.has(c));
   if (got) fly(from, got);
+}
+
+// ───────────────────────── stat changes ─────────────────────────
+// When a Pokémon's Atk or HP changes, its number counts over to the new value and the badge reacts: Atk
+// throws off a spiked flash, HP sends out rings, and a loss sinks. Each render compares the cards with the
+// last one, so anything that changes a stat is covered.
+const BUMP = 1000, COUNT = .4;
+const STATS = ['atk', 'hp'] as const;
+type Stat = (typeof STATS)[number];
+interface Bump { stat: Stat; from: number; to: number; at: number; ms: number; /** Made by the latest render. */ fresh: boolean; /** Combat damage has its own number on the card. */ quiet: boolean }
+const bumps = new Map<string, Bump[]>();
+const lastStats = new Map<string, Record<Stat, number>>();
+let statsOf: { game: Game | null; view: View } = { game: null, view: 'title' };
+let counting = 0;
+
+/** The Pokémon on the field and in your hand. One keeps its id from the hand to the board; a fight has its own. */
+function statCards() {
+  const cards = [...app.querySelectorAll<HTMLElement>(':is(.field, .hand) .card.poke:is([data-key^="board-"], [data-key^="hand-"], [data-key^="fight-"])')];
+  return cards.map(el => ({ el, id: el.dataset.key!.replace(/^(board|hand)-/, '') }));
+}
+const badgeOf = (el: HTMLElement, stat: Stat) => el.querySelector<HTMLElement>(`:scope > .stats > .${stat}`)!;
+
+function noticeStats() {
+  const combat = ui.view === 'combat', back = statsOf.view === 'combat' && !combat;
+  if (statsOf.game !== ui.game) { bumps.clear(); lastStats.clear(); }
+  if (!combat) for (const m of [bumps, lastStats]) for (const id of m.keys()) if (id.startsWith('fight-')) m.delete(id);
+  statsOf = { game: ui.game, view: ui.view };
+  const now = Date.now();
+  for (const [id, list] of bumps) {
+    const left = list.filter(b => now < b.at + b.ms);
+    left.forEach(b => { b.fresh = false; });
+    if (left.length) bumps.set(id, left); else bumps.delete(id);
+  }
+  let order = 0;
+  const sending = [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
+  for (const { el, id } of statCards()) {
+    const was = lastStats.get(id);
+    const is = { atk: Number(badgeOf(el, 'atk').dataset.v), hp: Number(badgeOf(el, 'hp').dataset.v) };
+    lastStats.set(id, is);
+    const changed = was && !still() ? STATS.filter(k => was[k] !== is[k]) : [];
+    if (!changed.length) continue;
+    // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
+    const at = now + (combat ? 0 : order++ * 60 + (back ? 600 : 0) + (sending ? SEND_OPEN : 0));
+    const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp }));
+    bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
+  }
+  paintBumps();
+}
+
+/** Puts off what the latest render noticed. */
+function holdBumps(ms: number) {
+  for (const list of bumps.values()) for (const b of list) if (b.fresh) { b.at += ms; b.fresh = false; }
+  paintBumps();
+}
+
+function clearBumps(el: HTMLElement) {
+  el.querySelectorAll('.bump, .sheen').forEach(x => x.remove());
+  for (const b of el.querySelectorAll<HTMLElement>('.bumped')) {
+    b.classList.remove('bumped', 'up', 'down');
+    b.textContent = b.dataset.v!;
+  }
+}
+
+/** Draws every change still playing, from wherever it has got to. */
+function paintBumps() {
+  const now = Date.now();
+  for (const { el, id } of statCards()) {
+    clearBumps(el);
+    const list = bumps.get(id) ?? [];
+    for (const b of list) {
+      const way = b.to > b.from ? 'up' : 'down', time = `--d:${b.at - now}ms;--ms:${b.ms}ms`;
+      const badge = badgeOf(el, b.stat);
+      badge.classList.add('bumped', way);
+      badge.style.cssText = time;
+      if (!b.quiet) badge.parentElement!.append(h('i', { class: `bump of-${b.stat} ${way}`, style: time, 'aria-hidden': 'true' }, h('b', {}, `${way === 'up' ? '+' : '−'}${Math.abs(b.to - b.from)}`)));
+    }
+    const up = list.find(b => b.to > b.from);
+    if (up) el.append(h('i', { class: 'sheen', style: `--d:${up.at - now}ms;--ms:${up.ms}ms`, 'aria-hidden': 'true' }));
+  }
+  cancelAnimationFrame(counting);
+  count();
+}
+
+/** Runs the numbers from the old value to the new one. */
+function count() {
+  const now = Date.now();
+  let more = false;
+  for (const { el, id } of statCards()) for (const b of bumps.get(id) ?? []) {
+    const t = Math.max(0, Math.min(1, (now - b.at) / (b.ms * COUNT)));
+    const text = String(Math.round(b.from + (b.to - b.from) * t));
+    const badge = badgeOf(el, b.stat);
+    if (badge.textContent !== text) badge.textContent = text;
+    if (t < 1) more = true;
+  }
+  if (more) counting = requestAnimationFrame(count);
+}
+
+// ───────────────────────── Send Out ─────────────────────────
+// When a Send Out effect triggers, a Poké Ball opens over the Pokémon, which bursts out of it in a flash of
+// its type's color. A ring goes out for each time the effect triggers.
+const SEND = 900, SEND_OPEN = 320, SEND_RING = 170;
+/** By board uid. `fresh` until the render that first shows it is done. */
+const sendOuts = new Map<number, { at: number; times: number; fresh: boolean }>();
+
+/** Puts off the ones the latest render started. */
+function holdSendOuts(ms: number) {
+  const now = Date.now();
+  for (const s of sendOuts.values()) if (now - s.at < 100) s.at += ms;
+  paintSendOuts();
+}
+
+function clearSendOut(el: HTMLElement) {
+  el.classList.remove('sent');
+  el.querySelectorAll('.sendout').forEach(x => x.remove());
+}
+
+/** Draws every one still playing, from wherever it has got to. */
+function paintSendOuts() {
+  const now = Date.now();
+  for (const [uid, s] of sendOuts) {
+    s.fresh = false;
+    const el = landingEl(uid);
+    if (el) clearSendOut(el);
+    if (now >= s.at + SEND + (s.times - 1) * SEND_RING) { sendOuts.delete(uid); continue; }
+    if (!el) continue;
+    el.classList.add('sent');
+    el.style.setProperty('--send', `${s.at - now}ms`);
+    el.append(h('i', { class: 'sendout', 'aria-hidden': 'true' },
+      h('i', { class: 'rays' }),
+      Array.from({ length: s.times }, (_, i) => h('i', { class: 'ring', style: `--n:${i * SEND_RING}ms` })),
+      h('i', { class: 'half top' }), h('i', { class: 'half bottom' })));
+  }
 }
 
 // ───────────────────────── field transitions ─────────────────────────
@@ -608,8 +748,22 @@ function startPlay(handIdx: number, pos?: number) {
   runFlow({ kind: 'item', handIdx, args: {}, steps, label: hc.item, valid });
 }
 
+/** What the player is being asked to pick, if anything. */
+function currentFlow(): Flow | null {
+  if (ui.flow) return ui.flow;
+  const pd = ui.view === 'recruit' ? me().pending[0] : undefined;
+  return pd?.kind === 'discard' ? { kind: 'pending', handIdx: -1, source: pd.uid, args: {}, steps: ['discard'], label: pd.title, valid: () => false } : null;
+}
+
+function cancelFlow() {
+  ui.flow = null;
+  render();
+}
+
 function runFlow(f: Flow) {
   if (!f.steps.length) return finishFlow(f);
+  const hc = me().hand[f.handIdx];
+  if (f.kind === 'unit' && hc?.kind === 'unit') f.source = hc.unit.uid;
   ui.flow = f;
   render();
 }
@@ -618,7 +772,7 @@ function finishFlow(f: Flow) {
   ui.flow = null;
   if (f.kind === 'power') return act(g().usePower(0, f.args.target, f.args.discard ?? undefined));
   const hc = me().hand[f.handIdx];
-  const from = liftCard(app.querySelectorAll('.hand .row > *')[f.handIdx]);
+  const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
   const before = new Set(me().board.map(u => u.uid));
   const r = g().play(0, f.handIdx, f.args);
   act(r);
@@ -629,12 +783,15 @@ function finishFlow(f: Flow) {
   }
   // If it evolved on arrival, the card lands on what it turned into.
   const landed = me().board.find(u => u.uid === hc.unit.uid) ?? me().board.find(u => !before.has(u.uid));
-  if (landed) fly(from, landed.uid);
+  const sent = sendOuts.get(hc.unit.uid);
+  if (sent && landed && landed.uid !== hc.unit.uid) { sendOuts.delete(hc.unit.uid); sendOuts.set(landed.uid, sent); paintSendOuts(); }
+  if (landed && landed.uid !== f.source) fly(from, landed.uid);
 }
 
 function flowPick(kind: Step, value: number | null) {
-  const f = ui.flow;
+  const f = currentFlow();
   if (!f || f.steps[0] !== kind) return;
+  if (f.kind === 'pending') return act(g().choose(0, value));
   // A played card has left the hand by the time of its discard; a power takes no card with it.
   if (kind === 'discard') f.args.discard = value === null ? null : f.kind !== 'power' && value > f.handIdx ? value - 1 : value;
   if (kind === 'target' && value !== null) f.args.target = value;
@@ -644,16 +801,16 @@ function flowPick(kind: Step, value: number | null) {
 }
 
 function flowBanner(): HTMLElement | null {
-  const f = ui.flow;
+  const f = currentFlow();
   if (!f) return null;
   const step = f.steps[0];
-  const text = step === 'discard' ? `${f.label}: click a card in your hand to discard it${f.kind === 'power' ? '.' : ', or skip (no effect).'}`
+  const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: click a card in your hand to discard it${f.kind === 'power' ? '.' : ', or skip (no effect).'}`
     : step === 'target' ? `${f.label}: choose a Pokémon on your board.`
       : `${f.label}: choose a Pokémon in the shop to Absorb.`;
   return h('div', { class: `flow-banner ${step === 'shop' ? 'low' : ''}` }, text,
     step === 'discard' && f.kind !== 'power' ? h('button', { onclick: () => flowPick('discard', null) }, 'Don\'t discard') : null,
     step === 'shop' ? h('button', { onclick: () => { f.steps.shift(); if (!f.steps.length) finishFlow(f); else render(); } }, 'Best one for me') : null,
-    h('button', { class: 'ghost', onclick: () => { ui.flow = null; render(); } }, 'Cancel'));
+    f.kind === 'pending' ? null : h('button', { class: 'ghost', onclick: cancelFlow }, 'Cancel'));
 }
 
 // ───────────────────────── drag and drop ─────────────────────────
@@ -663,7 +820,7 @@ function draggable(d: DragData) {
   return {
     'data-grab': true,
     onpointerdown: (e: PointerEvent) => {
-      if (ui.view === 'recruit' && e.isPrimary && e.button === 0 && !press?.held) press = { d, el: e.currentTarget as HTMLElement, id: e.pointerId, x: e.clientX, y: e.clientY, held: null };
+      if (ui.view === 'recruit' && e.isPrimary && e.button === 0 && !holding()) press = { d, el: e.currentTarget as HTMLElement, id: e.pointerId, x: e.clientX, y: e.clientY, held: null, aiming: false };
     },
     oncontextmenu: (e: Event) => { if (pointer.touch) e.preventDefault(); }, // A long press is not a right click.
   };
@@ -677,8 +834,9 @@ const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** What a card is, however the screen is rebuilt around it: a board uid, or the hand card or shop slot itself. */
 type Ref = number | object;
 interface Held { ghost: HTMLElement; ref: Ref; left: number; top: number; w: number; h: number }
-/** A pointer down on a card that can be dragged. It holds the card once it moves. */
-let press: { d: DragData; el: HTMLElement; id: number; x: number; y: number; held: Held | null } | null = null;
+/** A pointer down on a card that can be dragged. Once it moves, it holds the card or aims it. */
+let press: { d: DragData; el: HTMLElement; id: number; x: number; y: number; held: Held | null; aiming: boolean } | null = null;
+const holding = () => !!(press?.held || press?.aiming);
 /** Where on the board the held Pokémon would land, counted without it. */
 let gapAt: number | null = null;
 /** Cards on their way home after being let go. */
@@ -752,8 +910,95 @@ function sendDrag(type: 'dragover' | 'drop', e: PointerEvent) {
   return under?.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })) === false;
 }
 
+// ── Aiming: while the player picks a target, an arrow runs from the card that asks to the pointer. ──
+// An item or Gem is never carried: dragging it pulls the arrow out, and letting go picks what's under it.
+const HEAD = 34;
+const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+arrow.setAttribute('class', 'aim-arrow');
+arrow.setAttribute('aria-hidden', 'true');
+arrow.innerHTML = '<path class="shaft"/><path class="flow"/><path class="head"/>';
+
+/** An item or Gem that asks for a pick: a Pokémon to use it on, or a card to discard. */
+const isAimed = (hc: HandCard) => hc.kind === 'gem' || (hc.kind === 'item' && !!(ITEM_FX[hc.item]?.target || ITEM_FX[hc.item]?.discard1));
+
+function startAim(e: PointerEvent) {
+  const p = press!;
+  closePop();
+  // The render below replaces the touched card, and a finger's events could be lost with it.
+  if (e.pointerType !== 'mouse') document.documentElement.setPointerCapture(e.pointerId);
+  startPlay(p.d.idx);
+  if (!ui.flow) { press = null; return; } // Nothing to aim at.
+  p.aiming = true;
+  drag = p.d;
+}
+
+/** Ends an aim. With the pointer's last event over a valid pick, that is picked; anywhere else cancels. */
+function endAim(e?: PointerEvent) {
+  swallowClick = true; // Letting go is not also a click.
+  drag = null;
+  const hit = e && pickUnder(e.clientX, e.clientY);
+  if (!hit) {
+    ui.flow = null;
+    if (ui.view === 'recruit') render();
+    return;
+  }
+  const unit = me().board.find(u => hit.dataset.key === `board-${u.uid}`);
+  if (unit) flowPick('target', unit.uid);
+  else flowPick('discard', [...app.querySelectorAll('.hand .row > .card')].indexOf(hit));
+}
+
+const pickUnder = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>('.recruit .card.pickable') ?? null;
+
+/** The card or button the arrow starts from. */
+function aimSource(f: Flow): HTMLElement | null {
+  if (f.source !== undefined) return landingEl(f.source);
+  if (f.kind === 'power') return app.querySelector<HTMLElement>('.you .power');
+  return app.querySelectorAll<HTMLElement>('.hand .row > .card')[f.handIdx] ?? null;
+}
+
+/** Points the arrow at the pointer, or hides it. Every render needs it again. */
+function drawArrow() {
+  const f = ui.view === 'recruit' && !ui.dex ? currentFlow() : null;
+  // A finger only points while it is down.
+  const on = f && (!pointer.touch || press?.aiming) && pointer.x >= 0 && !document.querySelector('.modal-back');
+  const el = on ? aimSource(f) : null;
+  document.body.classList.toggle('aiming', !!el);
+  if (!el) return arrow.remove();
+  const { x, y } = pointer;
+  const hit = pickUnder(x, y);
+  app.querySelectorAll('.aimed').forEach(c => { if (c !== hit) c.classList.remove('aimed'); });
+  hit?.classList.add('aimed');
+  arrow.classList.toggle('locked', !!hit);
+
+  // A curve that leaves the card and leans over toward the pointer, widening up to the head.
+  const r = el.getBoundingClientRect();
+  const sx = r.left + r.width / 2, sy = r.top + r.height * .4;
+  const dx = x - sx, dy = y - sy;
+  const cx = sx + dx * .2, cy = sy + dy * .7 - Math.abs(dx) * .15;
+  const len = Math.hypot(x - cx, y - cy) || 1;
+  const ux = (x - cx) / len, uy = (y - cy) / len; // The way the head points.
+  const bx = x - ux * HEAD * .8, by = y - uy * HEAD * .8;
+  const left: string[] = [], right: string[] = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24, k = 1 - t;
+    const px = k * k * sx + 2 * k * t * cx + t * t * bx, py = k * k * sy + 2 * k * t * cy + t * t * by;
+    const tx = k * (cx - sx) + t * (bx - cx), ty = k * (cy - sy) + t * (by - cy), n = Math.hypot(tx, ty) || 1;
+    const w = 3 + 6 * t;
+    left.push(`${px - ty / n * w} ${py + tx / n * w}`);
+    right.unshift(`${px + ty / n * w} ${py - tx / n * w}`);
+  }
+  const at = (back: number, side: number) => `${x - ux * back - uy * side} ${y - uy * back + ux * side}`;
+  const far = Math.hypot(dx, dy) > HEAD * 1.5; // Any closer, and only the head fits.
+  const [shaft, flow, head] = arrow.children;
+  shaft.setAttribute('d', far ? `M${[...left, ...right].join('L')}Z` : '');
+  flow.setAttribute('d', far ? `M${sx} ${sy}Q${cx} ${cy} ${bx} ${by}` : '');
+  head.setAttribute('d', `M${at(0, 0)}L${at(HEAD, HEAD * .62)}L${at(HEAD * .74, 0)}L${at(HEAD, -HEAD * .62)}Z`);
+  if (!arrow.isConnected) document.body.append(arrow);
+}
+
 function pickUp(e: PointerEvent) {
   const p = press!;
+  if (p.d.from === 'hand' && isAimed(me().hand[p.d.idx])) return startAim(e);
   closePop();
   const r = p.el.getBoundingClientRect(), w = p.el.offsetWidth, ht = p.el.offsetHeight;
   const left = r.left + r.width / 2 - w / 2, top = r.top + r.height / 2 - ht / 2;
@@ -773,6 +1018,9 @@ function pickUp(e: PointerEvent) {
 
 /** The let-go card goes to where it now belongs, or fades if it was used up. */
 function settle(d: DragData, { ghost, ref, left, top, w, h: ht }: Held) {
+  const f = ui.flow;
+  // A Pokémon still choosing its target waits on the board.
+  if (f?.source !== undefined && d.from === 'hand' && me().hand[f.handIdx] === ref) { d = { from: 'board', idx: 0 }; ref = f.source; }
   const home = cardOf(d, ref);
   if (still() || (!home && document.querySelector('.card.flying'))) return ghost.remove(); // A flight has taken over.
   if (!home) {
@@ -794,6 +1042,7 @@ function settle(d: DragData, { ghost, ref, left, top, w, h: ht }: Held) {
 function letGo(e?: PointerEvent) {
   const p = press;
   press = null;
+  if (p?.aiming) return endAim(e);
   if (!p?.held) return;
   const held = p.held;
   swallowClick = true; // Letting go is not also a tap.
@@ -823,19 +1072,27 @@ document.addEventListener('pointermove', e => {
   const dx = e.clientX - press.x, dy = e.clientY - press.y;
   // The button came up somewhere we didn't hear about it.
   if (e.pointerType === 'mouse' && !e.buttons) return letGo();
-  if (!press.held) {
+  if (!holding()) {
     if (Math.hypot(dx, dy) < SLOP) return;
     pickUp(e);
   }
-  press.held!.ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
+  if (!press?.held) return; // Aiming: the arrow follows by itself.
+  press.held.ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
   const at = gapUnder(e);
   if (at !== gapAt) slide(() => { gapAt = at; applyHeld(); });
   unlight();
   sendDrag('dragover', e);
 });
+document.addEventListener('pointermove', e => {
+  if (press?.aiming && e.pointerId === press.id) { pointer.x = e.clientX; pointer.y = e.clientY; }
+  if (ui.game) drawArrow();
+});
 document.addEventListener('pointerup', e => { if (press?.id === e.pointerId) letGo(e); });
 document.addEventListener('pointercancel', e => { if (press?.id === e.pointerId) letGo(); });
-document.addEventListener('contextmenu', e => { if (press?.held) { e.preventDefault(); letGo(); } });
+document.addEventListener('contextmenu', e => {
+  if (holding()) { e.preventDefault(); letGo(); }
+  else if (ui.flow && !pointer.touch) { e.preventDefault(); cancelFlow(); }
+});
 addEventListener('blur', () => letGo());
 document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
 document.addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); } }, true);
@@ -893,6 +1150,7 @@ function titleScreen() {
       h('h3', {}, 'How to play'),
       h('ul', {},
         h('li', {}, 'Buy Pokémon (3 money) by dragging them out of the shop. They go to your hand; drag them onto your board (7 slots) to play them.'),
+        h('li', {}, 'When a card needs a target, an arrow points from it to your cursor. Drag an item or Gem straight onto its target; right-click or Esc cancels.'),
         h('li', {}, 'Three copies of the same Pokémon evolve, with a Discover from one badge higher. Two copies plus the right stone evolve too.'),
         h('li', {}, 'Earn Gym Badges to unlock stronger Pokémon. A badge gets 1 money cheaper each turn.'),
         h('li', {}, 'Combat is automatic. Type weakness doubles attack damage: Fire → Grass → Water → Fire, Psychic → Fighting → Dark → Psychic.'),
@@ -904,7 +1162,10 @@ function titleScreen() {
 
 function newGame() {
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  for (const p of g().players) if (!p.human) aiPickTrainer(g(), p.id);
+  sendOuts.clear();
+  g().onTrigger = (p, u, kind, times) => {
+    if (p.human && kind === 'sendOut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
+  };
   ui.view = 'trainer';
   render();
 }
@@ -932,7 +1193,7 @@ function lobby() {
       onclick: () => { ui.peek = p.id; render(); },
     },
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
-    h('div', { class: 'lobby-meta' }, `${p.trainer || 'Choosing…'} · B${p.badge}`),
+    h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
     h('div', { class: 'hpbar' }, h('div', { class: 'hpfill', style: { width: `${Math.max(0, p.hp) / RULES.startHp * 100}%` } }), h('span', {}, `${Math.max(0, p.hp)}${p.armor ? ` +${p.armor}` : ''}`)),
     last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, types: commonTypes(p), fights: [...p.fights] }, false)),
   );
@@ -996,15 +1257,11 @@ function peekModal() {
   const p = g().players[ui.peek];
   return h('div', { class: 'modal-back', onclick: () => { ui.peek = null; render(); } },
     h('div', { class: 'modal', onclick: (e: Event) => e.stopPropagation() },
-      h('h3', {}, `${p.name} — ${p.trainer}, Badge ${p.badge}`),
+      h('h3', {}, `${fullName(p)}, Badge ${p.badge}`),
       h('div', { class: 'muted' }, h('b', {}, `${trainer(p.trainer).power}: `), trainer(p.trainer).text),
       typeLine(commonTypes(p)),
       fightList(p.fights),
       h('button', { onclick: () => { ui.peek = null; render(); } }, 'Close')));
-}
-
-function handDetail(hc: HandCard): Detail {
-  return hc.kind === 'unit' ? { kind: 'unit', unit: hc.unit, where: 'hand', boxed: hc.boxed } : hc.kind === 'gem' ? { kind: 'gem' } : { kind: 'item', name: hc.item };
 }
 
 const pickCard = (d: Detail, key: string, onclick: () => void) => inspectable(fullCard(d, 'pickable', { onclick }), key, { detail: d, kwOnly: true });
@@ -1024,6 +1281,7 @@ function finishPick() {
   ui.picked = null;
   if (ui.view === 'trainer') {
     g().pickTrainer(0, g().offers[0][i]);
+    for (const p of g().players) if (!p.human) aiPickTrainer(g(), p.id); // You choose first; the bots share out the rest.
     return openTurn();
   }
   const before = new Set(me().hand);
@@ -1054,13 +1312,7 @@ function trainerModal() {
 
 function pendingModal(p: Player) {
   const pd = p.pending[0];
-  if (!pd) return null;
-  if (pd.kind === 'discard') {
-    return h('div', { class: 'modal-back' }, h('div', { class: 'modal' },
-      h('h3', {}, pd.title), holdHint(),
-      h('div', { class: 'row' }, p.hand.map((hc, i) => (g().isBoxed(hc) ? null : pickCard(handDetail(hc), `pick-${i}`, () => act(g().choose(0, i)))))),
-      h('button', { onclick: () => act(g().choose(0, null)) }, 'Don\'t discard')));
-  }
+  if (!pd || pd.kind === 'discard') return null; // A discard is picked from the hand itself.
   return pickModal('Choose one', pd.options.map((n, i) => {
     const d: Detail = pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined };
@@ -1103,15 +1355,16 @@ const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, 
 
 function recruitScreen() {
   const game = g(), p = me();
-  const f = ui.flow;
+  const f = currentFlow();
   const step = f?.steps[0];
+  // With the Pokédex open the shop and board are out of sight, and a Pokémon's question comes first.
+  const locked = ui.dex || f?.kind === 'pending';
   // Before the trainer pick there is no power and nothing in the shop yet.
   const power = p.trainer ? trainer(p.trainer) : null;
   const pinfo = power ? game.powerInfo(p) : null;
   const frozen = game.isFrozen(p);
 
-  // With the Pokédex open the shop and board are out of sight, so nothing may act on them.
-  const usable = !!pinfo?.usable && !ui.dex;
+  const usable = !!pinfo?.usable && !locked;
   const usePower = () => {
     if (!power || !usable) return;
     if (pinfo.needsDiscard) return runFlow({ kind: 'power', handIdx: -1, args: {}, steps: ['discard'], label: power.power, valid: () => false });
@@ -1122,10 +1375,10 @@ function recruitScreen() {
 
   const vulpix = p.board.some(u => u.card === 'Vulpix') && !p.turn.vulpix;
   const shopPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'upgrade', disabled: ui.dex || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(game.buyBadge(0)), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ${p.badgeCost} money` },
+    h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(game.buyBadge(0)), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ${p.badgeCost} money` },
       tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
-    h('button', { disabled: ui.dex, onclick: () => act(game.reroll(0)), title: vulpix ? 'Vulpix: this reroll costs Recoil 1 instead of money' : null }, 'Reroll ', vulpix ? h('span', { class: 'recoil' }, '−1 HP') : coin(RULES.rerollCost)),
-    h('button', { class: frozen ? 'on' : '', disabled: ui.dex, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
+    h('button', { disabled: locked, onclick: () => act(game.reroll(0)), title: vulpix ? 'Vulpix: this reroll costs Recoil 1 instead of money' : null }, 'Reroll ', vulpix ? h('span', { class: 'recoil' }, '−1 HP') : coin(RULES.rerollCost)),
+    h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
   const youPanel = h('div', { class: 'ctrl you' },
     vitals(p),
@@ -1161,16 +1414,20 @@ function recruitScreen() {
   const boardSlots: HTMLElement[] = [];
   const slot = () => h('div', { class: 'slot' });
   boardSlots.push(slot());
-  p.board.forEach((u, i) => {
-    const valid = step === 'target' && f!.valid(u);
+  const shown = [...p.board];
+  const entering = f?.kind === 'unit' ? p.hand[f.handIdx] : null;
+  if (entering?.kind === 'unit') shown.splice(f!.args.pos ?? shown.length, 0, entering.unit);
+  shown.forEach((u, i) => {
+    const source = u.uid === f?.source;
+    const valid = step === 'target' && !source && f!.valid(u);
     const props = {
       ...(step ? {} : draggable({ from: 'board', idx: i })),
       onclick: () => {
-        if (step === 'target') { if (valid) flowPick('target', u.uid); return; }
+        if (step) { if (valid) flowPick('target', u.uid); return; }
         ui.selected = ui.selected === u.uid ? null : u.uid; render();
       },
     };
-    boardSlots.push(unitCard(u, 'board', props, `${valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${ui.selected === u.uid ? 'selected' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`, step ? [] : [
+    boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${ui.selected === u.uid ? 'selected' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`, step ? [] : [
       ...(i > 0 ? [{ label: '◀', run: () => act(game.move(0, i, i - 1)) }] : []),
       { label: ['Sell ', coin(`+${RULES.sellValue}`)], run: () => act(game.sell(0, u.uid)), main: true },
       ...(i < p.board.length - 1 ? [{ label: '▶', run: () => act(game.move(0, i, i + 1)) }] : []),
@@ -1180,7 +1437,7 @@ function recruitScreen() {
   const sel = p.board.find(u => u.uid === ui.selected);
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
-    h('div', { class: 'zone-label' }, `Board ${p.board.length}/${RULES.boardSize}`,
+    h('div', { class: 'zone-label' }, `Board ${shown.length}/${RULES.boardSize}`,
       sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i + 1)); } }, '▶')) : null),
@@ -1204,7 +1461,7 @@ function recruitScreen() {
         style: opening ? since(openedAt) : isNew ? since(ui.arrived.at) : null,
         ...(step || boxed ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
-      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? 'arrived' : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? 'active' : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
+      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? 'arrived' : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
     })));
 
   const side = h('div', { class: 'side' }, lobby(), menu());
@@ -1441,7 +1698,7 @@ function combatScreen() {
     // The ghost has no health to lose, but a win against it still shows what it was worth.
     theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` }, h('span', {}, '☠'),
       hit(won) ? h('div', { class: 'dmg', style: `animation-delay:${ui.blow - Date.now()}ms` }, h('span', {}, `-${pr.damage}`)) : null),
-    foe && power ? inspectable(h('button', { class: 'power' }, h('span', { class: 'power-label' }, foe.trainer, h('small', {}, power.power))),
+    foe && power ? inspectable(h('button', { class: 'power' }, h('span', { class: 'power-label' }, power.power)),
       'foe-power', { detail: { kind: 'trainer', name: foe.trainer } }) : null);
 
   const playback = h('div', { class: 'ctrl' },
@@ -1467,7 +1724,7 @@ function overScreen() {
     h('p', { class: 'muted' }, `Trainer ${p.trainer} · Badge ${p.badge} · ${game.turn} turns · seed ${ui.seed}`),
     h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))),
     h('h3', {}, finished ? 'Final standings' : 'Standings so far'),
-    h('ol', { class: 'standings' }, standings.map(x => h('li', { class: x.human ? 'me' : '' }, `${x.name} (${x.trainer})${x.alive && !finished ? ' — still playing' : ''}`))),
+    h('ol', { class: 'standings' }, standings.map(x => h('li', { class: x.human ? 'me' : '' }, `${fullName(x)}${x.alive && !finished ? ' — still playing' : ''}`))),
     !finished ? h('button', { onclick: () => { for (let i = 0; i < 60 && game.phase === 'recruit'; i++) game.endTurn(aiTurn); render(); } }, 'Simulate the rest') : null,
     h('button', { class: 'big', onclick: leaveGame }, 'New game'),
   );
@@ -1488,7 +1745,10 @@ function render() {
   const swapped = planTransition(view, old);
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
+  noticeStats();
+  paintSendOuts();
   applyHeld();
+  drawArrow();
   const list = app.querySelector('.dex-list');
   if (list) list.scrollTop = ui.dexScroll;
   if (swapped) app.querySelector('.field > .shop > .zone-label')?.classList.add('swapped');
@@ -1508,7 +1768,7 @@ setInterval(() => {
   if (ui.view !== 'recruit' || !ui.timerOn || !ui.game) return;
   updateTimer();
   if (Date.now() >= ui.timerEnd) {
-    if (press?.held) return letGo();
+    if (holding()) return letGo();
     if (gliding.size) return; // A card let go gets home before the turn ends.
     finishPick();
     while (me().pending.length) g().choose(0, me().pending[0].kind === 'discard' ? null : 0);
@@ -1518,11 +1778,12 @@ setInterval(() => {
 
 document.addEventListener('keydown', e => {
   // Nothing may change the rows under a held card.
-  if (press?.held) { if (e.key === 'Escape') letGo(); return; }
+  if (holding()) { if (e.key === 'Escape') letGo(); return; }
   if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
-    if (e.key === 'r') act(g().reroll(0));
-    if (e.key === 'f') act(g().freeze(0));
+    const asked = currentFlow()?.kind === 'pending';
+    if (e.key === 'r' && !asked) act(g().reroll(0));
+    if (e.key === 'f' && !asked) act(g().freeze(0));
     if (e.key === 'Escape') { ui.flow = null; ui.selected = null; ui.peek = null; ui.log = false; render(); }
   }
 });

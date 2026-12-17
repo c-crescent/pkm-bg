@@ -101,7 +101,7 @@ export interface ItemSlot { item: string; frozen: boolean; id: number }
 export type Pending =
   | { kind: 'discover'; title: string; options: string[]; what: 'pokemon' | 'item'; bonus?: [number, number]; resolve?: (choice: number) => void }
   | { kind: 'form'; title: string; options: string[]; resolve: (choice: number) => void }
-  | { kind: 'discard'; title: string; resolve: (handIndex: number | null) => void };
+  | { kind: 'discard'; title: string; /** The Pokémon that asks. */ uid?: number; resolve: (handIndex: number | null) => void };
 
 export interface PlayerStats {
   gemsUsed: number;
@@ -150,7 +150,7 @@ export interface Player {
   powerUses: number;
   lastOpponents: number[];
   lastOpponentBoard: string[];
-  /** Sonia's Lucky Egg: the Pokémon she chose, which she gets another copy of every other turn. */
+  /** Sonia's Lucky Egg: the Pokémon she chose, which she gets a Boxed copy of on every odd turn. */
   starter: string | null;
   /** The latest combats, oldest first. */
   fights: Fight[];

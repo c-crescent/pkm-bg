@@ -44,7 +44,6 @@ export interface GameOptions {
   trainers?: (string | undefined)[];
 }
 
-const AI_NAMES = ['Ace Trainer Rin', 'Hiker Bo', 'Psychic Mai', 'Black Belt Ken', 'Lass Emi', 'Youngster Tim', 'Veteran Ida', 'Swimmer Kai'];
 
 export class Game {
   rng: Rng;
@@ -67,11 +66,10 @@ export class Game {
     this.rng = new Rng(opts.seed);
     for (const c of SHOP_CARDS) if (this.inRotation(c.name)) this.pool[c.name] = RULES.copies[c.badge - 1];
     const humans = opts.humans ?? 1;
-    const names = this.rng.sample(AI_NAMES, RULES.players);
     for (let i = 0; i < RULES.players; i++) {
       const human = i < humans;
       this.players.push({
-        id: i, name: human ? opts.humanName ?? 'You' : names[i], human, trainer: '',
+        id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], darkBuff: [0, 0], gemBonus: [0, 0], counters: {}, turn: {}, powerUses: 0,
@@ -80,10 +78,10 @@ export class Game {
         difficulty: 'normal', log: [],
       });
     }
-    const eligible = TRAINERS.filter(t => !t.type || this.rotation.includes(t.type) || NEUTRAL_TYPES.includes(t.type));
-    for (let i = 0; i < RULES.players; i++) {
-      const forced = opts.trainers?.[i];
-      this.offers.push(forced ? [forced] : this.rng.sample(eligible, 4).map(t => t.name));
+    // Bots get their offers when they pick, from the trainers still free.
+    for (const p of this.players) {
+      const forced = opts.trainers?.[p.id];
+      this.offers.push(forced ? [forced] : p.human ? this.rng.sample(this.freeTrainers(), 4) : []);
     }
   }
 
@@ -118,6 +116,9 @@ export class Game {
   canDiscard(p: Player, handIdx: number | null | undefined): handIdx is number {
     return handIdx !== null && handIdx !== undefined && !!p.hand[handIdx] && !this.isBoxed(p.hand[handIdx]);
   }
+
+  /** Told of each effect about to trigger in the recruit phase, and how many times, so the UI can show it. */
+  onTrigger?: (p: Player, u: Unit, kind: TriggerKind, times: number) => void;
 
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
@@ -154,10 +155,19 @@ export class Game {
   }
 
   // ───────────────────────── setup ─────────────────────────
+  /** Trainers nobody has picked, or been set to play by the options. */
+  freeTrainers(): string[] {
+    return TRAINERS.filter(t => !t.type || this.rotation.includes(t.type) || NEUTRAL_TYPES.includes(t.type)).map(t => t.name)
+      .filter(n => !this.players.some(p => p.trainer === n) && !this.opts.trainers?.includes(n));
+  }
+
+  /** Every trainer is played by one player at most. The game begins once everyone has one. */
   pickTrainer(pid: number, name: string): Result {
     const p = this.player(pid);
     if (this.phase !== 'trainer' || p.trainer) return fail('Trainer already chosen');
     if (!this.offers[pid].includes(name)) return fail('Not offered');
+    if (this.players.some(x => x.trainer === name)) return fail(`${name} is already taken`);
+    if (!p.human) p.name = name; // Bots go by their trainer.
     p.trainer = name;
     p.armor = trainer(name).armor;
     if (this.players.every(x => x.trainer)) this.begin();
@@ -169,7 +179,7 @@ export class Game {
     for (const p of this.players) {
       if (p.trainer === 'Sonia') {
         const opts = this.rng.sample(this.starterLines().filter(n => this.pool[n] > 0), 3);
-        this.pushDiscover(p, opts, 'Lucky Egg: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; });
+        this.pushDiscover(p, opts, 'Lucky Egg: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; this.starterCopy(p); });
       }
     }
     this.startTurn();
@@ -195,7 +205,7 @@ export class Game {
         this.log(p, `${h.unit.card} is unboxed`);
       }
       if (p.trainer === 'Flannery' && this.turn >= 4) this.flameCharge(p);
-      if (p.trainer === 'Sonia' && this.turn % 2 === 0) this.starterCopy(p);
+      if (p.trainer === 'Sonia' && this.turn % 2 === 1) this.starterCopy(p); // Turn 1's waits for her choice.
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
         for (const s of p.shop) if (s) s.frozen = false;
@@ -214,10 +224,10 @@ export class Game {
     return CARDS.filter(c => c.badge === 1 && !c.from && !c.special && this.inRotation(c.name) && stages(c.name) >= 3).map(c => c.name);
   }
 
-  /** Lucky Egg: another copy of her Pokémon on every even turn. */
+  /** Lucky Egg: a copy of her Pokémon on every odd turn, Boxed until the next one. */
   private starterCopy(p: Player) {
     if (!p.starter || p.hand.length >= RULES.handSize) return;
-    this.addCard(p, p.starter);
+    this.addToHand(p, { kind: 'unit', unit: this.newUnit(p.starter, { copies: this.takeCopy(p.starter) }), boxed: this.turn + 1 });
     this.log(p, `Lucky Egg: got ${p.starter}`);
   }
 
@@ -620,7 +630,7 @@ export class Game {
           p.turn[`grumpig${g.uid}`] = 1;
           const gm = g.shiny ? 2 : 1;
           p.pending.push({
-            kind: 'discard', title: 'Grumpig: discard a card to give 2 friendly Psychic Pokémon +2/+2?',
+            kind: 'discard', uid: g.uid, title: 'Grumpig: discard a card to give 2 friendly Psychic Pokémon +2/+2?',
             resolve: i => {
               if (!this.canDiscard(p, i)) return;
               this.discard(p, i);
@@ -629,7 +639,7 @@ export class Game {
           });
         }
         if (g.card === 'Mewtwo') {
-          p.pending.push({ kind: 'discard', title: 'Mewtwo: discard a card?', resolve: i => { if (this.canDiscard(p, i)) this.discard(p, i); } });
+          p.pending.push({ kind: 'discard', uid: g.uid, title: 'Mewtwo: discard a card?', resolve: i => { if (this.canDiscard(p, i)) this.discard(p, i); } });
         }
       }
     }
@@ -775,16 +785,16 @@ export class Game {
     return this.rng.sample(cands, n);
   }
 
+  /** With `then`, the choice goes to it instead of the hand. */
   pushDiscover(p: Player, options: string[], title: string, bonus?: [number, number], then?: (name: string) => void) {
     if (!options.length) return;
     p.pending.push({
       kind: 'discover', what: 'pokemon', title, options, bonus,
       resolve: i => {
         const name = options[i] ?? options[0];
-        const copies = this.takeCopy(name);
-        this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies, bonus }) });
         this.log(p, `Discovered ${name}`);
-        then?.(name);
+        if (then) return then(name);
+        this.addToHand(p, { kind: 'unit', unit: this.newUnit(name, { copies: this.takeCopy(name), bonus }) });
       },
     });
   }
@@ -1022,6 +1032,7 @@ export class Game {
     const taught = u.taught.map(t => TAUGHT_FX[t][kind as 'rage' | 'strike' | 'moxie']).filter((f): f is (c: Ctx) => void => !!f);
     if (!own && !taught.length) return;
     const reps = 1 + this.extraTimes(p, kind) + bonusTimes;
+    this.onTrigger?.(p, u, kind, reps);
     const m = u.shiny ? 2 : 1;
     for (let r = 0; r < reps; r++) {
       if (own) own(this.ctx(p, u, m));
