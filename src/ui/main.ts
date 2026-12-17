@@ -4,11 +4,12 @@ import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type Keyword, type PType, type Player, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type Keyword, type PType, type Player, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
-import { KEYWORD_ICONS, KEYWORD_RE, keywordNotes } from './keywords';
+import { KEYWORD_RE, MAGIC_GUARD, keywordNotes } from './keywords';
+import { edgeEffects, edgeIcon } from './edges';
 
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
@@ -22,7 +23,7 @@ interface Flow {
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
-  | { kind: 'card'; name: string; bonus?: [number, number]; now?: { atk: number; hp: number; shiny: boolean; kw: Keyword[] } }
+  | { kind: 'card'; name: string; bonus?: [number, number]; now?: { atk: number; hp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
   | { kind: 'trainer'; name: string };
@@ -115,26 +116,24 @@ function art(sources: string[], alt: string, missing: string, cls = '') {
 const sprite = (dex: number, shiny: boolean, alt: string) => art(pokemonSprite(dex, shiny), alt, alt.slice(0, 2));
 const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '💎' : '🎒', 'item-sprite');
 
-function kwIcons(kws: Keyword[]) {
-  return h('div', { class: 'kws' }, kws.map(k => h('span', { class: 'kw' }, KEYWORD_ICONS[k])));
-}
-
 /** An amount of money, for buttons. */
 const coin = (n: number | string) => h('span', { class: 'coin' }, n);
 
 /** Only an unusual price is shown: 3 money is the norm. */
 const costCoin = (cost: number) => (cost === RULES.buyCost ? null : h('div', { class: 'cost' }, cost));
 
-/** Compact card for the field: art, tier, keywords and stats. Name, types and text are in the popup. */
-function pokemonCard(o: { name: string; atk: number; hp: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; cls?: string; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
+/** Compact card for the field: art, tier, lasting effects on its edges and stats. Name, types and text are in the popup. */
+function pokemonCard(o: { name: string; atk: number; hp: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
   const c = card(o.name);
+  const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
-    class: `card poke tb-${c.types[0]} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
+    class: `card poke tb-${c.types[0]} ${Math.max(o.atk, o.hp) > 99 ? 'wide' : ''} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
     ...o.props,
   },
   sprite(c.dex, !!o.shiny, c.name),
+  edgeEffects(o.name, kws, o.taught),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
-  kwIcons(o.kw ?? (CARD_FX[o.name]?.kw ?? [])),
+  kws.includes('effectImmune') ? h('div', { class: 'kws' }, MAGIC_GUARD) : null,
   h('div', { class: 'stats' }, h('span', { class: 'atk' }, o.atk), h('span', { class: 'hp' }, o.hp)),
   o.extra);
   return inspectable(el, o.key, o.info);
@@ -151,7 +150,7 @@ function boxDoors(boxed?: number) {
 function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false) {
   const tr = CARD_FX[u.card]?.training;
   const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`) : null;
-  return pokemonCard({ name: u.card, atk: u.atk + u.nextCombatAtk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, extra: [prog, boxed || opening ? boxDoors(boxed) : null] });
+  return pokemonCard({ name: u.card, atk: u.atk + u.nextCombatAtk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, extra: [prog, boxed || opening ? boxDoors(boxed) : null] });
 }
 
 function itemCard(name: string, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[], cost = false) {
@@ -334,7 +333,7 @@ function notesFor(d: Detail) {
   const text = d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
     card(d.kind === 'unit' ? d.unit.card : d.name).text,
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
-    ...(d.kind === 'unit' ? d.unit.taught.map(t => TAUGHT_TEXT[t]) : []),
+    ...(d.kind === 'unit' ? d.unit.taught : d.now?.taught ?? []).map(t => TAUGHT_TEXT[t]),
     cardStats(d).shiny ? 'Shiny' : '',
     d.kind === 'unit' && d.boxed ? 'Boxed' : '',
   ].join('. ');
@@ -350,7 +349,7 @@ function moveTo(el: HTMLElement, x: number, y: number) {
 
 function openPop(el: HTMLElement, pinned: boolean) {
   const info = infos.get(el)!;
-  const boxes = notesFor(info.detail).map(n => h('div', { class: 'kw-note' }, h('b', {}, n.icon ? `${n.icon} ` : '', n.name), h('div', {}, n.text)));
+  const boxes = notesFor(info.detail).map(n => h('div', { class: 'kw-note' }, h('b', {}, n.name === KEYWORD_NAMES.effectImmune ? `${MAGIC_GUARD} ` : edgeIcon(n.name), n.name), h('div', {}, n.text)));
   if (info.kwOnly && !boxes.length) return closePop();
   pop = { key: el.dataset.key!, pinned };
   popEl.className = `open ${pinned ? 'pinned' : ''}`;
@@ -968,6 +967,7 @@ function menu() {
 /** Back to the title screen, with a fresh seed and nothing left over from the last game. */
 function leaveGame() {
   stopCombat();
+  hushRibbon();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
   Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, peek: null, log: false, dex: false, dexScroll: 0, toast: '' });
@@ -1222,8 +1222,9 @@ function endTurn() {
   ui.mine = pairings.find(pr => pr.a === 0 || pr.b === 0) ?? null;
   if (ui.mine && ui.mine.result.frames.length) {
     ui.view = 'combat'; ui.frame = 0; ui.blow = 0; clearCombatFx(); playCombat(INTRO);
+    render();
+    announce('Combat begins!');
   } else afterCombat();
-  render();
 }
 
 // A combat is recorded one change at a time. The viewer plays some of them together: an attack is a
@@ -1248,8 +1249,22 @@ function keepTable() {
   if (info) infos.set(power, { detail: info.detail });
 }
 
-/** The first attack waits for the opponent to arrive, whatever the playback speed. */
-const INTRO = 1100;
+/**
+ * A ribbon across the field for the moments that matter. It lives outside the app, so it plays through
+ * renders, and it never blocks a click.
+ */
+function announce(text: string, cls = '') {
+  hushRibbon();
+  const r = app.querySelector('.field')?.getBoundingClientRect();
+  if (!r) return;
+  const el = h('div', { class: `announce ${cls}`, role: 'status', style: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` }, h('div', { class: 'ribbon' }, text));
+  el.addEventListener('animationend', () => el.remove());
+  document.body.append(el);
+}
+function hushRibbon() { document.querySelectorAll('.announce').forEach(x => x.remove()); }
+
+/** The first attack waits for the opponent to arrive and the ribbon to pass, whatever the playback speed. */
+const INTRO = 1700;
 function playCombat(lead = 600 / ui.speed) {
   stopCombat();
   ui.playing = window.setTimeout(playNext, lead);
@@ -1332,7 +1347,8 @@ function clearCombatFx() { splats.clear(); fainting.clear(); }
 const BEAT = 700, HIT = 1900;
 function finishCombat() {
   stopCombat();
-  const drawn = ui.mine!.result.winner === null;
+  const { winner } = ui.mine!.result;
+  const drawn = winner === null, won = winner === (ui.mine!.a === 0 ? 0 : 1);
   ui.playing = window.setTimeout(() => {
     if (drawn) return afterCombat();
     ui.blow = Date.now();
@@ -1340,6 +1356,7 @@ function finishCombat() {
     ui.playing = window.setTimeout(afterCombat, HIT);
   }, drawn ? 2 * BEAT : BEAT);
   render();
+  announce(drawn ? 'Draw' : won ? 'Victory!' : 'Defeat', drawn ? '' : won ? 'won' : 'lost');
 }
 
 function afterCombat() {
@@ -1356,6 +1373,7 @@ function openTurn() {
   ui.view = g().phase === 'over' ? 'over' : 'recruit';
   startTimer();
   render();
+  if (ui.view === 'recruit') announce('Shop phase begins');
 }
 
 function combatScreen() {
@@ -1379,7 +1397,7 @@ function combatScreen() {
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
-    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw } } } });
+    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, taught: u.taught, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), shiny: u.shiny, kw: u.kw, taught: u.taught } } } });
     const dying = fainting.get(u.uid);
     if (dying) {
       el.classList.add('fainting');
@@ -1420,7 +1438,7 @@ function combatScreen() {
     table(side, playField(
       zone('shop', '\u00a0', foeSide),
       zone('board', me().name, mySide),
-      h('i', { class: 'ball' }), done ? null : h('div', { class: 'combat-text' }, fr.text)),
+      h('i', { class: 'ball' }), null),
     foePanel, playback, hand, you));
 }
 

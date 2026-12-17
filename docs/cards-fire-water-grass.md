@@ -55,14 +55,14 @@ Dual-type cards may also use mechanics from their second type.
 
 | Card | B | Type | Atk/HP | Text |
 |---|---|---|---|---|
-| Charmander | 1 | Fire | 3/2 | Rage: gain +2 Atk. |
+| Charmander | 1 | Fire | 2/2 | Follow Me. Rage: gain +2 Atk. |
 | Chimchar | 1 | Fire | 2/2 | Recoil 1: give a friendly Fire Pokémon +3 Atk. |
 | Scorbunny | 2 | Fire | 3/3 | Whenever you take Recoil damage, gain +1/+1. |
 | Vulpix | 2 | Fire | 3/2 | Your first reroll each turn costs Recoil 1 instead of money. |
 | Charmeleon | 3 | Fire | 5/3 | Rage: give your Fire Pokémon +2 Atk. |
 | Monferno | 3 | Fire/Fighting | 4/4 | Recoil 2: gain +2/+2 and get a Gem. |
 | Charcadet | 3 | Fire | 4/3 | Rage: deal 3 damage to a random enemy. |
-| Torkoal | 3 | Fire | 2/5 | The first Recoil damage you take each turn costs no armor or HP, but still counts as taken. |
+| Torkoal | 3 | Fire | 1/5 | Follow Me. The first Recoil damage you take each turn costs no armor or HP, but still counts as taken. |
 | Raboot | 4 | Fire | 5/5 | Whenever you take Recoil damage, give your other Fire Pokémon +1 Atk. |
 | Ninetales | 4 | Fire | 4/5 | Whenever a friendly Rage triggers, give your Fire Pokémon +1/+1. |
 | Charizard | 5 | Fire/Flying | 8/5 | Prankster: deal 4 damage to the enemy with the highest Atk. Rage: gain +4 Atk. |
@@ -92,11 +92,11 @@ Mega Charizard X becomes **Fire/Dragon**, since Dragon is now a neutral type and
 | Totodile | 1 | Water | 2/3 | Rest: gain +1 Atk. |
 | Quaxly | 2 | Water | 3/3 | Anticipation: give another friendly Water Pokémon +1/+1. |
 | Froakie | 2 | Water | 2/2 | Absorb. |
-| Wailmer | 2 | Water | 2/4 | Whenever another friendly Pokémon Absorbs, gain +1/+2. |
+| Wailmer | 2 | Water | 1/4 | Follow Me. Whenever another friendly Pokémon Absorbs, gain +1/+2. |
 | Croconaw | 3 | Water | 4/5 | Rest: gain +1/+1. If you have 3+ Water Pokémon, gain +2/+2 instead. |
 | Quaxwell | 3 | Water | 4/4 | Rest: give a friendly Water or Fighting Pokémon +2 Atk. |
 | Psyduck | 3 | Water | 4/4 | Rest: give a random friendly Pokémon +2/+1. |
-| Shellder | 3 | Water | 2/6 | Rest: gain +2 HP. |
+| Shellder | 3 | Water | 1/6 | Follow Me. Rest: gain +2 HP. |
 | Frogadier | 4 | Water | 4/4 | Absorb. Also give the absorbed stats to another friendly Water Pokémon. |
 | Wailord | 4 | Water | 3/5 | Rest: Absorb the highest-HP Pokémon in the shop. |
 | Golduck | 4 | Water | 4/5 | Anticipation: trigger a random friendly Rest effect. |
@@ -118,7 +118,7 @@ Mega Charizard X becomes **Fire/Dragon**, since Dragon is now a neutral type and
 |---|---|---|---|---|
 | Treecko | 1 | Grass | 2/3 | Send Out: get a Gem. |
 | Rowlet | 1 | Grass/Flying | 2/2 | Sturdy. |
-| Snivy | 2 | Grass | 2/4 | Send Out: Pokémon in the shop have +1/+1 for the rest of the game. |
+| Snivy | 2 | Grass | 1/4 | Follow Me. Send Out: Pokémon in the shop have +1/+1 for the rest of the game. |
 | Grovyle | 3 | Grass | 4/5 | Send Out: give your other Grass Pokémon +1/+1. |
 | Dartrix | 3 | Grass/Flying | 3/4 | Double Hit. |
 | Tropius | 3 | Grass/Flying | 3/4 | Send Out and Runaway: get a Gem. |
@@ -126,7 +126,7 @@ Mega Charizard X becomes **Fire/Dragon**, since Dragon is now a neutral type and
 | Larvesta | 4 | Grass/Fire | 3/6 | Rage: give a friendly Fire Pokémon +2 Atk. |
 | Sceptile | 5 | Grass | 7/7 | Send Out: give your other Grass Pokémon +2/+2. |
 | Decidueye | 5 | Grass/Psychic | 6/6 | Sturdy. Send Out: give a friendly Pokémon Sturdy. |
-| Leafeon | 5 | Grass | 6/7 | Send Out: Pokémon in the shop have +2/+2 for the rest of the game. |
+| Leafeon | 5 | Grass | 5/7 | Follow Me. Send Out: Pokémon in the shop have +2/+2 for the rest of the game. |
 | Serperior | 5 | Grass | 5/6 | Send Out: give your other Grass Pokémon +1/+1 for each Grass Pokémon you have. |
 | **Volcarona** | 6 | Grass/Fire | 8/9 | Send Out: give your Grass and Fire Pokémon +3/+3. |
 | **Shaymin** | 6 | Grass | 6/7 | Whenever a friendly Send Out triggers, Pokémon in the shop have +1/+1 for the rest of the game. |
@@ -148,11 +148,11 @@ Espeon and Umbreon will be designed with the Psychic/Fighting/Dark triangle. Jol
 
 | Badge | Budget | Cards (Atk+HP) |
 |---|---|---|
-| 1 | 6 | Magikarp 2*, Chimchar 4, Rowlet 4, Charmander 5, Totodile 5, Treecko 5 |
-| 2 | 8 | Froakie 4†, Quaxly 6, Scorbunny 6, Snivy 6, Vulpix 5, Wailmer 6, Eevee 7 |
-| 3 | 10 | Charcadet 7, Dartrix 7, Torkoal 7, Tropius 7, Charmeleon 8, Monferno 8, Psyduck 8, Quaxwell 8, Shellder 8, Croconaw 9, Grovyle 9 |
+| 1 | 6 | Magikarp 2*, Chimchar 4, Rowlet 4, Charmander 4, Totodile 5, Treecko 5 |
+| 2 | 8 | Froakie 4†, Quaxly 6, Scorbunny 6, Snivy 5, Vulpix 5, Wailmer 5, Eevee 7 |
+| 3 | 10 | Charcadet 7, Dartrix 7, Torkoal 6, Tropius 7, Charmeleon 8, Monferno 8, Psyduck 8, Quaxwell 8, Shellder 7, Croconaw 9, Grovyle 9 |
 | 4 | 12 | Frogadier 8†, Wailord 8, Cloyster 9, Golduck 9, Larvesta 9, Ninetales 9, Raboot 10, Servine 9 |
-| 5 | 15 | Greninja 11, Serperior 11, Cinderace 12, Decidueye 12, Charizard 13, Flareon 13, Infernape 13, Leafeon 13, Quaquaval 13, Vaporeon 13, Feraligatr 14, Sceptile 14 |
+| 5 | 15 | Greninja 11, Serperior 11, Cinderace 12, Decidueye 12, Charizard 13, Flareon 13, Infernape 13, Leafeon 12, Quaquaval 13, Vaporeon 13, Feraligatr 14, Sceptile 14 |
 | 6 | 18 | Shaymin 13, Ho-Oh 14, Kyogre 14, Gyarados 17, Volcarona 17 |
 
 \* Magikarp's value is the triple into Gyarados.

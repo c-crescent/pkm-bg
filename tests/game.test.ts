@@ -110,7 +110,7 @@ describe('evolution (GDD §8)', () => {
     g.checkEvolutions(p);
     const s = g.handUnits(p).find(u => u.card === 'Torkoal')!;
     expect(s.shiny).toBe(true);
-    expect([s.atk, s.hp]).toEqual([4, 10]);
+    expect([s.atk, s.hp]).toEqual([2, 10]);
   });
   it('offers a choice of Mega Charizard X or Y', () => {
     const { g, p } = newGame();
@@ -210,7 +210,7 @@ describe('card mechanics in the recruit phase', () => {
     for (let i = 0; i < 6; i++) { if (!p.shop.some(Boolean)) g.reroll(0); const idx = p.shop.findIndex(Boolean); g.buy(0, idx); }
     const l = p.board.find(u => u.card === 'Lillipup')!;
     expect(l.done.lillipup).toBe(true);
-    expect([l.atk, l.hp]).toEqual([6, 6]);
+    expect([l.atk, l.hp]).toEqual([5, 6]);
   });
   it('Teleport triggers on discard, and the Abra counter grows', () => {
     const { g, p } = newGame();
@@ -220,7 +220,7 @@ describe('card mechanics in the recruit phase', () => {
     g.play(0, 1, { discard: 0 });
     const ralts = p.board.find(u => u.card === 'Ralts')!;
     const spoink = p.board.find(u => u.card === 'Spoink')!;
-    expect(ralts.atk + spoink.atk).toBe(3 + 2 + 2 + 2); // Spoink +2/+2, Abra +2/+2 on a Psychic
+    expect(ralts.atk + spoink.atk).toBe(2 + 2 + 2 + 2); // Spoink +2/+2, Abra +2/+2 on a Psychic
     expect(p.counters.abraDiscarded).toBe(1);
   });
   it('Gems give +1/+1 plus the Gem bonus, doubled for Fighting with Conkeldurr', () => {
@@ -244,7 +244,7 @@ describe('card mechanics in the recruit phase', () => {
     give(g, p, 'Charmander'); g.play(0, 0);
     p.gold = 10;
     expect(g.usePower(0, p.board[0].uid).ok).toBe(true);
-    expect(p.board[0].atk).toBe(6);
+    expect(p.board[0].atk).toBe(5);
     expect(g.usePower(0, p.board[0].uid).ok).toBe(false);
   });
 });

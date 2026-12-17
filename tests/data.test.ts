@@ -68,6 +68,7 @@ describe('cards (tools/cards_check.py)', () => {
       if (/(^|\. )Sweep\./.test(text)) expect(kw(c.name), c.name).toContain('cleave');
       if (/(^|\. )Double Hit\./.test(text)) expect(kw(c.name), c.name).toContain('doubleAttack');
       if (/(^|\. )Magic Guard\./.test(text)) expect(kw(c.name), c.name).toContain('effectImmune');
+      expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Follow Me\./.test(text));
     }
   });
 });

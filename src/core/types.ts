@@ -168,7 +168,7 @@ export type CombatEvent =
   | { t: 'end'; winner: 0 | 1 | null; damage: number };
 
 export interface CombatUnitView {
-  uid: number; card: string; atk: number; hp: number; shiny: boolean; kw: Keyword[];
+  uid: number; card: string; atk: number; hp: number; shiny: boolean; kw: Keyword[]; taught: Taught[];
 }
 
 export interface CombatFrame {

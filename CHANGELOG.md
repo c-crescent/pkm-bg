@@ -1,8 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.2 (2026-12-17)
 
 ### Changed
+- The running text during combat is gone. Ribbons announce the start of the shop phase, the start of combat and its result.
+- Lasting effects are drawn on a card's edges instead of as small icons: a steel shield for Follow Me, a golden bubble for Stalwart, flames for Sturdy, gusts for Double Hit and blades for Sweep. Toxic, Aftermath and Strike have emblems on the bottom edge, and Prankster, Anticipation, Rest, Rage, Moxie and "Whenever…" effects share a lightning bolt. Keyword explanations show the same art.
+- Cards sit a little further apart to make room for them.
+- 17 cards gained Follow Me and lost 1 Atk: 2 per type (Charmander, Torkoal, Wailmer, Shellder, Snivy, Leafeon, Ralts, Kirlia, Timburr, Zamazenta, Purrloin, Umbreon, Dratini, Druddigon) and 3 for Normal (Lillipup, Herdier, Lickitung).
 - Cards on either board no longer show their tier, in or out of combat.
 - Discovers, form choices and the trainer pick no longer open a window: the choices sit under a ribbon.
 

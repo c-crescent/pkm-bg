@@ -35,14 +35,14 @@ Dual-type cards may also use mechanics from their other type. Teleport, Sturdy, 
 |---|---|---|---|---|
 | Pidgey | 1 | Normal/Flying | 2/2 | Runaway: give the Pokémon in your current shop +1/+1. |
 | Meowth | 1 | Normal | 2/2 | Runaway: gain 1 extra money. |
-| Lillipup | 2 | Normal | 3/3 | Training (buy 4 Pokémon): gain +3/+3. |
+| Lillipup | 2 | Normal | 2/3 | Follow Me. Training (buy 4 Pokémon): gain +3/+3. |
 | Slakoth | 2 | Normal | 3/3 | Rest: if you didn't reroll this turn, gain +1/+1. |
 | Pidgeotto | 3 | Normal/Flying | 3/3 | Runaway: give your Normal and Flying Pokémon +1/+1. Your future Pidgeottos give +1/+1 more. |
 | Persian | 3 | Normal | 4/3 | The first time you sell a Pokémon each turn, gain 1 extra money. |
 | Porygon | 3 | Normal | 4/4 | Training (buy 2 items): get an Up-Grade. |
-| Lickitung | 3 | Normal | 3/4 | Rest: give adjacent Pokémon +1/+1. |
+| Lickitung | 3 | Normal | 2/4 | Follow Me. Rest: give adjacent Pokémon +1/+1. |
 | Pidgeot | 4 | Normal/Flying | 4/4 | Double Hit. Prankster: give your Normal and Flying Pokémon +2 Atk. |
-| Herdier | 4 | Normal | 5/5 | Training (play 5 Pokémon): give your Normal Pokémon +2/+2. |
+| Herdier | 4 | Normal | 4/5 | Follow Me. Training (play 5 Pokémon): give your Normal Pokémon +2/+2. |
 | Vigoroth | 4 | Normal | 4/5 | Whenever you reroll, gain +1 Atk. |
 | Porygon2 | 4 | Normal | 5/5 | Training (buy 3 items): get a Dubious Disc. |
 | Smeargle | 4 | Normal | 4/4 | Training (sell 3 Pokémon): get a base copy of your left-most Pokémon. |
@@ -65,7 +65,7 @@ Dual-type cards may also use mechanics from their other type. Teleport, Sturdy, 
 | Card | B | Type | Atk/HP | Text |
 |---|---|---|---|---|
 | Applin | 2 | Grass/Dragon | 2/4 | Send Out: give another friendly Grass or Dragon Pokémon +2/+1. |
-| Dratini | 3 | Dragon | 4/4 | Moxie: permanently gain +1/+1. |
+| Dratini | 3 | Dragon | 3/4 | Follow Me. Moxie: permanently gain +1/+1. |
 | Gible | 3 | Dragon/Ground | 4/3 | Stalwart. |
 | Axew | 3 | Dragon | 4/4 | Moxie: gain +3 Atk. |
 | Flapple | 4 | Grass/Dragon | 5/4 | Prankster: deal 3 damage to 2 random enemies. |
@@ -77,7 +77,7 @@ Dual-type cards may also use mechanics from their other type. Teleport, Sturdy, 
 | Dragonair | 5 | Dragon | 5/6 | Whenever a friendly Moxie triggers, give your Dragon Pokémon +1/+1. |
 | Garchomp | 5 | Dragon/Ground | 6/4 | Sweep. Moxie: gain Stalwart. |
 | Haxorus | 5 | Dragon | 7/4 | Sweep. Moxie: attack again (once per attack turn). |
-| Druddigon | 5 | Dragon | 5/6 | Your Send Out effects trigger an extra time. |
+| Druddigon | 5 | Dragon | 4/6 | Follow Me. Your Send Out effects trigger an extra time. |
 | Dragonite | 6 | Dragon/Flying | 8/6 | Sweep. Prankster: attack immediately. |
 | **Reshiram** | 6 | Dragon/Fire | 7/6 | Sweep. Whenever you take Recoil damage, give your Fire and Dragon Pokémon +2/+1. |
 | **Palkia** | 6 | Water/Dragon | 7/7 | Sweep. Rest: give your Water and Dragon Pokémon +1/+2. |

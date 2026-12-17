@@ -74,12 +74,12 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .midline { position: relative; flex: none; height: 3px; margin: 0 14px; display: grid; place-items: center; background: linear-gradient(90deg, transparent, #e3350d 18% 49%, #e9ecf5 51% 82%, transparent); }
 .midline .ball { position: absolute; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #0b0e16; background: radial-gradient(circle, #f7fbff 0 18%, #12202e 20% 32%, transparent 34%), linear-gradient(#e3350d 0 45%, #12202e 45% 55%, #f2f5fa 55%); box-shadow: 0 0 0 2px var(--line); }
 /* A .fit row sizes its cards from its own box: as tall as the row allows, but --n of them must fit side by side. */
-.row.fit { --gap: 16px; container-type: size; flex: 1; min-height: 0; flex-wrap: nowrap; align-items: center; gap: var(--gap); }
+.row.fit { --gap: 22px; container-type: size; flex: 1; min-height: 0; flex-wrap: nowrap; align-items: center; gap: var(--gap); }
 .fit .card { --w: min(92cqh * .74, (100cqw - 30px) / var(--n) - var(--gap), 220px); }
 .shop.frozen { background: linear-gradient(180deg, #1e3550, transparent); border-radius: 14px 14px 0 0; box-shadow: inset 0 0 0 1px #7cc4ff; }
 .board { background: linear-gradient(180deg, #1f2a22, transparent); border-radius: 0 0 14px 14px; }
-.row.board-row { gap: 3px; }
-.board-row .card { --w: min(92cqh * .74, (100cqw - 30px) / var(--n) - 17px); }
+.row.board-row { gap: 6px; }
+.board-row .card { --w: min(92cqh * .74, (100cqw - 30px) / var(--n) - 23px); }
 .ctrl .end { flex-direction: column; gap: 0; background: var(--good); border-color: #79e2a3; color: #0b2015; font-size: 20px; line-height: 1.2; }
 .ctrl .end:hover:not(:disabled) { background: #62d78f; border-color: #c4ffd9; }
 .end .time { display: block; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; }
@@ -102,7 +102,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .sprite.missing { display: grid; place-items: center; font-size: 26px; font-weight: 800; color: var(--muted); background: #0003; border-radius: 50%; }
 .types { display: flex; gap: 3px; }
 .type { font-size: .75em; padding: 1px 7px; border-radius: 8px; background: var(--c); color: #fff; font-weight: 700; text-shadow: 0 1px 1px #0008; }
-.kws { position: absolute; left: calc(var(--w) * .04); top: calc(var(--w) * .22); display: flex; flex-direction: column; gap: 1px; font-size: calc(var(--w) * .13); line-height: 1.15; text-shadow: 0 0 3px #000; }
+.kws { position: absolute; left: calc(var(--w) * .04); top: calc(var(--w) * .22); font-size: calc(var(--w) * .13); line-height: 1.15; text-shadow: 0 0 3px #000; }
 .stats { --s: calc(var(--w) * .28); position: absolute; bottom: calc(var(--w) * -.05); left: calc(var(--w) * -.05); right: calc(var(--w) * -.05); display: flex; justify-content: space-between; pointer-events: none; }
 .stats span { min-width: var(--s); height: var(--s); padding: 0 calc(var(--s) * .16); border-radius: calc(var(--s) / 2); display: grid; place-items: center; font-weight: 800; font-size: calc(var(--s) * .56); line-height: 1; border: 2px solid #0008; text-shadow: 0 1px 2px #000; }
 .stats .atk { background: #d88a1e; }
@@ -236,20 +236,20 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .card.boxed { border-color: #7cc4ff; cursor: default; }
 .card.boxed .sprite { filter: grayscale(.6); }
 .card.boxed .tier, .card.unboxing .tier { z-index: 1; }
-.card.boxed .stats, .card.boxed .kws { filter: grayscale(.8) brightness(.65); }
+.card.boxed :is(.stats, .kws, .edge, .emblems) { filter: grayscale(.8) brightness(.65); }
 .boxed-note { color: #a9dcff; }
 /* Shut: after the card has landed in the hand. */
 .arrived.boxed .lid { animation: lid .4s cubic-bezier(.5, 0, .9, .5) calc(var(--d) + .5s) backwards; }
 .arrived.boxed .base { animation: base .4s cubic-bezier(.5, 0, .9, .5) calc(var(--d) + .5s) backwards; }
 .arrived.boxed .clasp { animation: clasp .35s ease-out calc(var(--d) + .9s) backwards; }
-.arrived.boxed .sprite, .arrived.boxed .stats, .arrived.boxed .kws { animation: wake .4s calc(var(--d) + .5s) backwards; }
+.arrived.boxed .sprite, .arrived.boxed :is(.stats, .kws, .edge, .emblems) { animation: wake .4s calc(var(--d) + .5s) backwards; }
 /* Open: the clasp wobbles like a Poké Ball, pops, and the doors part. */
 .card.unboxing { animation: unboxed 1.7s both; }
 .unboxing .clasp { animation: wobble 1s var(--d) both; }
 .unboxing .lid { animation: lid .45s cubic-bezier(.2, .7, .3, 1) calc(var(--d) + .85s) reverse both; }
 .unboxing .base { animation: base .45s cubic-bezier(.2, .7, .3, 1) calc(var(--d) + .85s) reverse both; }
 .unboxing .sprite { animation: burst .8s calc(var(--d) + .85s) backwards; }
-.unboxing .stats, .unboxing .kws { animation: stir .4s calc(var(--d) + .85s) backwards; }
+.unboxing :is(.stats, .kws, .edge, .emblems) { animation: stir .4s calc(var(--d) + .85s) backwards; }
 @keyframes stir { from { filter: grayscale(.8) brightness(.65); } }
 @keyframes lid { from { transform: translateY(-101%); } to { transform: none; } }
 @keyframes base { from { transform: translateY(101%); } to { transform: none; } }
@@ -258,6 +258,30 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 @keyframes wobble { 0%, 24%, 48%, 72% { transform: none; } 8%, 56% { transform: rotate(-24deg); } 16%, 32%, 64% { transform: rotate(24deg); } 40% { transform: rotate(-24deg); } 84% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
 @keyframes burst { 0% { filter: grayscale(.6); } 25% { filter: brightness(2.4) drop-shadow(0 0 12px #bfe6ff); transform: scale(1.12); } 100% { filter: none; transform: none; } }
 @keyframes unboxed { 0%, 50% { transform: none; box-shadow: 0 0 0 2px #7cc4ff; } 60% { transform: scale(1.12); box-shadow: 0 0 0 4px #dff3ff, 0 0 50px #7cc4ff; } 80% { transform: none; } 100% { box-shadow: 0 3px 10px #0006; } }
+
+/* ── Edge effects: lasting combat effects, drawn past the card's edges (edges.ts) ── */
+.edge { position: absolute; inset: calc(var(--w) * -.16 - 2px); pointer-events: none; }
+.edge svg, .emblem svg, .edge-icon > svg { display: block; width: 100%; height: 100%; }
+.e-taunt .plate { fill: #929cb0; }
+.shiny .e-taunt .plate { fill: #d9a92e; }
+/* A highlighted card's ring would be hidden by the shield, so the shield takes its color. */
+.e-taunt .ring { stroke: var(--ring, #10131c); }
+.card.iced { --ring: #7cc4ff; }
+.card.selected { --ring: #fff; }
+.card.pickable { --ring: var(--good); }
+.card.active, .card.attacking { --ring: var(--gold); }
+.card.targeted { --ring: var(--bad); }
+.card.blocked { --ring: #ffe680; }
+.card.revived { --ring: #b7a6ff; }
+.card.triggering { --ring: #b088ff; }
+.edge.e-shield { inset: calc(var(--w) * -.09 - 2px); border-radius: calc(var(--w) * .2); border: max(calc(var(--w) * .022), 1.5px) solid #fff0a8; box-shadow: 0 0 calc(var(--w) * .1) #ffd94acc, inset 0 0 calc(var(--w) * .16) #ffdf5ccc;
+  background: linear-gradient(125deg, transparent 12%, #fffbe059 18% 25%, transparent 31%), radial-gradient(ellipse at center, transparent 45%, #ffd94a4d 85%); }
+/* The emblems fit between the stats, which leave less room at 3 digits. */
+.emblems { --room: .58; --m: min(calc(var(--w) * .29), calc(var(--w) * var(--room) / var(--e))); position: absolute; left: 0; right: 0; bottom: calc(var(--w) * -.12 - 2px); display: flex; justify-content: center; pointer-events: none; }
+.wide .emblems { --room: .4; }
+.emblem { flex: none; width: var(--m); height: var(--m); filter: drop-shadow(0 1px 2px #000a); }
+.edge-icon { --w: 2em; display: inline-block; position: relative; width: 1.7em; height: 1.7em; margin-right: .35em; vertical-align: middle; }
+.edge-icon.mini { width: var(--w); height: calc(var(--w) / .74); margin: .3em .65em .3em .3em; border: 2px solid #55648f; border-radius: calc(var(--w) * .1); background: #242a3d; }
 
 /* ── Pokédex: the filters stay put and only the list scrolls ── */
 .dex { grid-row: span 3; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
@@ -282,9 +306,16 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: #3a1d24; border: 1px solid var(--bad); padding: 10px 18px; border-radius: 10px; z-index: 30; }
 
 /* ── Combat ── */
-.row.combat-row { gap: 16px; }
+.row.combat-row { gap: 22px; }
 .combat .hand .zone-label .muted { display: none; }
-.combat-text { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; z-index: 4; padding: 3px 14px; border-radius: 999px; background: #10141ff0; border: 1px solid var(--line); font-size: 15px; font-weight: 600; color: #ffd76a; pointer-events: none; }
+/* Big moments: a ribbon sweeps in over the middle of the field, holds, and leaves. */
+.announce { position: fixed; z-index: 16; display: grid; place-items: center; pointer-events: none; animation: announce 1.6s both; }
+.announce .ribbon { padding: .4em 2.6em; font-size: clamp(22px, 5vh, 46px); font-weight: 800; white-space: nowrap; filter: drop-shadow(0 6px 14px #000c); }
+.announce.won .ribbon { background: linear-gradient(#e0ac2c, #a87410); border-color: #ffe48a; }
+.announce.lost .ribbon { background: linear-gradient(#a83a4c, #74202f); border-color: #ff9dab; }
+@keyframes announce { 0% { transform: scaleX(.2); opacity: 0; } 14% { transform: scaleX(1.06); opacity: 1; } 20%, 82% { transform: none; opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .announce { animation-name: announce-still; } }
+@keyframes announce-still { 0%, 100% { opacity: 0; } 14%, 82% { opacity: 1; } }
 .speeds { flex: 1; display: flex; gap: 6px; min-height: 0; }
 .row.striking { position: relative; z-index: 3; }
 .card.attacking { box-shadow: 0 0 0 3px var(--gold), 0 10px 24px #000; }
@@ -359,7 +390,8 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .ctrl .end { font-size: 14px; }
   .end .time { font-size: 22px; }
   .zone-label { writing-mode: vertical-rl; transform: rotate(180deg); justify-content: center; margin: 0; font-size: 9px; line-height: 1.3; }
-  .row.fit { --gap: 7px; }
+  .row.fit { --gap: 12px; }
+  .row.board-row { gap: 3px; }
   .slot { width: 6px; }
   .board-row .card { --w: min(92cqh * .74, (100cqw - 16px) / var(--n) - 13px); }
   .screen { padding: 8px 12px; }
@@ -367,8 +399,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .modal { padding: 8px 14px 10px; gap: 6px; }
   .modal.pick { padding: 4px 14px 12px; }
   .ribbon { font-size: 15px; padding: 4px 40px; }
-  .combat-text { font-size: 12px; padding: 1px 10px; bottom: 2px; }
-  .row.combat-row { gap: 7px; }
+  .row.combat-row { gap: 9px; }
   .speeds { gap: 3px; }
 }
 /* The game is landscape only. */
@@ -382,7 +413,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .lobby h4 { font-size: 11px; margin-left: 3px; }
   .log-btn.log-btn { padding: 1px 5px; font-size: 11px; }
   .main { grid-template-columns: 84px 1fr; }
-  .row.fit { --gap: 5px; }
+  .row.fit { --gap: 9px; }
   .row.board-row { gap: 1px; }
   .board-row .card { --w: min(92cqh * .74, (100cqw - 12px) / var(--n) - 8px); }
 }

@@ -40,14 +40,14 @@ Stats and keywords gained in combat last only for that combat, unless the card s
 |---|---|---|---|---|
 | Abra | 1 | Psychic | 1/3 | Teleport: give a friendly Psychic Pokémon +2/+2. Your future Abras give +1/+1 more. |
 | Spoink | 1 | Psychic | 2/2 | Discard 1: gain +2/+2. |
-| Ralts | 2 | Psychic | 3/3 | Sturdy. |
+| Ralts | 2 | Psychic | 2/3 | Follow Me. Sturdy. |
 | Gastly | 2 | Psychic/Dark | 3/2 | Aftermath: give another friendly Pokémon Sturdy. |
 | Kadabra | 3 | Psychic | 3/4 | Teleport: give your Psychic Pokémon +1/+2. |
 | Grumpig | 3 | Psychic | 3/4 | After you play your first other Psychic Pokémon each turn, you may discard a card to give 2 friendly Psychic Pokémon +2/+2. |
 | Haunter | 3 | Psychic/Dark | 4/2 | Sturdy. Aftermath: deal 2 damage to a random enemy. |
 | Misdreavus | 3 | Psychic | 4/3 | Teleport: give a friendly Pokémon Sturdy permanently. |
 | Alakazam | 4 | Psychic | 4/5 | Whenever you discard a card, give your Psychic Pokémon +1/+1. |
-| Kirlia | 4 | Psychic | 4/5 | Whenever a friendly Pokémon returns with Sturdy, give it +2/+4. |
+| Kirlia | 4 | Psychic | 3/5 | Follow Me. Whenever a friendly Pokémon returns with Sturdy, give it +2/+4. |
 | Mismagius | 4 | Psychic | 4/4 | Sturdy. Aftermath: give your other Psychic Pokémon +2/+1. |
 | Armarouge | 4 | Fire/Psychic | 5/4 | Stalwart. Recoil 2: give your other Fire and Psychic Pokémon +1/+1. |
 | Espeon | 5 | Psychic | 5/6 | Whenever you discard a Pokémon, this gains its Atk and HP. |
@@ -68,7 +68,7 @@ Stats and keywords gained in combat last only for that combat, unless the card s
 | Machop | 1 | Fighting | 2/3 | Strike: gain +1 Atk. |
 | Riolu | 1 | Fighting | 2/2 | Send Out: the next Fighting Pokémon you buy this turn costs 1 less. |
 | Mankey | 2 | Fighting | 3/3 | Strike: get a Gem (once per combat). |
-| Timburr | 2 | Fighting | 3/3 | Gems used on this give an extra +1/+1. |
+| Timburr | 2 | Fighting | 2/3 | Follow Me. Gems used on this give an extra +1/+1. |
 | Meditite | 2 | Fighting/Psychic | 3/3 | Discard 1: get 2 Gems. |
 | Machoke | 3 | Fighting | 4/4 | Strike: give your other Fighting Pokémon +1/+1. |
 | Gurdurr | 3 | Fighting | 4/4 | Training (use 4 Gems): your Gems give an extra +1/+1 for the rest of the game. |
@@ -81,7 +81,7 @@ Stats and keywords gained in combat last only for that combat, unless the card s
 | Conkeldurr | 5 | Fighting | 6/5 | Gems give your Fighting Pokémon double stats. |
 | **Terrakion** | 6 | Ground/Fighting | 6/8 | Stalwart. Strike: use a Gem on each of your other Fighting Pokémon. |
 | **Urshifu** | 6 | Fighting/Dark | 8/6 | Strike: trigger a random friendly Pokémon's Aftermath. |
-| **Zamazenta** | 6 | Fighting | 7/7 | Your Strike effects trigger an extra time. |
+| **Zamazenta** | 6 | Fighting | 6/7 | Follow Me. Your Strike effects trigger an extra time. |
 
 ---
 
@@ -92,7 +92,7 @@ Stats and keywords gained in combat last only for that combat, unless the card s
 | Card | B | Type | Atk/HP | Text |
 |---|---|---|---|---|
 | Zubat | 1 | Dark/Flying | 2/2 | Aftermath: give a friendly Pokémon +2/+1. |
-| Purrloin | 1 | Dark | 2/1 | Aftermath: gain 1 extra money next turn. |
+| Purrloin | 1 | Dark | 1/1 | Follow Me. Aftermath: gain 1 extra money next turn. |
 | Oddish | 2 | Grass/Dark | 2/3 | Send Out and Aftermath: give another friendly Grass or Dark Pokémon +1/+2. |
 | Houndour | 2 | Dark/Fire | 3/2 | Aftermath: give your Dark and Fire Pokémon +1 Atk. |
 | Gloom | 3 | Grass/Dark | 2/4 | Toxic. |
@@ -104,7 +104,7 @@ Stats and keywords gained in combat last only for that combat, unless the card s
 | Houndoom | 4 | Dark/Fire | 5/3 | Rage: gain +2 Atk. Aftermath: deal damage equal to this Pokémon's Atk to a random enemy. |
 | Absol | 4 | Dark | 5/4 | Whenever a friendly Aftermath triggers, permanently gain +1/+1. |
 | Zweilous | 5 | Dark/Dragon | 4/4 | Absorb 2 Pokémon. |
-| Umbreon | 5 | Dark | 4/7 | Aftermath: your Dark Pokémon have +1/+2 for the rest of the game, wherever they are. |
+| Umbreon | 5 | Dark | 3/7 | Follow Me. Aftermath: your Dark Pokémon have +1/+2 for the rest of the game, wherever they are. |
 | Hydreigon | 6 | Dark/Dragon | 8/6 | Sweep. Whenever another friendly Pokémon faints, gain +3/+3. |
 | **Darkrai** | 6 | Dark | 7/7 | Your Aftermath effects trigger an extra time. |
 

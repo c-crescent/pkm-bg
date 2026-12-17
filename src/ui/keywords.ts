@@ -1,6 +1,4 @@
 /** Player-facing keyword explanations. Keep them in step with the glossary in docs/GDD.md §6.3 and the engine. */
-import { KEYWORD_NAMES, type Keyword } from '../core/types';
-
 const TEXT: Record<string, string> = {
   'Send Out': 'Happens when you play this from your hand.',
   Anticipation: 'Happens at the start of your turn.',
@@ -29,15 +27,15 @@ const TEXT: Record<string, string> = {
   Shiny: 'Its effects are twice as strong. Recoil and Training goals are not doubled.',
 };
 
-export const KEYWORD_ICONS: Record<Keyword, string> = { shield: '🛡', revive: '♻', poisonous: '☠', doubleAttack: '⚔', taunt: '🎯', cleave: '🌀', effectImmune: '✦' };
-const iconByName = new Map(Object.entries(KEYWORD_NAMES).map(([k, name]) => [name, KEYWORD_ICONS[k as Keyword]]));
+/** Magic Guard is the only keyword shown as a small icon. The others are drawn on the card's edges (edges.ts). */
+export const MAGIC_GUARD = '✦';
 
 /** Matches a keyword in card text, with a plural s or a Recoil amount. Group 1 is the keyword itself. */
 export const KEYWORD_RE = new RegExp(`\\b(${Object.keys(TEXT).join('|')})(?:s| \\d)?\\b`, 'g');
 
-export interface KeywordNote { name: string; icon?: string; text: string }
+export interface KeywordNote { name: string; text: string }
 /** Each keyword in the text once, in reading order. */
 export function keywordNotes(text: string, gem: string): KeywordNote[] {
   const names = new Set([...text.matchAll(KEYWORD_RE)].map(m => m[1]));
-  return [...names].map(name => ({ name, icon: iconByName.get(name), text: TEXT[name].replace('{gem}', gem) }));
+  return [...names].map(name => ({ name, text: TEXT[name].replace('{gem}', gem) }));
 }

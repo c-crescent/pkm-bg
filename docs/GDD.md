@@ -350,6 +350,7 @@ Uses the working terms from §6.3. Themed names come last.
 - **23 mechanics:** 10 triggers, 7 keywords, 6 systems.
 - **Strong owner:** the type built around the mechanic, with payoff cards ("whenever you trigger an On Death…").
 - **Weak owner:** a type that uses it now and then, with no payoffs.
+- **Follow Me** is also on 2 cards of every type and 3 Normal cards, whatever its owners below. It costs about 1 stat point.
 - Every mechanic has one strong owner and one weak owner, with two exceptions:
   - **Effect Immunity** is a **utility** keyword, with no strong owner (weak: Normal).
   - **Cleave** has **no weak owner** (strong: Dragon).
