@@ -169,7 +169,7 @@ export class Game {
     for (const p of this.players) {
       if (p.trainer === 'Sonia') {
         const opts = this.rng.sample(this.starterLines().filter(n => this.pool[n] > 0), 3);
-        this.pushDiscover(p, opts, 'Starter Pick: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; });
+        this.pushDiscover(p, opts, 'Lucky Egg: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; });
       }
     }
     this.startTurn();
@@ -214,11 +214,11 @@ export class Game {
     return CARDS.filter(c => c.badge === 1 && !c.from && !c.special && this.inRotation(c.name) && stages(c.name) >= 3).map(c => c.name);
   }
 
-  /** Starter Pick: another copy of her Pokémon on every even turn. */
+  /** Lucky Egg: another copy of her Pokémon on every even turn. */
   private starterCopy(p: Player) {
     if (!p.starter || p.hand.length >= RULES.handSize) return;
     this.addCard(p, p.starter);
-    this.log(p, `Starter Pick: got ${p.starter}`);
+    this.log(p, `Lucky Egg: got ${p.starter}`);
   }
 
   private flameCharge(p: Player) {

@@ -114,7 +114,7 @@
   "type": null,
   "kind": "start",
   "cost": 0,
-  "power": "Starter Pick",
+  "power": "Lucky Egg",
   "text": "At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). Get another copy of it every other turn, the first on turn 2.",
   "armor": 10,
   "mvp": true

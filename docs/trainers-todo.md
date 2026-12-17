@@ -11,7 +11,7 @@ For each trainer: pick a direction, draft the text, lock it, then update `docs/G
 - [x] 6. Karen (Dark): *Favorites*, kept as it is
 - [x] 7. Nemona: *Copycat*, now active (1): replace the shop (items too) with plain copies of your last opponent's board, any badge
 - [x] 8. Cynthia: *Amulet Coin*, now active (3): +1 maximum money (Erika's old Growth)
-- [x] 9. Sonia: *Starter Pick*, now a Discover of a Badge 1 stage 1 with a stage 3, plus another copy of it every other turn from turn 2
+- [x] 9. Sonia: *Lucky Egg*, now a Discover of a Badge 1 stage 1 with a stage 3, plus another copy of it every other turn from turn 2
 
 ## Benched
 - [ ] 10. Iono (Electric): *Volt Switch*
