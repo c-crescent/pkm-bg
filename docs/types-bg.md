@@ -54,26 +54,33 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons), the Poochyena tokens to Bug (Beasts) and money to Flying (Pirates).
 
-## Normal (draft mapping)
+## Normal (draft)
 
-21 cards at 2-3-4-5-4-3; all but the 5 Badge 4 slots are mapped. The user gives the mechanics and picks the Pokémon. An evolution keeps its previous stage's effect and adds the one listed.
+21 cards at 2-3-4-5-4-3. The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution keeps its previous stage's effect and adds its own.
 
-| Badge | Mechanic | Pokémon |
-|---|---|---|
-| 1 | 2/3. Gain +4/+4 after you buy 4 cards. | Munchlax (evolves into Snorlax) |
-| 1 | Patron Gatherer | Chatot |
-| 2 | Obsessive Artisan | Smeargle |
-| 2 | Patient Scout | Kecleon |
-| 2 | 2/1. Aftermath: give a friendly minion Divine Shield. | Audino |
-| 3 | Deadly Spore | Zangoose |
-| 3 | Iron Groundskeeper, plus Munchlax's effect | Snorlax |
-| 3 | Intrepid Botanist | Farfetch'd |
-| 3 | 1/5. Avenge (3): give adjacent minions +2/+2 permanently. | Kangaskhan |
-| 4 | Support for the 5 tribes in the lobby; rotates with the lobby (later) | *later* (5 slots) |
-| 5 | Brann Bronzebeard | Drampa |
-| 5 | Drakkari Enchanter | Castform |
-| 5 | Titus Rivendare | Ditto |
-| 5 | Leeroy the Reckless | Bouffalant |
-| 6 | Balinda Stonehearth | Oranguru |
-| 6 | Rodeo Performer | Tauros |
-| 6 | 10/10. Battlecry: get a random Tier 5 minion. | Regigigas |
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Munchlax | 2/3 | After you buy 4 cards, gain +4/+4. | The user's card |
+| 1 | Chatot | 2/3 | Training (fill your board): give your Pokémon +2/+1. | Patron Gatherer (T1) |
+| 2 | Smeargle | 3/3 | Training (buy 5 cards): Discover a Badge 4 Pokémon. | Obsessive Artisan (T2) |
+| 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves each turn. | Patient Scout (T2) |
+| 2 | Audino | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card |
+| 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
+| 3 | Snorlax | 2/3 | After you buy 4 cards, gain +4/+4. Send Out: get 2 Poké Dolls. | Munchlax + Iron Groundskeeper (T3, 2/2) |
+| 3 | Farfetch'd | 4/5 | Send Out: choose one: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
+| 3 | Kangaskhan | 1/5 | Avenge (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
+| 4 | *5 slots* | | Support for the 5 tribes in the lobby; rotates with the lobby. | *Later* |
+| 5 | Drampa | 2/4 | Your Send Out effects trigger twice. | Brann Bronzebeard (T5) |
+| 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
+| 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
+| 5 | Bouffalant | 6/2 | Aftermath: destroy the Pokémon that knocked this out. | Leeroy the Reckless (T5) |
+| 6 | Oranguru | 6/6 | Mart items, Moves and Gems you use on a friendly Pokémon trigger twice. | Balinda Stonehearth (T6) |
+| 6 | Tauros | 3/4 | Send Out: Discover a Mart item. | Rodeo Performer (T5) |
+| 6 | Regigigas | 10/10 | Send Out: get a random Badge 5 Pokémon. | The user's card |
+
+**Notes:**
+- **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Follow Me"), so Snorlax gets Poké Dolls.
+- **Snorlax is 2/3,** not Iron Groundskeeper's 2/2, because an evolution never has less Atk or HP than its previous stage.
+- **Tauros** sits at Badge 6, but Rodeo Performer is Tier 5 in Battlegrounds, so its 3/4 is a Tier 5 body.
+- **Avenge** is new to the game and still needs a themed name.
+- **Training** is the game's name for Mission.
