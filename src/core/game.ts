@@ -938,6 +938,8 @@ export class Game {
     this.keepMove = keep;
     try {
       const c = this.ctx(p, t ?? p.board[0] ?? this.newUnit(h.from), 1);
+      // A TM's choice comes from the card that taught it, not the Pokémon it runs on.
+      c.choose = (title, options, then) => { p.pending.push({ kind: 'option', title, card: h.from, options, resolve: then }); };
       for (let i = 0; i <= (t ? this.extraTimes(p, 'use') : 0); i++) mv.apply(c, t, h.m, h.lvl ?? 0);
     } finally {
       this.keepMove = false;
