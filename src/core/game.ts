@@ -147,6 +147,9 @@ export class Game {
   /** Jungle Healing is about to buff this Mart Pokémon. The reroll just dealt it, so the UI hasn't seen it without the buff. */
   onHealing?: (p: Player, s: ShopSlot) => void;
 
+  /** An effect (Lure Ball, Mela's Starfire) just took this Mart card to the hand, where it is now `to`. */
+  onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire') => void;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -502,7 +505,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = undefined;
     return { g: f, p: fp };
   }
 
@@ -1144,7 +1147,9 @@ export class Game {
         if (i !== undefined && p.hand.length < RULES.handSize) {
           const s = p.shop[i]!;
           p.shop[i] = null;
-          p.hand.push({ kind: 'unit', unit: this.slotUnit(s) });
+          const to: HandCard = { kind: 'unit', unit: this.slotUnit(s) };
+          p.hand.push(to);
+          this.onTake?.(p, s, to, 'Lure Ball');
           this.log(p, `Lure Ball took ${s.card}`);
         }
         break;
@@ -1782,13 +1787,16 @@ export class Game {
     const slots = [...p.shop, ...p.itemShop].filter((s): s is ShopSlot | ItemSlot => !!s);
     const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots)!;
     const pi = p.shop.indexOf(s as ShopSlot), ii = p.itemShop.indexOf(s as ItemSlot);
+    let to: HandCard;
     if (pi >= 0) {
       p.shop[pi] = null;
-      p.hand.push({ kind: 'unit', unit: this.slotUnit(s as ShopSlot) });
+      to = { kind: 'unit', unit: this.slotUnit(s as ShopSlot) };
     } else {
       p.itemShop[ii] = null;
-      p.hand.push({ kind: 'item', item: (s as ItemSlot).item, id: this.newId() });
+      to = { kind: 'item', item: (s as ItemSlot).item, id: this.newId() };
     }
+    p.hand.push(to);
+    this.onTake?.(p, s, to, 'Starfire');
     this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
   }
 

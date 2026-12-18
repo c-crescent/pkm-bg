@@ -583,11 +583,11 @@ function landingEl(t: Landing): HTMLElement | null {
     : app.querySelectorAll<HTMLElement>('.hand .row > .card')[me().hand.indexOf(t)] ?? null;
 }
 
-/** Copies a card before the action re-renders it away. */
-function liftCard(el: Element | null | undefined) {
+/** Copies a card before the action re-renders it away. It leaves from `at` if that is given, else from where it is. */
+function liftCard(el: Element | null | undefined, at = dropAt) {
   if (!(el instanceof HTMLElement) || matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const r = el.getBoundingClientRect(), w = el.offsetWidth, ht = el.offsetHeight;
-  const x = dropAt?.x ?? r.left + r.width / 2, y = dropAt?.y ?? r.top + r.height / 2;
+  const x = at?.x ?? r.left + r.width / 2, y = at?.y ?? r.top + r.height / 2;
   const ghost = copyCard(el);
   Object.assign(ghost.style, { left: `${x - w / 2}px`, top: `${y - ht / 2}px` });
   return { ghost, x, y, w };
@@ -624,6 +624,48 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
     inFlight.delete(to);
     landingEl(to)?.classList.remove('inflight');
   };
+}
+
+/** Cards an effect took from the Mart, waiting for the render that puts them in the hand. `tint` colors the flight. */
+let taken: { from: NonNullable<ReturnType<typeof liftCard>>; to: HandCard; tint: string }[] = [];
+const TAKE = 620;
+/** Called while the page still shows the card in the Mart. */
+function noteTaken(slotId: number, to: HandCard, by: 'Lure Ball' | 'Starfire') {
+  const from = liftCard(app.querySelector(`.field > .shop [data-deal="slot-${slotId}"]`), null);
+  if (!from) return;
+  ui.seen.add(to); // It flies in, so it needs no arrival of its own.
+  comboOrigin = from;
+  taken.push({ from, to, tint: by === 'Starfire' ? 'starfire' : 'lure' });
+}
+/** The card lights up in the Mart, then leaps to the hand and lands in a ring of the same color. */
+function flyTaken() {
+  const list = taken;
+  taken = [];
+  if (list.length) comboOrigin = null;
+  for (const { from, to, tint } of list) {
+    const el = landingEl(to);
+    if (ui.view !== 'recruit' || !el || inFlight.has(to)) continue; // One that evolved at once is already on its way.
+    const r = el.getBoundingClientRect();
+    const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y, scale = el.offsetWidth / from.w;
+    inFlight.add(to);
+    el.classList.add('inflight');
+    from.ghost.classList.add('taken', tint);
+    document.body.append(from.ghost);
+    from.ghost.animate([
+      { transform: 'none', easing: 'ease-out' },
+      { transform: 'translateY(-10px) scale(1.1)', offset: .35, easing: 'ease-in-out' },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+    ], { duration: TAKE, fill: 'forwards' }).onfinish = () => {
+      from.ghost.remove();
+      inFlight.delete(to);
+      const end = landingEl(to), at = end?.getBoundingClientRect();
+      end?.classList.remove('inflight');
+      if (!at?.width) return;
+      const ring = h('i', { class: `take-ring ${tint}`, 'aria-hidden': 'true', style: `left:${at.left}px;top:${at.top}px;width:${at.width}px;height:${at.height}px` });
+      ring.addEventListener('animationend', () => ring.remove());
+      document.body.append(ring);
+    };
+  }
 }
 
 /** Magnet Pull: the copy slides beneath its target and is gone, and the target thumps as it takes it in. */
@@ -1668,6 +1710,7 @@ function newGame() {
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
+  g().onTake = (p, s, to, by) => { if (p.human) noteTaken(s.id, to, by); };
   g().onHealing = (p, s) => { if (p.human) lastStats.set(`slot-${s.id}`, { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp }); };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
   ui.view = 'trainer';
@@ -2385,6 +2428,7 @@ function render() {
   paintSendOuts();
   paintLights();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : 0);
+  flyTaken();
   applyHeld();
   drawArrow();
   const list = app.querySelector('.dex-list');

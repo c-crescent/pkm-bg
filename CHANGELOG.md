@@ -5,6 +5,7 @@
 ### Added
 - Pokémon in the Mart now show their stat changes, as the ones on your field do: from Honey, Ninetales, Jungle Healing and everything else that buffs the Mart.
 - An item, TM or Gem used on a Pokémon in the Mart now flies to it.
+- A card taken by Lure Ball or Mela's Starfire now flies from the Mart to your hand: in blue for Lure Ball, in burning red for Starfire.
 
 ### Fixed
 - Nature Power and Pokéblock used on a Pokémon in the Mart now buff that Pokémon too, not only the others that share a type with it.

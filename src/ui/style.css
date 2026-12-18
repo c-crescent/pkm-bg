@@ -391,6 +391,12 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .card[data-grab] { touch-action: none; } /* A finger on it drags the card, not the page. */
 .card.inflight { visibility: hidden; }
 .card.flying, .card.leaving, .card.dragged { position: fixed; z-index: 15; margin: 0; pointer-events: none; transition: none; box-shadow: 0 14px 30px #000b; }
+/* Taken from the Mart by an effect: a glow on the card, and a ring where it lands. Starfire burns, Lure Ball is blue. */
+.lure { --take: #4aa8ff; --take-hot: #d6efff; }
+.starfire { --take: #ff3d1f; --take-hot: #ffb056; }
+.card.taken { box-shadow: 0 0 0 4px var(--take-hot), 0 0 26px 8px var(--take), 0 0 60px 16px var(--take); }
+.take-ring { position: fixed; z-index: 15; pointer-events: none; border-radius: 14px; border: 4px solid var(--take-hot); box-shadow: 0 0 22px 4px var(--take), inset 0 0 22px 2px var(--take); animation: take-ring .6s ease-out both; }
+@keyframes take-ring { 0% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 
 .tb-Fire { --tc: var(--t-Fire); } .tb-Water { --tc: var(--t-Water); } .tb-Grass { --tc: var(--t-Grass); } .tb-Psychic { --tc: var(--t-Psychic); }
 .tb-Fighting { --tc: var(--t-Fighting); } .tb-Dark { --tc: #9a7c66; } .tb-Normal { --tc: var(--t-Normal); } .tb-Dragon { --tc: var(--t-Dragon); }
