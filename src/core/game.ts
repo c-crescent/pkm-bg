@@ -301,9 +301,9 @@ export class Game {
     return (this.pairsReady() ?? []).filter((f): f is [Player, Player] => f[1] !== 'ghost' && f[0] !== p && f[1] !== p);
   }
 
-  /** Bea's Crossroads: Choose One Pokémon in the lobby, at your badge or lower, with copies left. */
+  /** Bea's Crossroads: Fighting Pokémon at your badge or lower, with copies left. */
   private crossroadsOptions(p: Player): string[] {
-    return this.lobbyCards().filter(n => CARD_FX[n]?.chooseOne && card(n).badge <= p.badge && (this.pool[n] ?? 0) > 0);
+    return SHOP_CARDS.filter(c => c.types.includes('Fighting') && c.badge <= p.badge && (this.pool[c.name] ?? 0) > 0).map(c => c.name);
   }
 
   /** Lana's Aid: a random Move from a lobby Pokémon at your badge or lower. */
@@ -1689,7 +1689,7 @@ export class Game {
     const needsSlot = p.skill === 'Mela';
     const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar'].includes(p.skill);
     let reason: string | undefined;
-    if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Choose One Pokémon left';
+    if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
     else if (p.skill === 'Sada' && !this.paradoxOptions(p).length) reason = 'No Pokémon fainted last combat';
     else if (p.skill === 'Briar' && !this.wagerFights(p).length) reason = 'No other fight to bet on';
@@ -1762,8 +1762,7 @@ export class Game {
       case 'Cynthia': p.maxGoldBonus++; break;
       case 'Maylene': for (let i = 0; i < 2; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
       case 'Bea': {
-        const names = this.lobbyCards().filter(n => CARD_FX[n]?.chooseOne);
-        this.discover(p, 'pokemon', { names }, 'Crossroads: Discover a Choose One Pokémon');
+        this.discover(p, 'pokemon', { types: ['Fighting'] }, 'Crossroads: Discover a Fighting Pokémon');
         break;
       }
       case 'Nemona': this.copycat(p); break;

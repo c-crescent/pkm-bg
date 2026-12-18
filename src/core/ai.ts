@@ -263,7 +263,7 @@ export function aiTurn(g: Game, p: Player) {
     const invest = (p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost)
       || p.skill === 'Nessa' // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
       || p.skill === 'Maylene' // So are 2 Gems for ₽1.
-      || p.skill === 'Bea' // Crossroads costs a buy, and picks the card.
+      || p.skill === 'Bea' // Crossroads costs a buy, and picks the Fighting Pokémon.
       || p.skill === 'Karen' // Sturdy for free, on the best Pokémon without it.
       || p.skill === 'Briar' // ₽1 for a fair chance at 3 Pearls.
       || p.skill === 'Sada'; // A copy of a Pokémon it already chose once.

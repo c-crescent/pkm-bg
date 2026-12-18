@@ -647,17 +647,17 @@ describe('Maylene', () => {
 });
 
 describe('Bea', () => {
-  it('Crossroads opens at Badge 3 and Discovers a Choose One Pokémon at your badge or lower for ₽3', () => {
+  it('Crossroads opens at Badge 4 and Discovers a Fighting Pokémon at your badge or lower for ₽3', () => {
     const { g, p } = newGame(1, 'Bea');
     p.gold = 10;
-    p.badge = 2;
-    expect(g.skillInfo(p).reason).toBe('Opens at Badge 3');
     p.badge = 3;
+    expect(g.skillInfo(p).reason).toBe('Opens at Badge 4');
+    p.badge = 4;
     expect(g.useSkill(0).ok).toBe(true);
     const pd = p.pending[0] as { kind: string; options: string[] };
     expect(pd.kind).toBe('discover');
-    expect(pd.options.length).toBeGreaterThan(0);
-    for (const n of pd.options) { expect(CARD_FX[n]?.chooseOne, n).toBeDefined(); expect(card(n).badge).toBeLessThanOrEqual(3); }
+    expect(pd.options.length).toBe(3);
+    for (const n of pd.options) { expect(card(n).types, n).toContain('Fighting'); expect(card(n).badge).toBeLessThanOrEqual(4); }
     expect(p.gold).toBe(7);
     expect(g.choose(0, 0).ok).toBe(true);
     expect(poolTotal(g)).toBe(INITIAL);

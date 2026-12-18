@@ -50,8 +50,8 @@ export const RULES = {
   flameChargeDamage: 150,
   /** Nessa: total Atk on the field that opens Nessa's Ambitions (BG Azshara's Ambition: 30). */
   ambitionAtk: 30,
-  /** Bea: the badge that opens Crossroads. */
-  crossroadsBadge: 3,
+  /** Bea: the badge that opens Crossroads (user, 2026-12-18). */
+  crossroadsBadge: 4,
   /** Agatha: the badge that opens Unnatural Selection (BG Rune of Damnation: Tier 2). */
   unnaturalBadge: 2,
   /** Professor Sada: the turn Paradox Rift opens (BG Reclaimed Souls: turn 3). */
