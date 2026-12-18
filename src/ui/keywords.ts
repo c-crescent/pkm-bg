@@ -23,6 +23,7 @@ const TEXT: Record<string, string> = {
   'plain copy': 'A fresh copy of the card as printed, with none of the stats or effects it gained.',
   'knock out': 'Outside combat, it faints for good: its Aftermath happens, and it leaves the game.',
   Gem: 'Goes to your bench. Use it on a Pokémon to give it {gem}.',
+  "Queen's Command": 'Give your Pokémon +3/+3, and your Water Pokémon another +3/+3.',
   Incinerate: 'Removes a Pokémon from the Mart and adds its stats to this one.',
   Recoil: 'You take this much damage. It comes off your armor first, and it can knock you out.',
   'Discard 1': 'Choose another card on your bench to discard. Then the effect happens.',

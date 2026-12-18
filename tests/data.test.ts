@@ -69,7 +69,9 @@ describe('stats', () => {
       expect(!!fx.chooseOne, `${c.name} Choose One`).toBe(/^Choose One: /.test(c.text));
       expect(!!fx.retaliate, `${c.name} Retaliate`).toBe(/Retaliate \(\d\)/.test(c.text));
       for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Debut', 'debut'], ['Runaway', 'runaway'], ['Strike', 'strike']] as const) {
-        expect(!!fx[kind], `${c.name} ${word}`).toBe(new RegExp(`(^|\\. )(\\w+ and )?${word}( and \\w+)?: `).test(c.text));
+        // A trigger list such as "Debut, Aftermath and Strike: " names each of its triggers.
+        const lists = [...c.text.matchAll(/(?:^|\. )([A-Z]\w*(?:, [A-Z]\w*)*(?: and [A-Z]\w*)?): /g)].map(m => m[1].split(/, | and /));
+        expect(!!fx[kind], `${c.name} ${word}`).toBe(lists.some(l => l.includes(word)));
       }
     }
   });

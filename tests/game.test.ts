@@ -253,6 +253,14 @@ describe('Fire', () => {
 });
 
 describe('Water', () => {
+  it("Tapu Fini's Debut uses Queen's Command: +3/+3, and Water another +3/+3", () => {
+    const { g, p } = newGame();
+    const w = put(g, p, 'Totodile'), f = put(g, p, 'Charmander');
+    give(g, p, 'Tapu Fini');
+    playNamed(g, p, 'Tapu Fini');
+    expect(stats(w)).toEqual([1 + 6, 4 + 6]);
+    expect(stats(f)).toEqual([1 + 3, 3 + 3]);
+  });
   it('gives a Move when played and each turn; its stats wash away, but the count stays', () => {
     const { g, p } = newGame();
     give(g, p, 'Totodile');

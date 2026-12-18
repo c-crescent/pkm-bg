@@ -112,4 +112,4 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Dragonstorm | 3 | Give your Dragons "At the end of your turn, gain +2/+2." | Electric |  |
 | Eyes of the Earth Mother | 5 | Choose a friendly minion from Tier 4 or below. Make it Golden. |  |  |
 | Lost Staff of Hamuul | 2 | Choose a minion. Refresh the Tavern with minions of its type. |  |  |
-| Queen's Command | 2 | Give your minions +6/+6. Give all your Naga another +6/+6. | Water | Added from legacy T5; numbers tripled |
+| Queen's Command | 2 | Give your minions +3/+3. Give all your Naga another +3/+3. | Water | Added from legacy T5 (+2/+2 there; user set +3/+3). Tapu Fini (Ruthless Queensguard) uses it |

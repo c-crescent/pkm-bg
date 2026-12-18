@@ -1382,9 +1382,9 @@
   "types": [
    "Water"
   ],
-  "atk": 4,
-  "hp": 9,
-  "text": "Rest: use Nature Power on adjacent Pokémon.",
+  "atk": 3,
+  "hp": 3,
+  "text": "Debut, Aftermath and Strike: use Queen's Command.",
   "dex": 788,
   "legendary": true,
   "section": "Water",

@@ -207,7 +207,7 @@ function playHand(g: Game, p: Player): boolean {
 
 function arrange(g: Game, p: Player) {
   // Those that help their neighbours go in the middle.
-  const d = p.board.findIndex(u => ['Kangaskhan', 'Tapu Fini'].includes(u.card));
+  const d = p.board.findIndex(u => u.card === 'Kangaskhan');
   if (d >= 0 && p.board.length >= 3) g.move(p.id, d, Math.floor(p.board.length / 2));
 }
 
