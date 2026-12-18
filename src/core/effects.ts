@@ -631,7 +631,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Odd Keystone': { use: c => c.goldNow(2), engine: 'Game.discard raises maximum ₽ by 2 when it is discarded.' },
   'Lava Cookie': { target: t('Fire'), once: true, use: (c, u) => { if (u) for (let i = 0; i < 3; i++) c.incinerate(u, 'random'); } },
   'Enigma Berry': E('Choose One: +6/+6 twice on the target, or +2/+2 to your Pokémon.', { target: any, mart: true, stats: true, chooseOne: true }),
-  'Rare Candy': E('Turns the target into a random Pokémon of the next badge, with the same stats.', { target: any, mart: true, once: true }),
+  'Rare Candy': E('Turns the target into a random Pokémon of the next badge (Badge 6: another Badge 6), with the same stats.', { target: any, mart: true, once: true }),
   'Premier Ball': E('Discovers a Debut Pokémon.'),
   Itemfinder: E('Fills the Mart with items until it is refreshed.'),
   'Ability Capsule': E('Offers 3 trainer skills; the one picked replaces yours.'),

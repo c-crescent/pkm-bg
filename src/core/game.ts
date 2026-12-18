@@ -1292,8 +1292,9 @@ export class Game {
 
   /** Rare Candy: a random Pokémon of the next badge up, with the same stats. Badge 6 can't change. */
   private rareCandy(p: Player, u: Unit) {
-    const b = card(u.card).badge;
-    const options = this.lobbyCards().filter(n => card(n).badge === b + 1 && (this.pool[n] ?? 0) > 0);
+    // One badge up; a Badge 6 Pokémon becomes a different Badge 6 one.
+    const b = Math.min(card(u.card).badge + 1, 6);
+    const options = this.lobbyCards().filter(n => card(n).badge === b && n !== u.card && (this.pool[n] ?? 0) > 0);
     const n = this.rng.pick(options);
     if (!n) return;
     this.log(p, `Rare Candy turned ${u.card} into ${n}`);

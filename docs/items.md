@@ -77,7 +77,7 @@
 | Odd Keystone | 5 | Psychic | 2 | Gain ₽2. If you discard this, your maximum ₽ goes up by 2. |
 | Lava Cookie | 5 | Fire | 4 | Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon. |
 | Enigma Berry | 5 | Neutral | 2 | Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2. |
-| Rare Candy | 5 | Neutral | 1 | Choose a Pokémon. Turn it into a random Pokémon of a higher badge. It keeps its stats. |
+| Rare Candy | 5 | Neutral | 1 | Choose a Pokémon. Turn it into a random Pokémon of the next badge (a Badge 6 one into another Badge 6). It keeps its stats. |
 | Premier Ball | 5 | Neutral | 3 | Discover a Debut Pokémon. |
 | Itemfinder | 5 | Neutral | 2 | Refresh the Mart with Mart items. |
 | Ability Capsule | 5 | Neutral | 3 | Discover a new trainer skill. It replaces your current one. |
@@ -102,7 +102,7 @@ Never in the Mart. Not a Mart item.
 
 ## 4. How the engine reads them
 
-- **Rare Candy** turns the Pokémon into a random Pokémon of the next badge up (Badge 6 can't change). It has the same Atk and HP as before; gained keywords stay.
+- **Rare Candy** turns the Pokémon into a random Pokémon of the next badge up, never further. A Badge 6 Pokémon turns into a different random Badge 6 one. It has the same Atk and HP as before; gained keywords stay.
 - **Shiny Charm** doubles the printed stats and keeps what it gained, with no Present.
 - **Itemfinder** returns the Mart Pokémon to the pool and fills every Mart slot with items until the next refresh.
 - **Ability Capsule** offers 3 active or passive skills from other trainers whose type is in the lobby (or neutral). Your portrait stays.

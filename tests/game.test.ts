@@ -135,6 +135,17 @@ describe('evolution (GDD §8)', () => {
     expect(p.hand.length).toBe(0);
     expect(p.pending.length).toBe(0);
   });
+  it('Rare Candy turns a Badge 6 Pokémon into a different Badge 6 one', () => {
+    const { g, p } = newGame();
+    const top = g.lobbyCards().find(n => card(n).badge === 6)!;
+    give(g, p, top);
+    g.play(0, 0);
+    p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });
+    expect(g.play(0, 0, { target: p.board[0].uid }).ok).toBe(true);
+    expect(card(p.board[0].card).badge).toBe(6);
+    expect(p.board[0].card).not.toBe(top);
+    expect(poolTotal(g)).toBe(INITIAL);
+  });
   it('Rare Candy reports its evolution, so the screen can play it', () => {
     const { g, p } = newGame();
     give(g, p, 'Machop');

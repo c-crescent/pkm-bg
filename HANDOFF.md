@@ -74,7 +74,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
-1. Answer the open item questions in the 0.3 build report (Itemfinder's slots, Rare Candy's badge step, Ability Capsule's offer).
+1. ~~Open item questions~~ answered 2026-12-18: Itemfinder fills all current Mart slots, Rare Candy goes up exactly one badge (Badge 6 becomes another Badge 6), Ability Capsule offers any lobby skill that isn't start-of-game.
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
