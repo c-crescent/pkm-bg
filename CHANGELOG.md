@@ -16,6 +16,7 @@
 - A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
 
 ### Changed
+- The Copycat item is now called Escape Rope, so it no longer shares a name with Nemona's skill. It works the same.
 - Sturdy now works on your turn too, not just in combat. A Pokémon with Sturdy knocked out in the Mart phase (by Agatha, Spiritomb or a Spell Tag) runs its Aftermath, then stays in its place with its Atk and 1 HP, and loses Sturdy.
 - Karen's skill is now Revival Blessing (₽0): give a friendly Pokémon Sturdy until your next turn. Her extra Dark slot in the Mart is gone.
 - Maylene's Bulk Up now costs ₽1 and gets 2 Gems, and can be used twice a turn.

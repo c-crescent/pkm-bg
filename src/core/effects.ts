@@ -589,7 +589,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Careful Mint': E('+2/+3 now; +4/+6 at the start of the next turn after a win.', { target: any, mart: true, stats: true }),
   // Badge 3
   'Relic Coin': { use: c => c.goldNext(2) },
-  Copycat: E('Gets a plain copy of a random Pokémon from your last opponent\'s field.'),
+  'Escape Rope': E('Gets a plain copy of a random Pokémon from your last opponent\'s field.'),
   Leftovers: { target: any, once: true, use: (c, u) => u && c.teach(u, 'rest+3/+3') },
   'Clever Feather': E('Gets a random Pokémon of your most common type.'),
   'Health Feather': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 0, 4); } },

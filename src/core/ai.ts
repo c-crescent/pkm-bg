@@ -62,7 +62,7 @@ function itemScore(g: Game, p: Player, name: string): number {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
     'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,
     'Coin Case': g.turn <= 7 ? 9 : 3, 'Careful Mint': 7,
-    'Relic Coin': 4, Copycat: 6, Leftovers: 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
+    'Relic Coin': 4, 'Escape Rope': 6, Leftovers: 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
     'Miracle Seed': 4, 'Big Root': 7, 'Soft Sand': 10, 'Earth Plate': 4 + of('Ground') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,

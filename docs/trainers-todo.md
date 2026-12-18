@@ -9,7 +9,7 @@ Target: 2 trainers for each MVP type and about 10 neutral ones (which also cover
 - [x] Grass: Erika's *Overgrowth* copies Chenvaala's Avalanche (every 3 Grass Pokémon played, the next badge costs ₽3 less); new trainer Gardenia, *Solar Power* (an Ogerpon for every 10 cards bought). Gardenia needs portrait and skill art.
 - [x] Fighting: Maylene's *Bulk Up* copies Bloodbound (₽1: 2 Gems, twice a turn); new trainer Bea, *Crossroads* (₽3, opens at Badge 3: Discover a Choose One Pokémon). **Crossroads is TBD (user):** only 4 Choose One Pokémon exist (Farfetch'd, Hawlucha, Mankey, Throh); adding the Choose One items (Quick Claw, Enigma Berry, Mystery Gift) was one idea. Bea needs portrait and skill art; Maylene's skill art is unchanged.
 - [x] Dark: Karen's skill copies The Lich King's Reborn Rites (₽0: a friendly Pokémon has Sturdy until your next turn); named *Revival Blessing*. Sturdy now works in the Mart phase too. New trainer Agatha, *Unnatural Selection* (The Jailer's Rune of Damnation: ₽1, opens at Badge 2, knock out a friendly Dark Pokémon for a random one). Agatha needs portrait and skill art; Karen's skill art still shows the old Favorites.
-- [ ] Neutral (about 10, list from the user): Sonia's *Lucky Egg* and Cynthia's *Amulet Coin* are kept (user, 2026-12-18); Nemona's *Copycat* clashes with the item of that name
+- [ ] Neutral (about 10, list from the user): Sonia's *Lucky Egg* and Cynthia's *Amulet Coin* are kept (user, 2026-12-18); Nemona keeps *Copycat* (the item of that name is now Escape Rope)
 - Sabrina (Psychic) stays benched with Iono, Rika and Skyla until her type joins the lobby.
 
 ## 0.2 pass

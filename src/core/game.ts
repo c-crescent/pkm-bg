@@ -1052,7 +1052,7 @@ export class Game {
         c.buff(target, 2, 3);
         p.later.push({ kind: 'mint', uid: target!.uid, atk: 4 + ba, hp: 6 + bh });
         break;
-      case 'Copycat': {
+      case 'Escape Rope': {
         const n = this.rng.pick(p.lastOpponentBoard);
         if (n) this.addToHand(p, { kind: 'unit', unit: this.newUnit(plainCopy(n)) });
         break;

@@ -199,10 +199,10 @@ describe('Mart items', () => {
     g.discard(p, p.hand.length - 1);
     expect(p.maxGoldBonus).toBe(max + 2);
   });
-  it('Copycat gets a plain copy from the last opponent\'s field', () => {
+  it('Escape Rope gets a plain copy from the last opponent\'s field', () => {
     const { g, p } = newGame();
     p.lastOpponentBoard = ['Machamp'];
-    use(g, p, 'Copycat');
+    use(g, p, 'Escape Rope');
     expect(g.handUnits(p).map(u => u.card)).toEqual(['Machamp']);
   });
   it('Metronome uses 2 random Mart items', () => {

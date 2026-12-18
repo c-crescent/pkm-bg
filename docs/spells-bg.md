@@ -43,7 +43,7 @@
 | Item | Battlegrounds | Cost | Text |
 |---|---|---|---|
 | Relic Coin | Careful Investment | 1 | Gain ₽2 next turn. |
-| Copycat | Cry Foul | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
+| Escape Rope | Cry Foul | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
 | Leftovers | Echoing Roar | 2 | Give a friendly Pokémon "Rest: gain +3/+3." |
 | Clever Feather · Flying | Friendly Bounty | 2 | Get a random Pokémon of your most common type. |
 | Health Feather · Flying | Healthy Bounty | 2 | Give 4 random friendly Pokémon +4 HP. |

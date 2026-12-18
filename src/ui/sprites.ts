@@ -29,7 +29,7 @@ const ITEM_ART: Record<string, string> = {
   Poffin: 'poffin-case', 'Odd Egg': 'mystery-egg', 'Spicy Curry': 'tamato-berry', 'Relic Coin': 'relic-gold',
   'Clever Feather': 'clever-wing', 'Health Feather': 'health-wing', 'Muscle Feather': 'muscle-wing', 'Swift Feather': 'swift-wing', 'Pretty Feather': 'pretty-wing',
   Pokéblock: 'pokeblock-case', Itemfinder: 'dowsing-machine', 'Mystery Gift': 'gracidea', 'Gem Day': 'normal-gem',
-  Copycat: 'tm-normal', 'Pay Day': 'tm-normal', 'Baton Pass': 'tm-normal', 'False Swipe': 'tm-normal', 'Weather Ball': 'tm-normal', 'Nature Power': 'tm-normal',
+  'Pay Day': 'tm-normal', 'Baton Pass': 'tm-normal', 'False Swipe': 'tm-normal', 'Weather Ball': 'tm-normal', 'Nature Power': 'tm-normal',
   'Jungle Healing': 'tm-grass', 'Muddy Water': 'tm-water',
 };
 export function itemRemote(name: string): string[] {

@@ -38,7 +38,7 @@
 | Coin Case | 2 | Neutral | 3 | Your maximum ₽ goes up by 1. |
 | Careful Mint | 2 | Neutral | 2 | Give a Pokémon +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |
 | Relic Coin | 3 | Neutral | 1 | Gain ₽2 next turn. |
-| Copycat | 3 | Neutral | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
+| Escape Rope | 3 | Neutral | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
 | Leftovers | 3 | Neutral | 2 | Give a friendly Pokémon "Rest: gain +3/+3." |
 | Clever Feather | 3 | Flying | 2 | Get a random Pokémon of your most common type. |
 | Health Feather | 3 | Flying | 2 | Give 4 random friendly Pokémon +4 HP. |
