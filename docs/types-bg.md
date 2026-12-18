@@ -56,7 +56,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Normal (draft)
 
-21 cards at 2-3-4-5-4-3. The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution keeps its previous stage's effect and adds its own.
+21 cards at 2-3-4-5-4-3. The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -66,7 +66,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
 | 2 | Audino | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card |
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
-| 3 | Snorlax | 2/3 | Training (buy 4 cards): gain +4/+4. Send Out: get 2 Poké Dolls. | Munchlax + Iron Groundskeeper (T3, 2/2) |
+| 3 | Snorlax | 2/3 | Send Out: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
 | 3 | Farfetch'd | 4/5 | Send Out: choose one: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
 | 3 | Kangaskhan | 1/5 | Avenge (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
 | 4 | *5 slots* | | Support for the 5 tribes in the lobby; rotates with the lobby. | *Later* |
@@ -83,7 +83,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Snorlax is 2/3,** not Iron Groundskeeper's 2/2, because an evolution never has less Atk or HP than its previous stage.
 - **Tauros** is 6/7 (user's buff), because Rodeo Performer's 3/4 is a Tier 5 body.
 - **Munchlax's +4/+4 happens once** (user), so it's written as Training.
-- **Snorlax keeps the Training count** from the Munchlax copies it evolved from (user).
+- **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, Moves, Gems, Poké Dolls and the rest.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game and still needs a themed name.
