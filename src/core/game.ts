@@ -347,9 +347,18 @@ export class Game {
     this.checkOver(); // Recoil can be lethal.
   }
 
-  /** Ends the recruit phase for everyone: AI turns, End of Turn effects, combat. */
+  /** Ends the recruit phase for everyone: the end of the Mart phase (`endShop`), then combat (`fight`). */
   endTurn(ai?: (g: Game, p: Player) => void): Pairing[] {
-    if (this.phase !== 'recruit') return [];
+    this.endShop(ai);
+    return this.fight();
+  }
+
+  /** The Mart phase is over (End of Turn has run): nothing more can be bought or played until the fights. */
+  rested = false;
+
+  /** The end of the Mart phase, for everyone: AI turns, TMs wash away, End of Turn (Rest). The fights come next. */
+  endShop(ai?: (g: Game, p: Player) => void) {
+    if (this.phase !== 'recruit' || this.rested) return;
     for (const p of this.alive()) {
       if (!p.human && ai && !p.turn.moved) ai(this, p);
       while (p.pending.length) this.choose(p.id, null);
@@ -366,6 +375,14 @@ export class Game {
       this.checkEvolutions(p);
       while (p.pending.length) this.choose(p.id, null);
     }
+    this.rested = true;
+  }
+
+  /** Combat, once the Mart phase has ended (`endShop`). */
+  fight(): Pairing[] {
+    if (this.phase !== 'recruit') return [];
+    if (!this.rested) this.endShop();
+    this.rested = false;
     // Recoil can be lethal.
     this.eliminateDead();
     if (this.checkOver()) return [];
@@ -657,7 +674,7 @@ export class Game {
   // ───────────────────────── actions ─────────────────────────
   private guard(pid: number): Player | null {
     const p = this.player(pid);
-    if (this.phase !== 'recruit' || !p.alive || this.skipping(p)) return null;
+    if (this.phase !== 'recruit' || this.rested || !p.alive || this.skipping(p)) return null;
     return p;
   }
 

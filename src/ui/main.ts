@@ -1648,6 +1648,7 @@ function newGame() {
   g().onEvolve = (p, e) => { if (p.human) noteEvolution(e); };
   g().onTrigger = (p, u, kind, times) => {
     if (!p.human) return;
+    if (kind === 'rest') restShown = true;
     if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
@@ -1947,7 +1948,7 @@ function recruitScreen() {
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'end', onclick: endTurn }, h('span', { class: 'end-label' }, 'End turn'), ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
+    h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
 
   const hand = h('div', { class: 'hand' },
     h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play')),
@@ -2019,14 +2020,27 @@ function vitals(v: Vitals, damage?: number) {
 
 // ───────────────────────── combat viewer ─────────────────────────
 function endTurn() {
+  if (g().rested) return; // Rest is showing; the fight comes next.
   if (me().pending.length) return toast('Make your choice first.');
   ui.flow = null; ui.dex = false; // The fight needs the field.
   endCombos();
   inFlight.clear();
+  // End of Turn (Rest) closes the Mart phase, on the Mart field: it shows there before the fight.
+  restShown = false;
+  g().endShop(aiTurn);
+  render();
+  if (restShown) setTimeout(startFight, REST_PAUSE); else startFight();
+}
+/** Whether a Rest effect of yours triggered as the Mart phase ended, and how long it shows before the fight. */
+let restShown = false;
+const REST_PAUSE = 900;
+
+function startFight() {
+  if (!g().rested) return;
   render();
   keepTable();
   handDeals.length = 0;
-  const pairings = g().endTurn(aiTurn);
+  const pairings = g().fight();
   ui.mine = pairings.find(pr => pr.a === 0 || pr.b === 0) ?? null;
   if (ui.mine && ui.mine.result.frames.length) {
     ui.view = 'combat'; ui.frame = 0; ui.blow = 0; clearCombatFx(); playCombat(INTRO);
@@ -2362,7 +2376,7 @@ function updateTimer() {
 }
 
 setInterval(() => {
-  if (ui.view !== 'recruit' || !ui.timerOn || !ui.game) return;
+  if (ui.view !== 'recruit' || !ui.timerOn || !ui.game || ui.game.rested) return;
   updateTimer();
   if (Date.now() >= ui.timerEnd) {
     if (holding()) return letGo();

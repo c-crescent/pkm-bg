@@ -248,6 +248,19 @@ describe('Fire', () => {
     expect(p.gold).toBe(10 - (ITEMS.find(i => i.name === 'Potion')!.cost - 1));
     g.buyItem(0, 1);
   });
+  it('End of Turn (Rest) runs as the Mart phase ends, before the fights, and closes the Mart', () => {
+    const { g, p } = newGame();
+    const u = put(g, p, 'Passimian');
+    const turn = g.turn;
+    g.endShop();
+    expect(g.turn).toBe(turn);
+    expect(p.hand.some(h => h.kind === 'item' && h.item === 'Gem Day')).toBe(true);
+    expect(g.reroll(0).ok).toBe(false);
+    expect(g.fight().length).toBeGreaterThan(0);
+    expect(g.turn).toBe(turn + 1);
+    expect(g.rested).toBe(false);
+    expect(p.board).toContain(u);
+  });
   it('Leftovers teaches a Rest that evolution keeps', () => {
     const { g, p } = newGame();
     const c = put(g, p, 'Charmander');
