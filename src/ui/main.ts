@@ -3,7 +3,7 @@ import './style.css';
 import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
-import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, item, trainer } from '../core/data';
+import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
@@ -353,7 +353,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
       body,
       statBadges(st.atk, st.hp, d.kind === 'card' ? d.now?.maxHp : undefined));
   }
-  if (d.kind === 'move' || d.kind === 'option') {
+  if (d.kind === 'move' || (d.kind === 'option' && isCard(d.from))) {
     const c = card(d.from);
     return h('div', { class: `full tb-${c.types[0]} ${d.kind === 'move' ? `${spellClass('Move')} ${d.m > 1 ? 'shiny' : ''}` : sceneClass(c.types)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
   }
@@ -361,7 +361,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   const look = d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
   return h('div', { class: `full ${look} ${cls}`, ...props },
     d.kind === 'item' ? tierGem(item(d.name).badge) : d.kind === 'present' ? tierGem(d.badge) : null,
-    d.kind === 'trainer' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
+    d.kind === 'trainer' || d.kind === 'option' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
@@ -1184,6 +1184,13 @@ function pickMart(slotId: number) {
   if (!f.steps.length) finishFlow(f); else render();
 }
 
+/** Dawn and Taunie skip their first turns: nothing to do but end the turn and fight. */
+function skipBanner(): HTMLElement | null {
+  const p = me(), game = g();
+  if (game.phase !== 'recruit' || !game.skipping(p)) return null;
+  return h('div', { class: 'flow-banner' }, `${trainer(p.skill).skill}: you skip this turn. End your turn to go straight to combat.`);
+}
+
 function flowBanner(): HTMLElement | null {
   const f = currentFlow();
   if (!f) return null;
@@ -1797,7 +1804,8 @@ function recruitScreen() {
   const f = currentFlow();
   const step = f?.steps[0];
   // With the Pokédex open the shop and board are out of sight, and a Pokémon's question comes first.
-  const locked = ui.dex || f?.kind === 'pending';
+  const skipped = game.phase === 'recruit' && game.skipping(p);
+  const locked = ui.dex || f?.kind === 'pending' || skipped;
   // Before the trainer pick there is no skill and nothing in the shop yet.
   const skill = p.skill ? trainer(p.skill) : null;
   const pinfo = skill ? game.skillInfo(p) : null;
@@ -1826,7 +1834,11 @@ function recruitScreen() {
     : p.skill === 'Flannery' && !game.flameOpen(p) ? `${game.flameDealt(p)}/${RULES.flameChargeDamage}`
     : p.skill === 'Nessa' && !game.ambitionOpen(p) ? `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk`
     : p.skill === 'Bea' && p.badge < RULES.crossroadsBadge ? `Badge ${RULES.crossroadsBadge}`
-    : p.skill === 'Agatha' && p.badge < RULES.unnaturalBadge ? `Badge ${RULES.unnaturalBadge}` : null;
+    : p.skill === 'Agatha' && p.badge < RULES.unnaturalBadge ? `Badge ${RULES.unnaturalBadge}`
+    : p.skill === 'Sada' && game.turn < RULES.paradoxTurn ? `Turn ${RULES.paradoxTurn}`
+    : p.skill === 'Zinnia' && game.turn < RULES.ascentTurn ? `Turn ${RULES.ascentTurn}`
+    : p.skill === 'Gloria' && !game.championOpen(p) ? `${game.championAttacks(p)}/${RULES.championAttacks}`
+    : p.skill === 'Briar' && p.wager ? 'Bet placed' : null;
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
     skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth }),
       'skill', { detail: { kind: 'trainer', name: p.skill }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
@@ -1917,7 +1929,7 @@ function recruitScreen() {
 
   return h('div', { class: 'recruit' },
     ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youCol)
-      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, flowBanner()),
+      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, flowBanner() ?? skipBanner()),
     ui.view === 'trainer' ? trainerModal() : pendingModal(p));
 }
 

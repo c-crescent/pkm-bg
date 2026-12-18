@@ -117,6 +117,6 @@ Never in the Mart. Not a Mart item.
 
 ## 6. Out of 0.3 (kept for later)
 
-- **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope, Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
+- **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
 - **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate.
 - **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.

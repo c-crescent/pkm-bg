@@ -12,6 +12,9 @@ const cardMap = new Map(CARDS.map(c => [c.name, c]));
 const itemMap = new Map(ITEMS.map(i => [i.name, i]));
 const trainerMap = new Map(ALL_TRAINERS.map(t => [t.name, t]));
 
+/** Whether a name is a card (a choice can come from a trainer or an item instead). */
+export const isCard = (name: string): boolean => cardMap.has(name);
+
 export function card(name: string): CardDef {
   const c = cardMap.get(name);
   if (!c) throw new Error(`Unknown card ${name}`);
@@ -51,6 +54,12 @@ export const RULES = {
   crossroadsBadge: 3,
   /** Agatha: the badge that opens Unnatural Selection (BG Rune of Damnation: Tier 2). */
   unnaturalBadge: 2,
+  /** Professor Sada: the turn Paradox Rift opens (BG Reclaimed Souls: turn 3). */
+  paradoxTurn: 3,
+  /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */
+  championAttacks: 14,
+  /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */
+  ascentTurn: 7,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

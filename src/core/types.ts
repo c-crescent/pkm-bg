@@ -203,6 +203,12 @@ export interface Player {
   skillUses: number;
   lastOpponents: number[];
   lastOpponentBoard: string[];
+  /** Your Pokémon that fainted last combat, by card (Professor Sada). */
+  lastFainted: string[];
+  /** Dawn's Grand Festival: Pokémon waiting for a badge. */
+  festival: { badge: number; card: string }[];
+  /** Briar's Educated Guess: the fight she bet on, and the winner she picked. */
+  wager?: { a: number; b: number; pick: number };
   /** Sonia's Lucky Egg: the Pokémon she chose, which she gets a Boxed copy of on every odd turn. */
   starter: string | null;
   /** The latest combats, oldest first. */
@@ -244,4 +250,8 @@ export interface CombatResult {
   attacks: number;
   /** Damage each side's Pokémon dealt, attacks and effects (Flannery's Flame Charge). */
   dealt: [number, number];
+  /** Attacks each side's Pokémon made (Gloria's Champion Time). */
+  attacksBy: [number, number];
+  /** Cards of each side's Pokémon that fainted, in order (Professor Sada's Paradox Rift). */
+  fainted: [string[], string[]];
 }

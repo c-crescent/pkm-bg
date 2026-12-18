@@ -222,6 +222,7 @@ function arrange(g: Game, p: Player) {
 
 export function aiTurn(g: Game, p: Player) {
   resolvePending(g, p);
+  if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
   useOutlets(g, p, true); // Before the turn's cards are played.
   const target = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
   let rerolls = 0;
@@ -263,7 +264,9 @@ export function aiTurn(g: Game, p: Player) {
       || p.skill === 'Nessa' // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
       || p.skill === 'Maylene' // So are 2 Gems for ₽1.
       || p.skill === 'Bea' // Crossroads costs a buy, and picks the card.
-      || p.skill === 'Karen'; // Sturdy for free, on the best Pokémon without it.
+      || p.skill === 'Karen' // Sturdy for free, on the best Pokémon without it.
+      || p.skill === 'Briar' // ₽1 for a fair chance at 3 Pearls.
+      || p.skill === 'Sada'; // A copy of a Pokémon it already chose once.
     // Agatha trades her weakest Dark Pokémon, and only one from below her badge, for a random one at it or lower.
     // One with Sturdy comes back, so it's the best fodder of all.
     const sturdy = (u: Unit) => unitKeywords(u).includes('revive');

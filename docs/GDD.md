@@ -121,6 +121,13 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 9 |
 | **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 8 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 6 |
+| **Dawn** (Neutral) | Start-of-game | *Grand Festival* | Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge. | 14 |
+| **Taunie** (Neutral) | Start-of-game | *Fashionably Late* | Skip your first two turns, then Discover a Badge 3 and a Badge 4 Pokémon. | 13 |
+| **Briar** (Neutral) | Active · 1g | *Educated Guess* | Guess who wins one of the coming fights between two other players. If you're right, get 3 Pearls. | 14 |
+| **Sada** (Neutral, professor) | Active · 2g | *Paradox Rift* | Opens on turn 3: Discover a plain copy of one of your Pokémon that fainted last combat. | 8 |
+| **Gloria** (Neutral, champion) | Passive | *Champion Time* | After your Pokémon attack 14 times, the first Pokémon you buy each turn is free. | 16 |
+| **Zinnia** (Neutral) | Passive | *Dragon Ascent* | From turn 7: once your field has room in each combat, summon a copy of your Pokémon with the most HP. | 10 |
+| **Lusamine** (Neutral) | Passive | *Paradise Reserve* | After you sell a Pokémon, gain ₽1 next turn. | 5 |
 | **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 7 |
 
 **Design notes:**
@@ -131,6 +138,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, for every 10 cards bought, with no limit per game (user, 2026-12-18); Mart buys count, cards gained any other way don't.
 - **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: any type's Choose One Pokémon in the lobby can be offered. **Crossroads is TBD (user, 2026-12-18):** built as written, but only 4 Choose One Pokémon exist, so it will be revisited.
 - **Dark (done):** Karen's Revival Blessing copies The Lich King's Reborn Rites. Agatha's Unnatural Selection copies The Jailer's Rune of Damnation; the knock-out is outside combat, so Aftermath triggers and Absol gives its +6. **Sturdy works in the Mart phase too** (user, 2026-12-18; Battlegrounds' Reborn does, since minions can be destroyed in the shop phase): a Pokémon with Sturdy knocked out on your turn stays in its place with its Atk and 1 HP and loses Sturdy, after its Aftermath, as in combat.
+- **Neutral (user, 2026-12-18):** Dawn copies Ambassador Faelin (Expedition Plans), Taunie A. F. Kay (Procrastinate), Briar Lord Barov (Friendly Wager; the Pearl is the Tavern Coin), Sada Sylvanas Windrunner (Reclaimed Souls), Gloria Aranna Starseeker (Demon Hunter Training), Zinnia Vanndar Stormpike (Stormpike Strength) and Lusamine Trade Prince Gallywix (Smart Savings). Their armor is the Battlegrounds hero's. **Skipping a turn** means no buying or anything else: straight to combat. Sonia's Lucky Egg and Cynthia's Amulet Coin are kept.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.

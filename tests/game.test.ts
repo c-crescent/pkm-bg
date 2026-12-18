@@ -815,6 +815,152 @@ describe('Sturdy in the Mart phase', () => {
   });
 });
 
+describe('Dawn', () => {
+  it('skips turn 1, Discovers a Badge 6, 4 and 2 Pokémon, and gets each at its badge', () => {
+    const { g, p } = newGame(1, 'Dawn');
+    expect(g.skipping(p)).toBe(true);
+    expect(g.reroll(0).ok).toBe(false);
+    const picked: string[] = [];
+    for (const badge of [6, 4, 2]) {
+      const pd = p.pending[0] as { kind: string; options: string[] };
+      expect(pd.kind).toBe('discover');
+      for (const n of pd.options) expect(card(n).badge).toBe(badge);
+      picked.push(pd.options[0]);
+      expect(g.choose(0, 0).ok).toBe(true);
+    }
+    expect(p.hand.length).toBe(0);
+    g.startTurn();
+    expect(g.skipping(p)).toBe(false);
+    p.gold = 10; p.badgeCost = 0;
+    expect(g.buyBadge(0).ok).toBe(true);
+    expect(g.handUnits(p).map(u => u.card)).toEqual([picked[2]]);
+    expect(p.festival.map(f => f.badge)).toEqual([6, 4]);
+  });
+});
+
+describe('Taunie', () => {
+  it('skips turns 1 and 2, then Discovers a Badge 3 and a Badge 4 Pokémon', () => {
+    const { g, p } = newGame(1, 'Taunie');
+    expect(g.skipping(p)).toBe(true);
+    g.startTurn();
+    expect(g.skipping(p)).toBe(true);
+    expect(p.pending.length).toBe(0);
+    g.startTurn();
+    expect(g.skipping(p)).toBe(false);
+    const badges = p.pending.map(pd => (pd as { options: string[] }).options.map(n => card(n).badge));
+    expect(badges.map(b => [...new Set(b)])).toEqual([[3], [4]]);
+  });
+});
+
+describe('Briar', () => {
+  it('bets ₽1 on a fight between two other players, and gets 3 Pearls if right', () => {
+    const { g, p } = newGame(1, 'Briar');
+    expect(g.useSkill(0).ok).toBe(true);
+    const pd = p.pending[0] as { kind: string; options: string[] };
+    expect(pd.kind).toBe('option');
+    expect(g.choose(0, 0).ok).toBe(true);
+    const w = p.wager!;
+    expect([w.a, w.b]).not.toContain(p.id);
+    expect(w.pick).toBe(w.a);
+    expect(g.skillInfo(p).usable).toBe(false);
+    const settle = (winner: 0 | 1) => (g as unknown as { settleWager: (p: Player, out: unknown[]) => void })
+      .settleWager(p, [{ a: w.a, b: w.b, result: { winner } }]);
+    settle(0);
+    expect(p.hand.map(h => h.kind === 'item' && h.item)).toEqual(['Pearl', 'Pearl', 'Pearl']);
+    p.hand = [];
+    p.wager = { ...w };
+    settle(1);
+    expect(p.hand.length).toBe(0);
+    expect(p.wager).toBeUndefined();
+  });
+  it('the fights she can bet on are the ones that happen', () => {
+    const { g, p } = newGame(1, 'Briar');
+    const planned = g.nextPairs!.map(([a, b]) => [a.id, b === 'ghost' ? 'ghost' : b.id].join('-')).sort();
+    const fought = g.endTurn(aiTurn).map(x => [x.a, x.b].join('-')).sort();
+    expect(fought).toEqual(planned);
+    void p;
+  });
+});
+
+describe('Professor Sada', () => {
+  it('opens on turn 3: Discovers a plain copy of a Pokémon that fainted last combat, for ₽2', () => {
+    const { g, p } = newGame(1, 'Sada');
+    p.gold = 5;
+    p.lastFainted = ['Charmander', 'Charmander', 'Zubat'];
+    expect(g.skillInfo(p).reason).toBe('Opens on turn 3');
+    g.startTurn(); g.startTurn();
+    p.gold = 5;
+    expect(g.useSkill(0).ok).toBe(true);
+    const pd = p.pending[0] as { options: string[] };
+    expect([...pd.options].sort()).toEqual(['Charmander', 'Zubat']);
+    expect(g.choose(0, 0).ok).toBe(true);
+    expect(g.handUnits(p).map(u => [u.card, u.atk, u.hp])).toEqual([[pd.options[0], card(pd.options[0]).atk, card(pd.options[0]).hp]]);
+    expect(p.gold).toBe(3);
+  });
+  it('combat reports the Pokémon that fainted on each side', () => {
+    const { g, p } = newGame(1, 'Sada');
+    const r = new Combat([{ ...g.side(p), units: [g.newUnit('Charmander')] }, { units: [g.newUnit('Regigigas')], badge: 6, owner: null, gemBonus: [0, 0], name: 'foe' }], g.rng).run();
+    expect(r.fainted[0]).toEqual(['Charmander']);
+    expect(r.attacksBy[0] + r.attacksBy[1]).toBe(r.attacks);
+  });
+});
+
+describe('Gloria', () => {
+  it('after 14 attacks, the first Pokémon she buys each turn is free', () => {
+    const { g, p } = newGame(1, 'Gloria');
+    p.gold = 10; setShop(p, 'Charmander', 'Charmander');
+    expect(g.buyCost(p, p.shop[0]!)).toBe(3);
+    p.counters.championAttacks = RULES.championAttacks;
+    expect(g.buyCost(p, p.shop[0]!)).toBe(0);
+    expect(g.buy(0, 0).ok).toBe(true);
+    expect(p.gold).toBe(10);
+    expect(g.buyCost(p, p.shop[1]!)).toBe(3);
+    g.startTurn();
+    expect(g.buyCost(p, p.shop.find(Boolean)!)).toBe(0);
+  });
+});
+
+describe('Zinnia', () => {
+  it('from turn 7, summons a copy of her Pokémon with the most HP once there is room', () => {
+    const { g, p } = newGame(1, 'Zinnia');
+    expect(g.side(p).ascent).toBe(false);
+    for (let t = 1; t < RULES.ascentTurn; t++) g.startTurn();
+    expect(g.side(p).ascent).toBe(true);
+    const big = g.newUnit('Charmander'); big.atk = 2; big.hp = 9;
+    const r = new Combat([{ ...g.side(p), units: [g.newUnit('Charmander'), big] }, { units: [g.newUnit('Machop')], badge: 1, owner: null, gemBonus: [0, 0], name: 'foe' }], g.rng, { record: true }).run();
+    const first = r.frames.find(f => f.text.startsWith('Dragon Ascent'))!;
+    expect(first.boards[0].map(u => [u.atk, u.hp])).toEqual([[1, 3], [2, 9], [2, 9]].map(([a, h], i) => i === 0 ? [card('Charmander').atk, card('Charmander').hp] : [a, h]));
+    expect(r.frames.filter(f => f.text.startsWith('Dragon Ascent')).length).toBe(1);
+  });
+  it('with a full field, waits until there is room', () => {
+    const { g, p } = newGame(1, 'Zinnia');
+    for (let t = 1; t < RULES.ascentTurn; t++) g.startTurn();
+    const units = Array.from({ length: RULES.boardSize }, () => g.newUnit('Charmander'));
+    const r = new Combat([{ ...g.side(p), units }, { units: [g.newUnit('Regigigas')], badge: 6, owner: null, gemBonus: [0, 0], name: 'foe' }], g.rng, { record: true }).run();
+    const i = r.frames.findIndex(f => f.text.startsWith('Dragon Ascent'));
+    expect(i).toBeGreaterThan(r.frames.findIndex(f => f.ev.t === 'faint'));
+  });
+});
+
+describe('Ability Capsule', () => {
+  it('never offers a start-of-game skill (Sonia, Dawn, Taunie)', () => {
+    const { g, p } = newGame(1, 'Nemona');
+    for (let i = 0; i < 200; i++) {
+      const opts = (g as unknown as { skillOptions: (p: Player) => { kind: string }[] }).skillOptions(p);
+      expect(opts.every(t => t.kind !== 'start')).toBe(true);
+    }
+  });
+});
+
+describe('Lusamine', () => {
+  it('each Pokémon she sells also gives ₽1 next turn', () => {
+    const { g, p } = newGame(1, 'Lusamine');
+    const u = put(g, p, 'Charmander');
+    expect(g.sell(0, u.uid).ok).toBe(true);
+    expect(p.goldNext).toBe(1);
+  });
+});
+
 describe('Mela', () => {
   it('Starfire takes a Mart Pokémon, with what was used on it, for ₽2 and Recoil 2', () => {
     const { g, p } = newGame(1, 'Mela');
@@ -976,7 +1122,7 @@ describe('AI turns as a turn opens', () => {
     const { g } = newGame(3);
     g.playAI(aiTurn);
     const others = g.players.slice(1);
-    expect(others.every(p => p.board.length > 0)).toBe(true);
+    expect(others.every(p => p.board.length > 0 || g.skipping(p))).toBe(true); // Dawn and Taunie skip turn 1.
     const before = others.map(p => [p.gold, p.board.map(u => u.uid)]);
     let calls = 0;
     g.playAI(() => { calls++; });

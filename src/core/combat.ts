@@ -46,6 +46,8 @@ export interface CombatSide {
   turn?: Record<string, number>;
   /** Prankster items the player used for this fight (X Speed, Thick Club, False Swipe). */
   prank?: PrankItem[];
+  /** Zinnia's Dragon Ascent: once there's room, summon a copy of the Pokémon with the most HP. */
+  ascent?: boolean;
 }
 
 export interface CUnit extends FxUnit {
@@ -91,6 +93,10 @@ export class Combat {
   private attacks = 0;
   /** Damage each side's Pokémon dealt (Flannery). */
   private dealt: [number, number] = [0, 0];
+  private attacksBy: [number, number] = [0, 0];
+  private fainted: [string[], string[]] = [[], []];
+  /** Dragon Ascent has summoned its copy this fight. */
+  private ascended: [boolean, boolean] = [false, false];
   private maxAttacks: number;
   private tokens = 0;
   /** The Pokémon taking its turn to attack, until it faints. */
@@ -137,6 +143,24 @@ export class Combat {
     if (i >= 0) return i + 1;
     const j = b.findIndex(x => u.right.includes(x));
     return j < 0 ? b.length : j;
+  }
+
+  /** Zinnia's Dragon Ascent: the first time a side has room, a copy of its Pokémon with the most HP, beside it. */
+  private ascend() {
+    for (const s of [0, 1] as const) {
+      if (!this.sides[s].ascent || this.ascended[s] || this.boards[s].length >= RULES.boardSize) continue;
+      const live = this.living(s);
+      if (!live.length) continue;
+      const top = live.reduce((a, b) => (b.hp > a.hp ? b : a));
+      this.ascended[s] = true;
+      const u: CUnit = {
+        uid: -(s * 1000 + ++this.tokens), card: top.card, atk: top.atk, hp: top.hp, maxHp: top.hp, shiny: top.shiny, side: s,
+        kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, returns: 0, dead: false, right: [], avenge: 0, uses: {},
+      };
+      this.put(u, this.spot(top));
+      this.frame({ t: 'summon', uid: u.uid }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
+      this.emit(s, { type: 'summon', unit: u });
+    }
   }
 
   /** Puts a token next to `by`, if there is room. A Shiny's tokens are Shiny, with its bonus doubled. */
@@ -282,10 +306,11 @@ export class Combat {
     for (let guard = 0; guard < 200; guard++) {
       const order: (0 | 1)[] = [this.turnSide, (1 - this.turnSide) as 0 | 1];
       const dying: CUnit[] = order.flatMap(s => this.boards[s].filter(u => !u.dead && u.hp <= 0));
-      if (!dying.length) return;
+      if (!dying.length) { this.ascend(); return; }
       for (const u of dying) {
         this.take(u);
         u.dead = true;
+        this.fainted[u.side].push(u.card);
         this.frame({ t: 'faint', uid: u.uid }, `${this.name(u)} faints`);
       }
       for (const u of dying) {
@@ -347,6 +372,7 @@ export class Combat {
     this.runTrigger(att, 'strike');
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     this.emit(att.side, { type: 'attack', unit: att });
+    this.attacksBy[att.side]++;
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     const foeBoard = this.boards[def.side];
     const i = foeBoard.indexOf(def);
@@ -395,6 +421,7 @@ export class Combat {
 
   run(): CombatResult {
     this.frame({ t: 'start' }, 'Combat begins!');
+    this.ascend();
     const [a, b] = [this.boards[0].length, this.boards[1].length];
     let first: 0 | 1 = a > b ? 0 : b > a ? 1 : (this.rng.int(2) as 0 | 1);
     // Prankster (Start of Combat): the first attacker's side resolves first: its items, then its Pokémon left to right.
@@ -421,7 +448,7 @@ export class Combat {
     let damage = 0;
     if (winner !== null) damage = this.sides[winner].badge + this.boards[winner].reduce((s, u) => s + damageBadge(u.card), 0);
     this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
-    return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt };
+    return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt, attacksBy: this.attacksBy, fainted: this.fainted };
   }
 
   /** An item's Prankster: it happens once, at the start of this combat. */

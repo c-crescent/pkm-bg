@@ -73,7 +73,7 @@ export class Game {
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], martBuff: [0, 0], grassFx: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
-        lastOpponents: [], lastOpponentBoard: [], starter: null, fights: [], pending: [],
+        lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
       });
@@ -210,6 +210,15 @@ export class Game {
   private begin() {
     this.phase = 'recruit';
     for (const p of this.players) {
+      // Skipping a turn: no buying or anything else, straight to combat.
+      if (p.trainer === 'Dawn') {
+        p.counters.skipThrough = 1;
+        for (const badge of [6, 4, 2]) {
+          this.pushDiscover(p, this.discoverOptions({ badge }), `Grand Festival: Discover a Badge ${badge} Pokémon to get at Badge ${badge}`, undefined,
+            name => { p.festival.push({ badge, card: name }); });
+        }
+      }
+      if (p.trainer === 'Taunie') p.counters.skipThrough = 2;
       if (p.trainer === 'Sonia') {
         const opts = this.rng.sample(this.starterLines().filter(n => this.pool[n] > 0), 3);
         this.pushDiscover(p, opts, 'Lucky Egg: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; this.starterCopy(p); });
@@ -226,6 +235,7 @@ export class Game {
 
   startTurn() {
     this.turn++;
+    this.nextPairs = this.alive().some(p => p.skill === 'Briar') ? this.pair() : null;
     for (const p of this.alive()) {
       p.turn = {};
       for (const u of [...p.board, ...this.handUnits(p)]) this.endTemp(u);
@@ -242,6 +252,9 @@ export class Game {
       }
       if (p.skill === 'Flannery' && this.flameOpen(p)) this.flameCharge(p);
       if (p.skill === 'Lana') this.lanasAid(p);
+      if (p.trainer === 'Taunie' && this.turn === (p.counters.skipThrough ?? 0) + 1) {
+        for (const badge of [3, 4]) this.discover(p, 'pokemon', { badge }, `Fashionably Late: Discover a Badge ${badge} Pokémon`);
+      }
       if (p.skill === 'Sonia' && this.turn % 2 === 1) this.starterCopy(p); // Turn 1's waits for her choice.
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
@@ -276,6 +289,16 @@ export class Game {
     const was = this.flameOpen(p);
     p.counters.flameDealt = this.flameDealt(p) + n;
     if (!was && this.flameOpen(p)) this.log(p, `Flame Charge is open: your Pokémon have dealt ${RULES.flameChargeDamage} damage`);
+  }
+
+  /** Professor Sada's Paradox Rift: plain forms of your Pokémon that fainted last combat. */
+  private paradoxOptions(p: Player): string[] {
+    return [...new Set(p.lastFainted.map(plainCopy))].filter(n => !card(n).special);
+  }
+
+  /** Briar's Educated Guess: the coming fights between two other players. */
+  private wagerFights(p: Player): [Player, Player][] {
+    return (this.pairsReady() ?? []).filter((f): f is [Player, Player] => f[1] !== 'ghost' && f[0] !== p && f[1] !== p);
   }
 
   /** Bea's Crossroads: Choose One Pokémon in the lobby, at your badge or lower, with copies left. */
@@ -403,11 +426,43 @@ export class Game {
     return pairs;
   }
 
+  /** The coming fights, set as each turn starts so Briar can bet on one. Null once a player in them is gone. */
+  nextPairs: [Player, Player | 'ghost'][] | null = null;
+  private pairsReady(): [Player, Player | 'ghost'][] | null {
+    const ps = this.nextPairs;
+    if (!ps) return null;
+    const ok = ps.every(([a, b]) => a.alive && (b === 'ghost' || b.alive));
+    const odd = this.alive().length % 2 === 1, ghost = ps.some(([, b]) => b === 'ghost');
+    return ok && odd === ghost ? ps : null;
+  }
+
+  /** Gloria counts every attack; the log says when Champion Time opens. */
+  private addAttacks(p: Player, n: number) {
+    if (p.skill !== 'Gloria') return;
+    const was = this.championOpen(p);
+    p.counters.championAttacks = this.championAttacks(p) + n;
+    if (!was && this.championOpen(p)) this.log(p, `Champion Time is open: your Pokémon have attacked ${RULES.championAttacks} times`);
+  }
+
+  /** Briar's Educated Guess: 3 Pearls if the player she picked won. */
+  private settleWager(p: Player, out: Pairing[]) {
+    const w = p.wager;
+    if (!w) return;
+    delete p.wager;
+    const fight = out.find(f => (f.a === w.a && f.b === w.b) || (f.a === w.b && f.b === w.a));
+    if (!fight || fight.result.winner === null) return;
+    const winner = fight.result.winner === 0 ? fight.a : fight.b;
+    if (winner !== w.pick) { this.log(p, 'Educated Guess: wrong this time'); return; }
+    for (let i = 0; i < 3; i++) this.addToHand(p, { kind: 'item', item: 'Pearl', id: this.newId() });
+    this.log(p, 'Educated Guess: right! Got 3 Pearls');
+  }
+
   side(p: Player): CombatSide {
     return {
       units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus],
       darkBuff: [...p.darkBuff], grassFx: [...p.grassFx], cardBuff: { ...p.cardBuff }, counters: p.counters, turn: p.turn, name: p.name,
       prank: p.prank.map(x => ({ ...x })),
+      ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
     };
   }
 
@@ -434,7 +489,8 @@ export class Game {
   private combatPhase(): Pairing[] {
     const out: Pairing[] = [];
     const cap = RULES.damageCap(this.turn, this.alive().length);
-    const pairs = this.pair();
+    const pairs = this.pairsReady() ?? this.pair();
+    this.nextPairs = null;
     for (const [a, b] of pairs) {
       const record = this.opts.record === true || (this.opts.record === 'human' && (a.human || (b !== 'ghost' && b.human)));
       let sideB: CombatSide;
@@ -453,6 +509,10 @@ export class Game {
       this.noteFight(a, sideB.name, res.winner === null ? null : res.winner === 0, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') this.noteFight(b, a.name, res.winner === null ? null : res.winner === 1, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') { b.lastOpponents = [...b.lastOpponents, a.id].slice(-2); b.lastOpponentBoard = a.board.map(u => u.card); }
+      a.lastFainted = res.fainted[0];
+      if (b !== 'ghost') b.lastFainted = res.fainted[1];
+      this.addAttacks(a, res.attacksBy[0]);
+      if (b !== 'ghost') this.addAttacks(b, res.attacksBy[1]);
       this.afterCombat(a, res.winner === null ? null : res.winner === 0, res.dealt[0]);
       if (b !== 'ghost') this.afterCombat(b, res.winner === null ? null : res.winner === 1, res.dealt[1]);
       out.push({ a: a.id, b: b === 'ghost' ? 'ghost' : b.id, result: res, damageTo, damage: res.winner === null ? 0 : dmg, vitals });
@@ -460,6 +520,7 @@ export class Game {
     for (const p of this.alive()) {
       this.emit(p, { type: 'combatFought' });
     }
+    for (const p of this.alive()) this.settleWager(p, out);
     this.eliminateDead();
     return out;
   }
@@ -565,11 +626,20 @@ export class Game {
   // ───────────────────────── actions ─────────────────────────
   private guard(pid: number): Player | null {
     const p = this.player(pid);
-    if (this.phase !== 'recruit' || !p.alive) return null;
+    if (this.phase !== 'recruit' || !p.alive || this.skipping(p)) return null;
     return p;
   }
 
-  buyCost(_p: Player, _slot: ShopSlot): number { return RULES.buyCost; }
+  /** Dawn and Taunie skip their first turns: they can't buy or do anything, and go straight to combat. */
+  skipping(p: Player): boolean { return this.turn <= (p.counters.skipThrough ?? 0); }
+
+  buyCost(p: Player, _slot: ShopSlot): number { return this.championFree(p) ? 0 : RULES.buyCost; }
+
+  /** Gloria's Champion Time: attacks her Pokémon have made this game, toward RULES.championAttacks. */
+  championAttacks(p: Player): number { return p.counters.championAttacks ?? 0; }
+  championOpen(p: Player): boolean { return p.skill === 'Gloria' && this.championAttacks(p) >= RULES.championAttacks; }
+  /** Once open, the first Pokémon she buys each turn is free. */
+  private championFree(p: Player): boolean { return this.championOpen(p) && !p.turn.boughtPokemon; }
   /** Volcanion: buying it costs Recoil instead of ₽. */
   buysWithRecoil(s: ShopSlot): boolean { return s.card === 'Volcanion'; }
   /** Explorer Kit: buying it costs Recoil instead of ₽. */
@@ -596,6 +666,7 @@ export class Game {
     // What was used on it in the Mart comes with it.
     p.hand.push({ kind: 'unit', unit: this.slotUnit(s) });
     p.stats.pokemonBought++;
+    p.turn.boughtPokemon = (p.turn.boughtPokemon ?? 0) + 1;
     this.log(p, `Bought ${s.card}`);
     this.emit(p, { type: 'buy', what: 'pokemon' });
     this.solarBuy(p);
@@ -641,6 +712,7 @@ export class Game {
     this.emit(p, { type: 'sell', unit: u });
     this.returnCopies(u);
     p.stats.sells++;
+    if (p.skill === 'Lusamine') { p.goldNext += 1; this.log(p, 'Paradise Reserve: ₽1 more next turn'); }
   }
 
   reroll(pid: number): Result {
@@ -693,6 +765,11 @@ export class Game {
     p.badge++;
     p.badgeCost = p.badge < 6 ? RULES.badgeCosts[p.badge] : 0;
     this.log(p, `Earned Badge ${p.badge}`);
+    for (const f of p.festival.filter(x => x.badge === p.badge)) {
+      p.festival.splice(p.festival.indexOf(f), 1);
+      this.addCard(p, f.card);
+      this.log(p, `Grand Festival: got ${f.card}`);
+    }
     return ok;
   }
 
@@ -1610,15 +1687,19 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = p.skill === 'Mela';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar'].includes(p.skill);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Choose One Pokémon left';
+    else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
+    else if (p.skill === 'Sada' && !this.paradoxOptions(p).length) reason = 'No Pokémon fainted last combat';
+    else if (p.skill === 'Briar' && !this.wagerFights(p).length) reason = 'No other fight to bet on';
+    else if (p.skill === 'Briar' && p.wager) reason = 'Already bet this turn';
     else if (p.skill === 'Agatha' && p.badge < RULES.unnaturalBadge) reason = `Opens at Badge ${RULES.unnaturalBadge}`;
     else if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
     else if (p.skill === 'Bea' && p.badge < RULES.crossroadsBadge) reason = `Opens at Badge ${RULES.crossroadsBadge}`;
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : 'No Pokémon on your field';
@@ -1687,6 +1768,20 @@ export class Game {
       }
       case 'Nemona': this.copycat(p); break;
       case 'Mela': this.starfire(p, slotId); break;
+      case 'Sada': {
+        const options = this.rng.sample(this.paradoxOptions(p), 3);
+        this.pushDiscover(p, options, 'Paradox Rift: Discover a plain copy of a Pokémon that fainted last combat', undefined,
+          name => { this.addToHand(p, { kind: 'unit', unit: this.newUnit(name) }); this.checkEvolutions(p); });
+        break;
+      }
+      case 'Briar': {
+        const [a, b] = this.rng.pick(this.wagerFights(p))!;
+        p.pending.push({
+          kind: 'option', title: `Educated Guess: who wins, ${a.name} or ${b.name}?`, card: 'Briar', options: [`${a.name} wins`, `${b.name} wins`],
+          resolve: i => { p.wager = { a: a.id, b: b.id, pick: i ? b.id : a.id }; this.log(p, `Educated Guess: bet on ${(i ? b : a).name}`); },
+        });
+        break;
+      }
       case 'Karen': {
         const u = pick();
         u.temp.kw.push('revive');

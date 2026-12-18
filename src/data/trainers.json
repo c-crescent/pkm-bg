@@ -160,6 +160,76 @@
   "mvp": true
  },
  {
+  "name": "Dawn",
+  "type": null,
+  "kind": "start",
+  "cost": 0,
+  "skill": "Grand Festival",
+  "text": "Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge.",
+  "armor": 14,
+  "mvp": true
+ },
+ {
+  "name": "Taunie",
+  "type": null,
+  "kind": "start",
+  "cost": 0,
+  "skill": "Fashionably Late",
+  "text": "Skip your first two turns, then Discover a Badge 3 and a Badge 4 Pokémon.",
+  "armor": 13,
+  "mvp": true
+ },
+ {
+  "name": "Briar",
+  "type": null,
+  "kind": "active",
+  "cost": 1,
+  "skill": "Educated Guess",
+  "text": "Guess who wins one of the coming fights between two other players. If you're right, get 3 Pearls.",
+  "armor": 14,
+  "mvp": true
+ },
+ {
+  "name": "Sada",
+  "type": null,
+  "kind": "active",
+  "cost": 2,
+  "skill": "Paradox Rift",
+  "text": "Opens on turn 3: Discover a plain copy of one of your Pokémon that fainted last combat.",
+  "armor": 8,
+  "mvp": true
+ },
+ {
+  "name": "Gloria",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Champion Time",
+  "text": "After your Pokémon attack 14 times, the first Pokémon you buy each turn is free.",
+  "armor": 16,
+  "mvp": true
+ },
+ {
+  "name": "Zinnia",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Dragon Ascent",
+  "text": "From turn 7: once your field has room in each combat, summon a copy of your Pokémon with the most HP.",
+  "armor": 10,
+  "mvp": true
+ },
+ {
+  "name": "Lusamine",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Paradise Reserve",
+  "text": "After you sell a Pokémon, gain ₽1 next turn.",
+  "armor": 5,
+  "mvp": true
+ },
+ {
   "name": "Sonia",
   "type": null,
   "kind": "start",
