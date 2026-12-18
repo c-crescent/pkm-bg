@@ -88,7 +88,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | The user's card |
 
-**Lines:** Type: Null → Silvally. The rest don't evolve.
+**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve.
 
 **Types:** Chatot Normal/Flying, Farfetch'd Normal/Flying, Indeedee Normal/Psychic, Cyclizar Normal/Dragon, Drampa Normal/Dragon, Oranguru Normal/Psychic. The rest are Normal.
 
@@ -98,6 +98,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Silvally is a counter** (user, 2026-12-18): it strips the Sturdy and Taunt that small summons and walls rely on, as Zangoose and Bouffalant counter big Pokémon.
 - **Tauros** is 6/7 (user's buff), because Rodeo Performer's 3/4 is a Tier 5 body.
 - **Munchlax's +4/+4 happens once** (user), so it's written as Training.
+- **Munchlax → Snorlax is a line** (user, 2026-12-18): both are cycle cards, so the cycle rule allows it.
 - **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, Moves, Gems, Poké Dolls and the rest.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
@@ -232,7 +233,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (current version where there are two: Bloodsnout Warlord gives 3 Gems). Blood Gem is the game's **Gem**.
 
-**Cycle rule (user):** a cycle card (played for a Debut or Choose One, or sold for its effect) can only be the earliest stage of a line, or a Pokémon that doesn't evolve. Sawsbuck (Grass) is the one exception.
+**Cycle rule (user):** a Pokémon that stays on the field must not evolve into a cycle card (one played for a Debut or Choose One, or sold for its effect). A cycle card may evolve from a basic that is itself a cycle card, as Snorlax does from Munchlax (user, 2026-12-18). Sawsbuck (Grass) is the one other exception.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|

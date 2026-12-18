@@ -20,6 +20,7 @@
 
 ### Changed
 - Type: Null replaces Audino: same Badge 2 card, and three of them evolve into Silvally.
+- Munchlax now evolves into Snorlax: three Munchlax make a Snorlax.
 - Rare Candy on a Badge 6 Pokémon now turns it into a different random Badge 6 Pokémon instead of doing nothing. On lower badges it still goes up exactly one badge.
 - The Copycat item is now called Escape Rope, so it no longer shares a name with Nemona's skill. It works the same.
 - Sturdy now works on your turn too, not just in combat. A Pokémon with Sturdy knocked out in the Mart phase (by Agatha, Spiritomb or a Spell Tag) runs its Aftermath, then stays in its place with its Atk and 1 HP, and loses Sturdy.
