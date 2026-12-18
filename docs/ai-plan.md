@@ -203,7 +203,13 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 The AI is still too easy for a human. Weak spots found: it doesn't arrange its field, leaves ₽ unspent (at most 2–4 rerolls, none below ₽4), never freezes, and fights trial combats only for close swaps on a full field.
 
 - [x] **Field arrangement** (user, 2026-12-18), left (attacks first) to right: Charge, then Spread, then the rest, then Aftermath, then Pokémon that strengthen the field while on it (Ditto, Kyogre, and any that react to combat events: Volcarona, Annihilape, Giratina, Kangaskhan…), and Taunt last. Within a group the field keeps its order. ai-duel: 4.13 vs 4.87 (before: 4.18 vs 4.82), seeds 101–200: 4.16 vs 4.84 (before: 4.20 vs 4.80).
-- [ ] Spend every ₽: reroll with what's left after the best buy, keeping back only what next turn's level needs.
+- [x] **Spend every ₽** (2026-12-18). ₽ doesn't carry over, so what's left at the end of a turn is lost: about ₽1.07 a turn, ₽3–4 on turns 13–14.
+  - With ₽ that can't buy a Pokémon, the AI buys any item worth having whatever its price, else rerolls (up to 3 more times) to find one.
+  - **The big leak:** on a full field the AI bought any Pokémon scoring above 25, which late in the game is nearly all of them, then found the swap not worth it. The card sat in the hand, and the hand filled with 10 Pokémon. Now a buy on a full field must beat the weakest Pokémon there (clear calls by score, close ones by trial fights).
+  - Items that hand you a Pokémon are worth nothing with a full hand; Poké Ball, Lure Ball and Odd Egg nothing on a full field, and the random ones (Friend Ball, Clever Feather, Escape Rope, Soft Sand) half.
+  - Raising the reroll caps (2 early, 4 late) changed nothing measurable.
+  - ai-duel: 3.86 vs 5.14 on both seed sets (before: 4.13 and 4.16). Every trainer places better than the baseline. ₽ lost a turn: 0.60.
+  - **Still lost:** a hand full of Pokémon the AI was given and can't use (Flannery's Flame Charge, Discovers). The only way out is playing and selling them, which costs a field Pokémon; not done.
 - [ ] Freeze a Mart holding a core piece, a triple's third copy, or a strong card it can't afford yet.
 - [ ] Trial fights for more decisions: close buys, levelling against buying stats on turns 3–7, item and Gem targets.
 - [ ] Maybe a Hard difficulty (GDD §9) with more trial fights and rerolls.

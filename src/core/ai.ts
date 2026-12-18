@@ -177,6 +177,11 @@ function itemScore(g: Game, p: Player, name: string): number {
   if (fx.target && !p.board.length) return -100;
   if (fx.discard1) return -100; // keep it simple: the AI doesn't plan discards with items
   if (fx.target && !p.board.some(u => fx.target!(g.ctx(p, u, 1), u))) return -100;
+  // A Pokémon for the hand: useless with no room there, and a random weak one won't make a full field.
+  const gives = GIVES_WEAK.includes(name) ? 'weak' : GIVES_RANDOM.includes(name) ? 'random' : null;
+  if (gives && p.hand.length >= RULES.handSize - 1) return -100;
+  const full = p.board.length >= RULES.boardSize;
+  if (gives === 'weak' && full) return -100;
   const burn = charizards(p) + (g.itemBuysWithRecoil(name) ? d.cost : 0);
   if (burn && !safeRecoil(p, burn)) return -100;
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
@@ -205,8 +210,13 @@ function itemScore(g: Game, p: Player, name: string): number {
   const helps = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
-  return (map[name] ?? 2) + liked + helps + solar - d.cost * 2.5;
+  const base = (map[name] ?? 2) * (gives === 'random' && full ? 0.5 : 1);
+  return base + liked + helps + solar - d.cost * 2.5;
 }
+/** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
+const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
+/** Items that hand you a random Pokémon, not one you pick. Discovers of your badge are left out: they can find a swap or a triple. */
+const GIVES_RANDOM = ['Friend Ball', 'Clever Feather', 'Escape Rope', 'Soft Sand'];
 
 function bestTarget(g: Game, p: Player, f: (u: Unit) => boolean): Unit | undefined {
   return [...p.board].filter(f).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
@@ -537,6 +547,10 @@ function trySwap(f: Game, fp: Player, hand: number): boolean {
   return f.play(fp.id, i, playArgsFor(f, fp, h.unit)).ok;
 }
 
+/** Spare ₽ (lost at the end of the turn): the least an item must be worth, price aside, and the rerolls spent looking for one. */
+const SPARE_ITEM = 0;
+const SPARE_REROLLS = 3;
+
 /** Never level if it leaves no ₽ to fill an empty field. */
 const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
 
@@ -547,7 +561,7 @@ export function aiTurn(g: Game, p: Player) {
   skillsFirst(g, p);
   if (!p.alive) return;
   const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);
-  let rerolls = 0;
+  let rerolls = 0, spareRerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
   const hunt = hunting(g, p);
   for (let guard = 0; guard < 60; guard++) {
@@ -578,10 +592,13 @@ export function aiTurn(g: Game, p: Player) {
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     let tried = 0;
-    const replaces = (o: (typeof opts)[number]) => o.score > 25 || (tried++ < 3 && swapWorth(g, p, o.score - worst - replaceMargin(p), (f, fp) => {
-      if (!f.buy(fp.id, o.i).ok) return false;
-      return trySwap(f, fp, fp.hand.length - 1);
-    }));
+    // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
+    // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
+    const replaces = (o: (typeof opts)[number]) => {
+      const base = o.score - worst - replaceMargin(p);
+      if (Math.abs(base) > 12) return base > 0;
+      return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1));
+    };
     const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
@@ -605,6 +622,10 @@ export function aiTurn(g: Game, p: Player) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }
+    // ₽ left now is lost at the end of the turn: any item worth having is worth its price, else reroll for one.
+    const spare = affordable.find(o => o.kind === 'item' && o.score - 6 + 2.5 * o.cost > SPARE_ITEM);
+    if (spare && g.buyItem(p.id, spare.i).ok) continue;
+    if (p.gold - hold >= RULES.rerollCost + 1 && p.hand.length < RULES.handSize && spareRerolls++ < SPARE_REROLLS && g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     break;
   }
   playHand(g, p);

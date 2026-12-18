@@ -77,6 +77,18 @@ describe('AI field arrangement', () => {
   });
 });
 
+describe('AI spending', () => {
+  it("doesn't buy a Pokémon onto a full field that can't beat its weakest", () => {
+    const { g, p } = newGame(1);
+    p.human = false;
+    for (const n of ['Regigigas', 'Kyogre', 'Palkia', 'Giratina', 'Yveltal', 'Ho-Oh', 'Reshiram']) put(g, p, n);
+    p.gold = 10;
+    p.itemShop = []; // Only Pokémon to buy.
+    aiTurn(g, p);
+    expect(p.hand.filter(h => h.kind === 'unit').length).toBe(0);
+  });
+});
+
 describe('Game.fork', () => {
   it('lets the AI buy, sell and play in a copy without touching the game', () => {
     const { g, p } = newGame(1);
