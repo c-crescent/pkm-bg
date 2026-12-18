@@ -1,11 +1,12 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (126 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 151 tests pass (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
+> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (126 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 182 tests pass, 2 skipped (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
 
-- **Designed:** all 137 cards, the items, the trainers and the economy (all first-pass numbers).
+- **Designed:** all cards (126 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
+- **AI plan ready to build (2026-12-18):** [docs/ai-plan.md](docs/ai-plan.md) has every type's builds, core cards and helpers, and 5 steps. Start with step 1: freeze today's `src/core/ai.ts` as the baseline and add `npm run ai-duel`. Built so far: Cynthia's Amulet Coin on turns 1–3, and knock-outs outside combat (Spiritomb, Spinda, Agatha, Spell Tag finds) only on Sturdy Pokémon.
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (in progress):** 2 trainers for each MVP type plus 4 neutral, remade from Battlegrounds hero powers one type at a time. Fire, Water, Grass, Fighting and Dark are done (Bea's Crossroads is TBD); the neutral four are next. Progress is tracked in [docs/trainers-todo.md](docs/trainers-todo.md). For each one, show the type's identity, the current skill and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
@@ -49,7 +50,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/type-rework.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/type-rework.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Rule interpretations
 
@@ -68,6 +69,8 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. See `docs/goal-0.2.md`.
 
+**Normal changes (user, 2026-12-18):** Type: Null replaced Audino (same card) and evolves into Silvally, a new Badge 5 counter to small summons and walls (Sin'dorei Straight Shot). Munchlax now evolves into Snorlax. The cycle rule reads: a Pokémon that stays on the field must not evolve into a cycle card; cycle into cycle is fine.
+
 **Card design for the MVP is done and built (2026-12-18):** Normal, Fire, Water, Grass, Fighting and Dark, 21 cards each (Normal 22, with Silvally), are mapped in `docs/types-bg.md` with full stats and text, plus terms (Debut, Choose One, Retaliate, Magnet Pull, Resilient, ₽), items (Honey, Pearl, Nature Power, Gem Day, Tomb Turning) and rules (tokens, Gems, "you use" = from your hand, plain copy). Still open: whether dual types other than Dragon fit Normal (user to judge).
 
 **Built (2026-12-18):** `scripts/build-data.ts` now reads `docs/types-bg.md` (cards, lines, `**Types:**` lines, lobby gates) and `docs/items.md`. Every evolution is by triple; evolution items and the Psychic/Dragon items are out of 0.2. The engine is in `src/core/effects.ts` (one entry per card), with Debut, Choose One (a pending `option` question), Retaliate, Resilient, Magnet Pull (play the card onto a friendly Pokémon of the right type), knock out, plain copy, Tomb Turning, Alolan Rattata's card buff, Mart buffs (Honey, Oricorio), Grass stat-effect bonuses (Maractus, Tropius), free rerolls, Litleo's discount, Volcanion's Recoil price, Zarude, Ogerpon's wildcard triple, and Moves that improve (Quaxly's count, Deep Blues, Quaquaval). The UI shows ₽ on the coins, the count and the price chips; the Pokédex drops Psychic. The Outlet engine (Abra, Mewtwo and the board's Discard button) was removed on 2026-12-18; Teleport and Discard 1 stay as engine hooks, since Sabrina still discards and the GDD keeps both keywords.
@@ -78,7 +81,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-5. **Smarter AI first (the balance run waits on it):** [docs/ai-plan.md](docs/ai-plan.md). Next: the builds and their core cards.
+5. **Smarter AI first (the balance run waits on it):** [docs/ai-plan.md](docs/ai-plan.md). The builds are done; next is step 1 (baseline and `npm run ai-duel`), then steps 2–5. Step 4b draws the next fights every turn (today only with Briar), which may shift seeded tests. Open: may Spinda knock out an Alolan Rattata without Sturdy in Eternal (the AI holds it back for now)?
 6. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
