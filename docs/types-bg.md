@@ -57,6 +57,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and the currency to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built): keep the 10 gold coins with a ₽ stamped on each, count "₽5 / 7", price chips "₽3", the card price badge stays a bare number, and "money" in UI text becomes ₽. Code names (`gold`, `moneyBar`) stay.
 8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token evolve into its line's next stage (Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
+9. **Leftover keywords** (user, 2026-12-18): **Training** is in use (Normal, Zarude). **Sweep** (Battlegrounds' Cleave) stays for later types, though nothing in the MVP uses it. **Moxie** ("after this attacks and knocks out an enemy, if it survives") stays, and Kartana uses it. **Magic Guard is removed.**
 
 ## Normal (draft)
 
@@ -185,7 +186,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
 | 3 | Ferroseed | 5/6 | Magnetic. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
 | 3 | Maractus | 3/2 | Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
-| 3 | Kartana | 6/3 | After this attacks and knocks out a Pokémon, deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
+| 3 | Kartana | 6/3 | Moxie: deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
 | 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
 | 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
 | 4 | Petilil | 4/5 | Debut: your next 2 rerolls are free. | Refreshing Anomaly (T4) |

@@ -103,4 +103,4 @@ In 0.2 **an evolution keeps its previous stage's effects and adds one different 
 ## Open questions
 
 1. **Cores from the tribes:** drafted in [types-bg.md](types-bg.md). Settling them one type at a time, Normal first.
-2. **Still orphaned:** Sweep, Moxie, Magic Guard and Training.
+2. ~~**Still orphaned:** Sweep, Moxie, Magic Guard and Training.~~ Settled 2026-12-18: Training is in use, Sweep stays for later types, Moxie stays (Kartana), and Magic Guard is removed.
