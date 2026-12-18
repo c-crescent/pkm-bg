@@ -242,6 +242,44 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 2. **"Choose One card"** (Gurdurr) needs a rule for which cards count: those whose text says "choose one".
 3. **Gem rules** from the type rework (a Gem gives +1/+1; Gems used in combat last that combat) wait for review against Battlegrounds.
 
-## Dark (Undead, next)
+## Dark (Undead, draft)
 
-Core: Reborn (Sturdy), Deathrattles (Aftermath), Attack for the rest of the game, and Skeleton tokens. 21 cards at 2-3-4-5-4-3, Dragon bosses included. Waiting for the user's mechanic list.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card. Cards marked (legacy) exist only in the old pool. **Ghost counts as Dark** (user, for theme), and Poison counts as Dark too.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Houndour | 1/1 | Aftermath: summon two Zubat. | Harmless Bonehead (T1) |
+| 1 | Gastly | 2/1 | Follow Me. Sturdy. | Risen Rider (T1) |
+| 2 | Honedge | 2/1 | Sturdy. Aftermath: give a friendly Dark Pokémon +1/+2. | Scarlet Skull (T2) |
+| 2 | Murkrow | 1/4 | Send Out: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are. | Nerubian Deathswarmer (T2) |
+| 2 | Alolan Rattata | 4/2 | Has +4/+2 for each friendly Alolan Rattata knocked out this game, wherever this is. | Eternal Knight (T2, legacy) |
+| 3 | Houndoom | 3/3 | Aftermath: summon three Zubat. | Cadaver Caretaker (T3, legacy) |
+| 3 | Haunter | 5/2 | Aftermath: give a different friendly Dark Pokémon Sturdy. | Mummifier (T3) |
+| 3 | Houndstone | 2/1 | Aftermath: summon a Greavard. | Handless Forsaken (T3) |
+| 3 | Dhelmise | 3/1 | Magnetic. Sturdy. Can merge onto Steel and Dark Pokémon. | Prosthetic Hand (T3) |
+| 4 | Doublade | 4/6 | Whenever you would summon a Pokémon with your board full, give your Pokémon with the most HP +12/+12. | Saronite Colossus (T4) |
+| 4 | Spiritomb | 4/5 | Send Out: knock out a friendly Dark Pokémon to Discover a Dark Pokémon. | Maw Caster (T4) |
+| 4 | Rotom | 6/3 | Aftermath: your Mart items give an extra +1 Atk for the rest of the game. | Friendly Geist (T4, legacy) |
+| 4 | Absol | 6/3 | Aftermath: your Dark Pokémon have +3 Atk for the rest of the game, wherever they are (+6 if this is knocked out outside combat). | Plaguerunner (T4) |
+| 4 | Marshadow | 4/2 | Strike: get a plain copy of a random enemy Pokémon. | Campfire Shadow (T4, legacy) |
+| 5 | Aegislash | 4/8 | Avenge (5): summon an Alolan Rattata. It attacks immediately. | Eternal Tycoon (T5, legacy) |
+| 5 | Honchkrow | 4/8 | Whenever a friendly Pokémon with Aftermath is knocked out, your Dark Pokémon have +3 Atk for the rest of the game, wherever they are. | Shackled Shade (T5) |
+| 5 | Darkrai | 5/3 | Aftermath: get a Tomb Turning. | Wintergrasp Ghoul (T5) |
+| 5 | Hoopa | 8/1 | Sturdy. Aftermath: summon an Alolan Rattata. | Eternal Summoner (T5, legacy) |
+| 6 | Gengar | 6/8 | After a friendly Pokémon comes back through Sturdy, give your right-most Dark Pokémon Atk and HP equal to its Atk. | Snazzy Phantom (T6, legacy) |
+| 6 | Giratina | 4/10 | Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently. | Catacomb Crasher (T6) |
+| 6 | Yveltal | 4/5 | Strike: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy) |
+
+**Tokens:**
+- **Zubat** is a 1/1 (Battlegrounds' Skeleton). It doesn't evolve, and any card may summon it.
+- **Greavard** is a 2/1 with Sturdy (Battlegrounds' Hand). 3 Greavard evolve into a Houndstone, like Sunkern → Sunflora.
+
+**Mart item:** Tomb Turning: Discover a Dark Pokémon. It's knocked out if you play it this turn.
+
+**Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Giratina (Ghost/Dragon) is Dark's Dragon boss; Yveltal is Dark/Flying (Undead/Pirate).
+
+**The Eternal build** stays together: Alolan Rattata (Eternal Knight), Hoopa (Eternal Summoner) and Aegislash (Eternal Tycoon). Rattata and Zubat stay single cards; Raticate and Golbat aren't in the game.
+
+**Open:**
+1. **Dhelmise** uses Magnetic, which is in the MVP (see Grass).
+2. **Marshadow's "plain copy"** needs a definition: a copy without buffs or Shiny.
