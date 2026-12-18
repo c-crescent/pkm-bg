@@ -77,7 +77,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 2. User playtest, then a round of rule and number decisions.
 3. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
 4. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
-4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
+5. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
 
