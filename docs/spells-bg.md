@@ -68,7 +68,7 @@
 | Soft Sand · Ground | Cloning Conch | 4 | Get a random Ground Pokémon and a copy of it. |
 | Earth Plate · Ground | Deepwater Clan | 2 | Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2. |
 | Assault Vest | Defender's Rites | 2 | Give a Pokémon +7/+7 and Taunt. |
-| Jungle Healing | Easterly Winds | 1 | For the rest of the game, after the Mart is refreshed, give a random Pokémon in it +10/+10. (Zarude's Training uses it.) |
+| Jungle Healing | Easterly Winds | 1 | For the rest of the game, after the Mart is refreshed, give a random Pokémon in it +10/+10. (Zarude's Training gives you one.) |
 | Pokéblock | Eonar's Favor | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
 | Expert Belt · Fighting | Gem Confiscation | 1 | Use 3 Gems on a Pokémon. It takes all the Gems used on its neighbours. (Needs Gems counted per Pokémon.) |
 | Silver Powder · Bug | Goldrinn's Blessing | 1 | Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are (field, bench, Mart). |

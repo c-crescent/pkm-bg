@@ -424,8 +424,8 @@ export const CARD_FX: Record<string, CardFx> = {
   Comfey: { debut: c => times(c.m, () => c.randomPokemon('Grass')) },
   Lilligant: { on: { itemUsed: c => c.shopBuff(3 * c.m, 3 * c.m) } },
   Zarude: {
-    training: training('zarude', 7, 'spend ₽7', (_c, ev) => (ev.type === 'spend' ? ev.amount : 0), c => { c.counter('jungleHealing', c.m); }),
-    engine: 'Game.reroll gives the +10/+10 once Training is done.',
+    training: training('zarude', 7, 'spend ₽7', (_c, ev) => (ev.type === 'spend' ? ev.amount : 0), getItem('Jungle Healing')),
+    engine: 'Training puts a Jungle Healing in your hand; using it starts the +10/+10 after each reroll (Game.reroll).',
   },
   Ferrothorn: { kw: ['taunt'], aftermath: c => times(c.m, () => c.randomPokemon('Grass')) },
   Celebi: { runaway: c => times(c.m, () => c.discover('pokemon', { types: ['Grass'], bonus: [c.self.atk, c.self.hp] }, `Celebi: Discover a Grass Pokémon with +${c.self.atk}/+${c.self.hp}`)) },

@@ -228,7 +228,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
 | 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
-| 5 | Zarude | 3/6 | Training (spend ₽7): use Jungle Healing. | Air Revenant (T5) with Easterly Winds |
+| 5 | Zarude | 3/6 | Training (spend ₽7): get Jungle Healing. | Air Revenant (T5) with Easterly Winds |
 | 5 | Ferrothorn | 5/6 | Taunt. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
 | 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
 | 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |

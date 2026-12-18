@@ -375,11 +375,15 @@ describe('Grass', () => {
     g.checkEvolutions(p);
     expect(g.handUnits(p).map(u => u.card)).toContain('Ivysaur');
   });
-  it('Zarude: after spending ₽7, each reroll gives a Mart Pokémon +10/+10', () => {
+  it('Zarude: spending ₽7 gets a Jungle Healing; once used, each reroll gives a Mart Pokémon +10/+10', () => {
     const { g, p } = newGame();
     put(g, p, 'Zarude');
     p.gold = 20;
     for (let i = 0; i < 7; i++) g.reroll(0);
+    expect(p.counters.jungleHealing).toBeUndefined();
+    const i = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Jungle Healing');
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(g.play(0, i, {}).ok).toBe(true);
     expect(p.counters.jungleHealing).toBe(1);
     g.reroll(0);
     expect(p.shop.some(s => s && s.atk >= 10)).toBe(true);

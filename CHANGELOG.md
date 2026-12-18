@@ -19,6 +19,7 @@
 - Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed
+- Zarude's Training now puts Jungle Healing in your hand instead of using it at once. Play it when you want the lasting Mart buff to start.
 - Type: Null replaces Audino: same Badge 2 card, and three of them evolve into Silvally.
 - Munchlax now evolves into Snorlax: three Munchlax make a Snorlax.
 - Rare Candy on a Badge 6 Pokémon now turns it into a different random Badge 6 Pokémon instead of doing nothing. On lower badges it still goes up exactly one badge.
