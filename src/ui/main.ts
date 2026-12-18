@@ -52,7 +52,6 @@ const ui = {
   view: 'title' as View,
   game: null as Game | null,
   seed: Math.floor(Math.random() * 1e9),
-  selected: null as number | null,
   flow: null as Flow | null,
   toast: '',
   timerOn: localStorage.getItem('pkm-timer') !== 'off',
@@ -389,7 +388,7 @@ const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Norma
 
 function showDex(on: boolean) {
   ui.dex = on;
-  ui.flow = null; ui.selected = null;
+  ui.flow = null;
   closePop();
   render();
 }
@@ -594,7 +593,7 @@ function liftCard(el: Element | null | undefined) {
 /** A card to float over the page, at the size it has now. */
 function copyCard(el: HTMLElement, width = el.offsetWidth) {
   const copy = el.cloneNode(true) as HTMLElement;
-  copy.classList.remove('pickable', 'dim', 'active', 'held', 'selected', 'arrived', 'gained', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
+  copy.classList.remove('pickable', 'dim', 'active', 'held', 'arrived', 'gained', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
   copy.classList.add('flying');
   clearBumps(copy);
   clearSendOut(copy);
@@ -1107,7 +1106,6 @@ function startPlay(handIdx: number, pos?: number, merge?: Unit) {
   const hc = p.hand[handIdx];
   if (!hc) return;
   if (hc.kind === 'unit' && hc.boxed) return toast(`${hc.unit.card} is Boxed. It opens in ${turnsLeft(hc.boxed)}.`);
-  ui.selected = null;
   const others = p.hand.some((c, i) => i !== handIdx && !g().isBoxed(c));
   if (hc.kind === 'unit') {
     // Magnet Pull: dropped just left of a Pokémon it can join, it merges onto it and takes no slot. Anywhere else it is a normal card.
@@ -1723,7 +1721,7 @@ function leaveGame() {
   hushRibbon();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
-  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, selected: null, log: false, dex: false, howTo: false, dexScroll: 0, toast: '' });
+  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, log: false, dex: false, howTo: false, dexScroll: 0, toast: '' });
   ui.money.turn = 0;
   render();
 }
@@ -1931,26 +1929,17 @@ function recruitScreen() {
     const props = {
       ...(step ? {} : draggable({ from: 'board', idx: i })),
       onclick: () => {
-        if (step) { if (valid) flowPick('target', u.uid); return; }
-        ui.selected = ui.selected === u.uid ? null : u.uid; render();
+        if (step && valid) flowPick('target', u.uid);
       },
     };
-    boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${ui.selected === u.uid ? 'selected' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`, step ? [] : [
-      ...(i > 0 ? [{ label: '◀', run: () => act(game.move(0, i, i - 1)) }] : []),
-      { label: ['Sell ', coin(`+${game.sellGold(p, u)}`)], run: () => act(game.sell(0, u.uid)), main: true },
-      ...(i < p.board.length - 1 ? [{ label: '▶', run: () => act(game.move(0, i, i + 1)) }] : []),
-    ]));
+    boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`));
     boardSlots.push(slot());
   });
-  const sel = p.board.find(u => u.uid === ui.selected);
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
       ...waitingStrips(p),
-      countsUses(p) ? h('span', { class: 'muted' }, ` · Items used: ${p.counters.used ?? 0}`) : null,
-      sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${game.sellGold(p, sel)}`)),
-        h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
-        h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i + 1)); } }, '▶')) : null),
+      countsUses(p) ? h('span', { class: 'muted' }, ` · Items used: ${p.counters.used ?? 0}`) : null),
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
@@ -2027,7 +2016,7 @@ function vitals(v: Vitals, damage?: number) {
 // ───────────────────────── combat viewer ─────────────────────────
 function endTurn() {
   if (me().pending.length) return toast('Make your choice first.');
-  ui.flow = null; ui.selected = null; ui.dex = false; // The fight needs the field.
+  ui.flow = null; ui.dex = false; // The fight needs the field.
   endCombos();
   inFlight.clear();
   render();
@@ -2375,7 +2364,7 @@ document.addEventListener('keydown', e => {
     const asked = currentFlow()?.kind === 'pending';
     if (e.key === 'r' && !asked) act(g().reroll(0));
     if (e.key === 'f' && !asked) act(g().freeze(0));
-    if (e.key === 'Escape') { ui.flow = null; ui.selected = null; ui.log = false; render(); }
+    if (e.key === 'Escape') { ui.flow = null; ui.log = false; render(); }
   }
 });
 

@@ -22,6 +22,7 @@
 - Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed
+- Selling and reordering are drag only: the Sell button and the ◀ ▶ arrows (in the Field header and under a selected card) are gone. Drag a Pokémon onto the Mart to sell it, and along the field to move it.
 - Text can no longer be selected, and images can't be dragged natively, during play, so dragging across the table never turns into a selection that fights a card drag.
 - Magnet Pull is now played by dragging: hold the card just left of a Pokémon it can join and that Pokémon crackles with static; let go and the card slides under it and merges. Dropped anywhere else, or clicked, it is a normal card that takes a slot. Dragging works with a full field too, since a merge needs no slot.
 - Zarude's Training now puts Jungle Healing in your hand instead of using it at once. Play it when you want the lasting Mart buff to start.

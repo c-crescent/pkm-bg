@@ -362,7 +362,6 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .card.shiny, .full.shiny { box-shadow: 0 0 14px #ffd76a66; }
 .card.special, .full.special { box-shadow: 0 0 14px #c77dff77; }
 .card.iced { box-shadow: 0 0 0 3px #7cc4ff, 0 3px 10px #0006; }
-.card.selected { box-shadow: 0 0 0 3px #fff, 0 6px 18px #000a; transform: translateY(-4px); }
 .card.pickable { box-shadow: 0 0 0 3px var(--good), 0 0 16px #4cc27a88; animation: bob 1s infinite; }
 .card.pickable.aimed { box-shadow: 0 0 0 4px var(--good), 0 0 26px 6px var(--good); animation: none; }
 .card.dim { opacity: .4; }
@@ -489,7 +488,6 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 /* A highlighted card's ring would be hidden by the shield, so the shield takes its color. */
 .e-taunt .ring { stroke: var(--ring, #10131c); }
 .card.iced { --ring: #7cc4ff; }
-.card.selected { --ring: #fff; }
 .card.pickable { --ring: var(--good); }
 .card.active, .card.attacking { --ring: var(--gold); }
 .card.targeted { --ring: var(--bad); }
