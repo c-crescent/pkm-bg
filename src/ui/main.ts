@@ -5,7 +5,7 @@ import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type PrankItem, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -141,21 +141,47 @@ const sprite = (dex: number, shiny: boolean, alt: string) => art(pokemonSprite(d
 const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '💎' : '🎒', 'item-sprite');
 
 /** What a waiting Prankster item will do, in a few characters. */
-const prankShort = (x: PrankItem) => (x.item === 'X Speed' ? `+${x.atk}/+${x.hp}` : x.item === 'Thick Club' ? 'Double Atk' : 'HP → 1');
+/** An item effect still to come, as a chip: the item and what it will do, in a few words. */
+interface Waiting { item: string; text: string }
 
-/** Prankster items used this turn: each happens once, at the start of the next combat. */
-function prankStrip(p: Player): HTMLElement | null {
-  if (!p.prank.length) return null;
-  const groups: { x: PrankItem; n: number }[] = [];
-  for (const x of p.prank) {
-    const g = groups.find(o => o.x.item === x.item && o.x.atk === x.atk && o.x.hp === x.hp);
-    if (g) g.n++; else groups.push({ x, n: 1 });
+/** The Pokémon a delayed item will buff, wherever it is now. */
+const waitingFor = (p: Player, uid: number) =>
+  [...p.board, ...p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []))].find(u => u.uid === uid)?.card ?? p.shop.find(s => s?.uid === uid)?.card;
+
+/** Items used this turn whose effect comes later: at the next combat (Prankster items, Pay Day, Careful Mint), or at the start of the next turn (Quick Claw). */
+function waitingItems(p: Player): { combat: Waiting[]; turn: Waiting[] } {
+  const combat: Waiting[] = p.prank.map(x => ({ item: x.item, text: x.item === 'X Speed' ? `+${x.atk}/+${x.hp}` : x.item === 'Thick Club' ? 'Double Atk' : 'HP → 1' }));
+  const turn: Waiting[] = [];
+  for (const l of p.later) {
+    if (l.kind === 'payDay') combat.push({ item: 'Pay Day', text: 'Win ₽3 · Tie ₽1' });
+    else if (l.kind === 'mint') combat.push({ item: 'Careful Mint', text: `Win: ${waitingFor(p, l.uid) ?? 'it'} +${l.atk}/+${l.hp}` });
+    else if (l.kind === 'mintWon') turn.push({ item: 'Careful Mint', text: `${waitingFor(p, l.uid) ?? 'it'} +${l.atk}/+${l.hp}` });
+    else turn.push({ item: 'Quick Claw', text: `+${l.atk}/+${l.hp} twice` });
+  }
+  return { combat, turn };
+}
+
+/** One strip of waiting items; the same item with the same effect shows once, with a count. */
+function waitingStrip(label: string, help: string, list: Waiting[]): HTMLElement | null {
+  if (!list.length) return null;
+  const groups: { w: Waiting; n: number }[] = [];
+  for (const w of list) {
+    const g = groups.find(o => o.w.item === w.item && o.w.text === w.text);
+    if (g) g.n++; else groups.push({ w, n: 1 });
   }
   return h('span', { class: 'prank-strip' },
-    h('span', { class: 'prank-label', title: 'Prankster items happen once, at the start of your next combat.' }, 'Next combat'),
-    groups.map(({ x, n }, i) => inspectable(
-      h('span', { class: 'prank-chip' }, itemArt(x.item), h('span', {}, prankShort(x)), n > 1 ? h('b', {}, `×${n}`) : null),
-      `prank-${i}-${x.item}`, { detail: { kind: 'item', name: x.item } })));
+    h('span', { class: 'prank-label', title: help }, label),
+    groups.map(({ w, n }, i) => inspectable(
+      h('span', { class: 'prank-chip' }, itemArt(w.item), h('span', {}, w.text), n > 1 ? h('b', {}, `×${n}`) : null),
+      `waiting-${label}-${i}-${w.item}`, { detail: { kind: 'item', name: w.item } })));
+}
+
+function waitingStrips(p: Player): (HTMLElement | null)[] {
+  const { combat, turn } = waitingItems(p);
+  return [
+    waitingStrip('Next combat', 'These happen once, at your next combat: Prankster items at its start, and the rest when it ends.', combat),
+    waitingStrip('Next turn', 'These happen once, at the start of your next turn.', turn),
+  ];
 }
 
 /** An amount of Pokédollars, for buttons. */
@@ -1850,7 +1876,7 @@ function recruitScreen() {
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
-      prankStrip(p),
+      ...waitingStrips(p),
       countsUses(p) ? h('span', { class: 'muted' }, ` · Moves and items used: ${p.counters.used ?? 0}`) : null,
       sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),

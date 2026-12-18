@@ -155,7 +155,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .end.low .time { --ring: #e0556a; animation: tick .8s infinite; }
 /* Color, not opacity: fading the dial would lift the seam above its face. */
 @keyframes tick { 50% { color: #e0556a; } }
-.zone-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.zone-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .zone-label button { text-transform: none; letter-spacing: 0; }
 /* Prankster items waiting for the next combat, beside the field's label. */
 .prank-strip { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 4px 2px 8px; border-radius: 999px; background: #e0ac2c22; border: 1px solid #e0ac2c66; text-transform: none; letter-spacing: 0; animation: fade-in .3s ease-out; }
