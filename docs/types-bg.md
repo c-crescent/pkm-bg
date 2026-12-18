@@ -164,7 +164,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
-2. **Deep Blues** ("give a Pokémon +2/+2 until next turn; improve your future Deep Blues") doesn't say by how much it improves. +1/+1 is a guess.
+2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
 3. **Natural Blessing** is a Battlegrounds Tavern spell: "choose a Pokémon; give all Pokémon that share a type with it +2/+2".
 4. **"Improved by every 3 spells"** doesn't say by how much. +1/+1 each time is a guess (Thaumaturgist, Showy Cyclist, Groundbreaker).
 5. **Feraligatr** says "a card" where Critter Wrangler says "a spell", so Moves, items and Gems all count.
