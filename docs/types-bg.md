@@ -52,7 +52,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 3. **Murlocs are the Venomous tribe,** so Toxic belongs to Ground.
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that feed each tribe, all 11 of them.
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
-6. **Moved by the rebase:** the item synergy goes to Electric (Dragons), the Poochyena tokens to Bug (Beasts) and money to Flying (Pirates).
+6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and money to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 
 ## Normal (draft)
 
@@ -91,7 +91,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Fire (Demons, draft)
 
-21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms. Revised 2026-12-18 for the new evolution rule: each evolution has only its own effect.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms. Revised 2026-12-18 for the new evolution rule: each evolution has only its own effect. Revised again for the cycle rule (see Fighting): Pyroar and Torkoal swapped mechanics, and so did Camerupt (now Badge 3) and Oricorio (now Badge 5).
 
 **Evolution rule (revised 2026-12-18, user):** an evolution never has less Atk or HP than its previous stage, and its effect may be entirely different. The three line rules found under the old rule (all cycle or all board, never trigger its own payoff, not too much text) came from evolutions keeping their earlier text, so they no longer apply. The pairings below were made under them and still meet the stats rule.
 
@@ -104,16 +104,16 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of money. | Malchezaar (T3) |
 | 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
-| 3 | Oricorio (Baile Style) | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
+| 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
 | 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
-| 4 | Pyroar | 4/4 | Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
-| 4 | Torkoal | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
+| 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
+| 4 | Torkoal | 4/4 | Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
-| 5 | Camerupt | 5/5 | Send Out and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
+| 5 | Oricorio (Baile Style) | 5/5 | Send Out and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of money. | The user's card |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
@@ -244,4 +244,4 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Dark (Undead, next)
 
-Core: Reborn (Sturdy), Deathrattles (Aftermath), and Attack for the rest of the game. The Poochyena tokens moved to Bug. 21 cards at 2-3-4-5-4-3, Dragon bosses included. Waiting for the user's mechanic list.
+Core: Reborn (Sturdy), Deathrattles (Aftermath), Attack for the rest of the game, and Skeleton tokens. 21 cards at 2-3-4-5-4-3, Dragon bosses included. Waiting for the user's mechanic list.
