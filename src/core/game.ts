@@ -1047,7 +1047,7 @@ export class Game {
     u.taught = [...(s.taught ?? [])];
     if (s.temp) u.temp = { ...s.temp, kw: [...s.temp.kw] };
     if (s.gems) u.prog.gems = s.gems;
-    const outer = this.martProxy;
+    const outer = this.martProxy, was = [s.atk, s.hp];
     this.martProxy = u;
     try {
       return fn(u);
@@ -1055,8 +1055,9 @@ export class Game {
       this.martProxy = outer;
       const [a, h] = baseStats(u.card, false);
       s.card = u.card;
-      s.atk = u.atk - a;
-      s.hp = u.hp - h;
+      // A buff to the whole Mart (Nature Power, Pokéblock) went to the slot itself meanwhile: keep it.
+      s.atk += u.atk - a - was[0];
+      s.hp += u.hp - h - was[1];
       s.kw = u.kw.length ? u.kw : undefined;
       s.lost = u.lost?.length ? u.lost : undefined;
       s.taught = u.taught.length ? u.taught : undefined;

@@ -7,6 +7,7 @@
 - An item, TM or Gem used on a Pokémon in the Mart now flies to it.
 
 ### Fixed
+- Nature Power and Pokéblock used on a Pokémon in the Mart now buff that Pokémon too, not only the others that share a type with it.
 - Retaliate now lights its bolt when it triggers in combat.
 - Kecleon and Quaquaval now glow when they improve at the start of a turn, once the Mart is back. Quaquaval has a bolt like the other cards that trigger.
 - A Stalwart block and Toxic now always show in combat, even when other damage lands at the same moment.

@@ -115,6 +115,16 @@ describe('Mart items', () => {
     expect(unitKeywords(u)).not.toContain('taunt');
     expect(stats(u)).toEqual([1 + 2, 3 + 4]);
   });
+  it('Nature Power and Pokéblock buff the Mart Pokémon they are used on, once', () => {
+    for (const [name, n] of [['Nature Power', 2], ['Pokéblock', 3]] as const) {
+      const { g, p } = newGame();
+      const slot = (id: number) => ({ card: 'Machop', atk: 1, hp: 1, frozen: false, id });
+      p.shop = [slot(7000), slot(7001)];
+      expect(use(g, p, name, undefined, { mart: 7000 }).ok).toBe(true);
+      expect(p.shop.map(s => [s!.atk, s!.hp])).toEqual([[1 + n, 1 + n], [1 + n, 1 + n]]);
+    }
+  });
+
   it('Pokéblock buffs a Mart Pokémon once, even if it shares both types', () => {
     const { g, p } = newGame();
     const u = put(g, p, 'Charmander');
