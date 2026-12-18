@@ -89,6 +89,48 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Avenge** is new to the game and still needs a themed name.
 - **Training** is the game's name for Mission.
 
-## Fire (Demons, next)
+## Fire (Demons, draft)
 
-Core: damage your own hero for power (Recoil), and eat Tavern minions (Consume). 21 cards at 2-3-4-5-4-3. Waiting for the user's mechanic list.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms; an evolution keeps its earlier stages' text.
+
+**Line rules found while mapping (user):**
+- A line is either all **cycle** cards (played for their effect, then sold) or all **board** cards (kept on the board). Never both.
+- A line never triggers its own payoff: it doesn't both pay Recoil and pay off from it.
+- A card shouldn't carry too much: Skeledirge's line was replaced for having three effects.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
+| 1 | Litleo | 2/1 | Send Out: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
+| 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
+| 2 | Numel | 3/2 | Send Out: a friendly Fire Pokémon Consumes a Mart Pokémon. | The user's card |
+| 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
+| 3 | Charmeleon | 4/3 | Charmander's text. Your first 2 rerolls each turn cost Recoil 1 instead of money. | Malchezaar (T3) |
+| 3 | Darmanitan | 4/4 | Resilient. After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
+| 3 | Oricorio (Baile Style) | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
+| 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
+| 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it, gain +2 HP and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
+| 4 | Pyroar | 4/4 | Litleo's text. Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
+| 4 | Torkoal | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
+| 4 | Turtonator | 6/3 | Has +1/+2 for each damage you've taken this game, wherever it is. | Pain Promoter (T4) |
+| 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
+| 5 | Charizard | 5/5 | Charmeleon's text. Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
+| 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
+| 5 | Camerupt | 5/5 | Numel's text. Send Out and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
+| 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of money. | The user's card |
+| 6 | Volcarona | 5/6 | Larvesta's text. After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
+| 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
+| 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
+
+**Lines:** Charmander → Charmeleon → Charizard (board, Recoil payers); Litleo → Pyroar (cycle); Numel → Camerupt (cycle); Vulpix → Ninetales (board); Darumaka → Darmanitan (board); Larvesta → Volcarona (board). The rest don't evolve. Turtonator (Badge 4) and Reshiram (Badge 6) are Fire's Dragon bosses.
+
+**Open:**
+1. **Battlecry** needs a better name than Send Out (user).
+2. **Resilient** has no definition in the saved card data; its rule needs writing.
+3. **Staff of Enrichment** ("Mart Pokémon have +2/+2 for the rest of the game") needs a Pokémon item name.
+4. **Undo:** Vulpix and Ninetales undo Recoil only, as the current rule says, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
+5. **Volcanion's price** (Recoil 3, the same as a Pokémon's 3 money) is a guess.
+
+## Water (Naga, next)
+
+Core: Spellcraft (Moves) and a game-long count of spells cast. 21 cards at 2-3-4-5-4-3, Dragon bosses included. Waiting for the user's mechanic list.
