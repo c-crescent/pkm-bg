@@ -12,7 +12,7 @@
 - **Stale:** `docs/balance-report.md` predates the new skills and the type rework. The combos scripted in `scripts/balance.ts` (sections 3 and 4) do too, so rewrite them before the next run. Armor values are unchanged until then.
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests and reviews rules 31–45 in `docs/prototype.md` §3, which the rework added.
-- **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`.
+- **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).
 
 ## Run it
 
@@ -78,7 +78,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-5. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
+5. **Smarter AI first (the balance run waits on it):** [docs/ai-plan.md](docs/ai-plan.md). Next: the builds and their core cards.
 6. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
