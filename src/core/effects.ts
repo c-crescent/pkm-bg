@@ -47,7 +47,8 @@ export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'run
  */
 export type ExtraKind = TriggerKind | 'use' | 'combatUse';
 
-export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; bonus?: [number, number] }
+/** `not`: cards left out (a Pokémon's Discover never offers a copy of itself). */
+export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; not?: string[]; bonus?: [number, number] }
 
 export interface Ctx {
   mode: 'recruit' | 'combat';
@@ -283,10 +284,10 @@ export const CARD_FX: Record<string, CardFx> = {
   Chatot: {
     training: training('chatot', 1, 'fill your field', (c, ev) => (ev.type === 'play' && c.friends().length >= 7 ? 1 : 0), c => c.buff(c.friends(), 2 * c.m, c.m)),
   },
-  Smeargle: { training: training('smeargle', 5, 'buy 5 cards', bought, c => times(c.m, () => c.discover('pokemon', { badge: 4 }, 'Smeargle: Discover a Badge 4 Pokémon'))) },
+  Smeargle: { training: training('smeargle', 5, 'buy 5 cards', bought, c => times(c.m, () => c.discover('pokemon', { badge: 4, not: [c.self.card] }, 'Smeargle: Discover a Badge 4 Pokémon'))) },
   Kecleon: {
     anticipation: improve,
-    runaway: c => { const b = climb(c.progress(c.self, 'lvl', 0)); times(c.m, () => c.discover('pokemon', { badge: b }, `Kecleon: Discover a Badge ${b} Pokémon`)); },
+    runaway: c => { const b = climb(c.progress(c.self, 'lvl', 0)); times(c.m, () => c.discover('pokemon', { badge: b, not: [c.self.card] }, `Kecleon: Discover a Badge ${b} Pokémon`)); },
     now: (_c, prog) => `Now Badge ${climb(prog('lvl'))}.`,
   },
   'Type: Null': { aftermath: c => times(c.m, () => c.give(c.random(c.others(u => !c.has(u, 'shield'))), 'shield')) },
@@ -333,7 +334,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Heatmor: { rest: c => times(c.m, () => c.incinerate(c.self, 'random')) },
   Ninetales: { negates: true, on: { recoil: c => c.buffShop(null, c.m, c.m) } },
   Pyroar: { kw: ['taunt'], aftermath: getItem('Honey') },
-  Torkoal: { debut: c => times(c.m, () => c.discover('pokemon', { types: ['Fire'] }, 'Torkoal: Discover a Fire Pokémon', n => c.recoil(badgeOf(n)))) },
+  Torkoal: { debut: c => times(c.m, () => c.discover('pokemon', { types: ['Fire'], not: [c.self.card] }, 'Torkoal: Discover a Fire Pokémon', n => c.recoil(badgeOf(n)))) },
   Scovillain: { rest: c => times(c.m, () => c.incinerate(c.self, 'mostHp')) },
   Blacephalon: {
     kw: ['taunt'],
@@ -431,7 +432,7 @@ export const CARD_FX: Record<string, CardFx> = {
     engine: 'Training puts a Jungle Healing in your hand; using it starts the +10/+10 after each reroll (Game.reroll).',
   },
   Ferrothorn: { kw: ['taunt'], aftermath: c => times(c.m, () => c.randomPokemon('Grass')) },
-  Celebi: { runaway: c => times(c.m, () => c.discover('pokemon', { types: ['Grass'], bonus: [c.self.atk, c.self.hp] }, `Celebi: Discover a Grass Pokémon with +${c.self.atk}/+${c.self.hp}`)) },
+  Celebi: { runaway: c => times(c.m, () => c.discover('pokemon', { types: ['Grass'], not: [c.self.card], bonus: [c.self.atk, c.self.hp] }, `Celebi: Discover a Grass Pokémon with +${c.self.atk}/+${c.self.hp}`)) },
   Venusaur: { on: { play: onPlay(['Grass'], c => c.buff(ours(c, 'Grass'), 2 * c.m, 3 * c.m)) } },
   Shaymin: {
     on: {
@@ -497,7 +498,7 @@ export const CARD_FX: Record<string, CardFx> = {
       const u = c.target(x => c.is(x, 'Dark') && x.uid !== c.self.uid);
       if (!u) return;
       c.knockOut(u);
-      times(c.m, () => c.discover('pokemon', { types: ['Dark'] }, 'Spiritomb: Discover a Dark Pokémon'));
+      times(c.m, () => c.discover('pokemon', { types: ['Dark'], not: [c.self.card] }, 'Spiritomb: Discover a Dark Pokémon'));
     },
   },
   Rotom: { aftermath: c => c.itemBonus(c.m, 0) },

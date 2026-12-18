@@ -248,6 +248,20 @@ describe('Fire', () => {
     expect(p.gold).toBe(10 - (ITEMS.find(i => i.name === 'Potion')!.cost - 1));
     g.buyItem(0, 1);
   });
+  it("a Pokémon's Discover never offers a copy of itself (Torkoal, Spiritomb, Celebi, Kecleon)", () => {
+    const { g, p } = newGame();
+    p.badge = 6;
+    for (const [name, kind] of [['Torkoal', 'debut'], ['Celebi', 'runaway'], ['Kecleon', 'runaway']] as const) {
+      const u = put(g, p, name);
+      if (name === 'Kecleon') u.prog.lvl = 1; // Badge 2, its own.
+      for (let i = 0; i < 40; i++) {
+        g.runTrigger(p, u, kind);
+        const pd = p.pending.shift();
+        expect(pd?.kind === 'discover' && pd.options.length > 0, name).toBe(true);
+        expect(pd?.kind === 'discover' && pd.options, name).not.toContain(name);
+      }
+    }
+  });
   it('End of Turn (Rest) runs as the Mart phase ends, before the fights, and closes the Mart', () => {
     const { g, p } = newGame();
     const u = put(g, p, 'Passimian');

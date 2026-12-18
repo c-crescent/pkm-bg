@@ -1534,7 +1534,8 @@ export class Game {
       && (f.badge === undefined || c.badge === f.badge)
       && (f.maxBadge === undefined || c.badge <= f.maxBadge)
       && (f.types === undefined || f.types.some(t => c.types.includes(t)))
-      && (f.names === undefined || f.names.includes(c.name))).map(c => c.name);
+      && (f.names === undefined || f.names.includes(c.name))
+      && !f.not?.includes(c.name)).map(c => c.name);
     return this.rng.sample(cands, n);
   }
 
