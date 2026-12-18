@@ -1286,7 +1286,10 @@ function slide(change: () => void) {
 
 const boardRow = () => app.querySelector<HTMLElement>('.field > .board .board-row');
 const boardCards = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>(':scope > .card:not(.held):not(.gap)')];
-const clearGap = () => app.querySelectorAll('.gap, .gap-slot').forEach(x => x.remove());
+const clearGap = () => {
+  app.querySelectorAll('.gap, .gap-slot').forEach(x => x.remove());
+  app.querySelectorAll('.magnetized').forEach(x => x.classList.remove('magnetized')); // The magnet preview goes with the gap.
+};
 
 /** Magnet Pull: the Pokémon a hand card would merge onto if let go at this gap, which is the one just to the right of it. */
 function magnetAt(handIdx: number, gap: number | null): Unit | null {

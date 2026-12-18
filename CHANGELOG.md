@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 0.2.1 (2026-12-18)
+
+### Added
+- Komala, a new Normal Pokémon at Badge 4 (from Tortollan Blue Shell, 3/6): if you lost your last combat, it sells for ₽5. Dragging it onto the Mart pays the right amount.
+
+### Changed
+- Numel's debut still lets you pick the Fire Pokémon, but the Mart Pokémon it Incinerates is now random.
+- Selling and reordering are drag only: the Sell button and the ◀ ▶ arrows (in the Field header and under a tapped Pokémon) are gone. Drag a Pokémon onto the Mart to sell it, and along the field to move it.
+
+### Fixed
+- The Magnet Pull preview no longer stays on the target after you move off it or let go.
+
 ## 0.2.0 (2026-12-18)
 
 ### Added
@@ -18,11 +30,9 @@
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
 - Rare Candy now plays the evolution animation too: the Pokémon and the candy fly to the middle and merge.
 - A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
-- Komala, a new Normal Pokémon at Badge 4 (from Tortollan Blue Shell, 3/6): if you lost your last combat, it sells for ₽5. The Sell button shows the price.
 - Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed
-- Selling and reordering are drag only: the Sell button and the ◀ ▶ arrows (in the Field header and under a selected card) are gone. Drag a Pokémon onto the Mart to sell it, and along the field to move it.
 - Text can no longer be selected, and images can't be dragged natively, during play, so dragging across the table never turns into a selection that fights a card drag.
 - Magnet Pull is now played by dragging: hold the card just left of a Pokémon it can join and that Pokémon crackles with static; let go and the card slides under it and merges. Dropped anywhere else, or clicked, it is a normal card that takes a slot. Dragging works with a full field too, since a merge needs no slot.
 - Zarude's Training now puts Jungle Healing in your hand instead of using it at once. Play it when you want the lasting Mart buff to start.
