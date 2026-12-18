@@ -210,7 +210,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
   - Raising the reroll caps (2 early, 4 late) changed nothing measurable.
   - ai-duel: 3.86 vs 5.14 on both seed sets (before: 4.13 and 4.16). Every trainer places better than the baseline. ₽ lost a turn: 0.60.
   - **Still lost:** a hand full of Pokémon the AI was given and can't use (Flannery's Flame Charge, Discovers). The only way out is playing and selling them, which costs a field Pokémon; not done.
-- [ ] Freeze a Mart holding a core piece, a triple's third copy, or a strong card it can't afford yet.
+- [x] **Freeze** (2026-12-18, committed as is by the user): at the end of the turn, when the Mart holds a triple's third copy, a core piece the top build lacks (once it leans at least half), or, on a full field, a Pokémon scoring 12+ over the weakest. Bought slots refill next turn (tested). ai-duel, mixed and within noise: seeds 1–100 3.79 (no freeze 3.86); seeds 101–200 3.90 without the full-field rule (no freeze 3.86). Not settled.
 - [ ] Trial fights for more decisions: close buys, levelling against buying stats on turns 3–7, item and Gem targets.
 - [ ] Maybe a Hard difficulty (GDD §9) with more trial fights and rerolls.
 

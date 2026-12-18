@@ -551,6 +551,28 @@ function trySwap(f: Game, fp: Player, hand: number): boolean {
 const SPARE_ITEM = 0;
 const SPARE_REROLLS = 3;
 
+/**
+ * Freezing the Mart at the end of the turn (free): when it holds a card worth coming back for. That's a third
+ * copy for a triple, a core piece the top build lacks, or a Pokémon that would clearly beat the weakest on a full field.
+ */
+export function freezeWorth(g: Game, p: Player): boolean {
+  const owned = ownedUnits(g, p);
+  const top = planOf(g, p);
+  const missing = top && (top.done || top.progress >= FREEZE_LEAN)
+    ? top.build.core.filter(sl => !sl.some(n => owned.some(u => u.card === n))).flat().flatMap(n => [n, ...earlier(n)])
+    : [];
+  const full = p.board.length >= RULES.boardSize;
+  const worst = full ? Math.min(...p.board.map(u => unitScore(p, u, g))) : 0;
+  return p.shop.some(s => {
+    if (!s) return false;
+    if (owned.filter(u => u.card === s.card && !u.shiny).length >= 2) return true;
+    if (missing.includes(s.card)) return true;
+    return full && FREEZE_BEATS > 0 && cardScore(g, p, s.card, [s.atk, s.hp]) - worst > FREEZE_BEATS;
+  });
+}
+const FREEZE_LEAN = 0.5;
+const FREEZE_BEATS = 12;
+
 /** Never level if it leaves no ₽ to fill an empty field. */
 const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
 
@@ -631,6 +653,7 @@ export function aiTurn(g: Game, p: Player) {
   playHand(g, p);
   resolvePending(g, p);
   arrange(g, p);
+  if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);
   // Karen's Sturdy is free: last, once the field is in order.
   if (p.skill === 'Karen' && g.skillInfo(p).usable) { const t = karenTarget(g, p); if (t) g.useSkill(p.id, t.uid); }
 }

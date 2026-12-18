@@ -86,6 +86,18 @@ describe('setup and economy (GDD §3)', () => {
     g.endTurn();
     expect(p.shop.slice(0, 3).map(s => s?.card)).toEqual(names);
   });
+  it('refills the slots bought from a frozen shop, and keeps the rest', () => {
+    const { g, p } = newGame();
+    const names = p.shop.map(s => s!.card);
+    g.freeze(0);
+    expect(g.buy(0, 1).ok).toBe(true);
+    expect(p.shop[1]).toBeNull();
+    g.endTurn();
+    expect(p.shop[0]?.card).toBe(names[0]);
+    expect(p.shop[2]?.card).toBe(names[2]);
+    expect(p.shop[1]).not.toBeNull();
+    expect(p.shop.every(s => s && !s.frozen)).toBe(true);
+  });
 });
 
 describe('evolution (GDD §8)', () => {
