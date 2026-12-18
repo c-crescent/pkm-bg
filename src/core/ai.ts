@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, Unit } from './types';
 import { hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { TYPE_HELPERS, buildStates, coreCards, earlier, type BuildState } from './ai-builds';
+import { DEERLING, TYPE_HELPERS, buildStates, coreCards, earlier, type BuildState } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -68,7 +68,23 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   // How the build plays (docs/ai-plan.md): Surge and Palkia want bodies of their type; Dark wants Aftermath fodder.
   if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'palkia' && isType(name, 'Water')))) v += 3;
   if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
+  // Overflow keeps all 7 slots full, so Giratina's summons overflow: any card that fills a slot is worth more.
+  if (lean && b.id === 'overflow' && !onField && p.board.length + g.readyUnits(p).length < RULES.boardSize) v += 4;
   return v;
+}
+
+/**
+ * Pokémon the AI plays and sells again (docs/ai-plan.md), so another can be bought and played:
+ * Bucks sells Deerling (each Runaway buffs the field and improves later ones); Palkia sells its cheap
+ * Water bodies once played (each play grows every Palkia, and a sale gives ₽1 back). TM lines stay: their TMs count too.
+ */
+function cycleFodder(g: Game, p: Player, u: Unit): boolean {
+  if (u.shiny) return false;
+  const pl = planOf(g, p);
+  if (!pl || !(pl.done || pl.progress >= 0.5)) return false;
+  if (pl.build.id === 'bucks') return DEERLING.includes(u.card);
+  if (pl.build.id === 'palkia') return p.board.some(x => x.card === 'Palkia') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
+  return false;
 }
 
 /** How much a Pokémon card is worth to this player right now. */
@@ -148,6 +164,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   // Grass: Maractus has done its work once played; sell it and buy another.
   if (u.card === 'Maractus' && p.board.includes(u) && planOf(g, p)?.build.type === 'Grass') return s - 12;
+  if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   s += counterValue(g, p, u.card);
   return s + buildValue(g, p, u.card, true);
@@ -212,8 +229,18 @@ function resolvePending(g: Game, p: Player) {
   }
 }
 
-/** Recoil can be lethal: don't pay it near 0 HP, unless something undoes it. */
-export function safeRecoil(p: Player, n: number): boolean { return !n || p.board.some(u => CARD_FX[u.card]?.negates) || p.hp + p.armor > n + 4; }
+/**
+ * Recoil can be lethal: unless something undoes it (Vulpix, Ninetales), the AI keeps to a budget each turn,
+ * a third of its life above 8, and never pays it near 0 HP.
+ */
+export function safeRecoil(p: Player, n: number): boolean {
+  if (!n || p.board.some(u => CARD_FX[u.card]?.negates)) return true;
+  const life = p.hp + p.armor;
+  const spent = p.stats.recoilTaken - (recoilAtStart.get(p) ?? p.stats.recoilTaken);
+  return life > n + 4 && spent + n <= Math.max(1, Math.floor((life - 8) / 3));
+}
+/** Recoil taken before this turn's AI moves, for the budget. */
+const recoilAtStart = new WeakMap<Player, number>();
 /** Charizard takes Recoil 1 whenever you use an item. */
 const charizards = (p: Player) => p.board.filter(u => u.card === 'Charizard').length;
 
@@ -298,7 +325,8 @@ function playHand(g: Game, p: Player): boolean {
     // Gems
     const gi = p.hand.findIndex(h => h.kind === 'gem');
     if (gi >= 0 && p.board.length) {
-      const t = bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+      // Lucario passes each Gem on to another Pokémon, so it gets them first.
+      const t = bestTarget(g, p, u => u.card === 'Lucario') ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
       if (g.play(p.id, gi, { target: t.uid }).ok) { acted = true; continue; }
     }
     // Items
@@ -335,28 +363,22 @@ function copycatWorth(g: Game, p: Player): boolean {
     && (owned.some(u => u.card === n && !u.shiny) || cardScore(g, p, n) > mart + 8));
 }
 
-/** Briar: trial fights between each pair she could bet on; she bets in the one she's surest about. */
-function bestWager(g: Game, p: Player): { fight: number; pick: 0 | 1; sure: number } | null {
-  let best: { fight: number; pick: 0 | 1; sure: number } | null = null;
-  g.wagerFights(p).forEach(([a, b], fight) => {
-    let wa = 0, wb = 0;
-    for (let i = 0; i < TRIALS; i++) {
-      const r = simulate(g.trialSide(a), g.trialSide(b), (g.turn * 7919 + a.id * 131 + b.id * 17 + i * 1009) >>> 0);
-      if (r.winner === 0) wa++; else if (r.winner === 1) wb++;
-    }
-    const sure = Math.max(wa, wb) / TRIALS;
-    if (!best || sure > best.sure) best = { fight, pick: wa >= wb ? 0 : 1, sure };
-  });
-  return best;
+/** Briar: trial fights of the fight she was given; she bets on the likelier winner (0 = the first player). */
+function likelierWinner(g: Game, a: Player, b: Player): 0 | 1 {
+  let wa = 0, wb = 0;
+  for (let i = 0; i < TRIALS; i++) {
+    const r = simulate(g.trialSide(a), g.trialSide(b), (g.turn * 7919 + a.id * 131 + b.id * 17 + i * 1009) >>> 0);
+    if (r.winner === 0) wa++; else if (r.winner === 1) wb++;
+  }
+  return wa >= wb ? 0 : 1;
 }
 const TRIALS = 12;
 
-/** Briar's bet, in the fight she's surest about. */
+/** Briar's bet: ₽1 for 3 Pearls if right, worth it on any fight. The fight is random; she picks the likelier winner. */
 function briarBet(g: Game, p: Player): boolean {
-  if (!g.skillInfo(p).usable) return false;
-  const w = bestWager(g, p);
-  if (!w || !g.useSkill(p.id, undefined, undefined, undefined, w.fight).ok) return false;
-  if (p.pending[0]?.kind === 'option') g.choose(p.id, w.pick);
+  if (!g.skillInfo(p).usable || !g.useSkill(p.id).ok) return false;
+  const pd = p.pending[0];
+  if (pd?.kind === 'option' && pd.players) g.choose(p.id, likelierWinner(g, g.player(pd.players[0]), g.player(pd.players[1])));
   return true;
 }
 
@@ -423,6 +445,7 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
 const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
 
 export function aiTurn(g: Game, p: Player) {
+  recoilAtStart.set(p, p.stats.recoilTaken);
   resolvePending(g, p);
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
   skillsFirst(g, p);

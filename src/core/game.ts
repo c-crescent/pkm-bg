@@ -1732,8 +1732,7 @@ export class Game {
     this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
   }
 
-  /** `fight` is Briar's: which of the coming fights to bet on (an index into wagerFights), else a random one. */
-  useSkill(pid: number, targetUid?: number, discardIdx?: number, slotId?: number, fight?: number): Result {
+  useSkill(pid: number, targetUid?: number, discardIdx?: number, slotId?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const info = this.skillInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
@@ -1757,10 +1756,10 @@ export class Game {
         break;
       }
       case 'Briar': {
-        const fights = this.wagerFights(p);
-        const [a, b] = (fight !== undefined && fights[fight]) || this.rng.pick(fights)!;
+        // The fight is always a random one (user, 2026-12-18): the bet is only on who wins.
+        const [a, b] = this.rng.pick(this.wagerFights(p))!;
         p.pending.push({
-          kind: 'option', title: `Educated Guess: who wins, ${a.name} or ${b.name}?`, card: 'Briar', options: [`${a.name} wins`, `${b.name} wins`],
+          kind: 'option', title: `Educated Guess: who wins, ${a.name} or ${b.name}?`, card: 'Briar', options: [`${a.name} wins`, `${b.name} wins`], players: [a.id, b.id],
           resolve: i => { p.wager = { a: a.id, b: b.id, pick: i ? b.id : a.id }; this.log(p, `Educated Guess: bet on ${(i ? b : a).name}`); },
         });
         break;

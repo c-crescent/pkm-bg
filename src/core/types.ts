@@ -135,7 +135,8 @@ export type Pending =
   | { kind: 'discover'; title: string; options: string[]; what: 'pokemon' | 'item'; bonus?: [number, number]; resolve?: (choice: number) => void }
   | { kind: 'form'; title: string; options: string[]; resolve: (choice: number) => void }
   /** A plain choice between labels (Porygon). */
-  | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void }
+  /** `players`: the two players of the fight Briar bets on (option 0 is the first). */
+  | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number] }
   /** A shop Pokémon to Incinerate. null takes the one with the most stats. */
   | { kind: 'incinerate'; title: string; /** The Pokémon that incinerates. */ uid: number; resolve: (slot: number | null) => void };
 

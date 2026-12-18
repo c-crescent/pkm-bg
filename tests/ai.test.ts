@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier } from '../src/core/ai-builds';
-import { aiTurn, cardScore, nextFoe, planOf } from '../src/core/ai';
+import { aiTurn, cardScore, nextFoe, planOf, unitScore } from '../src/core/ai';
 import { ITEMS, isCard } from '../src/core/data';
 import { newGame, put } from './helpers';
 
@@ -41,6 +41,25 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 });
 
+describe('AI build play', () => {
+  it('treats a Deerling on a Bucks field as sell fodder', () => {
+    const { g, p } = newGame(1);
+    const d = put(g, p, 'Deerling (Summer Form)');
+    const before = unitScore(p, d, g);
+    put(g, p, 'Deerling (Winter Form)'); put(g, p, 'Deerling (Summer Form)'); put(g, p, 'Sawsbuck');
+    expect(planOf(g, p)?.build.id).toBe('bucks');
+    expect(unitScore(p, d, g)).toBeLessThan(before);
+  });
+
+  it('values filling a slot for Overflow while the field has room', () => {
+    const { g, p } = newGame(1);
+    put(g, p, 'Giratina'); put(g, p, 'Ditto');
+    const open = cardScore(g, p, 'Bulbasaur');
+    for (let i = 0; i < 5; i++) put(g, p, 'Machop');
+    expect(cardScore(g, p, 'Bulbasaur')).toBe(open - 4);
+  });
+});
+
 describe('AI counters and fights', () => {
   it('draws the next fights as every turn opens, and values Silvally against walls', () => {
     const { g, p } = newGame(1);
@@ -51,18 +70,18 @@ describe('AI counters and fights', () => {
     expect(cardScore(g, p, 'Silvally')).toBeGreaterThan(before + 5);
   });
 
-  it('Briar bets in a fight she can see the winner of', () => {
+  it('Briar bets on a random fight, and on the side she can see winning', () => {
     const { g } = newGame(2, 'Briar');
     const me = g.players[0];
     me.human = false;
     const fights = g.wagerFights(me);
     expect(fights.length).toBeGreaterThan(0);
-    // One clear fight: a big field against an empty one.
-    const [a] = fights[0];
-    for (let i = 0; i < 3; i++) a.board.push(g.newUnit('Regigigas'));
+    // In every fight she could get, the first player has a big field and the other none.
+    for (const [a] of fights) for (let i = 0; i < 3; i++) a.board.push(g.newUnit('Regigigas'));
     me.gold = 1; // Only enough to bet, with nothing to buy for it.
     me.itemShop = [];
     aiTurn(g, me);
-    expect(me.wager).toEqual({ a: fights[0][0].id, b: fights[0][1].id, pick: a.id });
+    expect(fights.some(([a, b]) => a.id === me.wager?.a && b.id === me.wager?.b)).toBe(true);
+    expect(me.wager?.pick).toBe(me.wager?.a);
   });
 });

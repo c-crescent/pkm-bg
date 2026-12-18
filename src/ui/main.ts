@@ -1619,6 +1619,10 @@ function lobby() {
     last.set(pr.a, res);
     if (pr.b !== 'ghost') last.set(pr.b, pr.result.winner === null ? 'draw' : pr.result.winner === 1 ? `beat ${name(pr.a)}` : `lost to ${name(pr.a)}`);
   }
+  // The next opponent: the fights are drawn as each turn opens. A ghost is marked on the row of the player it was.
+  const pair = g().nextPairs?.find(([a, b]) => a === me() || b === me());
+  const foe = !pair ? null : pair[0] === me() ? pair[1] : pair[0];
+  const nextId = foe === 'ghost' ? g().players.find(p => `${p.name} (ghost)` === g().ghost?.name)?.id : foe?.id;
   // The log takes the player list's place. It is switched on the page itself, not by a render,
   // because combat keeps this panel as it was so that nothing gives the result away.
   const toggle = h('button', { class: 'small ghost log-btn', onclick: () => showLog(!ui.log) });
@@ -1627,9 +1631,9 @@ function lobby() {
     h('h4', {}, `Turn ${g().turn}`, toggle),
     log,
     ps.map(p => inspectable(h('div', {
-      class: `lobby-row ${p.alive ? '' : 'dead'} ${p.human ? 'me' : ''}`,
+      class: `lobby-row ${p.alive ? '' : 'dead'} ${p.human ? 'me' : ''} ${p.id === nextId ? 'next' : ''}`,
     },
-    h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name),
+    h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'next: ghost' : 'next') : null),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
     h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
     last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),

@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (126 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 188 tests pass, 2 skipped (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. The smarter AI (docs/ai-plan.md) is built. Nothing has been playtested by a person yet.
+> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (126 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 190 tests pass, 2 skipped (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. The smarter AI (docs/ai-plan.md) is built. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
@@ -84,7 +84,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-5. **Smarter AI: built** ([docs/ai-plan.md](docs/ai-plan.md)). The next fights are now drawn at the start of every turn. Spinda never knocks out an Alolan Rattata without Sturdy (user, 2026-12-18: too low value). Next: with the user's consent, the balance run (item 4).
+5. **Smarter AI: built** ([docs/ai-plan.md](docs/ai-plan.md)). The next fights are now drawn at the start of every turn, and the player list marks your next opponent with a pulsing red border and a NEXT tag. Briar's fight is always random (user, 2026-12-18): only the winner is chosen. Spinda never knocks out an Alolan Rattata without Sturdy (user, 2026-12-18: too low value). Next: with the user's consent, the balance run (item 4).
 6. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works

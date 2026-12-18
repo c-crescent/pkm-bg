@@ -388,6 +388,12 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .lobby-row:hover { background: var(--panel2); }
 .lobby-row.me { border-color: #6d9ef0; }
 .lobby-row.dead { opacity: .45; }
+/* Your next opponent: a red border that pulses gently. */
+.lobby-row.next { border-color: #e0524f; box-shadow: 0 0 0 1px #e0524f inset; animation: next-pulse 2.4s ease-in-out infinite; }
+.lobby-row.next.dead { opacity: .8; }
+@keyframes next-pulse { 50% { box-shadow: 0 0 10px 1px rgba(224, 82, 79, .55), 0 0 0 1px #e0524f inset; } }
+@media (prefers-reduced-motion: reduce) { .lobby-row.next { animation: none; } }
+.next-tag { margin-left: 6px; padding: 0 5px; border-radius: 4px; background: #e0524f; color: #fff; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; vertical-align: 1px; }
 .lobby-name { font-weight: 600; font-size: 13px; }
 .lobby-meta, .lobby-last { font-size: 11px; color: var(--muted); }
 .lobby-health { --s: 36px; grid-area: 1 / 2 / span 3; align-self: center; width: calc(var(--s) * 2 + 3px); }
@@ -613,6 +619,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .dex-list .row { gap: 12px 8px; padding-top: 12px; }
   .lobby-row { grid-template-columns: minmax(0, 1fr); padding: 0 5px; margin-bottom: 0; min-height: 0; }
   .lobby-name { font-size: 11px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-tag { display: none; }
   .lobby-health { --s: 17px; grid-area: auto; }
   .hand, .field { border-radius: 10px; }
   .shop, .board, .hand { flex-direction: row; padding: 3px 6px 3px 3px; }

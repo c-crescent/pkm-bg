@@ -150,7 +150,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 - [x] **3. A plan for each active skill.** The fixed list becomes one entry per trainer: when to use the skill, on what, and how much ₽ to keep back for it.
   - [x] Cynthia: Amulet Coin first, before any buy, on turns 1, 2 and 3. After that, only with ₽ left over that can't buy anything (user, 2026-12-18; built).
   - [x] Nemona: Copycat at the start of the turn, before buying, when the last opponent's field has a copy that completes a pair or triple, or beats the Mart. Otherwise skip it.
-  - [x] Briar: simulate the fights she could bet on with both fields, and bet on the likelier winner, in the fight she's surest about.
+  - [x] Briar: simulate the fight she bets on with both fields, and bet on the likelier winner. **The fight is always random** (user, 2026-12-18): the bet is only on who wins, for the AI and the player alike.
   - [x] Nessa: lean toward Atk until the field reaches 30 Atk, then use the skill every turn.
   - [x] Karen: Sturdy on the Pokémon most likely to die early: the one with Taunt, or the first attacker.
   - [x] Mela: Starfire whatever is worth the most over its normal price.
@@ -176,6 +176,16 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 | 4. Passive trainers | 4.34 vs 4.66 |
 | 4b. Counters (also changes the random draws) | 4.41 vs 4.59 |
 | 5. Level curve | 4.31 vs 4.69; seeds 101–200: 4.27 vs 4.73 |
+| Build play (below) | 4.23 vs 4.77; seeds 101–200: 4.19 vs 4.81 |
+
+**Build play, scored (user, 2026-12-18):**
+- Bucks: a Deerling on the field is sell fodder once the AI leans Bucks, so it sells one for each new Deerling (Runaway buffs the field) and stays on Badge 2 until turn 8.
+- Palkia: with a Palkia on the field, cheap Water Pokémon (Badge 1–2, no TM, no evolution) are sell fodder once played.
+- Overflow: while the field has room, any Pokémon card is worth +4, so the field fills to 7.
+- Recoil budget: unless Vulpix or Ninetales undoes it, the AI takes at most a third of its life above 8 in Recoil each turn (at least 1), and never goes within 4 of 0.
+- Lucario: Gems go on Lucario first (it passes each on).
+
+**A build is complete** when every core slot holds the card itself, on the field or in the hand; an earlier stage (Darumaka for Darmanitan) counts as part progress only.
 
 **Per trainer, 200 games can't tell:** each trainer gets about 40 games a side, and the same trainer moved by up to 2 places between runs that changed little (Lusamine −1.24, then +0.83). Every run flagged 1–5 trainers as worse, a different set each time.
 

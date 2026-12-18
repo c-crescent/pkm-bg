@@ -21,7 +21,7 @@ const CHEAP_ITEMS = ['Potion', 'X Attack', 'Poffin', 'Poké Doll', 'Poké Toy', 
 const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tauros', 'Mystery Gift', 'Meowth', 'Delibird', 'Litleo'];
 const WATER_ECONOMY = ['Drampa', 'Shellder', 'Snorlax', 'Litleo', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Relicanth', 'Delibird', 'Meowth',
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
-const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
+export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 
 export const BUILDS: Build[] = [
   // ── Fire ──
