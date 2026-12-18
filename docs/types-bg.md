@@ -108,7 +108,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
 | 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
-| 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
+| 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Honey. | Shadowdancer (T4) |
 | 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
@@ -125,7 +125,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Open:**
 1. ~~**Battlecry** needs a better name than Send Out.~~ Settled 2026-12-18: **Debut**.
 2. ~~**Resilient** needs a rule.~~ Settled 2026-12-18: **Resilient** keeps its name. When this is attacked, it takes half the damage, rounded up. It doesn't apply to other damage.
-3. **Staff of Enrichment** ("Mart Pokémon have +2/+2 for the rest of the game") needs a Pokémon item name.
+3. ~~**Staff of Enrichment** needs a name.~~ Settled 2026-12-18: **Honey**, a Mart item: "Mart Pokémon have +2/+2 for the rest of the game."
 4. **Undo:** Vulpix and Ninetales undo Recoil only, as the current rule says, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
 5. **Volcanion's price** (Recoil 3, the same as a Pokémon's 3 money) is a guess.
 
