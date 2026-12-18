@@ -157,6 +157,13 @@ h1, h2, h3, h4 { margin: .3em 0; }
 @keyframes tick { 50% { color: #e0556a; } }
 .zone-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
 .zone-label button { text-transform: none; letter-spacing: 0; }
+/* Prankster items waiting for the next combat, beside the field's label. */
+.prank-strip { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 4px 2px 8px; border-radius: 999px; background: #e0ac2c22; border: 1px solid #e0ac2c66; text-transform: none; letter-spacing: 0; animation: fade-in .3s ease-out; }
+.prank-label { color: #ffd76a; font-weight: 700; cursor: help; }
+.prank-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 2px; border-radius: 999px; background: #0006; color: var(--text, #fff); font-weight: 700; cursor: default; }
+.prank-chip .sprite { width: 22px; height: 22px; object-fit: contain; }
+.prank-chip .sprite.missing { font-size: 13px; display: grid; place-items: center; }
+.prank-chip b { color: #ffd76a; }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
 .slot { width: 10px; align-self: stretch; }
 .drop-hot { outline: 2px dashed var(--good); outline-offset: 3px; }

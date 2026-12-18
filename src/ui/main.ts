@@ -5,7 +5,7 @@ import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type PrankItem, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -139,6 +139,24 @@ function art(sources: string[], alt: string, missing: string, cls = '') {
 }
 const sprite = (dex: number, shiny: boolean, alt: string) => art(pokemonSprite(dex, shiny), alt, alt.slice(0, 2));
 const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '💎' : '🎒', 'item-sprite');
+
+/** What a waiting Prankster item will do, in a few characters. */
+const prankShort = (x: PrankItem) => (x.item === 'X Speed' ? `+${x.atk}/+${x.hp}` : x.item === 'Thick Club' ? 'Double Atk' : 'HP → 1');
+
+/** Prankster items used this turn: each happens once, at the start of the next combat. */
+function prankStrip(p: Player): HTMLElement | null {
+  if (!p.prank.length) return null;
+  const groups: { x: PrankItem; n: number }[] = [];
+  for (const x of p.prank) {
+    const g = groups.find(o => o.x.item === x.item && o.x.atk === x.atk && o.x.hp === x.hp);
+    if (g) g.n++; else groups.push({ x, n: 1 });
+  }
+  return h('span', { class: 'prank-strip' },
+    h('span', { class: 'prank-label', title: 'Prankster items happen once, at the start of your next combat.' }, 'Next combat'),
+    groups.map(({ x, n }, i) => inspectable(
+      h('span', { class: 'prank-chip' }, itemArt(x.item), h('span', {}, prankShort(x)), n > 1 ? h('b', {}, `×${n}`) : null),
+      `prank-${i}-${x.item}`, { detail: { kind: 'item', name: x.item } })));
+}
 
 /** An amount of Pokédollars, for buttons. */
 const coin = (n: number | string) => h('span', { class: 'coin' }, `₽${n}`);
@@ -1832,6 +1850,7 @@ function recruitScreen() {
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
+      prankStrip(p),
       countsUses(p) ? h('span', { class: 'muted' }, ` · Moves and items used: ${p.counters.used ?? 0}`) : null,
       sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
