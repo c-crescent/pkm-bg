@@ -223,7 +223,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Mienshao | 2/2 | Aftermath: summon two Mienfoo, and use a Gem on each. | Glowgullet Warlord (T2) |
 | 3 | Mankey | 2/4 | Choose One: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
 | 3 | Croagunk | 5/1 | Aftermath: your Gems give an extra +1 Atk for the rest of the game. | Prickly Piper (T3) |
-| 3 | Passimian | 1/4 | Rest: use a Gem on each adjacent Pokémon. | Bannerboar (T3) |
+| 3 | Passimian | 4/4 | Rest: get a Gem Day. | Gem Rat (T3, legacy); replaced Bannerboar |
 | 3 | Hawlucha | 4/5 | Choose One: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
 | 4 | Machamp | 2/7 | Double Hit. Strike: use a Gem on each of your other Pokémon. | Bonker (T4) |
 | 4 | Gurdurr | 3/6 | Strike: get a random Choose One card. | Bramble Tunneler (T4) |
@@ -240,11 +240,13 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak; Mienfoo (token) → Mienshao. The rest don't evolve. Koraidon is Fighting's Dragon boss.
 
+**Mart item:** Gem Day: Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP.
+
 **Token:** Mienfoo is a 1/1 Fighting token with Follow Me. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 
 **Open:**
 1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Follow Me (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
-2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is a Pokémon with the Choose One keyword (today Farfetch'd, Mankey, Hawlucha and Throh); Gurdurr gets a random one from the lobby's types. Lapras's Move uses Choose One but is not a card you can get.
+2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Lapras's Move uses Choose One but is not a card you can get.
 3. **Gem rules** from the type rework (a Gem gives +1/+1; Gems used in combat last that combat) wait for review against Battlegrounds.
 
 ## Dark (Undead, draft)
