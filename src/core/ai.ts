@@ -345,10 +345,35 @@ function playHand(g: Game, p: Player): boolean {
   return acted;
 }
 
+/** Combat events: a Pokémon that reacts to them strengthens the field while it's on it. */
+const COMBAT_EVENTS = ['attack', 'dealt', 'faint', 'revived', 'summon', 'summonFull'];
+/** "Trigger an extra time" kinds that repeat in combat (Ditto, Kyogre). */
+const COMBAT_EXTRA = ['aftermath', 'strike', 'retaliate', 'prankster', 'moxie', 'combatUse'];
+/** Strengthens the field while it's on it: repeats combat triggers, or reacts to what its friends do in combat. */
+export function fieldStrengthener(u: Unit): boolean {
+  const fx = CARD_FX[u.card];
+  if (!fx) return false;
+  return (!!fx.extra && COMBAT_EXTRA.includes(fx.extra)) || !!fx.retaliate || Object.keys(fx.on ?? {}).some(k => COMBAT_EVENTS.includes(k));
+}
+
+/**
+ * Where a Pokémon goes, left (attacks first) to right (user, 2026-12-18): Charge first, then Spread, then the rest,
+ * then Aftermath, then those that strengthen the field while on it, and Taunt last.
+ */
+export function arrangeRank(u: Unit): number {
+  const k = unitKeywords(u);
+  if (k.includes('taunt')) return 5;
+  if (hasTrigger(u.card, u.taught, 'strike')) return 0;
+  if (k.includes('cleave')) return 1;
+  if (fieldStrengthener(u)) return 4;
+  if (hasTrigger(u.card, u.taught, 'aftermath')) return 3;
+  return 2;
+}
+
 function arrange(g: Game, p: Player) {
-  // Those that help their neighbours go in the middle.
-  const d = p.board.findIndex(u => u.card === 'Kangaskhan');
-  if (d >= 0 && p.board.length >= 3) g.move(p.id, d, Math.floor(p.board.length / 2));
+  // A stable sort: within a rank, the field keeps its order.
+  const want = p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || a.i - b.i).map(x => x.u);
+  want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
 // ───────────── Trainer skills (docs/ai-plan.md, step 3) ─────────────

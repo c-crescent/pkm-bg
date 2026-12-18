@@ -198,6 +198,16 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 **The AI always picks its trainer at random** (user, 2026-12-18), in sims and in real games alike. There is no trainer-preference list.
 
+## Pass 2: a harder AI (started 2026-12-18)
+
+The AI is still too easy for a human. Weak spots found: it doesn't arrange its field, leaves ₽ unspent (at most 2–4 rerolls, none below ₽4), never freezes, and fights trial combats only for close swaps on a full field.
+
+- [x] **Field arrangement** (user, 2026-12-18), left (attacks first) to right: Charge, then Spread, then the rest, then Aftermath, then Pokémon that strengthen the field while on it (Ditto, Kyogre, and any that react to combat events: Volcarona, Annihilape, Giratina, Kangaskhan…), and Taunt last. Within a group the field keeps its order. ai-duel: 4.13 vs 4.87 (before: 4.18 vs 4.82), seeds 101–200: 4.16 vs 4.84 (before: 4.20 vs 4.80).
+- [ ] Spend every ₽: reroll with what's left after the best buy, keeping back only what next turn's level needs.
+- [ ] Freeze a Mart holding a core piece, a triple's third copy, or a strong card it can't afford yet.
+- [ ] Trial fights for more decisions: close buys, levelling against buying stats on turns 3–7, item and Gem targets.
+- [ ] Maybe a Hard difficulty (GDD §9) with more trial fights and rerolls.
+
 ## Open
 
 - **Builds and their core cards:** all six types are done (2026-12-18); the plan is ready to build, starting with step 1.

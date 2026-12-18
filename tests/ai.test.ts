@@ -60,6 +60,23 @@ describe('AI build play', () => {
   });
 });
 
+describe('AI field arrangement', () => {
+  it('puts Charge first, then Spread, plain, Aftermath, field-strengtheners, and Taunt last', () => {
+    const { g, p } = newGame(1);
+    p.human = false;
+    p.gold = 0;
+    put(g, p, 'Gastly'); // Taunt
+    put(g, p, 'Ditto'); // Aftermath again: strengthens the field
+    put(g, p, 'Houndour'); // Aftermath
+    put(g, p, 'Machop'); // Charge
+    aiTurn(g, p);
+    const order = p.board.map(u => u.card);
+    expect(order.indexOf('Machop')).toBe(0);
+    expect(order.indexOf('Houndour')).toBeLessThan(order.indexOf('Ditto'));
+    expect(order.at(-1)).toBe('Gastly');
+  });
+});
+
 describe('Game.fork', () => {
   it('lets the AI buy, sell and play in a copy without touching the game', () => {
     const { g, p } = newGame(1);
