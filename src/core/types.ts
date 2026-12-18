@@ -227,7 +227,8 @@ export type CombatEvent =
   | { t: 'shield'; uid: number }
   | { t: 'faint'; uid: number }
   | { t: 'revive'; uid: number }
-  | { t: 'summon'; uid: number }
+  /** `by`: the Pokémon it comes from, which may have fainted. `ascent`: Zinnia's copy. */
+  | { t: 'summon'; uid: number; by: number; ascent?: boolean }
   | { t: 'trigger'; uid: number; what: string }
   /** Cards an effect put in the owner's hand, as they happen. */
   | { t: 'gain'; cards: HandCard[] }

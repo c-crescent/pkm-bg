@@ -575,6 +575,17 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .card.blocked { box-shadow: 0 0 0 4px #ffe680, 0 0 22px #ffe680; }
 .card.revived { box-shadow: 0 0 0 4px #b7a6ff, 0 0 22px #b7a6ff; }
 .card.triggering { box-shadow: 0 0 0 3px #b088ff, 0 0 18px #b088ffaa; }
+/* Summoned: it bursts out of the place of the Pokémon that summoned it. `risen` came back through Sturdy. */
+.card.born { z-index: 2; animation: born var(--birth-ms) var(--birth) cubic-bezier(.3, .7, .4, 1) both; }
+.card.risen { z-index: 2; animation: risen var(--birth-ms) var(--birth) ease-out both; }
+.birth, .birth i { position: absolute; pointer-events: none; }
+.birth { inset: 0; z-index: -1; display: grid; place-items: center; }
+.risen .birth { --tc: #b7a6ff; }
+.birth .rays { width: calc(var(--w) * 2.4); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 12%, transparent 45%), repeating-conic-gradient(var(--tc, #ffd76a) 0 9deg, transparent 9deg 30deg); -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%); mask: radial-gradient(circle, #000 25%, transparent 70%); animation: birth-flash var(--birth-ms) var(--birth) ease-out both; }
+.birth .ring { inset: calc(var(--w) * -.08); border-radius: calc(var(--w) * .16); border: calc(var(--w) * .05) solid var(--tc, #ffd76a); box-shadow: 0 0 calc(var(--w) * .2) var(--tc, #ffd76a); animation: birth-flash var(--birth-ms) var(--birth) ease-out both; }
+@keyframes born { 0% { transform: translate(var(--bx), var(--by)) scale(.15); filter: brightness(5); opacity: 0; } 15% { opacity: 1; } 60% { transform: scale(1.14); filter: brightness(1.6); } 80% { transform: scale(.96); filter: none; } 100% { transform: none; filter: none; opacity: 1; } }
+@keyframes risen { 0% { transform: translate(var(--bx), calc(var(--by) + 35%)) scale(.8); filter: grayscale(1) brightness(.6); opacity: 0; } 55% { transform: translateY(-6%) scale(1.06); filter: brightness(1.7); opacity: 1; } 100% { transform: none; filter: none; opacity: 1; } }
+@keyframes birth-flash { 0% { transform: scale(.3); opacity: 0; } 35% { opacity: 1; } 100% { transform: scale(1.15); opacity: 0; } }
 /* Damage taken: a burst with the number, over the card. */
 .dmg { position: absolute; inset: 0; margin: auto; width: calc(var(--w) * .9); height: calc(var(--w) * .9); display: grid; place-items: center; z-index: 3; pointer-events: none; animation: splat 1.2s both; }
 .dmg::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, #fff3a0 0 24%, #ffc428 42%, #e8620c 70%); filter: drop-shadow(0 3px 4px #000a);

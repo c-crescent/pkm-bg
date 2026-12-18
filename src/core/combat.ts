@@ -156,7 +156,7 @@ export class Combat {
         kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
       };
       this.put(u, this.spot(top));
-      this.frame({ t: 'summon', uid: u.uid }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
+      this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
       this.emit(s, { type: 'summon', unit: u });
     }
   }
@@ -174,7 +174,7 @@ export class Combat {
       kw, startKw: new Set(kw), taught: [], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
     this.put(u, this.spot(by));
-    this.frame({ t: 'summon', uid: u.uid }, `${this.name(by)} summons ${name}`);
+    this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
     this.emit(side, { type: 'summon', unit: u });
     return u;
   }

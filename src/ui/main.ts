@@ -600,6 +600,8 @@ function copyCard(el: HTMLElement, width = el.offsetWidth) {
   copy.classList.add('flying');
   clearBumps(copy);
   clearSendOut(copy);
+  copy.classList.remove('born', 'risen');
+  copy.querySelectorAll('.birth').forEach(x => x.remove());
   for (const a of ['data-key', 'data-deal', 'data-grab', 'data-slide', 'style']) copy.removeAttribute(a);
   copy.style.setProperty('--w', `${width}px`);
   return copy;
@@ -907,6 +909,29 @@ function paintSendOuts() {
       h('i', { class: 'rays' }),
       Array.from({ length: s.times }, (_, i) => h('i', { class: 'ring', style: `--n:${i * SEND_RING}ms` })),
       h('i', { class: 'half top' }), h('i', { class: 'half bottom' })));
+  }
+}
+
+// ───────────────────────── summons ─────────────────────────
+// A summoned Pokémon bursts out of the place of the one that summoned it, in a flash of its type's color, and
+// settles into its own. One that Sturdy brings back rises where it fell.
+const BIRTH = 460, BIRTH_GAP = 160;
+/** By uid, on the board or in a fight. `from` is the middle of the place it comes out of. */
+const births = new Map<number, { at: number; ms: number; from: { x: number; y: number } | null; rise: boolean }>();
+/** Set when the rows are about to change, so the next render slides the cards apart: how long that waits, in ms. */
+let parting: number | null = null;
+
+function paintBirths() {
+  const now = Date.now();
+  for (const [uid, b] of births) {
+    if (now >= b.at + b.ms) { births.delete(uid); continue; }
+    const el = ui.view === 'combat' ? fighter(0, uid) ?? fighter(1, uid) : landingEl(uid);
+    if (!el) continue;
+    const r = el.getBoundingClientRect();
+    const x = b.from ? b.from.x - r.left - r.width / 2 : 0, y = b.from ? b.from.y - r.top - r.height / 2 : 0;
+    el.classList.add(b.rise ? 'risen' : 'born');
+    el.style.cssText += `;--bx:${x}px;--by:${y}px;--birth:${b.at - now}ms;--birth-ms:${b.ms}ms`;
+    el.append(h('i', { class: 'birth', 'aria-hidden': 'true' }, b.rise ? null : h('i', { class: 'rays' }), h('i', { class: 'ring' })));
   }
 }
 
@@ -1327,18 +1352,22 @@ function cardOf(d: DragData, ref: Ref): HTMLElement | null {
   return app.querySelector<HTMLElement>(`[data-deal="slot-${(ref as { id: number }).id}"]`);
 }
 
+const slideItems = () => [...app.querySelectorAll<HTMLElement>('.row.fit > :is([data-key], [data-deal], [data-slide])')];
+const slideId = (el: HTMLElement) => el.dataset.deal ?? el.dataset.key ?? el.dataset.slide!;
+const rowSpots = () => new Map(slideItems().filter(el => el.offsetWidth).map(el => [slideId(el), el.getBoundingClientRect().left]));
 /** Makes a change to the rows, then slides every card from where it was to where it now is. */
 function slide(change: () => void) {
-  const items = () => [...app.querySelectorAll<HTMLElement>('.row.fit > :is([data-key], [data-deal], [data-slide])')];
-  const id = (el: HTMLElement) => el.dataset.deal ?? el.dataset.key ?? el.dataset.slide!;
-  const before = new Map(items().filter(el => el.offsetWidth).map(el => [id(el), el.getBoundingClientRect().left]));
+  const before = rowSpots();
   change();
-  for (const el of items()) {
+  slideFrom(before);
+}
+function slideFrom(before: Map<string, number>, delay = 0) {
+  for (const el of slideItems()) {
     for (const a of el.getAnimations()) if (a.id === 'slide') a.cancel();
-    const was = before.get(id(el));
-    if (was === undefined || !el.offsetWidth || still()) continue;
+    const was = before.get(slideId(el));
+    if (el.matches('.born, .risen') || was === undefined || !el.offsetWidth || still()) continue;
     const dx = was - el.getBoundingClientRect().left;
-    if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out', id: 'slide' });
+    if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: SLIDE, delay, fill: 'backwards', easing: 'ease-out', id: 'slide' });
   }
 }
 
@@ -1698,7 +1727,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear();
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -2120,6 +2149,8 @@ const claws = new Map<number, number>();
 /** Pokémon whose Stalwart just blocked a hit, and ones whose Toxic just worked, by uid. */
 const blocks = new Map<number, number>(), toxics = new Map<number, number>();
 const CUE = 500;
+/** Where the Pokémon that fainted in this fight stood. */
+const stood = new Map<number, { x: number; y: number }>();
 
 /**
  * The game moves on to the next turn before the fight is shown, so combat keeps the lobby, hand and
@@ -2227,12 +2258,26 @@ function playNext() {
   } else if (ev.t === 'faint') {
     // The frames from here on no longer hold these Pokémon, so stay on the one before while they go.
     const to = runEnd(i, e => e.t === 'faint');
-    for (const f of frames.slice(i, to + 1)) if (f.ev.t === 'faint') fainting.set(f.ev.uid, Date.now());
+    for (const f of frames.slice(i, to + 1)) if (f.ev.t === 'faint') {
+      const at = spotOf(fighter(0, f.ev.uid) ?? fighter(1, f.ev.uid));
+      if (at) stood.set(f.ev.uid, at);
+      fainting.set(f.ev.uid, Date.now());
+    }
     render();
-    later(FAINT, () => { fainting.clear(); ui.frame = to; render(); later(220, playNext); });
+    later(FAINT, () => { fainting.clear(); ui.frame = to; parting = 0; render(); later(220, playNext); });
   } else if (isImpact(ev)) {
     land(i, runEnd(i, isImpact));
     later(520, playNext);
+  } else if (ev.t === 'summon' || ev.t === 'revive') {
+    const by = ev.t === 'summon' ? ev.by : ev.uid;
+    if (!still()) births.set(ev.uid, { at: Date.now(), ms: BIRTH / ui.speed, from: spotOf(fighter(0, by) ?? fighter(1, by)) ?? stood.get(by) ?? null, rise: ev.t === 'revive' });
+    ui.frame = i;
+    parting = 0;
+    render();
+    const ascent = ev.t === 'summon' && ev.ascent;
+    if (ascent) announce('Dragon Ascent');
+    // Several from one Pokémon come out in quick succession.
+    later(ascent ? 1200 : frames[i + 1]?.ev.t === 'summon' ? BIRTH_GAP : BIRTH + 60, playNext);
   } else if (ev.t === 'gain') {
     ui.frame = i;
     render();
@@ -2279,7 +2324,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -2412,6 +2457,8 @@ function overScreen() {
 const AFTER_FIGHT = 1600;
 function render() {
   const old = measureFar();
+  const part = parting, spots = part === null ? null : rowSpots(); // Before the next screen is built, like the far cards.
+  parting = null;
   let view: HTMLElement;
   switch (ui.view) {
     case 'title': view = titleScreen(); break;
@@ -2424,6 +2471,8 @@ function render() {
   const swapped = planTransition(view, old);
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
+  paintBirths();
+  if (spots && !swapped) slideFrom(spots, part!);
   noticeStats();
   paintSendOuts();
   paintLights();
