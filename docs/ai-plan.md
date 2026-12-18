@@ -184,6 +184,8 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 - Overflow: while the field has room, any Pokémon card is worth +4, so the field fills to 7.
 - Recoil budget: unless Vulpix or Ninetales undoes it, the AI takes at most a third of its life above 8 in Recoil each turn (at least 1), and never goes within 4 of 0.
 - Lucario: Gems go on Lucario first (it passes each on).
+- Hunting the last piece: when the top build lacks one core slot that the Mart can offer at its badge, the AI rerolls up to 10 times a turn, and skips items and replacing Pokémon (it still fills an open field) unless a card scores 24+. ai-duel: placement level (4.26 vs 4.74, seeds 101: 4.25 vs 4.75), builds finished 223 and 227 of 800 games against 201–205. Skipping every ordinary buy measured worse (4.33).
+- Taunie and Bea's Discovers already pick by the same score, builds included, so a Discovered core card leads the plan like a bought one.
 
 **A build is complete** when every core slot holds the card itself, on the field or in the hand; an earlier stage (Darumaka for Darmanitan) counts as part progress only.
 

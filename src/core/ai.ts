@@ -441,6 +441,18 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   return Math.min(6, t);
 }
 
+/**
+ * Hunting the last piece: the top build lacks one core slot, and the Mart can offer it now (the card, or an
+ * earlier stage, at the AI's badge or lower). The AI then rerolls more to find it.
+ */
+function hunting(g: Game, p: Player): boolean {
+  const top = planOf(g, p);
+  if (!top || top.done || top.progress < 0.5) return false;
+  const owned = ownedUnits(g, p);
+  const missing = top.build.core.filter(sl => !sl.some(n => owned.some(u => u.card === n)));
+  return missing.length === 1 && missing[0].some(n => [n, ...earlier(n)].some(c => card(c).badge <= p.badge));
+}
+
 /** Never level if it leaves no ₽ to fill an empty field. */
 const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
 
@@ -453,6 +465,7 @@ export function aiTurn(g: Game, p: Player) {
   const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);
   let rerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
+  const hunt = hunting(g, p);
   for (let guard = 0; guard < 60; guard++) {
     playHand(g, p);
     if (!p.alive) return;
@@ -478,7 +491,9 @@ export function aiTurn(g: Game, p: Player) {
     if (starfire(g, p, opts)) { if (!p.alive) return; continue; }
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
-    const pick = affordable.find(o => (o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + replaceMargin(p) || o.score > 25));
+    // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
+    const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
+    const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + replaceMargin(p) || o.score > 25));
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
@@ -497,7 +512,7 @@ export function aiTurn(g: Game, p: Player) {
     const price = g.rerollPrice(p);
     const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
     if (price === 'recoil' && !burns) break;
-    if (p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < maxRerolls && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
+    if (p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow ? 10 : maxRerolls) && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }
