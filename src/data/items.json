@@ -221,7 +221,7 @@
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Choose a friendly Pokémon. Give all your Pokémon that share a type with it +2/+2."
+  "text": "Choose a friendly Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2."
  },
  {
   "name": "Tomb Turning",

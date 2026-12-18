@@ -216,8 +216,8 @@ const tideNow = (atk: number, hp: number) => (counter: (key: string) => number) 
 /** Kecleon and Quaquaval: Badge 1, one more for every turn this has started on your field, up to 6. */
 const climb = (lvl: number) => Math.min(6, 1 + lvl);
 const improve: Fx = c => { if (c.progress(c.self, 'lvl', 0) < 5) c.progress(c.self, 'lvl', 1); };
-/** Queen's Command: your Pokémon +3/+3, and your Water Pokémon another +3/+3. */
-const queensCommand = (c: Ctx) => times(c.m, () => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); });
+/** Muddy Water (Battlegrounds' Queen's Command): your Pokémon +3/+3, and your Water Pokémon another +3/+3. */
+const muddyWater = (c: Ctx) => times(c.m, () => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); });
 /** Nature Power: every friendly Pokémon and every Pokémon in the current Mart that shares a type with `u` gets +2/+2 (Normal counts). */
 const naturePower = (c: Ctx, u: FxUnit | undefined, k = 1) => {
   if (!u) return;
@@ -406,7 +406,7 @@ export const CARD_FX: Record<string, CardFx> = {
     on: { attack: (c, ev) => { if (c.is(ev.unit, 'Water') && c.limit('greninja', 3 * c.m)) useMoveFx(c, 'Frogadier', ev.unit, 1); } },
     now: counter => `Deep Blues now give +${deepBlues(counter)}/+${deepBlues(counter)}.`,
   },
-  'Tapu Fini': { debut: c => queensCommand(c), aftermath: c => queensCommand(c), strike: c => queensCommand(c) },
+  'Tapu Fini': { debut: c => muddyWater(c), aftermath: c => muddyWater(c), strike: c => muddyWater(c) },
   Palkia: { on: { play: onPlay(['Water'], c => { const k = tide(c.counter) * c.m; c.buff(c.self, k, k); }) }, now: tideNow(1, 1) },
 
   // ───────────── Grass: the Mart grows, payoffs for playing and selling ─────────────

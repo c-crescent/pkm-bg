@@ -254,7 +254,7 @@ describe('Fire', () => {
 });
 
 describe('Water', () => {
-  it("Tapu Fini's Debut uses Queen's Command: +3/+3, and Water another +3/+3", () => {
+  it("Tapu Fini's Debut uses Muddy Water: +3/+3, and Water another +3/+3", () => {
     const { g, p } = newGame();
     const w = put(g, p, 'Totodile'), f = put(g, p, 'Charmander');
     give(g, p, 'Tapu Fini');

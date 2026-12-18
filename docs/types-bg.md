@@ -170,7 +170,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 Moves and items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your Moves and items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
-| 6 | Tapu Fini | 3/3 | Debut, Aftermath and Strike: use Queen's Command. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
+| 6 | Tapu Fini | 3/3 | Debut, Aftermath and Strike: use Muddy Water. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
 | 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game. | Groundbreaker (T6) |
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.

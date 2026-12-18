@@ -95,6 +95,30 @@
 | Itemfinder | Saloon's Finest | 2 | Refresh the Mart with Mart items. |
 | Ability Capsule | Unmasked Identity | 3 | Discover a new trainer skill. It replaces your current one. |
 | False Swipe | Upper Hand | 3 | Prankster: set a random enemy Pokémon's HP to 1. (Once, at the start of your next combat.) |
+| Muddy Water · Water | Queen's Command | 2 | Give your Pokémon +3/+3. Give your Water Pokémon another +3/+3. (Moved from Badge 6; Tapu Fini uses it.) |
+
+### Badge 6 (approved)
+
+| Item | Battlegrounds | Cost | Text |
+|---|---|---|---|
+| Exp. Candy XL | Azerite Empowerment | 4 | Give your Pokémon +2/+2 twice. |
+| Cell Battery · Electric | Dragonstorm | 3 | Give your Electric Pokémon "Rest: gain +2/+2." |
+| Shiny Charm | Eyes of the Earth Mother | 5 | Choose a friendly Pokémon of Badge 4 or lower. Make it Shiny (no Present). |
+| Poké Flute | Lost Staff of Hamuul | 2 | Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it. |
+
+### Final count
+
+| Badge | Items | Neutral | Gated |
+|---|---|---|---|
+| 1 | 8 | 8 | 0 |
+| 2 | 8 | 8 | 0 |
+| 3 | 16 | 11 | 5 (Flying ×5) |
+| 4 | 16 | 7 | 9 (Grass ×3, Ground ×2, Fighting, Bug, Steel, Dark) |
+| 5 | 14 | 11 | 3 (Psychic, Fire, Water) |
+| 6 | 4 | 3 | 1 (Electric) |
+| **All** | **66** | **48** | **18** |
+
+In the MVP lobby: **55** (48 neutral, plus Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water). Gem Day stays as an item only Pokémon give.
 
 **Removed (user):** Golden Touch (Rare Candy takes its place) and Wave of Gold. **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) went to Badge 6, then to Badge 5 (user).
 
