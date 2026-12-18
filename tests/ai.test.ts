@@ -89,6 +89,21 @@ describe('AI spending', () => {
   });
 });
 
+describe('AI levelling by trial turns', () => {
+  it("plays its trial turns in forks without touching the other players", () => {
+    const { g, p } = newGame(1);
+    p.human = false;
+    for (const q of g.players) if (q !== p) { put(g, q, 'Machop'); put(g, q, 'Gastly'); }
+    put(g, p, 'Bulbasaur');
+    p.gold = 10;
+    p.badgeCost = 5;
+    const others = () => JSON.stringify(g.players.filter(q => q !== p).map(q => [q.board, q.hand, q.gold, q.shop, q.hp]));
+    const before = others();
+    aiTurn(g, p);
+    expect(others()).toBe(before);
+  });
+});
+
 describe('Game.fork', () => {
   it('lets the AI buy, sell and play in a copy without touching the game', () => {
     const { g, p } = newGame(1);

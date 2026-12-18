@@ -1,6 +1,6 @@
 /**
  * Normal-difficulty heuristic AI (GDD §9). It scores shop options on tempo (stats for the badge),
- * type synergy with the board, evolution progress and economy, then buys, plays and levels on a curve.
+ * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
 import { RULES, card, item } from './data';
 import { CARD_FX, ITEM_FX, type CardFx } from './effects';
@@ -517,13 +517,54 @@ function fieldPower(g: Game, p: Player, foes: Player[]): number {
  * Debut and buff, and both fields fight the same opponents. Clear calls skip the fights.
  */
 function swapWorth(g: Game, p: Player, base: number, act: (f: Game, fp: Player) => boolean): boolean {
-  if (Math.abs(base) > 12) return base > 0;
+  if (Math.abs(base) > 12 || forks > 0) return base > 0; // In a trial turn, the scores alone.
   const foes = trialFoes(g, p);
   const fork = g.fork(p.id);
   if (!foes.length || !fork) return base > 0;
   if (!act(fork.g, fork.p)) return false;
   resolvePending(fork.g, fork.p);
   return base + 1.5 * (fieldPower(fork.g, fork.p, foes) - currentPower(g, p, foes)) > 0;
+}
+
+// ───────────── Levelling by trial turns ─────────────
+
+/** Trial turns running (forked turns don't fork again, and use scores alone for swaps). */
+let forks = 0;
+/** Fork players told not to level in their trial turn. */
+const noLevel = new WeakSet<Player>();
+/**
+ * How much trial-fight damage each badge is worth giving up at full life (index: the badge it reaches, 2–6);
+ * it shrinks as life drops. Each level is tuned on its own in ai-duel (2026-12-18): only Badge 4 measured
+ * differently, at 0 (level to it only when that costs nothing in the trial fights). A negative worth leaves that level to the curve.
+ */
+const LEVEL_WORTH = [0, 0, 2, 2, 0, 2, 2];
+
+/** Whether trial turns decide the level, unless a trainer or build sets its own (Dawn, Erika, Bucks). */
+function levelTrials(g: Game, p: Player): boolean {
+  if (forks > 0 || LEVEL_WORTH[p.badge + 1] < 0) return false;
+  if (p.skill === 'Dawn' || p.skill === 'Erika') return false;
+  const pl = planOf(g, p);
+  return !(pl?.build.id === 'bucks' && (pl.done || pl.progress >= 0.5));
+}
+
+/**
+ * Level now, or buy with the ₽ instead? Both turns are played out in forks of the game, and both fields fight the
+ * same opponents. A badge pays later, so the AI levels unless that costs more damage than it's worth now.
+ */
+function levelByTrial(g: Game, p: Player): boolean | null {
+  const foes = trialFoes(g, p);
+  const a = g.fork(p.id), b = g.fork(p.id);
+  if (!foes.length || !a || !b) return null;
+  forks++;
+  try {
+    if (!a.g.buyBadge(a.p.id).ok) return null;
+    noLevel.add(a.p); noLevel.add(b.p);
+    aiTurn(a.g, a.p); aiTurn(b.g, b.p);
+    if (!a.p.alive || !b.p.alive) return null;
+    const loss = fieldPower(b.g, b.p, foes) - fieldPower(a.g, a.p, foes);
+    const life = p.hp + p.armor;
+    return loss <= LEVEL_WORTH[p.badge + 1] * Math.max(0, life - 8) / (RULES.startHp - 8);
+  } finally { forks--; }
 }
 
 /** The current field's power, kept while the field and the foes stay the same. */
@@ -584,15 +625,19 @@ export function aiTurn(g: Game, p: Player) {
   if (!p.alive) return;
   const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);
   let rerolls = 0, spareRerolls = 0;
+  /** Trial turns' answer: level now, or not this turn. Null until asked; a fork's turn is told not to level. */
+  let trialLevel: boolean | null = noLevel.has(p) ? false : null;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
   const hunt = hunting(g, p);
   for (let guard = 0; guard < 60; guard++) {
     playHand(g, p);
     if (!p.alive) return;
-    // Level up on the curve, or when it is free.
+    // Level up on the curve, or when it is free; on turns 3–7, trial turns decide instead (once a turn).
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
-    if (p.badge < 6 && canLevel(g, p) && (p.badgeCost === 0 || (p.badge < target && p.gold >= p.badgeCost))) {
-      if (g.buyBadge(p.id).ok) continue;
+    const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost;
+    if (affords && p.badgeCost > 0 && trialLevel === null && levelTrials(g, p)) trialLevel = levelByTrial(g, p);
+    if (affords && (p.badgeCost === 0 || (trialLevel ?? p.badge < target))) {
+      if (g.buyBadge(p.id).ok) { if (trialLevel) trialLevel = false; continue; }
     }
     // Best shop option.
     const opts: { kind: 'unit' | 'item'; i: number; score: number; cost: number }[] = [];
