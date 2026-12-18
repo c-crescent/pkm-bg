@@ -91,14 +91,9 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Fire (Demons, draft)
 
-21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms; an evolution keeps its earlier stages' text.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms. Revised 2026-12-18 for the new evolution rule: each evolution has only its own effect.
 
-**Evolution rule, revised 2026-12-18 (user):** an evolution never has less Atk or HP than its previous stage, and its effect may be entirely different. The texts below were written under the old rule (an evolution keeps its earlier stages' text) and wait for a decision.
-
-**Line rules found while mapping under the old rule (user):**
-- A line is either all **cycle** cards (played for their effect, then sold) or all **board** cards (kept on the board). Never both.
-- A line never triggers its own payoff: it doesn't both pay Recoil and pay off from it.
-- A card shouldn't carry too much: Skeledirge's line was replaced for having three effects.
+**Evolution rule (revised 2026-12-18, user):** an evolution never has less Atk or HP than its previous stage, and its effect may be entirely different. The three line rules found under the old rule (all cycle or all board, never trigger its own payoff, not too much text) came from evolutions keeping their earlier text, so they no longer apply. The pairings below were made under them and still meet the stats rule.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -107,24 +102,24 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
 | 2 | Numel | 3/2 | Send Out: a friendly Fire Pokémon Consumes a Mart Pokémon. | The user's card |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
-| 3 | Charmeleon | 4/3 | Charmander's text. Your first 2 rerolls each turn cost Recoil 1 instead of money. | Malchezaar (T3) |
-| 3 | Darmanitan | 4/4 | Resilient. After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
+| 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of money. | Malchezaar (T3) |
+| 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
 | 3 | Oricorio (Baile Style) | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
 | 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
-| 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it, gain +2 HP and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
-| 4 | Pyroar | 4/4 | Litleo's text. Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
+| 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
+| 4 | Pyroar | 4/4 | Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Torkoal | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
 | 4 | Turtonator | 6/3 | Has +1/+2 for each damage you've taken this game, wherever it is. | Pain Promoter (T4) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
-| 5 | Charizard | 5/5 | Charmeleon's text. Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
+| 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
-| 5 | Camerupt | 5/5 | Numel's text. Send Out and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
+| 5 | Camerupt | 5/5 | Send Out and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of money. | The user's card |
-| 6 | Volcarona | 5/6 | Larvesta's text. After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
+| 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
 
-**Lines:** Charmander → Charmeleon → Charizard (board, Recoil payers); Litleo → Pyroar (cycle); Numel → Camerupt (cycle); Vulpix → Ninetales (board); Darumaka → Darmanitan (board); Larvesta → Volcarona (board). The rest don't evolve. Turtonator (Badge 4) and Reshiram (Badge 6) are Fire's Dragon bosses.
+**Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. The rest don't evolve. Turtonator (Badge 4) and Reshiram (Badge 6) are Fire's Dragon bosses.
 
 **Open:**
 1. **Battlecry** needs a better name than Send Out (user).
@@ -133,6 +128,41 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 4. **Undo:** Vulpix and Ninetales undo Recoil only, as the current rule says, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
 5. **Volcanion's price** (Recoil 3, the same as a Pokémon's 3 money) is a guess.
 
-## Water (Naga, next)
+## Water (Naga, draft)
 
-Core: Spellcraft (Moves) and a game-long count of spells cast. 21 cards at 2-3-4-5-4-3, Dragon bosses included. Waiting for the user's mechanic list.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (all from the legacy file) or the user's card. Spellcraft is the game's **Move**: you get the Move card each turn, and what it gives lasts until your next turn. "Spells you've cast this game" is Water's count of Moves and items used.
+
+**Builds (user):** the Deep Blue cards share the Greninja line, the Critter Wrangler build is the Feraligatr line, and Thaumaturgist, Warden of Old and Showy Cyclist stay on separate cards.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Follow Me. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
+| 1 | Totodile | 1/4 | Move: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
+| 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Thaumaturgist (T2) |
+| 2 | Shellder | 4/3 | Send Out: get a Coin. | Shell Collector (T2) |
+| 2 | Wailmer | 2/5 | The first Move used on this each turn is permanent. | Lava Lurker (T2) |
+| 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
+| 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
+| 3 | Quaxwell | 2/3 | Strike: get a random Move. This uses a copy of it, on itself if it can. | Profound Thinker (T3) |
+| 3 | Relicanth | 2/2 | Move: gain 1 money. | Warden of Old (T3) |
+| 4 | Feraligatr | 4/6 | Whenever you use a card on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
+| 4 | Wailord | 6/7 | Once per turn, when a Move is used on this, get a new copy of it. | Zesty Shaker (T4) |
+| 4 | Delibird | 3/3 | Move: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
+| 4 | Lapras | 4/4 | Move: choose one: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
+| 4 | Alomomola | 5/1 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
+| 5 | Quaquaval | 4/5 | Move: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
+| 5 | Cloyster | 4/6 | Follow Me. Move: give a Pokémon Stalwart. | Glowscale (T5) |
+| 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Showy Cyclist (T5) |
+| 5 | Kyogre | 2/7 | Your Moves and items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
+| 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
+| 6 | Tapu Fini | 4/9 | Rest: use Natural Blessing on adjacent Pokémon. | Fauna Whisperer (T6) |
+| 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Groundbreaker (T6) |
+
+**Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
+
+**Open:**
+1. **Coin** (Battlegrounds' Tavern Coin: "gain 1 money") needs a Pokémon name.
+2. **Deep Blues** ("give a Pokémon +2/+2 until next turn; improve your future Deep Blues") doesn't say by how much it improves. +1/+1 is a guess.
+3. **Natural Blessing** is a Battlegrounds Tavern spell: "choose a Pokémon; give all Pokémon that share a type with it +2/+2".
+4. **"Improved by every 3 spells"** doesn't say by how much. +1/+1 each time is a guess (Thaumaturgist, Showy Cyclist, Groundbreaker).
+5. **Feraligatr** says "a card" where Critter Wrangler says "a spell", so Moves, items and Gems all count.
