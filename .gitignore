@@ -7,3 +7,6 @@ node_modules/
 dist/
 balance-runs/
 public/sprites/
+
+# Bundled simulation scripts (npm run sim, ai-duel, balance)
+.sims/

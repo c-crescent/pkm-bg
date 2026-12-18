@@ -10,14 +10,15 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "sim": "tsx scripts/sim.ts",
-    "ai-duel": "tsx scripts/ai-duel.ts",
-    "balance": "tsx scripts/balance.ts",
+    "sim": "esbuild scripts/sim.ts --bundle --platform=node --format=esm --outfile=.sims/sim.mjs --log-level=warning && node .sims/sim.mjs",
+    "ai-duel": "esbuild scripts/ai-duel.ts --bundle --platform=node --format=esm --outfile=.sims/ai-duel.mjs --log-level=warning && node .sims/ai-duel.mjs",
+    "balance": "esbuild scripts/balance.ts --bundle --platform=node --format=esm --outfile=.sims/balance.mjs --log-level=warning && node .sims/balance.mjs",
     "sprites": "tsx scripts/fetch-sprites.ts",
     "preview": "vite preview"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
     "sharp": "^0.35.6",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
