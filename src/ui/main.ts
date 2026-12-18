@@ -624,6 +624,24 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   };
 }
 
+/** Magnet Pull: the copy slides beneath its target and is gone, and the target thumps as it takes it in. */
+function slideUnder(from: ReturnType<typeof liftCard>, uid: number) {
+  const el = landingEl(uid);
+  if (!from || !el) return;
+  const r = el.getBoundingClientRect();
+  const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
+  holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); // What the merge gives shows once it is in.
+  // Inside the board's row and before the target, it is painted under it; its z-index is lowered from the flying card's 15.
+  from.ghost.style.zIndex = '0';
+  el.before(from.ghost);
+  from.ghost.animate([
+    { transform: 'none', opacity: 1 },
+    { transform: `translate(${dx * .9}px, ${dy * .9}px) scale(${el.offsetWidth / from.w})`, opacity: 1, offset: .8 },
+    { transform: `translate(${dx}px, ${dy}px) scale(${el.offsetWidth / from.w * .9})`, opacity: 0 },
+  ], { duration: FLIGHT * 1.2, easing: 'ease-in', fill: 'forwards' }).onfinish = () => from.ghost.remove();
+  el.animate([{ transform: 'none' }, { transform: 'none', offset: .7 }, { transform: 'scale(1.08)', offset: .85 }, { transform: 'none' }], { duration: FLIGHT * 1.2 });
+}
+
 /** Buys from the shop, and flies the card into the hand. */
 function buy(kind: 'shop' | 'itemShop', i: number) {
   const slot = kind === 'shop' ? me().shop[i] : me().itemShop[i];
@@ -1084,7 +1102,7 @@ function probeUnit(): Unit {
   return { uid: -1, card: '', atk: 0, hp: 0, shiny: false, kw: [], taught: [], copies: {}, prog: {}, done: {}, temp: { atk: 0, hp: 0, kw: [] } };
 }
 
-function startPlay(handIdx: number, pos?: number) {
+function startPlay(handIdx: number, pos?: number, merge?: Unit) {
   const p = me();
   const hc = p.hand[handIdx];
   if (!hc) return;
@@ -1092,12 +1110,8 @@ function startPlay(handIdx: number, pos?: number) {
   ui.selected = null;
   const others = p.hand.some((c, i) => i !== handIdx && !g().isBoxed(c));
   if (hc.kind === 'unit') {
-    // Magnet Pull: it can join a friendly Pokémon instead of taking a slot.
-    const magnet = g().magnetTargets(p, hc.unit);
-    if (magnet.length) {
-      const full = p.board.length >= RULES.boardSize;
-      return runFlow({ kind: 'unit', handIdx, args: { pos }, steps: ['target'], label: `${hc.unit.card} (Magnet Pull: choose a Pokémon to merge onto)`, valid: u => magnet.includes(u), optional: full ? undefined : 'Play it on its own' });
-    }
+    // Magnet Pull: dropped just left of a Pokémon it can join, it merges onto it and takes no slot. Anywhere else it is a normal card.
+    if (merge) return runFlow({ kind: 'unit', handIdx, args: { target: merge.uid }, steps: [], label: hc.unit.card, valid: () => false });
     if (p.board.length >= RULES.boardSize) return toast('Field is full (7). Sell a Pokémon first.');
     const fx = CARD_FX[hc.unit.card];
     const ctx = g().ctx(p, hc.unit, 1);
@@ -1170,6 +1184,8 @@ function finishFlow(f: Flow) {
     if (f.args.target !== undefined) fly(from, f.args.target, true);
     return;
   }
+  // Magnet Pull: the card never reached the board, it slid under its target.
+  if (f.args.target !== undefined && !me().board.some(u => u.uid === hc.unit.uid)) return slideUnder(from, f.args.target);
   // If it evolved on arrival, the card lands on what it turned into.
   const landed = me().board.find(u => u.uid === hc.unit.uid) ?? me().board.find(u => !before.has(u.uid));
   const sent = sendOuts.get(hc.unit.uid);
@@ -1274,6 +1290,14 @@ const boardRow = () => app.querySelector<HTMLElement>('.field > .board .board-ro
 const boardCards = (row: HTMLElement) => [...row.querySelectorAll<HTMLElement>(':scope > .card:not(.held):not(.gap)')];
 const clearGap = () => app.querySelectorAll('.gap, .gap-slot').forEach(x => x.remove());
 
+/** Magnet Pull: the Pokémon a hand card would merge onto if let go at this gap, which is the one just to the right of it. */
+function magnetAt(handIdx: number, gap: number | null): Unit | null {
+  const hc = me().hand[handIdx];
+  if (gap === null || hc?.kind !== 'unit' || g().isBoxed(hc)) return null;
+  const onto = me().board[gap];
+  return onto && g().magnetTargets(me(), hc.unit).includes(onto) ? onto : null;
+}
+
 /** Takes held and gliding cards out of the rows as drawn. Every render needs it again. */
 function applyHeld() {
   clearGap();
@@ -1283,7 +1307,9 @@ function applyHeld() {
   el?.classList.add('held');
   if (press.d.from === 'board') el?.nextElementSibling?.classList.add('held'); // The spacer goes with it.
   const row = boardRow();
-  if (row && gapAt !== null) {
+  const magnet = press.d.from === 'hand' ? magnetAt(press.d.idx, gapAt) : null;
+  if (row && magnet) boardCards(row)[gapAt!]?.classList.add('magnetized'); // The cards stay put: it merges instead of taking a slot.
+  else if (row && gapAt !== null && boardCards(row).length < RULES.boardSize) {
     const next = boardCards(row)[gapAt] ?? null;
     row.insertBefore(h('div', { class: 'card gap' }), next);
     row.insertBefore(h('div', { class: 'slot gap-slot' }), next);
@@ -1300,7 +1326,6 @@ function gapUnder(e: PointerEvent): number | null {
   const row = boardRow();
   if (!unit || !row || !document.elementFromPoint(e.clientX, e.clientY)?.closest('.field > .board')) return null;
   const cards = boardCards(row), k = cards.length;
-  if (k >= RULES.boardSize) return null;
   if (!k) return 0;
   const spacer = row.querySelector<HTMLElement>(':scope > .slot:not(.held):not(.gap-slot)')!;
   const pitch = cards[0].offsetWidth + spacer.offsetWidth + 2 * parseFloat(getComputedStyle(row).columnGap);
@@ -1541,7 +1566,7 @@ document.addEventListener('drop', e => {
 let dropPos: number | null = null;
 function dropOnBoard(d: DragData) {
   if (d.from === 'board') { if (dropPos !== null) act(g().move(0, d.idx, dropPos)); return; }
-  if (d.from === 'hand') return startPlay(d.idx, dropPos ?? undefined);
+  if (d.from === 'hand') return startPlay(d.idx, dropPos ?? undefined, magnetAt(d.idx, dropPos) ?? undefined);
 }
 
 // ───────────────────────── screens ─────────────────────────

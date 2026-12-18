@@ -19,6 +19,7 @@
 - Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed
+- Magnet Pull is now played by dragging: hold the card just left of a Pokémon it can join and that Pokémon crackles with static; let go and the card slides under it and merges. Dropped anywhere else, or clicked, it is a normal card that takes a slot. Dragging works with a full field too, since a merge needs no slot.
 - Zarude's Training now puts Jungle Healing in your hand instead of using it at once. Play it when you want the lasting Mart buff to start.
 - Type: Null replaces Audino: same Badge 2 card, and three of them evolve into Silvally.
 - Munchlax now evolves into Snorlax: three Munchlax make a Snorlax.
