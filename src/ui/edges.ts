@@ -10,7 +10,7 @@ import type { TriggerKind } from '../core/effects';
 import { hasTrigger } from '../core/units';
 import { KEYWORD_NAMES, type Keyword, type Taught } from '../core/types';
 
-type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'cleave' | 'shield';
+type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'shield';
 type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
 
 /** These share one emblem. The card's text says which it is. */
@@ -39,8 +39,6 @@ const EDGES: Record<Edge, string> = {
     + `<path d="M0,36 C-5,30 -2,24 -6,15 C-3,14 -3,8 -5,3 C0,3 0,-2 0,-7 C5,-3 9,-2 14,-7 C16,-3 20,-1 26,0 H10 Q0,0 0,10 Z" fill="#dccfff"/>`),
   doubleAttack: bothSides(['M16,50 H-2 C-13,50 -14,62 -5,62 C1,62 1,55 -4,56', 'M20,68 H2 C-15,68 -15,83 -5,83 C2,83 2,75 -4,76'].map(d =>
     `<path d="${d}" fill="none" ${INK} stroke-width="7.5"/><path d="${d}" fill="none" stroke="#c9f6ff" stroke-width="3.8" stroke-linecap="round"/>`).join('')),
-  cleave: bothSides(`<path d="M8,78 C-8,82 -17,96 -15,114 C-9,103 0,99 10,99 Z" fill="#ff5a3c" ${INK} stroke-width="3.5" paint-order="stroke"/>`
-    + `<path d="M8,78 C-8,82 -17,96 -15,114 C-11,99 -3,90 9,87 Z" fill="#ffe3d6"/>`),
   shield: '',
 };
 
@@ -72,7 +70,7 @@ function layer(kind: Edge | Emblem, cls: string, svg: string): HTMLElement {
 /** Everything lasting about this Pokémon, drawn back to front. */
 export function edgeEffects(name: string, kws: Keyword[], taught: readonly Taught[] = []): HTMLElement[] {
   const has = (k: TriggerKind) => hasTrigger(name, taught, k);
-  const out = (['taunt', 'revive', 'doubleAttack', 'cleave', 'shield'] as const).filter(k => kws.includes(k)).map(k => layer(k, 'edge', EDGES[k]));
+  const out = (['taunt', 'revive', 'doubleAttack', 'shield'] as const).filter(k => kws.includes(k)).map(k => layer(k, 'edge', EDGES[k]));
   const emblems: Emblem[] = [];
   if (kws.includes('poisonous')) emblems.push('poisonous');
   if (has('aftermath')) emblems.push('aftermath');
@@ -89,7 +87,7 @@ export function edgeEffects(name: string, kws: Keyword[], taught: readonly Taugh
 }
 
 const BY_NAME: Record<string, Edge | Emblem> = {
-  ...Object.fromEntries((['taunt', 'revive', 'doubleAttack', 'cleave', 'shield', 'poisonous'] as const).map(k => [KEYWORD_NAMES[k], k])),
+  ...Object.fromEntries((['taunt', 'revive', 'doubleAttack', 'shield', 'poisonous'] as const).map(k => [KEYWORD_NAMES[k], k])),
   Aftermath: 'aftermath', Charge: 'strike', Prankster: 'trigger', Rest: 'trigger', Moxie: 'trigger', Retaliate: 'trigger', Runaway: 'trigger',
 };
 /** The effect as it looks on a card, for the keyword's explanation: an emblem, or a tiny card wearing it. */

@@ -2036,10 +2036,12 @@ function endTurn() {
 
 // A combat is recorded one change at a time. The viewer plays some of them together: an attack is a
 // lunge, every hit landing at contact, and the way back; faints wait for their animation to finish.
-const LUNGE = 260, RETURN = 420, SPLAT = 1200, FAINT = 800;
+const LUNGE = 260, RETURN = 420, SPLAT = 1200, FAINT = 800, CLAW = 600;
 /** Damage numbers on screen, and the Pokémon playing their faint. Both by uid. */
 const splats = new Map<number, { amount: number; at: number }>();
 const fainting = new Map<number, number>();
+/** Pokémon a Spread attack just clawed, by uid. */
+const claws = new Map<number, number>();
 
 /**
  * The game moves on to the next turn before the fight is shown, so combat keeps the lobby, hand and
@@ -2116,6 +2118,8 @@ function land(from: number, to: number) {
   const hurt = new Map<number, number>();
   for (const { ev } of ui.mine!.result.frames.slice(from, to + 1)) if (ev.t === 'damage') hurt.set(ev.uid, (hurt.get(ev.uid) ?? 0) + ev.amount);
   for (const [uid, amount] of hurt) splats.set(uid, { amount, at: Date.now() });
+  const atk = ui.mine!.result.frames[from].ev;
+  if (atk.t === 'attack') for (const uid of atk.spread) if (hurt.has(uid)) claws.set(uid, Date.now());
   ui.frame = to;
   render();
 }
@@ -2183,8 +2187,16 @@ function lunge(ev: Attack, keys: Keyframe[], ms: number, easing: string) {
   el.animate(keys, { duration: ms / ui.speed, easing, fill: 'forwards' });
 }
 
+/** Three claw marks that rake across a Pokémon a Spread attack hit, one after another. */
+function clawMarks(delay: number) {
+  const slash = (i: number) => `<path class="slash" style="animation-delay:${i * 70 / ui.speed + delay}ms" d="M${22 + i * 26},6 Q${30 + i * 26},50 ${16 + i * 26},96" pathLength="1"/>`;
+  const el = h('div', { class: 'claws', style: `animation-duration:${CLAW / ui.speed}ms;animation-delay:${delay}ms;--speed:${ui.speed}` });
+  el.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${[0, 1, 2].map(slash).join('')}</svg>`;
+  return el;
+}
+
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -2249,6 +2261,8 @@ function combatScreen() {
       el.classList.add('fainting');
       el.style.animation = `faint ${FAINT / ui.speed}ms ${dying - Date.now()}ms both`;
     }
+    const claw = claws.get(u.uid);
+    if (claw && Date.now() - claw < CLAW / ui.speed) el.append(clawMarks(claw - Date.now()));
     const sp = splats.get(u.uid), life = SPLAT / ui.speed;
     // A fainting Pokémon keeps its number until it is gone.
     if (sp && (dying || Date.now() - sp.at < life)) {

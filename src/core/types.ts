@@ -222,7 +222,7 @@ export interface Player {
 
 export type CombatEvent =
   | { t: 'start' }
-  | { t: 'attack'; side: 0 | 1; from: number; to: number }
+  | { t: 'attack'; side: 0 | 1; from: number; to: number; /** The neighbours a Spread attack also hits. */ spread: number[] }
   | { t: 'damage'; uid: number; amount: number; effect: boolean }
   | { t: 'shield'; uid: number }
   | { t: 'faint'; uid: number }

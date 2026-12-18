@@ -373,7 +373,7 @@ export class Combat {
     const i = foeBoard.indexOf(def);
     const near = [foeBoard[i - 1], foeBoard[i + 1]].filter((x): x is CUnit => !!x && !x.dead);
     const adj = att.kw.has('cleave') ? near : [];
-    this.frame({ t: 'attack', side: att.side, from: att.uid, to: def.uid }, `${this.name(att)} attacks ${this.name(def)}`);
+    this.frame({ t: 'attack', side: att.side, from: att.uid, to: def.uid, spread: adj.map(u => u.uid) }, `${this.name(att)} attacks ${this.name(def)}`);
     // Resilient: a Pokémon that is attacked takes half the damage, rounded up.
     const attacked = (u: CUnit) => (u.kw.has('resilient') ? Math.ceil(att.atk / 2) : att.atk);
     this.dealDamage(def, attacked(def), att, false);
