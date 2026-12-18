@@ -93,7 +93,9 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms; an evolution keeps its earlier stages' text.
 
-**Line rules found while mapping (user):**
+**Evolution rule, revised 2026-12-18 (user):** an evolution never has less Atk or HP than its previous stage, and its effect may be entirely different. The texts below were written under the old rule (an evolution keeps its earlier stages' text) and wait for a decision.
+
+**Line rules found while mapping under the old rule (user):**
 - A line is either all **cycle** cards (played for their effect, then sold) or all **board** cards (kept on the board). Never both.
 - A line never triggers its own payoff: it doesn't both pay Recoil and pay off from it.
 - A card shouldn't carry too much: Skeledirge's line was replaced for having three effects.

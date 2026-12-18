@@ -16,7 +16,7 @@
 6. **Dragon is no longer a type.** Every Dragon Pokémon is a dual type with another type, and acts as a **late-game boss for that type**. Dragon's item core goes with it.
 7. **Rotation: 5 types per lobby,** plus Normal in every lobby.
 8. **MVP: 5 types + Normal, plus the Dragons** that belong to those 5.
-9. **Evolution rule: an evolution keeps its previous stage's effects, then adds another, different effect.** It's always better than its previous stage. The added effect is a new effect, not bigger numbers or a stronger copy of a clause, so basics stay short and simple.
+9. **Evolution rule (revised 2026-12-18): an evolution never has less Atk or HP than its previous stage, and its effect may be entirely different.** It doesn't have to keep the previous stage's text. (Replaces "keeps its previous stage's effects, then adds another".)
 10. **Shiny is the only upgrade past a final.** Tripling a final always gives a Shiny. Megas, G-Max forms and regional forms are removed.
 11. **Work starts with Normal,** because it's in every lobby and has to support every type's mechanic in some way.
 
