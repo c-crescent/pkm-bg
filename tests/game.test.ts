@@ -262,6 +262,15 @@ describe('Fire', () => {
       }
     }
   });
+  it('Itemfinder never fills the Mart with Itemfinders', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { g, p } = newGame(seed);
+      p.badge = 5;
+      use(g, p, 'Itemfinder');
+      expect(p.itemShop.length).toBeGreaterThan(0);
+      expect(p.itemShop.map(s => s?.item)).not.toContain('Itemfinder');
+    }
+  });
   it('Mystery Gift never Discovers a Mystery Gift', () => {
     const { g, p } = newGame();
     p.badge = 5;

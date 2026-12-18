@@ -1286,7 +1286,7 @@ export class Game {
       case 'Itemfinder': {
         for (const s of p.shop) if (s) this.pool[s.card]++;
         const n = this.shopSize(p) + RULES.itemSlots[p.badge - 1];
-        const names = this.martItems(p);
+        const names = this.martItems(p).filter(x => x !== 'Itemfinder'); // Never itself.
         p.shop = [];
         p.itemShop = Array.from({ length: n }, () => ({ item: this.rng.pick(names)!, frozen: false, id: this.newId() }));
         break;
