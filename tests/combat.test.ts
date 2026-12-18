@@ -204,6 +204,15 @@ describe('Gems', () => {
     expect(atk('Kyogre')).toBe(2);
     expect(atk('Sunkern')).toBe(1);
   });
+  it("Kyogre repeats the Muddy Water Tapu Fini uses in combat", () => {
+    const atk = (extra: string) => {
+      const c = run([unit('Tapu Fini', { atk: 0, hp: 100 }), unit(extra, { atk: 0, hp: 100 })], [punch(0, 900)]);
+      c.run();
+      return c.frames.find(f => f.ev.t === 'attack' && f.ev.side === 0)!.boards[0][0].atk;
+    };
+    expect(atk('Sunkern')).toBe(6);
+    expect(atk('Kyogre')).toBe(12);
+  });
   it('a Gem from Lucario does not set off another Lucario', () => {
     const c = run([unit('Machop', { atk: 1, hp: 100 }), unit('Lucario', { atk: 0, hp: 100 }), unit('Lucario', { atk: 0, hp: 100 })], [punch(0, 200)], 1);
     c.ctx(c.boards[0][0], 1).useGem(c.boards[0][1]);

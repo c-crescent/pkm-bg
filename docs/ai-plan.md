@@ -46,6 +46,38 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 Larvesta, Ho-Oh and the Incinerate cards fit both self-burn and Mart buff, so the AI can lean toward both until one completes.
 
+### Water (2026-12-18)
+
+All Water play spams Moves, whatever the build: the AI uses every Move each turn and values the lines that give them (below).
+
+**In-combat buffs**
+- **Core:** Tapu Fini, Kyogre, Greninja (Froakie line).
+- **Helpers:** Croconaw's Move (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Deep Blues from Greninja). Alomomola's Move (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Cloyster's Move (Stalwart). Froakie's Move or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Deep Blues improve).
+- Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Deep Blues and Quaxwell's Move.
+
+**Palkia**
+- **Core:** Palkia, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
+- **Bodies:** Quaquaval's Move (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
+- **Economy, mostly off-type,** to pay for the bodies:
+  - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
+  - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Litleo, Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
+  - Moves that pay: Relicanth (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
+  - Economy items: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
+- Every Move, Mart item and Gem used from the hand raises the "used" count that grows Palkia's gain.
+
+**Wishiwashi**
+- **Core:** Wishiwashi (several copies), Ditto.
+- **Helpers:** the same "used" count engine as Palkia. Alomomola's Move (Sturdy: the Aftermath fires twice, four times with Ditto). Froakie's Move (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
+- Palkia and Wishiwashi are separate builds, but they can share a field when it has room.
+
+**Move lines (any Water board):**
+- Froakie → Frogadier → Greninja: a Move at every stage; Deep Blues improve.
+- Totodile → Croconaw → Feraligatr: Moves; Feraligatr gives +2/+2 for each card used on a friendly Pokémon.
+- Quaxly → Quaxwell → Quaquaval: Quaxly's Move grows with the "used" count, Quaxwell gets a random Move in combat, Quaquaval gets Water Pokémon.
+- Wailmer → Wailord: keep, or copy, a Move used on it. Only Moves with a target: Relicanth's, Delibird's and Meowth's can't be copied.
+- Shellder → Cloyster: Pearl, then Stalwart.
+- Single cards: Relicanth, Alomomola, Lapras, Delibird. Off-type: Meowth, Oranguru (cards used on a friendly Pokémon trigger twice).
+
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
@@ -73,4 +105,4 @@ Larvesta, Ho-Oh and the Incinerate cards fit both self-burn and Mart buff, so th
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: Fire is done; Water is next, then Grass, Fighting, Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: Fire and Water are done; Grass is next, then Fighting, Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).

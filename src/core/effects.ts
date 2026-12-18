@@ -43,7 +43,7 @@ export type GameEvent =
 export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'runaway' | 'teleport' | 'prankster' | 'aftermath' | 'strike' | 'moxie' | 'retaliate';
 /**
  * What an "extra time" card can repeat. `use`: Mart items, Moves and Gems from the hand used on a friendly Pokémon.
- * `combatUse`: Moves and Gems used in combat.
+ * `combatUse`: Moves, Gems and items (Tapu Fini's Muddy Water) used in combat.
  */
 export type ExtraKind = TriggerKind | 'use' | 'combatUse';
 
@@ -211,8 +211,11 @@ const tideNow = (atk: number, hp: number) => (counter: (key: string) => number) 
 /** Kecleon and Quaquaval: Badge 1, one more for every turn this has started on your field, up to 6. */
 const climb = (lvl: number) => Math.min(6, 1 + lvl);
 const improve: Fx = c => { if (c.progress(c.self, 'lvl', 0) < 5) c.progress(c.self, 'lvl', 1); };
-/** Muddy Water (Battlegrounds' Queen's Command): your Pokémon +3/+3, and your Water Pokémon another +3/+3. */
-const muddyWater = (c: Ctx) => times(c.m, () => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); });
+/**
+ * Muddy Water (Battlegrounds' Queen's Command): your Pokémon +3/+3, and your Water Pokémon another +3/+3.
+ * Tapu Fini uses it as an item, so in combat Kyogre repeats it.
+ */
+const muddyWater = (c: Ctx) => times(c.m * (1 + (c.mode === 'combat' ? c.extra('combatUse') : 0)), () => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); });
 /** Nature Power: every friendly Pokémon and every Pokémon in the current Mart that shares a type with `u` gets +2/+2 (Normal counts). */
 const naturePower = (c: Ctx, u: FxUnit | undefined, k = 1) => {
   if (!u) return;
