@@ -7,6 +7,7 @@ import { CARD_FX, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, Unit } from './types';
 import { hasTrigger, isType, unitKeywords } from './units';
+import { simulate } from './combat';
 import { TYPE_HELPERS, buildStates, coreCards, earlier, type BuildState } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
@@ -81,6 +82,8 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (owned === 1) s += 4;
   if (owned === 2) s += 12;
   if (c.legendary) s += 2;
+  // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
+  if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
   return s + buildValue(g, p, name, false);
 }
 
@@ -263,12 +266,93 @@ function arrange(g: Game, p: Player) {
   if (d >= 0 && p.board.length >= 3) g.move(p.id, d, Math.floor(p.board.length / 2));
 }
 
+// ───────────── Trainer skills (docs/ai-plan.md, step 3) ─────────────
+
+/** Nemona: Copycat only when the last opponent's field has a card that completes a pair or triple, or beats the Mart. */
+function copycatWorth(g: Game, p: Player): boolean {
+  const owned = ownedUnits(g, p);
+  const mart = Math.max(0, ...p.shop.map(s => (s ? cardScore(g, p, s.card, [s.atk, s.hp]) : 0)));
+  // Only with ₽ left to buy the copy after paying for the skill.
+  if (p.gold < 1 + RULES.buyCost) return false;
+  return p.lastOpponentBoard.some(n => !card(n).special && ((g.pool[n] ?? 0) > 0)
+    && (owned.some(u => u.card === n && !u.shiny) || cardScore(g, p, n) > mart + 8));
+}
+
+/** Briar: trial fights between each pair she could bet on; she bets in the one she's surest about. */
+function bestWager(g: Game, p: Player): { fight: number; pick: 0 | 1; sure: number } | null {
+  let best: { fight: number; pick: 0 | 1; sure: number } | null = null;
+  g.wagerFights(p).forEach(([a, b], fight) => {
+    let wa = 0, wb = 0;
+    for (let i = 0; i < TRIALS; i++) {
+      const r = simulate(g.trialSide(a), g.trialSide(b), (g.turn * 7919 + a.id * 131 + b.id * 17 + i * 1009) >>> 0);
+      if (r.winner === 0) wa++; else if (r.winner === 1) wb++;
+    }
+    const sure = Math.max(wa, wb) / TRIALS;
+    if (!best || sure > best.sure) best = { fight, pick: wa >= wb ? 0 : 1, sure };
+  });
+  return best;
+}
+const TRIALS = 12;
+
+/** Briar's bet, in the fight she's surest about. */
+function briarBet(g: Game, p: Player): boolean {
+  if (!g.skillInfo(p).usable) return false;
+  const w = bestWager(g, p);
+  if (!w || !g.useSkill(p.id, undefined, undefined, undefined, w.fight).ok) return false;
+  if (p.pending[0]?.kind === 'option') g.choose(p.id, w.pick);
+  return true;
+}
+
+/** Karen: Sturdy on the Pokémon most likely to die early: one with Taunt, else the first attacker. */
+function karenTarget(g: Game, p: Player): Unit | undefined {
+  const ok = p.board.filter(u => g.canTarget(p, u));
+  return ok.filter(u => unitKeywords(u).includes('taunt')).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0] ?? ok[0];
+}
+
+/** Agatha knocks out only a Pokémon with Sturdy, which comes back; any other would be gone for good. */
+const agathaFodder = (g: Game, p: Player) =>
+  [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0];
+
+/**
+ * Skills used before buying (Sada, Nessa, Agatha, Nemona; Cynthia early). Measured in ai-duel: Maylene's Gems and
+ * Bea's Discover do better with the ₽ left after buying, and Briar bets with leftover ₽ (she holds ₽1 for it later on).
+ */
+function skillsFirst(g: Game, p: Player) {
+  for (let i = 0; i < 3 && p.alive; i++) {
+    const info = g.skillInfo(p);
+    if (!info.usable) return;
+    let r;
+    switch (p.skill) {
+      case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
+      case 'Sada': case 'Nessa': r = g.useSkill(p.id); break;
+      case 'Agatha': { const f = agathaFodder(g, p); if (!f) return; r = g.useSkill(p.id, f.uid); break; }
+      case 'Nemona': if (!copycatWorth(g, p)) return; r = g.useSkill(p.id); break;
+      default: return;
+    }
+    if (!r.ok) return;
+    resolvePending(g, p);
+  }
+}
+
+/** Mela's Starfire takes a Mart card for ₽2 and Recoil 2: the card worth the most over its normal price. */
+function starfire(g: Game, p: Player, opts: { kind: 'unit' | 'item'; i: number; score: number; cost: number }[]): boolean {
+  if (p.skill !== 'Mela' || !g.skillInfo(p).usable || !safeRecoil(p, 2)) return false;
+  const best = opts.filter(o => o.cost > 2).sort((a, b) => b.score + b.cost - (a.score + a.cost))[0];
+  const slot = best && (best.kind === 'unit' ? p.shop[best.i] : p.itemShop[best.i]);
+  return !!slot && g.useSkill(p.id, undefined, undefined, slot.id).ok;
+}
+
+/** The badge the AI aims for this turn. */
+function badgeTarget(g: Game, _p: Player): number {
+  return BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
+}
+
 export function aiTurn(g: Game, p: Player) {
   resolvePending(g, p);
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
-  // Cynthia's Amulet Coin comes first on turns 1–3, before any buy: the earlier, the longer it pays.
-  if (p.skill === 'Cynthia' && g.turn <= 3 && g.skillInfo(p).usable) g.useSkill(p.id);
-  const target = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
+  skillsFirst(g, p);
+  if (!p.alive) return;
+  const target = badgeTarget(g, p);
   let rerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
   for (let guard = 0; guard < 60; guard++) {
@@ -287,13 +371,10 @@ export function aiTurn(g: Game, p: Player) {
       opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: g.buyCost(p, s) });
     });
     p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemBuysWithRecoil(s.item) ? 0 : g.itemCost(p, s.item) }); });
-    const affordable = opts.filter(o => o.cost <= p.gold && p.hand.length < RULES.handSize).sort((a, b) => b.score - a.score);
-    // Mela's Starfire takes a Mart card for ₽2 and Recoil 2: worth it on a card that costs more than ₽2.
-    if (p.skill === 'Mela' && g.skillInfo(p).usable && safeRecoil(p, 2)) {
-      const best = opts.filter(o => o.cost > 2).sort((a, b) => b.score - a.score)[0];
-      const slot = best && (best.kind === 'unit' ? p.shop[best.i] : p.itemShop[best.i]);
-      if (slot && g.useSkill(p.id, undefined, undefined, slot.id).ok) { if (!p.alive) return; continue; }
-    }
+    // Briar holds ₽1 for her bet once her field is set up: ₽1 for a fair chance at 3 Pearls.
+    const hold = p.skill === 'Briar' && p.board.length >= 4 && g.skillInfo(p).usable ? 1 : 0;
+    const affordable = opts.filter(o => o.cost <= p.gold - hold && p.hand.length < RULES.handSize).sort((a, b) => b.score - a.score);
+    if (starfire(g, p, opts)) { if (!p.alive) return; continue; }
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
     const pick = affordable.find(o => (o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + 3 || o.score > 25));
@@ -301,18 +382,12 @@ export function aiTurn(g: Game, p: Player) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
     }
-    // Trainer skill with leftover gold.
+    // Leftover ₽: Briar's bet, Maylene's Gems and Bea's Discover whenever no good buy is left; others (Cynthia
+    // after turn 3, Sabrina) only with ₽ that can't buy anything.
+    if (p.skill === 'Briar' && briarBet(g, p)) continue;
     const pw = g.skillInfo(p);
-    const invest = p.skill === 'Nessa' // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
-      || p.skill === 'Maylene' // So are 2 Gems for ₽1.
-      || p.skill === 'Bea' // Crossroads costs a buy, and picks the Fighting Pokémon.
-      || p.skill === 'Karen' // Sturdy for free, on the best Pokémon without it.
-      || p.skill === 'Briar' // ₽1 for a fair chance at 3 Pearls.
-      || p.skill === 'Sada'; // A copy of a Pokémon it already chose once.
-    // Agatha knocks out only a Pokémon with Sturdy, which comes back; any other would be gone for good.
-    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0] : undefined;
-    if (p.skill === 'Agatha' && pw.usable && fodder && g.useSkill(p.id, fodder.uid).ok) { if (!p.alive) return; continue; }
-    if (pw.usable && p.skill !== 'Mela' && p.skill !== 'Agatha' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    const invest = ['Maylene', 'Bea'].includes(p.skill);
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
@@ -329,6 +404,8 @@ export function aiTurn(g: Game, p: Player) {
   playHand(g, p);
   resolvePending(g, p);
   arrange(g, p);
+  // Karen's Sturdy is free: last, once the field is in order.
+  if (p.skill === 'Karen' && g.skillInfo(p).usable) { const t = karenTarget(g, p); if (t) g.useSkill(p.id, t.uid); }
 }
 
 /** The hand card the AI gives up for a skill: a Teleport Pokémon, an item or Gem, or a lone Pokémon. */

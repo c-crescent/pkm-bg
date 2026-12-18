@@ -297,7 +297,7 @@ export class Game {
   }
 
   /** Briar's Educated Guess: the coming fights between two other players. */
-  private wagerFights(p: Player): [Player, Player][] {
+  wagerFights(p: Player): [Player, Player][] {
     return (this.pairsReady() ?? []).filter((f): f is [Player, Player] => f[1] !== 'ghost' && f[0] !== p && f[1] !== p);
   }
 
@@ -455,6 +455,13 @@ export class Game {
     if (winner !== w.pick) { this.log(p, 'Educated Guess: wrong this time'); return; }
     for (let i = 0; i < 3; i++) this.addToHand(p, { kind: 'item', item: 'Pearl', id: this.newId() });
     this.log(p, 'Educated Guess: right! Got 3 Pearls');
+  }
+
+  /** A copy of a player's side for a trial fight (the AI's guesses): nothing it does reaches the game. */
+  trialSide(p: Player): CombatSide {
+    const s = this.side(p);
+    const copy = (u: Unit): Unit => ({ ...u, kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done }, temp: { ...u.temp, kw: [...u.temp.kw] }, copies: {} });
+    return { ...s, units: p.board.map(copy), owner: null, counters: { ...p.counters }, turn: { ...p.turn } };
   }
 
   side(p: Player): CombatSide {
@@ -1725,7 +1732,8 @@ export class Game {
     this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
   }
 
-  useSkill(pid: number, targetUid?: number, discardIdx?: number, slotId?: number): Result {
+  /** `fight` is Briar's: which of the coming fights to bet on (an index into wagerFights), else a random one. */
+  useSkill(pid: number, targetUid?: number, discardIdx?: number, slotId?: number, fight?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const info = this.skillInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
@@ -1749,7 +1757,8 @@ export class Game {
         break;
       }
       case 'Briar': {
-        const [a, b] = this.rng.pick(this.wagerFights(p))!;
+        const fights = this.wagerFights(p);
+        const [a, b] = (fight !== undefined && fights[fight]) || this.rng.pick(fights)!;
         p.pending.push({
           kind: 'option', title: `Educated Guess: who wins, ${a.name} or ${b.name}?`, card: 'Briar', options: [`${a.name} wins`, `${b.name} wins`],
           resolve: i => { p.wager = { a: a.id, b: b.id, pick: i ? b.id : a.id }; this.log(p, `Educated Guess: bet on ${(i ? b : a).name}`); },
