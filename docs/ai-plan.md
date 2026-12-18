@@ -146,7 +146,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
-- [ ] **2. Builds.** A table of builds, each with its core cards and the cards that support it. The AI scores Pokémon toward the builds it could reach. Once it holds a build's core cards, it commits: that build's cards score much higher, and off-build cards become sell fodder. It plays to the build's identity: Fire watches its Recoil budget, Water spends its Moves on its keepers, Grass values Mart buffs, Fighting saves Gems for Fighting Pokémon, and Dark values Aftermath fodder. **Needs the build list and core cards first (see "Open").**
+- [ ] **2. Builds.** A table of builds, each with its core cards and the cards that support it. The AI scores Pokémon toward the builds it could reach. Once it holds a build's core cards, it commits: that build's cards score much higher, and off-build cards become sell fodder. It plays to the build's identity: Fire watches its Recoil budget, Water spends its Moves on its keepers, Grass values Mart buffs, Fighting saves Gems for Fighting Pokémon, and Dark values Aftermath fodder.
 - [ ] **3. A plan for each active skill.** The fixed list becomes one entry per trainer: when to use the skill, on what, and how much ₽ to keep back for it.
   - [x] Cynthia: Amulet Coin first, before any buy, on turns 1, 2 and 3. After that, only with ₽ left over that can't buy anything (user, 2026-12-18; built).
   - [ ] Nemona: Copycat at the start of the turn, before buying, when the last opponent's field has a copy that completes a pair or triple, or beats the Mart. Otherwise skip it.
@@ -171,4 +171,5 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: All six types are done (2026-12-18). Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards:** all six types are done (2026-12-18); the plan is ready to build, starting with step 1.
+- **Spinda on an Alolan Rattata without Sturdy** (Eternal): not yet answered. Until then the AI holds Spinda back, as with any Pokémon without Sturdy. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
