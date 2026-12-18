@@ -139,7 +139,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Audino, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
 
-**Counters:** the AI values these more when the fields it meets call for them (it sees its last opponent's field).
+**Counters:** the AI values these by its **next** opponent's field, not its last one (user, 2026-12-18). Each counts against what that field is built on: Dark (Undead) is weak to the Straight Shot card, which strips the Sturdy its summons rely on; Fire (Demons) is weak to Bouffalant, which takes down its big Pokémon. Needs an engine change: the next fights are drawn at the start of every turn (today only when Briar is in the lobby).
 - **Against big Pokémon:** Zangoose (Toxic), Bouffalant (Aftermath: destroy the Pokémon that knocked it out).
 - **Against small summons and walls:** a new Badge 5 card modeled on Sin'dorei Straight Shot (Stalwart, Double Hit, Strike: remove Taunt, Sturdy and Resilient from the target). Pokémon to be picked by the user.
 
@@ -162,6 +162,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
   - Flannery and Lana follow from the builds in step 2. Gloria and Zinnia need nothing.
+- [ ] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and the Straight Shot card by the next opponent's build.
 - [ ] **5. A level curve that reacts.** Level faster when the AI is healthy and rich. Hold back to buy stats when HP is low or the field is weak. Never level if it leaves no ₽ to fill an empty field.
 
 **Done when:** in `ai-duel`, every trainer places at least as well with the new AI as with the baseline, and none does worse. Then rewrite the combo sections of `scripts/balance.ts` and do the balance run.
