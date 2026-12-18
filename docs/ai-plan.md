@@ -52,12 +52,12 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 **In-combat buffs**
 - **Core:** Tapu Fini, Kyogre, Greninja (Froakie line).
-- **Helpers:** Croconaw's TM (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Deep Blues from Greninja). Alomomola's TM (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Cloyster's TM (Stalwart). Froakie's TM or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Deep Blues improve).
-- Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Deep Blues and Quaxwell's TM.
+- **Helpers:** Brine (Croconaw) (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring (Alomomola) (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Protect (Cloyster)ter's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Echoed Voice improve).
+- Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Echoed Voice and Quaxwell's random TM.
 
 **Palkia**
 - **Core:** Palkia, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
-- **Bodies:** Quaquaval's TM (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
+- **Bodies:** Aqua Step (Quaquaval) (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
   - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Litleo, Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
@@ -67,14 +67,14 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 **Wishiwashi**
 - **Core:** Wishiwashi (several copies), Ditto.
-- **Helpers:** the same "used" count engine as Palkia. Alomomola's TM (Sturdy: the Aftermath fires twice, four times with Ditto). Froakie's TM (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
+- **Helpers:** the same "used" count engine as Palkia. Aqua Ring (Alomomola) (Sturdy: the Aftermath fires twice, four times with Ditto). Withdraw (Froakie) (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
 - Palkia and Wishiwashi are separate builds, but they can share a field when it has room.
 
 **TM lines (any Water board):**
-- Froakie → Frogadier → Greninja: a TM at every stage; Deep Blues improve.
+- Froakie → Frogadier → Greninja: a TM at every stage; Echoed Voice improve.
 - Totodile → Croconaw → Feraligatr: TMs; Feraligatr gives +2/+2 for each card used on a friendly Pokémon.
-- Quaxly → Quaxwell → Quaquaval: Quaxly's TM grows with the "used" count, Quaxwell gets a random TM in combat, Quaquaval gets Water Pokémon.
-- Wailmer → Wailord: keep, or copy, a TM used on it. Only TMs with a target: Relicanth's, Delibird's and Meowth's can't be copied.
+- Quaxly → Quaxwell → Quaquaval: Work Up (Quaxly) grows with the "used" count, Quaxwell gets a random TM in combat, Quaquaval gets Water Pokémon.
+- Wailmer → Wailord: keep, or copy, a TM used on it. Only TMs with a target: Make It Rain, Bestow and Thief can't be copied.
 - Shellder → Cloyster: Pearl, then Stalwart.
 - Single cards: Relicanth, Alomomola, Lapras, Delibird. Off-type: Meowth, Oranguru (cards used on a friendly Pokémon trigger twice).
 

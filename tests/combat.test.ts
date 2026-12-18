@@ -185,13 +185,13 @@ describe('triggers', () => {
     const i = c.frames.findIndex(f => f.text.includes('Wishiwashi: Aftermath'));
     expect(c.frames.slice(i).find(f => f.boards[0][0]?.atk)!.boards[0][0].atk).toBe(2 * 3);
   });
-  it('Greninja casts Deep Blues on a Water friend as it attacks, 3 times a combat', () => {
+  it('Greninja casts Echoed Voice on a Water friend as it attacks, 3 times a combat', () => {
     const counters: Record<string, number> = {};
     const c = run([unit('Totodile', { atk: 0, hp: 900 }), unit('Greninja', { atk: 0, hp: 900 })], [punch(0, 900)], 1, { counters });
     c.run();
     expect(counters.deepBlues).toBe(3);
   });
-  it('Kyogre repeats the Deep Blues Greninja casts', () => {
+  it('Kyogre repeats the Echoed Voice Greninja casts', () => {
     const counters: Record<string, number> = {};
     const c = run([unit('Totodile', { atk: 0, hp: 900 }), unit('Greninja', { atk: 0, hp: 900 }), unit('Kyogre', { atk: 0, hp: 900 })], [punch(0, 900)], 1, { counters });
     c.run();

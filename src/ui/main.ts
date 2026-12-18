@@ -334,6 +334,7 @@ function detailBody(d: Detail): HTMLElement {
     Math.max(atk, hp) > 999 ? h('div', { class: 'muted' }, `Exactly ${atk.toLocaleString('en')}/${hp.toLocaleString('en')}`) : null, // The badges shorten it.
     d.kind === 'unit' && d.boxed ? h('p', { class: 'boxed-note' }, h('b', {}, 'Boxed: '), `opens at the start of turn ${d.boxed} (in ${turnsLeft(d.boxed)}).`) : null,
     h('p', { html: richText(c.text) }),
+    CARD_FX[name]?.move ? h('p', { class: 'tm-note', html: `<b>${esc(CARD_FX[name].move!.name)} (TM):</b> ${richText(CARD_FX[name].move!.text(myCounter, u?.prog.lvl ?? 0))}` }) : null,
     nowText(name, d) ? h('p', { class: 'now' }, nowText(name, d)) : null,
     u && (u.temp.atk || u.temp.hp || u.temp.kw.length) ? h('p', {}, h('b', {}, 'Until your next turn: '), [u.temp.atk || u.temp.hp ? `+${u.temp.atk}/+${u.temp.hp}` : '', ...u.temp.kw.map(k => KEYWORD_NAMES[k])].filter(Boolean).join(', ')) : null,
     extraKw.length ? h('p', {}, h('b', {}, 'Gained: '), extraKw.map(k => KEYWORD_NAMES[k]).join(', ')) : null,
@@ -455,6 +456,7 @@ function notesFor(d: Detail) {
   const p = me();
   const text = d.kind === 'move' ? moveText(d.from, d.lvl) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
     card(d.kind === 'unit' ? d.unit.card : d.name).text,
+    CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
     ...(d.kind === 'unit' ? d.unit.taught : d.now?.taught ?? []).map(t => TAUGHT_TEXT[t]),
     cardStats(d).shiny ? 'Shiny' : '',
@@ -1791,7 +1793,7 @@ function moneyBar(p: Player) {
 const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, money);
 
 /** Whether the player has a Pokémon that grows with the items they have used. */
-const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /items you've used/.test(card(u.card).text));
+const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /items you've used/.test(card(u.card).text + (CARD_FX[u.card]?.move?.text(myCounter, 0) ?? '')));
 
 function recruitScreen() {
   const game = g(), p = me();

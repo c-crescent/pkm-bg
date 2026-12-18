@@ -76,7 +76,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
 | 3 | Kangaskhan | 1/5 | Retaliate (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
 | 4 | Spinda | 4/4 | Debut: knock out a friendly Dark Pokémon to get a plain copy of it. | Disguised Graverobber (T3). Only when Dark is in the lobby |
-| 4 | Meowth | 5/8 | TM: Discover a Mart item. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
+| 4 | Meowth | 5/8 | TM: Thief. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
 | 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
 | 4 | Miltank | 3/4 | Taunt. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
 | 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
@@ -157,35 +157,52 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
-| 1 | Froakie | 1/2 | TM: give a Pokémon +1/+2 and Taunt. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
-| 1 | Totodile | 1/4 | TM: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
-| 2 | Quaxly | 1/2 | TM: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 items you've used from your hand this game. | Thaumaturgist (T2) |
+| 1 | Froakie | 1/2 | TM: Withdraw. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
+| 1 | Totodile | 1/4 | TM: Howl. | Mini-Myrmidon (T1) |
+| 2 | Quaxly | 1/2 | TM: Work Up. | Thaumaturgist (T2) |
 | 2 | Shellder | 4/3 | Debut: get a Pearl. | Shell Collector (T2) |
 | 2 | Wailmer | 2/5 | The first TM used on this each turn is permanent. | Lava Lurker (T2) |
-| 3 | Frogadier | 2/2 | TM (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
-| 3 | Croconaw | 2/6 | TM: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
+| 3 | Frogadier | 2/2 | TM: Echoed Voice. | Deep Blue Crooner (T3) |
+| 3 | Croconaw | 2/6 | TM: Brine. | Waverider (T3) |
 | 3 | Quaxwell | 2/3 | Charge: get a random TM. This uses a copy of it, on itself if it can. | Profound Thinker (T3). In combat a TM works only when it's aimed, so the copy does nothing for an unaimed TM (Meowth, Relicanth, Delibird, Lapras, Quaquaval); no Choose One ever happens in combat |
-| 3 | Relicanth | 2/2 | TM: gain ₽1. | Warden of Old (T3) |
+| 3 | Relicanth | 2/2 | TM: Make It Rain. | Warden of Old (T3) |
 | 4 | Feraligatr | 4/6 | Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a TM is used on this, get a new copy of it. | Zesty Shaker (T4) |
-| 4 | Delibird | 3/3 | TM: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
-| 4 | Lapras | 4/4 | TM: Choose One: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
-| 4 | Alomomola | 5/1 | TM: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
-| 5 | Quaquaval | 4/5 | TM: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
-| 5 | Cloyster | 4/6 | Taunt. TM: give a Pokémon Stalwart. | Glowscale (T5) |
+| 4 | Delibird | 3/3 | TM: Bestow. | Rimescale Priestess (T4) |
+| 4 | Lapras | 4/4 | TM: Helping Hand. | Volcanic Visitor (T4) |
+| 4 | Alomomola | 5/1 | TM: Aqua Ring. | Weary Mage (T4) |
+| 5 | Quaquaval | 4/5 | TM: Aqua Step. Aqua Step improves by 1 badge at the start of each turn this is on your board (up to Badge 6). | Darkcrest Strategist (T5) |
+| 5 | Cloyster | 4/6 | Taunt. TM: Protect. | Glowscale (T5) |
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
-| 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
+| 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Echoed Voice on it (3 times per combat). | Bluesy Siren (T6) |
 | 6 | Tapu Fini | 3/3 | Debut, Aftermath and Charge: use Muddy Water. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
 | 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 items you've used from your hand this game. | Groundbreaker (T6) |
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
+**TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. What lasts "until your next turn" ends at the start of your next turn.
+
+| TM | From | What it does |
+|---|---|---|
+| Thief | Meowth | Discover a Mart item. |
+| Withdraw | Froakie | Give a Pokémon +1/+2 and Taunt until your next turn. |
+| Howl | Totodile | Give a Pokémon +2 Atk until your next turn. |
+| Work Up | Quaxly | Give a Pokémon +1/+1 until your next turn. Improves by +1/+1 for every 3 items you've used from your hand this game. |
+| Echoed Voice | Frogadier | Give a Pokémon +2/+2 until your next turn. Improve your future Echoed Voices. |
+| Brine | Croconaw | Give a Pokémon +2/+2 until your next turn. If it's a Water Pokémon, also give it Double Hit. |
+| Make It Rain | Relicanth | Gain ₽1. |
+| Bestow | Delibird | Get a random Mart item that gives stats. |
+| Helping Hand | Lapras | Choose One: give your Pokémon +4 Atk, or +4 HP, until your next turn. |
+| Aqua Ring | Alomomola | Give a Pokémon +2/+2 until your next turn. If it's a Water Pokémon, also give it Sturdy. |
+| Aqua Step | Quaquaval | Get a random Badge 1 Water Pokémon (higher as Quaquaval improves). |
+| Protect | Cloyster | Give a Pokémon Stalwart until your next turn. |
+
 **Types:** Delibird Water/Flying (really Ice/Flying), Quaquaval Water/Fighting, Greninja Water/Dark, Palkia Water/Dragon. The rest are Water. Types the game doesn't have (Ice, Rock, Fairy) are left out.
 
 **Open:**
 1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
-2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
+2. ~~**Deep Blues** (now Echoed Voice) improvement amount.~~ Settled 2026-12-18: each Echoed Voice improves future ones by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
 3. ~~**Natural Blessing** needs a name and a rule.~~ Settled 2026-12-18: **Nature Power**, a Mart item: "Choose a Pokémon. Give all Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
 4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 items you use from your hand (Gems included) adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Palkia +1/+1).
 5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18, revised the same day: like Critter Wrangler ("whenever **you cast** a spell on a minion"), it counts only Mart items, TMs and Gems that **you use from your hand** on a chosen Pokémon. Gems used by a Pokémon's effect, including all combat Gems, don't count, nor do untargeted items (Pearl, Honey) or Magnetic merges.
@@ -270,7 +287,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Taunt (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
-2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Lapras's TM uses Choose One but is not a card you can get.
+2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Helping Hand (Lapras's TM) uses Choose One but is not a card you can get.
 3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Palkia. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
 ## Dark (Undead, draft)

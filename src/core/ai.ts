@@ -148,7 +148,7 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   const keeps = bestTarget(p, u => g.keepsMoves(p, u));
   if (keeps) return keeps;
   const water = bestTarget(p, u => isType(u.card, 'Water'));
-  if (fx.name === "Froakie's TM" || fx.name === "Cloyster's TM") return [...p.board].sort((a, b) => b.hp - a.hp)[0];
+  if (fx.name === 'Withdraw' || fx.name === 'Protect') return [...p.board].sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(p, () => true);
 }
 

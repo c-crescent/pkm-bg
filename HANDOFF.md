@@ -54,7 +54,7 @@ Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~
 
 ## Names (user, 2026-12-18)
 
-All keyword names are final (GDD §6.3a). Strike is now **Charge**, Sweep is now **Spread**. Spells are **items**, each with a type: **Mart**, **TM** (was Move) or **Gem**. Code names (`strike`, `cleave`, `move`) are unchanged.
+All keyword names are final (GDD §6.3a). Strike is now **Charge**, Sweep is now **Spread**. Spells are **items**, each with a type: **Mart**, **TM** (was Move) or **Gem**. TMs are named after real moves, never after their Pokémon (Withdraw, Echoed Voice, Aqua Step…; the table is in `docs/types-bg.md`, Water), and card text reads "TM: <name>". Code names (`strike`, `cleave`, `move`, the `deepBlues` counter) are unchanged.
 
 ## Rule interpretations
 
@@ -62,7 +62,7 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 ## Open decisions (ask the user)
 
-1. **TM names (in progress):** TMs (Spellcraft, was Move) get a real move's name; card text reads "TM: <name>". Proposed names are with the user for review.
+None right now.
 
 ## Balance
 
@@ -76,7 +76,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 **Card design for the MVP is done and built (2026-12-18):** Normal, Fire, Water, Grass, Fighting and Dark, 21 cards each (Normal 22, with Silvally), are mapped in `docs/types-bg.md` with full stats and text, plus terms (Debut, Choose One, Retaliate, Magnet Pull, Resilient, ₽), items (Honey, Pearl, Nature Power, Gem Day, Tomb Turning) and rules (tokens, Gems, "you use" = from your hand, plain copy). Dual types other than Dragon fit Normal (user, 2026-12-18).
 
-**Built (2026-12-18):** `scripts/build-data.ts` now reads `docs/types-bg.md` (cards, lines, `**Types:**` lines, lobby gates) and `docs/items.md`. Every evolution is by triple; evolution items and the Psychic/Dragon items are out of 0.2. The engine is in `src/core/effects.ts` (one entry per card), with Debut, Choose One (a pending `option` question), Retaliate, Resilient, Magnet Pull (play the card onto a friendly Pokémon of the right type), knock out, plain copy, Tomb Turning, Alolan Rattata's card buff, Mart buffs (Honey, Oricorio), Grass stat-effect bonuses (Maractus, Tropius), free rerolls, Litleo's discount, Volcanion's Recoil price, Zarude, Ogerpon's wildcard triple, and Moves that improve (Quaxly's count, Deep Blues, Quaquaval). The UI shows ₽ on the coins, the count and the price chips; the Pokédex drops Psychic. The Outlet engine (Abra, Mewtwo and the board's Discard button) was removed on 2026-12-18; Teleport and Discard 1 stay as engine hooks, since Sabrina still discards and the GDD keeps both keywords.
+**Built (2026-12-18):** `scripts/build-data.ts` now reads `docs/types-bg.md` (cards, lines, `**Types:**` lines, lobby gates) and `docs/items.md`. Every evolution is by triple; evolution items and the Psychic/Dragon items are out of 0.2. The engine is in `src/core/effects.ts` (one entry per card), with Debut, Choose One (a pending `option` question), Retaliate, Resilient, Magnet Pull (play the card onto a friendly Pokémon of the right type), knock out, plain copy, Tomb Turning, Alolan Rattata's card buff, Mart buffs (Honey, Oricorio), Grass stat-effect bonuses (Maractus, Tropius), free rerolls, Litleo's discount, Volcanion's Recoil price, Zarude, Ogerpon's wildcard triple, and TMs that improve (Work Up, Echoed Voice, Aqua Step). The UI shows ₽ on the coins, the count and the price chips; the Pokédex drops Psychic. The Outlet engine (Abra, Mewtwo and the board's Discard button) was removed on 2026-12-18; Teleport and Discard 1 stay as engine hooks, since Sabrina still discards and the GDD keeps both keywords.
 
 ## Next work (suggested)
 

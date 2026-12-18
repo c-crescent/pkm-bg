@@ -289,7 +289,7 @@ describe('Water', () => {
     g.play(0, 0, { target: w.uid });
     expect(p.hand.length).toBe(0);
   });
-  it('Deep Blues improve each time', () => {
+  it('Echoed Voice improves each time', () => {
     const { g, p } = newGame();
     const t = put(g, p, 'Totodile');
     p.hand = [{ kind: 'move', from: 'Frogadier', m: 1, id: 1 }, { kind: 'move', from: 'Frogadier', m: 1, id: 2 }];

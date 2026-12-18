@@ -311,7 +311,7 @@ export class Game {
     const from = this.rng.pick(this.lobbyCards().filter(n => CARD_FX[n]?.move && card(n).badge <= p.badge));
     if (!from) return;
     this.addToHand(p, { kind: 'move', from, m: 1, id: this.newId() });
-    this.log(p, `Lana's Aid: got ${from}'s TM`);
+    this.log(p, `Lana's Aid: got ${CARD_FX[from].move!.name} (${from}'s TM)`);
   }
 
   /** Nessa's Ambitions: total Atk on the field, toward RULES.ambitionAtk. Once reached, it stays open. */
