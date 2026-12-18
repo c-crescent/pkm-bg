@@ -158,7 +158,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Wailmer | 2/5 | The first Move used on this each turn is permanent. | Lava Lurker (T2) |
 | 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
 | 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
-| 3 | Quaxwell | 2/3 | Strike: get a random Move. This uses a copy of it, on itself if it can. | Profound Thinker (T3) |
+| 3 | Quaxwell | 2/3 | Strike: get a random Move. This uses a copy of it, on itself if it can. | Profound Thinker (T3). In combat a Move works only when it's aimed, so the copy does nothing for an unaimed Move (Meowth, Relicanth, Delibird, Lapras, Quaquaval); no Choose One ever happens in combat |
 | 3 | Relicanth | 2/2 | Move: gain ₽1. | Warden of Old (T3) |
 | 4 | Feraligatr | 4/6 | Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a Move is used on this, get a new copy of it. | Zesty Shaker (T4) |

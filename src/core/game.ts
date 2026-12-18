@@ -768,11 +768,12 @@ export class Game {
   }
 
   // ───────────────────────── items ─────────────────────────
-  /** An item left the hand for its effect. Evolution items count too. */
-  private noteItem(p: Player, target?: Unit) {
+  /** An item left the hand for its effect. Evolution items count too. Gem Day is not a Mart item
+   *  (Battlegrounds' Gem Day is no Tavern spell); Pearl is (Tavern Coin is one). */
+  private noteItem(p: Player, target?: Unit, item?: string) {
     p.turn.items = (p.turn.items ?? 0) + 1;
     this.usedFromHand(p, target);
-    this.emit(p, { type: 'itemUsed' });
+    if (item !== 'Gem Day') this.emit(p, { type: 'itemUsed' });
   }
 
   /** The effect context for an item: its stats get the player's extra, and double on a targeted Druddigon. */
@@ -862,7 +863,7 @@ export class Game {
     } finally {
       this.args = {};
     }
-    if (p.alive) this.noteItem(p, target);
+    if (p.alive) this.noteItem(p, target, h.item);
     if (!p.alive) return ok;
     this.checkEvolutions(p);
     return ok;

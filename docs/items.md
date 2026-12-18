@@ -10,7 +10,7 @@
 
 ## 1. Rules (draft)
 
-- **Mart items** are every item below, including the ones only Pokémon give (Pearl, Gem Day). **Gems are not Mart items** (types-bg.md, Fighting).
+- **Mart items** are every item below except Gem Day, reasoned from the originals (user, 2026-12-18): Pearl counts, since Battlegrounds' Tavern Coin is a Tavern spell; Gem Day doesn't, since Battlegrounds' Gem Day is not. **Gems are not Mart items** either (types-bg.md, Fighting).
 - **Type items** only affect Pokémon of their type, unless the text says otherwise. Dual types qualify for both.
 - **Taught effects** ("permanently gains …") stay through evolution (GDD §8.6). Teaching the same effect twice doesn't stack.
 - **Recoil on items** works like it does on Pokémon, and counts for cards that care about it.

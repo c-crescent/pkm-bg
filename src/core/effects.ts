@@ -351,7 +351,7 @@ export const CARD_FX: Record<string, CardFx> = {
       const from = c.random(c.lobbyCards().filter(n => CARD_FX[n]?.move));
       if (!from) return;
       c.addMove(from);
-      useMoveFx(c, from, c.self, 1);
+      if (CARD_FX[from].move!.aimed) useMoveFx(c, from, c.self, 1); // In combat a Move works only when it's aimed.
     }),
   },
   Relicanth: { move: unaimed("Relicanth's Move", 'Gain ₽1.', (c, _t, n) => c.goldNow(n)) },

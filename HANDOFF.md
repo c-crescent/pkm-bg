@@ -74,10 +74,12 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
-1. User playtest, then a round of rule and number decisions.
-2. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-3. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
-4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
+1. Rename Absorb (the Consume keyword) and settle Big Root, which is still a Grass Absorb item though Absorb moved to Fire (user, 2026-12-18: do after the current round of fixes).
+2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
+3. User playtest, then a round of rule and number decisions.
+4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
+5. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
+6. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
 

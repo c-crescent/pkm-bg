@@ -464,6 +464,15 @@ describe('Dark', () => {
 });
 
 describe('Normal', () => {
+  it('Pearl counts as a Mart item; Gem Day does not', () => {
+    const { g, p } = newGame();
+    const c = put(g, p, 'Charizard');
+    use(g, p, 'Pearl');
+    expect(stats(c)).toEqual([5 + 1, 5 + 1]);
+    use(g, p, 'Gem Day');
+    settlePending(g);
+    expect(stats(c)).toEqual([5 + 1, 5 + 1]);
+  });
   it('type-support cards only appear when their type is in the lobby', () => {
     const g = new Game({ seed: 1, humans: 1 });
     g.rotation = ['Fire', 'Water', 'Grass', 'Dark'] as never;
