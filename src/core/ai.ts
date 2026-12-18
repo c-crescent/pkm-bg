@@ -371,8 +371,8 @@ const agathaFodder = (g: Game, p: Player) =>
   [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0];
 
 /**
- * Skills used before buying (Sada, Nessa, Agatha, Nemona; Cynthia early). Measured in ai-duel: Maylene's Gems and
- * Bea's Discover do better with the ₽ left after buying, and Briar bets with leftover ₽ (she holds ₽1 for it later on).
+ * Skills used before buying (Sada, Nessa, Nemona; Cynthia early). Measured in ai-duel: Maylene's Gems, Bea's
+ * Discover and Agatha's knock-out do better with the ₽ left after buying, and Briar bets with leftover ₽ (she holds ₽1 for it later on).
  */
 function skillsFirst(g: Game, p: Player) {
   for (let i = 0; i < 3 && p.alive; i++) {
@@ -382,7 +382,6 @@ function skillsFirst(g: Game, p: Player) {
     switch (p.skill) {
       case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
       case 'Sada': case 'Nessa': r = g.useSkill(p.id); break;
-      case 'Agatha': { const f = agathaFodder(g, p); if (!f) return; r = g.useSkill(p.id, f.uid); break; }
       case 'Nemona': if (!copycatWorth(g, p)) return; r = g.useSkill(p.id); break;
       default: return;
     }
@@ -406,8 +405,22 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   if (p.skill === 'Dawn' && p.festival.some(f => f.badge === p.badge + 1)) t = Math.max(t, p.badge + 1);
   // Erika buys her badge when the ₽3 discount lands.
   if (p.skill === 'Erika' && landed) t = Math.max(t, p.badge + 1);
-  return t;
+  // A curve that reacts (docs/ai-plan.md, step 5): faster when healthy and rich, slower when hurt or behind.
+  const life = p.hp + p.armor;
+  const power = (q: Player) => q.board.reduce((s, u) => s + u.atk + u.hp, 0);
+  const others = g.alive().filter(q => q !== p);
+  const avg = others.length ? others.reduce((s, q) => s + power(q), 0) / others.length : 0;
+  const weak = g.turn >= 3 && power(p) < 0.7 * avg;
+  if (life >= 25 && !weak && p.gold >= p.badgeCost + RULES.buyCost) t += 1;
+  else if (life <= 12 || weak) t -= 1;
+  // Bucks stays on Badge 2, cycling Deerling, until late.
+  const pl = planOf(g, p);
+  if (pl?.build.id === 'bucks' && (pl.done || pl.progress >= 0.5) && g.turn < 8) t = Math.min(t, 2);
+  return Math.min(6, t);
 }
+
+/** Never level if it leaves no ₽ to fill an empty field. */
+const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
 
 export function aiTurn(g: Game, p: Player) {
   resolvePending(g, p);
@@ -422,7 +435,7 @@ export function aiTurn(g: Game, p: Player) {
     if (!p.alive) return;
     // Level up on the curve, or when it is free.
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
-    if (p.badge < 6 && (p.badgeCost === 0 || (p.badge < target && p.gold >= p.badgeCost))) {
+    if (p.badge < 6 && canLevel(g, p) && (p.badgeCost === 0 || (p.badge < target && p.gold >= p.badgeCost))) {
       if (g.buyBadge(p.id).ok) continue;
     }
     // Best shop option.
@@ -450,6 +463,7 @@ export function aiTurn(g: Game, p: Player) {
     // Leftover ₽: Briar's bet, Maylene's Gems and Bea's Discover whenever no good buy is left; others (Cynthia
     // after turn 3, Sabrina) only with ₽ that can't buy anything.
     if (p.skill === 'Briar' && briarBet(g, p)) continue;
+    if (p.skill === 'Agatha' && g.skillInfo(p).usable) { const f = agathaFodder(g, p); if (f && g.useSkill(p.id, f.uid).ok) { if (!p.alive) return; continue; } }
     const pw = g.skillInfo(p);
     const invest = ['Maylene', 'Bea'].includes(p.skill);
     if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {

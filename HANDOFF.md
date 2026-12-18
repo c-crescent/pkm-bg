@@ -1,12 +1,12 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (126 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 182 tests pass, 2 skipped (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
+> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (126 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 188 tests pass, 2 skipped (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. The smarter AI (docs/ai-plan.md) is built. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
 
 - **Designed:** all cards (126 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
-- **AI plan ready to build (2026-12-18):** [docs/ai-plan.md](docs/ai-plan.md) has every type's builds, core cards and helpers, and 5 steps. Start with step 1: freeze today's `src/core/ai.ts` as the baseline and add `npm run ai-duel`. Built so far: Cynthia's Amulet Coin on turns 1–3, and knock-outs outside combat (Spiritomb, Spinda, Agatha, Spell Tag finds) only on Sturdy Pokémon.
+- **Smarter AI built (2026-12-18):** all 5 steps of [docs/ai-plan.md](docs/ai-plan.md). `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`): about 4.3 against 4.7 average placement. Per-trainer results need more games than one duel runs (see the plan).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/trainers-todo.md](docs/trainers-todo.md). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
@@ -84,7 +84,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-5. **Smarter AI first (the balance run waits on it):** [docs/ai-plan.md](docs/ai-plan.md). The builds are done; next is step 1 (baseline and `npm run ai-duel`), then steps 2–5. Step 4b draws the next fights every turn (today only with Briar), which may shift seeded tests. Spinda never knocks out an Alolan Rattata without Sturdy (user, 2026-12-18: too low value).
+5. **Smarter AI: built** ([docs/ai-plan.md](docs/ai-plan.md)). The next fights are now drawn at the start of every turn. Spinda never knocks out an Alolan Rattata without Sturdy (user, 2026-12-18: too low value). Next: with the user's consent, the balance run (item 4).
 6. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works

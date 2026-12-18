@@ -26,6 +26,7 @@ npm run dev       # then open the printed localhost URL
 | `npm test` | Runs the test suite: the old Python checks, combat rules, game rules, full AI games |
 | `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item or trainer in `docs/` |
 | `npm run sim -- 10 1` | Plays 10 all-AI games from seed 1 and prints the results |
+| `npm run ai-duel -- 100 1` | The AI against its frozen baseline: 100 seeds, each played twice with the seats swapped; average placement overall and per trainer (`--builds` adds the builds reached) |
 | `npm run balance` | Runs 2,000 AI games and the combo tests, and writes `docs/balance-report.md` (about 1 minute) |
 | `npm run build` | Typechecks and builds a static site into `dist/` |
 

@@ -145,25 +145,39 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 ## Steps
 
-- [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
-- [ ] **2. Builds.** A table of builds, each with its core cards and the cards that support it. The AI scores Pokémon toward the builds it could reach. Once it holds a build's core cards, it commits: that build's cards score much higher, and off-build cards become sell fodder. It plays to the build's identity: Fire watches its Recoil budget, Water spends its TMs on its keepers, Grass values Mart buffs, Fighting saves Gems for Fighting Pokémon, and Dark values Aftermath fodder.
-- [ ] **3. A plan for each active skill.** The fixed list becomes one entry per trainer: when to use the skill, on what, and how much ₽ to keep back for it.
+- [x] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
+- [x] **2. Builds.** A table of builds, each with its core cards and the cards that support it. The AI scores Pokémon toward the builds it could reach. Once it holds a build's core cards, it commits: that build's cards score much higher, and off-build cards become sell fodder. It plays to the build's identity: Fire watches its Recoil budget, Water spends its TMs on its keepers, Grass values Mart buffs, Fighting saves Gems for Fighting Pokémon, and Dark values Aftermath fodder.
+- [x] **3. A plan for each active skill.** The fixed list becomes one entry per trainer: when to use the skill, on what, and how much ₽ to keep back for it.
   - [x] Cynthia: Amulet Coin first, before any buy, on turns 1, 2 and 3. After that, only with ₽ left over that can't buy anything (user, 2026-12-18; built).
-  - [ ] Nemona: Copycat at the start of the turn, before buying, when the last opponent's field has a copy that completes a pair or triple, or beats the Mart. Otherwise skip it.
-  - [ ] Briar: simulate the fights she could bet on with both fields, and bet on the likelier winner, in the fight she's surest about.
-  - [ ] Nessa: lean toward Atk until the field reaches 30 Atk, then use the skill every turn.
-  - [ ] Karen: Sturdy on the Pokémon most likely to die early: the one with Taunt, or the first attacker.
-  - [ ] Mela: Starfire whatever is worth the most over its normal price.
-  - [ ] Maylene, Bea, Sada, Agatha: hold ₽ for the skill before buying.
-- [ ] **4. Passive trainers.**
+  - [x] Nemona: Copycat at the start of the turn, before buying, when the last opponent's field has a copy that completes a pair or triple, or beats the Mart. Otherwise skip it.
+  - [x] Briar: simulate the fights she could bet on with both fields, and bet on the likelier winner, in the fight she's surest about.
+  - [x] Nessa: lean toward Atk until the field reaches 30 Atk, then use the skill every turn.
+  - [x] Karen: Sturdy on the Pokémon most likely to die early: the one with Taunt, or the first attacker.
+  - [x] Mela: Starfire whatever is worth the most over its normal price.
+  - [x] Sada: before buying. **Maylene, Bea and Agatha** use theirs with the ₽ left after buying, as before: holding ₽ for Maylene and Bea measured clearly worse in ai-duel (Maylene +2.9 places), and Agatha showed no difference either way.
+  - [x] Briar holds ₽1 for her bet once her field has 4 Pokémon; earlier she bets with leftover ₽ (betting first left her field empty on turn 1).
+- [x] **4. Passive trainers.** Taunie's Pokémon don't wait on a badge (she gets them at once on turn 3), so she has nothing to level toward.
   - Erika prefers Grass Pokémon, and buys her badge when the ₽3 discount lands.
   - Gardenia counts cheap items toward the next Ogerpon.
   - Lusamine is happier to sell and replace Pokémon, since each sale refunds ₽1.
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
   - Flannery and Lana follow from the builds in step 2. Gloria and Zinnia need nothing.
-- [ ] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and Silvally by the next opponent's build.
-- [ ] **5. A level curve that reacts.** Level faster when the AI is healthy and rich. Hold back to buy stats when HP is low or the field is weak. Never level if it leaves no ₽ to fill an empty field.
+- [x] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and Silvally by the next opponent's build.
+- [x] **5. A level curve that reacts.** Level faster when the AI is healthy and rich. Hold back to buy stats when HP is low or the field is weak. Never level if it leaves no ₽ to fill an empty field.
+
+**Built (2026-12-18).** `src/core/ai-builds.ts` holds the builds; `src/core/ai.ts` the rest. Measured with `npm run ai-duel` (200 games each), the new AI places **4.27–4.31 on average against the baseline's 4.69–4.73** (4.5 is even), on two seed sets (1 and 101); it wins 55% of games and reaches the top 4 in 54–55%.
+
+| Step added | Avg place, new vs baseline |
+|---|---|
+| 2. Builds | 4.42 vs 4.58 |
+| 3. Active skills (first try: holding ₽ for Maylene and Bea, Briar betting first) | 4.52 vs 4.48 |
+| 3. Active skills (as built) | 4.36 vs 4.64 |
+| 4. Passive trainers | 4.34 vs 4.66 |
+| 4b. Counters (also changes the random draws) | 4.41 vs 4.59 |
+| 5. Level curve | 4.31 vs 4.69; seeds 101–200: 4.27 vs 4.73 |
+
+**Per trainer, 200 games can't tell:** each trainer gets about 40 games a side, and the same trainer moved by up to 2 places between runs that changed little (Lusamine −1.24, then +0.83). Every run flagged 1–5 trainers as worse, a different set each time.
 
 **Done when:** in `ai-duel`, every trainer places at least as well with the new AI as with the baseline, and none does worse. Then rewrite the combo sections of `scripts/balance.ts` and do the balance run.
 

@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { BUILDS, TYPE_HELPERS, buildStates, earlier } from '../src/core/ai-builds';
+import { aiTurn, cardScore, nextFoe, planOf } from '../src/core/ai';
+import { ITEMS, isCard } from '../src/core/data';
+import { newGame, put } from './helpers';
+
+describe('AI builds (docs/ai-plan.md)', () => {
+  it('names only real cards and items', () => {
+    const names = [...BUILDS.flatMap(b => [...b.core.flat(), ...b.helpers, ...(b.many ?? [])]), ...Object.values(TYPE_HELPERS).flat()];
+    for (const n of names) expect(isCard(n) || ITEMS.some(i => i.name === n), n).toBe(true);
+  });
+
+  it('counts an earlier stage toward its line, less than the card itself', () => {
+    expect(earlier('Darmanitan')).toEqual(['Darumaka']);
+    const { g, p } = newGame(1);
+    put(g, p, 'Darumaka');
+    const pre = buildStates(p.board).find(s => s.build.id === 'blast')!.progress;
+    put(g, p, 'Darmanitan');
+    const own = buildStates(p.board).find(s => s.build.id === 'blast')!.progress;
+    expect(pre).toBeGreaterThan(0);
+    expect(own).toBeGreaterThan(pre);
+  });
+
+  it('commits once every core card is owned, and values the missing core card most while leaning', () => {
+    const { g, p } = newGame(1);
+    put(g, p, 'Volcarona'); put(g, p, 'Blacephalon');
+    expect(planOf(g, p)?.build.id).toBe('blast');
+    expect(planOf(g, p)?.done).toBe(false);
+    const ref = newGame(1);
+    expect(cardScore(g, p, 'Darmanitan')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Darmanitan') + 10);
+    put(g, p, 'Darmanitan');
+    expect(planOf(g, p)?.done).toBe(true);
+  });
+
+  it('takes Bucks only with 3 Deerling', () => {
+    const { g, p } = newGame(1);
+    put(g, p, 'Deerling (Summer Form)'); put(g, p, 'Deerling (Winter Form)');
+    expect(buildStates(p.board).some(s => s.build.id === 'bucks')).toBe(false);
+    put(g, p, 'Deerling (Summer Form)');
+    expect(buildStates(p.board).some(s => s.build.id === 'bucks')).toBe(true);
+  });
+});
+
+describe('AI counters and fights', () => {
+  it('draws the next fights as every turn opens, and values Silvally against walls', () => {
+    const { g, p } = newGame(1);
+    expect(g.nextPairs?.length).toBe(4);
+    const foe = nextFoe(g, p)!;
+    const before = cardScore(g, p, 'Silvally');
+    for (let i = 0; i < 3; i++) foe.push(g.newUnit('Gastly')); // Taunt and Sturdy
+    expect(cardScore(g, p, 'Silvally')).toBeGreaterThan(before + 5);
+  });
+
+  it('Briar bets in a fight she can see the winner of', () => {
+    const { g } = newGame(2, 'Briar');
+    const me = g.players[0];
+    me.human = false;
+    const fights = g.wagerFights(me);
+    expect(fights.length).toBeGreaterThan(0);
+    // One clear fight: a big field against an empty one.
+    const [a] = fights[0];
+    for (let i = 0; i < 3; i++) a.board.push(g.newUnit('Regigigas'));
+    me.gold = 1; // Only enough to bet, with nothing to buy for it.
+    me.itemShop = [];
+    aiTurn(g, me);
+    expect(me.wager).toEqual({ a: fights[0][0].id, b: fights[0][1].id, pick: a.id });
+  });
+});
