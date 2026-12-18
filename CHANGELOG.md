@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.2.0 (2026-12-18)
+
 ### Added
 - Seven new neutral trainers. **Dawn** (*Grand Festival*) skips turn 1 and Discovers a Badge 6, 4 and 2 Pokémon, each arriving when she earns that badge. **Taunie** (*Fashionably Late*) skips turns 1 and 2, then Discovers a Badge 3 and a Badge 4 Pokémon. **Briar** (*Educated Guess*, ₽1) bets on a coming fight between two other players; if she's right she gets 3 Pearls. **Professor Sada** (*Paradox Rift*, ₽2, opens turn 3) Discovers a plain copy of one of her Pokémon that fainted last combat. **Gloria** (*Champion Time*): after her Pokémon attack 14 times, her first Pokémon bought each turn is free. **Zinnia** (*Dragon Ascent*, from turn 7): once per combat, as soon as her field has room, she summons a copy of her Pokémon with the most HP. **Lusamine** (*Paradise Reserve*): each Pokémon she sells gives ₽1 next turn.
 - A skipped turn means no buying or anything else: the Mart is locked and a banner says to end the turn.
@@ -19,6 +21,7 @@
 - Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed
+- Text can no longer be selected, and images can't be dragged natively, during play, so dragging across the table never turns into a selection that fights a card drag.
 - Magnet Pull is now played by dragging: hold the card just left of a Pokémon it can join and that Pokémon crackles with static; let go and the card slides under it and merges. Dropped anywhere else, or clicked, it is a normal card that takes a slot. Dragging works with a full field too, since a merge needs no slot.
 - Zarude's Training now puts Jungle Healing in your hand instead of using it at once. Play it when you want the lasting Mart buff to start.
 - Type: Null replaces Audino: same Badge 2 card, and three of them evolve into Silvally.
