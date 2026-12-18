@@ -39,6 +39,8 @@ export const RULES = {
   goldCap: 12,
   /** Grass Pokémon Erika buys for each Sunkern. */
   overgrowthGrass: 3,
+  /** Flannery: damage her Pokémon must deal (whole game) before Flame Charge opens (BG Bloodfury: 150). */
+  flameChargeDamage: 150,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

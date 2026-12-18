@@ -640,16 +640,54 @@ describe('Maylene', () => {
 });
 
 describe('Flannery', () => {
-  it('gets a random Fire Pokémon at the start of each turn from turn 4', () => {
+  it('counts the damage her Pokémon deal in combat, attacks and effects', () => {
     const { g, p } = newGame(1, 'Flannery');
-    for (let t = 2; t <= 3; t++) g.startTurn();
-    expect(p.hand.length).toBe(0);
+    const mine = [g.newUnit('Darumaka'), g.newUnit('Charmander')];
+    const foes = [g.newUnit('Machop')];
+    const r = new Combat([{ ...g.side(p), units: mine }, { units: foes, badge: 1, owner: null, gemBonus: [0, 0], name: 'foe' }], g.rng).run();
+    expect(r.dealt[0]).toBeGreaterThan(0);
+    expect(r.dealt[1]).toBeGreaterThan(0);
+  });
+  it('after 150 damage, gets 2 random Fire Pokémon at the start of each turn', () => {
+    const { g, p } = newGame(1, 'Flannery');
+    p.counters.flameDealt = RULES.flameChargeDamage - 1;
     g.startTurn();
+    expect(p.hand.length).toBe(0);
+    p.counters.flameDealt = RULES.flameChargeDamage;
     g.startTurn();
     const got = g.handUnits(p).map(u => SHOP_CARDS.find(c => c.name === u.card)!);
     expect(got.length).toBe(2);
     expect(got.every(c => c.types.includes('Fire') && c.badge <= p.badge)).toBe(true);
     expect(poolTotal(g)).toBe(INITIAL);
+  });
+});
+
+describe('Mela', () => {
+  it('Starfire takes a Mart Pokémon, with what was used on it, for ₽2 and Recoil 2', () => {
+    const { g, p } = newGame(1, 'Mela');
+    p.gold = 5;
+    const s = p.shop[0]!;
+    s.atk = 2; s.hp = 1;
+    const hp = p.hp + p.armor;
+    expect(g.skillInfo(p).needsSlot).toBe(true);
+    expect(g.useSkill(0, undefined, undefined, s.id).ok).toBe(true);
+    expect(p.shop[0]).toBeNull();
+    const u = g.handUnits(p)[0];
+    expect([u.card, u.atk, u.hp]).toEqual([s.card, card(s.card).atk + 2, card(s.card).hp + 1]);
+    expect([p.gold, p.hp + p.armor]).toEqual([3, hp - 2]);
+    expect(poolTotal(g)).toBe(INITIAL);
+    expect(g.useSkill(0, undefined, undefined, p.shop[1]!.id).ok).toBe(false);
+  });
+  it('Starfire takes a Mart item', () => {
+    const { g, p } = newGame(1, 'Mela');
+    const s = p.itemShop[0]!;
+    expect(g.useSkill(0, undefined, undefined, s.id).ok).toBe(true);
+    expect(p.hand.map(h => h.kind === 'item' && h.item)).toEqual([s.item]);
+  });
+  it('Starfire needs a card in the Mart and room on the bench', () => {
+    const { g, p } = newGame(1, 'Mela');
+    p.shop = []; p.itemShop = [];
+    expect(g.skillInfo(p).reason).toBe('The Mart is empty');
   });
 });
 

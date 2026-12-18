@@ -1,5 +1,19 @@
 # TODO: remake the trainer abilities, one at a time
 
+## 0.4 pass (from 2026-12-18)
+
+Target: 2 trainers for each MVP type and 4 neutral ones (which also cover Normal), 14 in all. Skills are remade from Battlegrounds hero powers, one type at a time.
+
+- [x] Fire: Flannery's *Flame Charge* copies Lord Jaraxxus (after her Pokémon deal 150 damage, 2 random Fire Pokémon each turn); new trainer Mela, *Starfire* (Lich Baz'hial's Graveyard Shift: ₽2, take a Mart card, Recoil 2). Mela needs portrait and skill art.
+- [ ] Water: Nessa's *Rain Dance* triggers Rest, which isn't Water's any more; 1 open slot
+- [ ] Grass: Erika; 1 open slot
+- [ ] Fighting: Maylene; 1 open slot
+- [ ] Dark: Karen; 1 open slot
+- [ ] Neutral (4): Nemona (*Copycat* clashes with the item of that name), Cynthia (*Amulet Coin* duplicates Coin Case), Sonia; 1 open slot
+- Sabrina (Psychic) stays benched with Iono, Rika and Skyla until her type joins the lobby.
+
+## 0.2 pass
+
 For each trainer: pick a direction, draft the text, lock it, then update `docs/GDD.md` §4.1, run `npm run data`, update the code (`src/core/game.ts`, `src/core/ai.ts`, `src/core/effects.ts` as needed) and run `npm test`.
 
 ## MVP

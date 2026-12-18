@@ -243,6 +243,12 @@ export function aiTurn(g: Game, p: Player) {
     });
     p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemBuysWithRecoil(s.item) ? 0 : g.itemCost(p, s.item) }); });
     const affordable = opts.filter(o => o.cost <= p.gold && p.hand.length < RULES.handSize).sort((a, b) => b.score - a.score);
+    // Mela's Starfire takes a Mart card for ₽2 and Recoil 2: worth it on a card that costs more than ₽2.
+    if (p.skill === 'Mela' && g.skillInfo(p).usable && safeRecoil(p, 2)) {
+      const best = opts.filter(o => o.cost > 2).sort((a, b) => b.score - a.score)[0];
+      const slot = best && (best.kind === 'unit' ? p.shop[best.i] : p.itemShop[best.i]);
+      if (slot && g.useSkill(p.id, undefined, undefined, slot.id).ok) { if (!p.alive) return; continue; }
+    }
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u))) : -Infinity;
     const pick = affordable.find(o => (o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + 3 || o.score > 25));
@@ -254,7 +260,7 @@ export function aiTurn(g: Game, p: Player) {
     const pw = g.skillInfo(p);
     // Cynthia's Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
     const invest = p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
-    if (pw.usable && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (pw.usable && p.skill !== 'Mela' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

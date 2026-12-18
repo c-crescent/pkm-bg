@@ -89,6 +89,8 @@ export class Combat {
   readonly frames: CombatFrame[] = [];
   private record: boolean;
   private attacks = 0;
+  /** Damage each side's Pokémon dealt (Flannery). */
+  private dealt: [number, number] = [0, 0];
   private maxAttacks: number;
   private tokens = 0;
   /** The Pokémon taking its turn to attack, until it faints. */
@@ -241,6 +243,7 @@ export class Combat {
       return 0;
     }
     u.hp -= n;
+    if (src) this.dealt[src.side] += n;
     this.frame({ t: 'damage', uid: u.uid, amount: n, effect }, `${this.name(u)} takes ${n} damage`);
     if (src && !effect && src.kw.has('poisonous')) {
       src.kw.delete('poisonous');
@@ -418,7 +421,7 @@ export class Combat {
     let damage = 0;
     if (winner !== null) damage = this.sides[winner].badge + this.boards[winner].reduce((s, u) => s + damageBadge(u.card), 0);
     this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
-    return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks };
+    return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt };
   }
 
   /** An item's Prankster: it happens once, at the start of this combat. */

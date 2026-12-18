@@ -229,7 +229,7 @@ export class Game {
         delete h.boxed;
         this.log(p, `${h.unit.card} is unboxed`);
       }
-      if (p.skill === 'Flannery' && this.turn >= 4) this.flameCharge(p);
+      if (p.skill === 'Flannery' && this.flameOpen(p)) this.flameCharge(p);
       if (p.skill === 'Sonia' && this.turn % 2 === 1) this.starterCopy(p); // Turn 1's waits for her choice.
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
@@ -256,9 +256,22 @@ export class Game {
     this.log(p, `Lucky Egg: got ${p.starter}`);
   }
 
+  /** Flannery's Flame Charge: damage her Pokémon have dealt this game, toward RULES.flameChargeDamage. */
+  flameDealt(p: Player): number { return p.counters.flameDealt ?? 0; }
+  flameOpen(p: Player): boolean { return this.flameDealt(p) >= RULES.flameChargeDamage; }
+
+  private flameDamage(p: Player, n: number) {
+    const was = this.flameOpen(p);
+    p.counters.flameDealt = this.flameDealt(p) + n;
+    if (!was && this.flameOpen(p)) this.log(p, `Flame Charge is open: your Pokémon have dealt ${RULES.flameChargeDamage} damage`);
+  }
+
+  /** Once open: 2 random Fire Pokémon at the start of each turn. */
   private flameCharge(p: Player) {
-    const name = this.randomPokemon(p, 'Fire');
-    if (name) this.log(p, `Flame Charge: got ${name}`);
+    for (let i = 0; i < 2; i++) {
+      const name = this.randomPokemon(p, 'Fire');
+      if (name) this.log(p, `Flame Charge: got ${name}`);
+    }
   }
 
   /**
@@ -405,8 +418,8 @@ export class Game {
       this.noteFight(a, sideB.name, res.winner === null ? null : res.winner === 0, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') this.noteFight(b, a.name, res.winner === null ? null : res.winner === 1, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') { b.lastOpponents = [...b.lastOpponents, a.id].slice(-2); b.lastOpponentBoard = a.board.map(u => u.card); }
-      this.afterCombat(a, res.winner === null ? null : res.winner === 0);
-      if (b !== 'ghost') this.afterCombat(b, res.winner === null ? null : res.winner === 1);
+      this.afterCombat(a, res.winner === null ? null : res.winner === 0, res.dealt[0]);
+      if (b !== 'ghost') this.afterCombat(b, res.winner === null ? null : res.winner === 1, res.dealt[1]);
       out.push({ a: a.id, b: b === 'ghost' ? 'ghost' : b.id, result: res, damageTo, damage: res.winner === null ? 0 : dmg, vitals });
     }
     for (const p of this.alive()) {
@@ -417,8 +430,9 @@ export class Game {
   }
 
   /** Pay Day and Careful Mint hear how the fight went; Prankster items are spent. */
-  private afterCombat(p: Player, won: boolean | null) {
+  private afterCombat(p: Player, won: boolean | null, dealt = 0) {
     p.prank = [];
+    if (p.skill === 'Flannery') this.flameDamage(p, dealt);
     const keep: Player['later'] = [];
     for (const l of p.later) {
       if (l.kind === 'payDay') { if (won) p.goldNext += 3; else if (won === null) p.goldNext += 1; }
@@ -1533,19 +1547,21 @@ export class Game {
 
   /** Rare Candy (GDD §8.4): default branch, no Present. */
   // ───────────────────────── trainer skills ─────────────────────────
-  skillInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; reason?: string } {
+  skillInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; needsSlot?: boolean; reason?: string } {
     const t = trainer(p.skill);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene'].includes(p.skill);
+    const needsSlot = p.skill === 'Mela';
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela'].includes(p.skill);
     let reason: string | undefined;
     if (p.skillUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if (p.skill === 'Maylene' && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if ((p.skill === 'Maylene' || p.skill === 'Mela') && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Nessa' ? 'No Rest Pokémon' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
-    return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, reason };
+    return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, needsSlot, reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
@@ -1575,7 +1591,22 @@ export class Game {
     p.shop = chosen.sort((a, b) => a - b).map(i => this.shopSlot(p, names[i]));
   }
 
-  useSkill(pid: number, targetUid?: number, discardIdx?: number): Result {
+  /** Mela's Starfire: takes a Mart card (by slot id, else a random one) to the hand, not as a buy. */
+  private starfire(p: Player, slotId?: number) {
+    const slots = [...p.shop, ...p.itemShop].filter((s): s is ShopSlot | ItemSlot => !!s);
+    const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots)!;
+    const pi = p.shop.indexOf(s as ShopSlot), ii = p.itemShop.indexOf(s as ItemSlot);
+    if (pi >= 0) {
+      p.shop[pi] = null;
+      p.hand.push({ kind: 'unit', unit: this.slotUnit(s as ShopSlot) });
+    } else {
+      p.itemShop[ii] = null;
+      p.hand.push({ kind: 'item', item: (s as ItemSlot).item, id: this.newId() });
+    }
+    this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
+  }
+
+  useSkill(pid: number, targetUid?: number, discardIdx?: number, slotId?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const info = this.skillInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
@@ -1587,6 +1618,7 @@ export class Game {
       case 'Cynthia': p.maxGoldBonus++; break;
       case 'Maylene': this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
       case 'Nemona': this.copycat(p); break;
+      case 'Mela': this.starfire(p, slotId); break;
       case 'Sabrina': {
         this.discard(p, discardIdx!);
         this.randomPokemon(p, 'Psychic');
@@ -1597,6 +1629,8 @@ export class Game {
     this.spend(p, t.cost);
     p.skillUses++;
     this.log(p, `Used ${t.skill}`);
+    if (p.skill === 'Mela') this.recoil(p, 2);
+    if (!p.alive) return ok;
     this.checkEvolutions(p);
     return ok;
   }

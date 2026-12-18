@@ -5,7 +5,17 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Flame Charge",
-  "text": "From turn 4, at the start of each turn, get a random Fire Pokémon from the pool (at your current badge or lower).",
+  "text": "After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower).",
+  "armor": 8,
+  "mvp": true
+ },
+ {
+  "name": "Mela",
+  "type": "Fire",
+  "kind": "active",
+  "cost": 2,
+  "skill": "Starfire",
+  "text": "Take a card from the Mart. Recoil 2.",
   "armor": 8,
   "mvp": true
  },

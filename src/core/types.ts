@@ -242,4 +242,6 @@ export interface CombatResult {
   survivors: [number, number];
   frames: CombatFrame[];
   attacks: number;
+  /** Damage each side's Pokémon dealt, attacks and effects (Flannery's Flame Charge). */
+  dealt: [number, number];
 }
