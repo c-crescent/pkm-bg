@@ -109,7 +109,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
 | 4 | Pyroar | 4/4 | Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Torkoal | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
-| 4 | Turtonator | 6/3 | Has +1/+2 for each damage you've taken this game, wherever it is. | Pain Promoter (T4) |
+| 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
@@ -119,7 +119,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
 
-**Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. The rest don't evolve. Turtonator (Badge 4) and Reshiram (Badge 6) are Fire's Dragon bosses.
+**Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. Capsakid → Scovillain is a Grass line. The rest don't evolve. Reshiram is Fire's Dragon boss.
 
 **Open:**
 1. **Battlecry** needs a better name than Send Out (user).
@@ -166,3 +166,41 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 3. **Natural Blessing** is a Battlegrounds Tavern spell: "choose a Pokémon; give all Pokémon that share a type with it +2/+2".
 4. **"Improved by every 3 spells"** doesn't say by how much. +1/+1 each time is a guess (Thaumaturgist, Showy Cyclist, Groundbreaker).
 5. **Feraligatr** says "a card" where Critter Wrangler says "a spell", so Moves, items and Gems all count.
+
+## Grass (Elementals, draft)
+
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card. Where a card has two versions in the data, the one at the user's tier is used (Sand Swirler T3, Glowing Cinder T4).
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Bulbasaur | 3/3 | After you play another Grass Pokémon, gain +1 HP. | Molten Rock (T1) |
+| 1 | Capsakid | 3/3 | Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game. | Dune Dweller (T1) |
+| 2 | Foongus | 4/3 | Runaway: give your Pokémon +1 Atk. Improve your future Ballers. | Fire Baller (T2) |
+| 2 | Snover | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Ballers. | Snow Baller (T2) |
+| 2 | Sunflora | 3/3 | Runaway: get a Sunkern. | Sellemental (T2) |
+| 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
+| 3 | Ferroseed | 5/6 | Magnetic. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
+| 3 | Maractus | 3/2 | Send Out: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
+| 3 | Kartana | 6/3 | After this attacks and knocks out a Pokémon, deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
+| 4 | Amoonguss | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
+| 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
+| 4 | Petilil | 4/5 | Send Out: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
+| 4 | Comfey | 2/2 | Send Out: get a random Grass Pokémon. | Tavern Tempest (T4) |
+| 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
+| 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
+| 5 | Abomasnow | 3/6 | Training (spend 7 money): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
+| 5 | Ferrothorn | 5/6 | Follow Me. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
+| 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
+| 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |
+| 6 | Shaymin | 3/9 | After you play 3 Grass Pokémon, gain the Atk and HP of the Mart Pokémon with the most HP. | Unbound Tempest (T6) |
+| 6 | Ogerpon | 8/8 | Stalwart. Can triple with any Grass Pokémon. | Elemental of Surprise (T6) |
+
+**Token:** Sunkern is a 3/3 Grass token (Battlegrounds' Water Droplet; it was 1/1). 3 Sunkern still evolve into a Sunflora.
+
+**Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Foongus → Amoonguss; Snover → Abomasnow; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss.
+
+**Open:**
+1. **Ballers** are Foongus, Snover and Amoonguss. Battlegrounds doesn't say how much "improve your future Ballers" adds; +1 per sale is a guess, and the family needs a Pokémon name.
+2. **Shaymin:** whether "after you play 3 Grass Pokémon" repeats every 3 or happens once.
+3. **Magnetic** (Ferroseed) belongs to Steel, which isn't designed yet.
+4. **Sunkern's other rules** (sells for 1, no Mart buffs) are from the type rework and wait for review.
