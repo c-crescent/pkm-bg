@@ -132,6 +132,18 @@ describe('triggers', () => {
     const b = c.frames.find(f => f.text.includes('Doublade') && f.ev.t !== 'attack' && f.boards[0].some(u => u.uid === big.uid && u.hp > 999));
     expect(b).toBeTruthy();
   });
+  it('Silvally strips Taunt, Sturdy and Resilient from its target before hitting it', () => {
+    const wall = () => blank(0, 3, ['taunt', 'revive', 'resilient']);
+    // A second Pokémon gives Silvally's side the first attack.
+    const c = run([unit('Silvally', { atk: 4, hp: 50 }), blank(0, 50)], [wall()]);
+    const r = c.run();
+    expect(count(c, 'loses Taunt and Sturdy and Resilient')).toBe(1);
+    expect(r.frames.filter(f => f.ev.t === 'revive').length).toBe(0);
+    expect(r.winner).toBe(0);
+    // Without Silvally's Strike the same wall comes back once.
+    const r2 = run([blank(4, 50), blank(0, 50)], [wall()]).run();
+    expect(r2.frames.filter(f => f.ev.t === 'revive').length).toBe(1);
+  });
   it('Gengar: after a friend comes back with Sturdy, the right-most Dark gains its Atk', () => {
     const c = run([unit('Gastly', { atk: 3, hp: 1 }), unit('Gengar', { atk: 0, hp: 500 })], [punch(5, 900)]);
     c.run();

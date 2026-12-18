@@ -16,8 +16,10 @@
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
 - Rare Candy now plays the evolution animation too: the Pokémon and the candy fly to the middle and merge.
 - A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
+- Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed
+- Type: Null replaces Audino: same Badge 2 card, and three of them evolve into Silvally.
 - Rare Candy on a Badge 6 Pokémon now turns it into a different random Badge 6 Pokémon instead of doing nothing. On lower badges it still goes up exactly one badge.
 - The Copycat item is now called Escape Rope, so it no longer shares a name with Nemona's skill. It works the same.
 - Sturdy now works on your turn too, not just in combat. A Pokémon with Sturdy knocked out in the Mart phase (by Agatha, Spiritomb or a Spell Tag) runs its Aftermath, then stays in its place with its Atk and 1 HP, and loses Sturdy.

@@ -14,7 +14,7 @@ const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
 /** National Dex / PokeAPI sprite ids. */
 export const DEX: Record<string, number> = {
-  Munchlax: 446, Chatot: 441, Smeargle: 235, Kecleon: 352, Audino: 531, Zangoose: 335, Snorlax: 143, "Farfetch'd": 83,
+  Munchlax: 446, Chatot: 441, Smeargle: 235, Kecleon: 352, 'Type: Null': 772, Silvally: 773, Zangoose: 335, Snorlax: 143, "Farfetch'd": 83,
   Kangaskhan: 115, Spinda: 327, Meowth: 52, Indeedee: 876, Miltank: 241, Cyclizar: 967, Drampa: 780, Castform: 351,
   Ditto: 132, Bouffalant: 626, Oranguru: 765, Tauros: 128, Regigigas: 486,
   Charmander: 4, Litleo: 667, Vulpix: 37, Numel: 322, Darumaka: 554, Charmeleon: 5, Darmanitan: 555, Camerupt: 323,

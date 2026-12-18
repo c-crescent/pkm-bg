@@ -61,7 +61,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Normal (draft)
 
-21 cards at 2-3-4-5-4-3. The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+22 cards at 2-3-4-5-5-3 (Silvally added at Badge 5, user, 2026-12-18). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -69,7 +69,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Chatot | 2/3 | Training (fill your board): give your Pokémon +2/+1. | Patron Gatherer (T1) |
 | 2 | Smeargle | 3/3 | Training (buy 5 cards): Discover a Badge 4 Pokémon. | Obsessive Artisan (T2) |
 | 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
-| 2 | Audino | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card |
+| 2 | Type: Null | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card (was Audino's; replaced by Type: Null, user, 2026-12-18) |
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
 | 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
 | 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
@@ -83,15 +83,19 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
 | 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
 | 5 | Bouffalant | 6/2 | Aftermath: destroy the Pokémon that knocked this out. | Leeroy the Reckless (T5) |
+| 5 | Silvally | 3/4 | Stalwart. Double Hit. Strike: remove Taunt, Sturdy and Resilient from the target. | Sin'dorei Straight Shot (T4), as Badge 5 (user) |
 | 6 | Oranguru | 6/6 | Cards other than Pokémon that you use on a friendly Pokémon trigger twice. | Balinda Stonehearth (T6) |
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | The user's card |
+
+**Lines:** Type: Null → Silvally. The rest don't evolve.
 
 **Types:** Chatot Normal/Flying, Farfetch'd Normal/Flying, Indeedee Normal/Psychic, Cyclizar Normal/Dragon, Drampa Normal/Dragon, Oranguru Normal/Psychic. The rest are Normal.
 
 **Notes:**
 - **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Taunt"), so Snorlax gets Poké Dolls.
 - **Snorlax is 2/3,** not Iron Groundskeeper's 2/2, because an evolution never has less Atk or HP than its previous stage.
+- **Silvally is a counter** (user, 2026-12-18): it strips the Sturdy and Taunt that small summons and walls rely on, as Zangoose and Bouffalant counter big Pokémon.
 - **Tauros** is 6/7 (user's buff), because Rodeo Performer's 3/4 is a Tier 5 body.
 - **Munchlax's +4/+4 happens once** (user), so it's written as Training.
 - **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).

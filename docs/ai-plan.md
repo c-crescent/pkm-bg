@@ -27,7 +27,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 **Blast Fire**
 - **Core:** Volcarona (Larvesta line), Blacephalon, Darmanitan (Darumaka line).
-- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Audino (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Audino, Cloyster's Move).
+- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Audino, Cloyster's Move).
 - Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
 
 **Self-burn**
@@ -83,7 +83,7 @@ All Water play spams Moves, whatever the build: the AI uses every Move each turn
 On every Grass board, the AI plays Maractus for its Debut, sells it and buys another: each one adds +2 Atk to every Grass stat effect for the rest of the game. Tropius's Aftermath adds +2 HP the same way (Ditto doubles it, Drampa doubles Maractus). Both count for any stat effect from a Grass Pokémon, Mart buffs from Grass cards included, and not for items or non-Grass cards.
 
 **Bucks**
-- **Take it only when the AI finds at least 3 Deerling in the early game.** It probably isn't viable until Flying and Steel bring early Stalwart; in the MVP the only early Stalwart is Audino.
+- **Take it only when the AI finds at least 3 Deerling in the early game.** It probably isn't viable until Flying and Steel bring early Stalwart; in the MVP the only early Stalwart is Type: Null.
 - **Core:** the Deerling cards (Summer and Winter forms), the Sawsbuck line, Petilil.
 - **How it plays:** stay on Badge 2, buying, playing and selling Deerling. Each sale buffs the board and improves every later sale.
 - **Helpers:** Lusamine's skill (very good here: ₽1 back for each sale). Weather Ball (both Deerling for ₽4); Poké Flute or Friend Ball on a Deerling. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Ivysaur (+4/+4 per Grass sold), Sunflora (a Sunkern per sale). Audino (Stalwart).
@@ -137,11 +137,11 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 ### Normal (2026-12-18)
 
-Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Audino, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
+Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
 
-**Counters:** the AI values these by its **next** opponent's field, not its last one (user, 2026-12-18). Each counts against what that field is built on: Dark (Undead) is weak to the Straight Shot card, which strips the Sturdy its summons rely on; Fire (Demons) is weak to Bouffalant, which takes down its big Pokémon. Needs an engine change: the next fights are drawn at the start of every turn (today only when Briar is in the lobby).
+**Counters:** the AI values these by its **next** opponent's field, not its last one (user, 2026-12-18). Each counts against what that field is built on: Dark (Undead) is weak to Silvally, which strips the Sturdy its summons rely on; Fire (Demons) is weak to Bouffalant, which takes down its big Pokémon. Needs an engine change: the next fights are drawn at the start of every turn (today only when Briar is in the lobby).
 - **Against big Pokémon:** Zangoose (Toxic), Bouffalant (Aftermath: destroy the Pokémon that knocked it out).
-- **Against small summons and walls:** a new Badge 5 card modeled on Sin'dorei Straight Shot (Stalwart, Double Hit, Strike: remove Taunt, Sturdy and Resilient from the target). Pokémon to be picked by the user.
+- **Against small summons and walls:** Silvally (Badge 5, from Sin'dorei Straight Shot: Stalwart, Double Hit, Strike: remove Taunt, Sturdy and Resilient from the target). Its line starts at Type: Null (Badge 2), which took Audino's place and effect.
 
 ## Steps
 
@@ -162,7 +162,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
   - Flannery and Lana follow from the builds in step 2. Gloria and Zinnia need nothing.
-- [ ] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and the Straight Shot card by the next opponent's build.
+- [ ] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and Silvally by the next opponent's build.
 - [ ] **5. A level curve that reacts.** Level faster when the AI is healthy and rich. Hold back to buy stats when HP is low or the field is weak. Never level if it leaves no ₽ to fill an empty field.
 
 **Done when:** in `ai-duel`, every trainer places at least as well with the new AI as with the baseline, and none does worse. Then rewrite the combo sections of `scripts/balance.ts` and do the balance run.
@@ -171,4 +171,4 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: All six types are done (2026-12-18). The Badge 5 Straight Shot card is waiting on its Pokémon. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: All six types are done (2026-12-18). Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
