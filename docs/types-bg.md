@@ -54,6 +54,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that feed each tribe, all 11 of them.
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and money to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
+7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built).
 
 ## Normal (draft)
 
@@ -162,7 +163,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
 **Open:**
-1. **Coin** (Battlegrounds' Tavern Coin: "gain 1 money") needs a Pokémon name.
+1. **Coin** (Battlegrounds' Tavern Coin: "gain ₽1") needs a Pokémon item name.
 2. **Deep Blues** ("give a Pokémon +2/+2 until next turn; improve your future Deep Blues") doesn't say by how much it improves. +1/+1 is a guess.
 3. **Natural Blessing** is a Battlegrounds Tavern spell: "choose a Pokémon; give all Pokémon that share a type with it +2/+2".
 4. **"Improved by every 3 spells"** doesn't say by how much. +1/+1 each time is a guess (Thaumaturgist, Showy Cyclist, Groundbreaker).
