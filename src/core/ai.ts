@@ -143,7 +143,7 @@ function useOutlets(g: Game, p: Player, early = false) {
   }
 }
 
-/** Where a Move does the most: on a Pokémon that keeps it, else the sturdiest for Follow Me, or the best one. */
+/** Where a Move does the most: on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
   const keeps = bestTarget(p, u => g.keepsMoves(p, u));
   if (keeps) return keeps;

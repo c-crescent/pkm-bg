@@ -47,7 +47,7 @@ const LEGENDARY = new Set([
  */
 const TOKENS = [
   { name: 'Sunkern', section: 'Grass', atk: 3, hp: 3, text: '', triple: 'Sunflora' },
-  { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Follow Me.', triple: 'Mienshao' },
+  { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Taunt.', triple: 'Mienshao' },
   { name: 'Zubat', section: 'Dark', atk: 1, hp: 1, text: '', triple: null },
   { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
 ];

@@ -17,7 +17,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Rally (whenever this attacks) | Strike |
 | Divine Shield | Stalwart |
 | Reborn | Sturdy |
-| Taunt | Follow Me |
+| Taunt | Taunt (renamed from Follow Me, user, 2026-12-18: Taunt is already a Pokémon move) |
 | Venomous | Toxic |
 | Windfury | Double Hit |
 | Tavern spell | Mart item |
@@ -77,7 +77,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Spinda | 4/4 | Debut: knock out a friendly Dark Pokémon to get a plain copy of it. | Disguised Graverobber (T3). Only when Dark is in the lobby |
 | 4 | Meowth | 5/8 | Move: Discover a Mart item. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
 | 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
-| 4 | Miltank | 3/4 | Follow Me. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
+| 4 | Miltank | 3/4 | Taunt. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
 | 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -90,7 +90,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Types:** Chatot Normal/Flying, Farfetch'd Normal/Flying, Indeedee Normal/Psychic, Cyclizar Normal/Dragon, Drampa Normal/Dragon, Oranguru Normal/Psychic. The rest are Normal.
 
 **Notes:**
-- **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Follow Me"), so Snorlax gets Poké Dolls.
+- **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Taunt"), so Snorlax gets Poké Dolls.
 - **Snorlax is 2/3,** not Iron Groundskeeper's 2/2, because an evolution never has less Atk or HP than its previous stage.
 - **Tauros** is 6/7 (user's buff), because Rodeo Performer's 3/4 is a Tier 5 body.
 - **Munchlax's +4/+4 happens once** (user), so it's written as Training.
@@ -120,12 +120,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
 | 3 | Heatmor | 1/1 | Rest: Incinerate a random Mart Pokémon. | The user's card |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
-| 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Honey. | Shadowdancer (T4) |
+| 4 | Pyroar | 4/3 | Taunt. Aftermath: get a Honey. | Shadowdancer (T4) |
 | 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
-| 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
+| 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
-| 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | The user's card |
+| 5 | Larvesta | 4/6 | Taunt. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | The user's card |
 | 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | The user's card |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
@@ -151,7 +151,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
-| 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Follow Me. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
+| 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Taunt. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
 | 1 | Totodile | 1/4 | Move: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
 | 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game. | Thaumaturgist (T2) |
 | 2 | Shellder | 4/3 | Debut: get a Pearl. | Shell Collector (T2) |
@@ -166,7 +166,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Lapras | 4/4 | Move: Choose One: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
 | 4 | Alomomola | 5/1 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
 | 5 | Quaquaval | 4/5 | Move: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
-| 5 | Cloyster | 4/6 | Follow Me. Move: give a Pokémon Stalwart. | Glowscale (T5) |
+| 5 | Cloyster | 4/6 | Taunt. Move: give a Pokémon Stalwart. | Glowscale (T5) |
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 Moves and items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your Moves and items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
@@ -205,8 +205,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
 | 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
-| 5 | Zarude | 3/6 | Training (spend ₽7): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
-| 5 | Ferrothorn | 5/6 | Follow Me. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
+| 5 | Zarude | 3/6 | Training (spend ₽7): use Jungle Healing. | Air Revenant (T5) with Easterly Winds |
+| 5 | Ferrothorn | 5/6 | Taunt. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
 | 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
 | 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |
 | 6 | Shaymin | 3/9 | After every 3 Grass Pokémon you play, gain the Atk and HP of the Mart Pokémon with the most HP. | Unbound Tempest (T6) |
@@ -260,10 +260,10 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Mart item:** Gem Day: Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP.
 
-**Token:** Mienfoo is a 1/1 Fighting token with Follow Me. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
+**Token:** Mienfoo is a 1/1 Fighting token with Taunt. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 
 **Open:**
-1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Follow Me (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
+1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Taunt (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
 2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Lapras's Move uses Choose One but is not a card you can get.
 3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Palkia. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
@@ -274,7 +274,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
 | 1 | Houndour | 1/1 | Aftermath: summon two Zubat. | Harmless Bonehead (T1) |
-| 1 | Gastly | 2/1 | Follow Me. Sturdy. | Risen Rider (T1) |
+| 1 | Gastly | 2/1 | Taunt. Sturdy. | Risen Rider (T1) |
 | 2 | Honedge | 2/1 | Sturdy. Aftermath: give a friendly Dark Pokémon +1/+2. | Scarlet Skull (T2) |
 | 2 | Murkrow | 1/4 | Debut: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are. | Nerubian Deathswarmer (T2) |
 | 2 | Alolan Rattata | 4/2 | Has +4/+2 for each friendly Alolan Rattata knocked out this game, wherever this is. | Eternal Knight (T2, legacy) |

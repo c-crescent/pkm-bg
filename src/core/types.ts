@@ -8,13 +8,13 @@ export type Keyword =
   | 'revive'        // Sturdy
   | 'poisonous'     // Toxic
   | 'doubleAttack'  // Double Hit
-  | 'taunt'         // Follow Me
+  | 'taunt'         // Taunt
   | 'cleave'        // Sweep
   | 'resilient';    // Resilient
 
 export const KEYWORD_NAMES: Record<Keyword, string> = {
   shield: 'Stalwart', revive: 'Sturdy', poisonous: 'Toxic', doubleAttack: 'Double Hit',
-  taunt: 'Follow Me', cleave: 'Sweep', resilient: 'Resilient',
+  taunt: 'Taunt', cleave: 'Sweep', resilient: 'Resilient',
 };
 
 export interface Evolution { to: string; method: string } // 'triple' or an item name

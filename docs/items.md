@@ -48,7 +48,7 @@ Bug, Steel, Electric, Flying and Ground get their 3 items each when they are add
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
-| Poké Doll | 1 | Neutral | 1 | Give a friendly Pokémon +3 HP and Follow Me. |
+| Poké Doll | 1 | Neutral | 1 | Give a friendly Pokémon +3 HP and Taunt. |
 | Potion | 1 | Neutral | 1 | Give a friendly Pokémon +1/+2. |
 | X Attack | 1 | Neutral | 1 | Give a friendly Pokémon +4 Atk for the next combat. |
 | Poké Ball | 2 | Neutral | 2 | Discover a Pokémon of Badge 2 or lower. |

@@ -165,7 +165,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ### 6.1 Resolution (BG-faithful core)
 1. **Prankster** (Start of Combat) effects trigger.
 2. The side with **more Pokémon attacks first** (a coin flip if tied).
-3. Attackers take turns from **left to right**. Each attacking Pokémon hits a **random** enemy target, unless something forces the target (e.g. Follow Me).
+3. Attackers take turns from **left to right**. Each attacking Pokémon hits a **random** enemy target, unless something forces the target (e.g. Taunt).
 4. Attacker and defender **deal damage to each other at the same time**.
 5. A Pokémon at 0 HP or below **faints**, and its Aftermath effects resolve.
 6. Sides alternate until one board is empty, or both are (a draw).
@@ -329,7 +329,7 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 | On Kill | Dragon / Fire | **Moxie** | The Ability Moxie | WIP |
 | Shield (Divine Shield) | Ground / Psychic | **Stalwart** | The Ability Stalwart | ✅ Final |
 | Double Attack | Flying / Fighting | **Double Hit** | The move Double Hit | WIP |
-| Taunt | Ground / Electric | **Follow Me** | The move Follow Me | WIP |
+| Taunt | Ground / Electric | **Taunt** | The move Taunt (was Follow Me; user, 2026-12-18) | ✅ Final |
 | Revive (Reborn) | Psychic / Grass | **Sturdy** | The Ability Sturdy (survives a KO with 1 HP) | ✅ Final |
 | Poisonous (one use) | Dark / Water | **Toxic** | The move Toxic | WIP |
 | Effect Immunity | — / Normal | **Magic Guard** | The Ability Magic Guard | WIP |
@@ -344,7 +344,7 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 **Naming notes:**
 - **Sturdy now means Reborn** (comes back with 1 HP), which matches the real Ability. The Divine Shield keyword is **Stalwart**.
 - Earlier drafts and the card slice used Sturdy for Divine Shield and Regenerator for Reborn. Those cards need updating.
-- **Rage** (not Blaze) and **Follow Me** (not Lightning Rod) were chosen so they don't sound tied to one type.
+- **Rage** (not Blaze) and **Taunt** (not Lightning Rod) were chosen so they don't sound tied to one type.
 - **Gems** keeps the BG name, since Gems exist in Pokémon too (type Gems).
 - **Shop Buff has no keyword.** Shop-buffing effects are written as plain card text.
 
@@ -358,7 +358,7 @@ Uses the working terms from §6.3. Themed names come last.
 - **23 mechanics:** 10 triggers, 7 keywords, 6 systems.
 - **Strong owner:** the type built around the mechanic, with payoff cards ("whenever you trigger an On Death…").
 - **Weak owner:** a type that uses it now and then, with no payoffs.
-- **Follow Me** is also on 2 cards of every type and 3 Normal cards, whatever its owners below. It costs about 1 stat point.
+- **Taunt** is also on 2 cards of every type and 3 Normal cards, whatever its owners below. It costs about 1 stat point.
 - Every mechanic has one strong owner and one weak owner, with two exceptions:
   - **Effect Immunity** is a **utility** keyword, with no strong owner (weak: Normal).
   - **Cleave** has **no weak owner** (strong: Dragon).

@@ -324,7 +324,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Reshiram: { rest: c => c.itemBonus(c.m, c.m) },
 
   // ───────────── Water: Moves, and the count of what you used ─────────────
-  Froakie: { move: aimed("Froakie's Move", 'Give a Pokémon +1/+2 and Follow Me until your next turn.', (c, t, n) => c.tempBuff(t, n, 2 * n, ['taunt'])) },
+  Froakie: { move: aimed("Froakie's Move", 'Give a Pokémon +1/+2 and Taunt until your next turn.', (c, t, n) => c.tempBuff(t, n, 2 * n, ['taunt'])) },
   Totodile: { move: aimed("Totodile's Move", 'Give a Pokémon +2 Atk until your next turn.', (c, t, n) => c.tempBuff(t, 2 * n, 0)) },
   Quaxly: {
     move: {

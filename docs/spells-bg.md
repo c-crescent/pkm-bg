@@ -16,7 +16,7 @@
 |---|---|---|---|
 | Poké Ball | A New Sprout | 3 | Discover a Badge 1 Pokémon. |
 | Lure Ball | Enchanted Lasso | 2 | Take a random Pokémon from the Mart. |
-| Poké Doll | Fortify | 1 | Give a Pokémon +3 HP and Follow Me. |
+| Poké Doll | Fortify | 1 | Give a Pokémon +3 HP and Taunt. |
 | X Attack | Pointy Arrow | 1 | Give a Pokémon +4 Atk. |
 | Odd Egg | Recruit a Trainee | 2 | Get a random Badge 1 Pokémon. |
 | Pearl | Tavern Coin | 1 | Gain ₽1. |
@@ -54,7 +54,7 @@
 | Exp. Share | Shiny Ring | 2 | Give your Pokémon +1/+1. |
 | Honey | Staff of Enrichment | 2 | Mart Pokémon have +2/+2 for the rest of the game. |
 | Quick Claw | Time Management | 4 | Choose One: give your Pokémon +2/+2; or at the start of your next turn, give your Pokémon +2/+2 twice. |
-| Poké Toy | Tricky Trousers | 1 | Give a Pokémon +1/+2 and Follow Me. If it already has Follow Me, remove it. |
+| Poké Toy | Tricky Trousers | 1 | Give a Pokémon +1/+2 and Taunt. If it already has Taunt, remove it. |
 | Pretty Feather · Flying | Wealthy Bounty | 2 | Gain ₽2. |
 
 **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) goes to Badge 6 (user).

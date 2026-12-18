@@ -91,7 +91,7 @@ describe('cards', () => {
       if (/(^|\. )Stalwart\./.test(text)) expect(kw(c.name), c.name).toContain('shield');
       if (/(^|\. )Double Hit\./.test(text)) expect(kw(c.name), c.name).toContain('doubleAttack');
       expect(kw(c.name).includes('resilient'), c.name).toBe(/(^|\. )Resilient\./.test(text));
-      expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Follow Me\./.test(text));
+      expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Taunt\./.test(text));
       expect(!!CARD_FX[c.name].magnet, c.name).toBe(/Magnet Pull/.test(text));
     }
   });

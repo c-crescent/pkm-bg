@@ -1,7 +1,7 @@
 /**
  * Edge effects: lasting combat effects drawn onto the edges of a card, so they read at a glance.
  * Each has its own place, so they can all show at once:
- *   Follow Me: a steel shield behind the card · Stalwart: a golden bubble around it
+ *   Taunt: a steel shield behind the card · Stalwart: a golden bubble around it
  *   Sturdy: spirit flames on the top corners · Double Hit: gusts on the sides · Sweep: blades on the sides
  *   Toxic, Aftermath, Strike and the other triggers: an emblem each on the bottom edge
  */
