@@ -2102,11 +2102,13 @@ function playNext() {
   if (ev.t === 'attack') {
     ui.frame = i;
     render();
-    const offset = contact(ev);
-    lunge(ev, [{ transform: 'none' }, { transform: offset }], LUNGE, 'cubic-bezier(.5, 0, 1, .6)');
+    const { move, lean } = contact(ev);
+    const hit = move === 'none' ? 'none' : `${move} rotate(${lean}deg)`;
+    const windUp = move === 'none' ? 'none' : `rotate(${-lean * .4}deg)`;
+    lunge(ev, [{ transform: 'none' }, { transform: windUp, offset: .3 }, { transform: hit }], LUNGE, 'cubic-bezier(.5, 0, 1, .6)');
     later(LUNGE, () => {
       land(i, runEnd(i, isImpact));
-      lunge(ev, [{ transform: offset }, { transform: offset, offset: .3 }, { transform: 'none' }], RETURN, 'ease-in-out');
+      lunge(ev, [{ transform: hit }, { transform: hit, offset: .3 }, { transform: 'none' }], RETURN, 'ease-in-out');
       later(RETURN + 180, playNext);
     });
   } else if (ev.t === 'faint') {
@@ -2134,13 +2136,17 @@ const fighter = (side: number, uid: number) => app.querySelector<HTMLElement>(`[
 type Attack = Extract<CombatEvent, { t: 'attack' }>;
 const attackSide = (ev: Attack) => (fighter(0, ev.from) ? 0 : 1);
 
-/** The move that puts the attacker up against its target, overlapping its near edge a little. */
-function contact(ev: Attack) {
+/** The move that puts the attacker up against its target, overlapping its near edge a little, and the
+ *  tilt (degrees) that leads with a top corner, so the card headbutts its target. */
+function contact(ev: Attack): { move: string; lean: number } {
   const s = attackSide(ev);
   const a = fighter(s, ev.from)?.getBoundingClientRect(), t = fighter(1 - s, ev.to)?.getBoundingClientRect();
-  if (!a || !t || matchMedia('(prefers-reduced-motion: reduce)').matches) return 'none';
-  const dy = t.top - a.top;
-  return `translate(${t.left - a.left}px, ${dy - Math.sign(dy) * a.height * .72}px)`;
+  if (!a || !t || matchMedia('(prefers-reduced-motion: reduce)').matches) return { move: 'none', lean: 0 };
+  const dx = t.left - a.left, dy = t.top - a.top;
+  // Lean toward the target's side; straight ahead still dips one corner in. The top row leads with its
+  // bottom edge, so it turns the other way.
+  const toward = Math.abs(dx) < a.width * .25 ? (s === 0 ? 1 : -1) : Math.sign(dx) * (dy < 0 ? 1 : -1);
+  return { move: `translate(${dx}px, ${dy - Math.sign(dy) * a.height * .72}px)`, lean: 18 * toward };
 }
 
 function lunge(ev: Attack, keys: Keyframe[], ms: number, easing: string) {
