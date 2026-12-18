@@ -101,9 +101,9 @@ describe('cards', () => {
     expect(Object.keys(SHINY_TEXT).sort()).toEqual([...withText].sort());
     // Keywords only, TM cards (the TM has its own Shiny text), and effects with nothing that doubles.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
-    expect(same).toEqual(['Alolan Rattata', 'Bouffalant', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
-      'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Komala', 'Lapras', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Relicanth',
-      'Silvally', 'Totodile', 'Volcanion', 'Wailmer', 'Wailord', 'Zangoose'].sort());
+    expect(same).toEqual(['Bouffalant', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
+      'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Lapras', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Relicanth',
+      'Silvally', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {
     const mv = (n: string, k: number) => CARD_FX[n].move!.text(() => 0, 0, k);

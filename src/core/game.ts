@@ -111,10 +111,10 @@ export class Game {
     const [a, h] = this.darkFor(p, name);
     return this.newUnit(name, { copies: this.takeCopy(name), bonus: [bonus[0] + a, bonus[1] + h] });
   }
-  /** What this player's Pokémon of this card have wherever they are: lasting Dark buffs and card buffs. */
-  private darkFor(p: Player, name: string): [number, number] {
-    const d = isType(name, 'Dark') ? p.darkBuff : [0, 0], c = p.cardBuff[name] ?? [0, 0];
-    let a = d[0] + c[0], h = d[1] + c[1];
+  /** What this player's Pokémon of this card have wherever they are: lasting Dark buffs and card buffs (doubled on a Shiny). */
+  private darkFor(p: Player, name: string, shiny = false): [number, number] {
+    const d = isType(name, 'Dark') ? p.darkBuff : [0, 0], c = p.cardBuff[name] ?? [0, 0], k = shiny ? 2 : 1;
+    let a = d[0] + c[0] * k, h = d[1] + c[1] * k;
     for (const t of card(name).types) { const b = p.typeBuff[t]; if (b) { a += b[0]; h += b[1]; } }
     return [a, h];
   }
@@ -732,9 +732,9 @@ export class Game {
     return ok;
   }
 
-  /** What selling a Pokémon gives. Komala (Tortollan Blue Shell) gives ₽5 if you lost your last combat. */
-  sellGold(p: Player, u: { card: string }): number {
-    return u.card === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost' ? 5 : RULES.sellValue;
+  /** What selling a Pokémon gives. Komala (Tortollan Blue Shell) gives ₽5 (₽10 Shiny) if you lost your last combat. */
+  sellGold(p: Player, u: { card: string; shiny?: boolean }): number {
+    return u.card === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost' ? (u.shiny ? 10 : 5) : RULES.sellValue;
   }
 
   /** Sells a Pokémon from the field (also Baton Pass). */
@@ -911,9 +911,9 @@ export class Game {
     if (CARD_FX[u.card]?.move) this.addToHand(p, { kind: 'move', from: u.card, m: u.shiny ? 2 : 1, lvl: u.prog.lvl ?? 0, id: this.newId() });
   }
 
-  /** Wailmer: the first TM used on it each turn is permanent. */
+  /** Wailmer: the first TM used on it each turn is permanent (the first 2 on a Shiny). */
   keepsMoves(p: Player, u: Unit): boolean {
-    return u.card === 'Wailmer' && !p.turn[`wailmer${u.uid}`];
+    return u.card === 'Wailmer' && (p.turn[`wailmer${u.uid}`] ?? 0) < (u.shiny ? 2 : 1);
   }
 
   /** A card from the hand was used: it counts for Water's count, and on a friendly Pokémon for Feraligatr. */
@@ -939,7 +939,7 @@ export class Game {
     p.hand.splice(handIdx, 1);
     this.log(p, `Used ${mv.name}${t ? ` on ${t.card}` : ''}`);
     const keep = !!t && this.keepsMoves(p, t);
-    if (keep) p.turn[`wailmer${t!.uid}`] = 1;
+    if (keep) p.turn[`wailmer${t!.uid}`] = (p.turn[`wailmer${t!.uid}`] ?? 0) + 1;
     this.keepMove = keep;
     try {
       const c = this.ctx(p, t ?? p.board[0] ?? this.newUnit(h.from), 1);
@@ -949,9 +949,9 @@ export class Game {
     } finally {
       this.keepMove = false;
     }
-    // Wailord: once per turn, a TM used on it comes back.
-    if (t?.card === 'Wailord' && !p.turn[`wailord${t.uid}`]) {
-      p.turn[`wailord${t.uid}`] = 1;
+    // Wailord: once per turn (twice on a Shiny), a TM used on it comes back.
+    if (t?.card === 'Wailord' && (p.turn[`wailord${t.uid}`] ?? 0) < (t.shiny ? 2 : 1)) {
+      p.turn[`wailord${t.uid}`] = (p.turn[`wailord${t.uid}`] ?? 0) + 1;
       this.addToHand(p, { kind: 'move', from: h.from, m: h.m, lvl: h.lvl, id: this.newId() });
     }
     p.turn.moves = (p.turn.moves ?? 0) + 1;
@@ -1287,8 +1287,10 @@ export class Game {
         const u = target!;
         const [a, hp] = baseStats(u.card, false);
         u.shiny = true;
-        u.atk += a;
-        u.hp += hp;
+        // Its card buff doubles too (Alolan Rattata).
+        const c = p.cardBuff[u.card] ?? [0, 0];
+        u.atk += a + c[0];
+        u.hp += hp + c[1];
         break;
       }
       case 'Poké Flute': {
@@ -1495,7 +1497,7 @@ export class Game {
   applyCardBuff(p: Player, name: string, a: number, h: number) {
     const had = p.cardBuff[name] ?? [0, 0];
     p.cardBuff = { ...p.cardBuff, [name]: [had[0] + a, had[1] + h] };
-    for (const u of [...p.board, ...this.handUnits(p)]) if (u.card === name) { u.atk += a; u.hp += h; }
+    for (const u of [...p.board, ...this.handUnits(p)]) if (u.card === name) { u.atk += a * (u.shiny ? 2 : 1); u.hp += h * (u.shiny ? 2 : 1); }
     for (const s of p.shop) if (s?.card === name) { s.atk += a; s.hp += h; }
   }
 
@@ -1576,14 +1578,14 @@ export class Game {
     for (const u of units) {
       const [a, h] = baseStats(u.card, u.shiny);
       // What ends next turn moves over as it is, and lasting Dark buffs are added once, not once per copy.
-      const [da, dh] = this.darkFor(p, u.card);
+      const [da, dh] = this.darkFor(p, u.card, u.shiny);
       ba += u.atk - a - u.temp.atk - da; bh += u.hp - h - u.temp.hp - dh;
       temp.atk += u.temp.atk; temp.hp += u.temp.hp; temp.kw.push(...u.temp.kw);
       for (const [n, k] of Object.entries(u.copies)) copies[n] = (copies[n] ?? 0) + k;
       for (const k of u.kw) kw.add(k);
       for (const t of u.taught) taught.add(t);
     }
-    const [da, dh] = this.darkFor(p, to);
+    const [da, dh] = this.darkFor(p, to, shiny);
     const nu = this.newUnit(to, { shiny, bonus: [Math.max(0, ba) + da + temp.atk, Math.max(0, bh) + dh + temp.hp], copies });
     nu.temp = temp;
     nu.kw = [...kw];

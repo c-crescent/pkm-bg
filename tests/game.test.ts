@@ -301,6 +301,21 @@ describe('Water', () => {
     g.play(0, 0, { target: w.uid });
     expect(p.hand.length).toBe(0);
   });
+  it('a Shiny Wailmer keeps the first 2 TMs used on it each turn', () => {
+    const { g, p } = newGame();
+    const w = put(g, p, 'Wailmer', { shiny: true });
+    p.hand = [1, 2, 3].map(id => ({ kind: 'move' as const, from: 'Totodile', m: 1, id }));
+    for (let i = 0; i < 3; i++) g.play(0, 0, { target: w.uid });
+    expect(w.temp.atk).toBe(2);
+  });
+  it('a Shiny Wailord gets a new copy of a TM used on it, twice per turn', () => {
+    const { g, p } = newGame();
+    const w = put(g, p, 'Wailord', { shiny: true });
+    p.hand = [{ kind: 'move', from: 'Totodile', m: 1, id: 1 }];
+    for (let i = 0; i < 3; i++) g.play(0, 0, { target: w.uid });
+    expect(p.hand.length).toBe(0);
+    expect(p.turn[`wailord${w.uid}`]).toBe(2);
+  });
   it('Echoed Voice improves each time', () => {
     const { g, p } = newGame();
     const t = put(g, p, 'Totodile');
@@ -478,6 +493,18 @@ describe('Dark', () => {
     settle(g);
     expect(b.atk).toBe(SHOP_CARDS.find(c => c.name === 'Alolan Rattata')!.atk + 4);
     expect(p.cardBuff['Alolan Rattata']).toEqual([4, 2]);
+  });
+  it('a Shiny Alolan Rattata gets +8/+4 for each Rattata knocked out this game, also ones before it went Shiny', () => {
+    const { g, p } = newGame();
+    const a = put(g, p, 'Alolan Rattata'), b = put(g, p, 'Alolan Rattata'), s = put(g, p, 'Alolan Rattata', { shiny: true });
+    const base = stats(s);
+    give(g, p, 'Spiritomb');
+    playNamed(g, p, 'Spiritomb', { target: a.uid });
+    settle(g);
+    expect(stats(s)).toEqual([base[0] + 8, base[1] + 4]);
+    use(g, p, 'Shiny Charm', b);
+    const plain = SHOP_CARDS.find(c => c.name === 'Alolan Rattata')!;
+    expect(stats(b)).toEqual([plain.atk * 2 + 8, plain.hp * 2 + 4]);
   });
   it('Spell Tag finds a Dark Pokémon that is knocked out if played this turn', () => {
     const { g, p } = newGame();
@@ -1217,5 +1244,11 @@ describe('Komala', () => {
     const gold = p.gold;
     g.sell(0, k.uid);
     expect(p.gold - gold).toBe(5);
+  });
+  it('a Shiny one sells for ₽10', () => {
+    const { g, p } = newGame(1);
+    const k = put(g, p, 'Komala', { shiny: true });
+    p.fights.push({ turn: 1, opponent: 'X', result: 'lost', damage: 3 });
+    expect(g.sellGold(p, k)).toBe(10);
   });
 });

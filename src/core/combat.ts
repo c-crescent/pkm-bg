@@ -166,7 +166,7 @@ export class Combat {
     const side = by.side;
     if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
     const k = by.shiny ? 2 : 1, [a, h] = baseStats(name, by.shiny), dark = isType(name, 'Dark') ? this.sides[side].darkBuff ?? [0, 0] : [0, 0];
-    const own = this.sides[side].cardBuff?.[name] ?? [0, 0];
+    const own = (this.sides[side].cardBuff?.[name] ?? [0, 0]).map(x => x * k);
     const kw = new Set([...(CARD_FX[name]?.kw ?? []), ...(o.kw ?? [])]);
     const hp = h + dark[1] + own[1] + (o.hp ?? 0) * k;
     const u: CUnit = {
@@ -337,7 +337,7 @@ export class Combat {
     side.owner?.cardBuff(u.card, b[0], b[1]);
     const had = side.cardBuff?.[u.card] ?? [0, 0];
     side.cardBuff = { ...side.cardBuff, [u.card]: [had[0] + b[0], had[1] + b[1]] };
-    for (const x of this.living(u.side)) if (x.card === u.card) this.buff(x, b[0], b[1]);
+    for (const x of this.living(u.side)) if (x.card === u.card) this.buff(x, b[0] * (x.shiny ? 2 : 1), b[1] * (x.shiny ? 2 : 1));
   }
 
   /** Retaliate (n): every n friendly Pokémon knocked out. */

@@ -119,6 +119,12 @@ describe('triggers', () => {
     expect(buffs[0]).toEqual(['Alolan Rattata', 4, 2]);
     expect(c.frames.some(f => f.boards[0].length === 1 && f.boards[0][0].uid === b.uid && f.boards[0][0].atk === 4)).toBe(true);
   });
+  it('Alolan Rattata: a Shiny one gets +8/+4 for each one knocked out', () => {
+    const a = unit('Alolan Rattata', { atk: 0, hp: 1, kw: ['taunt'] }), b = unit('Alolan Rattata', { atk: 0, hp: 50, shiny: true });
+    const c = run([a, b], [punch(1, 900)], 1, { owner: owner() });
+    c.run();
+    expect(c.frames.some(f => f.boards[0].length === 1 && f.boards[0][0].uid === b.uid && f.boards[0][0].atk === 8)).toBe(true);
+  });
   it('Giratina: a summon that finds the field full gives your Pokémon +3/+2 permanently', () => {
     const g = unit('Giratina', { atk: 0, hp: 900 });
     const c = run([unit('Houndour', { atk: 0, hp: 1, kw: ['taunt'] }), g, ...Array.from({ length: 5 }, () => blank(0, 900))], [punch(1, 9000)], 1, { owner: owner() });

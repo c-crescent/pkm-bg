@@ -291,7 +291,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   'Type: Null': { aftermath: c => times(c.m, () => c.give(c.random(c.others(u => !c.has(u, 'shield'))), 'shield')) },
   Zangoose: { kw: ['poisonous'] },
-  Komala: {}, // Sells for ₽5 after a lost combat: see Game.sellGold.
+  Komala: {}, // Sells for ₽5 (₽10 Shiny) after a lost combat: see Game.sellGold.
   Snorlax: { debut: getItem('Poké Doll', 2) },
   "Farfetch'd": { chooseOne: c => c.choose("Farfetch'd: your Mart items give an extra", [`+${2 * c.m} Atk`, `+${2 * c.m} HP`], i => (i ? c.itemBonus(0, 2 * c.m) : c.itemBonus(2 * c.m, 0))) },
   Kangaskhan: { retaliateN: 3, retaliate: c => c.buffPerm(c.adjacent(c.self), 2 * c.m, 2 * c.m) },
@@ -359,7 +359,7 @@ export const CARD_FX: Record<string, CardFx> = {
     now: tideNow(1, 1),
   },
   Shellder: { debut: getItem('Pearl') },
-  Wailmer: { engine: 'The first TM used on it each turn is permanent (Game.useMove).' },
+  Wailmer: { engine: 'The first TM used on it each turn (2 on a Shiny) is permanent (Game.useMove).' },
   Frogadier: {
     move: {
       name: 'Echoed Voice', aimed: true,
@@ -382,7 +382,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Relicanth: { move: unaimed('Make It Rain', n => `Gain ₽${n}.`, (c, _t, n) => c.goldNow(n)) },
   Feraligatr: { on: { cast: (c, ev) => c.buff(ev.target, 2 * c.m, 2 * c.m) } },
-  Wailord: { engine: 'Once per turn, a TM used on it comes back to your hand (Game.useMove).' },
+  Wailord: { engine: 'Once per turn (twice on a Shiny), a TM used on it comes back to your hand (Game.useMove).' },
   Delibird: { move: unaimed('Bestow', n => (n > 1 ? 'Get 2 random Mart items that give stats.' : 'Get a random Mart item that gives stats.'), (c, _t, n) => c.randomItem(n, true)) },
   Lapras: {
     move: unaimed('Helping Hand', n => `Choose One: give your Pokémon +${4 * n} Atk, or +${4 * n} HP, until your next turn.`,
