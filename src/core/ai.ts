@@ -358,17 +358,22 @@ function recoilToPlay(p: Player, name: string): number {
 
 /** Sturdy brings a Pokémon back from a knock-out outside combat; without it, it's gone for good. */
 const sturdy = (u: Unit) => unitKeywords(u).includes('revive');
+/** How many Pokémon an Aftermath summons. They enter before Sturdy brings the Pokémon back. */
+const AFTERMATH_SUMMONS: Record<string, number> = { Houndour: 2, Houndoom: 3, Houndstone: 1, Hoopa: 1, Mienshao: 2 };
+/** Whether it would come back from a knock-out: it has Sturdy, and its own summons leave it room. `joining`: Pokémon about to be played first. */
+const comesBack = (g: Game, p: Player, u: Unit, joining = 0) =>
+  sturdy(u) && p.board.length + joining - 1 + (AFTERMATH_SUMMONS[u.card] ?? 0) * (1 + g.extraTimes(p, 'aftermath')) < RULES.boardSize;
 /** Cards whose Debut knocks out a friendly Dark Pokémon. */
 const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
 /** What a knock-out card would hit: only a Sturdy Pokémon, the cheapest one. */
 function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
   const fx = CARD_FX[u.card];
   const c = g.ctx(p, u, 1);
-  return [...p.board].filter(x => x !== u && fx.target!(c, x) && sturdy(x)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+  return [...p.board].filter(x => x !== u && fx.target!(c, x) && comesBack(g, p, x, 1)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
 }
 /** A Pokémon the AI holds back: a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
 function holdBack(g: Game, p: Player, u: Unit): boolean {
-  if (u.prog.doomed === g.turn) return !sturdy(u);
+  if (u.prog.doomed === g.turn) return !comesBack(g, p, u, 1);
   if (!KNOCKS_OUT.includes(u.card)) return false;
   const c = g.ctx(p, u, 1);
   return p.board.some(x => CARD_FX[u.card].target!(c, x)) && !koTarget(g, p, u);
@@ -529,7 +534,7 @@ function karenTarget(g: Game, p: Player): Unit | undefined {
 
 /** Agatha knocks out only a Pokémon with Sturdy, which comes back; any other would be gone for good. */
 const agathaFodder = (g: Game, p: Player) =>
-  [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0];
+  [...p.board].filter(u => g.canTarget(p, u) && comesBack(g, p, u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0];
 
 /**
  * Skills used before buying (Sada, Nessa, Nemona; Cynthia early). Measured in ai-duel: Maylene's Gems, Bea's

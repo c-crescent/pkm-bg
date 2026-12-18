@@ -7,6 +7,11 @@
 - An item, TM or Gem used on a Pokémon in the Mart now flies to it.
 - A card taken by Lure Ball or Mela's Starfire now flies from the Mart to your hand: in blue for Lure Ball, in burning red for Starfire.
 - In combat, a summoned Pokémon now bursts out of the place of the one that summoned it, and the row slides apart to make room. One that returns through Sturdy rises where it fell, and Zinnia's copy is announced with "Dragon Ascent".
+- A Pokémon knocked out on your turn (by Agatha, Spinda, Spiritomb or Spell Tag) now faints on the field, and what it summoned bursts out of its place.
+
+### Changed
+- What an Aftermath summons outside combat now joins your field and stays: knock out Houndour with Agatha, for example, and you get two Zubat. They can evolve, and a full field sets off Doublade and Giratina.
+- Sturdy outside combat now works as it does in combat: the Pokémon comes back after its Aftermath, to the right of what it summoned, or not at all if your field is full by then.
 
 ### Fixed
 - Nature Power and Pokéblock used on a Pokémon in the Mart now buff that Pokémon too, not only the others that share a type with it.

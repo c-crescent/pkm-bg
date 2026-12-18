@@ -961,6 +961,66 @@ describe('Sturdy in the Mart phase', () => {
   });
 });
 
+describe('Summons in the Mart phase', () => {
+  const names = (p: Player) => p.board.map(u => u.card);
+  it('what an Aftermath summons takes the place of the one knocked out, and stays', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Munchlax'); const h = put(g, p, 'Houndour'); put(g, p, 'Riolu');
+    p.darkBuff = [2, 1];
+    g.knockOut(p, h);
+    expect(names(p)).toEqual(['Munchlax', 'Zubat', 'Zubat', 'Riolu']);
+    expect(stats(p.board[1])).toEqual([card('Zubat').atk + 2, card('Zubat').hp + 1]);
+  });
+  it('Sturdy comes after the Aftermath: Hoopa returns to the right of its Rattata', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Munchlax'); const h = put(g, p, 'Hoopa'); put(g, p, 'Riolu');
+    g.knockOut(p, h);
+    expect(names(p)).toEqual(['Munchlax', 'Alolan Rattata', 'Hoopa', 'Riolu']);
+    expect(h.hp).toBe(1);
+    expect(unitKeywords(h)).not.toContain('revive');
+  });
+  it('with a full field the Rattata takes the last place, so Hoopa does not return', () => {
+    const { g, p } = newGame();
+    const h = put(g, p, 'Hoopa');
+    for (const n of ['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Chatot', 'Snorlax']) put(g, p, n);
+    const pool = g.pool['Hoopa'];
+    g.knockOut(p, h);
+    expect(names(p)[0]).toBe('Alolan Rattata');
+    expect(p.board.length).toBe(RULES.boardSize);
+    expect(p.board.includes(h)).toBe(false);
+    expect(g.pool['Hoopa']).toBeGreaterThanOrEqual(pool);
+  });
+  it('a summon with no room sets off Giratina', () => {
+    const { g, p } = newGame();
+    const h = put(g, p, 'Houndour'), gi = put(g, p, 'Giratina');
+    for (const n of ['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Chatot']) put(g, p, n);
+    const [a, b] = stats(gi);
+    g.knockOut(p, h); // One Zubat fits, the other doesn't.
+    expect(names(p).filter(n => n === 'Zubat').length).toBe(1);
+    expect(stats(gi)).toEqual([a + 3, b + 2]);
+  });
+  it("a Shiny's summons are Shiny, and three of a token evolve", () => {
+    const { g, p } = newGame(1, 'Agatha');
+    p.badge = 2; p.gold = 5;
+    const s = put(g, p, 'Houndour'); s.shiny = true;
+    g.knockOut(p, s);
+    expect(p.board.map(u => u.shiny)).toEqual([true, true]);
+    p.board = [];
+    const h = put(g, p, 'Houndoom');
+    expect(g.useSkill(0, h.uid).ok).toBe(true);
+    const all = [...p.board, ...g.handUnits(p)].filter(u => u.card === 'Zubat');
+    expect(all.length).toBe(1);
+    expect(all[0].shiny).toBe(true);
+  });
+  it('one that Sturdy brings back has the lasting buffs it was away for', () => {
+    const { g, p } = newGame();
+    const a = put(g, p, 'Absol'), atk = a.atk;
+    a.kw.push('revive');
+    g.knockOut(p, a); // Its own Aftermath: Dark Pokémon have +6 Atk for good.
+    expect(stats(a)).toEqual([atk + 6, 1]);
+  });
+});
+
 describe('Dawn', () => {
   it('skips turn 1, Discovers a Badge 6, 4 and 2 Pokémon, and gets each at its badge', () => {
     const { g, p } = newGame(1, 'Dawn');

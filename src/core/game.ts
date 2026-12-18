@@ -150,6 +150,11 @@ export class Game {
   /** An effect (Lure Ball, Mela's Starfire) just took this Mart card to the hand, where it is now `to`. */
   onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire') => void;
 
+  /** A Pokémon is about to leave the field, knocked out outside combat. */
+  onKnockOut?: (p: Player, u: Unit) => void;
+  /** A Pokémon was summoned outside combat by `by`, or came back through Sturdy (`by` is itself). */
+  onEnter?: (p: Player, u: Unit, by: Unit) => void;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -505,7 +510,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = undefined;
     return { g: f, p: fp };
   }
 
@@ -1450,26 +1455,55 @@ export class Game {
     if (i !== undefined) this.incinerate(p, into, i);
   }
 
-  /** Knocks out a friendly Pokémon for good, outside combat: its Aftermath triggers and it leaves the game. */
+  /**
+   * Knocks out a friendly Pokémon outside combat, in the same order as in combat: it leaves the field, its
+   * Aftermath goes off (what it summons takes its place), the others react, and then Sturdy brings it back,
+   * if there is still room. Without Sturdy it leaves the game.
+   */
   knockOut(p: Player, u: Unit) {
-    if (!p.board.includes(u)) return;
-    this.log(p, `${u.card} was knocked out`);
-    const sturdy = unitKeywords(u).includes('revive');
-    this.runTrigger(p, u, 'aftermath');
     const i = p.board.indexOf(u);
-    // Sturdy works in the Mart phase too, as in combat: it stays in its place with its Atk and 1 HP, and loses Sturdy.
-    if (sturdy && i >= 0) {
-      this.emit(p, { type: 'faint', unit: u });
-      const b = CARD_FX[u.card]?.koBuff;
-      if (b) this.applyCardBuff(p, u.card, b[0], b[1]);
-      this.sturdyBack(p, u);
-      return;
-    }
-    if (i >= 0) p.board.splice(i, 1);
-    this.returnCopies(u);
+    if (i < 0) return;
+    this.log(p, `${u.card} was knocked out`);
+    this.onKnockOut?.(p, u);
+    const sturdy = unitKeywords(u).includes('revive'), had = this.darkFor(p, u.card, u.shiny);
+    this.rightOf.set(u, p.board.slice(i + 1));
+    p.board.splice(i, 1);
+    this.runTrigger(p, u, 'aftermath');
     this.emit(p, { type: 'faint', unit: u });
     const b = CARD_FX[u.card]?.koBuff;
     if (b) this.applyCardBuff(p, u.card, b[0], b[1]);
+    if (!sturdy || p.board.length >= RULES.boardSize) {
+      if (sturdy) this.log(p, `No room for ${u.card} to come back`);
+      return this.returnCopies(u);
+    }
+    // Lasting buffs reach every Pokémon of yours wherever it is, so also one that was away for them. Its HP is set to 1.
+    u.atk += this.darkFor(p, u.card, u.shiny)[0] - had[0];
+    p.board.splice(this.spotBy(p, u), 0, u);
+    this.onEnter?.(p, u, u);
+    this.sturdyBack(p, u);
+  }
+
+  /** What stood to the right of a Pokémon when it was knocked out. */
+  private rightOf = new WeakMap<Unit, Unit[]>();
+  /** Where a knocked-out Pokémon stood, or the place after one still on the field. */
+  private spotBy(p: Player, u: Unit): number {
+    const i = p.board.indexOf(u);
+    if (i >= 0) return i + 1;
+    const right = this.rightOf.get(u) ?? [], j = p.board.findIndex(x => right.includes(x));
+    return j < 0 ? p.board.length : j;
+  }
+
+  /** A summon outside combat: it stays on the field. A Shiny's are Shiny, with its bonus doubled. */
+  private summon(p: Player, by: Unit, name: string, o: { atk?: number; hp?: number; kw?: Keyword[] } = {}): Unit | undefined {
+    if (p.board.length >= RULES.boardSize) { this.emit(p, { type: 'summonFull' }); return undefined; }
+    const k = by.shiny ? 2 : 1, [a, h] = this.darkFor(p, name, by.shiny);
+    const u = this.newUnit(name, { shiny: by.shiny, copies: this.takeCopy(name), bonus: [a + (o.atk ?? 0) * k, h + (o.hp ?? 0) * k] });
+    u.kw.push(...(o.kw ?? []));
+    p.board.splice(this.spotBy(p, by), 0, u);
+    this.log(p, `${by.card} summoned ${name}`);
+    this.onEnter?.(p, u, by);
+    this.emit(p, { type: 'summon', unit: u });
+    return u;
   }
 
   private sturdyBack(p: Player, u: Unit) {
@@ -1971,7 +2005,7 @@ export class Game {
       attackTarget: () => undefined,
       excess: () => ({ n: 0, near: [] }),
       destroyKiller: () => {},
-      summon: () => undefined,
+      summon: (name, o) => g.summon(p, self, name, o),
       trigger: (u, kind) => { if (u) g.runTrigger(p, u as Unit, kind); },
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as Unit).taught ?? [], kind),
       extra: kind => g.extraTimes(p, kind),

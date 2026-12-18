@@ -614,7 +614,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -764,7 +764,8 @@ function noticeStats() {
   // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
   const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
-  const sending = [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
+  const lead = combat ? 0 : fallLead(); // What a knock-out gives shows once the Pokémon is down.
+  const sending = !lead && [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
     const was = lastStats.get(id);
     const is = { atk: Number(badgeOf(el, 'atk').dataset.v), hp: Number(badgeOf(el, 'hp').dataset.v) };
@@ -774,7 +775,7 @@ function noticeStats() {
     // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
     // A card still being dealt changes once it is in.
     const deal = combat ? undefined : dealt.get(id);
-    const at = Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0)), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
+    const at = Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0) + lead), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
     const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp && splatted(id) }));
     bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
   }
@@ -849,7 +850,7 @@ function light(uid: number, what: string) {
   const e = emblemOf(what);
   if (!e || still()) return;
   const l = lights.get(uid) ?? { at: Date.now(), emblems: new Set<string>() };
-  l.at = Date.now(); l.emblems.add(e);
+  l.at = Date.now() + fallLead(); l.emblems.add(e);
   lights.set(uid, l);
 }
 /** Start-of-turn effects happen before the fight is shown, so their glow waits here for the shop to return. */
@@ -921,12 +922,57 @@ const births = new Map<number, { at: number; ms: number; from: { x: number; y: n
 /** Set when the rows are about to change, so the next render slides the cards apart: how long that waits, in ms. */
 let parting: number | null = null;
 
+// Outside combat the one knocked out has already left the field, so a copy of it faints where it stood. What it
+// summoned, its own return and what the others gain from it all wait for that.
+const DOWN = 560;
+type Fall = { uid: number; ghost: HTMLElement; spot: { x: number; y: number }; at: number; next: number; fresh: boolean; made: number };
+let falls: Fall[] = [];
+const faintAt = (f: Fall) => { f.ghost.style.animation = `faint ${FAINT}ms ${f.at - Date.now()}ms both`; f.ghost.style.setProperty('--lit-delay', `${f.at - Date.now()}ms`); };
+/** How long what the latest knock-outs cause has to wait, in ms. */
+const fallLead = () => { const f = falls.filter(x => x.fresh).pop(); return f ? Math.max(0, f.at + DOWN - Date.now()) : 0; };
+
+/** Called while the page still shows the Pokémon, or its card in the hand if it was only just played. */
+function noteKnockOut(u: Unit) {
+  if (ui.view !== 'recruit') return;
+  const row = boardRow()?.getBoundingClientRect(), shown = landingEl(u.uid);
+  const from = liftCard(shown ?? app.querySelector(`.hand [data-key="hand-${u.uid}"]`), shown || !row ? null : dropAt ?? { x: row.left + row.width / 2, y: row.top + row.height / 2, h: row.height });
+  if (!from) return;
+  const before = falls.filter(x => x.fresh).pop();
+  const at = before ? before.next : Date.now() + ([...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0);
+  const f: Fall = { uid: u.uid, ghost: from.ghost, spot: { x: from.x, y: from.y }, at, next: at + DOWN, fresh: true, made: Date.now() };
+  from.ghost.addEventListener('animationend', e => { if (e.target === from.ghost) { from.ghost.remove(); falls = falls.filter(x => x !== f); } });
+  falls.push(f);
+  faintAt(f);
+  document.body.append(from.ghost);
+  parting = fallLead();
+}
+
+function noteEnter(u: Unit, by: Unit) {
+  const f = falls.find(x => x.uid === by.uid && x.fresh);
+  if (!f) return;
+  births.set(u.uid, { at: f.next, ms: BIRTH, from: f.spot, rise: u === by });
+  f.next += BIRTH_GAP;
+}
+
+/** Puts off the ones the latest render started: the card that knocks out has to land first. */
+function holdFalls(ms: number) {
+  const now = Date.now();
+  const late = falls.filter(f => now - f.made < 100);
+  if (!late.length) return;
+  for (const f of late) { f.at += ms; f.next += ms; f.made = 0; faintAt(f); }
+  for (const b of births.values()) if (b.at > now) b.at += ms;
+  for (const a of document.getAnimations()) if (a.id === 'slide') a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
+  paintBirths();
+}
+
 function paintBirths() {
   const now = Date.now();
   for (const [uid, b] of births) {
     if (now >= b.at + b.ms) { births.delete(uid); continue; }
     const el = ui.view === 'combat' ? fighter(0, uid) ?? fighter(1, uid) : landingEl(uid);
     if (!el) continue;
+    el.classList.remove('born', 'risen');
+    el.querySelectorAll('.birth').forEach(x => x.remove());
     const r = el.getBoundingClientRect();
     const x = b.from ? b.from.x - r.left - r.width / 2 : 0, y = b.from ? b.from.y - r.top - r.height / 2 : 0;
     el.classList.add(b.rise ? 'risen' : 'born');
@@ -1038,12 +1084,15 @@ const spotOf = (el: Element | null | undefined): Spot | null => {
   return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: (el as HTMLElement).offsetWidth } : null;
 };
 
+/** One that combines as soon as it is summoned comes from there. */
+const birthSpot = (uid: number): Spot | null => { const at = births.get(uid)?.from; return at ? { ...at, w: app.querySelector<HTMLElement>('.field > .board .card')?.offsetWidth ?? 90 } : null; };
+
 /** Called while the page still shows the cards that are about to combine. */
 function noteEvolution(e: { from: Unit[]; item?: string; to: Unit; present: HandCard | null }) {
   const name = e.item;
   combos.push({
     from: [
-      ...e.from.map(u => ({ card: () => unitCard(u, 'hand'), spot: spotOf(app.querySelector(`:is(.hand, .field) :is([data-key="hand-${u.uid}"], [data-key="board-${u.uid}"])`)) ?? comboOrigin })),
+      ...e.from.map(u => ({ card: () => unitCard(u, 'hand'), spot: spotOf(app.querySelector(`:is(.hand, .field) :is([data-key="hand-${u.uid}"], [data-key="board-${u.uid}"])`)) ?? birthSpot(u.uid) ?? comboOrigin })),
       ...(name ? [{ card: () => itemCard(name, ''), spot: spotOf([...app.querySelectorAll<HTMLElement>('.hand .card.item')].find(x => x.dataset.key?.endsWith(`-${name}`))) ?? comboOrigin }] : []),
     ],
     to: e.to, present: e.present, tc: card(e.to.card).types[0],
@@ -1267,6 +1316,7 @@ function finishFlow(f: Flow) {
   }
   // Magnet Pull: the card never reached the board, it slid under its target.
   if (f.args.target !== undefined && !me().board.some(u => u.uid === hc.unit.uid)) return slideUnder(from, f.args.target);
+  if (falls.some(f => f.uid === hc.unit.uid)) return; // Spell Tag: it fainted as it was played.
   // If it evolved on arrival, the card lands on what it turned into.
   const landed = me().board.find(u => u.uid === hc.unit.uid) ?? me().board.find(u => !before.has(u.uid));
   const sent = sendOuts.get(hc.unit.uid);
@@ -1727,18 +1777,22 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear();
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = [];
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
   g().onEvolve = (p, e) => { if (p.human) noteEvolution(e); };
   g().onTrigger = (p, u, kind, times) => {
     if (!p.human) return;
+    const fell = kind === 'aftermath' && falls.find(f => f.uid === u.uid && f.fresh);
+    if (fell) { fell.ghost.classList.add('lit-aftermath'); return; } // It has left the field, so its copy shows it.
     if (kind === 'rest') restShown = true;
     if (kind === 'anticipation') dawn.add(u.uid);
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
+  g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
+  g().onEnter = (p, u, by) => { if (p.human) noteEnter(u, by); };
   g().onTake = (p, s, to, by) => { if (p.human) noteTaken(s.id, to, by); };
   g().onHealing = (p, s) => { if (p.human) lastStats.set(`slot-${s.id}`, { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp }); };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
@@ -2476,7 +2530,8 @@ function render() {
   noticeStats();
   paintSendOuts();
   paintLights();
-  if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : 0);
+  if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
+  for (const f of falls) f.fresh = false;
   flyTaken();
   applyHeld();
   drawArrow();

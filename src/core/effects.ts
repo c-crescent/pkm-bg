@@ -1,7 +1,7 @@
 /**
  * Card and item effects. Every effect is written once against the Ctx interface, which has a
  * recruit-phase implementation (game.ts) and a combat implementation (combat.ts). In the recruit phase
- * effects that need combat (tokens, attacks) do nothing and stat gains are permanent (items.md §1).
+ * effects that need combat (attacks) do nothing, and stat gains and summoned Pokémon are permanent (items.md §1).
  * The cards and their rules are in docs/types-bg.md.
  */
 import type { Keyword, PType, Taught } from './types';
