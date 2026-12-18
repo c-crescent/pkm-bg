@@ -290,4 +290,4 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. **Dhelmise** uses Magnetic, which is in the MVP (see Grass).
-2. **Marshadow's "plain copy"** needs a definition: a copy without buffs or Shiny.
+2. ~~**Marshadow's "plain copy"** needs a definition.~~ Settled 2026-12-18: the card as printed (base Atk/HP and text), with no buffs, Gems, Shiny or gained keywords. A Shiny becomes the normal version, a token stays the token, and a Magnetic merge gives only the base Pokémon. It goes to your hand; with a full hand you don't get it.
