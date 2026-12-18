@@ -598,6 +598,12 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .hp-now .dmg { inset: auto auto -6px 0; margin: 0; }
 .hp-now .dmg span { line-height: 1; }
 .hp-now.struck { z-index: 3; animation: struck .5s var(--d) both; }
+/* Recoil: crimson. Undone, it is gray, in a blue "no" sign. */
+.dmg.recoil-hit::before { background: radial-gradient(circle, #ffd9c2 0 20%, #ff5a5f 42%, #a3142b 70%); }
+.dmg.recoil-hit.undone::before { background: radial-gradient(circle, #eef4ff 0 20%, #8d9bb8 42%, #4b566f 70%); }
+.dmg.recoil-hit.undone::after { content: ''; position: absolute; inset: -6%; border-radius: 50%; border: 3px solid #8fd0ff; box-shadow: 0 0 10px #58b4ff, inset 0 0 8px #58b4ff; background: linear-gradient(to top right, transparent calc(50% - 2px), #8fd0ff calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 2px)); }
+.dmg.recoil-hit.undone span { z-index: 1; opacity: .85; }
+.hp-now.undone { z-index: 3; }
 @keyframes struck { 0% { transform: none; } 20% { transform: translateX(-8px) scale(1.15); } 40% { transform: translateX(8px) scale(1.15); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } 100% { transform: none; } }
 .standings { text-align: left; display: inline-block; }
 .standings .me { color: #ffd76a; font-weight: 700; }

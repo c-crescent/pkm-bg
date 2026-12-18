@@ -961,6 +961,20 @@ describe('Sturdy in the Mart phase', () => {
   });
 });
 
+describe('Recoil reports', () => {
+  it('reports each Recoil before the damage, and whether it is undone', () => {
+    const { g, p } = newGame();
+    const seen: [number, boolean, number][] = [];
+    g.onRecoil = (q, n, undone) => { if (q === p) seen.push([n, undone, q.hp + q.armor]); };
+    const all = p.hp + p.armor;
+    g.recoil(p, 3);
+    put(g, p, 'Vulpix');
+    g.recoil(p, 2);
+    expect(seen).toEqual([[3, false, all], [2, true, all - 3]]);
+    expect(p.hp + p.armor).toBe(all - 3);
+  });
+});
+
 describe('Summons in the Mart phase', () => {
   const names = (p: Player) => p.board.map(u => u.card);
   it('what an Aftermath summons takes the place of the one knocked out, and stays', () => {

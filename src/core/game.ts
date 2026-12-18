@@ -150,6 +150,9 @@ export class Game {
   /** An effect (Lure Ball, Mela's Starfire) just took this Mart card to the hand, where it is now `to`. */
   onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire') => void;
 
+  /** The player is about to take Recoil. `undone`: Vulpix or Ninetales keeps it from costing anything. */
+  onRecoil?: (p: Player, n: number, undone: boolean) => void;
+
   /** A Pokémon is about to leave the field, knocked out outside combat. */
   onKnockOut?: (p: Player, u: Unit) => void;
   /** A Pokémon was summoned outside combat by `by`, or came back through Sturdy (`by` is itself). */
@@ -510,7 +513,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = undefined;
     return { g: f, p: fp };
   }
 
@@ -1424,7 +1427,9 @@ export class Game {
   /** Recoil damage, armor first. With a negator on the board it is undone, but it still counts as taken. */
   recoil(p: Player, n: number) {
     if (!p.alive) return;
-    if (!p.board.some(u => CARD_FX[u.card]?.negates)) this.damage(p, n);
+    const undone = p.board.some(u => CARD_FX[u.card]?.negates);
+    this.onRecoil?.(p, n, undone);
+    if (!undone) this.damage(p, n);
     p.stats.recoilTaken += n;
     this.emit(p, { type: 'recoil', amount: n });
     // Recoil can be lethal, and it eliminates you on the spot (decided).

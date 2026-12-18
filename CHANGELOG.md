@@ -8,6 +8,7 @@
 - A card taken by Lure Ball or Mela's Starfire now flies from the Mart to your hand: in blue for Lure Ball, in burning red for Starfire.
 - In combat, a summoned Pokémon now bursts out of the place of the one that summoned it, and the row slides apart to make room. One that returns through Sturdy rises where it fell, and Zinnia's copy is announced with "Dragon Ascent".
 - A Pokémon knocked out on your turn (by Agatha, Spinda, Spiritomb or Spell Tag) now faints on the field, and what it summoned bursts out of its place.
+- Recoil now hits your HP and armor with a crimson burst that shows the damage, once the card that caused it lands. When Vulpix or Ninetales undoes it, the number shows in gray with a blue "no" sign instead.
 
 ### Changed
 - What an Aftermath summons outside combat now joins your field and stays: knock out Houndour with Agatha, for example, and you get two Zubat. They can evolve, and a full field sets off Doublade and Giratina.

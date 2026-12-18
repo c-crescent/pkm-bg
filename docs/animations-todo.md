@@ -17,7 +17,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 - [x] **Item, TM or Gem used on a Mart Pokémon**: no flight to the target. `finishFlow` only flies to a field target.
 - [x] **Lure Ball, Starfire**: the card should fly from the Mart to the hand, as a bought one does. *Lure Ball, Mela*
 - [x] **Summons** (combat): tokens just appear. *Houndour, Houndoom, Houndstone, Mienshao, Hoopa, Aegislash, Zinnia*
-- [ ] **Recoil**: HP or armor just changes. Reuse the hit from a lost fight, plus a cue when it is negated. *Charmander, Charizard, Torkoal, Charmeleon rerolls, Volcanion, Explorer Kit, Mela; negated by Vulpix, Ninetales*
+- [x] **Recoil**: HP or armor just changes. Reuse the hit from a lost fight, plus a cue when it is negated. *Charmander, Charizard, Torkoal, Charmeleon rerolls, Volcanion, Explorer Kit, Mela; negated by Vulpix, Ninetales*
 - [ ] **₽ and armor gained**: coins only animate when spent. *Pearl, Relic Coin, Iron Hands, Cynthia, Max Repel*
 - [ ] **Training completed**: the counter disappears. Needs a hook in `Game.emit`; in combat only the purple ring shows. *Munchlax, Chatot, Smeargle, Zarude*
 - [ ] **Choose One**: the choice opens but the card doesn't react. It has no emblem, so it needs a cue of its own. *Farfetch'd, Mankey, Hawlucha, Throh*

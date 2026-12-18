@@ -614,7 +614,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -911,6 +911,44 @@ function paintSendOuts() {
       Array.from({ length: s.times }, (_, i) => h('i', { class: 'ring', style: `--n:${i * SEND_RING}ms` })),
       h('i', { class: 'half top' }), h('i', { class: 'half bottom' })));
   }
+}
+
+// ───────────────────────── Recoil ─────────────────────────
+// Recoil hits your health as a lost fight does, in crimson. HP and armor keep their old values until it lands.
+// When it is undone, it shows gray in a blue "no" sign and nothing shakes.
+const RECOIL = 1200;
+/** `fresh` until the render that first shows it: all the Recoil of one action lands as one hit. */
+let recoiled: { n: number; undone: boolean; was: Vitals; at: number; made: number; fresh: boolean } | null = null;
+let recoilLands = 0;
+
+/** Called before the damage is taken. */
+function noteRecoil(p: Player, n: number, undone: boolean) {
+  if (ui.view !== 'recruit' || still()) return;
+  if (recoiled?.fresh && recoiled.undone === undone) { recoiled.n += n; return; }
+  const now = Date.now(), sending = [...sendOuts.values()].some(s => s.fresh);
+  recoiled = { n, undone, was: { hp: p.hp, armor: p.armor }, at: now + (sending ? SEND_OPEN : 0), made: now, fresh: true };
+}
+
+function paintRecoil() {
+  clearTimeout(recoilLands);
+  if (!recoiled) return;
+  const r = recoiled, now = Date.now();
+  r.fresh = false;
+  if (ui.view !== 'recruit' || now >= r.at + RECOIL) { recoiled = null; return; }
+  const el = app.querySelector<HTMLElement>('.trainer-card.you .hp-now');
+  if (!el) return;
+  const v = now < r.at ? r.was : me();
+  el.className = `hp-now ${r.undone ? 'undone' : 'struck'}`;
+  el.style.setProperty('--d', `${r.at - now}ms`);
+  el.replaceChildren(healthBadges(v.hp, v.armor), h('div', { class: `dmg recoil-hit ${r.undone ? 'undone' : ''}`, style: `animation-delay:${r.at - now}ms`, 'aria-hidden': 'true' }, h('span', {}, `-${r.n}`)));
+  if (now < r.at) recoilLands = window.setTimeout(paintRecoil, r.at - now);
+}
+
+/** Puts off what the latest render started, until the card that causes it lands. */
+function holdRecoil(ms: number) {
+  if (!recoiled || Date.now() - recoiled.made >= 100) return;
+  recoiled.at += ms; recoiled.made = 0;
+  paintRecoil();
 }
 
 // ───────────────────────── summons ─────────────────────────
@@ -1777,7 +1815,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = [];
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null;
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -1791,6 +1829,7 @@ function newGame() {
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
+  g().onRecoil = (p, n, undone) => { if (p.human) noteRecoil(p, n, undone); };
   g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
   g().onEnter = (p, u, by) => { if (p.human) noteEnter(u, by); };
   g().onTake = (p, s, to, by) => { if (p.human) noteTaken(s.id, to, by); };
@@ -2530,6 +2569,7 @@ function render() {
   noticeStats();
   paintSendOuts();
   paintLights();
+  paintRecoil();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
   for (const f of falls) f.fresh = false;
   flyTaken();
