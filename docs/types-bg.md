@@ -141,25 +141,25 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 |---|---|---|---|---|
 | 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Follow Me. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
 | 1 | Totodile | 1/4 | Move: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
-| 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 Moves and items you've used this game. | Thaumaturgist (T2) |
+| 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game. | Thaumaturgist (T2) |
 | 2 | Shellder | 4/3 | Debut: get a Pearl. | Shell Collector (T2) |
 | 2 | Wailmer | 2/5 | The first Move used on this each turn is permanent. | Lava Lurker (T2) |
 | 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
 | 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
 | 3 | Quaxwell | 2/3 | Strike: get a random Move. This uses a copy of it, on itself if it can. | Profound Thinker (T3) |
 | 3 | Relicanth | 2/2 | Move: gain ₽1. | Warden of Old (T3) |
-| 4 | Feraligatr | 4/6 | Whenever you use a card on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
+| 4 | Feraligatr | 4/6 | Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a Move is used on this, get a new copy of it. | Zesty Shaker (T4) |
 | 4 | Delibird | 3/3 | Move: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
 | 4 | Lapras | 4/4 | Move: Choose One: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
 | 4 | Alomomola | 5/1 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
 | 5 | Quaquaval | 4/5 | Move: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
 | 5 | Cloyster | 4/6 | Follow Me. Move: give a Pokémon Stalwart. | Glowscale (T5) |
-| 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 Moves and items you've used this game. | Showy Cyclist (T5) |
+| 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 Moves and items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your Moves and items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
 | 6 | Tapu Fini | 4/9 | Rest: use Nature Power on adjacent Pokémon. | Fauna Whisperer (T6) |
-| 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Groundbreaker (T6) |
+| 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game. | Groundbreaker (T6) |
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
@@ -167,8 +167,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
 2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
 3. ~~**Natural Blessing** needs a name and a rule.~~ Settled 2026-12-18: **Nature Power**, a Mart item: "Choose a Pokémon. Give all Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
-4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 Moves and items adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Palkia +1/+1).
-5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18: it counts Moves and Mart items only when used on a chosen Pokémon (untargeted ones such as Pearl and Honey don't), and every Gem, including Gems used in combat. Magnetic Pokémon merging don't count.
+4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 Moves and items you use from your hand (Gems included) adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Palkia +1/+1).
+5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18, revised the same day: like Critter Wrangler ("whenever **you cast** a spell on a minion"), it counts only Moves, Mart items and Gems that **you use from your hand** on a chosen Pokémon. Gems used by a Pokémon's effect, including all combat Gems, don't count, nor do untargeted items (Pearl, Honey) or Magnetic merges.
 
 ## Grass (Elementals, draft)
 
@@ -247,7 +247,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Open:**
 1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Follow Me (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
 2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Lapras's Move uses Choose One but is not a card you can get.
-3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice) and Feraligatr. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
+3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Palkia. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
 ## Dark (Undead, draft)
 
