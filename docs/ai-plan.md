@@ -99,6 +99,20 @@ On every Grass board, the AI plays Maractus for its Debut, sells it and buys ano
 - **Magnet Pull is very good here:** a buffed Ferroseed (onto Grass or Steel) or Dhelmise (onto Steel or Dark) merges its stats onto a Pokémon on the field without taking a slot.
 - **Helpers:** Grass Mart buffs (Capsakid, Lilligant). Other Mart buffs: Indeedee, Miracle Seed, Honey, Oricorio, Jungle Healing, Zarude, Pokéblock or Nature Power on a Grass Pokémon. Taking the Mart's stats: Big Root, Scovillain. Keeping Grass in the Mart: Poké Flute on a Grass Pokémon. Cheap items for Lilligant (as Fire). Free rerolls, which also feed Jungle Healing: Petilil, Poké Radar.
 
+### Fighting (2026-12-18)
+
+Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Strike), Koraidon (Debut and Aftermath), Passimian (a Gem Day each Rest).
+
+**Combat Gem scaling**
+- **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Toxicroak with Okidogi, or Toxicroak with Annihilape.
+- **How it plays:** use Gems in combat, where Toxicroak doubles them (Primeape's permanent Gems are doubled only for the combat).
+- **Helpers:** Strike Pokémon for Annihilape: Machamp (Double Hit, so twice an attack) and the Machop line, Gurdurr, Conkeldurr, Primeape, Marshadow; off-type Tapu Fini, Yveltal, Quaxwell. More combat Gems: Machamp's Strike, Mienshao. Repeats: Ditto (Okidogi), Kyogre (every combat Gem). Protection: Lucario's Stalwart, Taunt in front (Miltank, Mienfoo tokens).
+
+**Out-of-combat**
+- **Core:** Lucario (Riolu line, several copies), Oranguru (Badge 6, the Balinda card: each Gem from the hand triggers twice).
+- **How it plays:** generate Gems and use them on Lucario, which passes each one on to another Pokémon.
+- **Helpers:** Iron Hands (₽2 once a turn when a Gem lands on it). Gem generation: Riolu, Hawlucha, Mankey, Machoke, Miltank, Gurdurr, Maylene's skill. Several Gems at once: Virizion, Expert Belt. Repeats: Drampa (Riolu, Virizion, Timburr). Off-type: Feraligatr (+2/+2 per Gem from the hand). Economy: Throh.
+
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
@@ -126,4 +140,4 @@ On every Grass board, the AI plays Maractus for its Debut, sells it and buys ano
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: Fire, Water and Grass are done; Fighting is next, then Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: Fire, Water, Grass and Fighting are done; Dark is next, then Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
