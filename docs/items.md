@@ -60,7 +60,7 @@ Bug, Steel, Electric, Flying and Ground get their 3 items each when they are add
 | Great Ball | 4 | Neutral | 3 | Discover a Pokémon of your current badge. |
 | Exp. Share | 4 | Neutral | 2 | Give your Pokémon +1/+1. |
 | Full Restore | 4 | Neutral | 2 | Your trainer gains 4 armor. |
-| Nature Power | 4 | Neutral | 2 | Choose a friendly Pokémon. Give all your Pokémon that share a type with it +2/+2. |
+| Nature Power | 4 | Neutral | 2 | Choose a friendly Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
 | Tomb Turning | 4 | Neutral | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
 | Ability Capsule | 5 | Neutral | 2 | Trigger a friendly Pokémon's Debut or Rest effect. |
 | Rare Candy | 5 | Neutral | 3 | Evolve a Pokémon, with no Present (GDD §8.4). |

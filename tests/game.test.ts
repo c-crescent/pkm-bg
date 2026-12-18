@@ -1,3 +1,4 @@
+import { teaPicks } from '../src/core/effects';
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
@@ -472,6 +473,21 @@ describe('Dark', () => {
 });
 
 describe('Normal', () => {
+  it('Nature Power also buffs Mart Pokémon that share a type', () => {
+    const { g, p } = newGame();
+    const w = put(g, p, 'Totodile');
+    setShop(p, 'Froakie', 'Charmander');
+    use(g, p, 'Nature Power', w);
+    expect(stats(w)).toEqual([1 + 2, 4 + 2]);
+    expect([p.shop[0]!.atk, p.shop[0]!.hp]).toEqual([2, 2]);
+    expect([p.shop[1]!.atk, p.shop[1]!.hp]).toEqual([0, 0]);
+  });
+  it('Tea covers the most types: a dual type gives way to a single type', () => {
+    // Greedy would give Fire to the Fire/Water Pokémon and leave Water uncovered.
+    expect(teaPicks([['Fire', 'Water'], ['Fire']]).sort()).toEqual([0, 1]);
+    expect(teaPicks([['Fire'], ['Fire'], ['Grass', 'Normal']])).toHaveLength(2);
+    expect(teaPicks([])).toEqual([]);
+  });
   it('Pearl counts as a Mart item; Gem Day does not', () => {
     const { g, p } = newGame();
     const c = put(g, p, 'Charizard');

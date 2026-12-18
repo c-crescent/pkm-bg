@@ -57,6 +57,27 @@
 | Poké Toy | Tricky Trousers | 1 | Give a Pokémon +1/+2 and Taunt. If it already has Taunt, remove it. |
 | Pretty Feather · Flying | Wealthy Bounty | 2 | Gain ₽2. |
 
+### Badge 4 (approved)
+
+| Item | Battlegrounds | Cost | Text |
+|---|---|---|---|
+| Miracle Seed · Grass | Align the Elements | 2 | Grass Pokémon in the Mart have +3/+3 for the rest of the game. |
+| Big Root · Grass | Arcane Absorption | 1 | Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP. |
+| Soft Sand · Ground | Cloning Conch | 4 | Get a random Ground Pokémon and a copy of it. |
+| Earth Plate · Ground | Deepwater Clan | 2 | Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2. |
+| Assault Vest | Defender's Rites | 2 | Give a Pokémon +7/+7 and Taunt. |
+| Jungle Healing | Easterly Winds | 1 | For the rest of the game, after the Mart is refreshed, give a random Pokémon in it +10/+10. (Zarude's Training uses it.) |
+| Pokéblock | Eonar's Favor | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
+| Expert Belt · Fighting | Gem Confiscation | 1 | Use 3 Gems on a Pokémon. It takes all the Gems used on its neighbours. (Needs Gems counted per Pokémon.) |
+| Silver Powder · Bug | Goldrinn's Blessing | 1 | Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are (field, bench, Mart). |
+| Tea | Misplaced Tea Set | 2 | Give a friendly Pokémon of each type +3/+3. Picks so the most types are covered (`teaPicks`, a bipartite matching). |
+| Nature Power | Natural Blessing | 2 | Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
+| Metal Coat · Steel | Sanctify | 1 | Give your Pokémon with Stalwart +4/+2. |
+| Weather Ball · Grass | Temperature Shift | 4 | Get a Summer Deerling and a Winter Deerling. |
+| Spell Tag · Dark | Tomb Turning | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
+| Metronome | Tumultuous Growth | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
+| Dire Hit | Weapons Forge | 2 | Get 3 X Attacks. |
+
 **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) goes to Badge 6 (user).
 
 ## Tally

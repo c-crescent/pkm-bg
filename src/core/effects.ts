@@ -216,14 +216,36 @@ const tideNow = (atk: number, hp: number) => (counter: (key: string) => number) 
 /** Kecleon and Quaquaval: Badge 1, one more for every turn this has started on your field, up to 6. */
 const climb = (lvl: number) => Math.min(6, 1 + lvl);
 const improve: Fx = c => { if (c.progress(c.self, 'lvl', 0) < 5) c.progress(c.self, 'lvl', 1); };
-/** Nature Power: every friendly Pokémon that shares a type with `u` gets +2/+2 (Normal counts). */
 /** Queen's Command: your Pokémon +3/+3, and your Water Pokémon another +3/+3. */
 const queensCommand = (c: Ctx) => times(c.m, () => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); });
+/** Nature Power: every friendly Pokémon and every Pokémon in the current Mart that shares a type with `u` gets +2/+2 (Normal counts). */
 const naturePower = (c: Ctx, u: FxUnit | undefined, k = 1) => {
   if (!u) return;
   const types = card(u.card).types;
   c.buff(c.friends(x => c.is(x, ...types)), 2 * k, 2 * k);
+  c.buffShop(types, 2 * k, 2 * k);
 };
+
+/**
+ * Tea: one Pokémon for each type, covering as many types as possible. A Pokémon covers one type,
+ * so this is a maximum bipartite matching (Kuhn's augmenting paths). With at most 7 Pokémon and
+ * 11 types it is a few hundred steps at worst. `order` shuffles who is tried first, for random ties.
+ * Returns the indexes into `typesOf` that were picked, one per covered type.
+ */
+export function teaPicks(typesOf: readonly (readonly PType[])[], order: readonly number[] = typesOf.map((_, i) => i)): number[] {
+  const owner = new Map<PType, number>(); // type → the Pokémon covering it
+  const tryAssign = (i: number, seen: Set<PType>): boolean => {
+    for (const t of typesOf[i]) {
+      if (seen.has(t)) continue;
+      seen.add(t);
+      const o = owner.get(t);
+      if (o === undefined || tryAssign(o, seen)) { owner.set(t, i); return true; }
+    }
+    return false;
+  };
+  for (const i of order) tryAssign(i, new Set());
+  return [...owner.values()];
+}
 /** The Ballers: the card's amount plus 1 for every Baller sold this game, then the next ones improve. */
 const baller = (atk: number, hp: number): CardFx => ({
   runaway: c => {
