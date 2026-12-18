@@ -18,6 +18,7 @@
 - Discovers now have a lead-in. A Present or item flies to the middle, shakes and bursts, then the table dims and the choices fan out. Other Discovers, form choices and the trainer pick fan out the same way without the burst.
 - Rare Candy now plays the evolution animation too: the Pokémon and the candy fly to the middle and merge.
 - A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
+- Komala, a new Normal Pokémon at Badge 4 (from Tortollan Blue Shell, 3/6): if you lost your last combat, it sells for ₽5. The Sell button shows the price.
 - Silvally, a new Normal Pokémon at Badge 5: Stalwart and Double Hit, and when it attacks it first removes Taunt, Sturdy and Resilient from its target. A counter to small summons and walls.
 
 ### Changed

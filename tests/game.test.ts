@@ -1181,3 +1181,17 @@ describe('AI turns as a turn opens', () => {
     expect(calls).toBe(g.alive().length - 1);
   });
 });
+
+describe('Komala', () => {
+  it('sells for ₽5 only after a lost combat', () => {
+    const { g, p } = newGame(1);
+    const k = put(g, p, 'Komala');
+    expect(g.sellGold(p, k)).toBe(1);
+    p.fights.push({ turn: 1, opponent: 'X', result: 'won', damage: 0 });
+    expect(g.sellGold(p, k)).toBe(1);
+    p.fights.push({ turn: 2, opponent: 'X', result: 'lost', damage: 3 });
+    const gold = p.gold;
+    g.sell(0, k.uid);
+    expect(p.gold - gold).toBe(5);
+  });
+});

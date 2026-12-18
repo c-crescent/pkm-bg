@@ -289,6 +289,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   'Type: Null': { aftermath: c => times(c.m, () => c.give(c.random(c.others(u => !c.has(u, 'shield'))), 'shield')) },
   Zangoose: { kw: ['poisonous'] },
+  Komala: {}, // Sells for ₽5 after a lost combat: see Game.sellGold.
   Snorlax: { debut: getItem('Poké Doll', 2) },
   "Farfetch'd": { chooseOne: c => c.choose("Farfetch'd: your Mart items give an extra", [`+${2 * c.m} Atk`, `+${2 * c.m} HP`], i => (i ? c.itemBonus(0, 2 * c.m) : c.itemBonus(2 * c.m, 0))) },
   Kangaskhan: { retaliateN: 3, retaliate: c => c.buffPerm(c.adjacent(c.self), 2 * c.m, 2 * c.m) },
@@ -321,7 +322,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Vulpix: { negates: true, on: { recoil: gain(0, 2) } },
   Numel: {
     target: (c, u) => c.is(u, 'Fire'),
-    debut: c => { const u = c.target(x => c.is(x, 'Fire')); if (u) times(c.m, () => c.incinerate(u)); },
+    debut: c => { const u = c.target(x => c.is(x, 'Fire')); if (u) times(c.m, () => c.incinerate(u, 'random')); },
   },
   Darumaka: { kw: ['resilient'] },
   Charmeleon: { recoilRerolls: 2 },

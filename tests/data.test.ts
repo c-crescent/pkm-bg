@@ -20,9 +20,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 126 Mart cards, 12/18/24/29/25/18 per badge', () => {
-    expect(roster.length).toBe(126);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([12, 18, 24, 29, 25, 18]);
+  it('has 127 Mart cards, 12/18/24/30/25/18 per badge', () => {
+    expect(roster.length).toBe(127);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([12, 18, 24, 30, 25, 18]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -59,7 +59,7 @@ describe('stats', () => {
   });
   it('has 4 tokens, none of them in the Mart', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(126);
+    expect(SHOP_CARDS.length).toBe(127);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {

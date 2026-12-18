@@ -1937,7 +1937,7 @@ function recruitScreen() {
     };
     boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${ui.selected === u.uid ? 'selected' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`, step ? [] : [
       ...(i > 0 ? [{ label: '◀', run: () => act(game.move(0, i, i - 1)) }] : []),
-      { label: ['Sell ', coin(`+${RULES.sellValue}`)], run: () => act(game.sell(0, u.uid)), main: true },
+      { label: ['Sell ', coin(`+${game.sellGold(p, u)}`)], run: () => act(game.sell(0, u.uid)), main: true },
       ...(i < p.board.length - 1 ? [{ label: '▶', run: () => act(game.move(0, i, i + 1)) }] : []),
     ]));
     boardSlots.push(slot());
@@ -1948,7 +1948,7 @@ function recruitScreen() {
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
       ...waitingStrips(p),
       countsUses(p) ? h('span', { class: 'muted' }, ` · Items used: ${p.counters.used ?? 0}`) : null,
-      sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
+      sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${game.sellGold(p, sel)}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i + 1)); } }, '▶')) : null),
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));

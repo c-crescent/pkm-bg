@@ -732,12 +732,17 @@ export class Game {
     return ok;
   }
 
+  /** What selling a Pokémon gives. Komala (Tortollan Blue Shell) gives ₽5 if you lost your last combat. */
+  sellGold(p: Player, u: { card: string }): number {
+    return u.card === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost' ? 5 : RULES.sellValue;
+  }
+
   /** Sells a Pokémon from the field (also Baton Pass). */
   sellUnit(p: Player, u: Unit) {
     const idx = p.board.indexOf(u);
     if (idx < 0) return;
     p.board.splice(idx, 1);
-    p.gold += RULES.sellValue;
+    p.gold += this.sellGold(p, u);
     this.log(p, `Sold ${u.card}`);
     this.runTrigger(p, u, 'runaway');
     this.emit(p, { type: 'sell', unit: u });
