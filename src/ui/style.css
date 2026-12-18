@@ -338,9 +338,10 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .pop-actions button { flex: 1; min-height: 40px; padding: 4px 6px; white-space: nowrap; font-weight: 700; box-shadow: 0 4px 14px #000a; }
 .pop-actions .main-action { flex: 3; background: var(--good); border-color: #79e2a3; color: #0b2015; }
 
-/* A Move is gone at the end of the turn, so its edge is broken like a shop stamp. */
+/* A TM is gone at the end of the turn, so its edge is broken like a shop stamp. */
 .card.move { border-style: dashed; }
-.card.move .move-tag { position: absolute; inset: auto 0 2px; text-align: center; font-size: calc(var(--w) * .14); font-weight: 700; color: #cfeaff; text-shadow: 0 1px 3px #000; }
+/* Every item shows its type (Mart, TM or Gem) along the bottom. */
+.card.item .type-tag { position: absolute; inset: auto 0 2px; text-align: center; font-size: calc(var(--w) * .14); font-weight: 700; color: #cfeaff; text-shadow: 0 1px 3px #000; }
 .full .now { color: var(--good); font-weight: 700; }
 .card.present { box-shadow: 0 0 14px #ffd76a66; }
 .card .present-art { width: calc(var(--w) * .8); height: calc(var(--w) * .8); }

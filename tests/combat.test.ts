@@ -74,7 +74,7 @@ describe('keywords', () => {
     expect(r.frames.filter(f => f.ev.t === 'revive').length).toBe(1);
     expect(r.frames.filter(f => f.text.includes('Toxic makes')).length).toBe(2);
   });
-  it('Sweep neighbours take the same damage and do not hit back', () => {
+  it('Spread neighbours take the same damage and do not hit back', () => {
     const t = blank(0, 100, ['taunt']), l = blank(0, 100), r = blank(0, 100);
     const c = run([blank(3, 100, ['cleave'])], [l, t, r]);
     c.run();
@@ -140,7 +140,7 @@ describe('triggers', () => {
     expect(count(c, 'loses Taunt and Sturdy and Resilient')).toBe(1);
     expect(r.frames.filter(f => f.ev.t === 'revive').length).toBe(0);
     expect(r.winner).toBe(0);
-    // Without Silvally's Strike the same wall comes back once.
+    // Without Silvally's Charge the same wall comes back once.
     const r2 = run([blank(4, 50), blank(0, 50)], [wall()]).run();
     expect(r2.frames.filter(f => f.ev.t === 'revive').length).toBe(1);
   });
@@ -197,7 +197,7 @@ describe('triggers', () => {
     c.run();
     expect(counters.deepBlues).toBe(6);
   });
-  it('Kyogre repeats the Move Quaxwell uses on itself', () => {
+  it('Kyogre repeats the TM Quaxwell uses on itself', () => {
     const atk = (extra: string) => {
       const c = run([unit('Quaxwell', { atk: 0, hp: 100 }), unit(extra, { atk: 0, hp: 100 })], [punch(0, 900)], 1, { owner: owner({ lobby: () => ['Totodile'] }) });
       c.run();
@@ -209,7 +209,7 @@ describe('triggers', () => {
 });
 
 describe('Gems', () => {
-  it('Strike uses Gems at their current value for this combat, without changing the board', () => {
+  it('Charge uses Gems at their current value for this combat, without changing the board', () => {
     const p = unit('Machop', { atk: 2, hp: 100 });
     const c = run([p], [punch(0, 5)], 1, { gemBonus: [1, 2] });
     c.run();
@@ -245,7 +245,7 @@ describe('Gems', () => {
     c.ctx(c.boards[0][0], 1).useGem(c.boards[0][1]);
     expect(c.boards[0].reduce((n, u) => n + u.hp, 0)).toBe(302);
   });
-  it('Annihilape: when a Strike Pokémon attacks, 3 Gems on each friend', () => {
+  it('Annihilape: when a Charge Pokémon attacks, 3 Gems on each friend', () => {
     const c = run([unit('Machop', { atk: 0, hp: 100 }), unit('Annihilape', { atk: 0, hp: 100 })], [punch(0, 900)]);
     c.run();
     const b = c.frames.find(f => f.ev.t === 'attack' && f.ev.side === 0)!.boards[0];

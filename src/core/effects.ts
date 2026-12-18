@@ -25,7 +25,7 @@ export type GameEvent =
   /** A Mart item was used. Once per item, however often its effect triggers. Gems are not Mart items. */
   | { type: 'itemUsed' }
   | { type: 'moveUsed' }
-  /** A card from your hand (a Move, a Mart item or a Gem) was used on this friendly Pokémon. */
+  /** A card from your hand (a TM, a Mart item or a Gem) was used on this friendly Pokémon. */
   | { type: 'cast'; target: FxUnit }
   | { type: 'gemUsed'; target: FxUnit; fromLucario: boolean }
   | { type: 'combatFought' }
@@ -35,15 +35,15 @@ export type GameEvent =
   | { type: 'faint'; unit: FxUnit }
   /** It came back through Sturdy. */
   | { type: 'revived'; unit: FxUnit }
-  /** A friendly Pokémon attacks (after its Strike). */
+  /** A friendly Pokémon attacks (after its Charge). */
   | { type: 'attack'; unit: FxUnit }
   /** A friendly Pokémon dealt damage. */
   | { type: 'dealt'; unit: FxUnit };
 
 export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'runaway' | 'teleport' | 'prankster' | 'aftermath' | 'strike' | 'moxie' | 'retaliate';
 /**
- * What an "extra time" card can repeat. `use`: Mart items, Moves and Gems from the hand used on a friendly Pokémon.
- * `combatUse`: Moves, Gems and items (Tapu Fini's Muddy Water) used in combat.
+ * What an "extra time" card can repeat. `use`: Mart items, TMs and Gems from the hand used on a friendly Pokémon.
+ * `combatUse`: TMs, Gems and items (Tapu Fini's Muddy Water) used in combat.
  */
 export type ExtraKind = TriggerKind | 'use' | 'combatUse';
 
@@ -65,7 +65,7 @@ export interface Ctx {
   buff(u: FxUnit | FxUnit[] | undefined, atk: number, hp: number): void;
   /** In combat it also lasts after the fight ("permanently"). */
   buffPerm(u: FxUnit | FxUnit[] | undefined, atk: number, hp: number): void;
-  /** What a Move gives: until your next turn (unless it lasts, Wailmer), or for this combat. */
+  /** What a TM gives: until your next turn (unless it lasts, Wailmer), or for this combat. */
   tempBuff(u: FxUnit | FxUnit[] | undefined, atk: number, hp: number, kw?: Keyword[]): void;
   give(u: FxUnit | undefined, kw: Keyword): void;
   /** Takes keywords away for this combat. */
@@ -110,7 +110,7 @@ export interface Ctx {
   choose(title: string, options: string[], then: (choice: number) => void): void;
   addItem(name: string): void;
   addCard(name: string): void;
-  /** A Move card from this Pokémon to the hand. */
+  /** A TM card from this Pokémon to the hand. */
   addMove(from: string): void;
   /** Random Mart items the player could use; `stats`: only ones that give stats. */
   randomItem(n: number, stats?: boolean): void;
@@ -141,8 +141,8 @@ type Handlers = { [K in GameEvent['type']]?: (c: Ctx, ev: Extract<GameEvent, { t
 
 export interface Training { key: string; goal: number; label: string; count: (c: Ctx, ev: GameEvent) => number; reward: Fx }
 /**
- * A Move card: you get it each turn the Pokémon is on your field, and it's gone at the end of the turn.
- * `n` is 2 from a Shiny; `lvl` is the giver's improvement when the Move was given (Quaquaval).
+ * A TM card: you get it each turn the Pokémon is on your field, and it's gone at the end of the turn.
+ * `n` is 2 from a Shiny; `lvl` is the giver's improvement when the TM was given (Quaquaval).
  */
 export interface MoveFx {
   name: string;
@@ -202,7 +202,7 @@ const bought: Training['count'] = (_c, ev) => (ev.type === 'buy' ? 1 : 0);
 const gemsOn = (n: number, who: (c: Ctx) => FxUnit[]): Fx => c => { for (const u of who(c)) times(n * c.m, () => c.useGem(u)); };
 /** "After you play another <type> Pokémon". */
 const onPlay = (types: PType[], f: Fx): Handlers['play'] => (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, ...types)) f(c); };
-/** Water's count: the card's own amount again for every 3 Moves and items used from the hand this game. */
+/** Water's count: the card's own amount again for every 3 items used from the hand this game. */
 const tide = (counter: (key: string) => number) => 1 + Math.floor(counter('used') / 3);
 const tideNow = (atk: number, hp: number) => (counter: (key: string) => number) => {
   const k = tide(counter), used = counter('used');
@@ -264,7 +264,7 @@ const castDeepBlues = (c: Ctx, u: FxUnit | undefined, n: number) => {
   c.tempBuff(u, k, k);
   c.counter('deepBlues', n);
 };
-/** Uses a Move from a Pokémon on `t` (or with no target), the extra times Kyogre adds in combat included. */
+/** Uses a TM from a Pokémon on `t` (or with no target), the extra times Kyogre adds in combat included. */
 export function useMoveFx(c: Ctx, from: string, t: FxUnit | undefined, n: number, lvl = 0) {
   const mv = CARD_FX[from]?.move;
   if (!mv) return;
@@ -302,7 +302,7 @@ export const CARD_FX: Record<string, CardFx> = {
       times(c.m, () => c.addCard(name));
     },
   },
-  Meowth: { move: unaimed("Meowth's Move", 'Discover a Mart item.', (c, _t, n) => times(n, () => c.discover('item', {}, "Meowth: Discover a Mart item"))) },
+  Meowth: { move: unaimed("Meowth's TM", 'Discover a Mart item.', (c, _t, n) => times(n, () => c.discover('item', {}, "Meowth: Discover a Mart item"))) },
   Indeedee: { on: { play: onPlay(['Grass'], c => c.shopBuff(3 * c.m, 3 * c.m)) } },
   Miltank: { kw: ['taunt'], on: { play: onPlay(['Fighting'], c => c.gems(c.m)) } },
   Cyclizar: { retaliateN: 4, retaliate: c => times(c.m, () => c.randomPokemon('Fire')) },
@@ -344,19 +344,19 @@ export const CARD_FX: Record<string, CardFx> = {
   'Ho-Oh': { on: { itemUsed: c => times(c.m, () => { const u = c.random(rest(c, 'Fire')); if (u) c.incinerate(u, 'random'); }) } },
   Reshiram: { rest: c => c.itemBonus(c.m, c.m) },
 
-  // ───────────── Water: Moves, and the count of what you used ─────────────
-  Froakie: { move: aimed("Froakie's Move", 'Give a Pokémon +1/+2 and Taunt until your next turn.', (c, t, n) => c.tempBuff(t, n, 2 * n, ['taunt'])) },
-  Totodile: { move: aimed("Totodile's Move", 'Give a Pokémon +2 Atk until your next turn.', (c, t, n) => c.tempBuff(t, 2 * n, 0)) },
+  // ───────────── Water: TMs, and the count of what you used ─────────────
+  Froakie: { move: aimed("Froakie's TM", 'Give a Pokémon +1/+2 and Taunt until your next turn.', (c, t, n) => c.tempBuff(t, n, 2 * n, ['taunt'])) },
+  Totodile: { move: aimed("Totodile's TM", 'Give a Pokémon +2 Atk until your next turn.', (c, t, n) => c.tempBuff(t, 2 * n, 0)) },
   Quaxly: {
     move: {
-      name: "Quaxly's Move", aimed: true,
+      name: "Quaxly's TM", aimed: true,
       text: counter => `Give a Pokémon +${tide(counter)}/+${tide(counter)} until your next turn.`,
       apply: (c, t, n) => { const k = tide(c.counter) * n; c.tempBuff(t, k, k); },
     },
     now: tideNow(1, 1),
   },
   Shellder: { debut: getItem('Pearl') },
-  Wailmer: { engine: 'The first Move used on it each turn is permanent (Game.useMove).' },
+  Wailmer: { engine: 'The first TM used on it each turn is permanent (Game.useMove).' },
   Frogadier: {
     move: {
       name: 'Deep Blues', aimed: true,
@@ -366,7 +366,7 @@ export const CARD_FX: Record<string, CardFx> = {
     now: counter => `Deep Blues now give +${deepBlues(counter)}/+${deepBlues(counter)}.`,
   },
   Croconaw: {
-    move: aimed("Croconaw's Move", 'Give a Pokémon +2/+2 until your next turn. If it\'s a Water Pokémon, also give it Double Hit.',
+    move: aimed("Croconaw's TM", 'Give a Pokémon +2/+2 until your next turn. If it\'s a Water Pokémon, also give it Double Hit.',
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['doubleAttack'] : []); }),
   },
   Quaxwell: {
@@ -374,31 +374,31 @@ export const CARD_FX: Record<string, CardFx> = {
       const from = c.random(c.lobbyCards().filter(n => CARD_FX[n]?.move));
       if (!from) return;
       c.addMove(from);
-      if (CARD_FX[from].move!.aimed) useMoveFx(c, from, c.self, 1); // In combat a Move works only when it's aimed.
+      if (CARD_FX[from].move!.aimed) useMoveFx(c, from, c.self, 1); // In combat a TM works only when it's aimed.
     }),
   },
-  Relicanth: { move: unaimed("Relicanth's Move", 'Gain ₽1.', (c, _t, n) => c.goldNow(n)) },
+  Relicanth: { move: unaimed("Relicanth's TM", 'Gain ₽1.', (c, _t, n) => c.goldNow(n)) },
   Feraligatr: { on: { cast: (c, ev) => c.buff(ev.target, 2 * c.m, 2 * c.m) } },
-  Wailord: { engine: 'Once per turn, a Move used on it comes back to your hand (Game.useMove).' },
-  Delibird: { move: unaimed("Delibird's Move", 'Get a random Mart item that gives stats.', (c, _t, n) => c.randomItem(n, true)) },
+  Wailord: { engine: 'Once per turn, a TM used on it comes back to your hand (Game.useMove).' },
+  Delibird: { move: unaimed("Delibird's TM", 'Get a random Mart item that gives stats.', (c, _t, n) => c.randomItem(n, true)) },
   Lapras: {
-    move: unaimed("Lapras's Move", 'Choose One: give your Pokémon +4 Atk, or +4 HP, until your next turn.',
-      (c, _t, n) => c.choose("Lapras's Move: give your Pokémon", [`+${4 * n} Atk`, `+${4 * n} HP`], i => c.tempBuff(c.friends(), i ? 0 : 4 * n, i ? 4 * n : 0))),
+    move: unaimed("Lapras's TM", 'Choose One: give your Pokémon +4 Atk, or +4 HP, until your next turn.',
+      (c, _t, n) => c.choose("Lapras's TM: give your Pokémon", [`+${4 * n} Atk`, `+${4 * n} HP`], i => c.tempBuff(c.friends(), i ? 0 : 4 * n, i ? 4 * n : 0))),
   },
   Alomomola: {
-    move: aimed("Alomomola's Move", 'Give a Pokémon +2/+2 until your next turn. If it\'s a Water Pokémon, also give it Sturdy.',
+    move: aimed("Alomomola's TM", 'Give a Pokémon +2/+2 until your next turn. If it\'s a Water Pokémon, also give it Sturdy.',
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['revive'] : []); }),
   },
   Quaquaval: {
     anticipation: improve,
     move: {
-      name: "Quaquaval's Move", aimed: false,
+      name: "Quaquaval's TM", aimed: false,
       text: (_c, lvl) => `Get a random Badge ${climb(lvl)} Water Pokémon.`,
       apply: (c, _t, n, lvl) => times(n, () => c.randomPokemon({ types: ['Water'], badge: climb(lvl) })),
     },
     now: (_c, prog) => `Now Badge ${climb(prog('lvl'))}.`,
   },
-  Cloyster: { kw: ['taunt'], move: aimed("Cloyster's Move", 'Give a Pokémon Stalwart until your next turn.', (c, t) => c.tempBuff(t, 0, 0, ['shield'])) },
+  Cloyster: { kw: ['taunt'], move: aimed("Cloyster's TM", 'Give a Pokémon Stalwart until your next turn.', (c, t) => c.tempBuff(t, 0, 0, ['shield'])) },
   Wishiwashi: { aftermath: c => { const k = tide(c.counter) * c.m; c.buff(rest(c, 'Water'), 2 * k, k); }, now: tideNow(2, 1) },
   Kyogre: { extra: 'combatUse' },
   Greninja: {
@@ -535,7 +535,7 @@ export const TAUGHT_FX: Record<Taught, { strike?: Fx; moxie?: Fx; rest?: Fx; on?
 
 export const TAUGHT_TEXT: Record<Taught, string> = {
   'recoil+1/+1': 'Whenever you take Recoil damage, gain +1/+1.',
-  'strike-gem': 'Strike: use a Gem on this.',
+  'strike-gem': 'Charge: use a Gem on this.',
   'rest+3/+3': 'Rest: gain +3/+3.',
   'rest+2/+2': 'Rest: gain +2/+2.',
 };

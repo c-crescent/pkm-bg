@@ -14,14 +14,15 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Deathrattle | Aftermath |
 | End of turn | Rest |
 | Start of Combat | Prankster |
-| Rally (whenever this attacks) | Strike |
+| Rally (whenever this attacks) | Charge (renamed from Strike, user, 2026-12-18) |
 | Divine Shield | Stalwart |
 | Reborn | Sturdy |
 | Taunt | Taunt (renamed from Follow Me, user, 2026-12-18: Taunt is already a Pokémon move) |
 | Venomous | Toxic |
 | Windfury | Double Hit |
+| Spell | Item, with a type: **Mart**, **TM** or **Gem** (user, 2026-12-18) |
 | Tavern spell | Mart item |
-| Spellcraft | Move |
+| Spellcraft | TM (an item; was Move, user, 2026-12-18). Card text: "TM: <the move's name>" |
 | Blood Gem | Gem |
 | Consume (eat a Tavern minion) | Incinerate (renamed from Absorb, user, 2026-12-18: Absorb is a Grass move and Consume is Fire's) |
 | Avenge (after X friendly minions die) | Retaliate |
@@ -57,7 +58,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and the currency to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built): keep the 10 gold coins with a ₽ stamped on each, count "₽5 / 7", price chips "₽3", the card price badge stays a bare number, and "money" in UI text becomes ₽. Code names (`gold`, `moneyBar`) stay.
 8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token evolve into its line's next stage (Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
-9. **Leftover keywords** (user, 2026-12-18): **Training** is in use (Normal, Zarude). **Sweep** (Battlegrounds' Cleave) stays for later types, though nothing in the MVP uses it. **Moxie** ("after this attacks and knocks out an enemy, if it survives") stays, and Kartana uses it. **Magic Guard is removed.**
+9. **Leftover keywords** (user, 2026-12-18): **Training** is in use (Normal, Zarude). **Spread** (Battlegrounds' Cleave) stays for later types, though nothing in the MVP uses it. **Moxie** ("after this attacks and knocks out an enemy, if it survives") stays, and Kartana uses it. **Magic Guard is removed.**
 
 ## Normal (draft)
 
@@ -75,7 +76,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
 | 3 | Kangaskhan | 1/5 | Retaliate (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
 | 4 | Spinda | 4/4 | Debut: knock out a friendly Dark Pokémon to get a plain copy of it. | Disguised Graverobber (T3). Only when Dark is in the lobby |
-| 4 | Meowth | 5/8 | Move: Discover a Mart item. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
+| 4 | Meowth | 5/8 | TM: Discover a Mart item. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
 | 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
 | 4 | Miltank | 3/4 | Taunt. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
 | 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
@@ -83,7 +84,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
 | 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
 | 5 | Bouffalant | 6/2 | Aftermath: destroy the Pokémon that knocked this out. | Leeroy the Reckless (T5) |
-| 5 | Silvally | 3/4 | Stalwart. Double Hit. Strike: remove Taunt, Sturdy and Resilient from the target. | Sin'dorei Straight Shot (T4), as Badge 5 (user) |
+| 5 | Silvally | 3/4 | Stalwart. Double Hit. Charge: remove Taunt, Sturdy and Resilient from the target. | Sin'dorei Straight Shot (T4), as Badge 5 (user) |
 | 6 | Oranguru | 6/6 | Cards other than Pokémon that you use on a friendly Pokémon trigger twice. | Balinda Stonehearth (T6) |
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | The user's card |
@@ -100,7 +101,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Munchlax's +4/+4 happens once** (user), so it's written as Training.
 - **Munchlax → Snorlax is a line** (user, 2026-12-18): both are cycle cards, so the cycle rule allows it.
 - **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).
-- **Oranguru covers every card that isn't a Pokémon** (user): Mart items, Moves, Gems, Poké Dolls and the rest.
+- **Oranguru covers every card that isn't a Pokémon** (user): Mart items, TMs, Gems, Poké Dolls and the rest.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
@@ -150,33 +151,33 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Water (Naga, draft)
 
-21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (all from the legacy file) or the user's card. Spellcraft is the game's **Move**: you get the Move card each turn, and what it gives lasts until your next turn. "Spells you've cast this game" is Water's count of Moves and items used.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (all from the legacy file) or the user's card. Spellcraft is the game's **TM**: you get the TM card each turn, and what it gives lasts until your next turn. "Spells you've cast this game" is Water's count of items used.
 
 **Builds (user):** the Deep Blue cards share the Greninja line, the Critter Wrangler build is the Feraligatr line, and Thaumaturgist, Warden of Old and Showy Cyclist stay on separate cards.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
-| 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Taunt. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
-| 1 | Totodile | 1/4 | Move: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
-| 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game. | Thaumaturgist (T2) |
+| 1 | Froakie | 1/2 | TM: give a Pokémon +1/+2 and Taunt. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
+| 1 | Totodile | 1/4 | TM: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
+| 2 | Quaxly | 1/2 | TM: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 items you've used from your hand this game. | Thaumaturgist (T2) |
 | 2 | Shellder | 4/3 | Debut: get a Pearl. | Shell Collector (T2) |
-| 2 | Wailmer | 2/5 | The first Move used on this each turn is permanent. | Lava Lurker (T2) |
-| 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
-| 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
-| 3 | Quaxwell | 2/3 | Strike: get a random Move. This uses a copy of it, on itself if it can. | Profound Thinker (T3). In combat a Move works only when it's aimed, so the copy does nothing for an unaimed Move (Meowth, Relicanth, Delibird, Lapras, Quaquaval); no Choose One ever happens in combat |
-| 3 | Relicanth | 2/2 | Move: gain ₽1. | Warden of Old (T3) |
+| 2 | Wailmer | 2/5 | The first TM used on this each turn is permanent. | Lava Lurker (T2) |
+| 3 | Frogadier | 2/2 | TM (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
+| 3 | Croconaw | 2/6 | TM: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
+| 3 | Quaxwell | 2/3 | Charge: get a random TM. This uses a copy of it, on itself if it can. | Profound Thinker (T3). In combat a TM works only when it's aimed, so the copy does nothing for an unaimed TM (Meowth, Relicanth, Delibird, Lapras, Quaquaval); no Choose One ever happens in combat |
+| 3 | Relicanth | 2/2 | TM: gain ₽1. | Warden of Old (T3) |
 | 4 | Feraligatr | 4/6 | Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
-| 4 | Wailord | 6/7 | Once per turn, when a Move is used on this, get a new copy of it. | Zesty Shaker (T4) |
-| 4 | Delibird | 3/3 | Move: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
-| 4 | Lapras | 4/4 | Move: Choose One: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
-| 4 | Alomomola | 5/1 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
-| 5 | Quaquaval | 4/5 | Move: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
-| 5 | Cloyster | 4/6 | Taunt. Move: give a Pokémon Stalwart. | Glowscale (T5) |
-| 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 Moves and items you've used from your hand this game. | Showy Cyclist (T5) |
-| 5 | Kyogre | 2/7 | Your Moves and items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
+| 4 | Wailord | 6/7 | Once per turn, when a TM is used on this, get a new copy of it. | Zesty Shaker (T4) |
+| 4 | Delibird | 3/3 | TM: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
+| 4 | Lapras | 4/4 | TM: Choose One: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
+| 4 | Alomomola | 5/1 | TM: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
+| 5 | Quaquaval | 4/5 | TM: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
+| 5 | Cloyster | 4/6 | Taunt. TM: give a Pokémon Stalwart. | Glowscale (T5) |
+| 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 items you've used from your hand this game. | Showy Cyclist (T5) |
+| 5 | Kyogre | 2/7 | Your items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
-| 6 | Tapu Fini | 3/3 | Debut, Aftermath and Strike: use Muddy Water. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
-| 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game. | Groundbreaker (T6) |
+| 6 | Tapu Fini | 3/3 | Debut, Aftermath and Charge: use Muddy Water. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
+| 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 items you've used from your hand this game. | Groundbreaker (T6) |
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
@@ -186,8 +187,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
 2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
 3. ~~**Natural Blessing** needs a name and a rule.~~ Settled 2026-12-18: **Nature Power**, a Mart item: "Choose a Pokémon. Give all Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
-4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 Moves and items you use from your hand (Gems included) adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Palkia +1/+1).
-5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18, revised the same day: like Critter Wrangler ("whenever **you cast** a spell on a minion"), it counts only Moves, Mart items and Gems that **you use from your hand** on a chosen Pokémon. Gems used by a Pokémon's effect, including all combat Gems, don't count, nor do untargeted items (Pearl, Honey) or Magnetic merges.
+4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 items you use from your hand (Gems included) adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Palkia +1/+1).
+5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18, revised the same day: like Critter Wrangler ("whenever **you cast** a spell on a minion"), it counts only Mart items, TMs and Gems that **you use from your hand** on a chosen Pokémon. Gems used by a Pokémon's effect, including all combat Gems, don't count, nor do untargeted items (Pearl, Honey) or Magnetic merges.
 
 ## Grass (Elementals, draft)
 
@@ -237,25 +238,25 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
-| 1 | Machop | 2/3 | Strike: use a Gem on this. | Tusked Camper (T1) |
+| 1 | Machop | 2/3 | Charge: use a Gem on this. | Tusked Camper (T1) |
 | 1 | Riolu | 2/1 | Debut: get 2 Gems. | Razorfen Geomancer (T1) |
-| 2 | Machoke | 2/5 | Strike: get a Gem. | Roadboar (T2) |
+| 2 | Machoke | 2/5 | Charge: get a Gem. | Roadboar (T2) |
 | 2 | Timburr | 2/3 | Debut: your Gems give an extra +1 HP for the rest of the game. | Moon-Bacon Jazzer (T2) |
 | 2 | Mienshao | 2/2 | Aftermath: summon two Mienfoo, and use a Gem on each. | Glowgullet Warlord (T2) |
 | 3 | Mankey | 2/4 | Choose One: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
 | 3 | Croagunk | 5/1 | Aftermath: your Gems give an extra +1 Atk for the rest of the game. | Prickly Piper (T3) |
 | 3 | Passimian | 4/4 | Rest: get a Gem Day. | Gem Rat (T3, legacy); replaced Bannerboar |
 | 3 | Hawlucha | 4/5 | Choose One: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
-| 4 | Machamp | 2/7 | Double Hit. Strike: use a Gem on each of your other Pokémon. | Bonker (T4) |
-| 4 | Gurdurr | 3/6 | Strike: get a random Choose One card. | Bramble Tunneler (T4) |
+| 4 | Machamp | 2/7 | Double Hit. Charge: use a Gem on each of your other Pokémon. | Bonker (T4) |
+| 4 | Gurdurr | 3/6 | Charge: get a random Choose One card. | Bramble Tunneler (T4) |
 | 4 | Lucario | 4/6 | Stalwart. Whenever a Gem is used on this, use a Gem on another friendly Pokémon. | Geomagus Roogug (T4) |
 | 4 | Throh | 4/4 | Choose One: get a random Fighting Pokémon, or your maximum ₽ goes up by 1. | Snare Trapper (T4) |
 | 4 | Iron Hands | 5/7 | Once per turn, after a Gem is used on this, gain ₽2. | Hired Ritualist (T4) |
-| 5 | Conkeldurr | 4/9 | Strike: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Refiner (T5) |
-| 5 | Primeape | 4/4 | Strike: use 4 Gems on this permanently. | Razorfen Vineweaver (T5) |
+| 5 | Conkeldurr | 4/9 | Charge: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Refiner (T5) |
+| 5 | Primeape | 4/4 | Charge: use 4 Gems on this permanently. | Razorfen Vineweaver (T5) |
 | 5 | Okidogi | 3/3 | Aftermath: use 3 Gems on each of your Fighting Pokémon. | Three Lil' Quilboar (T5) |
 | 5 | Virizion | 4/5 | Debut: use 2 Gems on each of your other Pokémon. | Gem Smuggler (T5) |
-| 6 | Annihilape | 5/5 | Whenever a friendly Pokémon with Strike attacks, use 3 Gems on each of your Pokémon. | Bloodsnout Warlord (T6) |
+| 6 | Annihilape | 5/5 | Whenever a friendly Pokémon with Charge attacks, use 3 Gems on each of your Pokémon. | Bloodsnout Warlord (T6) |
 | 6 | Toxicroak | 5/4 | Your Gems give twice their stats in combat. | Needling Crone (T6) |
 | 6 | Koraidon | 9/4 | Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
 
@@ -269,7 +270,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Taunt (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
-2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Lapras's Move uses Choose One but is not a card you can get.
+2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Lapras's TM uses Choose One but is not a card you can get.
 3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Palkia. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
 ## Dark (Undead, draft)
@@ -291,14 +292,14 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Spiritomb | 4/5 | Debut: knock out a friendly Dark Pokémon to Discover a Dark Pokémon. | Maw Caster (T4) |
 | 4 | Rotom | 6/3 | Aftermath: your Mart items give an extra +1 Atk for the rest of the game. | Friendly Geist (T4, legacy) |
 | 4 | Absol | 6/3 | Aftermath: your Dark Pokémon have +3 Atk for the rest of the game, wherever they are (+6 if this is knocked out outside combat). | Plaguerunner (T4) |
-| 4 | Marshadow | 4/2 | Strike: get a plain copy of a random enemy Pokémon. | Campfire Shadow (T4, legacy) |
+| 4 | Marshadow | 4/2 | Charge: get a plain copy of a random enemy Pokémon. | Campfire Shadow (T4, legacy) |
 | 5 | Aegislash | 4/8 | Retaliate (5): summon an Alolan Rattata. It attacks immediately. | Eternal Tycoon (T5, legacy) |
 | 5 | Honchkrow | 4/8 | Whenever a friendly Pokémon with Aftermath is knocked out, your Dark Pokémon have +3 Atk for the rest of the game, wherever they are. | Shackled Shade (T5) |
 | 5 | Darkrai | 5/3 | Aftermath: get a Spell Tag. | Wintergrasp Ghoul (T5) |
 | 5 | Hoopa | 8/1 | Sturdy. Aftermath: summon an Alolan Rattata. | Eternal Summoner (T5, legacy) |
 | 6 | Gengar | 6/8 | After a friendly Pokémon comes back through Sturdy, give your right-most Dark Pokémon Atk and HP equal to its Atk. | Snazzy Phantom (T6, legacy) |
 | 6 | Giratina | 4/10 | Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently. | Catacomb Crasher (T6) |
-| 6 | Yveltal | 4/5 | Strike: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy) |
+| 6 | Yveltal | 4/5 | Charge: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy) |
 
 **Tokens:**
 - **Zubat** is a 1/1 (Battlegrounds' Skeleton). It doesn't evolve, and any card may summon it.

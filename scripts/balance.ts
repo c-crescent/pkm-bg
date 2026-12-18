@@ -248,7 +248,7 @@ const combos: ComboSpec[] = [
         const end = endRel < 0 ? c.frames.length : start + 1 + endRel;
         kills += c.frames.slice(start, end).filter(f => f.ev.t === 'faint' && f.ev.uid !== hax.uid).length;
       }
-      return `A 20/10 Haxorus against seven 3/8s makes **${(kills / n).toFixed(1)} enemies faint** in its first attack turn (Sweep + "attack again" once).`;
+      return `A 20/10 Haxorus against seven 3/8s makes **${(kills / n).toFixed(1)} enemies faint** in its first attack turn (Spread + "attack again" once).`;
     },
   },
 ];

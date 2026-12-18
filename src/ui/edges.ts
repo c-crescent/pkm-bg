@@ -2,8 +2,8 @@
  * Edge effects: lasting combat effects drawn onto the edges of a card, so they read at a glance.
  * Each has its own place, so they can all show at once:
  *   Taunt: a steel shield behind the card · Stalwart: a golden bubble around it
- *   Sturdy: spirit flames on the top corners · Double Hit: gusts on the sides · Sweep: blades on the sides
- *   Toxic, Aftermath, Strike and the other triggers: an emblem each on the bottom edge
+ *   Sturdy: spirit flames on the top corners · Double Hit: gusts on the sides · Spread: blades on the sides
+ *   Toxic, Aftermath, Charge and the other triggers: an emblem each on the bottom edge
  */
 import { card } from '../core/data';
 import type { TriggerKind } from '../core/effects';
@@ -58,7 +58,7 @@ const EMBLEMS: Record<Emblem, string> = {
   trigger: emblem(solid('M30,1 L8,27 H21 L15,47 L40,19 H27 Z', '#ffd21f') + '<path d="M28,6 L13,24.5 H19 Z" fill="#fff6b8"/>'),
 };
 
-const NAMES: Record<Edge | Emblem, string> = { ...KEYWORD_NAMES, aftermath: 'Aftermath', strike: 'Strike', trigger: 'Trigger' };
+const NAMES: Record<Edge | Emblem, string> = { ...KEYWORD_NAMES, aftermath: 'Aftermath', strike: 'Charge', trigger: 'Trigger' };
 
 function layer(kind: Edge | Emblem, cls: string, svg: string): HTMLElement {
   const el = document.createElement('div');
@@ -90,7 +90,7 @@ export function edgeEffects(name: string, kws: Keyword[], taught: readonly Taugh
 
 const BY_NAME: Record<string, Edge | Emblem> = {
   ...Object.fromEntries((['taunt', 'revive', 'doubleAttack', 'cleave', 'shield', 'poisonous'] as const).map(k => [KEYWORD_NAMES[k], k])),
-  Aftermath: 'aftermath', Strike: 'strike', Prankster: 'trigger', Rest: 'trigger', Moxie: 'trigger', Retaliate: 'trigger', Runaway: 'trigger',
+  Aftermath: 'aftermath', Charge: 'strike', Prankster: 'trigger', Rest: 'trigger', Moxie: 'trigger', Retaliate: 'trigger', Runaway: 'trigger',
 };
 /** The effect as it looks on a card, for the keyword's explanation: an emblem, or a tiny card wearing it. */
 export function edgeIcon(keyword: string): HTMLElement | null {

@@ -14,7 +14,7 @@ export interface PlayArgs {
   pos?: number;
   /** uid of the friendly Pokémon chosen as the effect's target. */
   target?: number;
-  /** id of the Mart slot chosen as the target instead ("a Pokémon" items, Moves and Gems). */
+  /** id of the Mart slot chosen as the target instead ("a Pokémon" items, TMs and Gems). */
   mart?: number;
   /** Hand index (after the played card leaves the hand) to discard for a "Discard 1" item. */
   discard?: number | null;
@@ -306,12 +306,12 @@ export class Game {
     return SHOP_CARDS.filter(c => c.types.includes('Fighting') && c.badge <= p.badge && (this.pool[c.name] ?? 0) > 0).map(c => c.name);
   }
 
-  /** Lana's Aid: a random Move from a lobby Pokémon at your badge or lower. */
+  /** Lana's Aid: a random TM from a lobby Pokémon at your badge or lower. */
   private lanasAid(p: Player) {
     const from = this.rng.pick(this.lobbyCards().filter(n => CARD_FX[n]?.move && card(n).badge <= p.badge));
     if (!from) return;
     this.addToHand(p, { kind: 'move', from, m: 1, id: this.newId() });
-    this.log(p, `Lana's Aid: got ${from}'s Move`);
+    this.log(p, `Lana's Aid: got ${from}'s TM`);
   }
 
   /** Nessa's Ambitions: total Atk on the field, toward RULES.ambitionAtk. Once reached, it stays open. */
@@ -354,7 +354,7 @@ export class Game {
       if (!p.human && ai && !p.turn.moved) ai(this, p);
       while (p.pending.length) this.choose(p.id, null);
     }
-    // Moves left in the hand wash away first, so Rest effects have room for what they give.
+    // TMs left in the hand wash away first, so Rest effects have room for what they give.
     for (const p of this.alive()) p.hand = p.hand.filter(h => h.kind !== 'move');
     // End of Turn (Rest)
     for (const p of this.alive()) {
@@ -777,7 +777,7 @@ export class Game {
     return ok;
   }
 
-  /** Plays a card from the hand: a Pokémon to the board, an item, a Gem, a Move or a Present. */
+  /** Plays a card from the hand: a Pokémon to the board, an item, a Gem, a TM or a Present. */
   play(pid: number, handIdx: number, args: PlayArgs = {}): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const h = p.hand[handIdx]; if (!h) return fail('No such card');
@@ -865,13 +865,13 @@ export class Game {
     return ok;
   }
 
-  // ───────────────────────── Moves ─────────────────────────
-  /** Puts a Pokémon's Move in the hand, if it has one and there is room. */
+  // ───────────────────────── TMs ─────────────────────────
+  /** Puts a Pokémon's TM in the hand, if it has one and there is room. */
   giveMove(p: Player, u: Unit) {
     if (CARD_FX[u.card]?.move) this.addToHand(p, { kind: 'move', from: u.card, m: u.shiny ? 2 : 1, lvl: u.prog.lvl ?? 0, id: this.newId() });
   }
 
-  /** Wailmer: the first Move used on it each turn is permanent. */
+  /** Wailmer: the first TM used on it each turn is permanent. */
   keepsMoves(p: Player, u: Unit): boolean {
     return u.card === 'Wailmer' && !p.turn[`wailmer${u.uid}`];
   }
@@ -887,11 +887,11 @@ export class Game {
     const mv = CARD_FX[h.from].move!;
     if (args.mart !== undefined) {
       const s = mv.aimed ? this.martSlot(p, args.mart) : undefined;
-      if (!s) return fail('That Move can\'t be used on the Mart');
+      if (!s) return fail('That TM can\'t be used on the Mart');
       return this.withMart(s, u => this.useMoveOn(p, handIdx, h, mv, u));
     }
     const t = mv.aimed ? this.findUnit(p, args.target) ?? this.rng.pick(p.board) : undefined;
-    if (mv.aimed && !t) return fail('No Pokémon to use the Move on');
+    if (mv.aimed && !t) return fail('No Pokémon to use the TM on');
     return this.useMoveOn(p, handIdx, h, mv, t);
   }
 
@@ -907,7 +907,7 @@ export class Game {
     } finally {
       this.keepMove = false;
     }
-    // Wailord: once per turn, a Move used on it comes back.
+    // Wailord: once per turn, a TM used on it comes back.
     if (t?.card === 'Wailord' && !p.turn[`wailord${t.uid}`]) {
       p.turn[`wailord${t.uid}`] = 1;
       this.addToHand(p, { kind: 'move', from: h.from, m: h.m, lvl: h.lvl, id: this.newId() });
@@ -918,7 +918,7 @@ export class Game {
     this.checkEvolutions(p);
     return ok;
   }
-  /** While a Move's stats last (Wailmer). */
+  /** While a TM's stats last (Wailmer). */
   keepMove = false;
 
   /** Takes off what lasted only until this turn. */
@@ -968,7 +968,7 @@ export class Game {
   }
 
   // ───────────────────────── items ─────────────────────────
-  /** The Mart Pokémon an item, Move or Gem is being used on, as a Unit (see withMart). */
+  /** The Mart Pokémon an item, TM or Gem is being used on, as a Unit (see withMart). */
   martProxy?: Unit;
 
   martSlot(p: Player, id: number): ShopSlot | undefined {

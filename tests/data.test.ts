@@ -61,15 +61,15 @@ describe('stats', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
     expect(SHOP_CARDS.length).toBe(126);
   });
-  it('marks every Move, Training and triggered card as one', () => {
+  it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
       const fx = CARD_FX[c.name];
-      expect(!!fx.move, c.name).toBe(/(^|\. )Move( \([^)]+\))?: /.test(c.text));
+      expect(!!fx.move, c.name).toBe(/(^|\. )TM( \([^)]+\))?: /.test(c.text));
       expect(!!fx.training, c.name).toBe(/Training \(/.test(c.text));
       expect(!!fx.chooseOne, `${c.name} Choose One`).toBe(/^Choose One: /.test(c.text));
       expect(!!fx.retaliate, `${c.name} Retaliate`).toBe(/Retaliate \(\d\)/.test(c.text));
-      for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Debut', 'debut'], ['Runaway', 'runaway'], ['Strike', 'strike']] as const) {
-        // A trigger list such as "Debut, Aftermath and Strike: " names each of its triggers.
+      for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Debut', 'debut'], ['Runaway', 'runaway'], ['Charge', 'strike']] as const) {
+        // A trigger list such as "Debut, Aftermath and Charge: " names each of its triggers.
         const lists = [...c.text.matchAll(/(?:^|\. )([A-Z]\w*(?:, [A-Z]\w*)*(?: and [A-Z]\w*)?): /g)].map(m => m[1].split(/, | and /));
         expect(!!fx[kind], `${c.name} ${word}`).toBe(lists.some(l => l.includes(word)));
       }

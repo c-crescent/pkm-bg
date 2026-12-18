@@ -35,7 +35,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Lana's Aid",
-  "text": "At the start of each turn, get a random Move (from a Pokémon at your badge or lower).",
+  "text": "At the start of each turn, get a random TM (from a Pokémon at your badge or lower).",
   "armor": 8,
   "mvp": true
  },

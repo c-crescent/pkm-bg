@@ -9,12 +9,12 @@ export type Keyword =
   | 'poisonous'     // Toxic
   | 'doubleAttack'  // Double Hit
   | 'taunt'         // Taunt
-  | 'cleave'        // Sweep
+  | 'cleave'        // Spread
   | 'resilient';    // Resilient
 
 export const KEYWORD_NAMES: Record<Keyword, string> = {
   shield: 'Stalwart', revive: 'Sturdy', poisonous: 'Toxic', doubleAttack: 'Double Hit',
-  taunt: 'Taunt', cleave: 'Sweep', resilient: 'Resilient',
+  taunt: 'Taunt', cleave: 'Spread', resilient: 'Resilient',
 };
 
 export interface Evolution { to: string; method: string } // 'triple' or an item name
@@ -66,7 +66,7 @@ export interface TrainerDef {
 /** Effects taught by items; they carry over through evolution (GDD §8.6). */
 export type Taught = 'recoil+1/+1' | 'strike-gem' | 'rest+3/+3' | 'rest+2/+2';
 
-/** What a Move or X Attack gives: it lasts through combat and ends at the start of your next turn. */
+/** What a TM or X Attack gives: it lasts through combat and ends at the start of your next turn. */
 export interface Temp { atk: number; hp: number; kw: Keyword[] }
 
 /** A Pokémon the player owns, on the board or in the hand. */
@@ -96,7 +96,7 @@ export type HandCard =
   | { kind: 'unit'; unit: Unit; boxed?: number }
   | { kind: 'item'; item: string; id: number }
   | { kind: 'gem'; id: number }
-  /** A Move, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
+  /** A TM, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
   | { kind: 'move'; from: string; m: number; lvl?: number; id: number }
   /** The reward for an evolution: play it to Discover a Pokémon of `badge`, set when it was earned. `from` is what evolved. */
   | { kind: 'present'; badge: number; from: string; id: number };
@@ -108,7 +108,7 @@ export interface ShopSlot {
   hp: number;
   frozen: boolean;
   id: number;
-  /** What an item, Move or Gem used on it gave, kept when it is bought. `temp` is part of atk/hp and ends next turn. */
+  /** What an item, TM or Gem used on it gave, kept when it is bought. `temp` is part of atk/hp and ends next turn. */
   kw?: Keyword[];
   lost?: Keyword[];
   taught?: Taught[];
@@ -196,7 +196,7 @@ export interface Player {
   gemBonus: [number, number];
   /** Extra +X/+Y from each shop item that gives stats. */
   itemBonus: [number, number];
-  /** Game-long counters: `used` (Moves and items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `jungleHealing` (Zarude and the item), `grassBought`… */
+  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `jungleHealing` (Zarude and the item), `grassBought`… */
   counters: Record<string, number>;
   /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`… */
   turn: Record<string, number>;

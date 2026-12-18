@@ -257,7 +257,7 @@ describe('Water', () => {
     expect(stats(w)).toEqual([1 + 6, 4 + 6]);
     expect(stats(f)).toEqual([1 + 3, 3 + 3]);
   });
-  it('gives a Move when played and each turn; its stats wash away, but the count stays', () => {
+  it('gives a TM when played and each turn; its stats wash away, but the count stays', () => {
     const { g, p } = newGame();
     give(g, p, 'Totodile');
     playNamed(g, p, 'Totodile');
@@ -270,7 +270,7 @@ describe('Water', () => {
     expect(stats(t)).toEqual([1, 4]);
     expect(p.hand.filter(h => h.kind === 'move').length).toBe(1);
   });
-  it('Wailmer keeps the first Move used on it each turn', () => {
+  it('Wailmer keeps the first TM used on it each turn', () => {
     const { g, p } = newGame();
     const w = put(g, p, 'Wailmer');
     const base = stats(w);
@@ -280,7 +280,7 @@ describe('Water', () => {
     expect(w.temp.atk).toBe(2);
     expect(stats(w)).toEqual([base[0] + 4, base[1]]);
   });
-  it('Wailord gets a new copy of a Move used on it, once per turn', () => {
+  it('Wailord gets a new copy of a TM used on it, once per turn', () => {
     const { g, p } = newGame();
     const w = put(g, p, 'Wailord');
     p.hand = [{ kind: 'move', from: 'Totodile', m: 1, id: 1 }];
@@ -606,7 +606,7 @@ describe('every card and item', () => {
 });
 
 describe('the computer player', () => {
-  it('uses its Moves and Gems and answers questions', () => {
+  it('uses its TMs and Gems and answers questions', () => {
     const { g } = newGame(5);
     const p = g.players[1];
     p.shop = []; p.itemShop = []; p.gold = 0; p.board = []; p.hand = []; p.pending = [];
@@ -741,7 +741,7 @@ describe('Nessa', () => {
 });
 
 describe('Lana', () => {
-  it("Lana's Aid gives a random Move at the start of each turn, from a Pokémon at your badge or lower", () => {
+  it("Lana's Aid gives a random TM at the start of each turn, from a Pokémon at your badge or lower", () => {
     const { g, p } = newGame(1, 'Lana');
     expect(p.hand.filter(h => h.kind === 'move').length).toBe(1); // Turn 1 has one too.
     for (let t = 0; t < 3; t++) g.startTurn();

@@ -9,7 +9,7 @@
 ## 1. Rules
 
 - **Mart items** are every item below except Gem Day (Battlegrounds' Gem Day is no Tavern spell). Pearl is sold in the Mart. **Gems are not Mart items** (types-bg.md, Fighting).
-- **"a Pokémon"** (Battlegrounds' "a minion") can be one on your field or in the Mart; **"a friendly Pokémon"** only one on your field. A Mart Pokémon keeps what it was given when you buy it; what lasts "until your next turn" ends at the start of your next turn there too. Moves and Gems can target the Mart the same way.
+- **"a Pokémon"** (Battlegrounds' "a minion") can be one on your field or in the Mart; **"a friendly Pokémon"** only one on your field. A Mart Pokémon keeps what it was given when you buy it; what lasts "until your next turn" ends at the start of your next turn there too. TMs and Gems can target the Mart the same way.
 - **Gated items** name a type and appear only when that type is in the lobby. Normal has none.
 - **Prankster on an item** happens once, at the start of your next combat.
 - **Taught effects** ("gains …") stay through evolution (GDD §8.6). Teaching the same effect twice doesn't stack.

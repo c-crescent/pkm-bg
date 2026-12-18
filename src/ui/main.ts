@@ -30,7 +30,7 @@ interface Flow {
   valid: (u: Unit) => boolean;
   /** The target can be skipped (Magnet Pull: play it on its own instead). */
   optional?: string;
-  /** The target can also be a Mart Pokémon ("a Pokémon" items, Gems and aimed Moves). */
+  /** The target can also be a Mart Pokémon ("a Pokémon" items, Gems and aimed TMs). */
   mart?: (s: ShopSlot) => boolean;
 }
 type Detail =
@@ -228,12 +228,15 @@ function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknow
 }
 
 const itemClass = (d: ItemDef) => (d.kind === 'Type' ? `tb-${d.type} ${spellClass(d.type!)}` : spellClass(d.kind));
+/** The item's type on its card: Mart, TM or Gem. */
+const typeTag = (t: 'Mart' | 'TM' | 'Gem') => h('div', { class: 'type-tag' }, t);
 const presentClass = (badge: number) => `${spellClass('Present')} wrap-${badge}`;
 
 function itemCard(name: string, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[], cost: boolean | number = false) {
   const d = item(name);
   const el = h('div', { class: `card item ${itemClass(d)} ${cls}`, ...props },
     itemArt(name),
+    typeTag('Mart'),
     tierGem(d.badge),
     cost === false ? null : typeof cost === 'number' && cost < 0
       ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${-cost} instead of ₽` }, `${cost}`) // Explorer Kit
@@ -242,15 +245,15 @@ function itemCard(name: string, key: string, cls = '', props: Record<string, unk
 }
 
 function gemCard(key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
-  const el = h('div', { class: `card item gem ${spellClass('Gem')} ${cls}`, ...props }, itemArt(GEM));
+  const el = h('div', { class: `card item gem ${spellClass('Gem')} ${cls}`, ...props }, itemArt(GEM), typeTag('Gem'));
   return inspectable(el, key, { detail: { kind: 'gem' }, actions });
 }
 
 const moveOf = (from: string) => CARD_FX[from].move!;
-/** A Move: the Pokémon that gave it, in an item's frame. */
+/** A TM: the Pokémon that gave it, in an item's frame. */
 function moveCard(mv: Extract<HandCard, { kind: 'move' }>, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
   const c = card(mv.from);
-  const el = h('div', { class: `card item move tb-${c.types[0]} ${spellClass('Move')} ${mv.m > 1 ? 'shiny' : ''} ${cls}`, ...props }, sprite(c.dex, mv.m > 1, moveOf(mv.from).name), h('div', { class: 'move-tag' }, 'Move'));
+  const el = h('div', { class: `card item move tb-${c.types[0]} ${spellClass('TM')} ${mv.m > 1 ? 'shiny' : ''} ${cls}`, ...props }, sprite(c.dex, mv.m > 1, moveOf(mv.from).name), typeTag('TM'));
   return inspectable(el, key, { detail: { kind: 'move', from: mv.from, m: mv.m, lvl: mv.lvl }, actions });
 }
 
@@ -300,19 +303,19 @@ function detailBody(d: Detail): HTMLElement {
   }
   if (d.kind === 'gem') {
     const p = me();
-    return h('div', {}, h('h3', {}, 'Gem'), h('p', {}, `Give a Pokémon +${1 + p.gemBonus[0]}/+${1 + p.gemBonus[1]}.`));
+    return h('div', {}, h('h3', {}, 'Gem'), h('div', { class: 'muted' }, 'Gem item'), h('p', {}, `Give a Pokémon +${1 + p.gemBonus[0]}/+${1 + p.gemBonus[1]}.`));
   }
   if (d.kind === 'option') return h('div', {}, h('h3', {}, d.from), h('p', { html: richText(d.text) }));
   if (d.kind === 'move') {
     const mv = moveOf(d.from);
-    return h('div', {}, h('h3', {}, mv.name), h('div', { class: 'muted' }, `Move from ${d.m > 1 ? 'Shiny ' : ''}${d.from}`),
+    return h('div', {}, h('h3', {}, mv.name), h('div', { class: 'muted' }, `TM item · from ${d.m > 1 ? 'Shiny ' : ''}${d.from}`),
       h('p', { html: richText(moveText(d.from, d.lvl)) }),
       d.m > 1 && mv.aimed ? h('p', {}, 'Shiny: its stats are doubled.') : null,
-      h('p', { class: 'muted' }, 'Counts as a Move used. Lost at the end of the turn if you don\'t use it.'));
+      h('p', { class: 'muted' }, 'Counts as an item used. Lost at the end of the turn if you don\'t use it.'));
   }
   if (d.kind === 'item') {
     const i = item(d.name);
-    return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `${i.kind === 'Type' ? `${i.type} item` : `${i.kind} item`} · costs ${i.cost}`),
+    return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `Mart item · ${i.kind === 'Type' ? i.type : i.kind} · costs ${i.cost}`),
       h('p', { html: richText(i.text) }),
       me().itemBonus.some(Boolean) && /\+\d/.test(i.text) ? h('p', {}, `Your Mart items give an extra +${me().itemBonus[0]}/+${me().itemBonus[1]}.`) : null,
       i.kind === 'Evolution' ? h('p', { class: 'muted' }, 'Used automatically when you own 2 copies of a Pokémon that uses it.') : null);
@@ -355,7 +358,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   }
   if (d.kind === 'move' || (d.kind === 'option' && isCard(d.from))) {
     const c = card(d.from);
-    return h('div', { class: `full tb-${c.types[0]} ${d.kind === 'move' ? `${spellClass('Move')} ${d.m > 1 ? 'shiny' : ''}` : sceneClass(c.types)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
+    return h('div', { class: `full tb-${c.types[0]} ${d.kind === 'move' ? `${spellClass('TM')} ${d.m > 1 ? 'shiny' : ''}` : sceneClass(c.types)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
   }
   const type = d.kind === 'trainer' ? trainer(d.name).type : null;
   const look = d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
@@ -1302,7 +1305,7 @@ arrow.setAttribute('class', 'aim-arrow');
 arrow.setAttribute('aria-hidden', 'true');
 arrow.innerHTML = '<path class="shaft"/><path class="flow"/><path class="head"/>';
 
-/** An item, Gem or Move that asks for a pick: a Pokémon to use it on, or a card to discard. */
+/** An item, Gem or TM that asks for a pick: a Pokémon to use it on, or a card to discard. */
 const isAimed = (hc: HandCard) => hc.kind === 'gem' || (hc.kind === 'move' && moveOf(hc.from).aimed) || (hc.kind === 'item' && !!(ITEM_FX[hc.item]?.target || ITEM_FX[hc.item]?.discard1));
 
 function startAim(e: PointerEvent) {
@@ -1530,8 +1533,8 @@ const playField = (far: HTMLElement, near: HTMLElement, onLine: Kid, over: Kid =
 const table = (...parts: Kid[]) => h('div', { class: 'main' }, parts[0], h('div', { class: 'center' }, parts.slice(1)));
 const RULES_TEXT = [
   'Buy Pokémon (₽3) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.',
-  'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or Move straight onto its target; right-click or Esc cancels.',
-  'Moves are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
+  'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or TM straight onto its target; right-click or Esc cancels.',
+  'TMs are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
   'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
   'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
@@ -1787,8 +1790,8 @@ function moneyBar(p: Player) {
 /** Your status above your money, as one cell of the right-hand column. */
 const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, money);
 
-/** Whether the player has a Pokémon that grows with the Moves and items they have used. */
-const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /Moves? (and|or) (shop )?items?/.test(card(u.card).text));
+/** Whether the player has a Pokémon that grows with the items they have used. */
+const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /items you've used/.test(card(u.card).text));
 
 function recruitScreen() {
   const game = g(), p = me();
@@ -1888,7 +1891,7 @@ function recruitScreen() {
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
       ...waitingStrips(p),
-      countsUses(p) ? h('span', { class: 'muted' }, ` · Moves and items used: ${p.counters.used ?? 0}`) : null,
+      countsUses(p) ? h('span', { class: 'muted' }, ` · Items used: ${p.counters.used ?? 0}`) : null,
       sel ? h('span', {}, ' · ', h('button', { class: 'small', onclick: () => { ui.selected = null; act(game.sell(0, sel.uid)); } }, `Sell ${sel.card} `, coin(`+${RULES.sellValue}`)),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i - 1)); } }, '◀'),
         h('button', { class: 'small ghost', onclick: () => { const i = p.board.indexOf(sel); act(game.move(0, i, i + 1)); } }, '▶')) : null),

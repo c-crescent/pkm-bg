@@ -27,7 +27,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 **Blast Fire**
 - **Core:** Volcarona (Larvesta line), Blacephalon, Darmanitan (Darumaka line).
-- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Audino, Cloyster's Move).
+- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Audino, Cloyster's TM).
 - Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
 
 **Self-burn**
@@ -41,40 +41,40 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 **Cheap items** (for Charizard and Ho-Oh):
 - Low price: Potion, X Attack, Poffin, Poké Doll, Poké Toy.
 - Pay for themselves, so they count as cheap: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
-- Pokémon and cards that hand you items: Shellder (Pearl), Snorlax (2 Poké Dolls), Dire Hit (3 X Attacks), Pyroar (Honey), Darkrai (Spell Tag), Tauros, Mystery Gift, and the Moves of Meowth and Delibird.
+- Pokémon and cards that hand you items: Shellder (Pearl), Snorlax (2 Poké Dolls), Dire Hit (3 X Attacks), Pyroar (Honey), Darkrai (Spell Tag), Tauros, Mystery Gift, and the TMs of Meowth and Delibird.
 - Litleo makes the next item ₽1 cheaper.
 
 Larvesta, Ho-Oh and the Incinerate cards fit both self-burn and Mart buff, so the AI can lean toward both until one completes.
 
 ### Water (2026-12-18)
 
-All Water play spams Moves, whatever the build: the AI uses every Move each turn and values the lines that give them (below).
+All Water play spams TMs, whatever the build: the AI uses every TM each turn and values the lines that give them (below).
 
 **In-combat buffs**
 - **Core:** Tapu Fini, Kyogre, Greninja (Froakie line).
-- **Helpers:** Croconaw's Move (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Deep Blues from Greninja). Alomomola's Move (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Cloyster's Move (Stalwart). Froakie's Move or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Deep Blues improve).
-- Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Deep Blues and Quaxwell's Move.
+- **Helpers:** Croconaw's TM (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Deep Blues from Greninja). Alomomola's TM (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Cloyster's TM (Stalwart). Froakie's TM or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Deep Blues improve).
+- Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Deep Blues and Quaxwell's TM.
 
 **Palkia**
 - **Core:** Palkia, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
-- **Bodies:** Quaquaval's Move (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
+- **Bodies:** Quaquaval's TM (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
   - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Litleo, Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
-  - Moves that pay: Relicanth (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
+  - TMs that pay: Relicanth (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
   - Economy items: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
-- Every Move, Mart item and Gem used from the hand raises the "used" count that grows Palkia's gain.
+- Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Palkia's gain.
 
 **Wishiwashi**
 - **Core:** Wishiwashi (several copies), Ditto.
-- **Helpers:** the same "used" count engine as Palkia. Alomomola's Move (Sturdy: the Aftermath fires twice, four times with Ditto). Froakie's Move (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
+- **Helpers:** the same "used" count engine as Palkia. Alomomola's TM (Sturdy: the Aftermath fires twice, four times with Ditto). Froakie's TM (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
 - Palkia and Wishiwashi are separate builds, but they can share a field when it has room.
 
-**Move lines (any Water board):**
-- Froakie → Frogadier → Greninja: a Move at every stage; Deep Blues improve.
-- Totodile → Croconaw → Feraligatr: Moves; Feraligatr gives +2/+2 for each card used on a friendly Pokémon.
-- Quaxly → Quaxwell → Quaquaval: Quaxly's Move grows with the "used" count, Quaxwell gets a random Move in combat, Quaquaval gets Water Pokémon.
-- Wailmer → Wailord: keep, or copy, a Move used on it. Only Moves with a target: Relicanth's, Delibird's and Meowth's can't be copied.
+**TM lines (any Water board):**
+- Froakie → Frogadier → Greninja: a TM at every stage; Deep Blues improve.
+- Totodile → Croconaw → Feraligatr: TMs; Feraligatr gives +2/+2 for each card used on a friendly Pokémon.
+- Quaxly → Quaxwell → Quaquaval: Quaxly's TM grows with the "used" count, Quaxwell gets a random TM in combat, Quaquaval gets Water Pokémon.
+- Wailmer → Wailord: keep, or copy, a TM used on it. Only TMs with a target: Relicanth's, Delibird's and Meowth's can't be copied.
 - Shellder → Cloyster: Pearl, then Stalwart.
 - Single cards: Relicanth, Alomomola, Lapras, Delibird. Off-type: Meowth, Oranguru (cards used on a friendly Pokémon trigger twice).
 
@@ -101,12 +101,12 @@ On every Grass board, the AI plays Maractus for its Debut, sells it and buys ano
 
 ### Fighting (2026-12-18)
 
-Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Strike), Koraidon (Debut and Aftermath), Passimian (a Gem Day each Rest).
+Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Charge), Koraidon (Debut and Aftermath), Passimian (a Gem Day each Rest).
 
 **Combat Gem scaling**
 - **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Toxicroak with Okidogi, or Toxicroak with Annihilape.
 - **How it plays:** use Gems in combat, where Toxicroak doubles them (Primeape's permanent Gems are doubled only for the combat).
-- **Helpers:** Strike Pokémon for Annihilape: Machamp (Double Hit, so twice an attack) and the Machop line, Gurdurr, Conkeldurr, Primeape, Marshadow; off-type Tapu Fini, Yveltal, Quaxwell. More combat Gems: Machamp's Strike, Mienshao. Repeats: Ditto (Okidogi), Kyogre (every combat Gem). Protection: Lucario's Stalwart, Taunt in front (Miltank, Mienfoo tokens).
+- **Helpers:** Charge Pokémon for Annihilape: Machamp (Double Hit, so twice an attack) and the Machop line, Gurdurr, Conkeldurr, Primeape, Marshadow; off-type Tapu Fini, Yveltal, Quaxwell. More combat Gems: Machamp's Charge, Mienshao. Repeats: Ditto (Okidogi), Kyogre (every combat Gem). Protection: Lucario's Stalwart, Taunt in front (Miltank, Mienfoo tokens).
 
 **Out-of-combat**
 - **Core:** Lucario (Riolu line, several copies), Oranguru (Badge 6, the Balinda card: each Gem from the hand triggers twice).
@@ -128,7 +128,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **How it plays:** raise every Dark Pokémon's Atk for the rest of the game, wherever it is. Dark Pokémon have little HP, so the Atk needs **many bodies**: the build also wants summons (Houndour and Houndoom's Zubat, Houndstone's Greavard, Hoopa's Alolan Rattata), which are Dark and carry the Atk.
 - **Ditto is still its scaling:** Absol's Aftermath twice.
 - **Absol's +6** (knocked out outside combat) only with Sturdy: Spiritomb, Spinda or Agatha's skill on a Sturdy Absol, or a Spell Tag Absol with Sturdy.
-- **Helpers:** Yveltal (strong: its Strike gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
+- **Helpers:** Yveltal (strong: its Charge gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
 
 **Eternal**
 - **Core:** Alolan Rattata (many), Hoopa, Aegislash (Honedge line).
@@ -141,12 +141,12 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 **Counters:** the AI values these by its **next** opponent's field, not its last one (user, 2026-12-18). Each counts against what that field is built on: Dark (Undead) is weak to Silvally, which strips the Sturdy its summons rely on; Fire (Demons) is weak to Bouffalant, which takes down its big Pokémon. Needs an engine change: the next fights are drawn at the start of every turn (today only when Briar is in the lobby).
 - **Against big Pokémon:** Zangoose (Toxic), Bouffalant (Aftermath: destroy the Pokémon that knocked it out).
-- **Against small summons and walls:** Silvally (Badge 5, from Sin'dorei Straight Shot: Stalwart, Double Hit, Strike: remove Taunt, Sturdy and Resilient from the target). Its line starts at Type: Null (Badge 2), which took Audino's place and effect.
+- **Against small summons and walls:** Silvally (Badge 5, from Sin'dorei Straight Shot: Stalwart, Double Hit, Charge: remove Taunt, Sturdy and Resilient from the target). Its line starts at Type: Null (Badge 2), which took Audino's place and effect.
 
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
-- [ ] **2. Builds.** A table of builds, each with its core cards and the cards that support it. The AI scores Pokémon toward the builds it could reach. Once it holds a build's core cards, it commits: that build's cards score much higher, and off-build cards become sell fodder. It plays to the build's identity: Fire watches its Recoil budget, Water spends its Moves on its keepers, Grass values Mart buffs, Fighting saves Gems for Fighting Pokémon, and Dark values Aftermath fodder.
+- [ ] **2. Builds.** A table of builds, each with its core cards and the cards that support it. The AI scores Pokémon toward the builds it could reach. Once it holds a build's core cards, it commits: that build's cards score much higher, and off-build cards become sell fodder. It plays to the build's identity: Fire watches its Recoil budget, Water spends its TMs on its keepers, Grass values Mart buffs, Fighting saves Gems for Fighting Pokémon, and Dark values Aftermath fodder.
 - [ ] **3. A plan for each active skill.** The fixed list becomes one entry per trainer: when to use the skill, on what, and how much ₽ to keep back for it.
   - [x] Cynthia: Amulet Coin first, before any buy, on turns 1, 2 and 3. After that, only with ₽ left over that can't buy anything (user, 2026-12-18; built).
   - [ ] Nemona: Copycat at the start of the turn, before buying, when the last opponent's field has a copy that completes a pair or triple, or beats the Mart. Otherwise skip it.

@@ -358,7 +358,7 @@ export class Combat {
     return this.rng.pick(taunts.length ? taunts : foes);
   }
 
-  /** One attack: the target is picked, then Strike, damage both ways, Sweep, deaths, Moxie. */
+  /** One attack: the target is picked, then Charge, damage both ways, Spread, deaths, Moxie. */
   hit(att: CUnit) {
     if (att.dead || att.hp <= 0) return;
     const def = this.pickTarget(att.side);
@@ -378,7 +378,7 @@ export class Combat {
     const attacked = (u: CUnit) => (u.kw.has('resilient') ? Math.ceil(att.atk / 2) : att.atk);
     this.dealDamage(def, attacked(def), att, false);
     this.dealDamage(att, def.atk, def, false);
-    // Sweep: neighbours take the same damage as the target, and don't hit back.
+    // Spread: neighbours take the same damage as the target, and don't hit back.
     for (const a of adj) this.dealDamage(a, attacked(a), att, false);
     att.excess = def.hp < 0 ? { n: -def.hp, near } : { n: 0, near };
     const killed = [def, ...adj].some(u => u.hp <= 0 && !u.dead);
@@ -573,7 +573,7 @@ export class Combat {
 
 export const TRIGGER_NAMES: Record<TriggerKind, string> = {
   debut: 'Debut', chooseOne: 'Choose One', rest: 'Rest', anticipation: 'Start of turn', runaway: 'Runaway', teleport: 'Teleport',
-  prankster: 'Prankster', aftermath: 'Aftermath', strike: 'Strike', moxie: 'Moxie', retaliate: 'Retaliate',
+  prankster: 'Prankster', aftermath: 'Aftermath', strike: 'Charge', moxie: 'Moxie', retaliate: 'Retaliate',
 };
 
 export function simulate(a: CombatSide, b: CombatSide, seed: number, opts: CombatOptions = {}): CombatResult {

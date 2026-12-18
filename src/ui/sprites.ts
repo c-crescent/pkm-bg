@@ -24,7 +24,7 @@ export function pokemonRemote(dex: number, shiny: boolean): string[] {
   const s = shiny ? 'shiny/' : '';
   return [`pokemon/other/home/${s}${dex}.png`, `pokemon/other/official-artwork/${s}${dex}.png`, `pokemon/${s}${dex}.png`].map(p => `${REMOTE}/${p}`);
 }
-/** Items with no sprite of their own borrow a close one: Moves use a TM of their type. */
+/** Items with no sprite of their own borrow a close one: TMs use a TM of their type. */
 const ITEM_ART: Record<string, string> = {
   Poffin: 'poffin-case', 'Odd Egg': 'mystery-egg', 'Spicy Curry': 'tamato-berry', 'Relic Coin': 'relic-gold',
   'Clever Feather': 'clever-wing', 'Health Feather': 'health-wing', 'Muscle Feather': 'muscle-wing', 'Swift Feather': 'swift-wing', 'Pretty Feather': 'pretty-wing',

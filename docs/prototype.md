@@ -16,7 +16,7 @@
 | AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
 | UI | `src/ui/` | Plain TypeScript and DOM, built with Vite. No framework. |
 
-**Card names are code names.** Card text in the UI uses the §6.3a names (Send Out, Rest, Strike…). Keywords use the §6.3 working terms in code (`shield` is Stalwart, `revive` is Sturdy, `poisonous` is Toxic, `cleave` is Sweep, `doubleAttack` is Double Hit, `effectImmune` is Magic Guard). When the WIP names change, only the docs and `KEYWORD_NAMES` in `src/core/types.ts` need updating; run `npm run data` afterwards.
+**Card names are code names.** Card text in the UI uses the §6.3a names (Send Out, Rest, Strike…). Keywords use the §6.3 working terms in code (`shield` is Stalwart, `revive` is Sturdy, `poisonous` is Toxic, `cleave` is Spread, `doubleAttack` is Double Hit, `effectImmune` is Magic Guard). When the WIP names change, only the docs and `KEYWORD_NAMES` in `src/core/types.ts` need updating; run `npm run data` afterwards.
 
 **Determinism.** Every random choice goes through a seeded RNG. A game seed replays the whole game, AI included. Each combat gets its own forked seed.
 
@@ -27,8 +27,8 @@
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
 - **All 137 cards, 5 special forms, 3 tokens, 47 items and 9 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
-- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer skill with spare money; avoids lethal Recoil; uses its Moves. It picks its trainer at random.
-- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and Moves are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
+- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer skill with spare money; avoids lethal Recoil; uses its TMs. It picks its trainer at random.
+- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations
 
@@ -51,7 +51,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 8. *(Rage was removed in the type rework.)*
 9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
 10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
-11. **(decided)** **Sweep:** the neighbours take the same damage as the target, using the **target's** type multiplier, and don't hit back.
+11. **(decided)** **Spread:** the neighbours take the same damage as the target, using the **target's** type multiplier, and don't hit back.
 12. **(decided)** **Sturdy:** all Aftermaths resolve first, then the Pokémon returns to its place, behind its tokens. If the board is full by then, it doesn't come back. Ho-Oh's return follows the same order. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
 13. A combat that reaches **300 attacks** (for example two 0-Atk boards) ends in a draw.
 14. *(Duraludon no longer depends on its neighbours.)*
@@ -79,9 +79,9 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 
 31. **Recoil undone** by Vulpix, Ninetales or Flareon still counts as Recoil taken, so every payoff triggers. Each of them gains, if you have several. A Shiny payer takes the same Recoil for double stats.
 32. **Charcadet and Torkoal** draw from the pool at your badge or lower. Charcadet costs no Recoil if your hand is full.
-33. **Moves** are lost at the end of your turn, before Rest effects. Stats and keywords from one last until the start of your next turn, so they count in the fight between. Playing a Pokémon gives its Move straight away.
-34. **Moves and items used:** every Move, shop item and evolution item counts once, however often it triggers. Gems and Presents don't count. Splash counts.
-35. **Borrowed stats** (Moves, X Attack) move to the evolution and still end on time. Regigigas doesn't double them.
+33. **TMs** are lost at the end of your turn, before Rest effects. Stats and keywords from one last until the start of your next turn, so they count in the fight between. Playing a Pokémon gives its TM straight away.
+34. **Items used:** every item from the hand counts once, whatever its type (Mart, TM or Gem), however often it triggers. Presents don't count. Splash counts.
+35. **Borrowed stats** (TMs, X Attack) move to the evolution and still end on time. Regigigas doesn't double them.
 36. *(Removed with the Psychic cards: no card has an Outlet.)*
 37. *(Removed with Abra.)*
 38. **Grass shop buffs** reach only Pokémon that were in the shop. Sunkern and Discovered Pokémon don't get them. Two Shaymins triple them.

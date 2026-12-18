@@ -108,7 +108,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Flannery** (Fire) | Passive | *Flame Charge* | After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower). | 8 |
 | **Mela** (Fire) | Active · 2g | *Starfire* | Take a card from the Mart. Recoil 2. | 8 |
 | **Nessa** (Water) | Active · 1g | *Nessa's Ambitions* | Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon. | 8 |
-| **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random Move (from a Pokémon at your badge or lower). | 8 |
+| **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random TM (from a Pokémon at your badge or lower). | 8 |
 | **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 8 |
 | **Gardenia** (Grass) | Passive | *Solar Power* | Every time you buy 10 cards (Pokémon and items), get an Ogerpon. | 8 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less. | 9 |
@@ -134,7 +134,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Mix:** 11 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Skyla, Nemona, Cynthia), 5 passive (Flannery, Lana, Erika, Gardenia, Rika), 1 start-of-game (Sonia).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
-- **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about Moves, not Mart items.
+- **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
 - **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, for every 10 cards bought, with no limit per game (user, 2026-12-18); Mart buys count, cards gained any other way don't.
 - **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: first a Choose One Discover (only 4 such Pokémon exist), then **(user, 2026-12-18) Discover a Fighting Pokémon, opening at Badge 4**.
 - **Dark (done):** Karen's Revival Blessing copies The Lich King's Reborn Rites. Agatha's Unnatural Selection copies The Jailer's Rune of Damnation; the knock-out is outside combat, so Aftermath triggers and Absol gives its +6. **Sturdy works in the Mart phase too** (user, 2026-12-18; Battlegrounds' Reborn does, since minions can be destroyed in the shop phase): a Pokémon with Sturdy knocked out on your turn stays in its place with its Atk and 1 HP and loses Sturdy, after its Aftermath, as in combat.
@@ -336,29 +336,34 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 
 | Working term | Owners (strong / weak) | Name on cards | Source | Status |
 |---|---|---|---|---|
-| On Play | Grass / Electric | **Send Out** | "Go, Pikachu!" | WIP |
+| On Play | Grass / Electric | **Debut** | (was Send Out) | ✅ Final |
 | Start of Turn | Electric / Water | **Anticipation** | The Ability Anticipation | ✅ Final |
-| End of Turn | Water / Normal | **Rest** | The move Rest | WIP |
+| End of Turn | Water / Normal | **Rest** | The move Rest | ✅ Final |
 | Start of Combat | Flying / Dragon | **Prankster** | The Ability Prankster (moves go first) | ✅ Final |
 | On Death | Dark / Psychic | **Aftermath** | The Ability Aftermath (triggers on fainting) | ✅ Final |
-| On Attack | Fighting / Fire | **Strike** | — | WIP |
+| On Attack | Fighting / Fire | **Charge** | (was Strike) | ✅ Final |
 | On Sell | Normal / Flying | **Runaway** | The Ability Run Away | ✅ Final |
-| On Discard | Psychic / Dark | **Teleport** | The move Teleport | WIP |
+| On Discard | Psychic / Dark | **Teleport** | The move Teleport | ✅ Final |
 | On First Damage | Fire / Ground | **Rage** | The move Rage | Unused since the type rework |
-| On Kill | Dragon / Fire | **Moxie** | The Ability Moxie | WIP |
+| On Kill | Dragon / Fire | **Moxie** | The Ability Moxie | ✅ Final |
 | Shield (Divine Shield) | Ground / Psychic | **Stalwart** | The Ability Stalwart | ✅ Final |
-| Double Attack | Flying / Fighting | **Double Hit** | The move Double Hit | WIP |
+| Double Attack | Flying / Fighting | **Double Hit** | The move Double Hit | ✅ Final |
 | Taunt | Ground / Electric | **Taunt** | The move Taunt (was Follow Me; user, 2026-12-18) | ✅ Final |
 | Revive (Reborn) | Psychic / Grass | **Sturdy** | The Ability Sturdy (survives a KO with 1 HP) | ✅ Final |
-| Poisonous (one use) | Dark / Water | **Toxic** | The move Toxic | WIP |
-| Effect Immunity | — / Normal | **Magic Guard** | The Ability Magic Guard | WIP |
-| Cleave | Dragon / — | **Sweep** | e.g. Breaking Swipe | WIP |
-| Mission | Normal / Fighting | **Training** | Pokémon training | WIP |
-| Activate | Electric / Ground | **Move** | Using a move | WIP |
+| Poisonous (one use) | Dark / Water | **Toxic** | The move Toxic | ✅ Final |
+| Effect Immunity | — / Normal | **Magic Guard** | The Ability Magic Guard | Removed in 0.2 |
+| Cleave | Dragon / — | **Spread** | Spread moves (was Sweep) | ✅ Final |
+| Mission | Normal / Fighting | **Training** | Pokémon training | ✅ Final |
+| Activate | Electric / Ground | **Move** | Using a move | Unused since 0.2 |
 | Gems | Fighting / Grass | **Gems** | Type Gems (Fire Gem, Normal Gem…) | ✅ Final |
 | Shop Buff | Grass / Flying | *(no keyword)* | Written as plain text, e.g. "Give Pokémon in the shop +1/+1" | ✅ Final |
-| Consume | Water / Dark | **Absorb** | The move Absorb | ✅ Final |
-| Self-Damage | Fire / Dragon | **Recoil** | Recoil damage (Flare Blitz, Outrage) | WIP |
+| Consume | Fire | **Incinerate** | The move Incinerate (was Absorb) | ✅ Final |
+| Self-Damage | Fire / Dragon | **Recoil** | Recoil damage (Flare Blitz, Outrage) | ✅ Final |
+| Spellcraft | Water | **TM** | An item of type TM; card text "TM: <move name>" | ✅ Final |
+| Spell | — | **Item** | Every item has a type: Mart, TM or Gem | ✅ Final |
+| Choose One, Avenge, Magnetic, Resilient | — | **Choose One**, **Retaliate**, **Magnet Pull**, **Resilient** | 0.2 terms | ✅ Final |
+
+**All names final (user, 2026-12-18).**
 
 **Naming notes:**
 - **Sturdy now means Reborn** (comes back with 1 HP), which matches the real Ability. The Divine Shield keyword is **Stalwart**.

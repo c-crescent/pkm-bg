@@ -52,14 +52,17 @@ npm run dev
 
 Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/type-rework.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
+## Names (user, 2026-12-18)
+
+All keyword names are final (GDD §6.3a). Strike is now **Charge**, Sweep is now **Spread**. Spells are **items**, each with a type: **Mart**, **TM** (was Move) or **Gem**. Code names (`strike`, `cleave`, `move`) are unchanged.
+
 ## Rule interpretations
 
-Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer skills). The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Sweep uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
+Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer skills). The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Spread uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
 
 ## Open decisions (ask the user)
 
-1. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
-2. **Names:** the Moves are called after their Pokémon ("Froakie's Move"), and Outlet and Move are working names (Consume is Incinerate, final).
+1. **TM names (in progress):** TMs (Spellcraft, was Move) get a real move's name; card text reads "TM: <name>". Proposed names are with the user for review.
 
 ## Balance
 

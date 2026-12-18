@@ -55,7 +55,7 @@ const charm = (symbol: string) => '<g fill="none" stroke="#fff" stroke-width="1.
   + `<g opacity=".22">${times(4, i => `<path d="${symbol}" transform="translate(${i % 2 ? 87 : 13} ${i < 2 ? 14 : 121}) scale(.85)"/>`)}</g></g>`;
 
 const CONFETTI = [[12, 20, 20], [30, 10, 60], [70, 14, 10], [88, 28, 45], [10, 60, 70], [90, 66, 15], [16, 104, 40], [84, 108, 75], [24, 38, 10], [78, 44, 60]];
-export type Spell = Exclude<ItemDef['kind'], 'Type'> | 'Gem' | 'Move' | 'Present';
+export type Spell = Exclude<ItemDef['kind'], 'Type'> | 'Gem' | 'TM' | 'Present';
 const SPELLS: Record<Spell, string> = {
   /** A Poké Ball. */
   Neutral: '<g fill="none" stroke="#fff" opacity=".24" stroke-width="5"><circle cx="50" cy="67" r="42"/><path d="M8 67H35M65 67H92"/><circle cx="50" cy="67" r="15"/></g><path fill="#fff" opacity=".1" d="M8 67a42 42 0 0 1 84 0H65a15 15 0 0 0-30 0z"/>',
@@ -66,7 +66,7 @@ const SPELLS: Record<Spell, string> = {
   /** Cut facets. */
   Gem: '<g fill="#fff"><path opacity=".2" d="M0 0H50V67z"/><path opacity=".07" d="M50 0H100L50 67z"/><path opacity=".16" d="M100 0V67H50z"/><path opacity=".05" d="M100 67V135L50 67z"/><path opacity=".18" d="M100 135H50V67z"/><path opacity=".08" d="M50 135H0L50 67z"/><path opacity=".15" d="M0 135V67H50z"/><path opacity=".04" d="M0 67V0L50 67z"/></g>',
   /** A swoosh. */
-  Move: '<g fill="none" stroke="#fff"><g opacity=".4" stroke-width="3"><path d="M-5 100Q40 108 105 40M-5 118Q55 122 105 70"/></g><g opacity=".22" stroke-width="5"><path d="M-5 80Q30 86 105 12M-5 134Q70 134 105 98M-5 56Q20 58 80-5"/></g></g>',
+  TM: '<g fill="none" stroke="#fff"><g opacity=".4" stroke-width="3"><path d="M-5 100Q40 108 105 40M-5 118Q55 122 105 70"/></g><g opacity=".22" stroke-width="5"><path d="M-5 80Q30 86 105 12M-5 134Q70 134 105 98M-5 56Q20 58 80-5"/></g></g>',
   /** Confetti. */
   Present: rays(12, 75) + `<g opacity=".7">${CONFETTI.map(([x, y, turn], i) => `<rect x="${x}" y="${y}" width="6" height="3.5" rx="1" fill="${['#ffd76a', '#fff', '#ff8d92'][i % 3]}" transform="rotate(${turn} ${x} ${y})"/>`).join('')}</g>`,
 };

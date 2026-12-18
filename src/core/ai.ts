@@ -143,12 +143,12 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   return args;
 }
 
-/** Where a Move does the most: on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
+/** Where a TM does the most: on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
   const keeps = bestTarget(p, u => g.keepsMoves(p, u));
   if (keeps) return keeps;
   const water = bestTarget(p, u => isType(u.card, 'Water'));
-  if (fx.name === "Froakie's Move" || fx.name === "Cloyster's Move") return [...p.board].sort((a, b) => b.hp - a.hp)[0];
+  if (fx.name === "Froakie's TM" || fx.name === "Cloyster's TM") return [...p.board].sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(p, () => true);
 }
 
@@ -176,7 +176,7 @@ function playHand(g: Game, p: Player): boolean {
         }
       }
     }
-    // Moves: free, and gone at the end of the turn.
+    // TMs: free, and gone at the end of the turn.
     const mi = p.hand.findIndex(h => h.kind === 'move');
     if (mi >= 0) {
       const fx = CARD_FX[(p.hand[mi] as Extract<HandCard, { kind: 'move' }>).from].move!;
