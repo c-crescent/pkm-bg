@@ -471,9 +471,12 @@ describe('Dark', () => {
     g.choose(0, 0);
     const u = g.handUnits(p)[0];
     expect(u.prog.doomed).toBe(g.turn);
+    const sturdy = unitKeywords(u).includes('revive');
     g.play(0, p.hand.findIndex(h => h.kind === 'unit'));
     settlePending(g);
-    expect(p.board.some(x => x.uid === u.uid)).toBe(false);
+    // With Sturdy it hangs on at 1 HP (Sturdy works in the Mart phase too).
+    expect(p.board.some(x => x.uid === u.uid)).toBe(sturdy);
+    if (sturdy) expect(u.hp).toBe(1);
   });
 
   it('tokens only appear in combat', () => {
@@ -766,21 +769,49 @@ describe('Agatha', () => {
   it('opens at Badge 2: knocks out a friendly Dark Pokémon for a random one, for ₽1', () => {
     const { g, p } = newGame(1, 'Agatha');
     p.gold = 5;
-    const h = put(g, p, 'Honedge');
-    const gastly = put(g, p, 'Gastly');
+    const h = put(g, p, 'Murkrow');
     const c = put(g, p, 'Charmander');
     expect(g.skillInfo(p).reason).toBe('Opens at Badge 2');
     p.badge = 2;
     expect(g.canTarget(p, c)).toBe(false);
     expect(g.useSkill(0, h.uid).ok).toBe(true);
     expect(p.board.includes(h)).toBe(false);
-    expect(stats(gastly)).toEqual([card('Gastly').atk + 1, card('Gastly').hp + 2]); // Its Aftermath ran.
     const got = g.handUnits(p).map(u => card(u.card));
     expect(got.length).toBe(1);
     expect(got[0].types).toContain('Dark');
     expect(got[0].badge).toBeLessThanOrEqual(2);
     expect(p.gold).toBe(4);
     expect(poolTotal(g)).toBe(INITIAL);
+  });
+});
+
+describe('Sturdy in the Mart phase', () => {
+  it('a Pokémon with Sturdy knocked out on your turn stays with its Atk and 1 HP, after its Aftermath, and loses Sturdy', () => {
+    const { g, p } = newGame(1, 'Agatha');
+    p.badge = 2; p.gold = 5;
+    const h = put(g, p, 'Honedge'); // Sturdy. Aftermath: a friendly Dark Pokémon +1/+2.
+    const gastly = put(g, p, 'Gastly');
+    h.atk = 7;
+    expect(g.useSkill(0, h.uid).ok).toBe(true);
+    expect(p.board.indexOf(h)).toBe(0);
+    expect(stats(h)).toEqual([7, 1]);
+    expect(unitKeywords(h)).not.toContain('revive');
+    expect(stats(gastly)).toEqual([card('Gastly').atk + 1, card('Gastly').hp + 2]);
+    expect(g.handUnits(p).length).toBe(1); // Agatha's Dark Pokémon still comes.
+    // Knocked out again, it's gone.
+    p.skillUses = 0;
+    expect(g.useSkill(0, h.uid).ok).toBe(true);
+    expect(p.board.includes(h)).toBe(false);
+  });
+  it("Karen's Revival Blessing works the same way", () => {
+    const { g, p } = newGame(1, 'Karen');
+    const u = put(g, p, 'Houndour');
+    expect(g.useSkill(0, u.uid).ok).toBe(true);
+    g.knockOut(p, u);
+    expect(p.board.includes(u)).toBe(true);
+    expect(u.hp).toBe(1);
+    g.startTurn();
+    expect(u.hp).toBe(1);
   });
 });
 

@@ -265,7 +265,10 @@ export function aiTurn(g: Game, p: Player) {
       || p.skill === 'Bea' // Crossroads costs a buy, and picks the card.
       || p.skill === 'Karen'; // Sturdy for free, on the best Pokémon without it.
     // Agatha trades her weakest Dark Pokémon, and only one from below her badge, for a random one at it or lower.
-    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && card(u.card).badge < p.badge && !u.shiny).sort((x, y) => unitScore(p, x) - unitScore(p, y))[0] : undefined;
+    // One with Sturdy comes back, so it's the best fodder of all.
+    const sturdy = (u: Unit) => unitKeywords(u).includes('revive');
+    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && (sturdy(u) || (card(u.card).badge < p.badge && !u.shiny)))
+      .sort((x, y) => Number(sturdy(y)) - Number(sturdy(x)) || unitScore(p, x) - unitScore(p, y))[0] : undefined;
     if (p.skill === 'Agatha' && pw.usable && fodder && g.useSkill(p.id, fodder.uid).ok) { if (!p.alive) return; continue; }
     if (pw.usable && p.skill !== 'Mela' && p.skill !== 'Agatha' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));

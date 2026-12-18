@@ -1331,13 +1331,32 @@ export class Game {
   knockOut(p: Player, u: Unit) {
     if (!p.board.includes(u)) return;
     this.log(p, `${u.card} was knocked out`);
+    const sturdy = unitKeywords(u).includes('revive');
     this.runTrigger(p, u, 'aftermath');
     const i = p.board.indexOf(u);
+    // Sturdy works in the Mart phase too, as in combat: it stays in its place with its Atk and 1 HP, and loses Sturdy.
+    if (sturdy && i >= 0) {
+      this.emit(p, { type: 'faint', unit: u });
+      const b = CARD_FX[u.card]?.koBuff;
+      if (b) this.applyCardBuff(p, u.card, b[0], b[1]);
+      this.sturdyBack(p, u);
+      return;
+    }
     if (i >= 0) p.board.splice(i, 1);
     this.returnCopies(u);
     this.emit(p, { type: 'faint', unit: u });
     const b = CARD_FX[u.card]?.koBuff;
     if (b) this.applyCardBuff(p, u.card, b[0], b[1]);
+  }
+
+  private sturdyBack(p: Player, u: Unit) {
+    u.hp = 1;
+    u.temp.hp = 0;
+    u.temp.kw = u.temp.kw.filter(k => k !== 'revive');
+    u.kw = u.kw.filter(k => k !== 'revive');
+    if (unitKeywords(u).includes('revive')) (u.lost ??= []).push('revive'); // The card's own Sturdy.
+    this.log(p, `${u.card} hangs on with Sturdy`);
+    this.emit(p, { type: 'revived', unit: u });
   }
 
   /** Asks for a shop Pokémon to incinerate. `null` takes the one with the most stats. */
