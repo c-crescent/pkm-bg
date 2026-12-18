@@ -25,6 +25,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Consume (eat a Tavern minion) | Absorb |
 | Avenge (after X friendly minions die) | none yet |
 | Magnetic (merge onto a friendly minion) | none yet |
+| Resilient (takes half damage when attacked, rounded up; Season 15) | Resilient |
 
 ## Types
 
@@ -123,7 +124,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. ~~**Battlecry** needs a better name than Send Out.~~ Settled 2026-12-18: **Debut**.
-2. **Resilient** has no definition in the saved card data; its rule needs writing.
+2. ~~**Resilient** needs a rule.~~ Settled 2026-12-18: **Resilient** keeps its name. When this is attacked, it takes half the damage, rounded up. It doesn't apply to other damage.
 3. **Staff of Enrichment** ("Mart Pokémon have +2/+2 for the rest of the game") needs a Pokémon item name.
 4. **Undo:** Vulpix and Ninetales undo Recoil only, as the current rule says, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
 5. **Volcanion's price** (Recoil 3, the same as a Pokémon's 3 money) is a guess.
