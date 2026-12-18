@@ -23,7 +23,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Tavern spell | Mart item |
 | Spellcraft | Move |
 | Blood Gem | Gem |
-| Consume (eat a Tavern minion) | Absorb |
+| Consume (eat a Tavern minion) | Incinerate (renamed from Absorb, user, 2026-12-18: Absorb is a Grass move and Consume is Fire's) |
 | Avenge (after X friendly minions die) | Retaliate |
 | Magnetic (merge onto a friendly minion) | Magnet Pull |
 | Resilient (takes half damage when attacked, rounded up; Season 15) | Resilient |
@@ -113,23 +113,23 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
 | 1 | Litleo | 2/1 | Debut: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
-| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Absorbs a Mart Pokémon. | The user's card |
+| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Incinerates a Mart Pokémon. | The user's card |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of ₽. | Malchezaar (T3) |
 | 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
 | 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
-| 3 | Heatmor | 1/1 | Rest: Absorb a random Mart Pokémon. | The user's card |
+| 3 | Heatmor | 1/1 | Rest: Incinerate a random Mart Pokémon. | The user's card |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
 | 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Honey. | Shadowdancer (T4) |
 | 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
-| 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
+| 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
-| 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Absorb a random Mart Pokémon. | The user's card |
+| 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | The user's card |
 | 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | The user's card |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
-| 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Absorbs a random Mart Pokémon. | Batty Terrorguard (T6) |
+| 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Incinerates a random Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
 
 **Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. Capsakid → Scovillain is a Grass line. The rest don't evolve. Reshiram is Fire's Dragon boss.
@@ -203,7 +203,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
 | 4 | Petilil | 4/5 | Debut: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
 | 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
-| 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
+| 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
 | 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
 | 5 | Zarude | 3/6 | Training (spend ₽7): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
 | 5 | Ferrothorn | 5/6 | Follow Me. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |

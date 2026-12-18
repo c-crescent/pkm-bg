@@ -498,7 +498,7 @@ export class Combat {
       },
       limit: (key, max) => { const n = self.uses[key] ?? 0; if (n >= max) return false; self.uses[key] = n + 1; return true; },
       recoil: () => {},
-      absorb: () => {},
+      incinerate: () => {},
       knockOut: () => {},
       discover: () => {},
       choose: (_t, options, then) => then(cb.rng.int(options.length)),

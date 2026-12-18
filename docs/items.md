@@ -29,7 +29,7 @@
 | Sea Incense | 4 | Water | 2 | Your Water Pokémon give you their Moves again. |
 | Damp Rock | 5 | Water | 2 | Your Water Pokémon's Rest effects trigger an extra time this turn. |
 | Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
-| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Absorbs a Pokémon in the Mart. |
+| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Incinerates a Pokémon in the Mart. |
 | Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current Mart +3/+3. |
 | Protein | 3 | Fighting | 1 | Get 2 Gems. |
 | Black Belt | 4 | Fighting | 2 | A friendly Fighting Pokémon permanently gains "Strike: use a Gem on this." |

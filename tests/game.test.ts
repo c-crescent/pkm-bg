@@ -212,7 +212,7 @@ describe('Fire', () => {
     expect(g.buy(0, 0).ok).toBe(true);
     expect([p.hp, p.gold]).toEqual([hp - 3, 0]);
   });
-  it('Numel makes a Fire Pokémon Absorb a Mart Pokémon, returning its copy', () => {
+  it('Numel makes a Fire Pokémon Incinerate a Mart Pokémon, returning its copy', () => {
     const { g, p } = newGame();
     const c = put(g, p, 'Charmander');
     setShop(p, 'Sunkern');

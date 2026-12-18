@@ -136,7 +136,7 @@ say('## 2. Card text audit (combat)');
 say();
 say(`Each card fights ${FIGHTS} times as [the card + 6 fillers] against [a vanilla copy of the same card + the same 6 fillers]. ` +
   'The vanilla copy has no text and the card\'s full stat budget (6/8/10/12/15/18, Megas +6), split in the same Atk:HP ratio. Fillers are text-less stand-ins of the card\'s own type at Badge 4 budget, so "your Fire Pokémon" effects have targets. ' +
-  '**50% means the text is worth exactly the stats it costs in combat.** Cards whose value is in the recruit phase (Send Out, Rest, Runaway, Absorb, Training…) are expected to score under 50% here; they are marked R and judged in §4 instead. Cards that react to other cards\' triggers are marked S.');
+  '**50% means the text is worth exactly the stats it costs in combat.** Cards whose value is in the recruit phase (Send Out, Rest, Runaway, Incinerate, Training…) are expected to score under 50% here; they are marked R and judged in §4 instead. Cards that react to other cards\' triggers are marked S.');
 say();
 function fillerNames(name: string, k: number): string[] {
   const types = card(name).types;
@@ -145,7 +145,7 @@ function fillerNames(name: string, k: number): string[] {
   return Array.from({ length: k }, (_, i) => list[(i * 7) % list.length].name);
 }
 function fillerUnit(name: string): Unit { const [a, h] = vanillaStats(name); const b = RULES.budget[3]; const r = a / (a + h); const atk = Math.max(1, Math.round(b * r)); return mk(name, atk, b - atk); }
-const RECRUIT_KEYS = ['sendOut', 'rest', 'anticipation', 'runaway', 'teleport', 'absorb', 'recoil', 'discard1', 'training', 'engine'];
+const RECRUIT_KEYS = ['sendOut', 'rest', 'anticipation', 'runaway', 'teleport', 'incinerate', 'recoil', 'discard1', 'training', 'engine'];
 const COMBAT_EVENTS = ['rage', 'atkGain', 'revived', 'aftermath', 'faint', 'moxie', 'toxicUsed', 'strike'];
 const audit: { n: string; b: number; w: number; recruit: boolean; synergy: boolean }[] = [];
 for (const c of CARDS) {
@@ -337,7 +337,7 @@ function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
   say('|---|---|---|');
   for (const r of rows) say(r);
   say();
-  say('Shop buffs stack for the rest of the game, so each Absorb grows. Kyogre doubles it, and the buffed cards eaten are worth more every turn.');
+  say('Shop buffs stack for the rest of the game, so each Incinerate grows. Kyogre doubles it, and the buffed cards eaten are worth more every turn.');
   say();
 }
 

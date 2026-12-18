@@ -77,7 +77,7 @@ function bestTarget(p: Player, f: (u: Unit) => boolean): Unit | undefined {
 function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
-    if (pd.kind === 'absorb') {
+    if (pd.kind === 'incinerate') {
       g.choose(p.id, null); // The one with the most stats.
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;

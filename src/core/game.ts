@@ -915,17 +915,17 @@ export class Game {
     return p.shop[i] ? i : -1;
   }
 
-  /** Absorbs the Mart Pokémon with the most HP, without asking. */
-  absorbMostHp(p: Player, into: Unit) {
+  /** Incinerates the Mart Pokémon with the most HP, without asking. */
+  incinerateMostHp(p: Player, into: Unit) {
     const i = this.mostHpSlot(p);
-    if (i >= 0) this.absorb(p, into, i);
+    if (i >= 0) this.incinerate(p, into, i);
   }
 
-  /** Absorbs a random Mart Pokémon. */
-  absorbRandom(p: Player, into: Unit) {
+  /** Incinerates a random Mart Pokémon. */
+  incinerateRandom(p: Player, into: Unit) {
     const full = p.shop.map((s, i) => (s ? i : -1)).filter(i => i >= 0);
     const i = this.rng.pick(full);
-    if (i !== undefined) this.absorb(p, into, i);
+    if (i !== undefined) this.incinerate(p, into, i);
   }
 
   /** Knocks out a friendly Pokémon for good, outside combat: its Aftermath triggers and it leaves the game. */
@@ -941,13 +941,13 @@ export class Game {
     if (b) this.applyCardBuff(p, u.card, b[0], b[1]);
   }
 
-  /** Asks for a shop Pokémon to absorb. `null` takes the one with the most stats. */
-  askAbsorb(p: Player, into: Unit) {
+  /** Asks for a shop Pokémon to incinerate. `null` takes the one with the most stats. */
+  askIncinerate(p: Player, into: Unit) {
     if (!p.shop.some(Boolean)) return;
-    p.pending.push({ kind: 'absorb', title: `${into.card}: choose a Pokémon in the Mart to Absorb.`, uid: into.uid, resolve: i => this.absorb(p, into, i) });
+    p.pending.push({ kind: 'incinerate', title: `${into.card}: choose a Pokémon in the Mart to Incinerate.`, uid: into.uid, resolve: i => this.incinerate(p, into, i) });
   }
 
-  private absorb(p: Player, into: Unit, slot: number | null) {
+  private incinerate(p: Player, into: Unit, slot: number | null) {
     const stat = (s: ShopSlot) => { const c = card(s.card); return [c.atk + s.atk, c.hp + s.hp] as [number, number]; };
     const total = (s: ShopSlot | null) => (s ? stat(s)[0] + stat(s)[1] : -1);
     const i = slot !== null && p.shop[slot] ? slot : p.shop.reduce((best, s, j) => (total(s) > total(p.shop[best]) ? j : best), 0);
@@ -957,7 +957,7 @@ export class Game {
     p.shop[i] = null;
     this.pool[s.card]++;
     this.buffUnit(p, into, a, h);
-    this.log(p, `${into.card} absorbed ${s.card} (+${a}/+${h})`);
+    this.log(p, `${into.card} incinerated ${s.card} (+${a}/+${h})`);
   }
 
   buffUnit(_p: Player, u: Unit, atk: number, hp: number) {
@@ -1038,7 +1038,7 @@ export class Game {
     const p = this.player(pid);
     const pd = p.pending.shift();
     if (!pd) return fail('Nothing to choose');
-    if (pd.kind === 'absorb') pd.resolve(choice);
+    if (pd.kind === 'incinerate') pd.resolve(choice);
     else pd.resolve?.(choice ?? 0);
     this.checkEvolutions(p);
     return ok;
@@ -1361,7 +1361,7 @@ export class Game {
       },
       limit: (key, max) => { const k = `${key}${self.uid}`, n = p.turn[k] ?? 0; if (n >= max) return false; p.turn[k] = n + 1; return true; },
       recoil: n => g.recoil(p, n),
-      absorb: (into, how = 'ask') => (how === 'mostHp' ? g.absorbMostHp(p, into as Unit) : how === 'random' ? g.absorbRandom(p, into as Unit) : g.askAbsorb(p, into as Unit)),
+      incinerate: (into, how = 'ask') => (how === 'mostHp' ? g.incinerateMostHp(p, into as Unit) : how === 'random' ? g.incinerateRandom(p, into as Unit) : g.askIncinerate(p, into as Unit)),
       knockOut: u => { if (u) g.knockOut(p, u as Unit); },
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
       choose: (title, options, then) => { p.pending.push({ kind: 'option', title, card: self.card, options, resolve: then }); },

@@ -102,8 +102,8 @@ export interface Ctx {
   /** True (and counted) while this Pokémon has used it fewer than `max` times this turn, or this combat. */
   limit(key: string, max: number): boolean;
   recoil(n: number): void;
-  /** `into` Absorbs a Mart Pokémon: the player picks one (`ask`), the one with the most HP, or a random one. */
-  absorb(into: FxUnit, how?: 'ask' | 'mostHp' | 'random'): void;
+  /** `into` Incinerates a Mart Pokémon: the player picks one (`ask`), the one with the most HP, or a random one. */
+  incinerate(into: FxUnit, how?: 'ask' | 'mostHp' | 'random'): void;
   /** Recruit: knocks out a friendly Pokémon for good. Its Aftermath triggers. */
   knockOut(u: FxUnit | undefined): void;
   discover(kind: 'pokemon' | 'item', filter: Filter, title: string, then?: (name: string) => void): void;
@@ -292,33 +292,33 @@ export const CARD_FX: Record<string, CardFx> = {
   Tauros: { debut: c => times(c.m, () => c.discover('item', {}, 'Tauros: Discover a Mart item')) },
   Regigigas: { debut: c => times(c.m, () => c.randomPokemon({ badge: 5 })) },
 
-  // ───────────── Fire: Recoil for power, and Absorb ─────────────
+  // ───────────── Fire: Recoil for power, and Incinerate ─────────────
   Charmander: { on: { play: onPlay(['Fire'], c => { c.recoil(1); c.buff(c.self, 2 * c.m, 2 * c.m); }) } },
   Litleo: { debut: c => { c.counter('itemDiscount', c.m); } },
   Vulpix: { negates: true, on: { recoil: gain(0, 2) } },
   Numel: {
     target: (c, u) => c.is(u, 'Fire'),
-    debut: c => { const u = c.target(x => c.is(x, 'Fire')); if (u) times(c.m, () => c.absorb(u)); },
+    debut: c => { const u = c.target(x => c.is(x, 'Fire')); if (u) times(c.m, () => c.incinerate(u)); },
   },
   Darumaka: { kw: ['resilient'] },
   Charmeleon: { recoilRerolls: 2 },
   Darmanitan: { on: { dealt: (c, ev) => { if (ev.unit.uid !== c.self.uid) c.buffPerm(c.self, 2 * c.m, 2 * c.m); } } },
   Camerupt: { on: { recoil: gain(2, 2) } },
-  Heatmor: { rest: c => times(c.m, () => c.absorb(c.self, 'random')) },
+  Heatmor: { rest: c => times(c.m, () => c.incinerate(c.self, 'random')) },
   Ninetales: { negates: true, on: { recoil: c => c.buffShop(null, c.m, c.m) } },
   Pyroar: { kw: ['taunt'], aftermath: getItem('Honey') },
   Torkoal: { debut: c => times(c.m, () => c.discover('pokemon', { types: ['Fire'] }, 'Torkoal: Discover a Fire Pokémon', n => c.recoil(badgeOf(n)))) },
-  Scovillain: { rest: c => times(c.m, () => c.absorb(c.self, 'mostHp')) },
+  Scovillain: { rest: c => times(c.m, () => c.incinerate(c.self, 'mostHp')) },
   Blacephalon: {
     kw: ['taunt'],
     aftermath: c => c.hurt([...c.others(), ...c.enemies()].filter(u => !c.is(u, 'Fire')), 2 * c.m),
   },
   Charizard: { on: { itemUsed: c => { c.recoil(1); c.buff(ours(c, 'Fire'), c.m, c.m); } } },
-  Larvesta: { kw: ['taunt'], on: { play: onPlay(['Fire'], c => times(c.m, () => c.absorb(c.self, 'random'))) } },
+  Larvesta: { kw: ['taunt'], on: { play: onPlay(['Fire'], c => times(c.m, () => c.incinerate(c.self, 'random'))) } },
   'Oricorio (Baile Style)': { debut: c => c.martBuff(5 * c.m, 5 * c.m), aftermath: c => c.martBuff(5 * c.m, 5 * c.m) },
   Volcanion: { engine: 'Game.buy takes Recoil instead of ₽ for it.' },
   Volcarona: { on: { dealt: (c, ev) => { if (c.is(ev.unit, 'Fire')) c.buff(c.others(), 2 * c.m, c.m); } } },
-  'Ho-Oh': { on: { itemUsed: c => times(c.m, () => { const u = c.random(rest(c, 'Fire')); if (u) c.absorb(u, 'random'); }) } },
+  'Ho-Oh': { on: { itemUsed: c => times(c.m, () => { const u = c.random(rest(c, 'Fire')); if (u) c.incinerate(u, 'random'); }) } },
   Reshiram: { rest: c => c.itemBonus(c.m, c.m) },
 
   // ───────────── Water: Moves, and the count of what you used ─────────────
@@ -542,7 +542,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Sea Incense': { use: () => {}, engine: 'Game.useItem gives every Water Pokémon\'s Move again.' },
   'Damp Rock': { use: c => { c.counter('turn:dampRock', 1); } },
   'Miracle Seed': { use: c => c.shopBuff(1, 1) },
-  'Big Root': { target: t('Grass'), use: (c, u) => u && c.absorb(u) },
+  'Big Root': { target: t('Grass'), use: (c, u) => u && c.incinerate(u) },
   'Growth Mulch': { stats: true, use: c => { c.buff(ours(c, 'Grass'), 3, 3); c.buffShop(['Grass'], 3, 3); } },
   Protein: { use: c => c.gems(2) },
   'Black Belt': { target: t('Fighting'), use: (c, u) => u && c.teach(u, 'strike-gem') },

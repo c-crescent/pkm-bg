@@ -58,7 +58,7 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 ## Open decisions (ask the user)
 
 1. **Keyword renames** for the WIP names. In code, only `KEYWORD_NAMES` and the docs need to change.
-2. **Names:** the Moves are called after their Pokémon ("Froakie's Move"), and Outlet, Move and Absorb are working names.
+2. **Names:** the Moves are called after their Pokémon ("Froakie's Move"), and Outlet and Move are working names (Consume is Incinerate, final).
 
 ## Balance
 
@@ -74,7 +74,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
-1. Rename Absorb (the Consume keyword) and settle Big Root, which is still a Grass Absorb item though Absorb moved to Fire (user, 2026-12-18: do after the current round of fixes).
+1. Rework the Mart items (spells) from the user's list, including Big Root, which still makes a Grass Pokémon Incinerate.
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.

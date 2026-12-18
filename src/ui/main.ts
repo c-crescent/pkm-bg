@@ -18,7 +18,7 @@ import { crunch, fullness, statCss } from './stats';
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop';
 interface Flow {
-  /** `pending` is a question a Pokémon on the board asks: what to Absorb. `outlet` discards a card to one. */
+  /** `pending` is a question a Pokémon on the board asks: what to Incinerate. `outlet` discards a card to one. */
   kind: 'unit' | 'item' | 'gem' | 'skill' | 'outlet' | 'pending';
   handIdx: number;
   /** The Pokémon whose effect is being aimed. One being played already stands on the board. */
@@ -823,7 +823,7 @@ function planTransition(next: HTMLElement, old: Measured) {
 
   const swapped = from !== null && from !== side;
   const fresh = swapped ? cards : cards.filter(k => !before.has(k));
-  // A shop card that just vanishes was bought or absorbed. Only new cards arriving means a refresh.
+  // A shop card that just vanishes was bought or incinerated. Only new cards arriving means a refresh.
   if (!swapped && (side !== 'shop' || !fresh.length)) return false;
 
   const kind: Transition = swapped ? 'drop' : 'flip';
@@ -1061,7 +1061,7 @@ function startPlay(handIdx: number, pos?: number) {
 function currentFlow(): Flow | null {
   if (ui.flow) return ui.flow;
   const pd = ui.view === 'recruit' ? me().pending[0] : undefined;
-  return pd?.kind === 'absorb' ? { kind: 'pending', handIdx: -1, source: pd.uid, args: {}, steps: ['shop'], label: pd.title, valid: () => false } : null;
+  return pd?.kind === 'incinerate' ? { kind: 'pending', handIdx: -1, source: pd.uid, args: {}, steps: ['shop'], label: pd.title, valid: () => false } : null;
 }
 
 /** Asks which card to discard to a Pokémon with an Outlet. */
@@ -1678,7 +1678,7 @@ function trainerModal() {
 
 function pendingModal(p: Player) {
   const pd = p.pending[0];
-  if (!pd || pd.kind === 'absorb') return null; // A Pokémon to Absorb is picked from the shop itself.
+  if (!pd || pd.kind === 'incinerate') return null; // A Pokémon to Incinerate is picked from the shop itself.
   return pickModal(pd, pd.kind === 'option' ? pd.title : 'Choose one', pd.options.map((n, i) => {
     const d: Detail = pd.kind === 'option' ? { kind: 'option', from: pd.card, text: n } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined };

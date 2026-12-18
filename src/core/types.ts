@@ -115,8 +115,8 @@ export type Pending =
   | { kind: 'form'; title: string; options: string[]; resolve: (choice: number) => void }
   /** A plain choice between labels (Porygon). */
   | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void }
-  /** A shop Pokémon to Absorb. null takes the one with the most stats. */
-  | { kind: 'absorb'; title: string; /** The Pokémon that absorbs. */ uid: number; resolve: (slot: number | null) => void };
+  /** A shop Pokémon to Incinerate. null takes the one with the most stats. */
+  | { kind: 'incinerate'; title: string; /** The Pokémon that incinerates. */ uid: number; resolve: (slot: number | null) => void };
 
 export interface PlayerStats {
   gemsUsed: number;
