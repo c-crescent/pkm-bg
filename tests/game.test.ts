@@ -4,7 +4,7 @@ import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
 import { CARDS, ITEMS, RULES, SHOP_CARDS, card } from '../src/core/data';
-import { ITEM_FX } from '../src/core/effects';
+import { CARD_FX, ITEM_FX } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 
 function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
@@ -632,11 +632,31 @@ describe('the computer player', () => {
 });
 
 describe('Maylene', () => {
-  it('gets a Gem for free, once a turn', () => {
+  it('Bulk Up gets 2 Gems for ₽1, twice a turn', () => {
     const { g, p } = newGame(1, 'Maylene');
     expect(g.useSkill(0).ok).toBe(true);
-    expect([p.hand.map(h => h.kind), p.gold]).toEqual([['gem'], 3]);
-    expect(g.useSkill(0).ok).toBe(false);
+    expect([p.hand.map(h => h.kind), p.gold]).toEqual([['gem', 'gem'], 2]);
+    expect(g.useSkill(0).ok).toBe(true);
+    expect([p.hand.length, p.gold]).toEqual([4, 1]);
+    expect(g.skillInfo(p).reason).toBe('Already used twice this turn');
+  });
+});
+
+describe('Bea', () => {
+  it('Crossroads opens at Badge 3 and Discovers a Choose One Pokémon at your badge or lower for ₽3', () => {
+    const { g, p } = newGame(1, 'Bea');
+    p.gold = 10;
+    p.badge = 2;
+    expect(g.skillInfo(p).reason).toBe('Opens at Badge 3');
+    p.badge = 3;
+    expect(g.useSkill(0).ok).toBe(true);
+    const pd = p.pending[0] as { kind: string; options: string[] };
+    expect(pd.kind).toBe('discover');
+    expect(pd.options.length).toBeGreaterThan(0);
+    for (const n of pd.options) { expect(CARD_FX[n]?.chooseOne, n).toBeDefined(); expect(card(n).badge).toBeLessThanOrEqual(3); }
+    expect(p.gold).toBe(7);
+    expect(g.choose(0, 0).ok).toBe(true);
+    expect(poolTotal(g)).toBe(INITIAL);
   });
 });
 

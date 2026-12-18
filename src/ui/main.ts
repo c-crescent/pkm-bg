@@ -1824,7 +1824,8 @@ function recruitScreen() {
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
     : p.skill === 'Flannery' && !game.flameOpen(p) ? `${game.flameDealt(p)}/${RULES.flameChargeDamage}`
-    : p.skill === 'Nessa' && !game.ambitionOpen(p) ? `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk` : null;
+    : p.skill === 'Nessa' && !game.ambitionOpen(p) ? `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk`
+    : p.skill === 'Bea' && p.badge < RULES.crossroadsBadge ? `Badge ${RULES.crossroadsBadge}` : null;
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
     skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth }),
       'skill', { detail: { kind: 'trainer', name: p.skill }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })

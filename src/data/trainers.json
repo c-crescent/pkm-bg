@@ -83,9 +83,19 @@
   "name": "Maylene",
   "type": "Fighting",
   "kind": "active",
-  "cost": 0,
+  "cost": 1,
   "skill": "Bulk Up",
-  "text": "Get a Gem.",
+  "text": "Get 2 Gems. Twice per turn.",
+  "armor": 8,
+  "mvp": true
+ },
+ {
+  "name": "Bea",
+  "type": "Fighting",
+  "kind": "active",
+  "cost": 3,
+  "skill": "Crossroads",
+  "text": "Opens at Badge 3: Discover a Choose One Pokémon (at your badge or lower).",
   "armor": 8,
   "mvp": true
  },

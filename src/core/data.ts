@@ -47,6 +47,8 @@ export const RULES = {
   flameChargeDamage: 150,
   /** Nessa: total Atk on the field that opens Nessa's Ambitions (BG Azshara's Ambition: 30). */
   ambitionAtk: 30,
+  /** Bea: the badge that opens Crossroads. */
+  crossroadsBadge: 3,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

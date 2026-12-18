@@ -7,7 +7,7 @@ Target: 2 trainers for each MVP type and 4 neutral ones (which also cover Normal
 - [x] Fire: Flannery's *Flame Charge* copies Lord Jaraxxus (after her Pokémon deal 150 damage, 2 random Fire Pokémon each turn); new trainer Mela, *Starfire* (Lich Baz'hial's Graveyard Shift: ₽2, take a Mart card, Recoil 2). Mela needs portrait and skill art.
 - [x] Water: Nessa's *Nessa's Ambitions* copies Queen Azshara (opens at 30 Atk on the field, then ₽1: Discover a Water Pokémon); new trainer Lana, *Lana's Aid* (Lady Vashj's Relics of the Deep: a random Move each turn). Lana needs portrait and skill art; Nessa's skill art still shows Rain Dance.
 - [x] Grass: Erika's *Overgrowth* copies Chenvaala's Avalanche (every 3 Grass Pokémon played, the next badge costs ₽3 less); new trainer Gardenia, *Solar Power* (an Ogerpon for every 10 cards bought). Gardenia needs portrait and skill art.
-- [ ] Fighting: Maylene; 1 open slot
+- [x] Fighting: Maylene's *Bulk Up* copies Bloodbound (₽1: 2 Gems, twice a turn); new trainer Bea, *Crossroads* (₽3, opens at Badge 3: Discover a Choose One Pokémon). Only 4 Choose One Pokémon exist (Farfetch'd, Hawlucha, Mankey, Throh). Bea needs portrait and skill art; Maylene's skill art is unchanged.
 - [ ] Dark: Karen; 1 open slot
 - [ ] Neutral (4): Nemona (*Copycat* clashes with the item of that name), Cynthia (*Amulet Coin* duplicates Coin Case), Sonia; 1 open slot
 - Sabrina (Psychic) stays benched with Iono, Rika and Skyla until her type joins the lobby.

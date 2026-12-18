@@ -278,6 +278,11 @@ export class Game {
     if (!was && this.flameOpen(p)) this.log(p, `Flame Charge is open: your Pokémon have dealt ${RULES.flameChargeDamage} damage`);
   }
 
+  /** Bea's Crossroads: Choose One Pokémon in the lobby, at your badge or lower, with copies left. */
+  private crossroadsOptions(p: Player): string[] {
+    return this.lobbyCards().filter(n => CARD_FX[n]?.chooseOne && card(n).badge <= p.badge && (this.pool[n] ?? 0) > 0);
+  }
+
   /** Lana's Aid: a random Move from a lobby Pokémon at your badge or lower. */
   private lanasAid(p: Player) {
     const from = this.rng.pick(this.lobbyCards().filter(n => CARD_FX[n]?.move && card(n).badge <= p.badge));
@@ -1588,12 +1593,14 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = p.skill === 'Mela';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea'].includes(p.skill);
     let reason: string | undefined;
-    if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
-    else if (p.skillUses >= 1) reason = 'Already used this turn';
+    if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Choose One Pokémon left';
+    else if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
+    else if (p.skill === 'Bea' && p.badge < RULES.crossroadsBadge) reason = `Opens at Badge ${RULES.crossroadsBadge}`;
+    else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = 'No Pokémon on your field';
@@ -1652,7 +1659,12 @@ export class Game {
     switch (p.skill) {
       case 'Nessa': this.discover(p, 'pokemon', { types: ['Water'] }, "Nessa's Ambitions: Discover a Water Pokémon"); break;
       case 'Cynthia': p.maxGoldBonus++; break;
-      case 'Maylene': this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
+      case 'Maylene': for (let i = 0; i < 2; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
+      case 'Bea': {
+        const names = this.lobbyCards().filter(n => CARD_FX[n]?.chooseOne);
+        this.discover(p, 'pokemon', { names }, 'Crossroads: Discover a Choose One Pokémon');
+        break;
+      }
       case 'Nemona': this.copycat(p); break;
       case 'Mela': this.starfire(p, slotId); break;
       case 'Sabrina': {
