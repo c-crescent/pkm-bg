@@ -144,6 +144,9 @@ export class Game {
    */
   onEvolve?: (p: Player, e: { from: Unit[]; item?: string; to: Unit; present: HandCard | null }) => void;
 
+  /** Jungle Healing is about to buff this Mart Pokémon. The reroll just dealt it, so the UI hasn't seen it without the buff. */
+  onHealing?: (p: Player, s: ShopSlot) => void;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -499,7 +502,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = undefined;
     return { g: f, p: fp };
   }
 
@@ -781,7 +784,7 @@ export class Game {
     // Zarude's Training: after each reroll, a random Mart Pokémon gets +10/+10 (once per Zarude that finished it).
     for (let z = 0; z < (p.counters.jungleHealing ?? 0); z++) {
       const s = this.rng.pick(p.shop.filter((x): x is ShopSlot => !!x));
-      if (s) { s.atk += 10; s.hp += 10; }
+      if (s) { this.onHealing?.(p, s); s.atk += 10; s.hp += 10; }
     }
     this.emit(p, { type: 'reroll' });
     return ok;

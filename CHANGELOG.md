@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+- Pokémon in the Mart now show their stat changes, as the ones on your field do: from Honey, Ninetales, Jungle Healing and everything else that buffs the Mart.
+- An item, TM or Gem used on a Pokémon in the Mart now flies to it.
+
 ### Fixed
 - Retaliate now lights its bolt when it triggers in combat.
 - Kecleon and Quaquaval now glow when they improve at the start of a turn, once the Mart is back. Quaquaval has a bolt like the other cards that trigger.

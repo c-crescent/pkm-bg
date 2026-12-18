@@ -572,12 +572,14 @@ addEventListener('resize', closePop);
 const FLIGHT = 380;
 /** Where the card being dragged was let go: a flight starts there, not where the card came from. */
 let dropAt: { x: number; y: number; h: number } | null = null;
-/** Cards still in the air: a hand card, or the uid of a board Pokémon. */
-const inFlight = new Set<HandCard | number>();
-type Landing = HandCard | number;
+/** Where a card can land: a hand card, the uid of a board Pokémon, or a Mart slot. */
+type Landing = HandCard | number | `slot-${number}`;
+/** Cards still in the air. */
+const inFlight = new Set<Landing>();
 
 function landingEl(t: Landing): HTMLElement | null {
-  return typeof t === 'number' ? app.querySelector<HTMLElement>(`[data-key="board-${t}"]`)
+  return typeof t === 'string' ? app.querySelector<HTMLElement>(`.field > .shop [data-deal="${t}"]`)
+    : typeof t === 'number' ? app.querySelector<HTMLElement>(`[data-key="board-${t}"]`)
     : app.querySelectorAll<HTMLElement>('.hand .row > .card')[me().hand.indexOf(t)] ?? null;
 }
 
@@ -610,7 +612,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to === 'number') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -697,10 +699,10 @@ const lastStats = new Map<string, Record<Stat, number>>();
 let statsOf: { game: Game | null; view: View } = { game: null, view: 'title' };
 let counting = 0;
 
-/** The Pokémon on the field and in your hand. One keeps its id from the hand to the board; a fight has its own. */
+/** The Pokémon on the field, in the Mart and in your hand. One keeps its id from the hand to the board; a Mart slot and a fight have their own. */
 function statCards() {
-  const cards = [...app.querySelectorAll<HTMLElement>(':is(.field, .hand) .card.poke:is([data-key^="board-"], [data-key^="hand-"], [data-key^="fight-"])')];
-  return cards.map(el => ({ el, id: el.dataset.key!.replace(/^(board|hand)-/, '') }));
+  const cards = [...app.querySelectorAll<HTMLElement>(':is(.field, .hand) .card.poke:is([data-key^="board-"], [data-key^="hand-"], [data-key^="shop-"], [data-key^="fight-"])')];
+  return cards.map(el => ({ el, id: el.dataset.key!.startsWith('shop-') ? el.dataset.deal! : el.dataset.key!.replace(/^(board|hand)-/, '') }));
 }
 const badgeOf = (el: HTMLElement, stat: Stat) => el.querySelector<HTMLElement>(`:scope > .stats > .${stat}`)!;
 
@@ -726,7 +728,9 @@ function noticeStats() {
     const changed = was && !still() ? STATS.filter(k => was[k] !== is[k]) : [];
     if (!changed.length) continue;
     // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
-    const at = now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0));
+    // A card still being dealt changes once it is in.
+    const deal = combat ? undefined : dealt.get(id);
+    const at = Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0)), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
     const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp && splatted(id) }));
     bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
   }
@@ -1191,6 +1195,7 @@ function finishFlow(f: Flow) {
   if (!r.ok || !hc) return;
   if (hc.kind !== 'unit') {
     if (f.args.target !== undefined) fly(from, f.args.target, true);
+    else if (f.args.mart !== undefined) fly(from, `slot-${f.args.mart}`, true);
     return;
   }
   // Magnet Pull: the card never reached the board, it slid under its target.
@@ -1663,6 +1668,7 @@ function newGame() {
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
+  g().onHealing = (p, s) => { if (p.human) lastStats.set(`slot-${s.id}`, { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp }); };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
   ui.view = 'trainer';
   render();
