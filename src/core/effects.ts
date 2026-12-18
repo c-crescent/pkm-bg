@@ -147,7 +147,8 @@ export interface Training { key: string; goal: number; label: string; count: (c:
 export interface MoveFx {
   name: string;
   aimed: boolean;
-  text: (counter: (key: string) => number, lvl: number) => string;
+  /** `n`: 2 for a TM from a Shiny, whose numbers are doubled. */
+  text: (counter: (key: string) => number, lvl: number, n: number) => string;
   apply: (c: Ctx, t: FxUnit | undefined, n: number, lvl: number) => void;
 }
 
@@ -183,8 +184,8 @@ export interface CardFx {
   koBuff?: [number, number];
   /** Which friendly Pokémon the player picks for this card's play effect, if any. */
   target?: (c: Ctx, u: FxUnit) => boolean;
-  /** For text that grows: what it gives now, from the player's counters and its own progress. */
-  now?: (counter: (key: string) => number, prog: (key: string) => number) => string;
+  /** For text that grows: what it gives now, from the player's counters and its own progress. `m` is 2 on a Shiny. */
+  now?: (counter: (key: string) => number, prog: (key: string) => number, m: number) => string;
   /** Implemented in the engine (documented here so every card has an entry). */
   engine?: string;
 }
@@ -204,8 +205,8 @@ const gemsOn = (n: number, who: (c: Ctx) => FxUnit[]): Fx => c => { for (const u
 const onPlay = (types: PType[], f: Fx): Handlers['play'] => (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, ...types)) f(c); };
 /** Water's count: the card's own amount again for every 3 items used from the hand this game. */
 const tide = (counter: (key: string) => number) => 1 + Math.floor(counter('used') / 3);
-const tideNow = (atk: number, hp: number) => (counter: (key: string) => number) => {
-  const k = tide(counter), used = counter('used');
+const tideNow = (atk: number, hp: number) => (counter: (key: string) => number, _prog: unknown, m = 1) => {
+  const k = tide(counter) * m, used = counter('used');
   return `Now +${atk * k}/+${hp * k}. ${used} used this game; improves again at ${(Math.floor(used / 3) + 1) * 3}.`;
 };
 /** Kecleon and Quaquaval: Badge 1, one more for every turn this has started on your field, up to 6. */
@@ -251,9 +252,9 @@ const baller = (atk: number, hp: number): CardFx => ({
     c.buff(c.friends(), atk ? (atk + b) * c.m : 0, hp ? (hp + b) * c.m : 0);
     c.counter('ballers', c.m);
   },
-  now: counter => {
-    const b = counter('ballers');
-    return atk && hp ? `Now +${atk + b}/+${hp + b}.` : atk ? `Now +${atk + b} Atk.` : `Now +${hp + b} HP.`;
+  now: (counter, _prog, m) => {
+    const b = counter('ballers'), a = (atk + b) * m, h = (hp + b) * m;
+    return atk && hp ? `Now +${a}/+${h}.` : atk ? `Now +${a} Atk.` : `Now +${h} HP.`;
   },
 });
 /** Echoed Voice (Frogadier's TM): +2/+2, and 2 more for each one used this game. */
@@ -272,8 +273,9 @@ export function useMoveFx(c: Ctx, from: string, t: FxUnit | undefined, n: number
   for (let i = 0; i < reps; i++) mv.apply(c, mv.aimed ? t : undefined, n, lvl);
 }
 
-const aimed = (name: string, text: string, apply: MoveFx['apply']): MoveFx => ({ name, aimed: true, text: () => text, apply });
-const unaimed = (name: string, text: string, apply: MoveFx['apply']): MoveFx => ({ name, aimed: false, text: () => text, apply });
+/** `text` gets `n`, 2 for a TM from a Shiny. */
+const aimed = (name: string, text: (n: number) => string, apply: MoveFx['apply']): MoveFx => ({ name, aimed: true, text: (_c, _l, n) => text(n), apply });
+const unaimed = (name: string, text: (n: number) => string, apply: MoveFx['apply']): MoveFx => ({ name, aimed: false, text: (_c, _l, n) => text(n), apply });
 
 export const CARD_FX: Record<string, CardFx> = {
   // ───────────── Normal: doublers, generic payoffs, one card for each type ─────────────
@@ -303,7 +305,7 @@ export const CARD_FX: Record<string, CardFx> = {
       times(c.m, () => c.addCard(name));
     },
   },
-  Meowth: { move: unaimed('Thief', 'Discover a Mart item.', (c, _t, n) => times(n, () => c.discover('item', {}, "Meowth: Discover a Mart item"))) },
+  Meowth: { move: unaimed('Thief', n => (n > 1 ? 'Discover a Mart item, twice.' : 'Discover a Mart item.'), (c, _t, n) => times(n, () => c.discover('item', {}, "Meowth: Discover a Mart item"))) },
   Indeedee: { on: { play: onPlay(['Grass'], c => c.shopBuff(3 * c.m, 3 * c.m)) } },
   Miltank: { kw: ['taunt'], on: { play: onPlay(['Fighting'], c => c.gems(c.m)) } },
   Cyclizar: { retaliateN: 4, retaliate: c => times(c.m, () => c.randomPokemon('Fire')) },
@@ -346,12 +348,12 @@ export const CARD_FX: Record<string, CardFx> = {
   Reshiram: { rest: c => c.itemBonus(c.m, c.m) },
 
   // ───────────── Water: TMs, and the count of what you used ─────────────
-  Froakie: { move: aimed('Withdraw', 'Give a Pokémon +1/+2 and Taunt until your next turn.', (c, t, n) => c.tempBuff(t, n, 2 * n, ['taunt'])) },
-  Totodile: { move: aimed('Howl', 'Give a Pokémon +2 Atk until your next turn.', (c, t, n) => c.tempBuff(t, 2 * n, 0)) },
+  Froakie: { move: aimed('Withdraw', n => `Give a Pokémon +${n}/+${2 * n} and Taunt until your next turn.`, (c, t, n) => c.tempBuff(t, n, 2 * n, ['taunt'])) },
+  Totodile: { move: aimed('Howl', n => `Give a Pokémon +${2 * n} Atk until your next turn.`, (c, t, n) => c.tempBuff(t, 2 * n, 0)) },
   Quaxly: {
     move: {
       name: 'Work Up', aimed: true,
-      text: counter => `Give a Pokémon +${tide(counter)}/+${tide(counter)} until your next turn. Improves by +1/+1 for every 3 items you've used from your hand this game.`,
+      text: (counter, _l, n) => `Give a Pokémon +${tide(counter) * n}/+${tide(counter) * n} until your next turn. Improves by +${n}/+${n} for every 3 items you've used from your hand this game.`,
       apply: (c, t, n) => { const k = tide(c.counter) * n; c.tempBuff(t, k, k); },
     },
     now: tideNow(1, 1),
@@ -361,13 +363,13 @@ export const CARD_FX: Record<string, CardFx> = {
   Frogadier: {
     move: {
       name: 'Echoed Voice', aimed: true,
-      text: counter => `Give a Pokémon +${deepBlues(counter)}/+${deepBlues(counter)} until your next turn. Improve your future Echoed Voices.`,
+      text: (counter, _l, n) => `Give a Pokémon +${deepBlues(counter) * n}/+${deepBlues(counter) * n} until your next turn. Improve your future Echoed Voices${n > 1 ? ' twice' : ''}.`,
       apply: (c, t, n) => castDeepBlues(c, t, n),
     },
     now: counter => `Echoed Voice now gives +${deepBlues(counter)}/+${deepBlues(counter)}.`,
   },
   Croconaw: {
-    move: aimed('Brine', 'Give a Pokémon +2/+2 until your next turn. If it\'s a Water Pokémon, also give it Double Hit.',
+    move: aimed('Brine', n => `Give a Pokémon +${2 * n}/+${2 * n} until your next turn. If it's a Water Pokémon, also give it Double Hit.`,
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['doubleAttack'] : []); }),
   },
   Quaxwell: {
@@ -378,28 +380,28 @@ export const CARD_FX: Record<string, CardFx> = {
       if (CARD_FX[from].move!.aimed) useMoveFx(c, from, c.self, 1); // In combat a TM works only when it's aimed.
     }),
   },
-  Relicanth: { move: unaimed('Make It Rain', 'Gain ₽1.', (c, _t, n) => c.goldNow(n)) },
+  Relicanth: { move: unaimed('Make It Rain', n => `Gain ₽${n}.`, (c, _t, n) => c.goldNow(n)) },
   Feraligatr: { on: { cast: (c, ev) => c.buff(ev.target, 2 * c.m, 2 * c.m) } },
   Wailord: { engine: 'Once per turn, a TM used on it comes back to your hand (Game.useMove).' },
-  Delibird: { move: unaimed('Bestow', 'Get a random Mart item that gives stats.', (c, _t, n) => c.randomItem(n, true)) },
+  Delibird: { move: unaimed('Bestow', n => (n > 1 ? 'Get 2 random Mart items that give stats.' : 'Get a random Mart item that gives stats.'), (c, _t, n) => c.randomItem(n, true)) },
   Lapras: {
-    move: unaimed('Helping Hand', 'Choose One: give your Pokémon +4 Atk, or +4 HP, until your next turn.',
+    move: unaimed('Helping Hand', n => `Choose One: give your Pokémon +${4 * n} Atk, or +${4 * n} HP, until your next turn.`,
       (c, _t, n) => c.choose('Helping Hand: give your Pokémon', [`+${4 * n} Atk`, `+${4 * n} HP`], i => c.tempBuff(c.friends(), i ? 0 : 4 * n, i ? 4 * n : 0))),
   },
   Alomomola: {
-    move: aimed('Aqua Ring', 'Give a Pokémon +2/+2 until your next turn. If it\'s a Water Pokémon, also give it Sturdy.',
+    move: aimed('Aqua Ring', n => `Give a Pokémon +${2 * n}/+${2 * n} until your next turn. If it's a Water Pokémon, also give it Sturdy.`,
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['revive'] : []); }),
   },
   Quaquaval: {
     anticipation: improve,
     move: {
       name: 'Aqua Step', aimed: false,
-      text: (_c, lvl) => `Get a random Badge ${climb(lvl)} Water Pokémon.`,
+      text: (_c, lvl, n) => (n > 1 ? `Get 2 random Badge ${climb(lvl)} Water Pokémon.` : `Get a random Badge ${climb(lvl)} Water Pokémon.`),
       apply: (c, _t, n, lvl) => times(n, () => c.randomPokemon({ types: ['Water'], badge: climb(lvl) })),
     },
     now: (_c, prog) => `Now Badge ${climb(prog('lvl'))}.`,
   },
-  Cloyster: { kw: ['taunt'], move: aimed('Protect', 'Give a Pokémon Stalwart until your next turn.', (c, t) => c.tempBuff(t, 0, 0, ['shield'])) },
+  Cloyster: { kw: ['taunt'], move: aimed('Protect', () => 'Give a Pokémon Stalwart until your next turn.', (c, t) => c.tempBuff(t, 0, 0, ['shield'])) },
   Wishiwashi: { aftermath: c => { const k = tide(c.counter) * c.m; c.buff(rest(c, 'Water'), 2 * k, k); }, now: tideNow(2, 1) },
   Kyogre: { extra: 'combatUse' },
   Greninja: {

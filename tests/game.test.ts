@@ -319,6 +319,13 @@ describe('Water', () => {
     use(g, p, 'Potion', t);
     expect(stats(t)).toEqual([7 + 4 + 2, 7 + 4 + 2]);
   });
+  it('a Shiny Feraligatr gives +4/+4', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Feraligatr', { shiny: true });
+    const t = put(g, p, 'Sunkern');
+    use(g, p, 'Potion', t);
+    expect(stats(t)).toEqual([3 + 2 + 4, 3 + 2 + 4]);
+  });
   it('Water counts go up every 3 cards used from the hand', () => {
     const { g, p } = newGame();
     const pa = put(g, p, 'Palkia');

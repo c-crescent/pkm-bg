@@ -5,6 +5,7 @@ import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
+import { cardText } from '../core/shiny';
 import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
@@ -302,8 +303,9 @@ const presentText = (badge: number) => `Discover a Badge ${badge} Pokémon.`;
 
 /** What a growing effect gives right now. In a fight the numbers could be the opponent's, so it isn't shown. */
 const myCounter = (k: string) => (k.startsWith('turn:') ? me().turn[k.slice(5)] : me().counters[k]) ?? 0;
-const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : CARD_FX[name]?.now?.(myCounter, k => (d.kind === 'unit' ? d.unit.prog[k] ?? 0 : 0)) ?? '');
-const moveText = (from: string, lvl = 0) => moveOf(from).text(myCounter, lvl);
+const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : CARD_FX[name]?.now?.(myCounter, k => (d.kind === 'unit' ? d.unit.prog[k] ?? 0 : 0), d.kind === 'unit' && d.unit.shiny ? 2 : 1) ?? '');
+/** A TM's text; `n` is 2 for one from a Shiny. */
+const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, lvl, n);
 
 function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'present') {
@@ -324,8 +326,7 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'move') {
     const mv = moveOf(d.from);
     return h('div', {}, h('h3', {}, mv.name), h('div', { class: 'muted' }, `TM item · from ${d.m > 1 ? 'Shiny ' : ''}${d.from}`),
-      h('p', { html: richText(moveText(d.from, d.lvl)) }),
-      d.m > 1 && mv.aimed ? h('p', {}, 'Shiny: its stats are doubled.') : null,
+      h('p', { html: richText(moveText(d.from, d.lvl, d.m)) }),
       h('p', { class: 'muted' }, 'Counts as an item used. Lost at the end of the turn if you don\'t use it.'));
   }
   if (d.kind === 'item') {
@@ -348,8 +349,8 @@ function detailBody(d: Detail): HTMLElement {
     atk !== base[0] || hp !== base[1] ? h('div', { class: 'muted' }, `Base ${base[0]}/${base[1]}`) : null,
     Math.max(atk, hp) > 999 ? h('div', { class: 'muted' }, `Exactly ${atk.toLocaleString('en')}/${hp.toLocaleString('en')}`) : null, // The badges shorten it.
     d.kind === 'unit' && d.boxed ? h('p', { class: 'boxed-note' }, h('b', {}, 'Boxed: '), `opens at the start of turn ${d.boxed} (in ${turnsLeft(d.boxed)}).`) : null,
-    h('p', { html: richText(c.text) }),
-    CARD_FX[name]?.move ? h('p', { class: 'tm-note', html: `<b>${esc(CARD_FX[name].move!.name)} (TM):</b> ${richText(CARD_FX[name].move!.text(myCounter, u?.prog.lvl ?? 0))}` }) : null,
+    h('p', { html: richText(cardText(name, shiny)) }),
+    CARD_FX[name]?.move ? h('p', { class: 'tm-note', html: `<b>${esc(CARD_FX[name].move!.name)} (TM):</b> ${richText(moveText(name, u?.prog.lvl ?? 0, shiny ? 2 : 1))}` }) : null,
     nowText(name, d) ? h('p', { class: 'now' }, nowText(name, d)) : null,
     u && (u.temp.atk || u.temp.hp || u.temp.kw.length) ? h('p', {}, h('b', {}, 'Until your next turn: '), [u.temp.atk || u.temp.hp ? `+${u.temp.atk}/+${u.temp.hp}` : '', ...u.temp.kw.map(k => KEYWORD_NAMES[k])].filter(Boolean).join(', ')) : null,
     extraKw.length ? h('p', {}, h('b', {}, 'Gained: '), extraKw.map(k => KEYWORD_NAMES[k]).join(', ')) : null,
@@ -469,9 +470,9 @@ function fightList(fights: Fight[]) {
 function notesFor(d: Detail) {
   if (d.kind === 'gem') return [];
   const p = me();
-  const text = d.kind === 'move' ? moveText(d.from, d.lvl) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
-    card(d.kind === 'unit' ? d.unit.card : d.name).text,
-    CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0) ?? '',
+  const text = d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
+    cardText(d.kind === 'unit' ? d.unit.card : d.name, cardStats(d).shiny),
+    CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0, cardStats(d).shiny ? 2 : 1) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
     ...(d.kind === 'unit' ? d.unit.taught : d.now?.taught ?? []).map(t => TAUGHT_TEXT[t]),
     cardStats(d).shiny ? 'Shiny' : '',
@@ -1848,7 +1849,7 @@ function moneyBar(p: Player) {
 const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, money);
 
 /** Whether the player has a Pokémon that grows with the items they have used. */
-const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /items you've used/.test(card(u.card).text + (CARD_FX[u.card]?.move?.text(myCounter, 0) ?? '')));
+const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /items you've used/.test(card(u.card).text + (CARD_FX[u.card]?.move?.text(myCounter, 0, 1) ?? '')));
 
 function recruitScreen() {
   const game = g(), p = me();

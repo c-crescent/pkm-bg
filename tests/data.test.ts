@@ -6,6 +6,7 @@ import itemsJson from '../src/data/items.json';
 import trainersJson from '../src/data/trainers.json';
 import { CARDS, ITEMS, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
+import { SHINY_TEXT } from '../src/core/shiny';
 
 const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'] as const;
 const roster = CARDS.filter(c => !c.special && !c.token);
@@ -94,6 +95,22 @@ describe('cards', () => {
       expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Taunt\./.test(text));
       expect(!!CARD_FX[c.name].magnet, c.name).toBe(/Magnet Pull/.test(text));
     }
+  });
+  it('has a Shiny text for every card with text, and it changes only where the effect doubles', () => {
+    const withText = CARDS.filter(c => c.text).map(c => c.name);
+    expect(Object.keys(SHINY_TEXT).sort()).toEqual([...withText].sort());
+    // Keywords only, TM cards (the TM has its own Shiny text), and effects with nothing that doubles.
+    const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
+    expect(same).toEqual(['Alolan Rattata', 'Bouffalant', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
+      'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Komala', 'Lapras', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Relicanth',
+      'Silvally', 'Totodile', 'Volcanion', 'Wailmer', 'Wailord', 'Zangoose'].sort());
+  });
+  it('gives a TM from a Shiny its doubled text', () => {
+    const mv = (n: string, k: number) => CARD_FX[n].move!.text(() => 0, 0, k);
+    expect(mv('Totodile', 2)).toBe('Give a Pokémon +4 Atk until your next turn.');
+    expect(mv('Froakie', 2)).toBe('Give a Pokémon +2/+4 and Taunt until your next turn.');
+    expect(mv('Relicanth', 2)).toBe('Gain ₽2.');
+    expect(mv('Cloyster', 2)).toBe(mv('Cloyster', 1));
   });
 });
 
