@@ -56,6 +56,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
 6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and the currency to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built): keep the 10 gold coins with a ₽ stamped on each, count "₽5 / 7", price chips "₽3", the card price badge stays a bare number, and "money" in UI text becomes ₽. Code names (`gold`, `moneyBar`) stay.
+8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token evolve into its line's next stage (Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 
 ## Normal (draft)
 
@@ -206,7 +207,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. Deerling and Sawsbuck are Normal/Grass.
 2. **Shaymin repeats** every 3 Grass Pokémon (user).
 3. **Magnetic is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
-4. **Sunkern's other rules** (sells for 1, no Mart buffs) are from the type rework and wait for review.
+4. ~~**Sunkern's other rules** wait for review.~~ Settled 2026-12-18 (see Decided 8).
 
 ## Fighting (Quilboar, draft)
 
