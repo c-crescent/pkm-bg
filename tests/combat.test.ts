@@ -179,6 +179,21 @@ describe('triggers', () => {
     c.run();
     expect(counters.deepBlues).toBe(3);
   });
+  it('Kyogre repeats the Deep Blues Greninja casts', () => {
+    const counters: Record<string, number> = {};
+    const c = run([unit('Totodile', { atk: 0, hp: 900 }), unit('Greninja', { atk: 0, hp: 900 }), unit('Kyogre', { atk: 0, hp: 900 })], [punch(0, 900)], 1, { counters });
+    c.run();
+    expect(counters.deepBlues).toBe(6);
+  });
+  it('Kyogre repeats the Move Quaxwell uses on itself', () => {
+    const atk = (extra: string) => {
+      const c = run([unit('Quaxwell', { atk: 0, hp: 100 }), unit(extra, { atk: 0, hp: 100 })], [punch(0, 900)], 1, { owner: owner({ lobby: () => ['Totodile'] }) });
+      c.run();
+      return c.frames.find(f => f.ev.t === 'attack' && f.ev.side === 0)!.boards[0][0].atk;
+    };
+    expect(atk('Sunkern')).toBe(2);
+    expect(atk('Kyogre')).toBe(4);
+  });
 });
 
 describe('Gems', () => {
