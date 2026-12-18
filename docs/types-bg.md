@@ -157,7 +157,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your Moves and items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat). | Bluesy Siren (T6) |
-| 6 | Tapu Fini | 4/9 | Rest: use Natural Blessing on adjacent Pokémon. | Fauna Whisperer (T6) |
+| 6 | Tapu Fini | 4/9 | Rest: use Nature Power on adjacent Pokémon. | Fauna Whisperer (T6) |
 | 6 | Palkia | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Groundbreaker (T6) |
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
@@ -165,7 +165,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Open:**
 1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
 2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
-3. **Natural Blessing** is a Battlegrounds Tavern spell: "choose a Pokémon; give all Pokémon that share a type with it +2/+2".
+3. ~~**Natural Blessing** needs a name and a rule.~~ Settled 2026-12-18: **Nature Power**, a Mart item: "Choose a Pokémon. Give all Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
 4. **"Improved by every 3 spells"** doesn't say by how much. +1/+1 each time is a guess (Thaumaturgist, Showy Cyclist, Groundbreaker).
 5. **Feraligatr** says "a card" where Critter Wrangler says "a spell", so Moves, items and Gems all count.
 
