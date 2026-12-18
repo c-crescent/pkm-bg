@@ -64,7 +64,7 @@ export interface TrainerDef {
 }
 
 /** Effects taught by items; they carry over through evolution (GDD §8.6). */
-export type Taught = 'recoil+1/+1' | 'strike-gem';
+export type Taught = 'recoil+1/+1' | 'strike-gem' | 'rest+3/+3' | 'rest+2/+2';
 
 /** What a Move or X Attack gives: it lasts through combat and ends at the start of your next turn. */
 export interface Temp { atk: number; hp: number; kw: Keyword[] }
@@ -87,6 +87,8 @@ export interface Unit {
   done: Record<string, boolean>;
   /** Already counted in `atk` and `hp`; taken off again next turn. */
   temp: Temp;
+  /** Keywords it lost, printed ones included (Poké Toy). */
+  lost?: Keyword[];
 }
 
 export type HandCard =
@@ -106,7 +108,26 @@ export interface ShopSlot {
   hp: number;
   frozen: boolean;
   id: number;
+  /** What an item, Move or Gem used on it gave, kept when it is bought. `temp` is part of atk/hp and ends next turn. */
+  kw?: Keyword[];
+  lost?: Keyword[];
+  taught?: Taught[];
+  temp?: Temp;
+  /** Gems used on it (Expert Belt). */
+  gems?: number;
+  /** Set once something targets it, so later effects (Careful Mint) find it after it is bought. */
+  uid?: number;
 }
+
+/** Something an item set up for later (Pay Day, Careful Mint, Quick Claw). */
+export type Later =
+  | { kind: 'payDay' }
+  | { kind: 'mint'; uid: number; atk: number; hp: number }
+  | { kind: 'mintWon'; uid: number; atk: number; hp: number }
+  | { kind: 'quickClaw'; atk: number; hp: number };
+
+/** A Prankster item waiting for the next combat. */
+export interface PrankItem { item: 'X Speed' | 'Thick Club' | 'False Swipe'; atk: number; hp: number }
 
 export interface ItemSlot { item: string; frozen: boolean; id: number }
 
@@ -140,7 +161,7 @@ export interface Player {
   hp: number;
   armor: number;
   gold: number;
-  /** Gold to add at the start of next turn (Amulet Coin, Purrloin…). */
+  /** Gold to add at the start of next turn (Relic Coin, Purrloin…). */
   goldNext: number;
   /** Permanent extra money each turn, above the usual cap (Erika). */
   maxGoldBonus: number;
@@ -162,11 +183,20 @@ export interface Player {
   cardBuff: Record<string, [number, number]>;
   /** Dark Pokémon have +X/+Y wherever they are: board, hand, shop and combat tokens. */
   darkBuff: [number, number];
+  /** Pokémon of a type have +X/+Y wherever they are (Silver Powder). Dark uses `darkBuff`. */
+  typeBuff: Partial<Record<PType, [number, number]>>;
+  /** Mart Pokémon sharing a type with these have +X/+Y for the rest of the game (Pokéblock). */
+  typeMart: { types: PType[]; atk: number; hp: number }[];
+  /** Items waiting on the next combat or turn. */
+  later: Later[];
+  prank: PrankItem[];
+  /** The trainer whose skill this player uses: their own, until Ability Capsule. */
+  skill: string;
   /** Extra +X/+Y per Gem. */
   gemBonus: [number, number];
   /** Extra +X/+Y from each shop item that gives stats. */
   itemBonus: [number, number];
-  /** Game-long counters: `used` (Moves and items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `zarude`, `grassBought`… */
+  /** Game-long counters: `used` (Moves and items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `jungleHealing` (Zarude and the item), `grassBought`… */
   counters: Record<string, number>;
   /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`, `outlet<uid>`… */
   turn: Record<string, number>;

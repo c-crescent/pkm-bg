@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
-import { CARDS, ITEMS, RULES, SHOP_CARDS } from '../src/core/data';
+import { CARDS, ITEMS, RULES, SHOP_CARDS, card } from '../src/core/data';
 import { ITEM_FX } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 
@@ -129,13 +129,15 @@ describe('evolution (GDD §8)', () => {
     expect(g.handUnits(p).some(u => u.card === pd.options[1])).toBe(true);
     expect(poolTotal(g)).toBe(INITIAL);
   });
-  it('Rare Candy evolves one Pokémon without a Present', () => {
+  it('Rare Candy turns a Pokémon into one of the next badge, keeping its stats', () => {
     const { g, p } = newGame();
     give(g, p, 'Machop');
     g.play(0, 0);
+    p.board[0].atk = 9; p.board[0].hp = 9;
     p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });
     expect(g.play(0, 0, { target: p.board[0].uid }).ok).toBe(true);
-    expect(p.board[0].card).toBe('Machoke');
+    expect(card(p.board[0].card).badge).toBe(card('Machop').badge + 1);
+    expect(stats(p.board[0])).toEqual([9, 9]);
     expect(p.hand.length).toBe(0);
     expect(p.pending.length).toBe(0);
   });
@@ -149,6 +151,7 @@ describe('evolution (GDD §8)', () => {
     p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });
     g.play(0, 0, { target: before.uid });
     expect(seen).toHaveLength(1);
+    expect(seen[0].to.card).not.toBe('Machop');
     expect(seen[0]).toMatchObject({ from: [before], item: 'Rare Candy', to: p.board[0] });
   });
 });
@@ -241,15 +244,15 @@ describe('Fire', () => {
     expect(p.gold).toBe(10 - (ITEMS.find(i => i.name === 'Potion')!.cost - 1));
     g.buyItem(0, 1);
   });
-  it('Flame Orb teaches a Recoil payoff that evolution keeps', () => {
+  it('Leftovers teaches a Rest that evolution keeps', () => {
     const { g, p } = newGame();
     const c = put(g, p, 'Charmander');
-    use(g, p, 'Flame Orb', c);
-    g.recoil(p, 1);
-    expect(stats(c)).toEqual([2, 4]);
+    use(g, p, 'Leftovers', c);
+    g.runTrigger(p, c, 'rest');
+    expect(stats(c)).toEqual([1 + 3, 3 + 3]);
     put(g, p, 'Charmander'); put(g, p, 'Charmander');
     g.checkEvolutions(p);
-    expect(g.handUnits(p)[0].taught).toEqual(['recoil+1/+1']);
+    expect(g.handUnits(p)[0].taught).toEqual(['rest+3/+3']);
   });
 });
 
@@ -307,10 +310,10 @@ describe('Water', () => {
     put(g, p, 'Feraligatr');
     const t = put(g, p, 'Sunkern');
     use(g, p, 'Potion', t);
-    expect(stats(t)).toEqual([3 + 1 + 2, 3 + 2 + 2]);
+    expect(stats(t)).toEqual([3 + 2 + 2, 3 + 2 + 2]);
     put(g, p, 'Oranguru');
     use(g, p, 'Potion', t);
-    expect(stats(t)).toEqual([6 + 2 + 2, 7 + 4 + 2]);
+    expect(stats(t)).toEqual([7 + 4 + 2, 7 + 4 + 2]);
   });
   it('Water counts go up every 3 cards used from the hand', () => {
     const { g, p } = newGame();
@@ -373,7 +376,7 @@ describe('Grass', () => {
     put(g, p, 'Zarude');
     p.gold = 20;
     for (let i = 0; i < 7; i++) g.reroll(0);
-    expect(p.counters.zarude).toBe(1);
+    expect(p.counters.jungleHealing).toBe(1);
     g.reroll(0);
     expect(p.shop.some(s => s && s.atk >= 10)).toBe(true);
   });
@@ -427,11 +430,17 @@ describe('Fighting', () => {
     expect(p.maxGoldBonus).toBe(1);
   });
 
-  it('Black Belt teaches a Gem Strike', () => {
+  it('Expert Belt uses 3 Gems and takes the Gems used on the neighbours', () => {
     const { g, p } = newGame();
-    const m = put(g, p, 'Riolu');
-    use(g, p, 'Black Belt', m);
-    expect(m.taught).toEqual(['strike-gem']);
+    const l = put(g, p, 'Riolu'), m = put(g, p, 'Machop'), r = put(g, p, 'Sunkern');
+    const [la, lh] = stats(l), [ma, mh] = stats(m);
+    p.hand.push({ kind: 'gem', id: 900 });
+    g.play(0, p.hand.length - 1, { target: l.uid });
+    use(g, p, 'Expert Belt', m);
+    expect(stats(l)).toEqual([la, lh]);
+    expect(stats(m)).toEqual([ma + 4, mh + 4]);
+    expect(m.prog.gems).toBe(4);
+    expect(r.prog.gems ?? 0).toBe(0);
   });
 });
 
@@ -449,13 +458,15 @@ describe('Dark', () => {
   it('Alolan Rattata knocked out outside combat raises every Rattata for good', () => {
     const { g, p } = newGame();
     const a = put(g, p, 'Alolan Rattata'), b = put(g, p, 'Alolan Rattata');
-    use(g, p, 'Black Sludge', a);
-    expect(b.atk).toBe(SHOP_CARDS.find(c => c.name === 'Alolan Rattata')!.atk + 4 + 3);
+    give(g, p, 'Spiritomb');
+    playNamed(g, p, 'Spiritomb', { target: a.uid });
+    settlePending(g);
+    expect(b.atk).toBe(SHOP_CARDS.find(c => c.name === 'Alolan Rattata')!.atk + 4);
     expect(p.cardBuff['Alolan Rattata']).toEqual([4, 2]);
   });
-  it('Tomb Turning finds a Dark Pokémon that is knocked out if played this turn', () => {
+  it('Spell Tag finds a Dark Pokémon that is knocked out if played this turn', () => {
     const { g, p } = newGame();
-    use(g, p, 'Tomb Turning');
+    use(g, p, 'Spell Tag');
     g.choose(0, 0);
     const u = g.handUnits(p)[0];
     expect(u.prog.doomed).toBe(g.turn);
@@ -467,7 +478,7 @@ describe('Dark', () => {
   it('tokens only appear in combat', () => {
     const { g, p } = newGame();
     const x = put(g, p, 'Gastly');
-    use(g, p, 'Black Glasses', x);
+    g.runTrigger(p, x, 'aftermath');
     expect(p.board.length).toBe(1);
   });
 });

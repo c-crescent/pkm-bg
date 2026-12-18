@@ -6,7 +6,7 @@ import { RULES, card, item } from './data';
 import { CARD_FX, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, Unit } from './types';
-import { hasTrigger, isType } from './units';
+import { hasTrigger, isType, unitKeywords } from './units';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -52,20 +52,28 @@ function itemScore(g: Game, p: Player, name: string): number {
   if (fx.target && !p.board.length) return -100;
   if (fx.discard1) return -100; // keep it simple: the AI doesn't plan discards with items
   if (fx.target && !p.board.some(u => fx.target!(g.ctx(p, u, 1), u))) return -100;
-  const burn = (name === 'Charcoal' ? 1 : name === 'Life Orb' ? 3 : 0) + charizards(p);
+  const burn = charizards(p) + (g.itemBuysWithRecoil(name) ? d.cost : 0);
   if (burn && !safeRecoil(p, burn)) return -100;
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
+  const n = p.board.length;
   /** Pokémon that pay off whenever an item is used like any item. */
   const liked = p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + p.board.filter(u => CARD_FX[u.card]?.on?.cast).length * 2;
   const map: Record<string, number> = {
-    Potion: 4, 'X Attack': 3, 'Poké Doll': 3, 'Super Potion': 8, 'Exp. Share': p.board.length * 2, 'Exp. Candy XL': 20,
-    'Sitrus Berry': 6, 'Amulet Coin': 3, 'Full Restore': 5, 'Rare Candy': 14, 'Poké Ball': 6, 'Great Ball': 10, 'Master Ball': 16,
-    Honey: 3 + g.turn / 2, 'Nature Power': 2 * p.board.length, 'Tomb Turning': of('Dark') ? 8 : 4, Pearl: 4, 'Gem Day': 5,
-    Protein: 6, 'Macho Brace': 8, 'Black Belt': 7,
-    Charcoal: 5, 'Flame Orb': 6, 'Life Orb': 3 * of('Fire') + 2,
-    'Miracle Seed': 4, 'Big Root': 7, 'Growth Mulch': 3 * of('Grass') + 2,
-    'Mystic Water': 4, 'Damp Rock': 2, 'Sea Incense': 2 * p.board.filter(u => CARD_FX[u.card]?.move).length,
-    'Black Glasses': 4, 'Focus Sash': 8, 'Black Sludge': -100, 'Escape Rope': 1, 'Ability Capsule': 4,
+    'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
+    'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,
+    'Coin Case': g.turn <= 7 ? 9 : 3, 'Careful Mint': 7,
+    'Relic Coin': 4, Copycat: 6, Leftovers: 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
+    'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
+    'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
+    'Miracle Seed': 4, 'Big Root': 7, 'Soft Sand': 10, 'Earth Plate': 4 + of('Ground') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
+    Pokéblock: 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
+    'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10, 'Spell Tag': of('Dark') ? 8 : 4,
+    Metronome: 7, 'Dire Hit': 12,
+    'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
+    'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
+    'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
+    'Exp. Candy XL': n * 8, 'Cell Battery': of('Electric') * 6, 'Shiny Charm': 22, 'Poké Flute': 3,
+    'Gem Day': 5,
   };
   return (map[name] ?? 2) + liked - d.cost * 2.5;
 }
@@ -196,7 +204,8 @@ function playHand(g: Game, p: Player): boolean {
       const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
       const fx = ITEM_FX[h.item];
       const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
-      const t = fx.target ? bestTarget(p, u => fx.target!(c, u)) : undefined;
+      // Baton Pass sells its target: the weakest one.
+      const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a) - unitScore(p, b))[0] : bestTarget(p, u => fx.target!(c, u));
       if (g.play(p.id, ii, { target: t?.uid }).ok) { acted = true; continue; }
       // Unusable now: drop it from consideration by leaving it in hand.
     }
@@ -232,7 +241,7 @@ export function aiTurn(g: Game, p: Player) {
       if (g.buysWithRecoil(s)) { if (safeRecoil(p, g.buyCost(p, s))) opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: 0 }); return; }
       opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: g.buyCost(p, s) });
     });
-    p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemCost(p, s.item) }); });
+    p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemBuysWithRecoil(s.item) ? 0 : g.itemCost(p, s.item) }); });
     const affordable = opts.filter(o => o.cost <= p.gold && p.hand.length < RULES.handSize).sort((a, b) => b.score - a.score);
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u))) : -Infinity;
@@ -243,8 +252,8 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Trainer skill with leftover gold.
     const pw = g.skillInfo(p);
-    // Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
-    const invest = p.trainer === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
+    // Cynthia's Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
+    const invest = p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
     if (pw.usable && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;

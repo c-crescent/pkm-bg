@@ -41,6 +41,12 @@ export const SYMBOLS: Partial<Record<PType, string>> = {
   Fighting: 'M0-10L3-4 9-6 6 0 10 5 3 5 0 10-3 5-10 5-6 0-9-6-3-4z',
   Dark: 'M3-9A9 9 0 1 0 9 4 8 8 0 0 1 3-9z',
   Dragon: 'M-7 10C-11 0-5-8 9-10 4-5 5 4-7 10z',
+  // A wing, a mound, a beetle, a hex nut and a bolt, for the type items outside the MVP lobby.
+  Flying: 'M-10 6C-6-6 2-10 10-10 6-6 4-2-1 0 3 2 2 5-3 6 0 8-4 10-10 6z',
+  Ground: 'M-10 8L-4-4-1 1 3-8 10 8z',
+  Bug: 'M0-9A7 9 0 0 1 7 2 7 7 0 0 1 0 10 7 7 0 0 1-7 2 7 9 0 0 1 0-9zM-1-6V9H1V-6z',
+  Steel: 'M5-9L10 0 5 9H-5L-10 0-5-9zM0-4A4 4 0 1 0 0 4 4 4 0 1 0 0-4z',
+  Electric: 'M2-10L-7 2H-1L-3 10 7-3H1z',
 };
 
 const rays = (n: number, y: number) => `<g fill="#fff" opacity=".12">${spin(n, `M50 ${y}L45 ${y - 120}H55z`, 50, y)}</g>`;

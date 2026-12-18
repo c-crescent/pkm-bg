@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (125 Mart cards + 4 tokens), the new keywords, items and the ₽ strip. 125 tests pass (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
+> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (125 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 151 tests pass (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
@@ -74,7 +74,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
-1. Rework the Mart items (spells) from the user's list, including Big Root, which still makes a Grass Pokémon Incinerate.
+1. Answer the open item questions in the 0.3 build report (Itemfinder's slots, Rare Candy's badge step, Ability Capsule's offer).
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
 4. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.

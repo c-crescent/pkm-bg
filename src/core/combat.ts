@@ -5,7 +5,7 @@
 import { RULES, SHOP_CARDS } from './data';
 import { CARD_FX, TAUGHT_FX, type Ctx, type FxUnit, type ExtraKind, type GameEvent, type TriggerKind } from './effects';
 import { Rng } from './rng';
-import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PType, Taught, Unit } from './types';
+import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PrankItem, PType, Taught, Unit } from './types';
 import { baseStats, damageBadge, gemStats, hasTrigger, isType, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
 
@@ -44,6 +44,8 @@ export interface CombatSide {
   /** The player's game-long and this turn's counters, only read here. */
   counters?: Record<string, number>;
   turn?: Record<string, number>;
+  /** Prankster items the player used for this fight (X Speed, Thick Club, False Swipe). */
+  prank?: PrankItem[];
 }
 
 export interface CUnit extends FxUnit {
@@ -217,7 +219,7 @@ export class Combat {
     const fns: ((c: Ctx) => void)[] = [];
     const own = fx?.[kind] as ((c: Ctx) => void) | undefined;
     for (const t of u.taught) {
-      const f = TAUGHT_FX[t][kind as 'strike' | 'moxie'];
+      const f = TAUGHT_FX[t][kind as 'strike' | 'moxie' | 'rest'];
       if (f) fns.push(f);
     }
     if (!own && !fns.length) return;
@@ -392,9 +394,11 @@ export class Combat {
     this.frame({ t: 'start' }, 'Combat begins!');
     const [a, b] = [this.boards[0].length, this.boards[1].length];
     let first: 0 | 1 = a > b ? 0 : b > a ? 1 : (this.rng.int(2) as 0 | 1);
-    // Prankster (Start of Combat): the first attacker's side resolves first, left to right.
+    // Prankster (Start of Combat): the first attacker's side resolves first: its items, then its Pokémon left to right.
     for (const s of [first, (1 - first) as 0 | 1]) {
       this.turnSide = s;
+      for (const x of this.sides[s].prank ?? []) this.prankItem(s, x);
+      this.processDeaths();
       for (const u of [...this.boards[s]]) {
         if (u.dead || u.hp <= 0) continue;
         this.runTrigger(u, 'prankster');
@@ -415,6 +419,25 @@ export class Combat {
     if (winner !== null) damage = this.sides[winner].badge + this.boards[winner].reduce((s, u) => s + damageBadge(u.card), 0);
     this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
     return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks };
+  }
+
+  /** An item's Prankster: it happens once, at the start of this combat. */
+  private prankItem(s: 0 | 1, x: PrankItem) {
+    const mine = this.living(s), foes = this.living((1 - s) as 0 | 1);
+    if (x.item === 'X Speed') {
+      for (const u of mine) this.buff(u, x.atk, x.hp);
+      if (mine[0]) this.frame({ t: 'trigger', uid: mine[0].uid, what: 'prankster' }, `X Speed: ${this.sides[s].name}'s Pokémon get +${x.atk}/+${x.hp}`);
+    } else if (x.item === 'Thick Club') {
+      const u = mine[0];
+      if (!u) return;
+      this.buff(u, u.atk, 0);
+      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Thick Club doubles ${this.name(u)}'s Atk`);
+    } else {
+      const u = this.rng.pick(foes);
+      if (!u) return;
+      u.hp = 1;
+      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `False Swipe leaves ${this.name(u)} at 1 HP`);
+    }
   }
 
   /** Runs something that may add to the owner's hand, and records what it added, so the fight can show it at once. */

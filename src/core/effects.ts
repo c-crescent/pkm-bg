@@ -425,7 +425,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Comfey: { debut: c => times(c.m, () => c.randomPokemon('Grass')) },
   Lilligant: { on: { itemUsed: c => c.shopBuff(3 * c.m, 3 * c.m) } },
   Zarude: {
-    training: training('zarude', 7, 'spend ₽7', (_c, ev) => (ev.type === 'spend' ? ev.amount : 0), c => { c.counter('zarude', c.m); }),
+    training: training('zarude', 7, 'spend ₽7', (_c, ev) => (ev.type === 'spend' ? ev.amount : 0), c => { c.counter('jungleHealing', c.m); }),
     engine: 'Game.reroll gives the +10/+10 once Training is done.',
   },
   Ferrothorn: { kw: ['taunt'], aftermath: c => times(c.m, () => c.randomPokemon('Grass')) },
@@ -503,7 +503,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Marshadow: { strike: c => times(c.m, () => { const u = c.random(c.enemies()); if (u) c.addCard(plainCopy(u.card)); }) },
   Aegislash: { retaliateN: 5, retaliate: c => times(c.m, () => { const u = c.summon('Alolan Rattata'); if (u) c.attackNow(u); }) },
   Honchkrow: { on: { faint: (c, ev) => { if (c.hasTrigger(ev.unit, 'aftermath')) c.darkBuff(3 * c.m, 0); } } },
-  Darkrai: { aftermath: getItem('Tomb Turning') },
+  Darkrai: { aftermath: getItem('Spell Tag') },
   Hoopa: { kw: ['revive'], aftermath: c => { c.summon('Alolan Rattata'); } },
   Gengar: {
     on: {
@@ -526,76 +526,128 @@ export function plainCopy(name: string): string {
   return c.special && c.specialFrom ? c.specialFrom : name;
 }
 
-/** Effects taught by items (Flame Orb, Black Belt). */
-export const TAUGHT_FX: Record<Taught, { strike?: Fx; moxie?: Fx; on?: Handlers }> = {
+/** Effects taught by items (Leftovers, Cell Battery). The first two came from 0.2's Flame Orb and Black Belt; no item teaches them now. */
+export const TAUGHT_FX: Record<Taught, { strike?: Fx; moxie?: Fx; rest?: Fx; on?: Handlers }> = {
   'recoil+1/+1': { on: { recoil: c => c.buff(c.self, 1, 1) } },
   'strike-gem': { strike: c => c.useGem(c.self) },
+  'rest+3/+3': { rest: c => c.buff(c.self, 3, 3) },
+  'rest+2/+2': { rest: c => c.buff(c.self, 2, 2) },
 };
 
 export const TAUGHT_TEXT: Record<Taught, string> = {
   'recoil+1/+1': 'Whenever you take Recoil damage, gain +1/+1.',
   'strike-gem': 'Strike: use a Gem on this.',
+  'rest+3/+3': 'Rest: gain +3/+3.',
+  'rest+2/+2': 'Rest: gain +2/+2.',
 };
 
 // ───────────── Items ─────────────
 
 export interface ItemFx {
-  /** Which friendly Pokémon it can target; items with no target are used straight away. */
+  /** Which Pokémon it can target; items with no target are used straight away. */
   target?: (c: Ctx, u: FxUnit) => boolean;
+  /** "a Pokémon": the target can also be one in the Mart. Without it, only a friendly one ("a friendly Pokémon"). */
+  mart?: boolean;
   /** Discard 1 items: the effect only happens if a card is discarded. */
   discard1?: boolean;
   /** Its `buff` calls include the player's extra item stats. */
   use: (c: Ctx, target: FxUnit | undefined) => void;
-  /** "Trigger an extra time" skips it: it changes or removes its target. */
+  /** "Trigger an extra time" skips it: it changes or removes its target, or isn't about stats. */
   once?: boolean;
   /** It gives stats (Delibird). */
   stats?: boolean;
   /** It has Choose One (Gurdurr). */
   chooseOne?: boolean;
+  /** Game.useItem does the work; `use` is not called. */
   engine?: string;
 }
 
-const ABILITIES = ['debut', 'rest'] as const;
 const t = (...types: PType[]) => (c: Ctx, u: FxUnit) => c.is(u, ...types);
+const any = () => true;
+/** A random handful of your Pokémon. */
+const some = (c: Ctx, n: number) => c.rng.sample(c.friends(), n);
+const E = (engine: string, more: Partial<ItemFx> = {}): ItemFx => ({ use: () => {}, engine, ...more });
 
 export const ITEM_FX: Record<string, ItemFx> = {
-  Charcoal: { target: t('Fire'), stats: true, use: (c, u) => { c.recoil(1); c.buff(u, 4, 1); } },
-  'Flame Orb': { target: t('Fire'), use: (c, u) => u && c.teach(u, 'recoil+1/+1') },
-  'Life Orb': { stats: true, use: c => { c.recoil(3); c.buff(ours(c, 'Fire'), 3, 3); } },
-  'Mystic Water': { target: (c, u) => c.is(u, 'Water') && c.hasTrigger(u, 'rest'), use: (c, u) => c.trigger(u, 'rest') },
-  'Sea Incense': { use: () => {}, engine: 'Game.useItem gives every Water Pokémon\'s Move again.' },
-  'Damp Rock': { use: c => { c.counter('turn:dampRock', 1); } },
-  'Miracle Seed': { use: c => c.shopBuff(1, 1) },
-  'Big Root': { target: t('Grass'), use: (c, u) => u && c.incinerate(u) },
-  'Growth Mulch': { stats: true, use: c => { c.buff(ours(c, 'Grass'), 3, 3); c.buffShop(['Grass'], 3, 3); } },
-  Protein: { use: c => c.gems(2) },
-  'Black Belt': { target: t('Fighting'), use: (c, u) => u && c.teach(u, 'strike-gem') },
-  'Macho Brace': { use: c => { c.gemBonus(1, 1); c.gems(1); } },
-  'Black Glasses': { target: (c, u) => c.is(u, 'Dark') && c.hasTrigger(u, 'aftermath'), use: (c, u) => c.trigger(u, 'aftermath') },
-  'Focus Sash': { target: (c, u) => c.is(u, 'Dark') && !c.has(u, 'revive'), use: (c, u) => c.give(u, 'revive') },
-  'Black Sludge': { target: () => true, once: true, stats: true, use: c => c.buff(ours(c, 'Dark'), 3, 3), engine: 'Game.useItem knocks the target out for good first.' },
-  'Poké Doll': { target: () => true, stats: true, use: (c, u) => { c.buff(u, 0, 3); c.give(u, 'taunt'); } },
-  Potion: { target: () => true, stats: true, use: (c, u) => c.buff(u, 1, 2) },
-  'X Attack': { target: () => true, stats: true, use: () => {}, engine: 'Game.useItem: the stats end next turn.' },
-  'Poké Ball': { use: c => c.discover('pokemon', { maxBadge: 2 }, 'Poké Ball: Discover a Pokémon') },
-  'Amulet Coin': { use: c => c.goldNext(2) },
-  'Sitrus Berry': { stats: true, use: c => { for (const u of c.rng.sample(c.friends(), 3)) c.buff(u, 1, 1); } },
-  'Super Potion': { target: () => true, stats: true, use: (c, u) => c.buff(u, 4, 4) },
-  'Escape Rope': { use: () => {}, engine: 'Game.useItem refreshes the Mart from your current badge.' },
-  Honey: { stats: true, use: c => c.martBuff(2, 2) },
-  'Great Ball': { use: () => {}, engine: 'Game.useItem discovers at your current badge.' },
-  'Exp. Share': { stats: true, use: c => c.buff(c.friends(), 1, 1) },
-  'Full Restore': { use: c => c.armor(4) },
-  'Nature Power': { target: () => true, stats: true, use: (c, u) => naturePower(c, u) },
-  'Tomb Turning': { use: () => {}, engine: 'Game.useItem: Discover a Dark Pokémon, knocked out if played this turn.' },
-  'Ability Capsule': {
-    target: (c, u) => ABILITIES.some(k => c.hasTrigger(u, k)),
-    use: (c, u) => { const k = u && ABILITIES.find(k => c.hasTrigger(u, k)); if (k) c.trigger(u, k); },
-  },
-  'Rare Candy': { target: () => true, once: true, use: () => {}, engine: 'Game.useItem evolves the target (no Present).' },
-  'Master Ball': { use: c => c.discover('pokemon', { badge: 6 }, 'Master Ball: Discover a Badge 6 Pokémon') },
-  'Exp. Candy XL': { target: () => true, stats: true, use: (c, u) => c.buff(u, 10, 10) },
+  // Badge 1
+  'Poké Ball': { use: c => c.discover('pokemon', { badge: 1 }, 'Poké Ball: Discover a Badge 1 Pokémon') },
+  'Lure Ball': E('Takes a random Mart Pokémon to the hand for free.'),
+  'Poké Doll': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 0, 3); c.give(u, 'taunt'); } },
+  'X Attack': { target: any, mart: true, stats: true, use: (c, u) => c.buff(u, 4, 0) },
+  'Odd Egg': { use: c => { c.randomPokemon({ badge: 1 }); } },
   Pearl: { use: c => c.goldNow(1) },
+  Potion: { target: any, mart: true, stats: true, use: (c, u) => c.buff(u, 2, 2) },
+  Poffin: { stats: true, use: c => c.buffShop(null, 1, 2) },
+  // Badge 2
+  'Friend Ball': E('Gets a random different Pokémon sharing a type with the target.', { target: any, mart: true, once: true }),
+  'X Speed': E('Adds a Prankster item for the next combat.', { stats: true }),
+  'Explorer Kit': { use: c => c.goldNow(1), engine: 'Game.buyItem takes Recoil 3 for it instead of ₽.' },
+  'Poké Radar': { use: c => { c.counter('freeRerolls', 2); } },
+  'Spicy Curry': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 1, 2); } },
+  'Great Ball': E('Discovers a Pokémon of your badge, Boxed until your next turn.'),
+  'Coin Case': { use: c => c.maxGold(1) },
+  'Careful Mint': E('+2/+3 now; +4/+6 at the start of the next turn after a win.', { target: any, mart: true, stats: true }),
+  // Badge 3
+  'Relic Coin': { use: c => c.goldNext(2) },
+  Copycat: E('Gets a plain copy of a random Pokémon from your last opponent\'s field.'),
+  Leftovers: { target: any, once: true, use: (c, u) => u && c.teach(u, 'rest+3/+3') },
+  'Clever Feather': E('Gets a random Pokémon of your most common type.'),
+  'Health Feather': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 0, 4); } },
+  'Muscle Feather': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 4, 0); } },
+  'Pay Day': E('₽3 next turn after a win, ₽1 after a tie.'),
+  'Scope Lens': E('Discovers a Pokémon of your most common type.'),
+  'Super Potion': { target: any, mart: true, stats: true, use: (c, u) => c.buff(u, 4, 8) },
+  'Big Malasada': E('+1/+1, again for each different keyword on your field.', { target: any, mart: true, stats: true }),
+  'Swift Feather': { stats: true, use: c => c.buff(c.friends()[0], 6, 6) },
+  'Exp. Share': { stats: true, use: c => c.buff(c.friends(), 1, 1) },
+  Honey: { stats: true, use: c => c.martBuff(2, 2) },
+  'Quick Claw': E('Choose One; the second option waits for the next turn.', { stats: true, chooseOne: true }),
+  'Poké Toy': E('+1/+2, then Taunt on or off.', { target: any, mart: true, stats: true }),
+  'Pretty Feather': { use: c => c.goldNow(2) },
+  // Badge 4
+  'Miracle Seed': { stats: true, use: c => c.shopBuff(3, 3) },
+  'Big Root': {
+    target: t('Grass'), stats: true,
+    use: (c, u) => { const s = c.martMostHp(); if (s) c.buff(u, Math.floor(s[0] / 2), Math.floor(s[1] / 2)); },
+  },
+  'Soft Sand': E('Gets a random Ground Pokémon and a copy of it.'),
+  'Earth Plate': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 2, 2); c.buff(ours(c, 'Ground'), 2, 2); } },
+  'Assault Vest': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 7, 7); c.give(u, 'taunt'); } },
+  'Jungle Healing': { use: c => { c.counter('jungleHealing', 1); } },
+  Pokéblock: E('Mart Pokémon sharing a type with the target have +3/+3 for the rest of the game.', { target: any, mart: true, stats: true, once: true }),
+  'Expert Belt': E('3 Gems on the target, then it takes the Gems used on its neighbours.', { target: any, mart: true }),
+  'Silver Powder': E('Bug Pokémon have +2/+2 wherever they are, for the rest of the game.', { stats: true }),
+  Tea: {
+    stats: true,
+    use: c => { const fs = c.friends(); for (const i of teaPicks(fs.map(u => card(u.card).types))) c.buff(fs[i], 3, 3); },
+  },
+  'Nature Power': { target: any, mart: true, stats: true, use: (c, u) => naturePower(c, u) },
+  'Metal Coat': { stats: true, use: c => c.buff(c.friends(u => c.has(u, 'shield')), 4, 2) },
+  'Weather Ball': { use: c => { c.addCard('Deerling (Summer Form)'); c.addCard('Deerling (Winter Form)'); } },
+  'Spell Tag': E('Discovers a Dark Pokémon that is knocked out if played this turn.'),
+  Metronome: E('Uses 2 random Mart items, on the target if they can.', { target: any, mart: true, once: true }),
+  'Dire Hit': { use: c => { for (let i = 0; i < 3; i++) c.addItem('X Attack'); } },
+  // Badge 5
+  'Max Repel': E('Sets armor to 5.'),
+  'Mystery Gift': E('Choose One: Discover a Pokémon of your badge, or a Mart item of your badge.', { chooseOne: true }),
+  'Thick Club': E('Adds a Prankster item for the next combat.'),
+  'Baton Pass': E('Sells the target and gives its stats to a random friendly Pokémon.', { target: any, once: true }),
+  'Dusk Ball': E('Discovers an Aftermath Pokémon.'),
+  'Odd Keystone': { use: c => c.goldNow(2), engine: 'Game.discard raises maximum ₽ by 2 when it is discarded.' },
+  'Lava Cookie': { target: t('Fire'), once: true, use: (c, u) => { if (u) for (let i = 0; i < 3; i++) c.incinerate(u, 'random'); } },
+  'Enigma Berry': E('Choose One: +6/+6 twice on the target, or +2/+2 to your Pokémon.', { target: any, mart: true, stats: true, chooseOne: true }),
+  'Rare Candy': E('Turns the target into a random Pokémon of the next badge, with the same stats.', { target: any, mart: true, once: true }),
+  'Premier Ball': E('Discovers a Debut Pokémon.'),
+  Itemfinder: E('Fills the Mart with items until it is refreshed.'),
+  'Ability Capsule': E('Offers 3 trainer skills; the one picked replaces yours.'),
+  'False Swipe': E('Adds a Prankster item for the next combat.'),
+  'Muddy Water': { stats: true, use: c => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); } },
+  // Badge 6
+  'Exp. Candy XL': { stats: true, use: c => { c.buff(c.friends(), 2, 2); c.buff(c.friends(), 2, 2); } },
+  'Cell Battery': { use: c => { for (const u of ours(c, 'Electric')) c.teach(u, 'rest+2/+2'); } },
+  'Shiny Charm': E('Makes the target Shiny (no Present).', { target: (_c, u) => !u.shiny && card(u.card).badge <= 4, once: true }),
+  'Poké Flute': E('Refreshes the Mart with Pokémon sharing a type with the target.', { target: any, mart: true, once: true }),
+  // Only from Pokémon
   'Gem Day': { chooseOne: true, use: c => c.choose('Gem Day: your Gems give an extra', ['+1 Atk', '+1 HP'], i => (i ? c.gemBonus(0, 1) : c.gemBonus(1, 0))) },
 };
 

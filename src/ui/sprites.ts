@@ -24,8 +24,17 @@ export function pokemonRemote(dex: number, shiny: boolean): string[] {
   const s = shiny ? 'shiny/' : '';
   return [`pokemon/other/home/${s}${dex}.png`, `pokemon/other/official-artwork/${s}${dex}.png`, `pokemon/${s}${dex}.png`].map(p => `${REMOTE}/${p}`);
 }
+/** Items with no sprite of their own borrow a close one: Moves use a TM of their type. */
+const ITEM_ART: Record<string, string> = {
+  Poffin: 'poffin-case', 'Odd Egg': 'mystery-egg', 'Spicy Curry': 'tamato-berry', 'Relic Coin': 'relic-gold',
+  'Clever Feather': 'clever-wing', 'Health Feather': 'health-wing', 'Muscle Feather': 'muscle-wing', 'Swift Feather': 'swift-wing', 'Pretty Feather': 'pretty-wing',
+  Pokéblock: 'pokeblock-case', Itemfinder: 'dowsing-machine', 'Mystery Gift': 'gracidea', 'Gem Day': 'normal-gem',
+  Copycat: 'tm-normal', 'Pay Day': 'tm-normal', 'Baton Pass': 'tm-normal', 'False Swipe': 'tm-normal', 'Weather Ball': 'tm-normal', 'Nature Power': 'tm-normal',
+  'Jungle Healing': 'tm-grass', 'Muddy Water': 'tm-water',
+};
 export function itemRemote(name: string): string[] {
-  return [`items/dream-world/${itemSlug(name)}.png`, `items/${itemSlug(name)}.png`].map(p => `${REMOTE}/${p}`);
+  const slug = ITEM_ART[name] ?? itemSlug(name);
+  return [`items/dream-world/${slug}.png`, `items/${slug}.png`].map(p => `${REMOTE}/${p}`);
 }
 export const pokemonFile = (dex: number, shiny: boolean) => `pokemon/${shiny ? 'shiny/' : ''}${dex}.webp`;
 export const itemFile = (name: string) => `items/${itemSlug(name)}.webp`;

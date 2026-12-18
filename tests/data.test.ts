@@ -98,17 +98,18 @@ describe('cards', () => {
 });
 
 describe('items (docs/items.md)', () => {
-  it('has 35 items: 15 type, 18 neutral, 2 that only Pokémon give', () => {
-    expect(ITEMS.length).toBe(35);
-    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(15);
-    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(18);
-    expect(ITEMS.filter(i => i.kind === 'Effect').map(i => i.name).sort()).toEqual(['Gem Day', 'Pearl']);
+  it('has 67 items: 66 in the Mart (18 gated to a type, 48 neutral) and Gem Day, which only Pokémon give', () => {
+    expect(ITEMS.length).toBe(67);
+    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(18);
+    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(48);
+    expect(ITEMS.filter(i => i.kind === 'Effect').map(i => i.name)).toEqual(['Gem Day']);
   });
-  it('gives each lobby type 3 items at Badges 3/4/5', () => {
-    for (const t of MVP_TYPES) expect(ITEMS.filter(i => i.type === t).map(i => i.badge).sort(), t).toEqual([3, 4, 5]);
+  it('has 55 Mart items in the MVP lobby: the neutral ones and 7 gated to its types', () => {
+    const gated = ITEMS.filter(i => i.kind === 'Type' && (MVP_TYPES as readonly string[]).includes(i.type!)).map(i => i.name);
+    expect(gated.sort()).toEqual(['Big Root', 'Expert Belt', 'Lava Cookie', 'Miracle Seed', 'Muddy Water', 'Spell Tag', 'Weather Ball']);
   });
-  it('has costs 1–3 and badges 1–6', () => {
-    for (const i of ITEMS) { expect(i.cost).toBeGreaterThanOrEqual(1); expect(i.cost).toBeLessThanOrEqual(3); expect(i.badge).toBeGreaterThanOrEqual(1); expect(i.badge).toBeLessThanOrEqual(6); }
+  it('has costs 1–5 and badges 1–6', () => {
+    for (const i of ITEMS) { expect(i.cost).toBeGreaterThanOrEqual(1); expect(i.cost).toBeLessThanOrEqual(5); expect(i.badge).toBeGreaterThanOrEqual(1); expect(i.badge).toBeLessThanOrEqual(6); }
   });
   it('has an effect for every item', () => {
     for (const i of ITEMS) expect(ITEM_FX[i.name], i.name).toBeDefined();

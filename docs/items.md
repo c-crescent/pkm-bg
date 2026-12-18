@@ -1,99 +1,122 @@
-# Items — Draft v0.2
+# Items — Draft v0.3
 
-> Companion to [GDD.md](GDD.md) §7 and [types-bg.md](types-bg.md). All items are consumables in your hand. Costs, badges and numbers are first-pass.
+> Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
 >
-> **0.2 rebase (2026-12-18):** the items in the Mart are **Mart items** (Battlegrounds' Tavern spells). The Psychic and Dragon items and every evolution item are out of 0.2 (listed at the end, for later): Psychic left the MVP, Dragon is never a lobby type, and every 0.2 line evolves by triple. Honey, Nature Power and Tomb Turning join the neutral Mart items at the tiers Battlegrounds sells them (Staff of Enrichment T3, Natural Blessing T4, Tomb Turning T4). Pearl and Gem Day come only from Pokémon (Battlegrounds' Tavern Coin and Gem Day are never in the Tavern either).
-
-**Decided by the user:** each type gets 3 items of its own, one each at Badges 3, 4 and 5. **Normal is the exception and has none.** Every other item is neutral.
+> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 66 items: 48 neutral and 18 gated to a type. The 0.2 items not in that list are gone (section 6).
 
 ---
 
-## 1. Rules (draft)
+## 1. Rules
 
-- **Mart items** are every item below except Gem Day, reasoned from the originals (user, 2026-12-18): Pearl counts, since Battlegrounds' Tavern Coin is a Tavern spell; Gem Day doesn't, since Battlegrounds' Gem Day is not. **Gems are not Mart items** either (types-bg.md, Fighting).
-- **Type items** only affect Pokémon of their type, unless the text says otherwise. Dual types qualify for both.
-- **Taught effects** ("permanently gains …") stay through evolution (GDD §8.6). Teaching the same effect twice doesn't stack.
-- **Recoil on items** works like it does on Pokémon, and counts for cards that care about it.
+- **Mart items** are every item below except Gem Day (Battlegrounds' Gem Day is no Tavern spell). Pearl is sold in the Mart. **Gems are not Mart items** (types-bg.md, Fighting).
+- **"a Pokémon"** (Battlegrounds' "a minion") can be one on your field or in the Mart; **"a friendly Pokémon"** only one on your field. A Mart Pokémon keeps what it was given when you buy it; what lasts "until your next turn" ends at the start of your next turn there too. Moves and Gems can target the Mart the same way.
+- **Gated items** name a type and appear only when that type is in the lobby. Normal has none.
+- **Prankster on an item** happens once, at the start of your next combat.
+- **Taught effects** ("gains …") stay through evolution (GDD §8.6). Teaching the same effect twice doesn't stack.
 - **Triggers used in the recruit phase:** effects that need an enemy do nothing, and stat gains are permanent.
 
 ---
 
-## 2. Type items (15)
+## 2. Items in the Mart (66)
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
-| Charcoal | 3 | Fire | 1 | Recoil 1: give a friendly Fire Pokémon +4/+1. |
-| Flame Orb | 4 | Fire | 2 | A friendly Fire Pokémon permanently gains "Whenever you take Recoil damage, gain +1/+1." |
-| Life Orb | 5 | Fire | 2 | Recoil 3: give your Fire Pokémon +3/+3. |
-| Mystic Water | 3 | Water | 1 | Trigger a friendly Water Pokémon's Rest effect. |
-| Sea Incense | 4 | Water | 2 | Your Water Pokémon give you their Moves again. |
-| Damp Rock | 5 | Water | 2 | Your Water Pokémon's Rest effects trigger an extra time this turn. |
-| Miracle Seed | 3 | Grass | 2 | Grass Pokémon in the Mart have +1/+1 for the rest of the game. |
-| Big Root | 4 | Grass | 2 | A friendly Grass Pokémon Incinerates a Pokémon in the Mart. |
-| Growth Mulch | 5 | Grass | 3 | Give your Grass Pokémon and Grass Pokémon in your current Mart +3/+3. |
-| Protein | 3 | Fighting | 1 | Get 2 Gems. |
-| Black Belt | 4 | Fighting | 2 | A friendly Fighting Pokémon permanently gains "Strike: use a Gem on this." |
-| Macho Brace | 5 | Fighting | 3 | Your Gems give an extra +1/+1 for the rest of the game. Get a Gem. |
-| Black Glasses | 3 | Dark | 1 | Trigger a friendly Dark Pokémon's Aftermath effect. |
-| Focus Sash | 4 | Dark | 2 | A friendly Dark Pokémon permanently gains Sturdy. |
-| Black Sludge | 5 | Dark | 2 | Knock out a friendly Pokémon for good. Give your Dark Pokémon +3/+3. |
-
-**Black Sludge:** the Pokémon leaves your board, its copies return to the pool, and its Aftermath triggers first. Sturdy doesn't save it. It counts as knocked out outside combat (Absol).
-
-Bug, Steel, Electric, Flying and Ground get their 3 items each when they are added.
+| Poké Ball | 1 | Neutral | 3 | Discover a Badge 1 Pokémon. |
+| Lure Ball | 1 | Neutral | 2 | Take a random Pokémon from the Mart. |
+| Poké Doll | 1 | Neutral | 1 | Give a Pokémon +3 HP and Taunt. |
+| X Attack | 1 | Neutral | 1 | Give a Pokémon +4 Atk. |
+| Odd Egg | 1 | Neutral | 2 | Get a random Badge 1 Pokémon. |
+| Pearl | 1 | Neutral | 1 | Gain ₽1. |
+| Potion | 1 | Neutral | 1 | Give a Pokémon +2/+2. |
+| Poffin | 1 | Neutral | 1 | Give Mart Pokémon +1/+2. |
+| Friend Ball | 2 | Neutral | 2 | Choose a Pokémon. Get a different Pokémon that shares a type with it. |
+| X Speed | 2 | Neutral | 1 | Prankster: give your Pokémon +2/+1. |
+| Explorer Kit | 2 | Neutral | 3 | Gain ₽1. You buy this with Recoil 3, not ₽. |
+| Poké Radar | 2 | Neutral | 1 | Your next 2 rerolls are free. |
+| Spicy Curry | 2 | Neutral | 2 | Give 4 random friendly Pokémon +1/+2. |
+| Great Ball | 2 | Neutral | 2 | Discover a Pokémon of your badge. It's Boxed until your next turn. |
+| Coin Case | 2 | Neutral | 3 | Your maximum ₽ goes up by 1. |
+| Careful Mint | 2 | Neutral | 2 | Give a Pokémon +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |
+| Relic Coin | 3 | Neutral | 1 | Gain ₽2 next turn. |
+| Copycat | 3 | Neutral | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
+| Leftovers | 3 | Neutral | 2 | Give a friendly Pokémon "Rest: gain +3/+3." |
+| Clever Feather | 3 | Flying | 2 | Get a random Pokémon of your most common type. |
+| Health Feather | 3 | Flying | 2 | Give 4 random friendly Pokémon +4 HP. |
+| Muscle Feather | 3 | Flying | 2 | Give 4 random friendly Pokémon +4 Atk. |
+| Pay Day | 3 | Neutral | 1 | If you win your next combat, gain ₽3. If you tie, gain ₽1. |
+| Scope Lens | 3 | Neutral | 4 | Discover a Pokémon of your most common type. |
+| Super Potion | 3 | Neutral | 2 | Give a Pokémon +4/+8. |
+| Big Malasada | 3 | Neutral | 2 | Give a Pokémon +1/+1. Repeat for each different combat keyword on your field. |
+| Swift Feather | 3 | Flying | 2 | Give your left-most Pokémon +6/+6. |
+| Exp. Share | 3 | Neutral | 2 | Give your Pokémon +1/+1. |
+| Honey | 3 | Neutral | 2 | Mart Pokémon have +2/+2 for the rest of the game. |
+| Quick Claw | 3 | Neutral | 4 | Choose One: give your Pokémon +2/+2; or at the start of your next turn, give your Pokémon +2/+2 twice. |
+| Poké Toy | 3 | Neutral | 1 | Give a Pokémon +1/+2 and Taunt. If it already has Taunt, remove it. |
+| Pretty Feather | 3 | Flying | 2 | Gain ₽2. |
+| Miracle Seed | 4 | Grass | 2 | Grass Pokémon in the Mart have +3/+3 for the rest of the game. |
+| Big Root | 4 | Grass | 1 | Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP. |
+| Soft Sand | 4 | Ground | 4 | Get a random Ground Pokémon and a copy of it. |
+| Earth Plate | 4 | Ground | 2 | Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2. |
+| Assault Vest | 4 | Neutral | 2 | Give a Pokémon +7/+7 and Taunt. |
+| Jungle Healing | 4 | Neutral | 1 | For the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. |
+| Pokéblock | 4 | Neutral | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
+| Expert Belt | 4 | Fighting | 1 | Use 3 Gems on a Pokémon. It takes all the Gems used on its neighbours. |
+| Silver Powder | 4 | Bug | 1 | Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are. |
+| Tea | 4 | Neutral | 2 | Give a friendly Pokémon of each type +3/+3. |
+| Nature Power | 4 | Neutral | 2 | Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
+| Metal Coat | 4 | Steel | 1 | Give your Pokémon with Stalwart +4/+2. |
+| Weather Ball | 4 | Grass | 4 | Get a Deerling (Summer Form) and a Deerling (Winter Form). |
+| Spell Tag | 4 | Dark | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
+| Metronome | 4 | Neutral | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
+| Dire Hit | 4 | Neutral | 2 | Get 3 X Attacks. |
+| Max Repel | 5 | Neutral | 3 | Set your armor to 5. |
+| Mystery Gift | 5 | Neutral | 3 | Choose One: Discover a Pokémon of your badge; or Discover a Mart item of your badge. |
+| Thick Club | 5 | Neutral | 2 | Prankster: double your left-most Pokémon's Atk. |
+| Baton Pass | 5 | Neutral | 4 | Sell a friendly Pokémon. Give its stats to a random friendly Pokémon. |
+| Dusk Ball | 5 | Neutral | 3 | Discover an Aftermath Pokémon. |
+| Odd Keystone | 5 | Psychic | 2 | Gain ₽2. If you discard this, your maximum ₽ goes up by 2. |
+| Lava Cookie | 5 | Fire | 4 | Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon. |
+| Enigma Berry | 5 | Neutral | 2 | Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2. |
+| Rare Candy | 5 | Neutral | 1 | Choose a Pokémon. Turn it into a random Pokémon of a higher badge. It keeps its stats. |
+| Premier Ball | 5 | Neutral | 3 | Discover a Debut Pokémon. |
+| Itemfinder | 5 | Neutral | 2 | Refresh the Mart with Mart items. |
+| Ability Capsule | 5 | Neutral | 3 | Discover a new trainer skill. It replaces your current one. |
+| False Swipe | 5 | Neutral | 3 | Prankster: set a random enemy Pokémon's HP to 1. |
+| Muddy Water | 5 | Water | 2 | Give your Pokémon +3/+3. Give your Water Pokémon another +3/+3. |
+| Exp. Candy XL | 6 | Neutral | 4 | Give your Pokémon +2/+2 twice. |
+| Cell Battery | 6 | Electric | 3 | Give your Electric Pokémon "Rest: gain +2/+2." |
+| Shiny Charm | 6 | Neutral | 5 | Choose a friendly Pokémon of Badge 4 or lower. Make it Shiny. |
+| Poké Flute | 6 | Neutral | 2 | Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it. |
 
 ---
 
-## 3. Neutral items (18)
+## 3. Items only Pokémon give (1)
+
+Never in the Mart. Not a Mart item.
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
-| Poké Doll | 1 | Neutral | 1 | Give a friendly Pokémon +3 HP and Taunt. |
-| Potion | 1 | Neutral | 1 | Give a friendly Pokémon +1/+2. |
-| X Attack | 1 | Neutral | 1 | Give a friendly Pokémon +4 Atk for the next combat. |
-| Poké Ball | 2 | Neutral | 2 | Discover a Pokémon of Badge 2 or lower. |
-| Amulet Coin | 2 | Neutral | 1 | Gain ₽2 extra next turn. |
-| Sitrus Berry | 2 | Neutral | 1 | Give 3 random friendly Pokémon +1/+1. |
-| Super Potion | 3 | Neutral | 2 | Give a friendly Pokémon +4/+4. |
-| Escape Rope | 3 | Neutral | 2 | Refresh the Mart. Every Pokémon in it is from your current badge. |
-| Honey | 3 | Neutral | 1 | Mart Pokémon have +2/+2 for the rest of the game. |
-| Great Ball | 4 | Neutral | 3 | Discover a Pokémon of your current badge. |
-| Exp. Share | 4 | Neutral | 2 | Give your Pokémon +1/+1. |
-| Full Restore | 4 | Neutral | 2 | Your trainer gains 4 armor. |
-| Nature Power | 4 | Neutral | 2 | Choose a friendly Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
-| Tomb Turning | 4 | Neutral | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
-| Ability Capsule | 5 | Neutral | 2 | Trigger a friendly Pokémon's Debut or Rest effect. |
-| Rare Candy | 5 | Neutral | 3 | Evolve a Pokémon, with no Present (GDD §8.4). |
-| Master Ball | 6 | Neutral | 3 | Discover a Badge 6 Pokémon. |
-| Exp. Candy XL | 6 | Neutral | 3 | Give a friendly Pokémon +10/+10. |
-
----
-
-## 4. Items only Pokémon give (2)
-
-Never in the Mart. They are still Mart items for every effect that counts them.
-
-| Item | B | Effect | Cost | Text |
-|---|---|---|---|---|
-| Pearl | 1 | Effect | 1 | Gain ₽1. |
 | Gem Day | 1 | Effect | 1 | Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP. |
 
 ---
 
-## 5. Which items can appear (locked)
+## 4. How the engine reads them
 
-- **Neutral items** can always appear.
-- **Type items** appear only if you have a Pokémon of that type on your board, and the type is in the lobby.
-- An item must also be at your badge or lower. The rule is checked each time the Mart refreshes.
+- **Rare Candy** turns the Pokémon into a random Pokémon of the next badge up (Badge 6 can't change). It has the same Atk and HP as before; gained keywords stay.
+- **Shiny Charm** doubles the printed stats and keeps what it gained, with no Present.
+- **Itemfinder** returns the Mart Pokémon to the pool and fills every Mart slot with items until the next refresh.
+- **Ability Capsule** offers 3 active or passive skills from other trainers whose type is in the lobby (or neutral). Your portrait stays.
+- **Metronome**'s items are not "used" by you, so they don't count for "you use" effects. Items that need a target use it if they can, else a random valid one.
+- **Expert Belt** counts the Gems used on each Pokémon (from any source) and moves their stats.
+- **Tea** picks so the most types are covered (a bipartite matching).
 
-## 6. Out of 0.2 (kept for later)
+## 5. Watch in playtesting
 
-- **Psychic:** Twisted Spoon (B3, 1: Discard 1: give your Psychic Pokémon +1/+1), Mental Herb (B4, 2: Get 2 Abras), Odd Incense (B5, 3: Trigger the Teleport effects of all Pokémon on your bench without discarding them).
-- **Dragon:** Dragon Fang (B3, 1: +3/+2 to a Dragon), Haban Berry (B4, 2: +3/+3 to a Dragon and a random Mart item), Draco Plate (B5, 3: a Dragon permanently gains Sweep).
-- **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No 0.2 line uses them.
+- **Jungle Healing**, **Honey**, **Pokéblock** and **Miracle Seed** scale for the rest of the game.
+- **Poké Radar** and **Explorer Kit** are cheap economy.
 
-## 7. Watch in playtesting
+## 6. Out of 0.3 (kept for later)
 
-- **Black Glasses** can trigger a lasting Dark buff for ₽1.
-- **Macho Brace**, **Miracle Seed** and **Honey** scale for the rest of the game, and nothing limits how many you buy.
-- **Exp. Share** and **Sitrus Berry** scale hard with extra Mart item stats (Farfetch'd, Reshiram, Rotom).
+- **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope, Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
+- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate.
+- **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.

@@ -12,7 +12,7 @@ export function cardKeywords(name: string): Keyword[] {
 }
 
 export function unitKeywords(u: Unit): Keyword[] {
-  return [...new Set([...cardKeywords(u.card), ...u.kw, ...u.temp.kw])];
+  return [...new Set([...cardKeywords(u.card), ...u.kw, ...u.temp.kw])].filter(k => !u.lost?.includes(k));
 }
 
 export function typesOf(name: string): PType[] {
@@ -26,7 +26,7 @@ export function isType(name: string, ...types: PType[]): boolean {
 
 export function hasTrigger(name: string, taught: readonly Taught[], kind: TriggerKind): boolean {
   if (CARD_FX[name]?.[kind]) return true;
-  return (kind === 'strike' || kind === 'moxie') && taught.some(t => TAUGHT_FX[t][kind]);
+  return (kind === 'strike' || kind === 'moxie' || kind === 'rest') && taught.some(t => TAUGHT_FX[t][kind]);
 }
 
 /** Stats one Gem gives. */

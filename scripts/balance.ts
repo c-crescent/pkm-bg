@@ -200,7 +200,7 @@ const combos: ComboSpec[] = [
       const rec = { dark: 0, gems: 0, gold: 0 };
       for (let i = 0; i < n; i++) {
         const units = [mk('Urshifu'), mk('Umbreon'), mk('Darkrai'), ...['Absol', 'Liepard', 'Houndoom', 'Golbat'].map(fillerUnit)];
-        const foe = Array.from({ length: 7 }, () => mk('Magikarp', 6, 14));
+        const foe = Array.from({ length: 7 }, () => mk('Snorlax', 6, 14));
         new Combat([side(units, { owner: counterOwner(rec) }), side(foe)], new Rng(i), { mute: new Set([...units.slice(3), ...foe].map(u => u.uid)) }).run();
       }
       return `Permanent Dark buff gained per combat: **+${(rec.dark / n / 3).toFixed(1)} Umbreon triggers** on average (each is +1/+2 to every Dark Pokémon for the rest of the game) against seven 6/14 walls.`;
@@ -213,7 +213,7 @@ const combos: ComboSpec[] = [
       for (let i = 0; i < n; i++) {
         const units = [mk('Ho-Oh'), mk('Ninetales'), mk('Flareon'), mk('Charmander'), mk('Charmeleon'), mk('Larvesta'), mk('Houndoom')];
         const before = units.reduce((s, u) => s + u.atk + u.hp, 0);
-        const c = new Combat([side(units), side([mk('Magikarp', 0, 99)])], new Rng(i), { maxAttacks: 0 });
+        const c = new Combat([side(units), side([mk('Snorlax', 0, 99)])], new Rng(i), { maxAttacks: 0 });
         c.run();
         gain += c.boards[0].reduce((s, u) => s + u.atk + u.hp, 0) - before;
       }
@@ -228,7 +228,7 @@ const combos: ComboSpec[] = [
         const units = [mk('Axew'), mk('Duraludon'), mk('Dragonair'), mk('Haxorus'), mk('Garchomp'), mk('Gabite'), mk('Fraxure')];
         const before = units.reduce((s, u) => s + u.atk + u.hp, 0);
         const rec = { dark: 0, gems: 0, gold: 0 };
-        const foe = Array.from({ length: 7 }, () => mk('Magikarp', 3, 5));
+        const foe = Array.from({ length: 7 }, () => mk('Snorlax', 3, 5));
         new Combat([side(units, { owner: counterOwner(rec) }), side(foe)], new Rng(i), { mute: new Set(foe.map(u => u.uid)) }).run();
         kept += units.reduce((s, u) => s + u.atk + u.hp, 0) - before;
       }
@@ -241,7 +241,7 @@ const combos: ComboSpec[] = [
       let kills = 0;
       for (let i = 0; i < n; i++) {
         const hax = mk('Haxorus', 20, 10);
-        const foe = Array.from({ length: 7 }, () => mk('Magikarp', 3, 8));
+        const foe = Array.from({ length: 7 }, () => mk('Snorlax', 3, 8));
         const c = new Combat([side([hax]), side(foe)], new Rng(i), { mute: new Set(foe.map(u => u.uid)), record: true });
         c.run();
         const start = c.frames.findIndex(f => f.ev.t === 'attack' && f.ev.side === 0);

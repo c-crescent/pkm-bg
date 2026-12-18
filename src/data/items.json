@@ -1,123 +1,19 @@
 [
  {
-  "name": "Charcoal",
-  "badge": 3,
-  "kind": "Type",
-  "type": "Fire",
-  "cost": 1,
-  "text": "Recoil 1: give a friendly Fire Pokémon +4/+1."
- },
- {
-  "name": "Flame Orb",
-  "badge": 4,
-  "kind": "Type",
-  "type": "Fire",
-  "cost": 2,
-  "text": "A friendly Fire Pokémon permanently gains \"Whenever you take Recoil damage, gain +1/+1.\""
- },
- {
-  "name": "Life Orb",
-  "badge": 5,
-  "kind": "Type",
-  "type": "Fire",
-  "cost": 2,
-  "text": "Recoil 3: give your Fire Pokémon +3/+3."
- },
- {
-  "name": "Mystic Water",
-  "badge": 3,
-  "kind": "Type",
-  "type": "Water",
-  "cost": 1,
-  "text": "Trigger a friendly Water Pokémon's Rest effect."
- },
- {
-  "name": "Sea Incense",
-  "badge": 4,
-  "kind": "Type",
-  "type": "Water",
-  "cost": 2,
-  "text": "Your Water Pokémon give you their Moves again."
- },
- {
-  "name": "Damp Rock",
-  "badge": 5,
-  "kind": "Type",
-  "type": "Water",
-  "cost": 2,
-  "text": "Your Water Pokémon's Rest effects trigger an extra time this turn."
- },
- {
-  "name": "Miracle Seed",
-  "badge": 3,
-  "kind": "Type",
-  "type": "Grass",
-  "cost": 2,
-  "text": "Grass Pokémon in the Mart have +1/+1 for the rest of the game."
- },
- {
-  "name": "Big Root",
-  "badge": 4,
-  "kind": "Type",
-  "type": "Grass",
-  "cost": 2,
-  "text": "A friendly Grass Pokémon Incinerates a Pokémon in the Mart."
- },
- {
-  "name": "Growth Mulch",
-  "badge": 5,
-  "kind": "Type",
-  "type": "Grass",
+  "name": "Poké Ball",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
   "cost": 3,
-  "text": "Give your Grass Pokémon and Grass Pokémon in your current Mart +3/+3."
+  "text": "Discover a Badge 1 Pokémon."
  },
  {
-  "name": "Protein",
-  "badge": 3,
-  "kind": "Type",
-  "type": "Fighting",
-  "cost": 1,
-  "text": "Get 2 Gems."
- },
- {
-  "name": "Black Belt",
-  "badge": 4,
-  "kind": "Type",
-  "type": "Fighting",
+  "name": "Lure Ball",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
   "cost": 2,
-  "text": "A friendly Fighting Pokémon permanently gains \"Strike: use a Gem on this.\""
- },
- {
-  "name": "Macho Brace",
-  "badge": 5,
-  "kind": "Type",
-  "type": "Fighting",
-  "cost": 3,
-  "text": "Your Gems give an extra +1/+1 for the rest of the game. Get a Gem."
- },
- {
-  "name": "Black Glasses",
-  "badge": 3,
-  "kind": "Type",
-  "type": "Dark",
-  "cost": 1,
-  "text": "Trigger a friendly Dark Pokémon's Aftermath effect."
- },
- {
-  "name": "Focus Sash",
-  "badge": 4,
-  "kind": "Type",
-  "type": "Dark",
-  "cost": 2,
-  "text": "A friendly Dark Pokémon permanently gains Sturdy."
- },
- {
-  "name": "Black Sludge",
-  "badge": 5,
-  "kind": "Type",
-  "type": "Dark",
-  "cost": 2,
-  "text": "Knock out a friendly Pokémon for good. Give your Dark Pokémon +3/+3."
+  "text": "Take a random Pokémon from the Mart."
  },
  {
   "name": "Poké Doll",
@@ -125,15 +21,7 @@
   "kind": "Neutral",
   "type": null,
   "cost": 1,
-  "text": "Give a friendly Pokémon +3 HP and Taunt."
- },
- {
-  "name": "Potion",
-  "badge": 1,
-  "kind": "Neutral",
-  "type": null,
-  "cost": 1,
-  "text": "Give a friendly Pokémon +1/+2."
+  "text": "Give a Pokémon +3 HP and Taunt."
  },
  {
   "name": "X Attack",
@@ -141,31 +29,167 @@
   "kind": "Neutral",
   "type": null,
   "cost": 1,
-  "text": "Give a friendly Pokémon +4 Atk for the next combat."
+  "text": "Give a Pokémon +4 Atk."
  },
  {
-  "name": "Poké Ball",
+  "name": "Odd Egg",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Get a random Badge 1 Pokémon."
+ },
+ {
+  "name": "Pearl",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Gain ₽1."
+ },
+ {
+  "name": "Potion",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give a Pokémon +2/+2."
+ },
+ {
+  "name": "Poffin",
+  "badge": 1,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give Mart Pokémon +1/+2."
+ },
+ {
+  "name": "Friend Ball",
   "badge": 2,
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Discover a Pokémon of Badge 2 or lower."
+  "text": "Choose a Pokémon. Get a different Pokémon that shares a type with it."
  },
  {
-  "name": "Amulet Coin",
+  "name": "X Speed",
   "badge": 2,
   "kind": "Neutral",
   "type": null,
   "cost": 1,
-  "text": "Gain ₽2 extra next turn."
+  "text": "Prankster: give your Pokémon +2/+1."
  },
  {
-  "name": "Sitrus Berry",
+  "name": "Explorer Kit",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Gain ₽1. You buy this with Recoil 3, not ₽."
+ },
+ {
+  "name": "Poké Radar",
   "badge": 2,
   "kind": "Neutral",
   "type": null,
   "cost": 1,
-  "text": "Give 3 random friendly Pokémon +1/+1."
+  "text": "Your next 2 rerolls are free."
+ },
+ {
+  "name": "Spicy Curry",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Give 4 random friendly Pokémon +1/+2."
+ },
+ {
+  "name": "Great Ball",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Discover a Pokémon of your badge. It's Boxed until your next turn."
+ },
+ {
+  "name": "Coin Case",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Your maximum ₽ goes up by 1."
+ },
+ {
+  "name": "Careful Mint",
+  "badge": 2,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Give a Pokémon +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn."
+ },
+ {
+  "name": "Relic Coin",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Gain ₽2 next turn."
+ },
+ {
+  "name": "Copycat",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Get a plain copy of a random Pokémon from your last opponent's field."
+ },
+ {
+  "name": "Leftovers",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Give a friendly Pokémon \"Rest: gain +3/+3.\""
+ },
+ {
+  "name": "Clever Feather",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Flying",
+  "cost": 2,
+  "text": "Get a random Pokémon of your most common type."
+ },
+ {
+  "name": "Health Feather",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Flying",
+  "cost": 2,
+  "text": "Give 4 random friendly Pokémon +4 HP."
+ },
+ {
+  "name": "Muscle Feather",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Flying",
+  "cost": 2,
+  "text": "Give 4 random friendly Pokémon +4 Atk."
+ },
+ {
+  "name": "Pay Day",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "If you win your next combat, gain ₽3. If you tie, gain ₽1."
+ },
+ {
+  "name": "Scope Lens",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 4,
+  "text": "Discover a Pokémon of your most common type."
  },
  {
   "name": "Super Potion",
@@ -173,47 +197,143 @@
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Give a friendly Pokémon +4/+4."
+  "text": "Give a Pokémon +4/+8."
  },
  {
-  "name": "Escape Rope",
+  "name": "Big Malasada",
   "badge": 3,
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Refresh the Mart. Every Pokémon in it is from your current badge."
+  "text": "Give a Pokémon +1/+1. Repeat for each different combat keyword on your field."
  },
  {
-  "name": "Honey",
+  "name": "Swift Feather",
   "badge": 3,
-  "kind": "Neutral",
-  "type": null,
-  "cost": 1,
-  "text": "Mart Pokémon have +2/+2 for the rest of the game."
- },
- {
-  "name": "Great Ball",
-  "badge": 4,
-  "kind": "Neutral",
-  "type": null,
-  "cost": 3,
-  "text": "Discover a Pokémon of your current badge."
+  "kind": "Type",
+  "type": "Flying",
+  "cost": 2,
+  "text": "Give your left-most Pokémon +6/+6."
  },
  {
   "name": "Exp. Share",
-  "badge": 4,
+  "badge": 3,
   "kind": "Neutral",
   "type": null,
   "cost": 2,
   "text": "Give your Pokémon +1/+1."
  },
  {
-  "name": "Full Restore",
+  "name": "Honey",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Mart Pokémon have +2/+2 for the rest of the game."
+ },
+ {
+  "name": "Quick Claw",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 4,
+  "text": "Choose One: give your Pokémon +2/+2; or at the start of your next turn, give your Pokémon +2/+2 twice."
+ },
+ {
+  "name": "Poké Toy",
+  "badge": 3,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "Give a Pokémon +1/+2 and Taunt. If it already has Taunt, remove it."
+ },
+ {
+  "name": "Pretty Feather",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Flying",
+  "cost": 2,
+  "text": "Gain ₽2."
+ },
+ {
+  "name": "Miracle Seed",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Grass",
+  "cost": 2,
+  "text": "Grass Pokémon in the Mart have +3/+3 for the rest of the game."
+ },
+ {
+  "name": "Big Root",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Grass",
+  "cost": 1,
+  "text": "Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP."
+ },
+ {
+  "name": "Soft Sand",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Ground",
+  "cost": 4,
+  "text": "Get a random Ground Pokémon and a copy of it."
+ },
+ {
+  "name": "Earth Plate",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Ground",
+  "cost": 2,
+  "text": "Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2."
+ },
+ {
+  "name": "Assault Vest",
   "badge": 4,
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Your trainer gains 4 armor."
+  "text": "Give a Pokémon +7/+7 and Taunt."
+ },
+ {
+  "name": "Jungle Healing",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 1,
+  "text": "For the rest of the game, after each reroll, give a random Mart Pokémon +10/+10."
+ },
+ {
+  "name": "Pokéblock",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game."
+ },
+ {
+  "name": "Expert Belt",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Fighting",
+  "cost": 1,
+  "text": "Use 3 Gems on a Pokémon. It takes all the Gems used on its neighbours."
+ },
+ {
+  "name": "Silver Powder",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Bug",
+  "cost": 1,
+  "text": "Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are."
+ },
+ {
+  "name": "Tea",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Give a friendly Pokémon of each type +3/+3."
  },
  {
   "name": "Nature Power",
@@ -221,55 +341,191 @@
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Choose a friendly Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2."
+  "text": "Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2."
  },
  {
-  "name": "Tomb Turning",
+  "name": "Metal Coat",
   "badge": 4,
-  "kind": "Neutral",
-  "type": null,
+  "kind": "Type",
+  "type": "Steel",
+  "cost": 1,
+  "text": "Give your Pokémon with Stalwart +4/+2."
+ },
+ {
+  "name": "Weather Ball",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Grass",
+  "cost": 4,
+  "text": "Get a Deerling (Summer Form) and a Deerling (Winter Form)."
+ },
+ {
+  "name": "Spell Tag",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Dark",
   "cost": 2,
   "text": "Discover a Dark Pokémon. It's knocked out if you play it this turn."
  },
  {
-  "name": "Ability Capsule",
+  "name": "Metronome",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Choose a Pokémon. Use 2 random Mart items, on it if they can."
+ },
+ {
+  "name": "Dire Hit",
+  "badge": 4,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Get 3 X Attacks."
+ },
+ {
+  "name": "Max Repel",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Set your armor to 5."
+ },
+ {
+  "name": "Mystery Gift",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Choose One: Discover a Pokémon of your badge; or Discover a Mart item of your badge."
+ },
+ {
+  "name": "Thick Club",
   "badge": 5,
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Trigger a friendly Pokémon's Debut or Rest effect."
+  "text": "Prankster: double your left-most Pokémon's Atk."
+ },
+ {
+  "name": "Baton Pass",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 4,
+  "text": "Sell a friendly Pokémon. Give its stats to a random friendly Pokémon."
+ },
+ {
+  "name": "Dusk Ball",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Discover an Aftermath Pokémon."
+ },
+ {
+  "name": "Odd Keystone",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Psychic",
+  "cost": 2,
+  "text": "Gain ₽2. If you discard this, your maximum ₽ goes up by 2."
+ },
+ {
+  "name": "Lava Cookie",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Fire",
+  "cost": 4,
+  "text": "Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon."
+ },
+ {
+  "name": "Enigma Berry",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2."
  },
  {
   "name": "Rare Candy",
   "badge": 5,
   "kind": "Neutral",
   "type": null,
-  "cost": 3,
-  "text": "Evolve a Pokémon, with no Present (GDD §8.4)."
+  "cost": 1,
+  "text": "Choose a Pokémon. Turn it into a random Pokémon of a higher badge. It keeps its stats."
  },
  {
-  "name": "Master Ball",
-  "badge": 6,
+  "name": "Premier Ball",
+  "badge": 5,
   "kind": "Neutral",
   "type": null,
   "cost": 3,
-  "text": "Discover a Badge 6 Pokémon."
+  "text": "Discover a Debut Pokémon."
+ },
+ {
+  "name": "Itemfinder",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Refresh the Mart with Mart items."
+ },
+ {
+  "name": "Ability Capsule",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Discover a new trainer skill. It replaces your current one."
+ },
+ {
+  "name": "False Swipe",
+  "badge": 5,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 3,
+  "text": "Prankster: set a random enemy Pokémon's HP to 1."
+ },
+ {
+  "name": "Muddy Water",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Water",
+  "cost": 2,
+  "text": "Give your Pokémon +3/+3. Give your Water Pokémon another +3/+3."
  },
  {
   "name": "Exp. Candy XL",
   "badge": 6,
   "kind": "Neutral",
   "type": null,
-  "cost": 3,
-  "text": "Give a friendly Pokémon +10/+10."
+  "cost": 4,
+  "text": "Give your Pokémon +2/+2 twice."
  },
  {
-  "name": "Pearl",
-  "badge": 1,
-  "kind": "Effect",
+  "name": "Cell Battery",
+  "badge": 6,
+  "kind": "Type",
+  "type": "Electric",
+  "cost": 3,
+  "text": "Give your Electric Pokémon \"Rest: gain +2/+2.\""
+ },
+ {
+  "name": "Shiny Charm",
+  "badge": 6,
+  "kind": "Neutral",
   "type": null,
-  "cost": 1,
-  "text": "Gain ₽1."
+  "cost": 5,
+  "text": "Choose a friendly Pokémon of Badge 4 or lower. Make it Shiny."
+ },
+ {
+  "name": "Poké Flute",
+  "badge": 6,
+  "kind": "Neutral",
+  "type": null,
+  "cost": 2,
+  "text": "Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it."
  },
  {
   "name": "Gem Day",

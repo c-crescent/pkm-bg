@@ -1,4 +1,6 @@
-# Mart items rebased on Battlegrounds (0.3 spell list, draft)
+# Mart items rebased on Battlegrounds (0.3 spell list)
+
+> **Built 2026-12-18.** The game reads the list from [items.md](items.md); how the engine reads each item is in its §4.
 
 > Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm follows Electric and does not work on our Dragon bosses (user).
 
@@ -78,7 +80,7 @@
 | Metronome | Tumultuous Growth | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
 | Dire Hit | Weapons Forge | 2 | Get 3 X Attacks. |
 
-### Badge 5 (approved; Itemfinder's slots still open)
+### Badge 5 (approved; Itemfinder fills every Mart slot with items until the next refresh, pending the user)
 
 | Item | Battlegrounds | Cost | Text |
 |---|---|---|---|

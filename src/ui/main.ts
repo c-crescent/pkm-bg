@@ -5,7 +5,7 @@ import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -29,6 +29,8 @@ interface Flow {
   valid: (u: Unit) => boolean;
   /** The target can be skipped (Magnet Pull: play it on its own instead). */
   optional?: string;
+  /** The target can also be a Mart Pokémon ("a Pokémon" items, Gems and aimed Moves). */
+  mart?: (s: ShopSlot) => boolean;
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
@@ -188,7 +190,9 @@ function itemCard(name: string, key: string, cls = '', props: Record<string, unk
   const el = h('div', { class: `card item ${itemClass(d)} ${cls}`, ...props },
     itemArt(name),
     tierGem(d.badge),
-    cost === false ? null : costCoin(cost === true ? d.cost : cost));
+    cost === false ? null : typeof cost === 'number' && cost < 0
+      ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${-cost} instead of ₽` }, `${cost}`) // Explorer Kit
+      : costCoin(cost === true ? d.cost : cost));
   return inspectable(el, key, { detail: { kind: 'item', name }, actions });
 }
 
@@ -1011,7 +1015,7 @@ function burstOpen(from: NonNullable<ReturnType<typeof liftCard>>) {
 
 // ───────────────────────── play flows ─────────────────────────
 function probeUnit(): Unit {
-  return { uid: -1, card: 'Magikarp', atk: 0, hp: 0, shiny: false, kw: [], taught: [], copies: {}, prog: {}, done: {}, temp: { atk: 0, hp: 0, kw: [] } };
+  return { uid: -1, card: '', atk: 0, hp: 0, shiny: false, kw: [], taught: [], copies: {}, prog: {}, done: {}, temp: { atk: 0, hp: 0, kw: [] } };
 }
 
 function startPlay(handIdx: number, pos?: number) {
@@ -1036,25 +1040,30 @@ function startPlay(handIdx: number, pos?: number) {
     if (fx?.target && p.board.some(valid)) steps.push('target');
     return runFlow({ kind: 'unit', handIdx, args: { pos }, steps, label: hc.unit.card, valid });
   }
+  const anyMart = () => p.shop.some(Boolean);
   if (hc.kind === 'gem') {
-    if (!p.board.length) return toast('Play a Pokémon first.');
-    return runFlow({ kind: 'gem', handIdx, args: {}, steps: ['target'], label: 'Gem', valid: () => true });
+    if (!p.board.length && !anyMart()) return toast('No Pokémon to use it on.');
+    return runFlow({ kind: 'gem', handIdx, args: {}, steps: ['target'], label: 'Gem', valid: () => true, mart: () => true });
   }
   if (hc.kind === 'present') return runFlow({ kind: 'item', handIdx, args: {}, steps: [], label: 'Present', valid: () => false });
   if (hc.kind === 'move') {
     const mv = moveOf(hc.from);
-    if (mv.aimed && !p.board.length) return toast('Play a Pokémon first.');
-    return runFlow({ kind: 'item', handIdx, args: {}, steps: mv.aimed ? ['target'] : [], label: mv.name, valid: () => true });
+    if (mv.aimed && !p.board.length && !anyMart()) return toast('No Pokémon to use it on.');
+    return runFlow({ kind: 'item', handIdx, args: {}, steps: mv.aimed ? ['target'] : [], label: mv.name, valid: () => true, mart: mv.aimed ? () => true : undefined });
   }
   const d = item(hc.item);
   if (d.kind === 'Evolution') return toast('Evolution items work automatically: own 2 copies of a Pokémon that uses it.');
   const fx = ITEM_FX[hc.item];
   const ctx = g().ctx(p, probeUnit(), 1);
   const valid = (u: Unit) => !!fx.target && fx.target(ctx, u);
+  const mart = fx.target && fx.mart ? (s: ShopSlot) => g().withMart(p, s, u => valid(u)) : undefined;
   const steps: Step[] = [];
   if (fx.discard1) { if (!others) return toast(`${hc.item} needs another card on your bench to discard.`); steps.push('discard'); }
-  if (fx.target) { if (!p.board.some(valid)) return toast(`No valid target for ${hc.item}.`); steps.push('target'); }
-  runFlow({ kind: 'item', handIdx, args: {}, steps, label: hc.item, valid });
+  if (fx.target) {
+    if (!p.board.some(valid) && !(mart && p.shop.some(s => s && mart(s)))) return toast(`No valid target for ${hc.item}.`);
+    steps.push('target');
+  }
+  runFlow({ kind: 'item', handIdx, args: {}, steps, label: hc.item, valid, mart });
 }
 
 /** What the player is being asked to pick, if anything. */
@@ -1120,12 +1129,21 @@ function flowPick(kind: Step, value: number | null) {
   if (!f.steps.length) finishFlow(f); else render();
 }
 
+/** Picks a Mart Pokémon as the target. */
+function pickMart(slotId: number) {
+  const f = currentFlow();
+  if (!f || f.steps[0] !== 'target' || !f.mart) return;
+  f.args.mart = slotId;
+  f.steps.shift();
+  if (!f.steps.length) finishFlow(f); else render();
+}
+
 function flowBanner(): HTMLElement | null {
   const f = currentFlow();
   if (!f) return null;
   const step = f.steps[0];
   const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: choose a card on your bench to discard.`
-    : `${f.label}: choose a Pokémon on your field.`;
+    : `${f.label}: choose a Pokémon on your field${f.mart ? ' or in the Mart' : ''}.`;
   return h('div', { class: `flow-banner ${step === 'shop' ? 'low' : ''}` }, text,
     step === 'shop' ? h('button', { onclick: () => flowPick('shop', null) }, 'Best one for me') : null,
     step === 'target' && f.optional ? h('button', { onclick: () => flowPick('target', null) }, f.optional) : null,
@@ -1262,7 +1280,9 @@ function endAim(e?: PointerEvent) {
     return;
   }
   const unit = me().board.find(u => hit.dataset.key === `board-${u.uid}`);
+  const slot = hit.closest('.shop') ? me().shop.find(s => s && hit.dataset.deal === `slot-${s.id}`) : undefined;
   if (unit) flowPick('target', unit.uid);
+  else if (slot) pickMart(slot.id);
   else flowPick('discard', [...app.querySelectorAll('.hand .row > .card')].indexOf(hit));
 }
 
@@ -1732,7 +1752,7 @@ function recruitScreen() {
   // With the Pokédex open the shop and board are out of sight, and a Pokémon's question comes first.
   const locked = ui.dex || f?.kind === 'pending';
   // Before the trainer pick there is no skill and nothing in the shop yet.
-  const skill = p.trainer ? trainer(p.trainer) : null;
+  const skill = p.skill ? trainer(p.skill) : null;
   const pinfo = skill ? game.skillInfo(p) : null;
   const frozen = game.isFrozen(p);
 
@@ -1753,10 +1773,10 @@ function recruitScreen() {
       'Reroll ', price === 'recoil' ? h('span', { class: 'recoil' }, '−1 HP') : price === 'free' ? h('span', { class: 'free' }, 'Free') : coin(RULES.rerollCost)),
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
-  const growth = p.trainer === 'Erika' ? game.overgrowth(p) : null;
+  const growth = p.skill === 'Erika' ? game.overgrowth(p) : null;
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
-    skill ? inspectable(skillTile(p.trainer, { usable, onclick: useSkill, tag: growth === null ? null : `${growth}/${RULES.overgrowthGrass}` }),
-      'skill', { detail: { kind: 'trainer', name: p.trainer }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
+    skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth === null ? null : `${growth}/${RULES.overgrowthGrass}` }),
+      'skill', { detail: { kind: 'trainer', name: p.skill }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
       : h('button', { class: 'skill off', disabled: true }, h('span', { class: 'skill-label' }, 'Trainer skill')));
   const youCol = youColumn(youPanel, moneyBar(p));
 
@@ -1770,15 +1790,16 @@ function recruitScreen() {
       goods.map((s, i) => s
         ? pokemonCard({
           name: s.card, atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp,
-          cls: `${step === 'shop' ? 'pickable' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''}`,
+          cls: `${step === 'shop' || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''}`,
           key: `shop-${i}-${s.card}`,
-          info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp] } },
+          info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp],
+            now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: false, kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
           extra: game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s)),
-          props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); } },
+          props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
       items.map((s, i) => s
-        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })) }, undefined, game.itemCost(p, s.item))
+        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })) }, undefined, game.itemBuysWithRecoil(s.item) ? -item(s.item).cost : game.itemCost(p, s.item))
         : unfilled ? h('div', { class: 'card empty item' }) : null),
     ));
 

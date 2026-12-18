@@ -258,7 +258,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Types:** Hawlucha Fighting/Flying, Lucario Fighting/Steel, Iron Hands Fighting/Electric, Virizion Fighting/Grass, Koraidon Fighting/Dragon, Mienfoo Fighting. The rest are Fighting. Croagunk's, Toxicroak's and Okidogi's Poison and Annihilape's Ghost are left out.
 
-**Mart item:** Gem Day: Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP.
+**Item (only Pokémon give it, not a Mart item):** Gem Day: Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP.
 
 **Token:** Mienfoo is a 1/1 Fighting token with Taunt. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 
@@ -289,7 +289,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Marshadow | 4/2 | Strike: get a plain copy of a random enemy Pokémon. | Campfire Shadow (T4, legacy) |
 | 5 | Aegislash | 4/8 | Retaliate (5): summon an Alolan Rattata. It attacks immediately. | Eternal Tycoon (T5, legacy) |
 | 5 | Honchkrow | 4/8 | Whenever a friendly Pokémon with Aftermath is knocked out, your Dark Pokémon have +3 Atk for the rest of the game, wherever they are. | Shackled Shade (T5) |
-| 5 | Darkrai | 5/3 | Aftermath: get a Tomb Turning. | Wintergrasp Ghoul (T5) |
+| 5 | Darkrai | 5/3 | Aftermath: get a Spell Tag. | Wintergrasp Ghoul (T5) |
 | 5 | Hoopa | 8/1 | Sturdy. Aftermath: summon an Alolan Rattata. | Eternal Summoner (T5, legacy) |
 | 6 | Gengar | 6/8 | After a friendly Pokémon comes back through Sturdy, give your right-most Dark Pokémon Atk and HP equal to its Atk. | Snazzy Phantom (T6, legacy) |
 | 6 | Giratina | 4/10 | Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently. | Catacomb Crasher (T6) |
@@ -299,7 +299,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Zubat** is a 1/1 (Battlegrounds' Skeleton). It doesn't evolve, and any card may summon it.
 - **Greavard** is a 2/1 with Sturdy (Battlegrounds' Hand). 3 Greavard evolve into a Houndstone, like Sunkern → Sunflora.
 
-**Mart item:** Tomb Turning: Discover a Dark Pokémon. It's knocked out if you play it this turn.
+**Mart item:** Spell Tag (Battlegrounds' Tomb Turning): Discover a Dark Pokémon. It's knocked out if you play it this turn.
 
 **Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Giratina (Ghost/Dragon) is Dark's Dragon boss; Yveltal is Dark/Flying (Undead/Pirate).
 
