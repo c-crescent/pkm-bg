@@ -617,6 +617,18 @@ describe('the computer player', () => {
     expect(p.hand.filter(h => h.kind === 'move' || h.kind === 'gem').length).toBe(0);
     expect(p.counters.used).toBeGreaterThan(0);
   });
+  it("Cynthia's AI takes Amulet Coin first on turns 1, 2 and 3", () => {
+    const { g } = newGame(5);
+    const p = g.players[1];
+    p.skill = 'Cynthia';
+    for (let t = 1; t <= 3; t++) {
+      expect(g.turn).toBe(t);
+      aiTurn(g, p);
+      expect(p.maxGoldBonus, `turn ${t}`).toBe(t);
+      g.endTurn(aiTurn);
+      if (!p.alive) break;
+    }
+  });
   it('plays one whole game to a winner, conserving pool copies', () => {
     const g = playAiGame(new Game({ seed: 3, humans: 0 }));
     expect(g.phase).toBe('over');

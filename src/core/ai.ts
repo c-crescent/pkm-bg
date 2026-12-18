@@ -194,6 +194,8 @@ function arrange(g: Game, p: Player) {
 export function aiTurn(g: Game, p: Player) {
   resolvePending(g, p);
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
+  // Cynthia's Amulet Coin comes first on turns 1–3, before any buy: the earlier, the longer it pays.
+  if (p.skill === 'Cynthia' && g.turn <= 3 && g.skillInfo(p).usable) g.useSkill(p.id);
   const target = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
   let rerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
@@ -229,9 +231,7 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Trainer skill with leftover gold.
     const pw = g.skillInfo(p);
-    // Cynthia's Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
-    const invest = (p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost)
-      || p.skill === 'Nessa' // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
+    const invest = p.skill === 'Nessa' // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
       || p.skill === 'Maylene' // So are 2 Gems for ₽1.
       || p.skill === 'Bea' // Crossroads costs a buy, and picks the Fighting Pokémon.
       || p.skill === 'Karen' // Sturdy for free, on the best Pokémon without it.
