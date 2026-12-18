@@ -486,6 +486,23 @@ describe('Dark', () => {
     if (sturdy) expect(u.hp).toBe(1);
   });
 
+  it('a Spell Tag knock-out triggers the Pokémon\'s Aftermath', () => {
+    const { g, p } = newGame();
+    const absol = give(g, p, 'Absol');
+    absol.prog.doomed = g.turn;
+    const before = p.darkBuff[0];
+    playNamed(g, p, 'Absol');
+    settle(g);
+    expect(p.board.includes(absol)).toBe(false); // Knocked out…
+    expect(p.darkBuff[0]).toBe(before + 6); // …and its Aftermath gave Dark Pokémon +6 Atk.
+    const darkrai = give(g, p, 'Darkrai');
+    darkrai.prog.doomed = g.turn;
+    const items = p.hand.filter(h => h.kind === 'item').length;
+    playNamed(g, p, 'Darkrai');
+    settle(g);
+    expect(p.hand.filter(h => h.kind === 'item' && h.item === 'Spell Tag').length).toBeGreaterThan(0);
+    expect(p.hand.filter(h => h.kind === 'item').length).toBe(items + 1);
+  });
   it('tokens only appear in combat', () => {
     const { g, p } = newGame();
     const x = put(g, p, 'Gastly');
