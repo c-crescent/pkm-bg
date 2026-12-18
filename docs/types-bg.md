@@ -175,20 +175,20 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 |---|---|---|---|---|
 | 1 | Bulbasaur | 3/3 | After you play another Grass Pokémon, gain +1 HP. | Molten Rock (T1) |
 | 1 | Capsakid | 3/3 | Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game. | Dune Dweller (T1) |
-| 2 | Foongus | 4/3 | Runaway: give your Pokémon +1 Atk. Improve your future Ballers. | Fire Baller (T2) |
-| 2 | Snover | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Ballers. | Snow Baller (T2) |
+| 2 | Deerling (Summer Form) | 4/3 | Runaway: give your Pokémon +1 Atk. Improve your future Ballers. | Fire Baller (T2) |
+| 2 | Deerling (Winter Form) | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Ballers. | Snow Baller (T2) |
 | 2 | Sunflora | 3/3 | Runaway: get a Sunkern. | Sellemental (T2) |
 | 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
 | 3 | Ferroseed | 5/6 | Magnetic. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
 | 3 | Maractus | 3/2 | Send Out: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
 | 3 | Kartana | 6/3 | After this attacks and knocks out a Pokémon, deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
-| 4 | Amoonguss | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
+| 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
 | 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
 | 4 | Petilil | 4/5 | Send Out: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
 | 4 | Comfey | 2/2 | Send Out: get a random Grass Pokémon. | Tavern Tempest (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
 | 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
-| 5 | Abomasnow | 3/6 | Training (spend 7 money): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
+| 5 | Zarude | 3/6 | Training (spend 7 money): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
 | 5 | Ferrothorn | 5/6 | Follow Me. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
 | 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
 | 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |
@@ -197,10 +197,10 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Token:** Sunkern is a 3/3 Grass token (Battlegrounds' Water Droplet; it was 1/1). 3 Sunkern still evolve into a Sunflora.
 
-**Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Foongus → Amoonguss; Snover → Abomasnow; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss.
+**Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Deerling (Summer or Winter Form) → Sawsbuck; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss.
 
 **Open:**
-1. **Ballers** improve by +1 per sale (user). They should be one family of their own (user); being reworked.
+1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. Deerling and Sawsbuck are Normal/Grass.
 2. **Shaymin repeats** every 3 Grass Pokémon (user).
 3. **Magnetic is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
 4. **Sunkern's other rules** (sells for 1, no Mart buffs) are from the type rework and wait for review.
