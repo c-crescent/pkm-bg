@@ -8,6 +8,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 2. **Builds, not a fixed type:** each build has a set of core cards. The AI doesn't commit to its trainer's type up front. Once it has found a build's core cards, it commits to that build. Most types have 2 builds; the user lists them, one type at a time, starting with Fire.
    **Before it has a build, the AI plays for tempo:** it buys the cards that give the most stats for the ₽, and it is willing to roll past, or sell, cards that don't help.
    **Leaning and pivoting:** most builds have core cards from Badge 5, so the AI doesn't wait for a full build to act on it. It plays toward the build it is furthest along, so those cards score higher, but it pivots if it finds all the core cards of another build. An earlier stage counts toward its line (Darumaka toward Darmanitan).
+   **Copies of core cards:** many builds want several copies of a core card on the field (several Palkia or Wishiwashi). The AI values a second copy of a core card instead of treating it as a duplicate, and it is happy to triple: a third copy of a final becomes a Shiny, which doubles its numbers.
 3. **Measuring:** running AI games for `ai-duel` is allowed (about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
