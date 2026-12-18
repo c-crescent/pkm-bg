@@ -215,14 +215,14 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 |---|---|---|---|---|
 | 1 | Bulbasaur | 3/3 | After you play another Grass Pokémon, gain +1 HP. | Molten Rock (T1) |
 | 1 | Capsakid | 3/3 | Debut: Grass Pokémon in the Mart have +1/+1 for the rest of the game. | Dune Dweller (T1) |
-| 2 | Deerling (Summer Form) | 4/3 | Runaway: give your Pokémon +1 Atk. Improve your future Ballers. | Fire Baller (T2) |
-| 2 | Deerling (Winter Form) | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Ballers. | Snow Baller (T2) |
+| 2 | Deerling (Summer Form) | 4/3 | Runaway: give your Pokémon +1 Atk. Improve your future Deerling and Sawsbuck. | Fire Baller (T2) |
+| 2 | Deerling (Winter Form) | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Deerling and Sawsbuck. | Snow Baller (T2) |
 | 2 | Sunflora | 3/3 | Runaway: get a Sunkern. | Sellemental (T2) |
 | 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
 | 3 | Ferroseed | 5/6 | Magnet Pull. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
 | 3 | Maractus | 3/2 | Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
 | 3 | Kartana | 6/3 | Moxie: deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
-| 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
+| 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Deerling and Sawsbuck. | Air Baller (T4) |
 | 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
 | 4 | Petilil | 4/5 | Debut: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
 | 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
