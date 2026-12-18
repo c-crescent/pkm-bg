@@ -141,7 +141,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Follow Me. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
 | 1 | Totodile | 1/4 | Move: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
 | 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Thaumaturgist (T2) |
-| 2 | Shellder | 4/3 | Debut: get a Coin. | Shell Collector (T2) |
+| 2 | Shellder | 4/3 | Debut: get a Pearl. | Shell Collector (T2) |
 | 2 | Wailmer | 2/5 | The first Move used on this each turn is permanent. | Lava Lurker (T2) |
 | 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
 | 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
@@ -163,7 +163,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
 **Open:**
-1. **Coin** (Battlegrounds' Tavern Coin: "gain ₽1") needs a Pokémon item name.
+1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
 2. **Deep Blues** ("give a Pokémon +2/+2 until next turn; improve your future Deep Blues") doesn't say by how much it improves. +1/+1 is a guess.
 3. **Natural Blessing** is a Battlegrounds Tavern spell: "choose a Pokémon; give all Pokémon that share a type with it +2/+2".
 4. **"Improved by every 3 spells"** doesn't say by how much. +1/+1 each time is a guess (Thaumaturgist, Showy Cyclist, Groundbreaker).
