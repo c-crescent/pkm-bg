@@ -167,7 +167,9 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 **Done when:** in `ai-duel`, every trainer places at least as well with the new AI as with the baseline, and none does worse. Then rewrite the combo sections of `scripts/balance.ts` and do the balance run.
 
-**Not in this pass:** Easy and Hard AI, searching ahead over moves, and the trainer-preference list for picking a trainer. During sims, picks stay random so every trainer gets an even sample.
+**Not in this pass:** Easy and Hard AI, and searching ahead over moves.
+
+**The AI always picks its trainer at random** (user, 2026-12-18), in sims and in real games alike. There is no trainer-preference list.
 
 ## Open
 

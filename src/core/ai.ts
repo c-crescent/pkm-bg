@@ -295,7 +295,7 @@ function aiDiscard(g: Game, p: Player): number | null {
 
 /** Picks a trainer for an AI, from 4 of those still free. Anyone who should choose first must have picked by now. */
 export function aiPickTrainer(g: Game, pid: number) {
-  // Picks at random: the last strength ranking was measured before the type rework, so it no longer holds.
+  // Always at random (user, 2026-12-18): no trainer-preference list, in sims or real games.
   if (!g.offers[pid].length) g.offers[pid] = g.rng.sample(g.freeTrainers(), 4);
   const choice = g.rng.pick(g.offers[pid])!;
   g.pickTrainer(pid, choice);

@@ -33,5 +33,5 @@ For each trainer: pick a direction, draft the text, lock it, then update `docs/G
 - [ ] 12. Skyla (Flying): *Tailwind*
 
 ## After all of them
-- [ ] Update the AI's trainer preference list (`aiPickTrainer`)
+- [x] ~~Update the AI's trainer preference list~~: the AI always picks at random (user, 2026-12-18)
 - [ ] `npm run balance` and set armor from the results
