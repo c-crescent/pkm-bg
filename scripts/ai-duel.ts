@@ -21,6 +21,8 @@ const side = { new: blank(), base: blank() };
 const byTrainer = new Map<string, { new: Tally; base: Tally }>();
 const add = (t: Tally, place: number) => { t.n++; t.sum += place; if (place === 1) t.wins++; if (place <= 4) t.top4++; };
 let turns = 0, games = 0;
+/** The new AI's ₽ left at the end of its turns 11–14 (lost), and its hand size at the end of every turn. */
+const late = { n: 0, gold: 0 }, hand = { n: 0, size: 0 };
 /** The new AI's build at the end of each game: committed or leaning, and its average placement. */
 const builds = new Map<string, { n: number; sum: number }>();
 
@@ -29,7 +31,15 @@ for (let i = 0; i < pairs; i++) {
     const g = new Game({ seed: seed0 + i, humans: 0 });
     for (const p of g.players) aiPickTrainer(g, p.id);
     const isNew = (p: Player) => (p.id < 4) === newFirst;
-    for (let t = 0; t < 60 && g.phase === 'recruit'; t++) g.endTurn((g2, p) => (isNew(p) ? aiTurn : baseTurn)(g2, p));
+    for (let t = 0; t < 60 && g.phase === 'recruit'; t++) {
+      g.endTurn((g2, p) => {
+        if (!isNew(p)) return baseTurn(g2, p);
+        aiTurn(g2, p);
+        if (g2 !== g || !p.alive) return; // Trial turns run in forks.
+        hand.n++; hand.size += p.hand.length;
+        if (g2.turn >= 11 && g2.turn <= 14) { late.n++; late.gold += p.gold; }
+      });
+    }
     turns += g.turn; games++;
     for (const p of g.players) {
       const k = isNew(p) ? 'new' : 'base';
@@ -49,6 +59,7 @@ for (let i = 0; i < pairs; i++) {
 const avg = (t: Tally) => (t.n ? t.sum / t.n : NaN);
 const f = (x: number) => (Number.isNaN(x) ? '  –  ' : x.toFixed(2));
 console.log(`${games} games (${pairs} seeds × 2), avg ${(turns / games).toFixed(1)} turns, ${((Date.now() - t0) / games).toFixed(0)} ms/game\n`);
+console.log(`New AI: ₽ left a turn on turns 11–14 ${(late.gold / Math.max(1, late.n)).toFixed(2)}, hand at the end of a turn ${(hand.size / Math.max(1, hand.n)).toFixed(1)} cards\n`);
 console.log(`Overall      new ${f(avg(side.new))} (wins ${side.new.wins}, top 4 ${(100 * side.new.top4 / side.new.n).toFixed(0)}%)   baseline ${f(avg(side.base))} (wins ${side.base.wins}, top 4 ${(100 * side.base.top4 / side.base.n).toFixed(0)}%)\n`);
 console.log('Trainer        games   new   base   diff (negative = new AI places better)');
 const rows = [...byTrainer.entries()].map(([name, t]) => ({ name, t, d: avg(t.new) - avg(t.base) })).sort((a, b) => a.d - b.d);

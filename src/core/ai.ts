@@ -170,6 +170,102 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   return s + buildValue(g, p, u.card, true);
 }
 
+// ───────────── The cycle slot (docs/ai-plan.md, Pass 3) ─────────────
+
+/** The field keeps 6 Pokémon for combat; slot 7 cycles cards out of the hand, and is filled right before combat. */
+const KEEP = RULES.boardSize - 1;
+/** The Pokémon in the cycle slot, while the field holds 7: the one played there last, else the weakest. */
+function slotUnit(g: Game, p: Player): Unit | undefined {
+  if (p.board.length < RULES.boardSize) return undefined;
+  return p.board.find(u => u.uid === p.counters.aiCycle) ?? [...p.board].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+}
+/** The Pokémon kept for combat: the field without the cycle slot. */
+function keepers(g: Game, p: Player): Unit[] {
+  const s = slotUnit(g, p);
+  return p.board.filter(u => u !== s);
+}
+const worstKeeper = (g: Game, p: Player) => [...keepers(g, p)].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+const keepersFull = (g: Game, p: Player) => keepers(g, p).length >= KEEP;
+
+/** Cards whose worth is what they do when played or sold, not their body. */
+const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
+/**
+ * What playing a Pokémon in the cycle slot and selling it is worth (0: not a cycle card): its Debut, Choose One or
+ * Runaway, the plays a build or trainer counts, and the sale.
+ */
+function cycleValue(g: Game, p: Player, name: string): number {
+  const top = planOf(g, p);
+  const lean = !!top && (top.done || top.progress >= 0.5);
+  let v = 0;
+  if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Drampa') ? 1.6 : 1);
+  if (name === 'Maractus' && top?.build.type === 'Grass') v += 6;
+  if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
+  if (lean && ((top.build.id === 'palkia' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
+  if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
+  if (name === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost') v += 5;
+  if (!v) return 0;
+  return v + (p.skill === 'Lusamine' ? 2 : 1);
+}
+/** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
+function cycles(g: Game, p: Player, u: Unit): boolean {
+  if (u.shiny || card(u.card).special || holdBack(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
+  const build = cycleFodder(g, p, u) || u.card === 'Maractus';
+  if (!build && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
+  const top = planOf(g, p);
+  if (!build && top && coreCards(top.build).has(u.card)) return false;
+  return true;
+}
+/** Spare Pokémon the hand keeps for swaps and for the slot before combat; past these, dead cards are cycled for ₽1. */
+const SPARE_HAND = 2;
+
+/** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
+function nextCycle(g: Game, p: Player): Unit | undefined {
+  const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u));
+  const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  if (worth.length) return worth[0].u;
+  const spares = g.readyUnits(p).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g));
+  return spares.slice(SPARE_HAND).reverse().find(u => units.includes(u));
+}
+
+/**
+ * Whether the slot may be emptied for `c`: free, or holding a card cycled this turn, or a Pokémon (placed for the
+ * last fight) worth less to the fight, over the best spare left in the hand, than cycling `c` is worth.
+ */
+function slotFree(g: Game, p: Player, c: Unit): boolean {
+  const o = slotUnit(g, p);
+  if (!o || p.turn[`aiCycled${o.uid}`]) return true;
+  const spare = g.readyUnits(p).filter(u => u !== c).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
+  const loss = unitScore(p, o, g) - (spare ? unitScore(p, spare, g) : 0);
+  return Math.max(1, cycleValue(g, p, c.card)) > loss;
+}
+
+/** Plays a hand Pokémon into the cycle slot, selling what is there first. */
+function playInSlot(g: Game, p: Player, u: Unit, cycled = true): boolean {
+  if (p.board.length >= RULES.boardSize) {
+    const s = slotUnit(g, p);
+    if (!s || !g.sell(p.id, s.uid).ok) return false;
+    resolvePending(g, p);
+  }
+  const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === u);
+  if (i < 0 || !g.play(p.id, i, playArgsFor(g, p, u)).ok) return false;
+  p.counters.aiCycle = u.uid;
+  if (cycled) p.turn[`aiCycled${u.uid}`] = 1;
+  return true;
+}
+
+/** Right before combat: the slot gets the best spare Pokémon for the fight (counters for the next opponent count). */
+function fillSlot(g: Game, p: Player) {
+  if (p.board.length < KEEP) return;
+  resolvePending(g, p);
+  const best = g.readyUnits(p).filter(u => safeRecoil(p, recoilToPlay(p, u.card)) && !holdBack(g, p, u))
+    .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
+  if (!best) return;
+  const s = slotUnit(g, p);
+  if (s && unitScore(p, s, g) >= unitScore(p, best, g)) return;
+  playInSlot(g, p, best, false);
+  resolvePending(g, p);
+}
+
 function itemScore(g: Game, p: Player, name: string): number {
   const d = item(name);
   const fx = ITEM_FX[name];
@@ -315,16 +411,24 @@ function playHand(g: Game, p: Player): boolean {
     units.sort((a, b) => unitScore(p, b.h.unit, g) - unitScore(p, a.h.unit, g));
     const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
     if (top) {
-      if (p.board.length < RULES.boardSize || g.magnetTargets(p, top.h.unit).length) {
+      if (!keepersFull(g, p) || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
-        const worst = [...p.board].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+        const worst = worstKeeper(g, p);
         if (worst && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(p), (f, fp) => trySwap(f, fp, top.i))) {
           g.sell(p.id, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
         }
       }
+    }
+    // The cycle slot: a cycle card (or a dead one) is played there; it is sold when the slot is next needed.
+    if (keepersFull(g, p)) {
+      const c = nextCycle(g, p);
+      if (c && slotFree(g, p, c) && playInSlot(g, p, c)) { acted = true; continue; }
+      // Nothing to cycle: the best spare takes the slot now, so it gets this turn's buffs too.
+      const s = slotUnit(g, p);
+      if (!c && top && (!s || unitScore(p, top.h.unit, g) > unitScore(p, s, g)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
     }
     // TMs: free, and gone at the end of the turn.
     const mi = p.hand.findIndex(h => h.kind === 'move');
@@ -578,11 +682,11 @@ function currentPower(g: Game, p: Player, foes: Player[]): number {
   return v;
 }
 
-/** In a fork: sells the weakest Pokémon and plays the hand Pokémon at `hand`. */
-function trySwap(f: Game, fp: Player, hand: number): boolean {
+/** In a fork: sells the weakest Pokémon kept for combat (of the whole field with `any`) and plays the hand Pokémon at `hand`. */
+function trySwap(f: Game, fp: Player, hand: number, any = false): boolean {
   const h = fp.hand[hand];
   if (h?.kind !== 'unit') return false;
-  const worst = [...fp.board].sort((a, b) => unitScore(fp, a, f) - unitScore(fp, b, f))[0];
+  const worst = any ? [...fp.board].sort((a, b) => unitScore(fp, a, f) - unitScore(fp, b, f))[0] : worstKeeper(f, fp);
   if (!worst || !f.sell(fp.id, worst.uid).ok) return false;
   const i = fp.hand.indexOf(h);
   return f.play(fp.id, i, playArgsFor(f, fp, h.unit)).ok;
@@ -654,6 +758,7 @@ export function aiTurn(g: Game, p: Player) {
     // An empty field takes a Pokémon first.
     if (!p.board.length && !g.readyUnits(p).length && affordable.some(o => o.kind === 'unit')) affordable.splice(0, affordable.length, ...affordable.filter(o => o.kind === 'unit'));
     if (starfire(g, p, opts)) { if (!p.alive) return; continue; }
+    // Buying counts slot 7 as an ordinary slot: a Pokémon that beats the weakest of all 7 goes into it before combat.
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
@@ -664,8 +769,9 @@ export function aiTurn(g: Game, p: Player) {
     const replaces = (o: (typeof opts)[number]) => {
       const base = o.score - worst - replaceMargin(p);
       if (Math.abs(base) > 12) return base > 0;
-      return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1));
+      return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
+    // Cycle cards aren't bought for the slot: that measured worse (3.59 against 3.47, ai-duel seeds 1–100).
     const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
@@ -697,6 +803,9 @@ export function aiTurn(g: Game, p: Player) {
   }
   playHand(g, p);
   resolvePending(g, p);
+  fillSlot(g, p);
+  // What its Debut gave (items, Gems) is used too.
+  if (playHand(g, p)) fillSlot(g, p);
   arrange(g, p);
   if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);
   // Karen's Sturdy is free: last, once the field is in order.

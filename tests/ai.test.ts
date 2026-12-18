@@ -3,6 +3,7 @@ import { BUILDS, TYPE_HELPERS, buildStates, earlier } from '../src/core/ai-build
 import { aiTurn, cardScore, nextFoe, planOf, unitScore } from '../src/core/ai';
 import { ITEMS, isCard } from '../src/core/data';
 import { newGame, put } from './helpers';
+import type { Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
   it('names only real cards and items', () => {
@@ -86,6 +87,54 @@ describe('AI spending', () => {
     p.itemShop = []; // Only Pokémon to buy.
     aiTurn(g, p);
     expect(p.hand.filter(h => h.kind === 'unit').length).toBe(0);
+  });
+});
+
+describe('AI cycle slot (docs/ai-plan.md, Pass 3)', () => {
+  const six = ['Regigigas', 'Kyogre', 'Palkia', 'Giratina', 'Yveltal', 'Ho-Oh'];
+  const setup = (hand: string[]) => {
+    const { g, p } = newGame(1);
+    p.human = false;
+    for (const n of six) put(g, p, n);
+    p.gold = 0;
+    p.shop = []; p.itemShop = [];
+    for (const n of hand) p.hand.push({ kind: 'unit', unit: g.newUnit(n) });
+    return { g, p };
+  };
+  const field = (p: Player) => p.board.map(u => u.card);
+
+  it('plays cycle cards through slot 7 and sells each when the next needs the slot', () => {
+    const { g, p } = setup(['Snorlax', 'Litleo']);
+    const gold = p.gold;
+    aiTurn(g, p);
+    expect(p.board.length).toBe(7);
+    for (const n of six) expect(field(p)).toContain(n);
+    expect(p.hand.some(h => h.kind === 'unit')).toBe(false);
+    expect(p.gold).toBeGreaterThanOrEqual(gold + 1); // the first one was sold for ₽1
+  });
+
+  it('fills the slot right before combat, and keeps the 6', () => {
+    const { g, p } = setup(['Zangoose']);
+    aiTurn(g, p);
+    expect(p.board.length).toBe(7);
+    expect(field(p)).toContain('Zangoose');
+    for (const n of six) expect(field(p)).toContain(n);
+  });
+
+  it("doesn't cycle a copy toward a triple, or a Shiny", () => {
+    const { g, p } = setup(['Snorlax', 'Snorlax']);
+    p.hand.push({ kind: 'unit', unit: g.newUnit('Litleo', { shiny: true }) });
+    aiTurn(g, p);
+    // One goes into the slot before combat; none is sold, and the others stay in the hand.
+    expect(p.board.length).toBe(7);
+    expect(g.handUnits(p).length).toBe(2);
+    expect(p.log.some(l => l.includes('Sold'))).toBe(false);
+  });
+  it('uses the items a Debut gives right before combat', () => {
+    const { g, p } = setup(['Snorlax']);
+    aiTurn(g, p);
+    expect(field(p)).toContain('Snorlax');
+    expect(p.hand.some(h => h.kind === 'item' && h.item === 'Poké Doll')).toBe(false);
   });
 });
 

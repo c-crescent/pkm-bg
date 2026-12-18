@@ -219,6 +219,60 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 - [ ] Trial fights for more decisions: close buys, item and Gem targets.
 - [ ] Maybe a Hard difficulty (GDD §9) with more trial fights and rerolls.
 
+## Pass 3: the cycle slot (built 2026-12-18)
+
+**Asked (user, 2026-12-18):** while buying, the AI always keeps one field slot free, a **cycle slot**, used to cycle cards out of the hand: play a Pokémon there, take its effect, sell it. Right before combat it fills the slot, so it still fights with 7.
+
+**Why:** today the AI fills all 7 slots, then the hand clogs. Every play after that needs a swap (sell the weakest, play the new one), and a swap has to beat a field Pokémon, so cards that are only worth their Debut or their sale (Shellder, Snorlax, Maractus, Deerling, Celebi) rarely get played. Pass 2 found ₽1.3–1.8 a turn lost on turns 11–14 to hands full of Pokémon the AI can't play, and listed it as **still lost**. A free slot makes a play cost nothing on the field.
+
+### How it plays
+
+1. **The field holds 6** (user, 2026-12-18). As soon as 6 Pokémon are on the field, slot 7 is the cycle slot. Before that, every slot is an ordinary one, as now. No build needs 7 keepers, so there are no exceptions.
+2. **A cycle play:** play the Pokémon in the cycle slot, resolve its Debut or Choose One, then sell it at once (₽1 back, and its Runaway fires). The slot is free again for the next one.
+3. **The slot is filled right before combat** (user, 2026-12-18), so the AI always fights with 7. As the last play of the turn, the best spare Pokémon in the hand goes into it: a counter for the next opponent (Zangoose, Bouffalant, Silvally), else the one that adds the most to the fight. Next turn it is sold when the slot is needed (₽1 back), or kept there if nothing needs cycling.
+4. **Overflow fills to 7 the same way:** its summons find the field full in combat, which is where Giratina and Doublade trigger, so it needs no rule of its own.
+5. **The 6 are kept for combat.** Playing from the hand compares against the 6 field Pokémon only. A Pokémon that beats the weakest of the 6 replaces it (the swap rules from Pass 2, trial fights included); the Pokémon in the cycle slot is never counted as one of the 6.
+6. **Buying counts slot 7 as an ordinary slot:** a Pokémon that beats the weakest of all 7 is worth buying, and goes into the slot. Comparing buys against the 6 only meant the slot often had nothing to fill it (seeds 101–200: 3.65 against 3.54).
+7. **When nothing needs cycling, the best spare takes the slot at once,** not at the end of the turn, so it gets the turn's buffs too (3.59 → 3.54 on seeds 101–200).
+8. **A Pokémon placed for the last fight is sold for a cycle card only when that's worth more** than what the fight loses (its score over the best spare left in the hand). A card cycled this turn is always free to go.
+
+### What goes through it
+
+In order, each time the AI has the ₽ and the slot is free:
+
+- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Palkia's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Litleo, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Drampa and Castform make them worth more.
+- **Build plays that count a Pokémon played:** Palkia and Surge (Venusaur) grow on every Water or Grass Pokémon played; Erika's discount counts Grass plays; Lusamine gets ₽1 back for each sale.
+- **Dead hand cards:** Pokémon that won't make the 6 (a Discover or Flame Charge Pokémon that scores below the weakest field Pokémon) are played and sold, for ₽1, rather than left in the hand. This fixes Pass 2's **still lost** item.
+
+Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand), core cards of the top build, and Spiritomb or Spinda with no Sturdy target (held back, as now).
+
+### In the code (`src/core/ai.ts`)
+
+- `keepers` and `keepersFull`: the field without the cycle slot, full at 6. `playHand` compares swaps against them.
+- `slotUnit`: the Pokémon in the slot, tracked as `counters.aiCycle` (the one played there last), else the weakest of the 7.
+- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Drampa), Maractus on Grass, Deerling for Bucks, Water for Palkia and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
+- `playHand` cycles after the ordinary plays: the best cycle card, else a dead card past the 2 best spares (`SPARE_HAND`).
+- `fillSlot` at the end of the turn, then the hand is played once more for what a Debut gave.
+- **Not built:** buying cycle cards from the Mart for the slot. It measured worse (seeds 1–100: 3.59 against 3.47 without it).
+- Counters (step 4b) are part of `unitScore`, so a Zangoose against big Pokémon is the spare that fills the slot.
+
+### Measured (`ai-duel`, 200 games a run)
+
+`ai-duel` now also prints the new AI's ₽ left a turn on turns 11–14 and its hand size at the end of a turn.
+
+| | Seeds 1–100 | Seeds 101–200 | Wins (of 200) | ₽ left, turns 11–14 | Hand at the end of a turn |
+|---|---|---|---|---|---|
+| Before (today's AI, after the Shiny changes) | 3.46 | 3.54 | 166 / 171 | 0.71 / 0.72 | 1.2 |
+| Cycle slot, as built | 3.50 | 3.54 | 180 / 172 | 0.66 / 0.71 | 0.8 |
+| First try, buying cycle cards from the Mart | 3.59 | – | 173 | – | – |
+| No Mart buys, swaps and buys against the 6 | 3.47 | 3.65 | 183 / 176 | 0.88 / 0.87 | 0.4–0.5 |
+| The same, cycling only dead cards (no effect cards) | 3.44 | – | 184 | 0.98 | 0.5 |
+| The same, slot empty in combat (6 fight) | 3.58 | – | 174 | 0.62 | 0.8 |
+
+**Result:** average placement is unchanged (within noise on both seed sets), first places are up (180 and 172 against 166 and 171), and the hand holds less. Fighting with 6 is clearly worse, so the slot is filled before combat. Cycling effect cards or not made no measurable difference.
+
+**Settled (user, 2026-12-18):** 7 in combat, the slot filled right before the fight; Overflow needs no exception; the slot starts as soon as the field reaches 6.
+
 ## Open
 
 - **Builds and their core cards:** all six types are done (2026-12-18); the plan is ready to build, starting with step 1.
