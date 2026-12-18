@@ -192,7 +192,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Ferrothorn | 5/6 | Follow Me. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
 | 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
 | 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |
-| 6 | Shaymin | 3/9 | After you play 3 Grass Pokémon, gain the Atk and HP of the Mart Pokémon with the most HP. | Unbound Tempest (T6) |
+| 6 | Shaymin | 3/9 | After every 3 Grass Pokémon you play, gain the Atk and HP of the Mart Pokémon with the most HP. | Unbound Tempest (T6) |
 | 6 | Ogerpon | 8/8 | Stalwart. Can triple with any Grass Pokémon. | Elemental of Surprise (T6) |
 
 **Token:** Sunkern is a 3/3 Grass token (Battlegrounds' Water Droplet; it was 1/1). 3 Sunkern still evolve into a Sunflora.
@@ -200,7 +200,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Foongus → Amoonguss; Snover → Abomasnow; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss.
 
 **Open:**
-1. **Ballers** are Foongus, Snover and Amoonguss. Battlegrounds doesn't say how much "improve your future Ballers" adds; +1 per sale is a guess, and the family needs a Pokémon name.
-2. **Shaymin:** whether "after you play 3 Grass Pokémon" repeats every 3 or happens once.
-3. **Magnetic** (Ferroseed) belongs to Steel, which isn't designed yet.
+1. **Ballers** improve by +1 per sale (user). They should be one family of their own (user); being reworked.
+2. **Shaymin repeats** every 3 Grass Pokémon (user).
+3. **Magnetic is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
 4. **Sunkern's other rules** (sells for 1, no Mart buffs) are from the type rework and wait for review.
