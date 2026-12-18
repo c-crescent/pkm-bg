@@ -1259,8 +1259,9 @@ export class Game {
       case 'Mystery Gift':
         c.choose('Mystery Gift', ['Discover a Pokémon of your badge', 'Discover a Mart item of your badge'], i => {
           if (!i) return this.discover(p, 'pokemon', { badge: p.badge }, 'Mystery Gift: Discover a Pokémon');
-          const names = this.martItems(p, false, true);
-          this.discover(p, 'item', { names: names.length ? names : this.martItems(p) }, 'Mystery Gift: Discover a Mart item');
+          // Never itself (Mystery Gift is Badge 5, so at Badge 5 it would be one of its own options).
+          const names = this.martItems(p, false, true).filter(n => n !== 'Mystery Gift');
+          this.discover(p, 'item', { names: names.length ? names : this.martItems(p), not: ['Mystery Gift'] }, 'Mystery Gift: Discover a Mart item');
         });
         break;
       case 'Baton Pass': {
@@ -1556,7 +1557,7 @@ export class Game {
 
   discover(p: Player, kind: 'pokemon' | 'item', f: Filter, title: string, after?: (name: string) => void) {
     if (kind === 'item') {
-      const options = this.rng.sample(f.names ?? this.martItems(p), 3);
+      const options = this.rng.sample((f.names ?? this.martItems(p)).filter(n => !f.not?.includes(n)), 3);
       p.pending.push({
         kind: 'discover', what: 'item', title, options,
         resolve: i => { this.addToHand(p, { kind: 'item', item: options[i] ?? options[0], id: this.newId() }); this.checkEvolutions(p); },

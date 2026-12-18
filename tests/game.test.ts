@@ -262,6 +262,17 @@ describe('Fire', () => {
       }
     }
   });
+  it('Mystery Gift never Discovers a Mystery Gift', () => {
+    const { g, p } = newGame();
+    p.badge = 5;
+    for (let i = 0; i < 40; i++) {
+      use(g, p, 'Mystery Gift');
+      g.choose(0, 1);
+      const pd = p.pending.shift();
+      expect(pd?.kind === 'discover' && pd.options.length > 0).toBe(true);
+      expect(pd?.kind === 'discover' && pd.options).not.toContain('Mystery Gift');
+    }
+  });
   it('End of Turn (Rest) runs as the Mart phase ends, before the fights, and closes the Mart', () => {
     const { g, p } = newGame();
     const u = put(g, p, 'Passimian');

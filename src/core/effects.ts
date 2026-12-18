@@ -47,7 +47,7 @@ export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'run
  */
 export type ExtraKind = TriggerKind | 'use' | 'combatUse';
 
-/** `not`: cards left out (a Pokémon's Discover never offers a copy of itself). */
+/** `not`: cards or items left out (a Discover never offers a copy of the card or item doing it). */
 export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; not?: string[]; bonus?: [number, number] }
 
 export interface Ctx {
