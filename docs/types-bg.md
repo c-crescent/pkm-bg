@@ -105,7 +105,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
 - **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one; the post-MVP types' cards come later. Stats copy the originals from their own tiers.
-- **Dragon is a type, just never a rolled one** (user), so Normal/Dragon Pokémon (Drampa, Cyclizar) are fine in Normal. Whether other dual types fit Normal is **to be judged later** (user): Meloetta (Normal/Psychic) was rejected, but Indeedee and Oranguru (Psychic), and Farfetch'd and Chatot (Flying), stay for now (user, 2026-12-18).
+- **Dragon is a type, just never a rolled one** (user), so Normal/Dragon Pokémon (Drampa, Cyclizar) are fine in Normal. Other dual types **fit Normal too** (user, 2026-12-18): Indeedee and Oranguru (Psychic), and Farfetch'd and Chatot (Flying), stay. Meloetta (Normal/Psychic) was rejected on its own merits.
 
 ## Fire (Demons, draft)
 

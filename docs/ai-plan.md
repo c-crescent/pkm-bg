@@ -172,4 +172,4 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 ## Open
 
 - **Builds and their core cards:** all six types are done (2026-12-18); the plan is ready to build, starting with step 1.
-- **Spinda on an Alolan Rattata without Sturdy** (Eternal): not yet answered. Until then the AI holds Spinda back, as with any Pokémon without Sturdy. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Spinda on an Alolan Rattata without Sturdy** (Eternal): no, too low value (user, 2026-12-18). The AI holds Spinda back, as with any Pokémon without Sturdy. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
