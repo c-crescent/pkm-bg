@@ -113,6 +113,25 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **How it plays:** generate Gems and use them on Lucario, which passes each one on to another Pokémon.
 - **Helpers:** Iron Hands (₽2 once a turn when a Gem lands on it). Gem generation: Riolu, Hawlucha, Mankey, Machoke, Miltank, Gurdurr, Maylene's skill. Several Gems at once: Virizion, Expert Belt. Repeats: Drampa (Riolu, Virizion, Timburr). Off-type: Feraligatr (+2/+2 per Gem from the hand). Economy: Throh.
 
+### Dark (2026-12-18)
+
+**Overflow**
+- **Core:** Giratina, Ditto, and summon cards.
+- **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Giratina), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
+- **Summon cards:** Houndour (2 Zubat) and Houndoom (3 Zubat), Houndstone (a Greavard), Hoopa and Aegislash (Alolan Rattata); off-type Mienshao (2 Mienfoo); Zinnia's skill.
+- **Helpers:** Doublade (+12/+12 to the Pokémon with the most HP per overflow). Ditto doubles every summoning Aftermath. Sturdy, so a summoner dies twice: Haunter's Aftermath, Karen's skill (Hoopa and Honedge have it already).
+
+**Attack scaling**
+- **Core:** Absol, plus any card that scales Dark Atk: Murkrow and Honchkrow (Murkrow line).
+- **How it plays:** raise every Dark Pokémon's Atk for the rest of the game. Absol gives +3, or +6 if it's knocked out outside combat.
+- **Knocking out outside combat** (Absol's +6): Spiritomb, Spinda, Agatha's skill, Spell Tag (Discovered Pokémon is knocked out if played this turn), Darkrai (a Spell Tag).
+- **Helpers:** Yveltal (strong: its Strike gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Ditto (Absol's Aftermath twice). Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
+
+**Eternal**
+- **Core:** Alolan Rattata (many), Hoopa, Aegislash (Honedge line).
+- **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
+- **Helpers:** knocking out a Rattata outside combat: Spiritomb, Spinda (also gets a plain copy back), Agatha's skill. Ditto (Hoopa's Aftermath twice). Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Giratina when the field is full.
+
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
@@ -140,4 +159,4 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: Fire, Water, Grass and Fighting are done; Dark is next, then Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: Fire, Water, Grass, Fighting and Dark are done; Normal is next. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
