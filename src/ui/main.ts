@@ -6,7 +6,7 @@ import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText } from '../core/shiny';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -36,7 +36,7 @@ interface Flow {
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
-  | { kind: 'card'; name: string; bonus?: [number, number]; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
+  | { kind: 'card'; name: string; bonus?: [number, number]; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
   | { kind: 'move'; from: string; m: number; lvl?: number }
@@ -240,8 +240,13 @@ function boxDoors(boxed?: number) {
 function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false) {
   const tr = CARD_FX[u.card]?.training;
   const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`) : null;
-  return pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog] });
+  const el = pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog] });
+  if (where === 'board') el.append(gemChip(u.gems) ?? '');
+  return el;
 }
+/** While Expert Belt is aimed, the field and the Mart show what there is to take. */
+const gemChip = (gems?: Gems) => (gems && ui.flow?.label === 'Expert Belt'
+  ? h('div', { class: 'gem-chip', title: `From ${gems.n} Gem${gems.n > 1 ? 's' : ''}` }, itemArt(GEM), `+${crunch(gems.atk)}/+${crunch(gems.hp)}`) : null);
 
 const itemClass = (d: ItemDef) => (d.kind === 'Type' ? `tb-${d.type} ${spellClass(d.type!)}` : spellClass(d.kind));
 /** The item's type on its card: Mart, TM or Gem. */
@@ -339,6 +344,7 @@ function detailBody(d: Detail): HTMLElement {
   const name = d.kind === 'unit' ? d.unit.card : d.name;
   const c = card(name);
   const u = d.kind === 'unit' ? d.unit : null;
+  const gems = d.kind === 'unit' ? d.unit.gems : d.gems;
   const { atk, hp, shiny } = cardStats(d);
   const base = shiny ? [c.atk * 2, c.hp * 2] : [c.atk, c.hp];
   const tr = CARD_FX[name]?.training;
@@ -353,6 +359,7 @@ function detailBody(d: Detail): HTMLElement {
     CARD_FX[name]?.move ? h('p', { class: 'tm-note', html: `<b>${esc(CARD_FX[name].move!.name)} (TM):</b> ${richText(moveText(name, u?.prog.lvl ?? 0, shiny ? 2 : 1))}` }) : null,
     nowText(name, d) ? h('p', { class: 'now' }, nowText(name, d)) : null,
     u && (u.temp.atk || u.temp.hp || u.temp.kw.length) ? h('p', {}, h('b', {}, 'Until your next turn: '), [u.temp.atk || u.temp.hp ? `+${u.temp.atk}/+${u.temp.hp}` : '', ...u.temp.kw.map(k => KEYWORD_NAMES[k])].filter(Boolean).join(', ')) : null,
+    gems ? h('p', { class: 'from-gems' }, h('b', {}, 'From Gems: '), `+${crunch(gems.atk)}/+${crunch(gems.hp)} (${gems.n} Gem${gems.n > 1 ? 's' : ''})`) : null,
     extraKw.length ? h('p', {}, h('b', {}, 'Gained: '), extraKw.map(k => KEYWORD_NAMES[k]).join(', ')) : null,
     u?.taught.length ? h('p', {}, h('b', {}, 'Taught: '), u.taught.map(t => TAUGHT_TEXT[t]).join(' ')) : null,
     tr && !(d.kind === 'card' && d.now) ? h('p', {}, h('b', {}, 'Training: '), u?.done[tr.key] ? 'complete' : `${Math.min(u?.prog[tr.key] ?? 0, tr.goal)}/${tr.goal} (${tr.label})`) : null,
@@ -614,7 +621,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -775,7 +782,8 @@ function noticeStats() {
     // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
     // A card still being dealt changes once it is in.
     const deal = combat ? undefined : dealt.get(id);
-    const at = Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0) + lead), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
+    const siphon = combat ? null : siphonWait(id);
+    const at = siphon !== null ? now + siphon : Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0) + lead), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
     const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp && splatted(id) }));
     bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
   }
@@ -911,6 +919,38 @@ function paintSendOuts() {
       Array.from({ length: s.times }, (_, i) => h('i', { class: 'ring', style: `--n:${i * SEND_RING}ms` })),
       h('i', { class: 'half top' }), h('i', { class: 'half bottom' })));
   }
+}
+
+// ───────────────────────── Expert Belt ─────────────────────────
+// The neighbours' Gems cross over to the target: they lose the stats as the Gems leave, and it gains them as they arrive.
+const SIPHON = 560, MOTE_GAP = 60;
+let siphons: { from: Landing; to: Landing; n: number }[] = [];
+/** How long a Pokémon's stats wait for Gems on the move, or null if it has no part in it. */
+const siphonWait = (id: string) => (siphons.some(s => String(s.from) === id) ? 0 : siphons.some(s => String(s.to) === id) ? SIPHON : null);
+
+function sendSiphons() {
+  const list = siphons;
+  siphons = [];
+  for (const s of list) {
+    const a = spotOf(landingEl(s.from)), b = spotOf(landingEl(s.to));
+    if (!a || !b || still()) continue;
+    const size = a.w * .5, dx = b.x - a.x, dy = b.y - a.y;
+    for (let i = 0; i < Math.min(s.n, 5); i++) {
+      const mote = h('div', { class: 'gem-mote', 'aria-hidden': 'true', style: `left:${a.x - size / 2}px;top:${a.y - size / 2}px;width:${size}px;height:${size}px` }, itemArt(GEM));
+      document.body.append(mote);
+      const anim = mote.animate([
+        { transform: 'scale(.3)', opacity: 0 },
+        { transform: 'translateY(-12%) scale(1.1)', opacity: 1, offset: .25 },
+        { transform: `translate(${dx * .55}px, ${dy * .55 - size * .9}px) scale(1)`, opacity: 1, offset: .65 },
+        { transform: `translate(${dx}px, ${dy}px) scale(.45)`, opacity: .2 },
+      ], { duration: SIPHON, delay: i * MOTE_GAP, easing: 'ease-in-out', fill: 'both', id: 'siphon' });
+      anim.onfinish = () => mote.remove();
+    }
+  }
+}
+/** Puts off the ones that have not left yet, until the item lands. */
+function holdSiphons(ms: number) {
+  for (const a of document.getAnimations()) if (a.id === 'siphon' && Number(a.currentTime ?? 0) < 50) a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
 }
 
 // ───────────────────────── Recoil ─────────────────────────
@@ -1815,7 +1855,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null;
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = [];
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -1829,6 +1869,7 @@ function newGame() {
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
+  g().onGemsMoved = (p, from, to, n) => { const at = (x: Unit | ShopSlot): Landing => ('frozen' in x ? `slot-${x.id}` : x.uid); if (p.human) siphons.push({ from: at(from), to: at(to), n }); };
   g().onRecoil = (p, n, undone) => { if (p.human) noteRecoil(p, n, undone); };
   g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
   g().onEnter = (p, u, by) => { if (p.human) noteEnter(u, by); };
@@ -2093,9 +2134,9 @@ function recruitScreen() {
           name: s.card, atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp,
           cls: `${step === 'shop' || step === 'mart' || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''}`,
           key: `shop-${i}-${s.card}`,
-          info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp],
+          info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp], gems: s.gems,
             now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: false, kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
-          extra: game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s)),
+          extra: [gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
           props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart') flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
@@ -2569,6 +2610,7 @@ function render() {
   noticeStats();
   paintSendOuts();
   paintLights();
+  sendSiphons();
   paintRecoil();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
   for (const f of falls) f.fresh = false;

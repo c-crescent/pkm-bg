@@ -89,6 +89,8 @@ export interface Unit {
   temp: Temp;
   /** Keywords it lost, printed ones included (Poké Toy). */
   lost?: Keyword[];
+  /** The Gems used on it, and what they gave. Never changed in place: copies of a Pokémon share it. */
+  gems?: Gems;
 }
 
 export type HandCard =
@@ -100,6 +102,9 @@ export type HandCard =
   | { kind: 'move'; from: string; m: number; lvl?: number; id: number }
   /** The reward for an evolution: play it to Discover a Pokémon of `badge`, set when it was earned. `from` is what evolved. */
   | { kind: 'present'; badge: number; from: string; id: number };
+
+/** Gems used on a Pokémon: how many, and the stats they gave it (a Gem's worth grows over the game). */
+export interface Gems { n: number; atk: number; hp: number }
 
 export interface ShopSlot {
   card: string;
@@ -113,8 +118,7 @@ export interface ShopSlot {
   lost?: Keyword[];
   taught?: Taught[];
   temp?: Temp;
-  /** Gems used on it (Expert Belt). */
-  gems?: number;
+  gems?: Gems;
   /** Set once something targets it, so later effects (Careful Mint) find it after it is bought. */
   uid?: number;
 }

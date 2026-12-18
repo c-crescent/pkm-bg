@@ -9,12 +9,16 @@
 - In combat, a summoned Pokémon now bursts out of the place of the one that summoned it, and the row slides apart to make room. One that returns through Sturdy rises where it fell, and Zinnia's copy is announced with "Dragon Ascent".
 - A Pokémon knocked out on your turn (by Agatha, Spinda, Spiritomb or Spell Tag) now faints on the field, and what it summoned bursts out of its place.
 - Recoil now hits your HP and armor with a crimson burst that shows the damage, once the card that caused it lands. When Vulpix or Ninetales undoes it, the number shows in gray with a blue "no" sign instead.
+- A Pokémon's details now show what it has from Gems, and how many were used on it. While you aim Expert Belt, every Pokémon with Gems shows it on the card, on your field and in the Mart.
+- Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
 - What an Aftermath summons outside combat now joins your field and stays: knock out Houndour with Agatha, for example, and you get two Zubat. They can evolve, and a full field sets off Doublade and Giratina.
 - Sturdy outside combat now works as it does in combat: the Pokémon comes back after its Aftermath, to the right of what it summoned, or not at all if your field is full by then.
 
 ### Fixed
+- Expert Belt moved the neighbours' Gems at what a Gem gives now, so Gems used earlier took away more than they had given and the target gained too much. It now moves exactly what they gave.
+- Expert Belt now also takes Gems from a Pokémon that evolved or merged after they were used, and Primeape's permanent Gems from combat. Used on a Pokémon in the Mart, it takes the Gems of the ones beside it there.
 - Nature Power and Pokéblock used on a Pokémon in the Mart now buff that Pokémon too, not only the others that share a type with it.
 - Retaliate now lights its bolt when it triggers in combat.
 - Kecleon and Quaquaval now glow when they improve at the start of a turn, once the Mart is back. Quaquaval has a bolt like the other cards that trigger.

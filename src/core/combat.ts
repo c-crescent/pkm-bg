@@ -6,7 +6,7 @@ import { RULES, SHOP_CARDS } from './data';
 import { CARD_FX, TAUGHT_FX, type Ctx, type FxUnit, type ExtraKind, type GameEvent, type TriggerKind } from './effects';
 import { Rng } from './rng';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PrankItem, PType, Taught, Unit } from './types';
-import { baseStats, damageBadge, gemStats, hasTrigger, isType, unitKeywords } from './units';
+import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
 
 /** What combat can change outside the fight, for a live player. Ghosts have no owner. */
@@ -517,7 +517,7 @@ export class Combat {
         const k = 1 + cb.living(side).reduce((n, x) => n + (x.card === 'Toxicroak' && !cb.mute.has(x.uid) ? (x.shiny ? 2 : 1) : 0), 0);
         for (let r = 0; r <= cb.extraTimes(side, 'combatUse'); r++) {
           const x = u as CUnit;
-          if (o.perm) { cb.buffPerm(x, a, h); cb.buff(x, a * (k - 1), h * (k - 1)); } else cb.buff(x, a * k, h * k);
+          if (o.perm) { cb.buffPerm(x, a, h); if (x.src && cb.sides[side].owner && !x.dead) x.src.gems = addGems(x.src.gems, { n: 1, atk: a, hp: h }); cb.buff(x, a * (k - 1), h * (k - 1)); } else cb.buff(x, a * k, h * k);
           cb.emit(side, { type: 'gemUsed', target: u, fromLucario: !!o.fromLucario });
         }
       },

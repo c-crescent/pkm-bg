@@ -107,7 +107,7 @@ Never in the Mart. Not a Mart item.
 - **Itemfinder** returns the Mart Pokémon to the pool and fills every Mart slot with items until the next refresh.
 - **Ability Capsule** offers 3 active or passive skills from other trainers whose type is in the lobby (or neutral). Your portrait stays.
 - **Metronome**'s items are not "used" by you, so they don't count for "you use" effects. Items that need a target use it if they can, else a random valid one.
-- **Expert Belt** counts the Gems used on each Pokémon (from any source) and moves their stats.
+- **Expert Belt** counts the Gems used on each Pokémon (from any source, and kept through evolving) and moves the stats those Gems gave, not what a Gem gives now. It never takes more than the Pokémon still has. Used on a Mart Pokémon, it takes from the Mart Pokémon beside it (user, 2026-12-19).
 - **Tea** picks so the most types are covered (a bipartite matching).
 
 ## 5. Watch in playtesting

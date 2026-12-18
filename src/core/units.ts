@@ -1,6 +1,6 @@
 import { card } from './data';
 import { CARD_FX, TAUGHT_FX, type TriggerKind } from './effects';
-import type { Keyword, PType, Taught, Unit } from './types';
+import type { Gems, Keyword, PType, Taught, Unit } from './types';
 
 export function baseStats(name: string, shiny: boolean): [number, number] {
   const c = card(name);
@@ -36,3 +36,6 @@ export const gemStats = (gemBonus: readonly [number, number]): [number, number] 
 export function damageBadge(name: string): number {
   return card(name).badge;
 }
+
+/** The Gems of two Pokémon together. */
+export const addGems = (a?: Gems, b?: Gems): Gems | undefined => (a && b ? { n: a.n + b.n, atk: a.atk + b.atk, hp: a.hp + b.hp } : a ?? b);

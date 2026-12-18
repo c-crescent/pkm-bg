@@ -34,7 +34,7 @@ describe('Mart targeting', () => {
     setShop(g, p, 'Charmander');
     p.hand.push({ kind: 'gem', id: 900 });
     expect(g.play(0, p.hand.length - 1, { mart: 7000 }).ok).toBe(true);
-    expect([p.shop[0]!.atk, p.shop[0]!.hp, p.shop[0]!.gems]).toEqual([1, 1, 1]);
+    expect([p.shop[0]!.atk, p.shop[0]!.hp, p.shop[0]!.gems]).toEqual([1, 1, { n: 1, atk: 1, hp: 1 }]);
   });
   it('what lasts until your next turn ends in the Mart too', () => {
     const { g, p } = newGame();

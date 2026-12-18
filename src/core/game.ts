@@ -7,7 +7,7 @@ import { CARD_FX, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type 
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import type { CombatResult, HandCard, ItemSlot, Keyword, PType, Pending, Player, ShopSlot, Unit } from './types';
-import { baseStats, gemStats, hasTrigger, isType, unitKeywords } from './units';
+import { addGems, baseStats, gemStats, hasTrigger, isType, unitKeywords } from './units';
 
 export interface PlayArgs {
   /** Board position to place a Pokémon (default: right end). */
@@ -149,6 +149,9 @@ export class Game {
 
   /** An effect (Lure Ball, Mela's Starfire) just took this Mart card to the hand, where it is now `to`. */
   onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire') => void;
+
+  /** Expert Belt is about to move `n` Gems from one Pokémon to another, both on the field or both in the Mart. */
+  onGemsMoved?: (p: Player, from: Unit | ShopSlot, to: Unit | ShopSlot, n: number) => void;
 
   /** The player is about to take Recoil. `undone`: Vulpix or Ninetales keeps it from costing anything. */
   onRecoil?: (p: Player, n: number, undone: boolean) => void;
@@ -513,7 +516,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = undefined;
     return { g: f, p: fp };
   }
 
@@ -894,6 +897,7 @@ export class Game {
   private magnetMerge(p: Player, handIdx: number, u: Unit, onto: Unit): Result {
     p.hand.splice(handIdx, 1);
     this.buffUnit(p, onto, u.atk, u.hp);
+    onto.gems = addGems(onto.gems, u.gems);
     for (const k of unitKeywords(u)) if (!unitKeywords(onto).includes(k)) onto.kw.push(k);
     for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
     p.stats.plays++;
@@ -1057,7 +1061,7 @@ export class Game {
     if (s.lost) u.lost = [...s.lost];
     u.taught = [...(s.taught ?? [])];
     if (s.temp) u.temp = { ...s.temp, kw: [...s.temp.kw] };
-    if (s.gems) u.prog.gems = s.gems;
+    u.gems = s.gems;
     const outer = this.martProxy, was = [s.atk, s.hp];
     this.martProxy = u;
     try {
@@ -1073,7 +1077,7 @@ export class Game {
       s.lost = u.lost?.length ? u.lost : undefined;
       s.taught = u.taught.length ? u.taught : undefined;
       s.temp = u.temp.atk || u.temp.hp || u.temp.kw.length ? u.temp : undefined;
-      s.gems = u.prog.gems || undefined;
+      s.gems = u.gems;
     }
   }
 
@@ -1233,14 +1237,20 @@ export class Game {
       case 'Expert Belt': {
         const u = target!;
         for (let i = 0; i < 3; i++) this.useGem(p, u);
-        const [ga, gh] = gemStats(p.gemBonus);
-        for (const n of p.board.includes(u) ? c.adjacent(u) as Unit[] : []) {
-          const k = n.prog.gems ?? 0;
-          if (!k) continue;
-          this.buffUnit(p, n, -ga * k, -gh * k);
-          this.buffUnit(p, u, ga * k, gh * k);
-          n.prog.gems = 0;
-          u.prog.gems = (u.prog.gems ?? 0) + k;
+        // In the Mart, its neighbours are the Pokémon beside it as the row stands now.
+        const row = p.shop.filter((s): s is ShopSlot => !!s), at = row.findIndex(s => s.uid === u.uid);
+        const inMart = u === this.martProxy && at >= 0;
+        const near: (Unit | ShopSlot)[] = inMart ? [row[at - 1], row[at + 1]].filter(Boolean) : c.adjacent(u) as Unit[];
+        for (const n of near) {
+          if (!n.gems) continue;
+          // What those Gems gave, not what a Gem gives now, and never more than it still has. A slot's stats are on top of its card's.
+          const [a, h] = inMart ? [card(n.card).atk + n.atk, card(n.card).hp + n.hp] : [n.atk, n.hp];
+          const took = { n: n.gems.n, atk: Math.min(n.gems.atk, a), hp: Math.min(n.gems.hp, h - 1) };
+          this.onGemsMoved?.(p, n, inMart ? row[at] : u, took.n);
+          n.atk -= took.atk; n.hp -= took.hp;
+          this.buffUnit(p, u, took.atk, took.hp);
+          n.gems = undefined;
+          u.gems = addGems(u.gems, took);
         }
         break;
       }
@@ -1350,7 +1360,7 @@ export class Game {
     if (s.lost) u.lost = [...s.lost];
     if (s.taught) u.taught = [...s.taught];
     if (s.temp) u.temp = { ...s.temp, kw: [...s.temp.kw] };
-    if (s.gems) u.prog.gems = s.gems;
+    u.gems = s.gems;
     if (s.uid !== undefined) u.uid = s.uid;
     return u;
   }
@@ -1382,11 +1392,11 @@ export class Game {
       // withMart writes the new card back to the slot.
       this.pool[u.card]++;
       u.card = n;
-      u.prog = u.prog.gems ? { gems: u.prog.gems } : {};
+      u.prog = {};
       return;
     }
     this.returnCopies(u);
-    const nu: Unit = { ...u, uid: this.newUid(), card: n, copies: { [n]: 1 }, prog: u.prog.gems ? { gems: u.prog.gems } : {}, done: {} };
+    const nu: Unit = { ...u, uid: this.newUid(), card: n, copies: { [n]: 1 }, prog: {}, done: {} };
     const i = p.board.indexOf(u);
     if (i >= 0) p.board[i] = nu;
     else { const h = p.hand.find(x => x.kind === 'unit' && x.unit === u); if (h?.kind === 'unit') h.unit = nu; }
@@ -1419,7 +1429,7 @@ export class Game {
     if (!p.board.includes(t) && t !== this.martProxy) return;
     const [a, h] = gemStats(p.gemBonus);
     this.buffUnit(p, t, a, h);
-    t.prog.gems = (t.prog.gems ?? 0) + 1;
+    t.gems = addGems(t.gems, { n: 1, atk: a, hp: h });
     p.stats.gemsUsed++;
     this.emit(p, { type: 'gemUsed', target: t, fromLucario });
   }
@@ -1513,6 +1523,7 @@ export class Game {
 
   private sturdyBack(p: Player, u: Unit) {
     u.hp = 1;
+    if (u.gems) u.gems = { ...u.gems, hp: 0 }; // The HP its Gems gave is gone.
     u.temp.hp = 0;
     u.temp.kw = u.temp.kw.filter(k => k !== 'revive');
     u.kw = u.kw.filter(k => k !== 'revive');
@@ -1657,6 +1668,7 @@ export class Game {
     nu.temp = temp;
     nu.kw = [...kw];
     nu.taught = [...taught];
+    nu.gems = units.reduce<Unit['gems']>((sum, u) => addGems(sum, u.gems), undefined);
     return nu;
   }
 
