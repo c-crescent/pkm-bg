@@ -2,6 +2,27 @@
 
 > Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm follows Electric and does not work on our Dragon bosses (user).
 
+## Rules (user, 2026-12-18)
+
+- **"a Pokémon"** (Battlegrounds' "a minion") can target your field or the Mart; **"a friendly Pokémon"** only your field. The same goes for Moves and Gems. A buff on a Mart Pokémon stays on it when you buy it; a buff "until your next turn" on a Mart Pokémon expires like any other.
+- **Pearl** (Tavern Coin) is sold in the Mart.
+- **No evolution items** in the MVP: every line evolves by triple.
+
+## Mapping (approved badge by badge)
+
+### Badge 1 (approved)
+
+| Item | Battlegrounds | Cost | Text |
+|---|---|---|---|
+| Poké Ball | A New Sprout | 3 | Discover a Badge 1 Pokémon. |
+| Lure Ball | Enchanted Lasso | 2 | Take a random Pokémon from the Mart. |
+| Poké Doll | Fortify | 1 | Give a Pokémon +3 HP and Follow Me. |
+| X Attack | Pointy Arrow | 1 | Give a Pokémon +4 Atk. |
+| Odd Egg | Recruit a Trainee | 2 | Get a random Badge 1 Pokémon. |
+| Pearl | Tavern Coin | 1 | Gain ₽1. |
+| Potion | Tavern Dish Banana | 1 | Give a Pokémon +2/+2. |
+| Poffin | Them Apples | 1 | Mart Pokémon get +1/+2. |
+
 ## Tally
 
 | Tier | Base | Removed | Added | Total | Neutral | Gated |
