@@ -1,0 +1,69 @@
+# Roadmap: 0.2.0 to 1.0
+
+> **DRAFT (2026-12-18), for the user to verify.** The milestones and their order are proposals. Release numbers are package versions; the "0.2 / 0.3 / 0.4" in the GDD and HANDOFF are older design-pass labels and don't map one to one.
+
+## How releases work
+
+- **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
+- **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
+- Every release ends the same way: tests pass, a playtest turns up nothing blocking, the balance numbers for the new lobbies are recorded, and the CHANGELOG, docs and HANDOFF are current.
+
+### What a type release contains
+
+- [ ] 21 Mart cards on the 2-3-4-5-4-3 layout, full evolution lines, modeled on a Battlegrounds tribe (docs/types-bg.md, docs/roster-mvp.md), with the type's Debut, keywords and tokens.
+- [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
+- [ ] Trainers: the benched one for the type, plus a second (the 0.4 target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
+- [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
+- [ ] Second types: Dragon on the type's late-game cards where the design calls for it.
+- [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
+- [ ] Balance: the new type in lobbies with the existing types, `ai-duel` and balance runs recorded in docs/balance-report.md. Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
+
+## Where we are (0.2.0)
+
+- Built: 6 lobby types (Fire, Water, Grass, Fighting, Dark, Normal), 126 Mart cards and 4 tokens, 66 Mart items, 20 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Carried into 0.3: `scripts/balance.ts` sections 3 and 4 and docs/balance-report.md are stale, so 0.3 rewrites them as part of its balance step. Armor values are fine as they are and stay until every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
+
+## 0.3: Electric
+
+Iono (benched since the GDD) and a second Electric trainer. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
+
+## 0.4: Flying
+
+Skyla (benched) and a second Flying trainer.
+
+## 0.5: Ground
+
+Rika (benched) and a second Ground trainer. Steel is split from Ground, so check what stays here.
+
+## 0.6: Steel
+
+Split from Ground; two new trainers.
+
+## 0.7: Bug
+
+Split from Grass; two new trainers.
+
+## 0.8: Psychic (the last type)
+
+Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back.
+
+## 0.9: Release candidate
+
+No new types. The cross-cutting work that doesn't belong to any one type:
+
+- [ ] Easy, Normal and Hard AI chosen on the menu (GDD §11 "Later").
+- [ ] A stats screen and run history in local storage.
+- [ ] Performance on phones, settings, sound if wanted.
+- [ ] Accessibility: a colour-blind cue on types (a shape or letter beside the colour) and a text-size option. Keyboard play is out of scope (user, 2026-12-18); so are screen readers.
+- [ ] Content freeze, a full balance pass over every lobby mix, **where armor is finally set** (docs/trainers-todo.md), docs and legal text.
+
+## 1.0
+
+All 11 types plus Normal playable, with the balance report current and the docs describing the game as it is.
+
+## Questions for the user
+
+1. Is the type order right? It is my guess: Electric, Flying and Ground first because their trainers are benched, then the two splits (Steel, Bug), then Psychic last (user, 2026-12-18).
+2. Is every type in scope for 1.0, or should some wait until after it?
+3. Do Easy/Hard AI and the stats screen belong in 0.9, or earlier in the run (for example between types)?
+4. Are sound and multiplayer wanted at all? Neither is in the GDD; the roadmap leaves out multiplayer.
