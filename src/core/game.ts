@@ -458,6 +458,34 @@ export class Game {
   }
 
   /** A copy of a player's side for a trial fight (the AI's guesses): nothing it does reaches the game. */
+  /**
+   * A copy for the AI to try a buy or a play in: the engine applies every Debut, buff and summon there, so the
+   * AI can compare the field it would get with the one it has. Only what a play changes is copied (this player,
+   * the pool, the random draws); the other players are shared, and card effects don't touch them.
+   * Null while a choice is pending: its callbacks belong to this game.
+   */
+  fork(pid: number): { g: Game; p: Player } | null {
+    const p = this.players[pid];
+    if (p.pending.length) return null;
+    const seen = new Map<object, unknown>();
+    const copy = <T>(v: T): T => {
+      if (v === null || typeof v !== 'object') return v;
+      if (seen.has(v)) return seen.get(v) as T;
+      if (Array.isArray(v)) { const a: unknown[] = []; seen.set(v, a); for (const x of v) a.push(copy(x)); return a as T; }
+      const o = Object.create(Object.getPrototypeOf(v));
+      seen.set(v, o);
+      for (const k of Object.keys(v)) o[k] = copy((v as Record<string, unknown>)[k]);
+      return o;
+    };
+    const f: Game = Object.assign(Object.create(Game.prototype), this);
+    const fp = copy(p);
+    f.players = this.players.map(q => (q === p ? fp : q));
+    f.pool = { ...this.pool };
+    f.rng = copy(this.rng);
+    f.onTrigger = f.onReact = f.onEvolve = undefined;
+    return { g: f, p: fp };
+  }
+
   trialSide(p: Player): CombatSide {
     const s = this.side(p);
     const copy = (u: Unit): Unit => ({ ...u, kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done }, temp: { ...u.temp, kw: [...u.temp.kw] }, copies: {} });

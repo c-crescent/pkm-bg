@@ -60,6 +60,21 @@ describe('AI build play', () => {
   });
 });
 
+describe('Game.fork', () => {
+  it('lets the AI buy, sell and play in a copy without touching the game', () => {
+    const { g, p } = newGame(1);
+    p.gold = 10;
+    put(g, p, 'Bulbasaur');
+    const before = JSON.stringify([p.board, p.hand, p.gold, p.shop, g.pool, g.rng.state, p.log]);
+    const f = g.fork(p.id)!;
+    expect(f.g.buy(f.p.id, 0).ok).toBe(true);
+    expect(f.g.play(f.p.id, f.p.hand.length - 1).ok).toBe(true);
+    expect(f.g.sell(f.p.id, f.p.board[0].uid).ok).toBe(true);
+    expect(f.p.board.length).toBe(1);
+    expect(JSON.stringify([p.board, p.hand, p.gold, p.shop, g.pool, g.rng.state, p.log])).toBe(before);
+  });
+});
+
 describe('AI counters and fights', () => {
   it('draws the next fights as every turn opens, and values Silvally against walls', () => {
     const { g, p } = newGame(1);

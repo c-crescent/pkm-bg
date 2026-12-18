@@ -309,7 +309,7 @@ function playHand(g: Game, p: Player): boolean {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = [...p.board].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
-        if (worst && unitScore(p, top.h.unit, g) > unitScore(p, worst, g) + replaceMargin(p)) {
+        if (worst && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(p), (f, fp) => trySwap(f, fp, top.i))) {
           g.sell(p.id, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -453,6 +453,65 @@ function hunting(g: Game, p: Player): boolean {
   return missing.length === 1 && missing[0].some(n => [n, ...earlier(n)].some(c => card(c).badge <= p.badge));
 }
 
+// ───────────── Trying a swap: the field it gives, fought ─────────────
+
+/** The fields a swap is tried against: the next opponent's, and the two strongest others. */
+function trialFoes(g: Game, p: Player): Player[] {
+  const power = (q: Player) => q.board.reduce((s, u) => s + u.atk + u.hp, 0);
+  const pair = g.nextPairs?.find(([a, b]) => a === p || b === p);
+  const next = pair ? (pair[0] === p ? pair[1] : pair[0]) : null;
+  const others = g.alive().filter(q => q !== p && q !== next && q.board.length).sort((a, b) => power(b) - power(a)).slice(0, next && next !== 'ghost' ? 2 : 3);
+  return next && next !== 'ghost' && next.board.length ? [next, ...others] : others;
+}
+
+/** How a field fights: the average damage it deals (positive) or takes (negative) over a few trial fights. */
+function fieldPower(g: Game, p: Player, foes: Player[]): number {
+  if (!foes.length) return 0;
+  const TRIES = 4;
+  let sum = 0;
+  for (const q of foes) for (let i = 0; i < TRIES; i++) {
+    const r = simulate(g.trialSide(p), g.trialSide(q), (g.turn * 7919 + q.id * 131 + i * 1009) >>> 0);
+    sum += r.winner === 0 ? r.damage : r.winner === 1 ? -r.damage : 0;
+  }
+  return sum / (foes.length * TRIES);
+}
+
+/**
+ * Whether to swap a Pokémon on a full field for a new one. The scores weigh what lasts (builds, copies, the
+ * trainer); the trial fights weigh what the field becomes: the swap is made in a fork of the game, with every
+ * Debut and buff, and both fields fight the same opponents. Clear calls skip the fights.
+ */
+function swapWorth(g: Game, p: Player, base: number, act: (f: Game, fp: Player) => boolean): boolean {
+  if (Math.abs(base) > 12) return base > 0;
+  const foes = trialFoes(g, p);
+  const fork = g.fork(p.id);
+  if (!foes.length || !fork) return base > 0;
+  if (!act(fork.g, fork.p)) return false;
+  resolvePending(fork.g, fork.p);
+  return base + 1.5 * (fieldPower(fork.g, fork.p, foes) - currentPower(g, p, foes)) > 0;
+}
+
+/** The current field's power, kept while the field and the foes stay the same. */
+const powerCache = new WeakMap<Player, { key: string; v: number }>();
+function currentPower(g: Game, p: Player, foes: Player[]): number {
+  const key = `${g.turn}|${[p, ...foes].map(q => q.board.map(u => `${u.uid}:${u.atk}/${u.hp}:${u.kw.join()}`).join(',')).join('|')}`;
+  const hit = powerCache.get(p);
+  if (hit?.key === key) return hit.v;
+  const v = fieldPower(g, p, foes);
+  powerCache.set(p, { key, v });
+  return v;
+}
+
+/** In a fork: sells the weakest Pokémon and plays the hand Pokémon at `hand`. */
+function trySwap(f: Game, fp: Player, hand: number): boolean {
+  const h = fp.hand[hand];
+  if (h?.kind !== 'unit') return false;
+  const worst = [...fp.board].sort((a, b) => unitScore(fp, a, f) - unitScore(fp, b, f))[0];
+  if (!worst || !f.sell(fp.id, worst.uid).ok) return false;
+  const i = fp.hand.indexOf(h);
+  return f.play(fp.id, i, playArgsFor(f, fp, h.unit)).ok;
+}
+
 /** Never level if it leaves no ₽ to fill an empty field. */
 const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
 
@@ -493,7 +552,12 @@ export function aiTurn(g: Game, p: Player) {
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
-    const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + replaceMargin(p) || o.score > 25));
+    let tried = 0;
+    const replaces = (o: (typeof opts)[number]) => o.score > 25 || (tried++ < 3 && swapWorth(g, p, o.score - worst - replaceMargin(p), (f, fp) => {
+      if (!f.buy(fp.id, o.i).ok) return false;
+      return trySwap(f, fp, fp.hand.length - 1);
+    }));
+    const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
