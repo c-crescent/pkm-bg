@@ -1,0 +1,115 @@
+# Mart items rebased on Battlegrounds (0.3 spell list, draft)
+
+> Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm follows Electric and does not work on our Dragon bosses (user).
+
+## Tally
+
+| Tier | Base | Removed | Added | Total | Neutral | Gated |
+|---|---|---|---|---|---|---|
+| 1 | 8 | 0 | 0 | 8 | 8 | 0 |
+| 2 | 8 | 1 | 1 | 8 | 8 | 0 |
+| 3 | 18 | 2 | 1 | 17 | 12 | 5 |
+| 4 | 17 | 2 | 1 | 16 | 7 | 9 |
+| 5 | 15 | 2 | 1 | 14 | 12 | 2 |
+| 6 | 5 | 1 | 1 | 5 | 3 | 2 |
+| **All** | **71** | **8** | **5** | **68** | **50** | **18** |
+
+Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass, Fighting, Dark): **57** spells, every neutral one plus the gated ones for those types.
+
+## Tier 1
+
+| Spell | Cost | Text | Gate | Note |
+|---|---|---|---|---|
+| A New Sprout | 3 | Discover a Tier 1 minion. |  |  |
+| Enchanted Lasso | 2 | Steal a random minion from the Tavern. |  |  |
+| Fortify | 1 | Give a minion +3 Health and Taunt. |  |  |
+| Pointy Arrow | 1 | Give a minion +4 Attack. |  |  |
+| Recruit a Trainee | 2 | Get a random Tier 1 minion. |  |  |
+| Tavern Coin | 1 | Gain 1 Gold. |  |  |
+| Tavern Dish Banana | 1 | Give a minion +2/+2. |  |  |
+| Them Apples | 1 | Give minions in the Tavern +1/+2. |  |  |
+
+## Tier 2
+
+| Spell | Cost | Text | Gate | Note |
+|---|---|---|---|---|
+| Chef's Choice | 2 | Choose a minion. Get a different minion of the same type. |  |  |
+| Fleeting Vigor | 1 | Start of Combat: Give your minions +2/+1. |  | Added from legacy T3 |
+| Hasty Excavation | 3 | Gain 1 Gold. This costs Health to buy instead of Gold. |  |  |
+| Leaf Through the Pages | 1 | Gain 2 free Refreshes. |  |  |
+| Might of Stormwind | 2 | Give four random friendly minions +1/+2. |  |  |
+| Search Through Time | 2 | Discover a minion of your Tier. Lock it in your hand for 1 turn. |  |  |
+| Strike Oil | 3 | Increase your maximum Gold by 1. |  |  |
+| Winner's Bread | 2 | Give a minion +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |  |  |
+
+## Tier 3
+
+| Spell | Cost | Text | Gate | Note |
+|---|---|---|---|---|
+| Careful Investment | 1 | Gain 2 Gold next turn. |  |  |
+| Cry Foul | 2 | Get a plain copy of a random minion from your last opponent's warband. |  | Added from legacy T3 |
+| Echoing Roar | 2 | Give a friendly minion "At the end of your turn, gain +3/+3." |  |  |
+| Friendly Bounty | 2 | Get a random minion of your most common type. | Flying |  |
+| Healthy Bounty | 2 | Give four friendly minions +4 Health. | Flying |  |
+| Hostile Bounty | 2 | Give four friendly minions +4 Attack. | Flying |  |
+| Overconfidence | 1 | If you win your next combat, gain 3 Gold. If you tie, gain 1. |  |  |
+| Planar Telescope | 4 | Discover a minion of your most common type. |  |  |
+| Repair Job | 2 | Give a minion +4/+8. |  |  |
+| Robust Evolution | 1 | Choose a minion. Transform it into a random minion of a higher Tier. It keeps its stats. |  |  |
+| Seafood Stew | 2 | Give a minion +1/+1. Repeat for each different Bonus Keyword in your warband. |  |  |
+| Selfish Bounty | 2 | Give your left-most minion +6/+6. | Flying |  |
+| Shiny Ring | 2 | Give your minions +1/+1. |  |  |
+| Staff of Enrichment | 2 | Give minions in the Tavern +2/+2 this game. |  |  |
+| Time Management | 4 | Choose One - Give your minions +2/+2; or At the start of your next turn, give your minions +2/+2 twice. |  |  |
+| Tricky Trousers | 1 | Give a minion +1/+2 and Taunt. If it already has Taunt, remove it. |  |  |
+| Wealthy Bounty | 2 | Gain 2 Gold. | Flying |  |
+
+## Tier 4
+
+| Spell | Cost | Text | Gate | Note |
+|---|---|---|---|---|
+| Align the Elements | 2 | Give Elementals in the Tavern +3/+3 this game. | Grass | Added from legacy T4 |
+| Arcane Absorption | 1 | Give a friendly Elemental half the stats of the highest-Health minion in the Tavern. | Grass |  |
+| Cloning Conch | 4 | Get a random Murloc and a copy of it. | Ground |  |
+| Deepwater Clan | 2 | Give a minion +2/+2. Give your Murlocs +2/+2. | Ground |  |
+| Defender's Rites | 2 | Give a minion +7/+7 and Taunt. |  |  |
+| Easterly Winds | 1 | After the Tavern is Refreshed this game, give a random minion in it +10/+10. |  |  |
+| Eonar's Favor | 2 | Choose a minion. Give minions of its type in the Tavern +3/+3 this game. |  |  |
+| Gem Confiscation | 1 | This plays 3 Blood Gems on a minion. It steals all Blood Gems from its neighbors. | Fighting |  |
+| Goldrinn's Blessing | 1 | Your Beasts have +2/+2 this game (wherever they are). | Bug |  |
+| Misplaced Tea Set | 2 | Give a friendly minion of each type +3/+3. |  |  |
+| Natural Blessing | 2 | Choose a minion. Give all minions that share a type with it +2/+2. |  |  |
+| Sanctify | 1 | Give your minions with Divine Shield +4/+2. | Steel |  |
+| Temperature Shift | 4 | Get a Fire Baller and a Snow Baller. | Grass |  |
+| Tomb Turning | 2 | Discover an Undead. It dies if you play it this turn. | Dark |  |
+| Tumultuous Growth | 2 | Choose a minion. Cast 2 random Tavern spells (targeting it if possible). |  |  |
+| Weapons Forge | 2 | Get 3 Pointy Arrows. |  |  |
+
+## Tier 5
+
+| Spell | Cost | Text | Gate | Note |
+|---|---|---|---|---|
+| Armor Stash | 3 | Set your Armor to 5. |  |  |
+| Boundless Potential | 3 | Choose One - Discover a minion of your Tier; or a Tavern spell of your Tier. |  | Added from legacy T4 |
+| Brood of Nozdormu | 2 | Start of Combat: Double your left-most minion's Attack. |  |  |
+| Channel the Devourer | 4 | Sell a friendly minion. Give its stats to a random friendly minion. |  |  |
+| Contracted Corpse | 3 | Discover a Deathrattle minion. |  |  |
+| Corrupted Coin | 2 | Gain 2 Gold. If you discard this, increase your maximum Gold by 2. | Psychic |  |
+| Corrupted Cupcakes | 4 | Choose a friendly Demon. It consumes 3 random minions in the Tavern to gain their stats. | Fire |  |
+| Forest's Bounty | 2 | Choose One - Give a minion +6/+6 twice; or Give your minions +2/+2. |  |  |
+| Golden Touch | 5 | Make a random minion in the Tavern Golden. |  |  |
+| Hired Headhunter | 3 | Discover a Battlecry minion. |  |  |
+| Saloon's Finest | 2 | Refresh the Tavern with Tavern spells. |  |  |
+| Unmasked Identity | 3 | Discover a new Hero Power. |  |  |
+| Upper Hand | 3 | Start of Combat: Set a random enemy minion's Health to 1. |  |  |
+| Wave of Gold | 2 | Give your minions +3/+3. Give Golden ones another +3/+3. |  |  |
+
+## Tier 6
+
+| Spell | Cost | Text | Gate | Note |
+|---|---|---|---|---|
+| Azerite Empowerment | 4 | Give your minions +2/+2 twice. |  |  |
+| Dragonstorm | 3 | Give your Dragons "At the end of your turn, gain +2/+2." | Electric |  |
+| Eyes of the Earth Mother | 5 | Choose a friendly minion from Tier 4 or below. Make it Golden. |  |  |
+| Lost Staff of Hamuul | 2 | Choose a minion. Refresh the Tavern with minions of its type. |  |  |
+| Queen's Command | 2 | Give your minions +6/+6. Give all your Naga another +6/+6. | Water | Added from legacy T5; numbers tripled |
