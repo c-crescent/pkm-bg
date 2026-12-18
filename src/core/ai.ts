@@ -7,6 +7,7 @@ import { CARD_FX, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, Unit } from './types';
 import { hasTrigger, isType, unitKeywords } from './units';
+import { TYPE_HELPERS, buildStates, coreCards, earlier, type BuildState } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -23,6 +24,52 @@ function textValue(name: string): number {
   return Math.max(0, budget - (c.atk + c.hp)); // the designers' own price for the text
 }
 
+/** Everything the player owns: field and hand, Boxed ones included. */
+const ownedUnits = (g: Game, p: Player) => [...p.board, ...g.handUnits(p)];
+
+/** The builds the AI could reach, furthest first (docs/ai-plan.md, step 2). Cached for the turn's current holdings. */
+const planCache = new WeakMap<Player, { key: string; states: BuildState[] }>();
+export function states(g: Game, p: Player): BuildState[] {
+  const owned = ownedUnits(g, p);
+  const key = `${g.turn}|${owned.map(u => u.card).sort().join(',')}`;
+  const hit = planCache.get(p);
+  if (hit?.key === key) return hit.states;
+  const st = buildStates(owned).filter(s => s.progress > 0);
+  planCache.set(p, { key, states: st });
+  return st;
+}
+/** The build the AI has committed to (all core cards), or leans toward (the furthest). Null before any core piece. */
+export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
+
+/** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
+function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
+  const st = states(g, p);
+  const top = st[0];
+  if (!top) return 0;
+  const owned = ownedUnits(g, p);
+  let v = 0;
+  for (const s of st) {
+    const core = coreCards(s.build);
+    if (!core.has(name)) continue;
+    // The slot this card fills, or leads to (an earlier stage): is it filled already?
+    const slot = s.build.core.find(sl => sl.includes(name) || sl.some(n => earlier(n).includes(name)))!;
+    const filled = slot.some(n => owned.some(u => u.card === n));
+    const many = s.build.many?.some(n => n === name || earlier(n).includes(name));
+    // A weak lean (one early piece of a big build) counts for little; it grows with progress.
+    if (s === top) v += onField ? (s.done ? 10 : 8 * s.progress) : !filled ? (s.done ? 8 : 14 * s.progress) : many ? 8 : 0;
+    else v += onField ? 2 * s.progress : !filled ? 6 * s.progress : 0;
+  }
+  const b = top.build;
+  const lean = top.done || top.progress >= 0.5;
+  if (b.helpers.includes(name)) v += top.done ? 6 : lean ? 3 : 1;
+  if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
+  if (top.done && !v && !isType(name, b.type)) v -= onField ? 5 : 3;
+  // How the build plays (docs/ai-plan.md): Surge and Palkia want bodies of their type; Dark wants Aftermath fodder.
+  if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'palkia' && isType(name, 'Water')))) v += 3;
+  if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
+  return v;
+}
+
 /** How much a Pokémon card is worth to this player right now. */
 export function cardScore(g: Game, p: Player, name: string, bonus: [number, number] = [0, 0]): number {
   const c = card(name);
@@ -30,19 +77,22 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   let s = stats + textValue(name) * 0.8 + c.badge * 1.5;
   const types = boardTypes(p);
   for (const t of c.types) if (t !== 'Normal') s += Math.min(3, types.get(t) ?? 0) * 1.2;
-  const owned = [...p.board, ...g.handUnits(p)].filter(u => u.card === name && !u.shiny).length;
+  const owned = ownedUnits(g, p).filter(u => u.card === name && !u.shiny).length;
   if (owned === 1) s += 4;
   if (owned === 2) s += 12;
   if (c.legendary) s += 2;
-  return s;
+  return s + buildValue(g, p, name, false);
 }
 
-export function unitScore(p: Player, u: Unit): number {
+export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
   let s = u.atk + u.hp + textValue(u.card) * 0.8 + c.badge * 1.5;
   if (u.shiny || c.special) s += 6;
   for (const t of c.types) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
-  return s;
+  if (!g) return s;
+  // Grass: Maractus has done its work once played; sell it and buy another.
+  if (u.card === 'Maractus' && p.board.includes(u) && planOf(g, p)?.build.type === 'Grass') return s - 12;
+  return s + buildValue(g, p, u.card, true);
 }
 
 function itemScore(g: Game, p: Player, name: string): number {
@@ -75,11 +125,14 @@ function itemScore(g: Game, p: Player, name: string): number {
     'Exp. Candy XL': n * 8, 'Cell Battery': of('Electric') * 6, 'Shiny Charm': 22, 'Poké Flute': 3,
     'Gem Day': 5,
   };
-  return (map[name] ?? 2) + liked - d.cost * 2.5;
+  // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
+  const top = planOf(g, p);
+  const helps = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
+  return (map[name] ?? 2) + liked + helps - d.cost * 2.5;
 }
 
-function bestTarget(p: Player, f: (u: Unit) => boolean): Unit | undefined {
-  return [...p.board].filter(f).sort((a, b) => unitScore(p, b) - unitScore(p, a))[0];
+function bestTarget(g: Game, p: Player, f: (u: Unit) => boolean): Unit | undefined {
+  return [...p.board].filter(f).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
 }
 
 function resolvePending(g: Game, p: Player) {
@@ -118,7 +171,7 @@ const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
 function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
   const fx = CARD_FX[u.card];
   const c = g.ctx(p, u, 1);
-  return [...p.board].filter(x => x !== u && fx.target!(c, x) && sturdy(x)).sort((a, b) => unitScore(p, a) - unitScore(p, b))[0];
+  return [...p.board].filter(x => x !== u && fx.target!(c, x) && sturdy(x)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
 }
 /** A Pokémon the AI holds back: a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
 function holdBack(g: Game, p: Player, u: Unit): boolean {
@@ -134,10 +187,10 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   if (KNOCKS_OUT.includes(u.card)) { const t = koTarget(g, p, u); if (t) args.target = t.uid; return args; }
   // Magnet Pull: merge onto the best Pokémon it can when the field is full.
   const magnet = g.magnetTargets(p, u);
-  if (magnet.length && p.board.length >= RULES.boardSize - 1) { args.target = bestTarget(p, x => magnet.includes(x))!.uid; return args; }
+  if (magnet.length && p.board.length >= RULES.boardSize - 1) { args.target = bestTarget(g, p, x => magnet.includes(x))!.uid; return args; }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
-    const t = bestTarget(p, x => x !== u && fx.target!(c, x));
+    const t = bestTarget(g, p, x => x !== u && fx.target!(c, x));
     if (t) args.target = t.uid;
   }
   return args;
@@ -145,11 +198,11 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
 
 /** Where a TM does the most: on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
-  const keeps = bestTarget(p, u => g.keepsMoves(p, u));
+  const keeps = bestTarget(g, p, u => g.keepsMoves(p, u));
   if (keeps) return keeps;
-  const water = bestTarget(p, u => isType(u.card, 'Water'));
+  const water = bestTarget(g, p, u => isType(u.card, 'Water'));
   if (fx.name === 'Withdraw' || fx.name === 'Protect') return [...p.board].sort((a, b) => b.hp - a.hp)[0];
-  return water ?? bestTarget(p, () => true);
+  return water ?? bestTarget(g, p, () => true);
 }
 
 /** Plays everything useful from the hand. Returns true if anything happened. */
@@ -162,14 +215,14 @@ function playHand(g: Game, p: Player): boolean {
     if (pi >= 0 && g.play(p.id, pi).ok) { acted = true; continue; }
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
-    units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
+    units.sort((a, b) => unitScore(p, b.h.unit, g) - unitScore(p, a.h.unit, g));
     const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
     if (top) {
       if (p.board.length < RULES.boardSize || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
-        const worst = [...p.board].sort((a, b) => unitScore(p, a) - unitScore(p, b))[0];
-        if (worst && unitScore(p, top.h.unit) > unitScore(p, worst) + 3) {
+        const worst = [...p.board].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+        if (worst && unitScore(p, top.h.unit, g) > unitScore(p, worst, g) + 3) {
           g.sell(p.id, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -185,7 +238,7 @@ function playHand(g: Game, p: Player): boolean {
     // Gems
     const gi = p.hand.findIndex(h => h.kind === 'gem');
     if (gi >= 0 && p.board.length) {
-      const t = bestTarget(p, u => isType(u.card, 'Fighting')) ?? bestTarget(p, () => true)!;
+      const t = bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
       if (g.play(p.id, gi, { target: t.uid }).ok) { acted = true; continue; }
     }
     // Items
@@ -195,7 +248,7 @@ function playHand(g: Game, p: Player): boolean {
       const fx = ITEM_FX[h.item];
       const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
       // Baton Pass sells its target: the weakest one.
-      const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a) - unitScore(p, b))[0] : bestTarget(p, u => fx.target!(c, u));
+      const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : bestTarget(g, p, u => fx.target!(c, u));
       if (g.play(p.id, ii, { target: t?.uid }).ok) { acted = true; continue; }
       // Unusable now: drop it from consideration by leaving it in hand.
     }
@@ -242,7 +295,7 @@ export function aiTurn(g: Game, p: Player) {
       if (slot && g.useSkill(p.id, undefined, undefined, slot.id).ok) { if (!p.alive) return; continue; }
     }
     const boardFull = p.board.length >= RULES.boardSize;
-    const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u))) : -Infinity;
+    const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
     const pick = affordable.find(o => (o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + 3 || o.score > 25));
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
@@ -257,10 +310,10 @@ export function aiTurn(g: Game, p: Player) {
       || p.skill === 'Briar' // ₽1 for a fair chance at 3 Pearls.
       || p.skill === 'Sada'; // A copy of a Pokémon it already chose once.
     // Agatha knocks out only a Pokémon with Sturdy, which comes back; any other would be gone for good.
-    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x) - unitScore(p, y))[0] : undefined;
+    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0] : undefined;
     if (p.skill === 'Agatha' && pw.usable && fodder && g.useSkill(p.id, fodder.uid).ok) { if (!p.alive) return; continue; }
     if (pw.usable && p.skill !== 'Mela' && p.skill !== 'Agatha' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
-      const tgt = bestTarget(p, u => g.canTarget(p, u));
+      const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
     }

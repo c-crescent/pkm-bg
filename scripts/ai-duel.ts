@@ -1,12 +1,12 @@
 /**
- * New AI against the frozen baseline (docs/ai-plan.md, step 1). Usage: npm run ai-duel -- [pairs=100] [seed=1]
+ * New AI against the frozen baseline (docs/ai-plan.md, step 1). Usage: npm run ai-duel -- [pairs=100] [seed=1] [--builds]
  *
  * Each seed is played twice: once with the new AI in seats 0–3 and the baseline in seats 4–7, then swapped.
  * Trainers are picked before any turn, so both games of a pair give every trainer the same seat, once with each AI.
  * Prints the average placement (1 is best, 4.5 is even) for each side overall and for each trainer.
  */
 import { Game } from '../src/core/game';
-import { aiPickTrainer, aiTurn } from '../src/core/ai';
+import { aiPickTrainer, aiTurn, planOf } from '../src/core/ai';
 import { aiTurn as baseTurn } from '../src/core/ai-baseline';
 import type { Player } from '../src/core/types';
 
@@ -21,6 +21,8 @@ const side = { new: blank(), base: blank() };
 const byTrainer = new Map<string, { new: Tally; base: Tally }>();
 const add = (t: Tally, place: number) => { t.n++; t.sum += place; if (place === 1) t.wins++; if (place <= 4) t.top4++; };
 let turns = 0, games = 0;
+/** The new AI's build at the end of each game: committed or leaning, and its average placement. */
+const builds = new Map<string, { n: number; sum: number }>();
 
 for (let i = 0; i < pairs; i++) {
   for (const newFirst of [true, false]) {
@@ -34,6 +36,12 @@ for (let i = 0; i < pairs; i++) {
       add(side[k], p.placement);
       if (!byTrainer.has(p.trainer)) byTrainer.set(p.trainer, { new: blank(), base: blank() });
       add(byTrainer.get(p.trainer)![k], p.placement);
+      if (k === 'new') {
+        const pl = planOf(g, p);
+        const key = pl ? `${pl.build.id}${pl.done ? '' : ' (leaning)'}` : 'none';
+        const b = builds.get(key) ?? { n: 0, sum: 0 };
+        b.n++; b.sum += p.placement; builds.set(key, b);
+      }
     }
   }
 }
@@ -46,4 +54,9 @@ console.log('Trainer        games   new   base   diff (negative = new AI places 
 const rows = [...byTrainer.entries()].map(([name, t]) => ({ name, t, d: avg(t.new) - avg(t.base) })).sort((a, b) => a.d - b.d);
 for (const { name, t, d } of rows) {
   console.log(`${name.padEnd(13)} ${String(t.new.n).padStart(5)}  ${f(avg(t.new))}  ${f(avg(t.base))}  ${d > 0 ? '+' : ''}${f(d)}${d > 0.15 ? '  ← worse' : ''}`);
+}
+
+if (process.argv.includes('--builds')) {
+  console.log('\nNew AI, build at the end of the game   games   avg place');
+  for (const [k, b] of [...builds.entries()].sort((a, c) => c[1].n - a[1].n)) console.log(`${k.padEnd(38)} ${String(b.n).padStart(5)}   ${(b.sum / b.n).toFixed(2)}`);
 }
