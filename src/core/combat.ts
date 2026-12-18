@@ -58,8 +58,6 @@ export interface CUnit extends FxUnit {
   taught: Taught[];
   src: Unit | null;
   revived: boolean;
-  /** Times it came back with full HP (Ho-Oh). */
-  returns: number;
   dead: boolean;
   /** Who stood to its right when it fainted: it comes back, and leaves tokens, before the first still there. */
   right: CUnit[];
@@ -117,7 +115,7 @@ export class Combat {
     const kw = new Set(this.mute.has(u.uid) ? [] : unitKeywords(u));
     return {
       uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.hp, shiny: u.shiny, side,
-      kw, startKw: new Set(kw), taught: [...u.taught], src: u, revived: false, returns: 0, dead: false, right: [], avenge: 0, uses: {},
+      kw, startKw: new Set(kw), taught: [...u.taught], src: u, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
   }
 
@@ -155,7 +153,7 @@ export class Combat {
       this.ascended[s] = true;
       const u: CUnit = {
         uid: -(s * 1000 + ++this.tokens), card: top.card, atk: top.atk, hp: top.hp, maxHp: top.hp, shiny: top.shiny, side: s,
-        kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, returns: 0, dead: false, right: [], avenge: 0, uses: {},
+        kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
       };
       this.put(u, this.spot(top));
       this.frame({ t: 'summon', uid: u.uid }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
@@ -173,7 +171,7 @@ export class Combat {
     const hp = h + dark[1] + own[1] + (o.hp ?? 0) * k;
     const u: CUnit = {
       uid: -(side * 1000 + ++this.tokens), card: name, atk: a + dark[0] + own[0] + (o.atk ?? 0) * k, hp, maxHp: hp, shiny: by.shiny, side,
-      kw, startKw: new Set(kw), taught: [], src: null, revived: false, returns: 0, dead: false, right: [], avenge: 0, uses: {},
+      kw, startKw: new Set(kw), taught: [], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid }, `${this.name(by)} summons ${name}`);
@@ -320,10 +318,7 @@ export class Combat {
       }
       for (const s of order) this.retaliate(s, dying.filter(u => u.side === s).length);
       for (const u of dying) {
-        if (CARD_FX[u.card]?.returns && !this.mute.has(u.uid) && u.returns < (u.shiny ? 2 : 1)) {
-          u.returns++;
-          this.comeBack(u, u.maxHp, 'returns with full HP!');
-        } else if (u.kw.has('revive') && !u.revived) {
+        if (u.kw.has('revive') && !u.revived) {
           u.revived = true;
           u.kw.delete('revive');
           for (const k of ['poisonous', 'shield'] as const) if (u.startKw.has(k)) u.kw.add(k);

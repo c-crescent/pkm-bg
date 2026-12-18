@@ -27,7 +27,7 @@
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
 - **All 137 cards, 5 special forms, 3 tokens, 47 items and 9 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
-- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer skill with spare money; avoids lethal Recoil; uses its Moves; discards Teleport cards, leftover Moves and spare Sunkern to Outlets. It picks its trainer at random.
+- **AI:** Normal difficulty. Scores shop options on stats for the badge, type synergy, evolution progress and held stones; levels on a fixed curve; uses its trainer skill with spare money; avoids lethal Recoil; uses its Moves. It picks its trainer at random.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and Moves are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations
@@ -82,8 +82,8 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 33. **Moves** are lost at the end of your turn, before Rest effects. Stats and keywords from one last until the start of your next turn, so they count in the fight between. Playing a Pokémon gives its Move straight away.
 34. **Moves and items used:** every Move, shop item and evolution item counts once, however often it triggers. Gems and Presents don't count. Splash counts.
 35. **Borrowed stats** (Moves, X Attack) move to the evolution and still end on time. Regigigas doesn't double them.
-36. **Outlets:** each one discards one card a turn. The card is discarded first, then the Outlet's own effect happens. Mewtwo's extra time adds to other extra times.
-37. **Abra** counts up after its own Teleport, so a Teleport that triggers twice uses the same number twice. Odd Incense doesn't count as discarding it.
+36. *(Removed with the Psychic cards: no card has an Outlet.)*
+37. *(Removed with Abra.)*
 38. **Grass shop buffs** reach only Pokémon that were in the shop. Sunkern and Discovered Pokémon don't get them. Two Shaymins triple them.
 39. **Absorb** returns the absorbed copy to the pool. Nothing happens with an empty shop.
 40. **The Oddish line** adds its printed amount on each sale (double for a Shiny), after its own Runaway.

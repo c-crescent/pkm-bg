@@ -1,19 +1,12 @@
-import { teaPicks } from '../src/core/effects';
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
 import { CARDS, ITEMS, RULES, SHOP_CARDS, card } from '../src/core/data';
-import { CARD_FX, ITEM_FX } from '../src/core/effects';
+import { teaPicks } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
-
-function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
-  const g = new Game({ seed, humans: 1, trainers: [trainer] });
-  for (const pl of g.players) if (!pl.human) aiPickTrainer(g, pl.id);
-  g.pickTrainer(0, trainer);
-  return { g, p: g.players[0] };
-}
+import { newGame, put, settle, stats, use } from './helpers';
 
 /** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
 function give(g: Game, p: Player, name: string): Unit {
@@ -157,21 +150,8 @@ describe('evolution (GDD §8)', () => {
   });
 });
 
-/** Puts a Pokémon straight on the board, with no Send Out. */
-function put(g: Game, p: Player, name: string, opts: { shiny?: boolean } = {}): Unit {
-  const u = g.newUnit(name, opts);
-  p.board.push(u);
-  return u;
-}
-const stats = (u: Unit) => [u.atk, u.hp];
 const playNamed = (g: Game, p: Player, name: string, args = {}) => g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === name), args);
-/** Gives and uses a shop item. */
-function use(g: Game, p: Player, item: string, target?: Unit, args = {}) {
-  p.hand.push({ kind: 'item', item, id: 5000 });
-  return g.play(0, p.hand.length - 1, { target: target?.uid, ...args });
-}
 function setShop(p: Player, ...names: string[]) { p.shop = names.map((n, i) => ({ card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i })); }
-const settlePending = (g: Game) => { for (let i = 0; i < 20 && g.players[0].pending.length; i++) g.choose(0, null); };
 
 describe('Fire', () => {
   it('Charmander takes Recoil 1 for +2/+2 after another Fire Pokémon, armor first', () => {
@@ -461,7 +441,7 @@ describe('Dark', () => {
     const a = put(g, p, 'Alolan Rattata'), b = put(g, p, 'Alolan Rattata');
     give(g, p, 'Spiritomb');
     playNamed(g, p, 'Spiritomb', { target: a.uid });
-    settlePending(g);
+    settle(g);
     expect(b.atk).toBe(SHOP_CARDS.find(c => c.name === 'Alolan Rattata')!.atk + 4);
     expect(p.cardBuff['Alolan Rattata']).toEqual([4, 2]);
   });
@@ -473,7 +453,7 @@ describe('Dark', () => {
     expect(u.prog.doomed).toBe(g.turn);
     const sturdy = unitKeywords(u).includes('revive');
     g.play(0, p.hand.findIndex(h => h.kind === 'unit'));
-    settlePending(g);
+    settle(g);
     // With Sturdy it hangs on at 1 HP (Sturdy works in the Mart phase too).
     expect(p.board.some(x => x.uid === u.uid)).toBe(sturdy);
     if (sturdy) expect(u.hp).toBe(1);
@@ -509,7 +489,7 @@ describe('Normal', () => {
     use(g, p, 'Pearl');
     expect(stats(c)).toEqual([5 + 1, 5 + 1]);
     use(g, p, 'Gem Day');
-    settlePending(g);
+    settle(g);
     expect(stats(c)).toEqual([5 + 1, 5 + 1]);
   });
   it('type-support cards only appear when their type is in the lobby', () => {
@@ -567,7 +547,7 @@ describe('Normal', () => {
 });
 
 describe('every card and item', () => {
-  const settle = (g: Game) => { for (let i = 0; i < 50 && g.players[0].pending.length; i++) g.choose(0, null); expect(g.players[0].pending.length).toBe(0); };
+  const settleAll = (g: Game) => { for (let i = 0; i < 50 && g.players[0].pending.length; i++) g.choose(0, null); expect(g.players[0].pending.length).toBe(0); };
   const sane = (p: Player, what: string) => {
     for (const u of [...p.board, ...p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []))]) {
       expect(Number.isFinite(u.atk) && Number.isFinite(u.hp) && u.atk >= 0 && u.hp >= 1, `${what}: ${u.card} ${u.atk}/${u.hp}`).toBe(true);
@@ -590,15 +570,14 @@ describe('every card and item', () => {
       for (const c of CARDS) {
         const { g, p } = ready(c.name, shiny);
         const total = poolTotal(g);
-        expect(g.play(0, 2).ok, c.name).toBe(true); settle(g);
+        expect(g.play(0, 2).ok, c.name).toBe(true); settleAll(g);
         const u = p.board.find(x => x.card === c.name)!;
-        for (const h of [...p.hand]) if (h.kind === 'move') { g.play(0, p.hand.indexOf(h), { target: u.uid }); settle(g); }
-        if (g.outletReady(p, u)) { expect(g.outlet(0, u.uid, 0).ok, c.name).toBe(true); settle(g); }
-        g.discard(p, 0); settle(g);
-        g.reroll(0); settle(g);
-        use(g, p, 'Exp. Share'); settle(g);
-        g.recoil(p, 1); settle(g);
-        for (const k of ['rest', 'anticipation', 'aftermath'] as const) { g.runTrigger(p, u, k); settle(g); }
+        for (const h of [...p.hand]) if (h.kind === 'move') { g.play(0, p.hand.indexOf(h), { target: u.uid }); settleAll(g); }
+        g.discard(p, 0); settleAll(g);
+        g.reroll(0); settleAll(g);
+        use(g, p, 'Exp. Share'); settleAll(g);
+        g.recoil(p, 1); settleAll(g);
+        for (const k of ['rest', 'anticipation', 'aftermath'] as const) { g.runTrigger(p, u, k); settleAll(g); }
         sane(p, c.name);
         const units = [u, ...COMPANY.slice(0, 3).map(n => g.newUnit(n)), g.newUnit('Houndour')];
         const foes = ['Machamp', 'Honchkrow', 'Kangaskhan', 'Annihilape', 'Gengar'].map(n => g.newUnit(n));
@@ -606,8 +585,8 @@ describe('every card and item', () => {
         for (const f of r.frames) for (const b of f.boards) expect(b.length, c.name).toBeLessThanOrEqual(RULES.boardSize);
         expect(new Set(r.frames.at(-1)!.boards.flat().map(x => x.uid)).size).toBe(r.frames.at(-1)!.boards.flat().length);
         sane(p, c.name);
-        if (p.board.includes(u)) { g.sell(0, u.uid); settle(g); }
-        g.startTurn(); settle(g);
+        if (p.board.includes(u)) { g.sell(0, u.uid); settleAll(g); }
+        g.startTurn(); settleAll(g);
         sane(p, c.name);
         expect(poolTotal(g), c.name).toBe(total);
       }

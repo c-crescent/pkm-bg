@@ -3,7 +3,7 @@
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
 import { CARDS, ITEMS, MVP_ROTATION, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
-import { CARD_FX, ITEM_FX, TAUGHT_FX, plainCopy, useMoveFx, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type TriggerKind } from './effects';
+import { CARD_FX, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import type { CombatResult, HandCard, ItemSlot, Keyword, PType, Pending, Player, ShopSlot, Unit } from './types';
@@ -591,19 +591,15 @@ export class Game {
   /** The Mart cards in this lobby. */
   lobbyCards(): string[] { return SHOP_CARDS.filter(c => this.inRotation(c.name)).map(c => c.name); }
 
-  private slotFilter(p: Player, i: number, exactBadge: boolean) {
-    return (n: string) => {
-      const b = card(n).badge;
-      if (exactBadge ? b !== p.badge : b > p.badge) return false;
-      return true;
-    };
+  private slotFilter(p: Player, exactBadge: boolean) {
+    return (n: string) => (exactBadge ? card(n).badge === p.badge : card(n).badge <= p.badge);
   }
 
   /** Fills empty slots (after a freeze or a new badge). */
   fillShop(p: Player, exactBadge = false) {
     const size = this.shopSize(p);
     while (p.shop.length < size) p.shop.push(null);
-    for (let i = 0; i < size; i++) if (!p.shop[i]) p.shop[i] = this.rollCard(p, this.slotFilter(p, i, exactBadge));
+    for (let i = 0; i < size; i++) if (!p.shop[i]) p.shop[i] = this.rollCard(p, this.slotFilter(p, exactBadge));
     const isz = RULES.itemSlots[p.badge - 1];
     while (p.itemShop.length < isz) p.itemShop.push(null);
     const have = new Set(p.itemShop.filter(Boolean).map(s => s!.item));
@@ -792,7 +788,7 @@ export class Game {
         const s = this.martSlot(p, args.mart);
         if (!s) return fail('No such Mart Pokémon');
         p.hand.splice(handIdx, 1);
-        this.withMart(p, s, u => { for (let i = 0; i <= this.extraTimes(p, 'use'); i++) this.useGem(p, u); this.usedFromHand(p); });
+        this.withMart(s, u => { for (let i = 0; i <= this.extraTimes(p, 'use'); i++) this.useGem(p, u); this.usedFromHand(p); });
         return ok;
       }
       const t = this.findUnit(p, args.target) ?? this.rng.pick(p.board);
@@ -892,7 +888,7 @@ export class Game {
     if (args.mart !== undefined) {
       const s = mv.aimed ? this.martSlot(p, args.mart) : undefined;
       if (!s) return fail('That Move can\'t be used on the Mart');
-      return this.withMart(p, s, u => this.useMoveOn(p, handIdx, h, mv, u));
+      return this.withMart(s, u => this.useMoveOn(p, handIdx, h, mv, u));
     }
     const t = mv.aimed ? this.findUnit(p, args.target) ?? this.rng.pick(p.board) : undefined;
     if (mv.aimed && !t) return fail('No Pokémon to use the Move on');
@@ -930,26 +926,6 @@ export class Game {
     u.atk = Math.max(0, u.atk - u.temp.atk);
     u.hp = Math.max(1, u.hp - u.temp.hp);
     u.temp = { atk: 0, hp: 0, kw: [] };
-  }
-
-  // ───────────────────────── outlets ─────────────────────────
-  /** Whether this Pokémon can still discard a card this turn. */
-  outletReady(p: Player, u: Unit): boolean {
-    return !!CARD_FX[u.card]?.outlet && !p.turn[`outlet${u.uid}`] && p.hand.some((_, i) => this.canDiscard(p, i));
-  }
-
-  outlet(pid: number, uid: number, handIdx: number): Result {
-    const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
-    const u = this.findUnit(p, uid), o = u && CARD_FX[u.card]?.outlet;
-    if (!u || !o) return fail('Not an outlet');
-    if (p.turn[`outlet${uid}`]) return fail(`${u.card} already discarded this turn`);
-    if (!this.canDiscard(p, handIdx)) return fail('Choose a card to discard');
-    p.turn[`outlet${uid}`] = 1;
-    const m = u.shiny ? 2 : 1;
-    this.discard(p, handIdx, o.teleport ? m : 0);
-    o.fx?.(this.ctx(p, u, m));
-    this.checkEvolutions(p);
-    return ok;
   }
 
   // ───────────────────────── items ─────────────────────────
@@ -1000,7 +976,7 @@ export class Game {
   }
 
   /** Runs `fn` on a Mart Pokémon as if it were a Unit, then writes what changed back to its slot. */
-  withMart<T>(p: Player, s: ShopSlot, fn: (u: Unit) => T): T {
+  withMart<T>(s: ShopSlot, fn: (u: Unit) => T): T {
     s.uid ??= this.newUid();
     const u = this.newUnit(s.card, { bonus: [s.atk, s.hp] });
     u.uid = s.uid;
@@ -1048,7 +1024,7 @@ export class Game {
       if (!fx.mart) return fail(`${h.item} needs a friendly Pokémon`);
       const s = this.martSlot(p, args.mart);
       if (!s) return fail('No such Mart Pokémon');
-      return this.withMart(p, s, u => (fx.target!(probe, u) ? this.applyItem(p, handIdx, args, u) : fail('Not a valid target')));
+      return this.withMart(s, u => (fx.target!(probe, u) ? this.applyItem(p, handIdx, args, u) : fail('Not a valid target')));
     }
     let target: Unit | undefined;
     if (fx.target) {
@@ -1278,7 +1254,7 @@ export class Game {
         const size = this.shopSize(p);
         p.shop = [];
         for (let i = 0; i < size; i++) {
-          const f = this.slotFilter(p, i, false);
+          const f = this.slotFilter(p, false);
           p.shop.push(this.rollCard(p, n => f(n) && isType(n, ...types)));
         }
         break;
@@ -1343,15 +1319,13 @@ export class Game {
     return this.rng.sample(cands, 3);
   }
 
-  /** Discards from the hand. `extra`: more times its Teleport triggers (Mewtwo). */
-  discard(p: Player, handIdx: number, extra = 0) {
+  /** Discards from the hand. */
+  discard(p: Player, handIdx: number) {
     const [h] = p.hand.splice(handIdx, 1);
     if (!h) return;
-    p.turn.discards = (p.turn.discards ?? 0) + 1;
     if (h.kind === 'unit') {
       this.log(p, `Discarded ${h.unit.card}`);
-      this.runTrigger(p, h.unit, 'teleport', extra);
-      if (h.unit.card === 'Abra') p.counters.abraDiscarded = (p.counters.abraDiscarded ?? 0) + 1;
+      this.runTrigger(p, h.unit, 'teleport');
       this.returnCopies(h.unit);
       this.emit(p, { type: 'discard', unit: h.unit });
     } else {

@@ -1,6 +1,34 @@
 import type { CombatSide } from '../src/core/combat';
-import type { Keyword, Taught, Unit } from '../src/core/types';
+import { aiPickTrainer } from '../src/core/ai';
+import { Game } from '../src/core/game';
+import type { Keyword, Player, Taught, Unit } from '../src/core/types';
 import { baseStats } from '../src/core/units';
+
+/** A one-human game with every bot's trainer picked, and the human on `trainer`. */
+export function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
+  const g = new Game({ seed, humans: 1, trainers: [trainer] });
+  for (const pl of g.players) if (!pl.human) aiPickTrainer(g, pl.id);
+  g.pickTrainer(0, trainer);
+  return { g, p: g.players[0] };
+}
+
+/** Puts a Pokémon straight on the board, with no Send Out. */
+export function put(g: Game, p: Player, name: string, opts: { shiny?: boolean } = {}): Unit {
+  const u = g.newUnit(name, opts);
+  p.board.push(u);
+  return u;
+}
+
+export const stats = (u: Unit) => [u.atk, u.hp];
+
+/** Gives and uses a Mart item. */
+export function use(g: Game, p: Player, item: string, target?: Unit, args = {}) {
+  p.hand.push({ kind: 'item', item, id: 5000 });
+  return g.play(0, p.hand.length - 1, { target: target?.uid, ...args });
+}
+
+/** Answers every pending question of the human with "nothing". */
+export const settle = (g: Game) => { for (let i = 0; i < 20 && g.players[0].pending.length; i++) g.choose(0, null); };
 
 let uid = 1000;
 export function unit(name: string, opts: { atk?: number; hp?: number; shiny?: boolean; kw?: Keyword[]; taught?: Taught[] } = {}): Unit {

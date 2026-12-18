@@ -16,7 +16,6 @@ const owner = (o: Partial<Owner> = {}): Owner => ({
   hand: () => [], gems() {}, darkBuff() {}, gemBonus() {}, itemBonus() {}, grassFx() {}, martBuff() {}, cardBuff() {},
   addItem() {}, addCard() {}, addMove() {}, randomItem() {}, randomPokemon: () => undefined, lobby: () => [], ...o,
 });
-const last = (c: Combat, s: 0 | 1 = 0) => c.frames.at(-1)!.boards[s];
 
 describe('combat core (GDD §6.1)', () => {
   it('deals simultaneous damage and makes both faint', () => {

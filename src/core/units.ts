@@ -36,7 +36,3 @@ export const gemStats = (gemBonus: readonly [number, number]): [number, number] 
 export function damageBadge(name: string): number {
   return card(name).badge;
 }
-
-export function displayName(u: { card: string; shiny: boolean }): string {
-  return (u.shiny ? '✨ ' : '') + u.card;
-}

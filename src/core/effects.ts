@@ -150,8 +150,6 @@ export interface MoveFx {
   text: (counter: (key: string) => number, lvl: number) => string;
   apply: (c: Ctx, t: FxUnit | undefined, n: number, lvl: number) => void;
 }
-/** Once per turn, discard a card to do this. `teleport`: the discarded card's Teleport triggers an extra time. */
-export interface Outlet { fx?: Fx; teleport?: boolean }
 
 export interface CardFx {
   kw?: Keyword[];
@@ -175,13 +173,10 @@ export interface CardFx {
   /** "Your X trigger an extra time." */
   extra?: ExtraKind;
   move?: MoveFx;
-  outlet?: Outlet;
   /** Undoes Recoil damage, with no limit (Game.recoil). Its gain is in `on.recoil`. */
   negates?: boolean;
   /** Rerolls each turn that cost Recoil 1 instead of ₽. */
   recoilRerolls?: number;
-  /** The first time it faints each combat, it returns with full HP. */
-  returns?: boolean;
   /** Magnet Pull: it can merge onto a friendly Pokémon of these types. */
   magnet?: PType[];
   /** Whenever one of these is knocked out, every one of them has +X/+Y for the rest of the game (Alolan Rattata). */

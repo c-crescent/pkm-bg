@@ -30,8 +30,6 @@ export function trainer(name: string): TrainerDef {
   if (!t) throw new Error(`Unknown trainer ${name}`);
   return t;
 }
-export const hasCard = (name: string) => cardMap.has(name);
-
 /** Mart cards: every card but the tokens. */
 export const SHOP_CARDS = CARDS.filter(c => !c.special && !c.token);
 
@@ -78,6 +76,3 @@ export const RULES = {
 export const NEUTRAL_TYPES: PType[] = ['Normal', 'Dragon'];
 /** The MVP lobby: 5 types plus Normal (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
 export const MVP_ROTATION: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
-
-/** Evolution items and which lines use them. */
-export const EVO_ITEMS = ITEMS.filter(i => i.kind === 'Evolution');

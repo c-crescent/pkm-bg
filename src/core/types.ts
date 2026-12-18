@@ -198,7 +198,7 @@ export interface Player {
   itemBonus: [number, number];
   /** Game-long counters: `used` (Moves and items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `jungleHealing` (Zarude and the item), `grassBought`… */
   counters: Record<string, number>;
-  /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`, `outlet<uid>`… */
+  /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`… */
   turn: Record<string, number>;
   skillUses: number;
   lastOpponents: number[];

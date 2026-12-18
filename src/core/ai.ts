@@ -124,33 +124,6 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   return args;
 }
 
-/** Hand cards that cost little to discard, best first: Teleport, leftover Moves, spare Sunkern, then Gems when discards pay. */
-function fodder(g: Game, p: Player, early: boolean): number {
-  const pays = p.board.some(u => CARD_FX[u.card]?.on?.discard || CARD_FX[u.card]?.prankster && u.card !== 'Hawlucha');
-  const sunkern = g.handUnits(p).filter(u => u.card === 'Sunkern').length + p.board.filter(u => u.card === 'Sunkern').length;
-  const tests: ((h: HandCard) => boolean)[] = [
-    h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
-    h => h.kind === 'move',
-    h => h.kind === 'unit' && h.unit.card === 'Sunkern' && sunkern !== 2,
-    h => pays && h.kind === 'gem',
-  ];
-  for (const f of early ? tests.slice(0, 1) : tests) {
-    const i = p.hand.findIndex((h, j) => g.canDiscard(p, j) && f(h));
-    if (i >= 0) return i;
-  }
-  return -1;
-}
-
-/** Discards with every outlet that has something cheap to throw away. Early in the turn that is only Teleport cards. */
-function useOutlets(g: Game, p: Player, early = false) {
-  // Mewtwo first, so the Teleport it repeats is the best one.
-  for (const u of [...p.board].sort((a, b) => Number(b.card === 'Mewtwo') - Number(a.card === 'Mewtwo'))) {
-    if (!p.board.includes(u) || !g.outletReady(p, u)) continue;
-    const i = fodder(g, p, early);
-    if (i >= 0 && g.outlet(p.id, u.uid, i).ok) resolvePending(g, p);
-  }
-}
-
 /** Where a Move does the most: on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
   const keeps = bestTarget(p, u => g.keepsMoves(p, u));
@@ -171,9 +144,7 @@ function playHand(g: Game, p: Player): boolean {
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
-    const outlet = p.board.some(u => CARD_FX[u.card]?.outlet);
-    const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card))
-      && !(outlet && x.h.unit.card === 'Abra')); // Abra waits in the hand to be discarded.
+    const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)));
     if (top) {
       if (p.board.length < RULES.boardSize || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -223,7 +194,6 @@ function arrange(g: Game, p: Player) {
 export function aiTurn(g: Game, p: Player) {
   resolvePending(g, p);
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
-  useOutlets(g, p, true); // Before the turn's cards are played.
   const target = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
   let rerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
@@ -287,7 +257,6 @@ export function aiTurn(g: Game, p: Player) {
     }
     break;
   }
-  useOutlets(g, p); // Again, for outlets and fodder that came this turn.
   playHand(g, p);
   resolvePending(g, p);
   arrange(g, p);

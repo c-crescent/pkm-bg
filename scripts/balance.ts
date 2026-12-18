@@ -21,7 +21,7 @@ import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn } from '../src/core/ai';
 import { Rng } from '../src/core/rng';
 import type { Player, Unit } from '../src/core/types';
-import { baseStats, isType } from '../src/core/units';
+import { baseStats } from '../src/core/units';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k: string, d: number) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? +process.argv[i + 1] : d; };
@@ -145,7 +145,6 @@ function fillerNames(name: string, k: number): string[] {
   return Array.from({ length: k }, (_, i) => list[(i * 7) % list.length].name);
 }
 function fillerUnit(name: string): Unit { const [a, h] = vanillaStats(name); const b = RULES.budget[3]; const r = a / (a + h); const atk = Math.max(1, Math.round(b * r)); return mk(name, atk, b - atk); }
-const RECRUIT_KEYS = ['sendOut', 'rest', 'anticipation', 'runaway', 'teleport', 'incinerate', 'recoil', 'discard1', 'training', 'engine'];
 const COMBAT_EVENTS = ['rage', 'atkGain', 'revived', 'aftermath', 'faint', 'moxie', 'toxicUsed', 'strike'];
 const audit: { n: string; b: number; w: number; recruit: boolean; synergy: boolean }[] = [];
 for (const c of CARDS) {
@@ -309,7 +308,6 @@ function forceShop(g: Game, p: Player, names: string[]) {
   p.shop = names.map(n => ({ card: n, atk: p.shopBuff[0], hp: p.shopBuff[1], frozen: false, id: g.newId() }));
 }
 function rest(g: Game, p: Player) { for (const u of [...p.board]) g.runTrigger(p, u, 'rest'); }
-function avg(xs: number[]) { return xs.reduce((a, b) => a + b, 0) / xs.length; }
 
 // Wailord + Kyogre + shop buffs
 {

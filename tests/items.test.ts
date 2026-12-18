@@ -1,33 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
-import { aiPickTrainer } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
 import { card } from '../src/core/data';
-import type { Player, Unit } from '../src/core/types';
+import type { Player } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
-
-function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
-  const g = new Game({ seed, humans: 1, trainers: [trainer] });
-  for (const pl of g.players) if (!pl.human) aiPickTrainer(g, pl.id);
-  g.pickTrainer(0, trainer);
-  return { g, p: g.players[0] };
-}
-function put(g: Game, p: Player, name: string): Unit {
-  const u = g.newUnit(name);
-  p.board.push(u);
-  return u;
-}
-const stats = (u: Unit) => [u.atk, u.hp];
-function use(g: Game, p: Player, item: string, target?: Unit, args = {}) {
-  p.hand.push({ kind: 'item', item, id: 5000 });
-  return g.play(0, p.hand.length - 1, { target: target?.uid, ...args });
-}
+import { newGame, put, stats, use } from './helpers';
 /** A Mart of these Pokémon, their copies taken from the pool. */
 function setShop(g: Game, p: Player, ...names: string[]) {
   for (const s of p.shop) if (s) g.pool[s.card]++;
   p.shop = names.map((n, i) => { g.pool[n]--; return { card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i }; });
 }
-const settle = (g: Game) => { for (let i = 0; i < 20 && g.players[0].pending.length; i++) g.choose(0, null); };
 
 describe('Mart targeting', () => {
   it('"a Pokémon" can be in the Mart, and keeps what it got when bought', () => {
@@ -58,7 +40,7 @@ describe('Mart targeting', () => {
     const { g, p } = newGame();
     setShop(g, p, 'Charmander');
     const s = p.shop[0]!;
-    g.withMart(p, s, u => { u.atk += 3; u.temp.atk += 3; });
+    g.withMart(s, u => { u.atk += 3; u.temp.atk += 3; });
     s.frozen = true;
     expect(s.atk).toBe(3);
     g.endTurn(); // Combat, then the next turn starts.

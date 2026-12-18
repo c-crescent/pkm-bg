@@ -19,8 +19,8 @@ type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 /** `mart`: any Mart card, Pokémon or item (Mela's Starfire). */
 type Step = 'discard' | 'target' | 'shop' | 'mart';
 interface Flow {
-  /** `pending` is a question a Pokémon on the board asks: what to Incinerate. `outlet` discards a card to one. */
-  kind: 'unit' | 'item' | 'gem' | 'skill' | 'outlet' | 'pending';
+  /** `pending` is a question a Pokémon on the board asks: what to Incinerate. */
+  kind: 'unit' | 'item' | 'gem' | 'skill' | 'pending';
   handIdx: number;
   /** The Pokémon whose effect is being aimed. One being played already stands on the board. */
   source?: number;
@@ -221,10 +221,10 @@ function boxDoors(boxed?: number) {
     h('b', { class: 'clasp' }, boxed ? boxed - g().turn : ''));
 }
 
-function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false, outlet: Kid = null) {
+function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false) {
   const tr = CARD_FX[u.card]?.training;
   const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`) : null;
-  return pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog, outlet] });
+  return pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog] });
 }
 
 const itemClass = (d: ItemDef) => (d.kind === 'Type' ? `tb-${d.type} ${spellClass(d.type!)}` : spellClass(d.kind));
@@ -417,7 +417,7 @@ function inspectable(el: HTMLElement, key: string, info: Info) {
   if (info.kwOnly) holdForKeywords(el);
   // While the game is asking for a pick, tapping a valid card picks it instead.
   else el.addEventListener('click', e => {
-    if (!pointer.touch || el.classList.contains('pickable') || (e.target as Element).closest('.outlet')) return;
+    if (!pointer.touch || el.classList.contains('pickable')) return;
     e.stopImmediatePropagation();
     if (pop?.key === key) closePop(); else openPop(el, true);
   }, true);
@@ -1101,7 +1101,7 @@ function startPlay(handIdx: number, pos?: number) {
   const fx = ITEM_FX[hc.item];
   const ctx = g().ctx(p, probeUnit(), 1);
   const valid = (u: Unit) => !!fx.target && fx.target(ctx, u);
-  const mart = fx.target && fx.mart ? (s: ShopSlot) => g().withMart(p, s, u => valid(u)) : undefined;
+  const mart = fx.target && fx.mart ? (s: ShopSlot) => g().withMart(s, u => valid(u)) : undefined;
   const steps: Step[] = [];
   if (fx.discard1) { if (!others) return toast(`${hc.item} needs another card on your bench to discard.`); steps.push('discard'); }
   if (fx.target) {
@@ -1116,12 +1116,6 @@ function currentFlow(): Flow | null {
   if (ui.flow) return ui.flow;
   const pd = ui.view === 'recruit' ? me().pending[0] : undefined;
   return pd?.kind === 'incinerate' ? { kind: 'pending', handIdx: -1, source: pd.uid, args: {}, steps: ['shop'], label: pd.title, valid: () => false } : null;
-}
-
-/** Asks which card to discard to a Pokémon with an Outlet. */
-function startOutlet(u: Unit) {
-  ui.selected = null;
-  runFlow({ kind: 'outlet', handIdx: -1, source: u.uid, args: {}, steps: ['discard'], label: u.card, valid: () => false });
 }
 
 function cancelFlow() {
@@ -1140,7 +1134,6 @@ function runFlow(f: Flow) {
 function finishFlow(f: Flow) {
   ui.flow = null;
   if (f.kind === 'skill') return act(g().useSkill(0, f.args.target, f.args.discard ?? undefined, f.args.mart));
-  if (f.kind === 'outlet') return act(g().outlet(0, f.source!, f.args.discard!));
   const hc = me().hand[f.handIdx];
   const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
   const before = new Set(me().board.map(u => u.uid));
@@ -1167,7 +1160,7 @@ function flowPick(kind: Step, value: number | null) {
   const f = currentFlow();
   if (!f || f.steps[0] !== kind) return;
   if (f.kind === 'pending') return act(g().choose(0, value));
-  // A played card has left the hand by the time of its discard; a skill or an Outlet takes no card with it.
+  // A played card has left the hand by the time of its discard; a skill takes no card with it.
   if (kind === 'discard') f.args.discard = value === null ? null : f.handIdx >= 0 && value > f.handIdx ? value - 1 : value;
   if (kind === 'target' && value !== null) f.args.target = value;
   if (kind === 'mart' && value !== null) f.args.mart = value;
@@ -1539,7 +1532,6 @@ const RULES_TEXT = [
   'Buy Pokémon (₽3) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.',
   'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or Move straight onto its target; right-click or Esc cancels.',
   'Moves are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
-  'A Pokémon with a Discard button can throw away one card from your bench each turn for its effect.',
   'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
   'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
@@ -1877,7 +1869,6 @@ function recruitScreen() {
   shown.forEach((u, i) => {
     const source = u.uid === f?.source;
     const valid = step === 'target' && !source && f!.valid(u);
-    const canDiscard = !step && !locked && game.outletReady(p, u);
     const props = {
       ...(step ? {} : draggable({ from: 'board', idx: i })),
       onclick: () => {
@@ -1889,8 +1880,7 @@ function recruitScreen() {
       ...(i > 0 ? [{ label: '◀', run: () => act(game.move(0, i, i - 1)) }] : []),
       { label: ['Sell ', coin(`+${RULES.sellValue}`)], run: () => act(game.sell(0, u.uid)), main: true },
       ...(i < p.board.length - 1 ? [{ label: '▶', run: () => act(game.move(0, i, i + 1)) }] : []),
-      ...(canDiscard ? [{ label: 'Discard', run: () => startOutlet(u) }] : []),
-    ], undefined, false, canDiscard ? h('button', { class: 'outlet', 'aria-label': `Discard a card to ${u.card}`, onpointerdown: (e: Event) => e.stopPropagation(), onclick: (e: Event) => { e.stopPropagation(); startOutlet(u); } }, 'Discard') : null));
+    ]));
     boardSlots.push(slot());
   });
   const sel = p.board.find(u => u.uid === ui.selected);
