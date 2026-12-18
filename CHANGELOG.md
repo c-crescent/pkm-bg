@@ -11,6 +11,8 @@
 - Recoil now hits your HP and armor with a crimson burst that shows the damage, once the card that caused it lands. When Vulpix or Ninetales undoes it, the number shows in gray with a blue "no" sign instead.
 - A Pokémon's details now show what it has from Gems, and how many were used on it. While you aim Expert Belt, every Pokémon with Gems shows it on the card, on your field and in the Mart.
 - A "This game" strip on your bench's label shows everything that lasts for the rest of the game: what your Gems give, extra stats on your Mart items, buffs to the Mart or to a type, extra maximum ₽ and so on. A number lights up when it changes, and hovering or tapping the strip explains each one. "Items used" moved there from the field.
+- Money and armor you gain now show: coins drop into their slots with the amount beside them, a higher maximum ₽ opens a new slot, and your shield swells with the armor it got.
+- ₽ waiting for your next turn (Relic Coin, Pay Day, Lusamine) now shows on the "Next turn" strip, and drops in when that turn starts.
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed

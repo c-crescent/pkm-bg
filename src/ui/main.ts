@@ -145,7 +145,7 @@ const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '�
 
 /** What a waiting Prankster item will do, in a few characters. */
 /** An item effect still to come, as a chip: the item and what it will do, in a few words. */
-interface Waiting { item: string; text: string }
+interface Waiting { /** None for money: it can come from several cards. */ item?: string; text: string; help?: string }
 
 /** The Pokémon a delayed item will buff, wherever it is now. */
 const waitingFor = (p: Player, uid: number) =>
@@ -161,6 +161,7 @@ function waitingItems(p: Player): { combat: Waiting[]; turn: Waiting[] } {
     else if (l.kind === 'mintWon') turn.push({ item: 'Careful Mint', text: `${waitingFor(p, l.uid) ?? 'it'} +${l.atk}/+${l.hp}` });
     else turn.push({ item: 'Quick Claw', text: `+${l.atk}/+${l.hp} twice` });
   }
+  if (p.goldNext) turn.push({ text: `+₽${p.goldNext}`, help: `You start your next turn with ₽${p.goldNext} more.` });
   return { combat, turn };
 }
 
@@ -175,8 +176,8 @@ function waitingStrip(label: string, help: string, list: Waiting[]): HTMLElement
   return h('span', { class: `prank-strip ${label === 'Next turn' ? 'turn' : ''}` },
     h('span', { class: 'prank-label', title: help }, label),
     groups.map(({ w, n }, i) => inspectable(
-      h('span', { class: 'prank-chip', title: w.text }, itemArt(w.item), h('span', { class: 'prank-text' }, w.text), n > 1 ? h('b', {}, `×${n}`) : null),
-      `waiting-${label}-${i}-${w.item}`, { detail: { kind: 'item', name: w.item } })));
+      h('span', { class: `prank-chip ${w.item ? '' : 'banked'}`, title: w.text }, w.item ? itemArt(w.item) : h('i', { class: 'bank-coin' }), h('span', { class: 'prank-text' }, w.text), n > 1 ? h('b', {}, `×${n}`) : null),
+      `waiting-${label}-${i}-${w.item ?? 'money'}`, { detail: w.item ? { kind: 'item', name: w.item } : { kind: 'option', from: label, text: w.help ?? w.text } })));
 }
 
 function waitingStrips(p: Player): (HTMLElement | null)[] {
@@ -646,7 +647,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -1014,6 +1015,82 @@ function holdRecoil(ms: number) {
   if (!recoiled || Date.now() - recoiled.made >= 100) return;
   recoiled.at += ms; recoiled.made = 0;
   paintRecoil();
+}
+
+// ───────────────────────── money and armor gained ─────────────────────────
+// What went up since the last render shows where it is kept: coins drop into their slots, a new slot opens, the
+// ₽ for next turn pops on its chip, and the shield swells. Until it lands, the old number stays.
+const GAIN = 1100, COIN_GAP = 90;
+interface Purse { gold: number; max: number; next: number; armor: number }
+interface Gain { from: number; to: number; at: number; made: number }
+let purse: { game: Game; turn: number; now: Purse } | null = null;
+const gains = new Map<keyof Purse, Gain>();
+let gainLands = 0;
+
+/** `lead`: how long the screen takes to be ready. */
+function noticeGains(lead: number) {
+  if (ui.view !== 'recruit') return gains.clear();
+  const p = me(), turn = g().turn, now = Date.now();
+  const t: Purse = { gold: p.gold, max: g().moneyMax(p), next: p.goldNext, armor: p.armor };
+  // A new turn brings the usual money without a show, then what was banked on top of it.
+  const was = purse?.game === g() && purse.turn === turn ? purse.now : { ...t, gold: Math.min(t.gold, t.max) };
+  purse = { game: g(), turn, now: t };
+  for (const k of Object.keys(t) as (keyof Purse)[]) {
+    if (t[k] === was[k]) continue;
+    const had = gains.get(k);
+    gains.delete(k);
+    if (t[k] > was[k] && !still()) gains.set(k, { from: had && now < had.at && had.from < t[k] ? had.from : was[k], to: t[k], at: now + lead, made: now });
+  }
+  paintGains();
+}
+
+/** Draws what is still playing, from wherever it has got to. `done` ends it all at once. */
+function paintGains(done = false) {
+  clearTimeout(gainLands);
+  app.querySelectorAll('.gain-n, .bump.of-armor').forEach(x => x.remove());
+  const now = Date.now(), bar = app.querySelector<HTMLElement>('.money-bar'), health = app.querySelector<HTMLElement>('.trainer-card.you .stats.health');
+  const chip = app.querySelector<HTMLElement>('.prank-chip.banked'), shield = health?.querySelector<HTMLElement>('.armor');
+  bar?.querySelectorAll('.gained, .opened').forEach(x => x.classList.remove('gained', 'opened'));
+  chip?.classList.remove('gained');
+  shield?.classList.remove('bumped', 'up', 'fresh');
+  for (const [k, x] of gains) if (done || now >= x.at + GAIN + Math.min(x.to - x.from, COIN_SLOTS) * COIN_GAP) gains.delete(k);
+  if (!purse || ui.view !== 'recruit') return;
+  const shown = (k: keyof Purse) => { const x = gains.get(k); return x && now < x.at ? x.from : purse!.now[k]; };
+  if (bar) {
+    const gold = shown('gold');
+    bar.querySelector('.money-count b')!.lastChild!.textContent = `${gold}`;
+    bar.querySelector('.money-count small')!.textContent = ` / ${Math.max(gold, shown('max'))}`;
+  }
+  const coins = [...bar?.querySelectorAll<HTMLElement>('.coins span') ?? []];
+  const note = (x: Gain, cls: string, text: string) => bar?.querySelector('.money-count')!.append(h('i', { class: `gain-n ${cls}`, style: `--d:${x.at - now}ms`, 'aria-hidden': 'true' }, text));
+  const gold = gains.get('gold'), max = gains.get('max'), next = gains.get('next'), armor = gains.get('armor');
+  if (max) {
+    coins.slice(Math.max(max.from, purse.now.gold), max.to).forEach(c => { c.classList.add('opened'); c.style.setProperty('--d', `${max.at - now}ms`); });
+    note(max, 'of-max', `+${max.to - max.from} max`);
+  }
+  if (gold) {
+    coins.slice(gold.from, gold.to).forEach((c, i) => { c.classList.add('gained'); c.style.setProperty('--d', `${gold.at - now + i * COIN_GAP}ms`); });
+    note(gold, 'of-gold', `+${gold.to - gold.from}`);
+  }
+  if (next && chip) { chip.classList.add('gained'); chip.style.setProperty('--d', `${next.at - now}ms`); }
+  if (armor && shield) {
+    const time = `--d:${armor.at - now}ms;--ms:${GAIN}ms`;
+    shield.textContent = `${now < armor.at ? armor.from : armor.to}`;
+    shield.classList.add('bumped', 'up');
+    if (!armor.from) shield.classList.add('fresh');
+    shield.style.cssText = time;
+    health!.append(h('i', { class: 'bump of-armor up', style: time, 'aria-hidden': 'true' }, h('b', {}, `+${armor.to - armor.from}`)));
+  }
+  const waits = [...gains.values()].map(x => x.at - now).filter(ms => ms > 0);
+  if (waits.length) gainLands = window.setTimeout(() => paintGains(), Math.min(...waits));
+}
+
+/** Puts off what the latest render started, until the card that causes it lands. */
+function holdGains(ms: number) {
+  const now = Date.now();
+  let any = false;
+  for (const x of gains.values()) if (now - x.made < 100) { x.at += ms; x.made = 0; any = true; }
+  if (any) paintGains();
 }
 
 // ───────────────────────── summons ─────────────────────────
@@ -2316,6 +2393,7 @@ const stood = new Map<number, { x: number; y: number }>();
  */
 let kept: HTMLElement[] = [];
 function keepTable() {
+  paintGains(true); // These stay on screen through the fight, so nothing on them may play again.
   kept = ['.side', '.hand', '.you', '.money-bar'].map(q => app.querySelector<HTMLElement>(q)!);
   kept.forEach(el => el.querySelectorAll('[data-grab]').forEach(x => x.removeAttribute('data-grab')));
   const skill = kept[2].querySelector<HTMLButtonElement>('.skill')!;
@@ -2636,6 +2714,7 @@ function render() {
   paintLights();
   sendSiphons();
   paintRecoil();
+  noticeGains(swapped ? AFTER_FIGHT : 0);
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
   for (const f of falls) f.fresh = false;
   flyTaken();

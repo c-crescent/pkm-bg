@@ -134,6 +134,16 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .money-count small { font-size: 15px; font-weight: 600; color: var(--muted); }
 .coins .spent { opacity: .2; filter: grayscale(.8); }
 .coins .fading { animation: spend .7s ease-out; }
+/* Gained: a coin drops into its slot, a new slot opens, and the amount rises beside the count. */
+.coins .gained { animation: coin-in .5s var(--d) ease-out backwards; }
+.coins .opened { animation: slot-in .7s var(--d) ease-out backwards; }
+@keyframes coin-in { 0% { opacity: .2; filter: grayscale(.8); } 1% { opacity: 0; filter: none; transform: translateY(-160%) scale(1.5); } 60% { opacity: 1; transform: none; filter: brightness(1.9) drop-shadow(0 0 6px #ffd76a); } 75% { transform: scale(1.25); } 100% { filter: none; } }
+@keyframes slot-in { 0% { opacity: 0; transform: scale(.2); } 45% { opacity: .75; filter: grayscale(1); transform: scale(1.5); box-shadow: 0 0 0 2px #fff, 0 0 12px #fff; } }
+.money-count { position: relative; }
+.gain-n { position: absolute; top: 50%; font-style: normal; font-weight: 900; font-size: 22px; line-height: 1; color: #ffd257; -webkit-text-stroke: 4px #2a0d00; paint-order: stroke fill; pointer-events: none; animation: gain-n 1.1s var(--d) ease-out both; }
+.gain-n.of-gold { right: calc(100% + 8px); }
+.gain-n.of-max { left: calc(100% + 6px); font-size: 14px; color: #86f7ae; -webkit-text-stroke: 3px #06301a; }
+@keyframes gain-n { 0% { opacity: 0; transform: translateY(10%) scale(.5); } 18% { opacity: 1; transform: translateY(-50%) scale(1.3); } 30%, 72% { opacity: 1; transform: translateY(-50%); } 100% { opacity: 0; transform: translateY(-110%); } }
 @keyframes spend { 0% { opacity: 1; filter: none; transform: scale(1.25); } 100% { opacity: .2; filter: grayscale(.8); transform: none; } }
 .lobby h4 { white-space: nowrap; display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
 .side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
@@ -169,6 +179,11 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .zone-label:has(.prank-strip) { flex-wrap: nowrap; white-space: nowrap; }
 .prank-strip { display: inline-flex; align-items: center; gap: 4px; min-inline-size: 0; box-sizing: border-box; block-size: 24px; margin-block: -6px; margin-inline-start: 6px; padding-inline: 8px 3px; border-radius: 999px; background: #e0ac2c22; border: 1px solid #e0ac2c66; text-transform: none; letter-spacing: 0; line-height: 16px; }
 .prank-label { flex: none; color: #ffd76a; font-weight: 700; cursor: help; }
+/* ₽ waiting for the next turn. */
+.bank-coin { flex: none; width: 14px; height: 14px; margin-inline: 2px 1px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff2bd, var(--gold) 42%, #c98a12 95%); border: 1.5px solid #7a5200; }
+.prank-chip.banked .prank-text { color: #ffd76a; }
+.prank-chip.banked.gained { animation: chip-in .7s var(--d) ease-out backwards; }
+@keyframes chip-in { 0% { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.3); box-shadow: 0 0 12px #ffd76a; } }
 /* Too many for the line: the words shorten, and every item still shows. */
 .prank-chip { display: inline-flex; align-items: center; gap: 3px; min-inline-size: 0; box-sizing: border-box; block-size: 18px; padding-inline: 2px 7px; border-radius: 999px; background: #0006; color: var(--text, #fff); font-weight: 700; cursor: default; }
 .prank-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -263,6 +278,10 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .bump b { position: absolute; left: 50%; bottom: 100%; z-index: 2; font-size: calc(var(--w) * .25); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: calc(var(--w) * .045) #2a0d00; paint-order: stroke fill; animation: stat-rise var(--ms) var(--d) both; }
 .bump.of-atk b { color: #ffd257; }
 .bump.of-hp b { color: #86f7ae; -webkit-text-stroke-color: #06301a; }
+.bump.of-armor { left: calc(var(--s) + 3px); --x: -88%; } .bump.of-armor b { color: #a9d4ff; -webkit-text-stroke-color: #0c2346; }
+.bump.up.of-armor::before { inset: -22%; border-radius: 50%; background: radial-gradient(circle, #e6f3ff 20%, #58a6ff88 50%, transparent 70%); animation: stat-ring calc(var(--ms) * .7) var(--d) both; }
+.stats .armor.fresh { animation: shield-in calc(var(--ms) * .5) var(--d) ease-out backwards; }
+@keyframes shield-in { 0% { opacity: 0; transform: scale(.2); } 55% { opacity: 1; transform: scale(1.3); } }
 .bump.down b { color: #d5d9e6; -webkit-text-stroke-color: #1b1f2c; animation-name: stat-sink; }
 .bump.up::before, .bump.up.of-hp::after { content: ''; position: absolute; z-index: -1; }
 .bump.up.of-atk::before { inset: -30%; background: radial-gradient(circle, #fff6c4 25%, #ffb52e 50%, #f0641e 70%); clip-path: polygon(50% 0, 58% 30%, 85% 15%, 70% 42%, 100% 50%, 70% 58%, 85% 85%, 58% 70%, 50% 100%, 42% 70%, 15% 85%, 30% 58%, 0 50%, 30% 42%, 15% 15%, 42% 30%); animation: stat-spikes var(--ms) var(--d) both; }
@@ -672,6 +691,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .coins span { border-width: 1px; box-shadow: none; }
   .money-count b { font-size: 16px; }
   .money-count small { font-size: 11px; }
+  .gain-n { font-size: 16px; } .gain-n.of-max { left: auto; right: calc(100% + 4px); font-size: 11px; }
   .lobby h4 { font-size: 12px; margin: 0 0 2px 5px; }
   .log-btn { padding: 2px 6px; }
   .zone-label .muted, .lobby-meta, .lobby-last { display: none; }
