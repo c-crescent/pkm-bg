@@ -2,14 +2,14 @@
 
 ## 0.4 pass (from 2026-12-18)
 
-Target: 2 trainers for each MVP type and 4 neutral ones (which also cover Normal), 14 in all. Skills are remade from Battlegrounds hero powers, one type at a time.
+Target: 2 trainers for each MVP type and about 10 neutral ones (which also cover Normal), about 20 in all. The user is giving the neutral list. Skills are remade from Battlegrounds hero powers, one type at a time.
 
 - [x] Fire: Flannery's *Flame Charge* copies Lord Jaraxxus (after her Pokémon deal 150 damage, 2 random Fire Pokémon each turn); new trainer Mela, *Starfire* (Lich Baz'hial's Graveyard Shift: ₽2, take a Mart card, Recoil 2). Mela needs portrait and skill art.
 - [x] Water: Nessa's *Nessa's Ambitions* copies Queen Azshara (opens at 30 Atk on the field, then ₽1: Discover a Water Pokémon); new trainer Lana, *Lana's Aid* (Lady Vashj's Relics of the Deep: a random Move each turn). Lana needs portrait and skill art; Nessa's skill art still shows Rain Dance.
 - [x] Grass: Erika's *Overgrowth* copies Chenvaala's Avalanche (every 3 Grass Pokémon played, the next badge costs ₽3 less); new trainer Gardenia, *Solar Power* (an Ogerpon for every 10 cards bought). Gardenia needs portrait and skill art.
 - [x] Fighting: Maylene's *Bulk Up* copies Bloodbound (₽1: 2 Gems, twice a turn); new trainer Bea, *Crossroads* (₽3, opens at Badge 3: Discover a Choose One Pokémon). **Crossroads is TBD (user):** only 4 Choose One Pokémon exist (Farfetch'd, Hawlucha, Mankey, Throh); adding the Choose One items (Quick Claw, Enigma Berry, Mystery Gift) was one idea. Bea needs portrait and skill art; Maylene's skill art is unchanged.
 - [x] Dark: Karen's skill copies The Lich King's Reborn Rites (₽0: a friendly Pokémon has Sturdy until your next turn); named *Revival Blessing*. Sturdy now works in the Mart phase too. New trainer Agatha, *Unnatural Selection* (The Jailer's Rune of Damnation: ₽1, opens at Badge 2, knock out a friendly Dark Pokémon for a random one). Agatha needs portrait and skill art; Karen's skill art still shows the old Favorites.
-- [ ] Neutral (4): Nemona (*Copycat* clashes with the item of that name), Cynthia (*Amulet Coin* duplicates Coin Case), Sonia; 1 open slot
+- [ ] Neutral (about 10, list from the user): Nemona (*Copycat* clashes with the item of that name), Cynthia (*Amulet Coin* duplicates Coin Case), Sonia
 - Sabrina (Psychic) stays benched with Iono, Rika and Skyla until her type joins the lobby.
 
 ## 0.2 pass
