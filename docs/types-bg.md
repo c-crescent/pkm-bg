@@ -24,8 +24,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Spellcraft | Move |
 | Blood Gem | Gem |
 | Consume (eat a Tavern minion) | Absorb |
-| Avenge (after X friendly minions die) | none yet |
-| Magnetic (merge onto a friendly minion) | none yet |
+| Avenge (after X friendly minions die) | Retaliate |
+| Magnetic (merge onto a friendly minion) | Magnet Pull |
 | Resilient (takes half damage when attacked, rounded up; Season 15) | Resilient |
 
 ## Types
@@ -73,12 +73,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
 | 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
 | 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
-| 3 | Kangaskhan | 1/5 | Avenge (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
+| 3 | Kangaskhan | 1/5 | Retaliate (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
 | 4 | Spinda | 4/4 | Debut: knock out a friendly Dark Pokémon to get a plain copy of it. | Disguised Graverobber (T3). Only when Dark is in the lobby |
 | 4 | Meowth | 5/8 | Move: Discover a Mart item. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
 | 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
 | 4 | Miltank | 3/4 | Follow Me. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
-| 4 | Cyclizar | 2/6 | Avenge (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
+| 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
 | 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
@@ -95,7 +95,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, Moves, Gems, Poké Dolls and the rest.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
-- **Avenge** is new to the game and still needs a themed name.
+- **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
 - **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one; the post-MVP types' cards come later. Stats copy the originals from their own tiers.
 - **Dragon is a type, just never a rolled one** (user), so Normal/Dragon Pokémon (Drampa, Cyclizar) are fine in Normal. Whether other dual types fit Normal is **to be judged later** (user): Meloetta (Normal/Psychic) was rejected, but Indeedee and Oranguru (Psychic), and Farfetch'd and Chatot (Flying), stay for now (user, 2026-12-18).
@@ -190,7 +190,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Deerling (Winter Form) | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Ballers. | Snow Baller (T2) |
 | 2 | Sunflora | 3/3 | Runaway: get a Sunkern. | Sellemental (T2) |
 | 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
-| 3 | Ferroseed | 5/6 | Magnetic. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
+| 3 | Ferroseed | 5/6 | Magnet Pull. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
 | 3 | Maractus | 3/2 | Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
 | 3 | Kartana | 6/3 | Moxie: deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
 | 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
@@ -213,7 +213,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Open:**
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. Deerling and Sawsbuck are Normal/Grass.
 2. **Shaymin repeats** every 3 Grass Pokémon (user).
-3. **Magnetic is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
+3. **Magnet Pull (Magnetic) is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
 4. ~~**Sunkern's other rules** wait for review.~~ Settled 2026-12-18 (see Decided 8).
 
 ## Fighting (Quilboar, draft)
@@ -271,13 +271,13 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Houndoom | 3/3 | Aftermath: summon three Zubat. | Cadaver Caretaker (T3, legacy) |
 | 3 | Haunter | 5/2 | Aftermath: give a different friendly Dark Pokémon Sturdy. | Mummifier (T3) |
 | 3 | Houndstone | 2/1 | Aftermath: summon a Greavard. | Handless Forsaken (T3) |
-| 3 | Dhelmise | 3/1 | Magnetic. Sturdy. Can merge onto Steel and Dark Pokémon. | Prosthetic Hand (T3) |
+| 3 | Dhelmise | 3/1 | Magnet Pull. Sturdy. Can merge onto Steel and Dark Pokémon. | Prosthetic Hand (T3) |
 | 4 | Doublade | 4/6 | Whenever you would summon a Pokémon with your board full, give your Pokémon with the most HP +12/+12. | Saronite Colossus (T4) |
 | 4 | Spiritomb | 4/5 | Debut: knock out a friendly Dark Pokémon to Discover a Dark Pokémon. | Maw Caster (T4) |
 | 4 | Rotom | 6/3 | Aftermath: your Mart items give an extra +1 Atk for the rest of the game. | Friendly Geist (T4, legacy) |
 | 4 | Absol | 6/3 | Aftermath: your Dark Pokémon have +3 Atk for the rest of the game, wherever they are (+6 if this is knocked out outside combat). | Plaguerunner (T4) |
 | 4 | Marshadow | 4/2 | Strike: get a plain copy of a random enemy Pokémon. | Campfire Shadow (T4, legacy) |
-| 5 | Aegislash | 4/8 | Avenge (5): summon an Alolan Rattata. It attacks immediately. | Eternal Tycoon (T5, legacy) |
+| 5 | Aegislash | 4/8 | Retaliate (5): summon an Alolan Rattata. It attacks immediately. | Eternal Tycoon (T5, legacy) |
 | 5 | Honchkrow | 4/8 | Whenever a friendly Pokémon with Aftermath is knocked out, your Dark Pokémon have +3 Atk for the rest of the game, wherever they are. | Shackled Shade (T5) |
 | 5 | Darkrai | 5/3 | Aftermath: get a Tomb Turning. | Wintergrasp Ghoul (T5) |
 | 5 | Hoopa | 8/1 | Sturdy. Aftermath: summon an Alolan Rattata. | Eternal Summoner (T5, legacy) |
@@ -296,5 +296,5 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **The Eternal build** stays together: Alolan Rattata (Eternal Knight), Hoopa (Eternal Summoner) and Aegislash (Eternal Tycoon). Rattata and Zubat stay single cards; Raticate and Golbat aren't in the game.
 
 **Open:**
-1. **Dhelmise** uses Magnetic, which is in the MVP (see Grass).
+1. **Dhelmise** uses Magnet Pull (Magnetic), which is in the MVP (see Grass).
 2. ~~**Marshadow's "plain copy"** needs a definition.~~ Settled 2026-12-18: the card as printed (base Atk/HP and text), with no buffs, Gems, Shiny or gained keywords. A Shiny becomes the normal version, a token stays the token, and a Magnetic merge gives only the base Pokémon. It goes to your hand; with a full hand you don't get it.
