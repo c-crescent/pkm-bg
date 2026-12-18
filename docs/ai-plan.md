@@ -7,6 +7,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 1. **Briar** may simulate the fight she bets on, using both players' fields.
 2. **Builds, not a fixed type:** each build has a set of core cards. The AI doesn't commit to its trainer's type up front. Once it has found a build's core cards, it commits to that build. Most types have 2 builds; the user lists them, one type at a time, starting with Fire.
    **Before it has a build, the AI plays for tempo:** it buys the cards that give the most stats for the ₽, and it is willing to roll past, or sell, cards that don't help.
+   **Leaning and pivoting:** most builds have core cards from Badge 5, so the AI doesn't wait for a full build to act on it. It plays toward the build it is furthest along, so those cards score higher, but it pivots if it finds all the core cards of another build. An earlier stage counts toward its line (Darumaka toward Darmanitan).
 3. **Measuring:** running AI games for `ai-duel` is allowed (about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
@@ -16,6 +17,33 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 - **Active skills:** most are used only with spare ₽ after buying, and a fixed list always uses the rest. Nemona's Copycat fires when the AI can't afford anything, so it replaces the Mart and then buys nothing from it. Briar bets at random.
 - **Passive trainers** change nothing about how the AI plays.
 - **The level curve is fixed** (1, 2, 2, 3, 3, 4, 4, 5, 5, 6), whatever the HP, ₽ or trainer.
+
+## Builds
+
+"Line" means earlier stages count toward the core card. Helpers aren't needed for the build, but the AI values them once it leans toward it.
+
+### Fire (locked 2026-12-18)
+
+**Blast Fire**
+- **Core:** Volcarona (Larvesta line), Blacephalon, Darmanitan (Darumaka line).
+- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Audino (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Audino, Cloyster's Move).
+- Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
+
+**Self-burn**
+- **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), Charmeleon, and at least one Incinerate card: Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
+- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Numel).
+
+**Mart buff**
+- **Core:** Larvesta, Pyroar (Litleo line), Ho-Oh.
+- **Helpers:** Lasting Mart buffs: Oricorio, Honey, Reshiram (its item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar, Oricorio), Drampa (Oricorio), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
+
+**Cheap items** (for Charizard and Ho-Oh):
+- Low price: Potion, X Attack, Poffin, Poké Doll, Poké Toy.
+- Pay for themselves, so they count as cheap: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
+- Pokémon and cards that hand you items: Shellder (Pearl), Snorlax (2 Poké Dolls), Dire Hit (3 X Attacks), Pyroar (Honey), Darkrai (Spell Tag), Tauros, Mystery Gift, and the Moves of Meowth and Delibird.
+- Litleo makes the next item ₽1 cheaper.
+
+Larvesta, Ho-Oh and the Incinerate cards fit both self-burn and Mart buff, so the AI can lean toward both until one completes.
 
 ## Steps
 
@@ -44,4 +72,4 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: Fire (next), then Water, Grass, Fighting, Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: Fire is done; Water is next, then Grass, Fighting, Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
