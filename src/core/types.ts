@@ -1,8 +1,8 @@
 export type PType =
   | 'Fire' | 'Water' | 'Grass' | 'Psychic' | 'Fighting' | 'Dark'
-  | 'Normal' | 'Dragon' | 'Flying' | 'Ground' | 'Electric';
+  | 'Normal' | 'Dragon' | 'Flying' | 'Ground' | 'Electric' | 'Bug' | 'Steel';
 
-/** Working terms from GDD §6.3 (code names). Card text uses the §6.3a names. */
+/** Code names for the keywords. Card text uses the names in KEYWORD_NAMES (docs/types-bg.md, Terms). */
 export type Keyword =
   | 'shield'        // Stalwart
   | 'revive'        // Sturdy
@@ -10,11 +10,11 @@ export type Keyword =
   | 'doubleAttack'  // Double Hit
   | 'taunt'         // Follow Me
   | 'cleave'        // Sweep
-  | 'effectImmune'; // Magic Guard
+  | 'resilient';    // Resilient
 
 export const KEYWORD_NAMES: Record<Keyword, string> = {
   shield: 'Stalwart', revive: 'Sturdy', poisonous: 'Toxic', doubleAttack: 'Double Hit',
-  taunt: 'Follow Me', cleave: 'Sweep', effectImmune: 'Magic Guard',
+  taunt: 'Follow Me', cleave: 'Sweep', resilient: 'Resilient',
 };
 
 export interface Evolution { to: string; method: string } // 'triple' or an item name
@@ -33,16 +33,19 @@ export interface CardDef {
   from: string | null;
   method: string | null;
   evolutions: Evolution[];
-  /** Sunkern, Sunflora and Poochyena: never in the shop. */
+  /** Sunkern, Mienfoo, Zubat and Greavard: never in the Mart. */
   token: boolean;
   special: boolean;
   specialFrom: string | null;
+  /** Normal's type-support cards: in the pool only when this type is in the lobby. */
+  lobby: PType | null;
 }
 
 export interface ItemDef {
   name: string;
   badge: number;
-  kind: 'Type' | 'Neutral' | 'Evolution';
+  /** `Effect`: only Pokémon give it; never in the Mart. `Evolution` items are out of 0.2. */
+  kind: 'Type' | 'Neutral' | 'Effect' | 'Evolution';
   type: PType | null;
   cost: number;
   text: string;
@@ -91,8 +94,8 @@ export type HandCard =
   | { kind: 'unit'; unit: Unit; boxed?: number }
   | { kind: 'item'; item: string; id: number }
   | { kind: 'gem'; id: number }
-  /** A Water Move, gone at the end of the turn. `from` is the card that gives it; `m` is 2 from a Shiny. */
-  | { kind: 'move'; from: string; m: number; id: number }
+  /** A Move, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
+  | { kind: 'move'; from: string; m: number; lvl?: number; id: number }
   /** The reward for an evolution: play it to Discover a Pokémon of `badge`, set when it was earned. `from` is what evolved. */
   | { kind: 'present'; badge: number; from: string; id: number };
 
@@ -149,15 +152,21 @@ export interface Player {
   itemShop: (ItemSlot | null)[];
   alive: boolean;
   placement: number;
-  /** What Grass Pokémon in the shop have for the rest of the game. */
+  /** What Grass Pokémon in the Mart have for the rest of the game. */
   shopBuff: [number, number];
+  /** What every Pokémon in the Mart has for the rest of the game (Honey, Oricorio). */
+  martBuff: [number, number];
+  /** Extra stats your Grass Pokémon's stat effects give (Maractus, Tropius). */
+  grassFx: [number, number];
+  /** Pokémon of one card that have +X/+Y wherever they are (Alolan Rattata). */
+  cardBuff: Record<string, [number, number]>;
   /** Dark Pokémon have +X/+Y wherever they are: board, hand, shop and combat tokens. */
   darkBuff: [number, number];
   /** Extra +X/+Y per Gem. */
   gemBonus: [number, number];
   /** Extra +X/+Y from each shop item that gives stats. */
   itemBonus: [number, number];
-  /** Game-long counters: `used` (Moves and items), `abraDiscarded`, `grassBought`, `oddishAtk`, `oddishHp`. */
+  /** Game-long counters: `used` (Moves and items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `zarude`, `grassBought`… */
   counters: Record<string, number>;
   /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`, `outlet<uid>`… */
   turn: Record<string, number>;

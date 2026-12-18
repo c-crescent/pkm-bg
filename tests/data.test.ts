@@ -4,10 +4,10 @@ import { buildData } from '../scripts/build-data';
 import cardsJson from '../src/data/cards.json';
 import itemsJson from '../src/data/items.json';
 import trainersJson from '../src/data/trainers.json';
-import { CARDS, ITEMS, RULES, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
+import { CARDS, ITEMS, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
 
-const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Psychic', 'Fighting', 'Dark', 'Normal', 'Dragon'];
+const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'] as const;
 const roster = CARDS.filter(c => !c.special && !c.token);
 
 describe('generated data', () => {
@@ -19,42 +19,36 @@ describe('generated data', () => {
   });
 });
 
-describe('roster (tools/roster_check.py)', () => {
-  it('has 137 cards, 14/17/28/33/26/19 per badge', () => {
-    expect(roster.length).toBe(137);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([14, 17, 28, 33, 26, 19]);
+describe('roster (docs/types-bg.md)', () => {
+  it('has 125 Mart cards, 12/18/24/29/24/18 per badge', () => {
+    expect(roster.length).toBe(125);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([12, 18, 24, 29, 24, 18]);
   });
-  it('hits 21 cards per type at the per-badge targets', () => {
-    for (const t of MVP_TYPES) {
-      const target = t === 'Dragon' ? [0, 1, 4, 6, 6, 4] : [2, 3, 4, 5, 4, 3];
-      const got = [1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b && c.types.includes(t as never)).length);
-      expect(got, t).toEqual(target);
-    }
-  });
-  it('follows the full-lines rule and puts each stage above the last', () => {
-    for (const c of roster) {
+  it('puts each stage above the last, and every evolution is a triple', () => {
+    for (const c of CARDS) {
       if (!c.from) continue;
-      const prev = card(c.from);
-      expect(prev.badge, `${c.name} above ${c.from}`).toBeLessThan(c.badge);
+      expect(card(c.from).badge, `${c.name} above ${c.from}`).toBeLessThan(c.badge);
+      expect(c.method, c.name).toBe('triple');
     }
   });
   it('gives each evolving Pokémon at most one triple branch', () => {
     for (const c of roster) expect(c.evolutions.filter(e => e.method === 'triple').length, c.name).toBeLessThanOrEqual(1);
   });
-  it('has 13 legendaries or mythicals among the 19 Badge 6 cards', () => {
+  it('has 10 legendaries or mythicals among the 18 Badge 6 cards', () => {
     const b6 = roster.filter(c => c.badge === 6);
-    expect(b6.filter(c => c.legendary).length).toBe(13);
+    expect(b6.length).toBe(18);
+    expect(b6.filter(c => c.legendary).length).toBe(10);
   });
-  it('has 5 special forms', () => {
-    expect(CARDS.filter(c => c.special).map(c => c.name).sort()).toEqual(['G-Max Eevee', 'Mega Charizard X', 'Mega Charizard Y', 'Mega Gardevoir', 'Mega Gengar']);
+  it('gates the Normal type-support cards on their type being in the lobby', () => {
+    const gated = CARDS.filter(c => c.lobby).map(c => `${c.name}:${c.lobby}`).sort();
+    expect(gated).toEqual(['Cyclizar:Fire', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark']);
+  });
+  it('has no Psychic cards', () => {
+    expect(CARDS.filter(c => c.types.includes('Psychic') && c.types[0] === 'Psychic')).toEqual([]);
   });
 });
 
-describe('stat guide (docs/type-rework.md)', () => {
-  it('gives every card the total of its level, except Magikarp', () => {
-    const levels = [[4, 5], [5, 6, 7], [6, 7, 8], [8, 9, 11], [10, 11, 13], [12, 14, 16]];
-    for (const c of roster) if (c.name !== 'Magikarp') expect(levels[c.badge - 1], c.name).toContain(c.atk + c.hp);
-  });
+describe('stats', () => {
   it('never lowers Atk or HP on evolution', () => {
     for (const c of CARDS) {
       if (!c.from) continue;
@@ -63,27 +57,25 @@ describe('stat guide (docs/type-rework.md)', () => {
       expect(c.hp, c.name).toBeGreaterThanOrEqual(prev.hp);
     }
   });
-  it('has 3 tokens, none of them in the shop', () => {
-    expect(CARDS.filter(c => c.token).map(c => c.name)).toEqual(['Sunkern', 'Sunflora', 'Poochyena']);
-    expect(SHOP_CARDS.length).toBe(137);
+  it('has 4 tokens, none of them in the Mart', () => {
+    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
+    expect(SHOP_CARDS.length).toBe(125);
   });
-  it('marks every Move, outlet and Training card as one', () => {
+  it('marks every Move, Training and triggered card as one', () => {
     for (const c of CARDS) {
       const fx = CARD_FX[c.name];
-      expect(!!fx.move, c.name).toBe(/(^|\. )Move: /.test(c.text));
-      expect(!!fx.outlet, c.name).toBe(/Outlet: /.test(c.text));
+      expect(!!fx.move, c.name).toBe(/(^|\. )Move( \([^)]+\))?: /.test(c.text));
       expect(!!fx.training, c.name).toBe(/Training \(/.test(c.text));
-      for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Send Out', 'sendOut'], ['Runaway', 'runaway'], ['Prankster', 'prankster'], ['Strike', 'strike'], ['Teleport', 'teleport']] as const) {
-        expect(!!fx[kind], `${c.name} ${word}`).toBe(new RegExp(`(^|\\. )(\\w+( Out)? and )?${word}( and \\w+)?(, and [^:]+)?: `).test(c.text));
+      expect(!!fx.chooseOne, `${c.name} Choose One`).toBe(/^Choose One: /.test(c.text));
+      expect(!!fx.retaliate, `${c.name} Retaliate`).toBe(/Retaliate \(\d\)/.test(c.text));
+      for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Debut', 'debut'], ['Runaway', 'runaway'], ['Strike', 'strike']] as const) {
+        expect(!!fx[kind], `${c.name} ${word}`).toBe(new RegExp(`(^|\\. )(\\w+ and )?${word}( and \\w+)?: `).test(c.text));
       }
     }
   });
 });
 
-describe('cards (tools/cards_check.py)', () => {
-  it('keeps every card with text under its badge budget', () => {
-    for (const c of roster) expect(c.atk + c.hp, c.name).toBeLessThan(RULES.budget[c.badge - 1]);
-  });
+describe('cards', () => {
   it('has an effect entry for every card', () => {
     for (const c of CARDS) expect(CARD_FX[c.name], c.name).toBeDefined();
     for (const k of Object.keys(CARD_FX)) expect(CARDS.some(c => c.name === k), k).toBe(true);
@@ -92,40 +84,32 @@ describe('cards (tools/cards_check.py)', () => {
     const kw = (n: string) => CARD_FX[n].kw ?? [];
     for (const c of CARDS) {
       const text = c.text;
-      if (/^Sturdy\.|\. Sturdy\.|Toxic\. Sturdy/.test(text)) expect(kw(c.name), c.name).toContain('revive');
+      if (/(^|\. )Sturdy\./.test(text)) expect(kw(c.name), c.name).toContain('revive');
       if (/(^|\. )Toxic\./.test(text)) expect(kw(c.name), c.name).toContain('poisonous');
       if (/(^|\. )Stalwart\./.test(text)) expect(kw(c.name), c.name).toContain('shield');
-      if (/(^|\. )Sweep\./.test(text)) expect(kw(c.name), c.name).toContain('cleave');
       if (/(^|\. )Double Hit\./.test(text)) expect(kw(c.name), c.name).toContain('doubleAttack');
-      if (/(^|\. )Magic Guard\./.test(text)) expect(kw(c.name), c.name).toContain('effectImmune');
+      expect(kw(c.name).includes('resilient'), c.name).toBe(/(^|\. )Resilient\./.test(text));
       expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Follow Me\./.test(text));
+      expect(!!CARD_FX[c.name].magnet, c.name).toBe(/Magnet Pull/.test(text));
     }
   });
 });
 
-describe('items (tools/items_check.py)', () => {
-  it('has 47 items: 21 type, 15 neutral, 11 evolution', () => {
-    expect(ITEMS.length).toBe(47);
-    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(21);
-    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(15);
-    expect(ITEMS.filter(i => i.kind === 'Evolution').length).toBe(11);
+describe('items (docs/items.md)', () => {
+  it('has 35 items: 15 type, 18 neutral, 2 that only Pokémon give', () => {
+    expect(ITEMS.length).toBe(35);
+    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(15);
+    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(18);
+    expect(ITEMS.filter(i => i.kind === 'Effect').map(i => i.name).sort()).toEqual(['Gem Day', 'Pearl']);
   });
-  it('gives each type 3 items at Badges 3/4/5, and Normal none', () => {
-    for (const t of MVP_TYPES) {
-      const b = ITEMS.filter(i => i.type === t).map(i => i.badge).sort();
-      expect(b, t).toEqual(t === 'Normal' ? [] : [3, 4, 5]);
-    }
+  it('gives each lobby type 3 items at Badges 3/4/5', () => {
+    for (const t of MVP_TYPES) expect(ITEMS.filter(i => i.type === t).map(i => i.badge).sort(), t).toEqual([3, 4, 5]);
   });
   it('has costs 1–3 and badges 1–6', () => {
     for (const i of ITEMS) { expect(i.cost).toBeGreaterThanOrEqual(1); expect(i.cost).toBeLessThanOrEqual(3); expect(i.badge).toBeGreaterThanOrEqual(1); expect(i.badge).toBeLessThanOrEqual(6); }
   });
-  it('matches evolution items to the roster exactly', () => {
-    const need = roster.filter(c => c.from && c.method !== 'triple').map(c => `${c.from}>${c.name}>${c.method}`).sort();
-    const have = ITEMS.filter(i => i.kind === 'Evolution').flatMap(i => i.evolutions!.map(e => `${e.from}>${e.to}>${i.name}`)).sort();
-    expect(have).toEqual(need);
-  });
-  it('has an effect for every non-evolution item', () => {
-    for (const i of ITEMS) if (i.kind !== 'Evolution') expect(ITEM_FX[i.name], i.name).toBeDefined();
+  it('has an effect for every item', () => {
+    for (const i of ITEMS) expect(ITEM_FX[i.name], i.name).toBeDefined();
   });
 });
 

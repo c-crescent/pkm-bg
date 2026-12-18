@@ -1,5 +1,452 @@
 [
  {
+  "name": "Munchlax",
+  "badge": 1,
+  "types": [
+   "Normal"
+  ],
+  "atk": 2,
+  "hp": 3,
+  "text": "Training (buy 4 cards): gain +4/+4.",
+  "dex": 446,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1000,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Chatot",
+  "badge": 1,
+  "types": [
+   "Normal",
+   "Flying"
+  ],
+  "atk": 2,
+  "hp": 3,
+  "text": "Training (fill your board): give your Pokémon +2/+1.",
+  "dex": 441,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1001,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Smeargle",
+  "badge": 2,
+  "types": [
+   "Normal"
+  ],
+  "atk": 3,
+  "hp": 3,
+  "text": "Training (buy 5 cards): Discover a Badge 4 Pokémon.",
+  "dex": 235,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1002,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Kecleon",
+  "badge": 2,
+  "types": [
+   "Normal"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6).",
+  "dex": 352,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1003,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Audino",
+  "badge": 2,
+  "types": [
+   "Normal"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Aftermath: give a friendly Pokémon Stalwart.",
+  "dex": 531,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1004,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Zangoose",
+  "badge": 3,
+  "types": [
+   "Normal"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "Toxic.",
+  "dex": 335,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1005,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Snorlax",
+  "badge": 3,
+  "types": [
+   "Normal"
+  ],
+  "atk": 2,
+  "hp": 3,
+  "text": "Debut: get 2 Poké Dolls.",
+  "dex": 143,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1006,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Farfetch'd",
+  "badge": 3,
+  "types": [
+   "Normal",
+   "Flying"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP.",
+  "dex": 83,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1007,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Kangaskhan",
+  "badge": 3,
+  "types": [
+   "Normal"
+  ],
+  "atk": 1,
+  "hp": 5,
+  "text": "Retaliate (3): give adjacent Pokémon +2/+2 permanently.",
+  "dex": 115,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1008,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Spinda",
+  "badge": 4,
+  "types": [
+   "Normal"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Debut: knock out a friendly Dark Pokémon to get a plain copy of it.",
+  "dex": 327,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1009,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": "Dark"
+ },
+ {
+  "name": "Meowth",
+  "badge": 4,
+  "types": [
+   "Normal"
+  ],
+  "atk": 5,
+  "hp": 8,
+  "text": "Move: Discover a Mart item.",
+  "dex": 52,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1010,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": "Water"
+ },
+ {
+  "name": "Indeedee",
+  "badge": 4,
+  "types": [
+   "Normal",
+   "Psychic"
+  ],
+  "atk": 6,
+  "hp": 6,
+  "text": "After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game.",
+  "dex": 876,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1011,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": "Grass"
+ },
+ {
+  "name": "Miltank",
+  "badge": 4,
+  "types": [
+   "Normal"
+  ],
+  "atk": 3,
+  "hp": 4,
+  "text": "Follow Me. After you play a Fighting Pokémon, get a Gem.",
+  "dex": 241,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1012,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": "Fighting"
+ },
+ {
+  "name": "Cyclizar",
+  "badge": 4,
+  "types": [
+   "Normal",
+   "Dragon"
+  ],
+  "atk": 2,
+  "hp": 6,
+  "text": "Retaliate (4): get a random Fire Pokémon.",
+  "dex": 967,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1013,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": "Fire"
+ },
+ {
+  "name": "Drampa",
+  "badge": 5,
+  "types": [
+   "Normal",
+   "Dragon"
+  ],
+  "atk": 2,
+  "hp": 4,
+  "text": "Your Debut effects trigger twice.",
+  "dex": 780,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1014,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Castform",
+  "badge": 5,
+  "types": [
+   "Normal"
+  ],
+  "atk": 1,
+  "hp": 5,
+  "text": "Your Rest effects trigger twice.",
+  "dex": 351,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1015,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Ditto",
+  "badge": 5,
+  "types": [
+   "Normal"
+  ],
+  "atk": 1,
+  "hp": 7,
+  "text": "Your Aftermath effects trigger an extra time.",
+  "dex": 132,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1016,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Bouffalant",
+  "badge": 5,
+  "types": [
+   "Normal"
+  ],
+  "atk": 6,
+  "hp": 2,
+  "text": "Aftermath: destroy the Pokémon that knocked this out.",
+  "dex": 626,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1017,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Oranguru",
+  "badge": 6,
+  "types": [
+   "Normal",
+   "Psychic"
+  ],
+  "atk": 6,
+  "hp": 6,
+  "text": "Cards other than Pokémon that you use on a friendly Pokémon trigger twice.",
+  "dex": 765,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1018,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Tauros",
+  "badge": 6,
+  "types": [
+   "Normal"
+  ],
+  "atk": 6,
+  "hp": 7,
+  "text": "Debut: Discover a Mart item.",
+  "dex": 128,
+  "legendary": false,
+  "section": "Normal",
+  "line": 1019,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Regigigas",
+  "badge": 6,
+  "types": [
+   "Normal"
+  ],
+  "atk": 10,
+  "hp": 10,
+  "text": "Debut: get a random Badge 5 Pokémon.",
+  "dex": 486,
+  "legendary": true,
+  "section": "Normal",
+  "line": 1020,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
   "name": "Charmander",
   "badge": 1,
   "types": [
@@ -7,7 +454,7 @@
   ],
   "atk": 1,
   "hp": 3,
-  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+1.",
+  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+2.",
   "dex": 4,
   "legendary": false,
   "section": "Fire",
@@ -22,195 +469,35 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Charmeleon",
-  "badge": 3,
-  "types": [
-   "Fire"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+1. Whenever you reroll, gain +1/+1.",
-  "dex": 5,
-  "legendary": false,
-  "section": "Fire",
-  "line": 1,
-  "from": "Charmander",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Charizard",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Charizard",
-  "badge": 5,
-  "types": [
-   "Fire",
-   "Flying"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "After you play another Fire Pokémon, Recoil 1 and gain +2/+1. Whenever you reroll, give your Fire Pokémon +1/+1.",
-  "dex": 6,
-  "legendary": false,
-  "section": "Fire",
-  "line": 1,
-  "from": "Charmeleon",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Chimchar",
+  "name": "Litleo",
   "badge": 1,
   "types": [
-   "Fire"
-  ],
-  "atk": 3,
-  "hp": 1,
-  "text": "Send Out: Recoil 1 and get a Gem.",
-  "dex": 390,
-  "legendary": false,
-  "section": "Fire",
-  "line": 2,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Monferno",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Monferno",
-  "badge": 3,
-  "types": [
    "Fire",
-   "Fighting"
-  ],
-  "atk": 4,
-  "hp": 3,
-  "text": "Send Out: Recoil 1 and get a Gem. Your first 2 rerolls each turn cost Recoil 1 instead of money.",
-  "dex": 391,
-  "legendary": false,
-  "section": "Fire",
-  "line": 2,
-  "from": "Chimchar",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Infernape",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Infernape",
-  "badge": 5,
-  "types": [
-   "Fire",
-   "Fighting"
-  ],
-  "atk": 7,
-  "hp": 4,
-  "text": "Send Out: Recoil 1. Your first 2 rerolls each turn cost Recoil 1 instead of money. Whenever you take Recoil damage, get a Gem.",
-  "dex": 392,
-  "legendary": false,
-  "section": "Fire",
-  "line": 2,
-  "from": "Monferno",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Scorbunny",
-  "badge": 2,
-  "types": [
-   "Fire"
+   "Normal"
   ],
   "atk": 2,
-  "hp": 3,
-  "text": "Whenever you take Recoil damage, gain +1/+1.",
-  "dex": 813,
+  "hp": 1,
+  "text": "Debut: the next Mart item you buy costs 1 less.",
+  "dex": 667,
   "legendary": false,
   "section": "Fire",
-  "line": 3,
+  "line": 2,
   "from": null,
   "method": null,
   "evolutions": [
    {
-    "to": "Raboot",
+    "to": "Pyroar",
     "method": "triple"
    }
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Raboot",
-  "badge": 4,
-  "types": [
-   "Fire"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Whenever you take Recoil damage, gain +1/+1 and give your other Fire Pokémon +1 Atk.",
-  "dex": 814,
-  "legendary": false,
-  "section": "Fire",
-  "line": 3,
-  "from": "Scorbunny",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Cinderace",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Cinderace",
-  "badge": 5,
-  "types": [
-   "Fire"
-  ],
-  "atk": 6,
-  "hp": 4,
-  "text": "Whenever you take Recoil damage, give your Fire Pokémon +1/+1.",
-  "dex": 815,
-  "legendary": false,
-  "section": "Fire",
-  "line": 3,
-  "from": "Raboot",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Vulpix",
@@ -230,12 +517,156 @@
   "evolutions": [
    {
     "to": "Ninetales",
-    "method": "Fire Stone"
+    "method": "triple"
    }
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Numel",
+  "badge": 2,
+  "types": [
+   "Fire",
+   "Ground"
+  ],
+  "atk": 3,
+  "hp": 2,
+  "text": "Debut: a friendly Fire Pokémon Absorbs a Mart Pokémon.",
+  "dex": 322,
+  "legendary": false,
+  "section": "Fire",
+  "line": 3,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Camerupt",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Darumaka",
+  "badge": 2,
+  "types": [
+   "Fire"
+  ],
+  "atk": 2,
+  "hp": 4,
+  "text": "Resilient.",
+  "dex": 554,
+  "legendary": false,
+  "section": "Fire",
+  "line": 5,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Darmanitan",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Charmeleon",
+  "badge": 3,
+  "types": [
+   "Fire"
+  ],
+  "atk": 4,
+  "hp": 3,
+  "text": "Your first 2 rerolls each turn cost Recoil 1 instead of ₽.",
+  "dex": 5,
+  "legendary": false,
+  "section": "Fire",
+  "line": 1,
+  "from": "Charmander",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Charizard",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Darmanitan",
+  "badge": 3,
+  "types": [
+   "Fire"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "After another friendly Pokémon deals damage, gain +2/+2 permanently.",
+  "dex": 555,
+  "legendary": false,
+  "section": "Fire",
+  "line": 5,
+  "from": "Darumaka",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Camerupt",
+  "badge": 3,
+  "types": [
+   "Fire",
+   "Ground"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Whenever you take damage on your turn, gain +2/+2.",
+  "dex": 323,
+  "legendary": false,
+  "section": "Fire",
+  "line": 3,
+  "from": "Numel",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Heatmor",
+  "badge": 3,
+  "types": [
+   "Fire"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "Rest: Absorb a random Mart Pokémon.",
+  "dex": 631,
+  "legendary": false,
+  "section": "Fire",
+  "line": 1021,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Ninetales",
@@ -243,955 +674,143 @@
   "types": [
    "Fire"
   ],
-  "atk": 5,
-  "hp": 4,
-  "text": "Whenever you take Recoil damage, undo it, gain +2 HP and give your other Fire Pokémon +1 HP.",
+  "atk": 8,
+  "hp": 8,
+  "text": "Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn.",
   "dex": 38,
   "legendary": false,
   "section": "Fire",
   "line": 4,
   "from": "Vulpix",
-  "method": "Fire Stone",
+  "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Charcadet",
-  "badge": 3,
-  "types": [
-   "Fire"
-  ],
-  "atk": 4,
-  "hp": 2,
-  "text": "Send Out: get a random Fire Pokémon of your badge or lower. Recoil equal to its badge.",
-  "dex": 935,
-  "legendary": false,
-  "section": "Fire",
-  "line": 5,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Armarouge",
-    "method": "Auspicious Armor"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Armarouge",
+  "name": "Pyroar",
   "badge": 4,
   "types": [
    "Fire",
-   "Psychic"
+   "Normal"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 3,
-  "text": "Send Out: Discover a Fire or Psychic Pokémon. Recoil equal to its badge.",
-  "dex": 936,
+  "text": "Follow Me. Aftermath: get a Honey.",
+  "dex": 668,
   "legendary": false,
   "section": "Fire",
-  "line": 5,
-  "from": "Charcadet",
-  "method": "Auspicious Armor",
+  "line": 2,
+  "from": "Litleo",
+  "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Torkoal",
-  "badge": 3,
+  "badge": 4,
   "types": [
    "Fire"
   ],
-  "atk": 1,
-  "hp": 5,
-  "text": "Follow Me. Aftermath: get a random Fire Pokémon.",
+  "atk": 4,
+  "hp": 4,
+  "text": "Debut: Discover a Fire Pokémon. Recoil equal to its badge.",
   "dex": 324,
   "legendary": false,
   "section": "Fire",
-  "line": 6,
+  "line": 1022,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Reshiram",
-  "badge": 6,
+  "name": "Scovillain",
+  "badge": 4,
   "types": [
-   "Dragon",
+   "Grass",
    "Fire"
   ],
-  "atk": 7,
+  "atk": 4,
   "hp": 5,
-  "text": "Sweep. Whenever you use a Mart item, Recoil 1. Whenever you take Recoil damage, give your Fire and Dragon Pokémon +2/+1.",
-  "dex": 643,
+  "text": "Rest: Absorb the Mart Pokémon with the most HP.",
+  "dex": 952,
+  "legendary": false,
+  "section": "Grass",
+  "line": 13,
+  "from": "Capsakid",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Blacephalon",
+  "badge": 4,
+  "types": [
+   "Fire"
+  ],
+  "atk": 6,
+  "hp": 2,
+  "text": "Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon.",
+  "dex": 806,
   "legendary": true,
   "section": "Fire",
-  "line": 7,
+  "line": 1023,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Ho-Oh",
-  "badge": 6,
+  "name": "Charizard",
+  "badge": 5,
   "types": [
    "Fire",
    "Flying"
   ],
-  "atk": 8,
-  "hp": 8,
-  "text": "The first time this faints each combat, it returns with full HP.",
-  "dex": 250,
-  "legendary": true,
+  "atk": 5,
+  "hp": 5,
+  "text": "Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1.",
+  "dex": 6,
+  "legendary": false,
   "section": "Fire",
-  "line": 8,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Totodile",
-  "badge": 1,
-  "types": [
-   "Water"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "After you play another Water Pokémon, gain +1 Atk.",
-  "dex": 158,
-  "legendary": false,
-  "section": "Water",
-  "line": 9,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Croconaw",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Croconaw",
-  "badge": 3,
-  "types": [
-   "Water"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "After you play another Water Pokémon, gain +1/+1. Improves by +1/+1 for every 6 Moves and items you've used this game.",
-  "dex": 159,
-  "legendary": false,
-  "section": "Water",
-  "line": 9,
-  "from": "Totodile",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Feraligatr",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Feraligatr",
-  "badge": 5,
-  "types": [
-   "Water"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "After you play another Water Pokémon, gain +1/+1. Improves by +1/+1 for every 4 Moves and items you've used this game.",
-  "dex": 160,
-  "legendary": false,
-  "section": "Water",
-  "line": 9,
-  "from": "Croconaw",
+  "line": 1,
+  "from": "Charmeleon",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Quaxly",
-  "badge": 2,
-  "types": [
-   "Water"
-  ],
-  "atk": 3,
-  "hp": 2,
-  "text": "Whenever you use a Move, gain +1 Atk.",
-  "dex": 912,
-  "legendary": false,
-  "section": "Water",
-  "line": 10,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Quaxwell",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Quaxwell",
-  "badge": 3,
-  "types": [
-   "Water"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Whenever you use a Move, gain +1/+1.",
-  "dex": 913,
-  "legendary": false,
-  "section": "Water",
-  "line": 10,
-  "from": "Quaxly",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Quaquaval",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Quaquaval",
-  "badge": 5,
-  "types": [
-   "Water",
-   "Fighting"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Whenever you use a Move, gain +1/+1 and get a Gem.",
-  "dex": 914,
-  "legendary": false,
-  "section": "Water",
-  "line": 10,
-  "from": "Quaxwell",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Froakie",
-  "badge": 2,
-  "types": [
-   "Water"
-  ],
-  "atk": 2,
-  "hp": 3,
-  "text": "Move: give a Pokémon +1/+1.",
-  "dex": 656,
-  "legendary": false,
-  "section": "Water",
-  "line": 11,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Frogadier",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Frogadier",
-  "badge": 4,
-  "types": [
-   "Water"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Move: give a Pokémon +1/+1. Aftermath: give your Water Pokémon +1/+1. Improves by +1/+1 for every 6 Moves and items you've used this game.",
-  "dex": 657,
-  "legendary": false,
-  "section": "Water",
-  "line": 11,
-  "from": "Froakie",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Greninja",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Greninja",
-  "badge": 5,
-  "types": [
-   "Water",
-   "Dark"
-  ],
-  "atk": 6,
-  "hp": 4,
-  "text": "Move: give a Pokémon +1/+1. Aftermath: give your Water and Dark Pokémon +1/+1. Improves by +1/+1 for every 4 Moves and items you've used this game.",
-  "dex": 658,
-  "legendary": false,
-  "section": "Water",
-  "line": 11,
-  "from": "Frogadier",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Magikarp",
-  "badge": 1,
-  "types": [
-   "Water"
-  ],
-  "atk": 1,
-  "hp": 1,
-  "text": "Move: Splash. It does nothing.",
-  "dex": 129,
-  "legendary": false,
-  "section": "Water",
-  "line": 12,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Gyarados",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gyarados",
-  "badge": 6,
-  "types": [
-   "Water",
-   "Flying"
-  ],
-  "atk": 8,
-  "hp": 6,
-  "text": "Move: Splash. Whenever you use a Move, gain +4/+4.",
-  "dex": 130,
-  "legendary": false,
-  "section": "Water",
-  "line": 12,
-  "from": "Magikarp",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Wailmer",
-  "badge": 2,
-  "types": [
-   "Water"
-  ],
-  "atk": 1,
-  "hp": 5,
-  "text": "Moves used on this are permanent.",
-  "dex": 320,
-  "legendary": false,
-  "section": "Water",
-  "line": 13,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Wailord",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Wailord",
-  "badge": 4,
-  "types": [
-   "Water"
-  ],
-  "atk": 2,
-  "hp": 7,
-  "text": "Moves used on this or adjacent Pokémon are permanent.",
-  "dex": 321,
-  "legendary": false,
-  "section": "Water",
-  "line": 13,
-  "from": "Wailmer",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Psyduck",
-  "badge": 3,
-  "types": [
-   "Water"
-  ],
-  "atk": 3,
-  "hp": 4,
-  "text": "Rest: give another friendly Water Pokémon +1/+1.",
-  "dex": 54,
-  "legendary": false,
-  "section": "Water",
-  "line": 14,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Golduck",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Golduck",
-  "badge": 4,
-  "types": [
-   "Water"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Rest: give your other Water Pokémon +1/+1.",
-  "dex": 55,
-  "legendary": false,
-  "section": "Water",
-  "line": 14,
-  "from": "Psyduck",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Shellder",
-  "badge": 3,
-  "types": [
-   "Water"
-  ],
-  "atk": 1,
-  "hp": 6,
-  "text": "Move: give a Pokémon +4 HP and Follow Me.",
-  "dex": 90,
-  "legendary": false,
-  "section": "Water",
-  "line": 15,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Cloyster",
-    "method": "Water Stone"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Cloyster",
-  "badge": 4,
-  "types": [
-   "Water"
-  ],
-  "atk": 2,
-  "hp": 7,
-  "text": "Move: give a Pokémon +4 HP, Follow Me and Stalwart.",
-  "dex": 91,
-  "legendary": false,
-  "section": "Water",
-  "line": 15,
-  "from": "Shellder",
-  "method": "Water Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Tatsugiri",
-  "badge": 4,
-  "types": [
-   "Dragon",
-   "Water"
-  ],
-  "atk": 3,
-  "hp": 5,
-  "text": "Rest: give your Water and Dragon Pokémon +1/+1 for each Mart item you used this turn.",
-  "dex": 978,
-  "legendary": false,
-  "section": "Water",
-  "line": 16,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Kyogre",
-  "badge": 6,
-  "types": [
-   "Water"
-  ],
-  "atk": 5,
-  "hp": 7,
-  "text": "Your Moves trigger an extra time.",
-  "dex": 382,
-  "legendary": true,
-  "section": "Water",
-  "line": 17,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Palkia",
-  "badge": 6,
-  "types": [
-   "Water",
-   "Dragon"
-  ],
-  "atk": 6,
-  "hp": 6,
-  "text": "Sweep. Rest: give your Water and Dragon Pokémon +1/+1 for each Move and Mart item you used this turn.",
-  "dex": 484,
-  "legendary": true,
-  "section": "Water",
-  "line": 18,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Treecko",
-  "badge": 1,
-  "types": [
-   "Grass"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Send Out: gain +1/+1 for each Grass Pokémon in the Mart.",
-  "dex": 252,
-  "legendary": false,
-  "section": "Grass",
-  "line": 19,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Grovyle",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Grovyle",
-  "badge": 3,
-  "types": [
-   "Grass"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Send Out, and after you play 3 Grass Pokémon: Absorb.",
-  "dex": 253,
-  "legendary": false,
-  "section": "Grass",
-  "line": 19,
-  "from": "Treecko",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Sceptile",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Sceptile",
-  "badge": 5,
-  "types": [
-   "Grass"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Send Out, and after you play 2 Grass Pokémon: Absorb the Mart Pokémon with the most HP.",
-  "dex": 254,
-  "legendary": false,
-  "section": "Grass",
-  "line": 19,
-  "from": "Grovyle",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Rowlet",
-  "badge": 1,
-  "types": [
-   "Grass",
-   "Flying"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Send Out: give another friendly Grass Pokémon +1/+1.",
-  "dex": 722,
-  "legendary": false,
-  "section": "Grass",
-  "line": 20,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Dartrix",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Dartrix",
-  "badge": 3,
-  "types": [
-   "Grass",
-   "Flying"
-  ],
-  "atk": 3,
-  "hp": 4,
-  "text": "Send Out: give your other Grass Pokémon +1/+1.",
-  "dex": 723,
-  "legendary": false,
-  "section": "Grass",
-  "line": 20,
-  "from": "Rowlet",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Decidueye",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Decidueye",
-  "badge": 5,
-  "types": [
-   "Grass",
-   "Psychic"
-  ],
-  "atk": 5,
-  "hp": 6,
-  "text": "Send Out and Teleport: give your Grass and Psychic Pokémon +3/+3.",
-  "dex": 724,
-  "legendary": false,
-  "section": "Grass",
-  "line": 20,
-  "from": "Dartrix",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Snivy",
-  "badge": 2,
-  "types": [
-   "Grass"
-  ],
-  "atk": 2,
-  "hp": 3,
-  "text": "Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game.",
-  "dex": 495,
-  "legendary": false,
-  "section": "Grass",
-  "line": 21,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Servine",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Servine",
-  "badge": 4,
-  "types": [
-   "Grass"
-  ],
-  "atk": 3,
-  "hp": 5,
-  "text": "After you play a Grass Pokémon (this one included), Grass Pokémon in the Mart have +1/+1 for the rest of the game.",
-  "dex": 496,
-  "legendary": false,
-  "section": "Grass",
-  "line": 21,
-  "from": "Snivy",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Serperior",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Serperior",
-  "badge": 5,
-  "types": [
-   "Grass"
-  ],
-  "atk": 4,
-  "hp": 6,
-  "text": "After you play a Grass Pokémon (this one included), Grass Pokémon in the Mart have +2/+2 for the rest of the game.",
-  "dex": 497,
-  "legendary": false,
-  "section": "Grass",
-  "line": 21,
-  "from": "Servine",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Oddish",
-  "badge": 2,
-  "types": [
-   "Grass",
-   "Dark"
-  ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Runaway and Aftermath: give your Pokémon +1 HP. Selling this adds +1 HP to that effect on every Oddish, Gloom and Vileplume for the rest of the game.",
-  "dex": 43,
-  "legendary": false,
-  "section": "Grass",
-  "line": 22,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Gloom",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gloom",
-  "badge": 3,
-  "types": [
-   "Grass",
-   "Dark"
-  ],
-  "atk": 3,
-  "hp": 4,
-  "text": "Runaway and Aftermath: give your Pokémon +1/+1. Selling this adds +1/+1 to that effect on every Oddish, Gloom and Vileplume for the rest of the game.",
-  "dex": 44,
-  "legendary": false,
-  "section": "Grass",
-  "line": 22,
-  "from": "Oddish",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Vileplume",
-    "method": "Leaf Stone"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Vileplume",
-  "badge": 4,
-  "types": [
-   "Grass",
-   "Dark"
-  ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Runaway and Aftermath: give your Pokémon +2/+2. Selling this adds +2/+2 to that effect on every Oddish, Gloom and Vileplume for the rest of the game.",
-  "dex": 45,
-  "legendary": false,
-  "section": "Grass",
-  "line": 22,
-  "from": "Gloom",
-  "method": "Leaf Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Applin",
-  "badge": 2,
-  "types": [
-   "Grass",
-   "Dragon"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Runaway: get a Sunkern.",
-  "dex": 840,
-  "legendary": false,
-  "section": "Grass",
-  "line": 23,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Flapple",
-    "method": "Tart Apple"
-   },
-   {
-    "to": "Appletun",
-    "method": "Sweet Apple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Flapple",
-  "badge": 4,
-  "types": [
-   "Grass",
-   "Dragon"
-  ],
-  "atk": 5,
-  "hp": 3,
-  "text": "Runaway: get a Sunkern. Whenever you use a Mart item, Grass Pokémon in the Mart have +1 Atk for the rest of the game.",
-  "dex": 841,
-  "legendary": false,
-  "section": "Grass",
-  "line": 23,
-  "from": "Applin",
-  "method": "Tart Apple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Appletun",
-  "badge": 4,
-  "types": [
-   "Grass",
-   "Dragon"
-  ],
-  "atk": 3,
-  "hp": 5,
-  "text": "Runaway: get a Sunkern. Whenever you use a Mart item, Grass Pokémon in the Mart have +1 HP for the rest of the game.",
-  "dex": 842,
-  "legendary": false,
-  "section": "Grass",
-  "line": 23,
-  "from": "Applin",
-  "method": "Sweet Apple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Larvesta",
-  "badge": 4,
+  "badge": 5,
   "types": [
-   "Grass",
-   "Fire"
+   "Fire",
+   "Bug"
   ],
   "atk": 4,
-  "hp": 5,
-  "text": "Whenever you reroll, give Fire and Grass Pokémon in the new Mart +1/+1.",
+  "hp": 6,
+  "text": "Follow Me. After you play a Fire Pokémon, Absorb a random Mart Pokémon.",
   "dex": 636,
   "legendary": false,
-  "section": "Grass",
-  "line": 24,
+  "section": "Fire",
+  "line": 6,
   "from": null,
   "method": null,
   "evolutions": [
@@ -1202,70 +821,1025 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Oricorio (Baile Style)",
+  "badge": 5,
+  "types": [
+   "Fire",
+   "Flying"
+  ],
+  "atk": 5,
+  "hp": 5,
+  "text": "Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game.",
+  "dex": 741,
+  "legendary": false,
+  "section": "Fire",
+  "line": 1024,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Volcanion",
+  "badge": 5,
+  "types": [
+   "Fire",
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Buying this costs Recoil 3 instead of ₽.",
+  "dex": 721,
+  "legendary": true,
+  "section": "Fire",
+  "line": 1025,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Volcarona",
   "badge": 6,
   "types": [
-   "Grass",
-   "Fire"
+   "Fire",
+   "Bug"
   ],
-  "atk": 6,
-  "hp": 8,
-  "text": "Whenever you reroll, give Fire and Grass Pokémon in the new Mart +3/+3.",
+  "atk": 5,
+  "hp": 6,
+  "text": "After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1.",
   "dex": 637,
   "legendary": false,
-  "section": "Grass",
-  "line": 24,
+  "section": "Fire",
+  "line": 6,
   "from": "Larvesta",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Ho-Oh",
+  "badge": 6,
+  "types": [
+   "Fire",
+   "Flying"
+  ],
+  "atk": 6,
+  "hp": 2,
+  "text": "After you use a Mart item, another friendly Fire Pokémon Absorbs a random Mart Pokémon.",
+  "dex": 250,
+  "legendary": true,
+  "section": "Fire",
+  "line": 1026,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Reshiram",
+  "badge": 6,
+  "types": [
+   "Fire",
+   "Dragon"
+  ],
+  "atk": 8,
+  "hp": 7,
+  "text": "Rest: your Mart items give an extra +1/+1 for the rest of the game.",
+  "dex": 643,
+  "legendary": true,
+  "section": "Fire",
+  "line": 1027,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Froakie",
+  "badge": 1,
+  "types": [
+   "Water"
+  ],
+  "atk": 1,
+  "hp": 2,
+  "text": "Move: give a Pokémon +1/+2 and Follow Me.",
+  "dex": 656,
+  "legendary": false,
+  "section": "Water",
+  "line": 7,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Frogadier",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Totodile",
+  "badge": 1,
+  "types": [
+   "Water"
+  ],
+  "atk": 1,
+  "hp": 4,
+  "text": "Move: give a Pokémon +2 Atk.",
+  "dex": 158,
+  "legendary": false,
+  "section": "Water",
+  "line": 8,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Croconaw",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Quaxly",
+  "badge": 2,
+  "types": [
+   "Water"
+  ],
+  "atk": 1,
+  "hp": 2,
+  "text": "Move: give a Pokémon +1/+1 until next turn. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game.",
+  "dex": 912,
+  "legendary": false,
+  "section": "Water",
+  "line": 9,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Quaxwell",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Shellder",
+  "badge": 2,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 3,
+  "text": "Debut: get a Pearl.",
+  "dex": 90,
+  "legendary": false,
+  "section": "Water",
+  "line": 10,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Cloyster",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Wailmer",
+  "badge": 2,
+  "types": [
+   "Water"
+  ],
+  "atk": 2,
+  "hp": 5,
+  "text": "The first Move used on this each turn is permanent.",
+  "dex": 320,
+  "legendary": false,
+  "section": "Water",
+  "line": 11,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Wailord",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Frogadier",
+  "badge": 3,
+  "types": [
+   "Water"
+  ],
+  "atk": 2,
+  "hp": 2,
+  "text": "Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues.",
+  "dex": 657,
+  "legendary": false,
+  "section": "Water",
+  "line": 7,
+  "from": "Froakie",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Greninja",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Croconaw",
+  "badge": 3,
+  "types": [
+   "Water"
+  ],
+  "atk": 2,
+  "hp": 6,
+  "text": "Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit.",
+  "dex": 159,
+  "legendary": false,
+  "section": "Water",
+  "line": 8,
+  "from": "Totodile",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Feraligatr",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Quaxwell",
+  "badge": 3,
+  "types": [
+   "Water"
+  ],
+  "atk": 2,
+  "hp": 3,
+  "text": "Strike: get a random Move. This uses a copy of it, on itself if it can.",
+  "dex": 913,
+  "legendary": false,
+  "section": "Water",
+  "line": 9,
+  "from": "Quaxly",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Quaquaval",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Relicanth",
+  "badge": 3,
+  "types": [
+   "Water"
+  ],
+  "atk": 2,
+  "hp": 2,
+  "text": "Move: gain ₽1.",
+  "dex": 369,
+  "legendary": false,
+  "section": "Water",
+  "line": 1028,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Feraligatr",
+  "badge": 4,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 6,
+  "text": "Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2.",
+  "dex": 160,
+  "legendary": false,
+  "section": "Water",
+  "line": 8,
+  "from": "Croconaw",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Wailord",
+  "badge": 4,
+  "types": [
+   "Water"
+  ],
+  "atk": 6,
+  "hp": 7,
+  "text": "Once per turn, when a Move is used on this, get a new copy of it.",
+  "dex": 321,
+  "legendary": false,
+  "section": "Water",
+  "line": 11,
+  "from": "Wailmer",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Delibird",
+  "badge": 4,
+  "types": [
+   "Water",
+   "Flying"
+  ],
+  "atk": 3,
+  "hp": 3,
+  "text": "Move: get a random Mart item that gives stats.",
+  "dex": 225,
+  "legendary": false,
+  "section": "Water",
+  "line": 1029,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Lapras",
+  "badge": 4,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Move: Choose One: give your Pokémon +4 Atk, or +4 HP.",
+  "dex": 131,
+  "legendary": false,
+  "section": "Water",
+  "line": 1030,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Alomomola",
+  "badge": 4,
+  "types": [
+   "Water"
+  ],
+  "atk": 5,
+  "hp": 1,
+  "text": "Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy.",
+  "dex": 594,
+  "legendary": false,
+  "section": "Water",
+  "line": 1031,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Quaquaval",
+  "badge": 5,
+  "types": [
+   "Water",
+   "Fighting"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Move: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6).",
+  "dex": 914,
+  "legendary": false,
+  "section": "Water",
+  "line": 9,
+  "from": "Quaxwell",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Cloyster",
+  "badge": 5,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 6,
+  "text": "Follow Me. Move: give a Pokémon Stalwart.",
+  "dex": 91,
+  "legendary": false,
+  "section": "Water",
+  "line": 10,
+  "from": "Shellder",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Wishiwashi",
+  "badge": 5,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 2,
+  "text": "Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 Moves and items you've used from your hand this game.",
+  "dex": 746,
+  "legendary": false,
+  "section": "Water",
+  "line": 1032,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Kyogre",
+  "badge": 5,
+  "types": [
+   "Water"
+  ],
+  "atk": 2,
+  "hp": 7,
+  "text": "Your Moves and items used in combat trigger an extra time.",
+  "dex": 382,
+  "legendary": true,
+  "section": "Water",
+  "line": 1033,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Greninja",
+  "badge": 6,
+  "types": [
+   "Water",
+   "Dark"
+  ],
+  "atk": 8,
+  "hp": 8,
+  "text": "Whenever a friendly Water Pokémon attacks, this uses Deep Blues on it (3 times per combat).",
+  "dex": 658,
+  "legendary": false,
+  "section": "Water",
+  "line": 7,
+  "from": "Frogadier",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Tapu Fini",
+  "badge": 6,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 9,
+  "text": "Rest: use Nature Power on adjacent Pokémon.",
+  "dex": 788,
+  "legendary": true,
+  "section": "Water",
+  "line": 1034,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Palkia",
+  "badge": 6,
+  "types": [
+   "Water",
+   "Dragon"
+  ],
+  "atk": 6,
+  "hp": 4,
+  "text": "After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 Moves and items you've used from your hand this game.",
+  "dex": 484,
+  "legendary": true,
+  "section": "Water",
+  "line": 1035,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Bulbasaur",
+  "badge": 1,
+  "types": [
+   "Grass"
+  ],
+  "atk": 3,
+  "hp": 3,
+  "text": "After you play another Grass Pokémon, gain +1 HP.",
+  "dex": 1,
+  "legendary": false,
+  "section": "Grass",
+  "line": 12,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Ivysaur",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Capsakid",
+  "badge": 1,
+  "types": [
+   "Grass"
+  ],
+  "atk": 3,
+  "hp": 3,
+  "text": "Debut: Grass Pokémon in the Mart have +1/+1 for the rest of the game.",
+  "dex": 951,
+  "legendary": false,
+  "section": "Grass",
+  "line": 13,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Scovillain",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Deerling (Summer Form)",
+  "badge": 2,
+  "types": [
+   "Grass",
+   "Normal"
+  ],
+  "atk": 4,
+  "hp": 3,
+  "text": "Runaway: give your Pokémon +1 Atk. Improve your future Ballers.",
+  "dex": 585,
+  "legendary": false,
+  "section": "Grass",
+  "line": 14,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Sawsbuck",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Deerling (Winter Form)",
+  "badge": 2,
+  "types": [
+   "Grass",
+   "Normal"
+  ],
+  "atk": 3,
+  "hp": 4,
+  "text": "Runaway: give your Pokémon +1 HP. Improve your future Ballers.",
+  "dex": 585,
+  "legendary": false,
+  "section": "Grass",
+  "line": 15,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Sawsbuck",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Sunflora",
+  "badge": 2,
+  "types": [
+   "Grass"
+  ],
+  "atk": 3,
+  "hp": 3,
+  "text": "Runaway: get a Sunkern.",
+  "dex": 192,
+  "legendary": false,
+  "section": "Grass",
+  "line": 18,
+  "from": "Sunkern",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Ivysaur",
+  "badge": 3,
+  "types": [
+   "Grass"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "After you sell a Grass Pokémon, gain +4/+4.",
+  "dex": 2,
+  "legendary": false,
+  "section": "Grass",
+  "line": 12,
+  "from": "Bulbasaur",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Venusaur",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Ferroseed",
+  "badge": 3,
+  "types": [
+   "Grass",
+   "Steel"
+  ],
+  "atk": 5,
+  "hp": 6,
+  "text": "Magnet Pull. Can merge onto Steel and Grass Pokémon.",
+  "dex": 597,
+  "legendary": false,
+  "section": "Grass",
+  "line": 16,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Ferrothorn",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Maractus",
+  "badge": 3,
+  "types": [
+   "Grass"
+  ],
+  "atk": 3,
+  "hp": 2,
+  "text": "Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game.",
+  "dex": 556,
+  "legendary": false,
+  "section": "Grass",
+  "line": 1036,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Kartana",
+  "badge": 3,
+  "types": [
+   "Grass",
+   "Steel"
+  ],
+  "atk": 6,
+  "hp": 3,
+  "text": "Moxie: deal the excess damage to an adjacent enemy.",
+  "dex": 798,
+  "legendary": true,
+  "section": "Grass",
+  "line": 1037,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Sawsbuck",
+  "badge": 4,
+  "types": [
+   "Grass",
+   "Normal"
+  ],
+  "atk": 6,
+  "hp": 6,
+  "text": "Runaway: give your Pokémon +2/+2. Improve your future Ballers.",
+  "dex": 586,
+  "legendary": false,
+  "section": "Grass",
+  "line": 14,
+  "from": "Deerling (Summer Form)",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Tropius",
-  "badge": 3,
+  "badge": 4,
   "types": [
    "Grass",
    "Flying"
   ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Follow Me. Send Out and Aftermath: get a Sunkern.",
+  "atk": 4,
+  "hp": 1,
+  "text": "Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game.",
   "dex": 357,
   "legendary": false,
   "section": "Grass",
-  "line": 25,
+  "line": 1038,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Celebi",
-  "badge": 6,
+  "name": "Petilil",
+  "badge": 4,
   "types": [
-   "Psychic",
+   "Grass"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Debut: your next 2 rerolls are free.",
+  "dex": 548,
+  "legendary": false,
+  "section": "Grass",
+  "line": 17,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Lilligant",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Comfey",
+  "badge": 4,
+  "types": [
+   "Grass"
+  ],
+  "atk": 2,
+  "hp": 2,
+  "text": "Debut: get a random Grass Pokémon.",
+  "dex": 764,
+  "legendary": false,
+  "section": "Grass",
+  "line": 1039,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Lilligant",
+  "badge": 5,
+  "types": [
    "Grass"
   ],
   "atk": 6,
   "hp": 6,
-  "text": "Whenever you discard a card, Grass Pokémon in the Mart have +1/+1 for the rest of the game.",
-  "dex": 251,
+  "text": "Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game.",
+  "dex": 549,
+  "legendary": false,
+  "section": "Grass",
+  "line": 17,
+  "from": "Petilil",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Zarude",
+  "badge": 5,
+  "types": [
+   "Grass",
+   "Dark"
+  ],
+  "atk": 3,
+  "hp": 6,
+  "text": "Training (spend ₽7): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10.",
+  "dex": 893,
   "legendary": true,
   "section": "Grass",
-  "line": 26,
+  "line": 1040,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Ferrothorn",
+  "badge": 5,
+  "types": [
+   "Grass",
+   "Steel"
+  ],
+  "atk": 5,
+  "hp": 6,
+  "text": "Follow Me. Aftermath: get a random Grass Pokémon.",
+  "dex": 598,
+  "legendary": false,
+  "section": "Grass",
+  "line": 16,
+  "from": "Ferroseed",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Celebi",
+  "badge": 5,
+  "types": [
+   "Grass",
+   "Psychic"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP.",
+  "dex": 251,
+  "legendary": true,
+  "section": "Grass",
+  "line": 1041,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Venusaur",
+  "badge": 6,
+  "types": [
+   "Grass"
+  ],
+  "atk": 6,
+  "hp": 9,
+  "text": "After you play a Grass Pokémon, give your Grass Pokémon +2/+3.",
+  "dex": 3,
+  "legendary": false,
+  "section": "Grass",
+  "line": 12,
+  "from": "Ivysaur",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Shaymin",
@@ -1273,367 +1847,41 @@
   "types": [
    "Grass"
   ],
-  "atk": 5,
-  "hp": 7,
-  "text": "Mart buffs you give are doubled.",
+  "atk": 3,
+  "hp": 9,
+  "text": "After every 3 Grass Pokémon you play, gain the Atk and HP of the Mart Pokémon with the most HP.",
   "dex": 492,
   "legendary": true,
   "section": "Grass",
-  "line": 27,
+  "line": 1042,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Abra",
-  "badge": 1,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 1,
-  "hp": 3,
-  "text": "Teleport: give your Psychic Pokémon +1/+1. Your future Abras give +1/+1 more.",
-  "dex": 63,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 28,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Kadabra",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Kadabra",
-  "badge": 3,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 3,
-  "hp": 4,
-  "text": "Send Out and Aftermath: get an Abra.",
-  "dex": 64,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 28,
-  "from": "Abra",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Alakazam",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Alakazam",
-  "badge": 4,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 3,
-  "hp": 5,
-  "text": "Send Out, and at the start of your turn: get an Abra.",
-  "dex": 65,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 28,
-  "from": "Kadabra",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Spoink",
-  "badge": 1,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 1,
-  "hp": 3,
-  "text": "Follow Me. Outlet: once per turn, discard a card to gain +2/+2.",
-  "dex": 325,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 29,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Grumpig",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Grumpig",
-  "badge": 3,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Follow Me. Outlet: once per turn, discard a card to gain +2/+2 and get a random Mart item.",
-  "dex": 326,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 29,
-  "from": "Spoink",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gastly",
-  "badge": 2,
-  "types": [
-   "Psychic",
-   "Dark"
-  ],
-  "atk": 4,
-  "hp": 2,
-  "text": "Aftermath: summon a Poochyena.",
-  "dex": 92,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 30,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Haunter",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Haunter",
-  "badge": 3,
-  "types": [
-   "Psychic",
-   "Dark"
-  ],
-  "atk": 5,
-  "hp": 2,
-  "text": "Sturdy. Aftermath: summon a Poochyena.",
-  "dex": 93,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 30,
-  "from": "Gastly",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Gengar",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gengar",
-  "badge": 5,
-  "types": [
-   "Psychic",
-   "Dark"
-  ],
-  "atk": 7,
-  "hp": 4,
-  "text": "Sturdy. Aftermath: summon 2 Poochyena, with +1/+1 for each card you discarded this turn.",
-  "dex": 94,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 30,
-  "from": "Haunter",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Ralts",
-  "badge": 2,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 2,
-  "hp": 3,
-  "text": "Whenever you discard a card, gain +1/+1.",
-  "dex": 280,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 31,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Kirlia",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Kirlia",
-  "badge": 4,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 3,
-  "hp": 5,
-  "text": "Whenever you discard a card, give your Psychic Pokémon +1/+1.",
-  "dex": 281,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 31,
-  "from": "Ralts",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Gardevoir",
-    "method": "triple"
-   },
-   {
-    "to": "Gallade",
-    "method": "Dawn Stone"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gardevoir",
+  "name": "Ogerpon",
   "badge": 6,
   "types": [
-   "Psychic"
-  ],
-  "atk": 5,
-  "hp": 7,
-  "text": "Whenever you discard a card, give your Psychic Pokémon +3/+3.",
-  "dex": 282,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 31,
-  "from": "Kirlia",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gallade",
-  "badge": 5,
-  "types": [
-   "Psychic",
-   "Fighting"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Double Hit. Whenever you discard a card, give your Psychic and Fighting Pokémon +1/+1.",
-  "dex": 475,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 31,
-  "from": "Kirlia",
-  "method": "Dawn Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Misdreavus",
-  "badge": 3,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Prankster: give your Psychic Pokémon +1/+1 for each card you discarded this turn.",
-  "dex": 200,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 32,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Mismagius",
-    "method": "Dusk Stone"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Mismagius",
-  "badge": 4,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Prankster: give your Psychic Pokémon +2/+1 for each card you discarded this turn.",
-  "dex": 429,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 32,
-  "from": "Misdreavus",
-  "method": "Dusk Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Mewtwo",
-  "badge": 6,
-  "types": [
-   "Psychic"
+   "Grass"
   ],
   "atk": 8,
-  "hp": 6,
-  "text": "Outlet: once per turn, discard a card and trigger its Teleport effect an extra time, if it has one.",
-  "dex": 150,
+  "hp": 8,
+  "text": "Stalwart. Can triple with any Grass Pokémon.",
+  "dex": 1017,
   "legendary": true,
-  "section": "Psychic",
-  "line": 33,
+  "section": "Grass",
+  "line": 1043,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Machop",
@@ -1642,12 +1890,12 @@
    "Fighting"
   ],
   "atk": 2,
-  "hp": 2,
+  "hp": 3,
   "text": "Strike: use a Gem on this.",
   "dex": 66,
   "legendary": false,
   "section": "Fighting",
-  "line": 34,
+  "line": 19,
   "from": null,
   "method": null,
   "evolutions": [
@@ -1658,52 +1906,8 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Machoke",
-  "badge": 3,
-  "types": [
-   "Fighting"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Strike: use a Gem on this and adjacent Pokémon.",
-  "dex": 67,
-  "legendary": false,
-  "section": "Fighting",
-  "line": 34,
-  "from": "Machop",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Machamp",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Machamp",
-  "badge": 4,
-  "types": [
-   "Fighting"
-  ],
-  "atk": 3,
-  "hp": 5,
-  "text": "Double Hit. Strike: use a Gem on each of your Pokémon.",
-  "dex": 68,
-  "legendary": false,
-  "section": "Fighting",
-  "line": 34,
-  "from": "Machoke",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Riolu",
@@ -1711,13 +1915,13 @@
   "types": [
    "Fighting"
   ],
-  "atk": 1,
-  "hp": 3,
-  "text": "Send Out: get 2 Gems.",
+  "atk": 2,
+  "hp": 1,
+  "text": "Debut: get 2 Gems.",
   "dex": 447,
   "legendary": false,
   "section": "Fighting",
-  "line": 35,
+  "line": 22,
   "from": null,
   "method": null,
   "evolutions": [
@@ -1728,120 +1932,34 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Lucario",
-  "badge": 3,
-  "types": [
-   "Fighting",
-   "Ground"
-  ],
-  "atk": 3,
-  "hp": 4,
-  "text": "Send Out: get 2 Gems. Whenever a Gem is used on this, use a Gem on another friendly Pokémon.",
-  "dex": 448,
-  "legendary": false,
-  "section": "Fighting",
-  "line": 35,
-  "from": "Riolu",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Meditite",
-  "badge": 2,
-  "types": [
-   "Fighting",
-   "Psychic"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Outlet: once per turn, discard a card to get 2 Gems.",
-  "dex": 307,
-  "legendary": false,
-  "section": "Fighting",
-  "line": 36,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Medicham",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Medicham",
-  "badge": 4,
-  "types": [
-   "Fighting",
-   "Psychic"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Outlet: once per turn, discard a card to get 2 Gems. Whenever you discard a card, get a Gem.",
-  "dex": 308,
-  "legendary": false,
-  "section": "Fighting",
-  "line": 36,
-  "from": "Meditite",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Mankey",
+  "name": "Machoke",
   "badge": 2,
   "types": [
    "Fighting"
   ],
-  "atk": 3,
-  "hp": 2,
+  "atk": 2,
+  "hp": 5,
   "text": "Strike: get a Gem.",
-  "dex": 56,
+  "dex": 67,
   "legendary": false,
   "section": "Fighting",
-  "line": 37,
-  "from": null,
-  "method": null,
+  "line": 19,
+  "from": "Machop",
+  "method": "triple",
   "evolutions": [
    {
-    "to": "Primeape",
+    "to": "Machamp",
     "method": "triple"
    }
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Primeape",
-  "badge": 4,
-  "types": [
-   "Fighting"
-  ],
-  "atk": 5,
-  "hp": 3,
-  "text": "Strike: get a Gem, and your Gems give an extra +1 Atk for the rest of the game.",
-  "dex": 57,
-  "legendary": false,
-  "section": "Fighting",
-  "line": 37,
-  "from": "Mankey",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Timburr",
@@ -1850,12 +1968,12 @@
    "Fighting"
   ],
   "atk": 2,
-  "hp": 4,
-  "text": "Send Out: your Gems give an extra +1 HP for the rest of the game.",
+  "hp": 3,
+  "text": "Debut: your Gems give an extra +1 HP for the rest of the game.",
   "dex": 532,
   "legendary": false,
   "section": "Fighting",
-  "line": 38,
+  "line": 20,
   "from": null,
   "method": null,
   "evolutions": [
@@ -1866,21 +1984,159 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Gurdurr",
+  "name": "Mienshao",
+  "badge": 2,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 2,
+  "hp": 2,
+  "text": "Aftermath: summon two Mienfoo, and use a Gem on each.",
+  "dex": 620,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 24,
+  "from": "Mienfoo",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Mankey",
   "badge": 3,
   "types": [
    "Fighting"
   ],
   "atk": 2,
   "hp": 4,
-  "text": "Send Out and Aftermath: your Gems give an extra +1 HP for the rest of the game.",
+  "text": "Choose One: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems.",
+  "dex": 56,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 21,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Primeape",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Croagunk",
+  "badge": 3,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 5,
+  "hp": 1,
+  "text": "Aftermath: your Gems give an extra +1 Atk for the rest of the game.",
+  "dex": 453,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 23,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Toxicroak",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Passimian",
+  "badge": 3,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Rest: get a Gem Day.",
+  "dex": 766,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 1044,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Hawlucha",
+  "badge": 3,
+  "types": [
+   "Fighting",
+   "Flying"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Choose One: your next 2 rerolls are free, or get 3 Gems.",
+  "dex": 701,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 1045,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Machamp",
+  "badge": 4,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 2,
+  "hp": 7,
+  "text": "Double Hit. Strike: use a Gem on each of your other Pokémon.",
+  "dex": 68,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 19,
+  "from": "Machoke",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Gurdurr",
+  "badge": 4,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 3,
+  "hp": 6,
+  "text": "Strike: get a random Choose One card.",
   "dex": 533,
   "legendary": false,
   "section": "Fighting",
-  "line": 38,
+  "line": 20,
   "from": "Timburr",
   "method": "triple",
   "evolutions": [
@@ -1891,7 +2147,73 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Lucario",
+  "badge": 4,
+  "types": [
+   "Fighting",
+   "Steel"
+  ],
+  "atk": 4,
+  "hp": 6,
+  "text": "Stalwart. Whenever a Gem is used on this, use a Gem on another friendly Pokémon.",
+  "dex": 448,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 22,
+  "from": "Riolu",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Throh",
+  "badge": 4,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Choose One: get a random Fighting Pokémon, or your maximum ₽ goes up by 1.",
+  "dex": 538,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 1046,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Iron Hands",
+  "badge": 4,
+  "types": [
+   "Fighting",
+   "Electric"
+  ],
+  "atk": 5,
+  "hp": 7,
+  "text": "Once per turn, after a Gem is used on this, gain ₽2.",
+  "dex": 992,
+  "legendary": true,
+  "section": "Fighting",
+  "line": 1047,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Conkeldurr",
@@ -1900,259 +2222,167 @@
    "Fighting"
   ],
   "atk": 4,
-  "hp": 6,
-  "text": "Send Out and Aftermath: your Gems give an extra +1/+1 for the rest of the game.",
+  "hp": 9,
+  "text": "Strike: your Gems give an extra +1/+1 for the rest of the game.",
   "dex": 534,
   "legendary": false,
   "section": "Fighting",
-  "line": 38,
+  "line": 20,
   "from": "Gurdurr",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Hawlucha",
-  "badge": 4,
+  "name": "Primeape",
+  "badge": 5,
   "types": [
-   "Fighting",
-   "Flying"
+   "Fighting"
   ],
-  "atk": 5,
+  "atk": 4,
   "hp": 4,
-  "text": "Double Hit. Prankster: attack immediately.",
-  "dex": 701,
+  "text": "Strike: use 4 Gems on this permanently.",
+  "dex": 57,
   "legendary": false,
   "section": "Fighting",
-  "line": 39,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Kubfu",
-  "badge": 4,
-  "types": [
-   "Fighting"
-  ],
-  "atk": 6,
-  "hp": 5,
-  "text": "Training (trigger 8 friendly Strikes): get a Scroll of Darkness.",
-  "dex": 891,
-  "legendary": true,
-  "section": "Fighting",
-  "line": 40,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Urshifu",
-    "method": "Scroll of Darkness"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Urshifu",
-  "badge": 6,
-  "types": [
-   "Fighting",
-   "Dark"
-  ],
-  "atk": 7,
-  "hp": 5,
-  "text": "Strike: trigger a random friendly Aftermath.",
-  "dex": 892,
-  "legendary": true,
-  "section": "Fighting",
-  "line": 40,
-  "from": "Kubfu",
-  "method": "Scroll of Darkness",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Zamazenta",
-  "badge": 6,
-  "types": [
-   "Fighting"
-  ],
-  "atk": 4,
-  "hp": 8,
-  "text": "Follow Me. Your Strike effects trigger an extra time.",
-  "dex": 889,
-  "legendary": true,
-  "section": "Fighting",
-  "line": 41,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Terrakion",
-  "badge": 6,
-  "types": [
-   "Ground",
-   "Fighting"
-  ],
-  "atk": 5,
-  "hp": 7,
-  "text": "Stalwart. Rest: use a Gem on each of your Pokémon.",
-  "dex": 639,
-  "legendary": true,
-  "section": "Fighting",
-  "line": 42,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Zubat",
-  "badge": 1,
-  "types": [
-   "Dark",
-   "Flying"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Aftermath: give your Dark Pokémon +1 Atk.",
-  "dex": 41,
-  "legendary": false,
-  "section": "Dark",
-  "line": 43,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Golbat",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Golbat",
-  "badge": 3,
-  "types": [
-   "Dark",
-   "Flying"
-  ],
-  "atk": 4,
-  "hp": 2,
-  "text": "Aftermath: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are.",
-  "dex": 42,
-  "legendary": false,
-  "section": "Dark",
-  "line": 43,
-  "from": "Zubat",
+  "line": 21,
+  "from": "Mankey",
   "method": "triple",
   "evolutions": [
    {
-    "to": "Crobat",
+    "to": "Annihilape",
     "method": "triple"
    }
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Crobat",
-  "badge": 4,
+  "name": "Okidogi",
+  "badge": 5,
   "types": [
-   "Dark",
-   "Flying"
+   "Fighting"
   ],
-  "atk": 5,
+  "atk": 3,
   "hp": 3,
-  "text": "Aftermath: your Dark Pokémon have +2 Atk for the rest of the game, wherever they are.",
-  "dex": 169,
+  "text": "Aftermath: use 3 Gems on each of your Fighting Pokémon.",
+  "dex": 1014,
+  "legendary": true,
+  "section": "Fighting",
+  "line": 1048,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Virizion",
+  "badge": 5,
+  "types": [
+   "Fighting",
+   "Grass"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Debut: use 2 Gems on each of your other Pokémon.",
+  "dex": 640,
+  "legendary": true,
+  "section": "Fighting",
+  "line": 1049,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Annihilape",
+  "badge": 6,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 5,
+  "hp": 5,
+  "text": "Whenever a friendly Pokémon with Strike attacks, use 3 Gems on each of your Pokémon.",
+  "dex": 979,
   "legendary": false,
-  "section": "Dark",
-  "line": 43,
-  "from": "Golbat",
+  "section": "Fighting",
+  "line": 21,
+  "from": "Primeape",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Purrloin",
-  "badge": 1,
+  "name": "Toxicroak",
+  "badge": 6,
   "types": [
-   "Dark"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Follow Me. Sturdy.",
-  "dex": 509,
-  "legendary": false,
-  "section": "Dark",
-  "line": 44,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Liepard",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Liepard",
-  "badge": 4,
-  "types": [
-   "Dark"
+   "Fighting"
   ],
   "atk": 5,
   "hp": 4,
-  "text": "Follow Me. Sturdy. Aftermath: give another friendly Dark Pokémon Sturdy.",
-  "dex": 510,
+  "text": "Your Gems give twice their stats in combat.",
+  "dex": 454,
   "legendary": false,
-  "section": "Dark",
-  "line": 44,
-  "from": "Purrloin",
+  "section": "Fighting",
+  "line": 23,
+  "from": "Croagunk",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Koraidon",
+  "badge": 6,
+  "types": [
+   "Fighting",
+   "Dragon"
+  ],
+  "atk": 9,
+  "hp": 4,
+  "text": "Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game.",
+  "dex": 1007,
+  "legendary": true,
+  "section": "Fighting",
+  "line": 1050,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Houndour",
-  "badge": 2,
+  "badge": 1,
   "types": [
    "Dark",
    "Fire"
   ],
-  "atk": 4,
-  "hp": 2,
-  "text": "Aftermath: give this Pokémon's Atk to another friendly Pokémon.",
+  "atk": 1,
+  "hp": 1,
+  "text": "Aftermath: summon two Zubat.",
   "dex": 228,
   "legendary": false,
   "section": "Dark",
-  "line": 45,
+  "line": 25,
   "from": null,
   "method": null,
   "evolutions": [
@@ -2163,101 +2393,271 @@
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Gastly",
+  "badge": 1,
+  "types": [
+   "Dark"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Follow Me. Sturdy.",
+  "dex": 92,
+  "legendary": false,
+  "section": "Dark",
+  "line": 26,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Haunter",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Honedge",
+  "badge": 2,
+  "types": [
+   "Dark",
+   "Steel"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Sturdy. Aftermath: give a friendly Dark Pokémon +1/+2.",
+  "dex": 679,
+  "legendary": false,
+  "section": "Dark",
+  "line": 27,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Doublade",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Murkrow",
+  "badge": 2,
+  "types": [
+   "Dark",
+   "Flying"
+  ],
+  "atk": 1,
+  "hp": 4,
+  "text": "Debut: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are.",
+  "dex": 198,
+  "legendary": false,
+  "section": "Dark",
+  "line": 28,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Honchkrow",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Alolan Rattata",
+  "badge": 2,
+  "types": [
+   "Dark",
+   "Normal"
+  ],
+  "atk": 4,
+  "hp": 2,
+  "text": "Has +4/+2 for each friendly Alolan Rattata knocked out this game, wherever this is.",
+  "dex": 10091,
+  "legendary": false,
+  "section": "Dark",
+  "line": 1051,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Houndoom",
-  "badge": 4,
+  "badge": 3,
   "types": [
    "Dark",
    "Fire"
   ],
-  "atk": 6,
+  "atk": 3,
   "hp": 3,
-  "text": "Aftermath: summon a Poochyena. Give this Pokémon's Atk to it and another friendly Pokémon.",
+  "text": "Aftermath: summon three Zubat.",
   "dex": 229,
   "legendary": false,
   "section": "Dark",
-  "line": 45,
+  "line": 25,
   "from": "Houndour",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Deino",
+  "name": "Haunter",
   "badge": 3,
   "types": [
-   "Dark",
-   "Dragon"
+   "Dark"
   ],
-  "atk": 4,
-  "hp": 3,
-  "text": "Aftermath: get a random Mart item.",
-  "dex": 633,
+  "atk": 5,
+  "hp": 2,
+  "text": "Aftermath: give a different friendly Dark Pokémon Sturdy.",
+  "dex": 93,
   "legendary": false,
   "section": "Dark",
-  "line": 46,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Zweilous",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Zweilous",
-  "badge": 5,
-  "types": [
-   "Dark",
-   "Dragon"
-  ],
-  "atk": 6,
-  "hp": 5,
-  "text": "Aftermath: get 2 random Mart items.",
-  "dex": 634,
-  "legendary": false,
-  "section": "Dark",
-  "line": 46,
-  "from": "Deino",
+  "line": 26,
+  "from": "Gastly",
   "method": "triple",
   "evolutions": [
    {
-    "to": "Hydreigon",
+    "to": "Gengar",
     "method": "triple"
    }
   ],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Hydreigon",
-  "badge": 6,
+  "name": "Houndstone",
+  "badge": 3,
   "types": [
-   "Dark",
-   "Dragon"
+   "Dark"
   ],
-  "atk": 7,
-  "hp": 5,
-  "text": "Sweep. Aftermath: get 2 random Mart items. Whenever another friendly Pokémon faints, gain +3/+3.",
-  "dex": 635,
+  "atk": 2,
+  "hp": 1,
+  "text": "Aftermath: summon a Greavard.",
+  "dex": 972,
   "legendary": false,
   "section": "Dark",
-  "line": 46,
-  "from": "Zweilous",
+  "line": 29,
+  "from": "Greavard",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Dhelmise",
+  "badge": 3,
+  "types": [
+   "Dark",
+   "Grass"
+  ],
+  "atk": 3,
+  "hp": 1,
+  "text": "Magnet Pull. Sturdy. Can merge onto Steel and Dark Pokémon.",
+  "dex": 781,
+  "legendary": false,
+  "section": "Dark",
+  "line": 1052,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Doublade",
+  "badge": 4,
+  "types": [
+   "Dark",
+   "Steel"
+  ],
+  "atk": 4,
+  "hp": 6,
+  "text": "Whenever you would summon a Pokémon with your board full, give your Pokémon with the most HP +12/+12.",
+  "dex": 680,
+  "legendary": false,
+  "section": "Dark",
+  "line": 27,
+  "from": "Honedge",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Aegislash",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Spiritomb",
+  "badge": 4,
+  "types": [
+   "Dark"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "Debut: knock out a friendly Dark Pokémon to Discover a Dark Pokémon.",
+  "dex": 442,
+  "legendary": false,
+  "section": "Dark",
+  "line": 1053,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Rotom",
+  "badge": 4,
+  "types": [
+   "Dark",
+   "Electric"
+  ],
+  "atk": 6,
+  "hp": 3,
+  "text": "Aftermath: your Mart items give an extra +1 Atk for the rest of the game.",
+  "dex": 479,
+  "legendary": false,
+  "section": "Dark",
+  "line": 1054,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Absol",
@@ -2265,992 +2665,194 @@
   "types": [
    "Dark"
   ],
-  "atk": 5,
+  "atk": 6,
   "hp": 3,
-  "text": "Whenever you summon a Pokémon in combat, give it +3/+3.",
+  "text": "Aftermath: your Dark Pokémon have +3 Atk for the rest of the game, wherever they are (+6 if this is knocked out outside combat).",
   "dex": 359,
   "legendary": false,
   "section": "Dark",
-  "line": 47,
+  "line": 1055,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Marshadow",
+  "badge": 4,
+  "types": [
+   "Dark",
+   "Fighting"
+  ],
+  "atk": 4,
+  "hp": 2,
+  "text": "Strike: get a plain copy of a random enemy Pokémon.",
+  "dex": 802,
+  "legendary": true,
+  "section": "Dark",
+  "line": 1056,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Aegislash",
+  "badge": 5,
+  "types": [
+   "Dark",
+   "Steel"
+  ],
+  "atk": 4,
+  "hp": 8,
+  "text": "Retaliate (5): summon an Alolan Rattata. It attacks immediately.",
+  "dex": 681,
+  "legendary": false,
+  "section": "Dark",
+  "line": 27,
+  "from": "Doublade",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Honchkrow",
+  "badge": 5,
+  "types": [
+   "Dark",
+   "Flying"
+  ],
+  "atk": 4,
+  "hp": 8,
+  "text": "Whenever a friendly Pokémon with Aftermath is knocked out, your Dark Pokémon have +3 Atk for the rest of the game, wherever they are.",
+  "dex": 430,
+  "legendary": false,
+  "section": "Dark",
+  "line": 28,
+  "from": "Murkrow",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Darkrai",
-  "badge": 6,
+  "badge": 5,
   "types": [
    "Dark"
   ],
-  "atk": 6,
-  "hp": 6,
-  "text": "Whenever a friendly Pokémon with Aftermath faints, your Dark Pokémon have +1 Atk for the rest of the game, wherever they are.",
+  "atk": 5,
+  "hp": 3,
+  "text": "Aftermath: get a Tomb Turning.",
   "dex": 491,
   "legendary": true,
   "section": "Dark",
-  "line": 48,
+  "line": 1057,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Pidgey",
-  "badge": 1,
-  "types": [
-   "Normal",
-   "Flying"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Stalwart.",
-  "dex": 16,
-  "legendary": false,
-  "section": "Normal",
-  "line": 49,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Pidgeotto",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Pidgeotto",
-  "badge": 3,
-  "types": [
-   "Normal",
-   "Flying"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Stalwart. Double Hit.",
-  "dex": 17,
-  "legendary": false,
-  "section": "Normal",
-  "line": 49,
-  "from": "Pidgey",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Pidgeot",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Pidgeot",
-  "badge": 4,
-  "types": [
-   "Normal",
-   "Flying"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Stalwart. Double Hit. Strike: remove Follow Me and Sturdy from the target.",
-  "dex": 18,
-  "legendary": false,
-  "section": "Normal",
-  "line": 49,
-  "from": "Pidgeotto",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Meowth",
-  "badge": 1,
-  "types": [
-   "Normal"
-  ],
-  "atk": 2,
-  "hp": 2,
-  "text": "Runaway: gain 1 extra money.",
-  "dex": 52,
-  "legendary": false,
-  "section": "Normal",
-  "line": 50,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Persian",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Persian",
-  "badge": 3,
-  "types": [
-   "Normal"
-  ],
-  "atk": 4,
-  "hp": 3,
-  "text": "Send Out: get 2 Poké Dolls. Runaway: gain 1 extra money.",
-  "dex": 53,
-  "legendary": false,
-  "section": "Normal",
-  "line": 50,
-  "from": "Meowth",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Eevee",
-  "badge": 2,
-  "types": [
-   "Normal"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Runaway: Discover an evolution item.",
-  "dex": 133,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Vaporeon",
-    "method": "Water Stone"
-   },
-   {
-    "to": "Flareon",
-    "method": "Fire Stone"
-   },
-   {
-    "to": "Leafeon",
-    "method": "Leaf Stone"
-   },
-   {
-    "to": "Espeon",
-    "method": "Dawn Stone"
-   },
-   {
-    "to": "Umbreon",
-    "method": "Dusk Stone"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Vaporeon",
+  "name": "Hoopa",
   "badge": 5,
   "types": [
-   "Water"
-  ],
-  "atk": 4,
-  "hp": 7,
-  "text": "Rest: give adjacent Pokémon +3/+3.",
-  "dex": 134,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "Water Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Flareon",
-  "badge": 5,
-  "types": [
-   "Fire"
-  ],
-  "atk": 6,
-  "hp": 5,
-  "text": "Whenever you take Recoil damage, undo it and gain +2/+2.",
-  "dex": 136,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "Fire Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Leafeon",
-  "badge": 5,
-  "types": [
-   "Grass"
-  ],
-  "atk": 4,
-  "hp": 7,
-  "text": "Rest: get a Sunkern.",
-  "dex": 470,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "Leaf Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Espeon",
-  "badge": 5,
-  "types": [
+   "Dark",
    "Psychic"
   ],
-  "atk": 4,
-  "hp": 6,
-  "text": "Whenever you discard a Pokémon, this gains its Atk and HP.",
-  "dex": 196,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "Dawn Stone",
+  "atk": 8,
+  "hp": 1,
+  "text": "Sturdy. Aftermath: summon an Alolan Rattata.",
+  "dex": 720,
+  "legendary": true,
+  "section": "Dark",
+  "line": 1058,
+  "from": null,
+  "method": null,
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Umbreon",
-  "badge": 5,
+  "name": "Gengar",
+  "badge": 6,
   "types": [
    "Dark"
   ],
-  "atk": 3,
-  "hp": 7,
-  "text": "Follow Me. Aftermath: your Dark Pokémon have +1/+2 for the rest of the game, wherever they are.",
-  "dex": 197,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "Dusk Stone",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Lillipup",
-  "badge": 2,
-  "types": [
-   "Normal"
-  ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Follow Me. Aftermath: give another friendly Pokémon +2/+2.",
-  "dex": 506,
-  "legendary": false,
-  "section": "Normal",
-  "line": 52,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Herdier",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Herdier",
-  "badge": 4,
-  "types": [
-   "Normal"
-  ],
-  "atk": 3,
-  "hp": 6,
-  "text": "Follow Me. Aftermath: give your Pokémon +2/+2.",
-  "dex": 507,
-  "legendary": false,
-  "section": "Normal",
-  "line": 52,
-  "from": "Lillipup",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Stoutland",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Stoutland",
-  "badge": 5,
-  "types": [
-   "Normal"
-  ],
-  "atk": 3,
-  "hp": 7,
-  "text": "Follow Me. Aftermath: give your Pokémon +2/+2. Your Aftermath effects trigger an extra time.",
-  "dex": 508,
-  "legendary": false,
-  "section": "Normal",
-  "line": 52,
-  "from": "Herdier",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Slakoth",
-  "badge": 2,
-  "types": [
-   "Normal"
-  ],
-  "atk": 2,
-  "hp": 3,
-  "text": "Rest: gain +1/+1.",
-  "dex": 287,
-  "legendary": false,
-  "section": "Normal",
-  "line": 53,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Vigoroth",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Vigoroth",
-  "badge": 4,
-  "types": [
-   "Normal"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Rest: gain +2/+2.",
-  "dex": 288,
-  "legendary": false,
-  "section": "Normal",
-  "line": 53,
-  "from": "Slakoth",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Slaking",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Slaking",
-  "badge": 6,
-  "types": [
-   "Normal"
-  ],
-  "atk": 8,
+  "atk": 6,
   "hp": 8,
-  "text": "Rest: gain +5/+5.",
-  "dex": 289,
+  "text": "After a friendly Pokémon comes back through Sturdy, give your right-most Dark Pokémon Atk and HP equal to its Atk.",
+  "dex": 94,
   "legendary": false,
-  "section": "Normal",
-  "line": 53,
-  "from": "Vigoroth",
+  "section": "Dark",
+  "line": 26,
+  "from": "Haunter",
   "method": "triple",
   "evolutions": [],
   "token": false,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Porygon",
-  "badge": 3,
-  "types": [
-   "Normal"
-  ],
-  "atk": 3,
-  "hp": 4,
-  "text": "Send Out: choose +1 Atk or +1 HP. Your Mart items give that much extra for the rest of the game. Training (use 2 Mart items): get an Up-Grade.",
-  "dex": 137,
-  "legendary": false,
-  "section": "Normal",
-  "line": 54,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Porygon2",
-    "method": "Up-Grade"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Porygon2",
-  "badge": 4,
-  "types": [
-   "Normal"
-  ],
-  "atk": 4,
-  "hp": 5,
-  "text": "Send Out: your Mart items give an extra +1/+1 for the rest of the game. Training (use 3 Mart items): get a Dubious Disc.",
-  "dex": 233,
-  "legendary": false,
-  "section": "Normal",
-  "line": 54,
-  "from": "Porygon",
-  "method": "Up-Grade",
-  "evolutions": [
-   {
-    "to": "Porygon-Z",
-    "method": "Dubious Disc"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Porygon-Z",
-  "badge": 5,
-  "types": [
-   "Normal"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Send Out: your Mart items give an extra +1/+1 for the rest of the game. Mart items, Moves and Gems you use on a friendly Pokémon trigger an extra time.",
-  "dex": 474,
-  "legendary": false,
-  "section": "Normal",
-  "line": 54,
-  "from": "Porygon2",
-  "method": "Dubious Disc",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Lickitung",
-  "badge": 3,
-  "types": [
-   "Normal"
-  ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Follow Me. Rest: give adjacent Pokémon +1/+1.",
-  "dex": 108,
-  "legendary": false,
-  "section": "Normal",
-  "line": 55,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Lickilicky",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Lickilicky",
-  "badge": 5,
-  "types": [
-   "Normal"
-  ],
-  "atk": 3,
-  "hp": 7,
-  "text": "Follow Me. Rest: give adjacent Pokémon +1/+1. Your Rest effects trigger an extra time.",
-  "dex": 463,
-  "legendary": false,
-  "section": "Normal",
-  "line": 55,
-  "from": "Lickitung",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Smeargle",
-  "badge": 4,
-  "types": [
-   "Normal"
-  ],
-  "atk": 6,
-  "hp": 3,
-  "text": "Aftermath: destroy the Pokémon that knocked this out.",
-  "dex": 235,
-  "legendary": false,
-  "section": "Normal",
-  "line": 56,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Terapagos",
+  "name": "Giratina",
   "badge": 6,
   "types": [
-   "Normal"
-  ],
-  "atk": 5,
-  "hp": 7,
-  "text": "Rest: give a friendly Pokémon of each type +4/+4.",
-  "dex": 1024,
-  "legendary": true,
-  "section": "Normal",
-  "line": 57,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Regigigas",
-  "badge": 6,
-  "types": [
-   "Normal"
-  ],
-  "atk": 8,
-  "hp": 8,
-  "text": "Training (fight 3 combats): double this Pokémon's stats.",
-  "dex": 486,
-  "legendary": true,
-  "section": "Normal",
-  "line": 58,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Dratini",
-  "badge": 3,
-  "types": [
-   "Dragon"
-  ],
-  "atk": 2,
-  "hp": 4,
-  "text": "Whenever you use a Mart item, gain +1/+1.",
-  "dex": 147,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 59,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Dragonair",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Dragonair",
-  "badge": 5,
-  "types": [
+   "Dark",
    "Dragon"
   ],
   "atk": 4,
-  "hp": 6,
-  "text": "Whenever you use a Mart item, give your Dragon Pokémon +1/+1.",
-  "dex": 148,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 59,
-  "from": "Dratini",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Dragonite",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Dragonite",
-  "badge": 6,
-  "types": [
-   "Dragon",
-   "Flying"
-  ],
-  "atk": 6,
-  "hp": 6,
-  "text": "Whenever you use a Mart item, give your Dragon Pokémon +2/+2.",
-  "dex": 149,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 59,
-  "from": "Dragonair",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gible",
-  "badge": 3,
-  "types": [
-   "Dragon",
-   "Ground"
-  ],
-  "atk": 4,
-  "hp": 2,
-  "text": "Send Out: get a random Mart item.",
-  "dex": 443,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 60,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Gabite",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Gabite",
-  "badge": 4,
-  "types": [
-   "Dragon",
-   "Ground"
-  ],
-  "atk": 4,
-  "hp": 4,
-  "text": "Send Out and Rest: get a random Mart item.",
-  "dex": 444,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 60,
-  "from": "Gible",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Garchomp",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Garchomp",
-  "badge": 5,
-  "types": [
-   "Dragon",
-   "Ground"
-  ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Send Out and Rest: get 2 random Mart items.",
-  "dex": 445,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 60,
-  "from": "Gabite",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Axew",
-  "badge": 3,
-  "types": [
-   "Dragon"
-  ],
-  "atk": 4,
-  "hp": 3,
-  "text": "Send Out: your Mart items give an extra +1 Atk for the rest of the game.",
-  "dex": 610,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 61,
-  "from": null,
-  "method": null,
-  "evolutions": [
-   {
-    "to": "Fraxure",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Fraxure",
-  "badge": 4,
-  "types": [
-   "Dragon"
-  ],
-  "atk": 5,
-  "hp": 3,
-  "text": "Send Out and Rest: your Mart items give an extra +1 Atk for the rest of the game.",
-  "dex": 611,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 61,
-  "from": "Axew",
-  "method": "triple",
-  "evolutions": [
-   {
-    "to": "Haxorus",
-    "method": "triple"
-   }
-  ],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Haxorus",
-  "badge": 5,
-  "types": [
-   "Dragon"
-  ],
-  "atk": 6,
-  "hp": 4,
-  "text": "Send Out and Rest: your Mart items give an extra +1/+1 for the rest of the game.",
-  "dex": 612,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 61,
-  "from": "Fraxure",
-  "method": "triple",
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Duraludon",
-  "badge": 4,
-  "types": [
-   "Dragon",
-   "Ground"
-  ],
-  "atk": 3,
-  "hp": 6,
-  "text": "Stalwart. Sweep.",
-  "dex": 884,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 62,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Druddigon",
-  "badge": 5,
-  "types": [
-   "Dragon"
-  ],
-  "atk": 4,
-  "hp": 7,
-  "text": "Follow Me. Mart items used on this give double stats.",
-  "dex": 621,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 63,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Drampa",
-  "badge": 5,
-  "types": [
-   "Normal",
-   "Dragon"
-  ],
-  "atk": 3,
-  "hp": 7,
-  "text": "Your Send Out effects trigger an extra time.",
-  "dex": 780,
-  "legendary": false,
-  "section": "Dragon",
-  "line": 64,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Mega Charizard X",
-  "badge": 5,
-  "types": [
-   "Fire",
-   "Dragon"
-  ],
-  "atk": 9,
-  "hp": 7,
-  "text": "Sweep. After you play another Fire or Dragon Pokémon, Recoil 1 and gain +4/+2. Whenever you reroll, give your Fire and Dragon Pokémon +2/+2.",
-  "dex": 10034,
-  "legendary": false,
-  "section": "Fire",
-  "line": 1,
-  "from": "Charizard",
-  "method": "special",
-  "evolutions": [],
-  "token": false,
-  "special": true,
-  "specialFrom": "Charizard"
- },
- {
-  "name": "Mega Charizard Y",
-  "badge": 5,
-  "types": [
-   "Fire",
-   "Flying"
-  ],
-  "atk": 9,
-  "hp": 7,
-  "text": "After you play another Fire Pokémon, Recoil 1 and gain +4/+2. Whenever you reroll, give your Fire Pokémon +3/+3.",
-  "dex": 10035,
-  "legendary": false,
-  "section": "Fire",
-  "line": 1,
-  "from": "Charizard",
-  "method": "special",
-  "evolutions": [],
-  "token": false,
-  "special": true,
-  "specialFrom": "Charizard"
- },
- {
-  "name": "Mega Gardevoir",
-  "badge": 6,
-  "types": [
-   "Psychic"
-  ],
-  "atk": 8,
   "hp": 10,
-  "text": "Outlet: once per turn, discard a card to get a random Psychic Pokémon. Whenever you discard a card, give your Psychic Pokémon +4/+4.",
-  "dex": 10051,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 31,
-  "from": "Gardevoir",
-  "method": "special",
+  "text": "Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently.",
+  "dex": 487,
+  "legendary": true,
+  "section": "Dark",
+  "line": 1059,
+  "from": null,
+  "method": null,
   "evolutions": [],
   "token": false,
-  "special": true,
-  "specialFrom": "Gardevoir"
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Mega Gengar",
-  "badge": 5,
+  "name": "Yveltal",
+  "badge": 6,
   "types": [
-   "Psychic",
-   "Dark"
+   "Dark",
+   "Flying"
   ],
-  "atk": 10,
-  "hp": 7,
-  "text": "Sturdy. Aftermath: summon 2 Poochyena with Sturdy, with +2/+2 for each card you discarded this turn.",
-  "dex": 10038,
-  "legendary": false,
-  "section": "Psychic",
-  "line": 30,
-  "from": "Gengar",
-  "method": "special",
+  "atk": 4,
+  "hp": 5,
+  "text": "Strike: give 4 other friendly Pokémon this Pokémon's Atk.",
+  "dex": 717,
+  "legendary": true,
+  "section": "Dark",
+  "line": 1060,
+  "from": null,
+  "method": null,
   "evolutions": [],
   "token": false,
-  "special": true,
-  "specialFrom": "Gengar"
- },
- {
-  "name": "G-Max Eevee",
-  "badge": 2,
-  "types": [
-   "Normal"
-  ],
-  "atk": 6,
-  "hp": 6,
-  "text": "Rest: give your other Pokémon +1/+1.",
-  "dex": 10205,
-  "legendary": false,
-  "section": "Normal",
-  "line": 51,
-  "from": "Eevee",
-  "method": "special",
-  "evolutions": [],
-  "token": false,
-  "special": true,
-  "specialFrom": "Eevee"
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  },
  {
   "name": "Sunkern",
@@ -3258,13 +2860,13 @@
   "types": [
    "Grass"
   ],
-  "atk": 1,
-  "hp": 1,
-  "text": "Three of these evolve into a Sunflora.",
+  "atk": 3,
+  "hp": 3,
+  "text": "",
   "dex": 191,
   "legendary": false,
   "section": "Grass",
-  "line": 0,
+  "line": 18,
   "from": null,
   "method": null,
   "evolutions": [
@@ -3275,46 +2877,81 @@
   ],
   "token": true,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
  },
  {
-  "name": "Sunflora",
-  "badge": 2,
-  "types": [
-   "Grass"
-  ],
-  "atk": 3,
-  "hp": 3,
-  "text": "Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game.",
-  "dex": 192,
-  "legendary": false,
-  "section": "Grass",
-  "line": 0,
-  "from": "Sunkern",
-  "method": "triple",
-  "evolutions": [],
-  "token": true,
-  "special": false,
-  "specialFrom": null
- },
- {
-  "name": "Poochyena",
+  "name": "Mienfoo",
   "badge": 1,
   "types": [
-   "Dark"
+   "Fighting"
   ],
   "atk": 1,
   "hp": 1,
-  "text": "Summoned in combat.",
-  "dex": 261,
+  "text": "Follow Me.",
+  "dex": 619,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 24,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Mienshao",
+    "method": "triple"
+   }
+  ],
+  "token": true,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Zubat",
+  "badge": 1,
+  "types": [
+   "Dark",
+   "Flying"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "",
+  "dex": 41,
   "legendary": false,
   "section": "Dark",
-  "line": 0,
+  "line": 1061,
   "from": null,
   "method": null,
   "evolutions": [],
   "token": true,
   "special": false,
-  "specialFrom": null
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Greavard",
+  "badge": 1,
+  "types": [
+   "Dark"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Sturdy.",
+  "dex": 971,
+  "legendary": false,
+  "section": "Dark",
+  "line": 29,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Houndstone",
+    "method": "triple"
+   }
+  ],
+  "token": true,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
  }
 ]

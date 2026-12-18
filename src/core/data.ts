@@ -29,7 +29,7 @@ export function trainer(name: string): TrainerDef {
 }
 export const hasCard = (name: string) => cardMap.has(name);
 
-/** Shop cards: every roster card (special forms and tokens are never in the shop). */
+/** Mart cards: every card but the tokens. */
 export const SHOP_CARDS = CARDS.filter(c => !c.special && !c.token);
 
 export const RULES = {
@@ -54,30 +54,9 @@ export const RULES = {
   timer: (turn: number) => Math.min(90, 45 + 5 * (turn - 1)),
 };
 
-export const TRIANGLES: PType[][] = [
-  ['Fire', 'Grass', 'Water'],
-  ['Psychic', 'Fighting', 'Dark'],
-  ['Electric', 'Flying', 'Ground'],
-];
 export const NEUTRAL_TYPES: PType[] = ['Normal', 'Dragon'];
-/** MVP: both MVP triangles are always active (GDD §11.3). */
-export const MVP_ROTATION: PType[] = ['Fire', 'Water', 'Grass', 'Psychic', 'Fighting', 'Dark'];
-
-/** Defender type → the type it is weak to (GDD §6.2). */
-export const WEAK_TO: Partial<Record<PType, PType>> = {
-  Fire: 'Water', Water: 'Grass', Grass: 'Fire',
-  Psychic: 'Dark', Fighting: 'Psychic', Dark: 'Fighting',
-  Electric: 'Ground', Flying: 'Electric', Ground: 'Flying',
-};
-
-/** ×2 if any attacker type hits any defender type's weakness, else ×1. Neutral types never matter. */
-export function typeMultiplier(attacker: readonly PType[], defender: readonly PType[]): number {
-  for (const d of defender) {
-    const w = WEAK_TO[d];
-    if (w && attacker.includes(w)) return 2;
-  }
-  return 1;
-}
+/** The MVP lobby: 5 types plus Normal (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
+export const MVP_ROTATION: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
 
 /** Evolution items and which lines use them. */
 export const EVO_ITEMS = ITEMS.filter(i => i.kind === 'Evolution');

@@ -2,7 +2,7 @@
  * Deterministic combat simulator (GDD §6.1). Combat runs on copies of the boards; "permanently" effects
  * also write to the source units, and owner effects (Gems, lasting Dark buffs, items) go through the Owner interface.
  */
-import { RULES, card, typeMultiplier } from './data';
+import { RULES, SHOP_CARDS } from './data';
 import { CARD_FX, TAUGHT_FX, type Ctx, type FxUnit, type ExtraKind, type GameEvent, type TriggerKind } from './effects';
 import { Rng } from './rng';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PType, Taught, Unit } from './types';
@@ -16,10 +16,17 @@ export interface Owner {
   gems(n: number): void;
   darkBuff(atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
+  itemBonus(atk: number, hp: number): void;
+  grassFx(atk: number, hp: number): void;
+  martBuff(atk: number, hp: number): void;
+  cardBuff(name: string, atk: number, hp: number): void;
   addItem(name: string): void;
   addCard(name: string): void;
-  randomItem(n: number): void;
-  randomPokemon(type: PType): string | undefined;
+  addMove(from: string): void;
+  randomItem(n: number, stats?: boolean): void;
+  randomPokemon(f: Parameters<Ctx['randomPokemon']>[0]): string | undefined;
+  /** The Mart cards in the lobby. */
+  lobby(): string[];
 }
 
 export interface CombatSide {
@@ -30,6 +37,10 @@ export interface CombatSide {
   name: string;
   /** What Dark tokens summoned in this fight start with. */
   darkBuff?: [number, number];
+  /** Extra stats from Grass stat effects (Maractus, Tropius). */
+  grassFx?: [number, number];
+  /** What summoned Pokémon of one card start with (Alolan Rattata). */
+  cardBuff?: Record<string, [number, number]>;
   /** The player's game-long and this turn's counters, only read here. */
   counters?: Record<string, number>;
   turn?: Record<string, number>;
@@ -55,6 +66,12 @@ export interface CUnit extends FxUnit {
   /** The Pokémon it is attacking, and the one that knocked it out. */
   target?: CUnit;
   killer?: CUnit;
+  /** Friendly Pokémon knocked out toward its next Retaliate. */
+  avenge: number;
+  /** Times each limited effect was used this combat (Greninja). */
+  uses: Record<string, number>;
+  /** What its last attack dealt past the target's HP, and the target's neighbours (Kartana). */
+  excess?: { n: number; near: CUnit[] };
 }
 
 export interface CombatOptions {
@@ -90,7 +107,7 @@ export class Combat {
     const kw = new Set(this.mute.has(u.uid) ? [] : unitKeywords(u));
     return {
       uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.hp, shiny: u.shiny, side,
-      kw, startKw: new Set(kw), taught: [...u.taught], src: u, revived: false, returns: 0, dead: false, right: [],
+      kw, startKw: new Set(kw), taught: [...u.taught], src: u, revived: false, returns: 0, dead: false, right: [], avenge: 0, uses: {},
     };
   }
 
@@ -121,13 +138,14 @@ export class Combat {
   /** Puts a token next to `by`, if there is room. A Shiny's tokens are Shiny, with its bonus doubled. */
   summon(by: CUnit, name: string, o: { atk?: number; hp?: number; kw?: Keyword[] } = {}): CUnit | undefined {
     const side = by.side;
-    if (this.boards[side].length >= RULES.boardSize) return undefined;
+    if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
     const k = by.shiny ? 2 : 1, [a, h] = baseStats(name, by.shiny), dark = isType(name, 'Dark') ? this.sides[side].darkBuff ?? [0, 0] : [0, 0];
+    const own = this.sides[side].cardBuff?.[name] ?? [0, 0];
     const kw = new Set([...(CARD_FX[name]?.kw ?? []), ...(o.kw ?? [])]);
-    const hp = h + dark[1] + (o.hp ?? 0) * k;
+    const hp = h + dark[1] + own[1] + (o.hp ?? 0) * k;
     const u: CUnit = {
-      uid: -(side * 1000 + ++this.tokens), card: name, atk: a + dark[0] + (o.atk ?? 0) * k, hp, maxHp: hp, shiny: by.shiny, side,
-      kw, startKw: new Set(kw), taught: [], src: null, revived: false, returns: 0, dead: false, right: [],
+      uid: -(side * 1000 + ++this.tokens), card: name, atk: a + dark[0] + own[0] + (o.atk ?? 0) * k, hp, maxHp: hp, shiny: by.shiny, side,
+      kw, startKw: new Set(kw), taught: [], src: null, revived: false, returns: 0, dead: false, right: [], avenge: 0, uses: {},
     };
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid }, `${this.name(by)} summons ${name}`);
@@ -157,6 +175,13 @@ export class Combat {
     u.atk = Math.max(0, u.atk + atk);
     u.hp += hp;
     if (hp > 0) u.maxHp += hp;
+  }
+
+  /** "Permanently": the Pokémon on the owner's field keeps it too. */
+  buffPerm(u: CUnit, atk: number, hp: number) {
+    if (u.dead) return;
+    this.buff(u, atk, hp);
+    if (u.src && this.sides[u.side].owner) { u.src.atk = Math.max(0, u.src.atk + atk); u.src.hp = Math.max(1, u.src.hp + hp); }
   }
 
   // ───── events ─────
@@ -202,14 +227,12 @@ export class Combat {
       this.frame({ t: 'trigger', uid: u.uid, what: kind }, `${this.name(u)}: ${TRIGGER_NAMES[kind]}`);
       if (own) own(this.ctx(u, m));
       for (const f of fns) f(this.ctx(u, 1));
-      if (kind === 'strike') this.emit(u.side, { type: kind, unit: u });
     }
   }
 
   // ───── damage ─────
   dealDamage(u: CUnit, n: number, src: CUnit | null, effect: boolean): number {
     if (n <= 0 || u.dead || u.hp <= 0) return 0;
-    if (effect && u.kw.has('effectImmune')) return 0;
     if (u.kw.has('shield')) {
       u.kw.delete('shield');
       this.frame({ t: 'shield', uid: u.uid }, `${this.name(u)}'s Stalwart blocks the damage`);
@@ -223,6 +246,7 @@ export class Combat {
       this.frame({ t: 'trigger', uid: src.uid, what: 'toxic' }, `${this.name(src)}'s Toxic makes ${this.name(u)} faint`);
     }
     if (u.hp <= 0 && src) u.killer = src;
+    if (src) this.emit(src.side, { type: 'dealt', unit: src });
     return n;
   }
 
@@ -262,7 +286,9 @@ export class Combat {
       for (const u of dying) {
         this.runTrigger(u, 'aftermath');
         this.emit(u.side, { type: 'faint', unit: u });
+        this.koBuff(u);
       }
+      for (const s of order) this.retaliate(s, dying.filter(u => u.side === s).length);
       for (const u of dying) {
         if (CARD_FX[u.card]?.returns && !this.mute.has(u.uid) && u.returns < (u.shiny ? 2 : 1)) {
           u.returns++;
@@ -272,8 +298,31 @@ export class Combat {
           u.kw.delete('revive');
           for (const k of ['poisonous', 'shield'] as const) if (u.startKw.has(k)) u.kw.add(k);
           this.comeBack(u, 1, 'hangs on with Sturdy!');
+          if (!u.dead) this.emit(u.side, { type: 'revived', unit: u });
         }
       }
+    }
+  }
+
+  /** Alolan Rattata: each one knocked out gives every one of them, wherever they are, +4/+2 for the rest of the game. */
+  private koBuff(u: CUnit) {
+    const b = CARD_FX[u.card]?.koBuff;
+    if (!b || this.mute.has(u.uid)) return;
+    const side = this.sides[u.side];
+    side.owner?.cardBuff(u.card, b[0], b[1]);
+    const had = side.cardBuff?.[u.card] ?? [0, 0];
+    side.cardBuff = { ...side.cardBuff, [u.card]: [had[0] + b[0], had[1] + b[1]] };
+    for (const x of this.living(u.side)) if (x.card === u.card) this.buff(x, b[0], b[1]);
+  }
+
+  /** Retaliate (n): every n friendly Pokémon knocked out. */
+  private retaliate(side: 0 | 1, died: number) {
+    if (!died) return;
+    for (const u of this.living(side)) {
+      const n = CARD_FX[u.card]?.retaliateN;
+      if (!n || this.mute.has(u.uid)) continue;
+      u.avenge += died;
+      while (u.avenge >= n && !u.dead) { u.avenge -= n; this.runTrigger(u, 'retaliate'); }
     }
   }
 
@@ -291,18 +340,21 @@ export class Combat {
     if (!def) return;
     att.target = def;
     this.runTrigger(att, 'strike');
+    if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
+    this.emit(att.side, { type: 'attack', unit: att });
+    if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     const foeBoard = this.boards[def.side];
     const i = foeBoard.indexOf(def);
-    const adj = att.kw.has('cleave') ? [foeBoard[i - 1], foeBoard[i + 1]].filter((x): x is CUnit => !!x && !x.dead) : [];
+    const near = [foeBoard[i - 1], foeBoard[i + 1]].filter((x): x is CUnit => !!x && !x.dead);
+    const adj = att.kw.has('cleave') ? near : [];
     this.frame({ t: 'attack', side: att.side, from: att.uid, to: def.uid }, `${this.name(att)} attacks ${this.name(def)}`);
-    const aTypes = card(att.card).types, dTypes = card(def.card).types;
-    const toDef = att.atk * typeMultiplier(aTypes, dTypes);
-    const toAtt = def.atk * typeMultiplier(dTypes, aTypes);
-    if (typeMultiplier(aTypes, dTypes) > 1 && toDef > 0) this.frame({ t: 'trigger', uid: att.uid, what: 'super' }, `It's super effective!`);
-    this.dealDamage(def, toDef, att, false);
-    this.dealDamage(att, toAtt, def, false);
-    // Sweep: neighbours take the same damage as the target, using the target's type multiplier.
-    for (const a of adj) this.dealDamage(a, toDef, att, false);
+    // Resilient: a Pokémon that is attacked takes half the damage, rounded up.
+    const attacked = (u: CUnit) => (u.kw.has('resilient') ? Math.ceil(att.atk / 2) : att.atk);
+    this.dealDamage(def, attacked(def), att, false);
+    this.dealDamage(att, def.atk, def, false);
+    // Sweep: neighbours take the same damage as the target, and don't hit back.
+    for (const a of adj) this.dealDamage(a, attacked(a), att, false);
+    att.excess = def.hp < 0 ? { n: -def.hp, near } : { n: 0, near };
     const killed = [def, ...adj].some(u => u.hp <= 0 && !u.dead);
     this.processDeaths();
     if (killed && !att.dead && att.hp > 0) this.runTrigger(att, 'moxie');
@@ -380,13 +432,20 @@ export class Combat {
     const side = self.side;
     const owner = this.sides[side].owner;
     const list = (u: FxUnit | FxUnit[] | undefined) => (u === undefined ? [] : Array.isArray(u) ? u : [u]) as CUnit[];
+    const grass = isType(self.card, 'Grass');
     const c: Ctx = {
       mode: 'combat', self, m, rng: cb.rng,
       friends: f => cb.living(side).filter(u => !f || f(u)),
       others: f => cb.living(side).filter(u => u !== self && (!f || f(u))),
+      enemies: f => cb.living((1 - side) as 0 | 1).filter(u => !f || f(u)),
       is: (u, ...types: PType[]) => isType(u.card, ...types),
       has: (u, kw) => (u as CUnit).kw.has(kw) || (kw === 'revive' && (u as CUnit).revived),
-      buff: (u, atk, hp) => { for (const x of list(u)) cb.buff(x, atk, hp); },
+      buff: (u, atk, hp) => {
+        const g = grass && (atk > 0 || hp > 0) ? cb.sides[side].grassFx ?? [0, 0] : [0, 0];
+        for (const x of list(u)) cb.buff(x, atk + g[0], hp + g[1]);
+      },
+      buffPerm: (u, atk, hp) => { for (const x of list(u)) cb.buffPerm(x, atk, hp); },
+      tempBuff: (u, atk, hp, kw = []) => { for (const x of list(u)) { cb.buff(x, atk, hp); for (const k of kw) c.give(x, k); } },
       give: (u, kw) => {
         const x = u as CUnit | undefined;
         if (!x) return;
@@ -398,22 +457,29 @@ export class Combat {
         const x = u as CUnit | undefined, had = kw.filter(k => x?.kw.delete(k));
         if (x && had.length) cb.frame({ t: 'trigger', uid: x.uid, what: 'lose' }, `${cb.name(x)} loses ${had.map(k => KEYWORD_NAMES[k]).join(' and ')}`);
       },
-      lasting: u => [u.atk, u.hp],
+      hurt: (u, n) => { for (const x of list(u)) cb.dealDamage(x, n, self, true); },
       target: f => cb.rng.pick(cb.living(side).filter(f)),
       random: l => cb.rng.pick(l),
       adjacent: u => { const b = cb.boards[side]; const i = b.indexOf(u as CUnit); return [b[i - 1], b[i + 1]].filter((x): x is CUnit => !!x && !x.dead); },
       gems: n => cb.gaining(owner, () => owner?.gems(n)),
-      useGem: (u, fromLucario = false) => {
+      useGem: (u, o = {}) => {
         if (!u) return;
         const [a, h] = gemStats(cb.sides[side].gemBonus);
-        cb.buff(u as CUnit, a, h);
-        cb.emit(side, { type: 'gemUsed', target: u, fromLucario });
+        // Toxicroak: Gems give twice their stats in combat. Kyogre: they trigger an extra time.
+        const k = 1 + cb.living(side).reduce((n, x) => n + (x.card === 'Toxicroak' && !cb.mute.has(x.uid) ? (x.shiny ? 2 : 1) : 0), 0);
+        for (let r = 0; r <= cb.extraTimes(side, 'combatUse'); r++) {
+          const x = u as CUnit;
+          if (o.perm) { cb.buffPerm(x, a, h); cb.buff(x, a * (k - 1), h * (k - 1)); } else cb.buff(x, a * k, h * k);
+          cb.emit(side, { type: 'gemUsed', target: u, fromLucario: !!o.fromLucario });
+        }
       },
       goldNow: () => {},
       goldNext: () => {},
+      maxGold: () => {},
       shopBuff: () => {},
+      martBuff: (a, h) => owner?.martBuff(a, h),
       buffShop: () => {},
-      shopCount: () => 0,
+      martMostHp: () => undefined,
       darkBuff: (a, h) => {
         owner?.darkBuff(a, h);
         const d = cb.sides[side].darkBuff ?? [0, 0];
@@ -421,23 +487,35 @@ export class Combat {
         for (const u of cb.living(side)) if (isType(u.card, 'Dark')) cb.buff(u, a, h);
       },
       gemBonus: (a, h) => { owner?.gemBonus(a, h); cb.sides[side].gemBonus = [cb.sides[side].gemBonus[0] + a, cb.sides[side].gemBonus[1] + h]; },
-      itemBonus: () => {},
+      itemBonus: (a, h) => owner?.itemBonus(a, h),
+      grassFx: (a, h) => { owner?.grassFx(a, h); const g = cb.sides[side].grassFx ?? [0, 0]; cb.sides[side].grassFx = [g[0] + a, g[1] + h]; },
       armor: () => {},
-      counter: key => (key.startsWith('turn:') ? cb.sides[side].turn?.[key.slice(5)] : cb.sides[side].counters?.[key]) ?? 0,
+      counter: (key, d = 0) => {
+        const turn = key.startsWith('turn:'), store = turn ? cb.sides[side].turn : cb.sides[side].counters, k = turn ? key.slice(5) : key;
+        if (!store) return 0;
+        if (d) store[k] = (store[k] ?? 0) + d;
+        return store[k] ?? 0;
+      },
+      limit: (key, max) => { const n = self.uses[key] ?? 0; if (n >= max) return false; self.uses[key] = n + 1; return true; },
       recoil: () => {},
       absorb: () => {},
+      knockOut: () => {},
       discover: () => {},
-      choose: () => {},
+      choose: (_t, options, then) => then(cb.rng.int(options.length)),
       addItem: n => cb.gaining(owner, () => owner?.addItem(n)),
       addCard: n => cb.gaining(owner, () => owner?.addCard(n)),
-      randomItem: n => cb.gaining(owner, () => owner?.randomItem(n)),
-      randomPokemon: t => cb.gaining(owner, () => owner?.randomPokemon(t)),
+      addMove: n => cb.gaining(owner, () => owner?.addMove(n)),
+      randomItem: (n, stats) => cb.gaining(owner, () => owner?.randomItem(n, stats)),
+      randomPokemon: f => cb.gaining(owner, () => owner?.randomPokemon(f)),
+      lobbyCards: () => owner?.lobby() ?? SHOP_CARDS.map(c => c.name),
       attackTarget: () => self.target,
+      excess: () => self.excess ?? { n: 0, near: [] },
       destroyKiller: () => cb.destroyKiller(self),
       summon: (name, o) => cb.summon(self, name, o),
       attackNow: u => cb.attackOnce(u as CUnit),
       trigger: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind),
+      extra: kind => cb.extraTimes(side, kind),
       progress: (u, key, d) => { const s = (u as CUnit).src; if (!s || !owner) return 0; s.prog[key] = (s.prog[key] ?? 0) + d; return s.prog[key]; },
       teach: () => {},
     };
@@ -446,8 +524,8 @@ export class Combat {
 }
 
 export const TRIGGER_NAMES: Record<TriggerKind, string> = {
-  sendOut: 'Send Out', rest: 'Rest', anticipation: 'Anticipation', runaway: 'Runaway', teleport: 'Teleport',
-  prankster: 'Prankster', aftermath: 'Aftermath', strike: 'Strike', moxie: 'Moxie',
+  debut: 'Debut', chooseOne: 'Choose One', rest: 'Rest', anticipation: 'Start of turn', runaway: 'Runaway', teleport: 'Teleport',
+  prankster: 'Prankster', aftermath: 'Aftermath', strike: 'Strike', moxie: 'Moxie', retaliate: 'Retaliate',
 };
 
 export function simulate(a: CombatSide, b: CombatSide, seed: number, opts: CombatOptions = {}): CombatResult {

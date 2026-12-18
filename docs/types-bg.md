@@ -87,6 +87,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | The user's card |
 
+**Types:** Chatot Normal/Flying, Farfetch'd Normal/Flying, Indeedee Normal/Psychic, Cyclizar Normal/Dragon, Drampa Normal/Dragon, Oranguru Normal/Psychic. The rest are Normal.
+
 **Notes:**
 - **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Follow Me"), so Snorlax gets Poké Dolls.
 - **Snorlax is 2/3,** not Iron Groundskeeper's 2/2, because an evolution never has less Atk or HP than its previous stage.
@@ -111,26 +113,28 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
 | 1 | Litleo | 2/1 | Debut: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
-| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Consumes a Mart Pokémon. | The user's card |
+| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Absorbs a Mart Pokémon. | The user's card |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of ₽. | Malchezaar (T3) |
 | 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
 | 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
-| 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
+| 3 | Heatmor | 1/1 | Rest: Absorb a random Mart Pokémon. | The user's card |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
 | 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Honey. | Shadowdancer (T4) |
 | 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
-| 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
+| 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Absorb a random Mart Pokémon. | The user's card |
 | 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | The user's card |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
-| 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
+| 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Absorbs a random Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
 
 **Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. Capsakid → Scovillain is a Grass line. The rest don't evolve. Reshiram is Fire's Dragon boss.
+
+**Types:** Litleo Fire/Normal, Numel Fire/Ground, Camerupt Fire/Ground, Pyroar Fire/Normal, Scovillain Grass/Fire, Charizard Fire/Flying, Larvesta Fire/Bug, Oricorio (Baile Style) Fire/Flying, Volcanion Fire/Water, Volcarona Fire/Bug, Ho-Oh Fire/Flying, Reshiram Fire/Dragon. The rest are Fire. Blacephalon's Ghost type is left out: Ghost counts as Dark only for Dark's cards (see Dark).
 
 **Open:**
 1. ~~**Battlecry** needs a better name than Send Out.~~ Settled 2026-12-18: **Debut**.
@@ -171,6 +175,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
+**Types:** Delibird Water/Flying (really Ice/Flying), Quaquaval Water/Fighting, Greninja Water/Dark, Palkia Water/Dragon. The rest are Water. Types the game doesn't have (Ice, Rock, Fairy) are left out.
+
 **Open:**
 1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
 2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
@@ -210,6 +216,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Deerling (Summer or Winter Form) → Sawsbuck; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss.
 
+**Types:** Deerling (Summer Form) Grass/Normal, Deerling (Winter Form) Grass/Normal, Sawsbuck Grass/Normal, Ferroseed Grass/Steel, Kartana Grass/Steel, Tropius Grass/Flying, Scovillain Grass/Fire, Zarude Grass/Dark, Ferrothorn Grass/Steel, Celebi Grass/Psychic, Sunkern Grass. The rest are Grass. Comfey is really pure Fairy; the Bulbasaur line's Poison type is left out.
+
 **Open:**
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. Deerling and Sawsbuck are Normal/Grass.
 2. **Shaymin repeats** every 3 Grass Pokémon (user).
@@ -247,6 +255,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Koraidon | 9/4 | Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
 
 **Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak; Mienfoo (token) → Mienshao. The rest don't evolve. Koraidon is Fighting's Dragon boss.
+
+**Types:** Hawlucha Fighting/Flying, Lucario Fighting/Steel, Iron Hands Fighting/Electric, Virizion Fighting/Grass, Koraidon Fighting/Dragon, Mienfoo Fighting. The rest are Fighting. Croagunk's, Toxicroak's and Okidogi's Poison and Annihilape's Ghost are left out.
 
 **Mart item:** Gem Day: Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP.
 
@@ -292,6 +302,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Mart item:** Tomb Turning: Discover a Dark Pokémon. It's knocked out if you play it this turn.
 
 **Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Giratina (Ghost/Dragon) is Dark's Dragon boss; Yveltal is Dark/Flying (Undead/Pirate).
+
+**Types:** Houndour Dark/Fire, Honedge Dark/Steel, Murkrow Dark/Flying, Alolan Rattata Dark/Normal, Houndoom Dark/Fire, Dhelmise Dark/Grass, Doublade Dark/Steel, Rotom Dark/Electric, Marshadow Dark/Fighting, Aegislash Dark/Steel, Honchkrow Dark/Flying, Hoopa Dark/Psychic, Giratina Dark/Dragon, Yveltal Dark/Flying, Zubat Dark/Flying, Greavard Dark. The rest are Dark. Ghost and Poison are written as Dark.
 
 **The Eternal build** stays together: Alolan Rattata (Eternal Knight), Hoopa (Eternal Summoner) and Aegislash (Eternal Tycoon). Rattata and Zubat stay single cards; Raticate and Golbat aren't in the game.
 

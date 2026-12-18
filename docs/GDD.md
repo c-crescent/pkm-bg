@@ -1,6 +1,7 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
 > **Status:** Draft v0.16 (6 badges) · 2026-12-16
+> **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. There is no type chart any more (no weakness, no triangles); the MVP lobby is Fire, Water, Grass, Fighting and Dark plus Normal; the cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
 ---
@@ -31,7 +32,7 @@ Choose Trainer (1 of 4)
                                                      until 1 trainer remains
 ```
 
-1. **Recruit phase:** spend money to buy Pokémon and items, sell, reroll, freeze, earn badges (upgrade the shop tier) and arrange the board.
+1. **Recruit phase:** spend Pokédollars (₽) to buy Pokémon and items, sell, reroll, freeze, earn badges (upgrade the shop tier) and arrange the board.
 2. **Combat phase:** your board fights one opponent's board automatically.
 3. **Damage:** the loser takes damage to their HP. A trainer at 0 HP is eliminated.
 
@@ -46,8 +47,8 @@ Choose Trainer (1 of 4)
 | Board slots | 7 |
 | Hand size | 10 |
 | Money per turn | 3 on turn 1, +1 per turn, **cap 12** (reached on turn 10) |
-| Pokémon buy / sell | 3 / 1 money |
-| Reroll | 1 money |
+| Pokémon buy / sell | ₽3 / ₽1 |
+| Reroll | ₽1 |
 | Freeze | Free; keeps the current shop for the next turn |
 | Recruit timer | Grows with turn number (draft: 45s on turn 1, +5s per turn, max 90s) |
 | Target game length | 14–18 turns |
@@ -114,7 +115,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 8 |
 | **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 9 |
 | **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 8 |
-| **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum money. It arrives empty, so it can't be spent until next turn. | 6 |
+| **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 6 |
 | **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 7 |
 
 **Design notes:**
@@ -177,6 +178,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Multi-hit and splash:** type multipliers are worked out **per hit and per target**. Each Double Attack hit and each Cleave target uses its own matchup.
 
 ### 6.2 Types & type chart
+
+> **Superseded by 0.2 (built 2026-12-18):** there is no type chart in the game any more. Attacks deal their plain Atk. Types are families of cards (types-bg.md); the section below is kept for history.
 
 **9 triangle types + 2 neutral types**, in the spirit of the TCG. Mainline types map onto them:
 
@@ -307,6 +310,8 @@ Avenge, Magnetic, Spellcraft, Stealth, Tavern spells as minion-generated cards. 
 A **Shiny** Pokémon's effects are twice as strong: the numbers on its card text are doubled, and so are implicit counts ("a Gem" becomes 2 Gems). Its effects don't trigger twice. Recoil amounts and Training goals are not doubled. Megas and G-Max forms have their own text (§8.5).
 
 ### 6.3a Themed names (partly final)
+
+> **0.2 (built 2026-12-18):** Send Out is now **Debut**; **Choose One**, **Retaliate (n)**, **Magnet Pull** and **Resilient** are new (types-bg.md); Magic Guard is gone. Anticipation is no longer a printed keyword (cards say "at the start of each turn").
 
 Card text uses these names, and the working terms (§6.3) stay as internal and code names. **✅ Final** names are decided. **WIP** names are placeholders the designer will replace later.
 

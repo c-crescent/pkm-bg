@@ -14,9 +14,9 @@ type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'cleave' | 'shield';
 type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
 
 /** These share one emblem. The card's text says which it is. */
-const MISC: TriggerKind[] = ['prankster', 'anticipation', 'rest', 'moxie'];
+const MISC: TriggerKind[] = ['prankster', 'rest', 'moxie', 'retaliate', 'runaway'];
 /** So do cards that react to something without a keyword for it, like Absol and Persian. */
-const REACTS = /(^|\. )(Whenever|After (you|every)|The first time (you|this))\b/;
+const REACTS = /(^|\. )(Whenever|After (you|every|a|another)|The first time (you|this)|Once per turn)\b/;
 
 // Card units: the card is 100 wide and 135 tall, and the drawing reaches 16 past every side.
 const frame = (body: string) => `<svg viewBox="-16 -16 132 167.1" aria-hidden="true">${body}</svg>`;
@@ -90,7 +90,7 @@ export function edgeEffects(name: string, kws: Keyword[], taught: readonly Taugh
 
 const BY_NAME: Record<string, Edge | Emblem> = {
   ...Object.fromEntries((['taunt', 'revive', 'doubleAttack', 'cleave', 'shield', 'poisonous'] as const).map(k => [KEYWORD_NAMES[k], k])),
-  Aftermath: 'aftermath', Strike: 'strike', Prankster: 'trigger', Anticipation: 'trigger', Rest: 'trigger', Rage: 'trigger', Moxie: 'trigger',
+  Aftermath: 'aftermath', Strike: 'strike', Prankster: 'trigger', Rest: 'trigger', Moxie: 'trigger', Retaliate: 'trigger', Runaway: 'trigger',
 };
 /** The effect as it looks on a card, for the keyword's explanation: an emblem, or a tiny card wearing it. */
 export function edgeIcon(keyword: string): HTMLElement | null {

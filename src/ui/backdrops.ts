@@ -55,6 +55,8 @@ const SPELLS: Record<Spell, string> = {
   Neutral: '<g fill="none" stroke="#fff" opacity=".24" stroke-width="5"><circle cx="50" cy="67" r="42"/><path d="M8 67H35M65 67H92"/><circle cx="50" cy="67" r="15"/></g><path fill="#fff" opacity=".1" d="M8 67a42 42 0 0 1 84 0H65a15 15 0 0 0-30 0z"/>',
   /** A double helix. */
   Evolution: rays(14, 67) + '<g fill="none" stroke="#fff" stroke-width="3"><path opacity=".45" d="M18 140C18 105 82 100 82 67S18 30 18-5"/><path opacity=".25" d="M82 140C82 105 18 100 18 67S82 30 82-5"/></g>',
+  /** A coin with a ₽ on it, for items only Pokémon give. */
+  Effect: '<g fill="none" stroke="#fff" stroke-width="4" opacity=".3"><circle cx="50" cy="67" r="34"/><circle cx="50" cy="67" r="26" opacity=".6"/></g><path fill="#fff" opacity=".28" d="M42 50h12a9 9 0 0 1 0 18H47v17h-5zM47 55v8h7a4 4 0 0 0 0-8zM38 72h20v4H38z"/>',
   /** Cut facets. */
   Gem: '<g fill="#fff"><path opacity=".2" d="M0 0H50V67z"/><path opacity=".07" d="M50 0H100L50 67z"/><path opacity=".16" d="M100 0V67H50z"/><path opacity=".05" d="M100 67V135L50 67z"/><path opacity=".18" d="M100 135H50V67z"/><path opacity=".08" d="M50 135H0L50 67z"/><path opacity=".15" d="M0 135V67H50z"/><path opacity=".04" d="M0 67V0L50 67z"/></g>',
   /** A swoosh. */

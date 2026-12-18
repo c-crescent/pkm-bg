@@ -190,7 +190,7 @@ say();
 say(`Each combo fights ${FIGHTS} times against the same board with the combo cards replaced by vanilla copies at full budget. Fillers are text-less Badge 4 stand-ins.`);
 say();
 function counterOwner(rec: { dark: number; gems: number; gold: number }): Owner {
-  return { hand: () => [], gems: n => { rec.gems += n; }, darkBuff: (a, h) => { rec.dark += a + h; }, gemBonus() {}, addItem() {}, addCard() {}, randomItem() {}, randomPokemon: () => undefined };
+  return { hand: () => [], gems: n => { rec.gems += n; }, darkBuff: (a, h) => { rec.dark += a + h; }, gemBonus() {}, itemBonus() {}, grassFx() {}, martBuff() {}, cardBuff() {}, addItem() {}, addCard() {}, addMove() {}, randomItem() {}, randomPokemon: () => undefined, lobby: () => [] };
 }
 interface ComboSpec { name: string; cards: string[]; fillers: string[]; note: (n: number) => string }
 const combos: ComboSpec[] = [

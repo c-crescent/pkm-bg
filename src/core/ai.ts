@@ -33,9 +33,6 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   const owned = [...p.board, ...g.handUnits(p)].filter(u => u.card === name && !u.shiny).length;
   if (owned === 1) s += 4;
   if (owned === 2) s += 12;
-  // Holding a matching evolution item.
-  const items = p.hand.filter((h): h is Extract<HandCard, { kind: 'item' }> => h.kind === 'item').map(h => h.item);
-  if (owned >= 1 && c.evolutions.some(e => items.includes(e.method))) s += 8;
   if (c.legendary) s += 2;
   return s;
 }
@@ -50,27 +47,24 @@ export function unitScore(p: Player, u: Unit): number {
 
 function itemScore(g: Game, p: Player, name: string): number {
   const d = item(name);
-  if (d.kind === 'Evolution') {
-    const owned = [...p.board, ...g.handUnits(p)].map(u => u.card);
-    return (d.evolutions ?? []).some(e => owned.filter(n => n === e.from).length >= 1) ? 10 + 4 * p.badge : -100;
-  }
   const fx = ITEM_FX[name];
+  if (!fx) return -100;
   if (fx.target && !p.board.length) return -100;
   if (fx.discard1) return -100; // keep it simple: the AI doesn't plan discards with items
   if (fx.target && !p.board.some(u => fx.target!(g.ctx(p, u, 1), u))) return -100;
-  const burn = (name === 'Charcoal' ? 1 : name === 'Life Orb' ? 3 : 0) + reshirams(p);
+  const burn = (name === 'Charcoal' ? 1 : name === 'Life Orb' ? 3 : 0) + charizards(p);
   if (burn && !safeRecoil(p, burn)) return -100;
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
-  /** Every Dragon payoff and item Training likes any item. */
-  const liked = p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed && u.card !== 'Reshiram').length * 3;
+  /** Pokémon that pay off whenever an item is used like any item. */
+  const liked = p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + p.board.filter(u => CARD_FX[u.card]?.on?.cast).length * 2;
   const map: Record<string, number> = {
     Potion: 4, 'X Attack': 3, 'Poké Doll': 3, 'Super Potion': 8, 'Exp. Share': p.board.length * 2, 'Exp. Candy XL': 20,
     'Sitrus Berry': 6, 'Amulet Coin': 3, 'Full Restore': 5, 'Rare Candy': 14, 'Poké Ball': 6, 'Great Ball': 10, 'Master Ball': 16,
-    Protein: 6, 'Macho Brace': 8, 'Black Belt': 7, 'Dragon Fang': 5, 'Draco Plate': 9, 'Haban Berry': 8,
+    Honey: 3 + g.turn / 2, 'Nature Power': 2 * p.board.length, 'Tomb Turning': of('Dark') ? 8 : 4, Pearl: 4, 'Gem Day': 5,
+    Protein: 6, 'Macho Brace': 8, 'Black Belt': 7,
     Charcoal: 5, 'Flame Orb': 6, 'Life Orb': 3 * of('Fire') + 2,
     'Miracle Seed': 4, 'Big Root': 7, 'Growth Mulch': 3 * of('Grass') + 2,
     'Mystic Water': 4, 'Damp Rock': 2, 'Sea Incense': 2 * p.board.filter(u => CARD_FX[u.card]?.move).length,
-    'Mental Herb': p.board.some(u => CARD_FX[u.card]?.outlet) ? 8 : 5, 'Odd Incense': 2,
     'Black Glasses': 4, 'Focus Sash': 8, 'Black Sludge': -100, 'Escape Rope': 1, 'Ability Capsule': 4,
   };
   return (map[name] ?? 2) + liked - d.cost * 2.5;
@@ -99,18 +93,21 @@ function resolvePending(g: Game, p: Player) {
 
 /** Recoil can be lethal: don't pay it near 0 HP, unless something undoes it. */
 export function safeRecoil(p: Player, n: number): boolean { return !n || p.board.some(u => CARD_FX[u.card]?.negates) || p.hp + p.armor > n + 4; }
-const reshirams = (p: Player) => p.board.filter(u => u.card === 'Reshiram').length;
+/** Charizard takes Recoil 1 whenever you use an item. */
+const charizards = (p: Player) => p.board.filter(u => u.card === 'Charizard').length;
 
-/** The most Recoil that playing this Pokémon can cost: its own, plus each Charmander's. */
+/** The most Recoil that playing this Pokémon can cost: Torkoal's find, plus each Charmander's. */
 function recoilToPlay(p: Player, name: string): number {
-  const own = ['Chimchar', 'Monferno', 'Infernape'].includes(name) ? 1 : ['Charcadet', 'Armarouge'].includes(name) ? p.badge : 0;
-  const payers = isType(name, 'Fire') ? ['Charmander', 'Charmeleon', 'Charizard', 'Mega Charizard X', 'Mega Charizard Y'] : isType(name, 'Dragon') ? ['Mega Charizard X'] : [];
-  return own + p.board.filter(u => payers.includes(u.card)).length;
+  const own = name === 'Torkoal' ? p.badge : 0;
+  return own + (isType(name, 'Fire') ? p.board.filter(u => u.card === 'Charmander').length : 0);
 }
 
 function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   const fx = CARD_FX[u.card];
   const args: PlayArgs = {};
+  // Magnet Pull: merge onto the best Pokémon it can when the field is full.
+  const magnet = g.magnetTargets(p, u);
+  if (magnet.length && p.board.length >= RULES.boardSize - 1) { args.target = bestTarget(p, x => magnet.includes(x))!.uid; return args; }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
     const t = bestTarget(p, x => x !== u && fx.target!(c, x));
@@ -150,7 +147,9 @@ function useOutlets(g: Game, p: Player, early = false) {
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
   const keeps = bestTarget(p, u => g.keepsMoves(p, u));
   if (keeps) return keeps;
-  return fx.kw.includes('taunt') ? [...p.board].sort((a, b) => b.hp - a.hp)[0] : bestTarget(p, () => true);
+  const water = bestTarget(p, u => isType(u.card, 'Water'));
+  if (fx.name === "Froakie's Move" || fx.name === "Cloyster's Move") return [...p.board].sort((a, b) => b.hp - a.hp)[0];
+  return water ?? bestTarget(p, () => true);
 }
 
 /** Plays everything useful from the hand. Returns true if anything happened. */
@@ -168,7 +167,7 @@ function playHand(g: Game, p: Player): boolean {
     const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card))
       && !(outlet && x.h.unit.card === 'Abra')); // Abra waits in the hand to be discarded.
     if (top) {
-      if (p.board.length < RULES.boardSize) {
+      if (p.board.length < RULES.boardSize || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = [...p.board].sort((a, b) => unitScore(p, a) - unitScore(p, b))[0];
@@ -192,11 +191,11 @@ function playHand(g: Game, p: Player): boolean {
       if (g.play(p.id, gi, { target: t.uid }).ok) { acted = true; continue; }
     }
     // Items
-    const ii = p.hand.findIndex(h => h.kind === 'item' && item(h.item).kind !== 'Evolution' && itemScore(g, p, h.item) > -50);
+    const ii = p.hand.findIndex(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
     if (ii >= 0) {
       const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
       const fx = ITEM_FX[h.item];
-      const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Magikarp', atk: 0, hp: 0, shiny: false } as Unit), 1);
+      const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
       const t = fx.target ? bestTarget(p, u => fx.target!(c, u)) : undefined;
       if (g.play(p.id, ii, { target: t?.uid }).ok) { acted = true; continue; }
       // Unusable now: drop it from consideration by leaving it in hand.
@@ -208,7 +207,7 @@ function playHand(g: Game, p: Player): boolean {
 
 function arrange(g: Game, p: Player) {
   // Those that help their neighbours go in the middle.
-  const d = p.board.findIndex(u => ['Wailord', 'Vaporeon', 'Lickilicky', 'Lickitung', 'Machoke'].includes(u.card));
+  const d = p.board.findIndex(u => ['Kangaskhan', 'Tapu Fini'].includes(u.card));
   if (d >= 0 && p.board.length >= 3) g.move(p.id, d, Math.floor(p.board.length / 2));
 }
 
@@ -227,8 +226,13 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Best shop option.
     const opts: { kind: 'unit' | 'item'; i: number; score: number; cost: number }[] = [];
-    p.shop.forEach((s, i) => { if (s) opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: g.buyCost(p, s) }); });
-    p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: item(s.item).cost }); });
+    p.shop.forEach((s, i) => {
+      if (!s) return;
+      // Volcanion costs Recoil, not ₽.
+      if (g.buysWithRecoil(s)) { if (safeRecoil(p, g.buyCost(p, s))) opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: 0 }); return; }
+      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: g.buyCost(p, s) });
+    });
+    p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemCost(p, s.item) }); });
     const affordable = opts.filter(o => o.cost <= p.gold && p.hand.length < RULES.handSize).sort((a, b) => b.score - a.score);
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u))) : -Infinity;
@@ -246,8 +250,9 @@ export function aiTurn(g: Game, p: Player) {
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
     }
-    const burns = g.recoilReroll(p) && safeRecoil(p, 1);
-    if (g.recoilReroll(p) && !burns) break;
+    const price = g.rerollPrice(p);
+    const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
+    if (price === 'recoil' && !burns) break;
     if (p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < maxRerolls && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }

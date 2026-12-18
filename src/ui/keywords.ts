@@ -1,7 +1,8 @@
 /** Player-facing keyword explanations. Keep them in step with the glossary in docs/GDD.md §6.3 and the engine. */
 const TEXT: Record<string, string> = {
-  'Send Out': 'Happens when you play this from your bench.',
-  Anticipation: 'Happens at the start of your turn.',
+  Debut: 'Happens when you play this from your bench.',
+  'Choose One': 'Pick one of two effects. Its own keyword: things that repeat Debut effects don\'t repeat it.',
+  Retaliate: 'Happens after every few friendly Pokémon faint in a combat (the number in brackets).',
   Rest: 'Happens at the end of your turn.',
   Prankster: 'Happens at the start of combat, before the first attack.',
   Aftermath: 'Happens when this faints.',
@@ -14,11 +15,13 @@ const TEXT: Record<string, string> = {
   'Follow Me': 'Enemies must attack this first.',
   Sturdy: 'The first time this faints each combat, it comes back with 1 HP after Aftermath effects, if there is room.',
   Toxic: 'The first Pokémon this damages in an attack faints. Works once per combat.',
-  'Magic Guard': 'Only takes damage from attacks, never from effects.',
+  Resilient: 'When this is attacked, it takes half the damage, rounded up. Other damage is not halved.',
+  'Magnet Pull': 'Play this onto a friendly Pokémon of the types it names: that Pokémon gains its stats and keywords. It doesn\'t take a slot.',
   Sweep: 'Also hits the Pokémon on both sides of its target for the same damage.',
   Move: 'A card you get when you play this and at the start of each turn. Use it on a Pokémon for stats that last until your next turn. Unused Moves are lost at the end of the turn.',
-  Outlet: 'Once per turn, you can discard a card from your bench to do this.',
   Training: 'A goal to work toward. Reach it once to get the reward.',
+  'plain copy': 'A fresh copy of the card as printed, with none of the stats or effects it gained.',
+  'knock out': 'Outside combat, it faints for good: its Aftermath happens, and it leaves the game.',
   Gem: 'Goes to your bench. Use it on a Pokémon to give it {gem}.',
   Absorb: 'Removes a Pokémon from the Mart and adds its stats to this one.',
   Recoil: 'You take this much damage. It comes off your armor first, and it can knock you out.',
@@ -27,9 +30,6 @@ const TEXT: Record<string, string> = {
   Boxed: 'Takes up a bench slot, but can\'t be played, discarded or evolved until it opens.',
   Shiny: 'Its effects are twice as strong. Recoil and Training goals are not doubled.',
 };
-
-/** Magic Guard is the only keyword shown as a small icon. The others are drawn on the card's edges (edges.ts). */
-export const MAGIC_GUARD = '✦';
 
 /** Matches a keyword in card text, with a plural s or a Recoil amount. Group 1 is the keyword itself. */
 export const KEYWORD_RE = new RegExp(`\\b(${Object.keys(TEXT).join('|')})(?:s| \\d)?\\b`, 'g');

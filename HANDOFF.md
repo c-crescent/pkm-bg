@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-17 · **The type rework is built and playable**: new identities, text and stats for all 137 cards, plus new items. 128 tests pass; 2 more play full AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
+> 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (125 Mart cards + 4 tokens), the new keywords, items and the ₽ strip. 125 tests pass (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 
 ## Where we are
@@ -39,14 +39,13 @@ npm run dev
 | `src/ui/` | Browser UI (plain TypeScript + DOM, Vite) |
 | `scripts/` | `build-data.ts`, `sim.ts`, `balance.ts`, `fetch-sprites.ts` |
 | `tests/` | Data checks (the Python checks ported), combat rules, game rules, every card and item, full games (off by default) |
-| `tools/` | Python checks. `roster_check.py` is still the source of truth for badges and types |
+| `tools/` | Python checks, from before 0.2. For 0.2, `docs/types-bg.md` is the source of truth for cards, badges and types |
 
 ## Changing cards
 
-1. Edit the card file (or `tools/roster_check.py` for badge, type or evolution changes).
+1. Edit `docs/types-bg.md` (the table row, the `**Lines:**` line or the `**Types:**` line), or `docs/items.md` for items.
 2. Run `npm run data`, then `npm test`. The data test fails if you forget step 2.
 3. If the **text** changed, update the card's entry in `src/core/effects.ts` too. Numbers in effects are written in code, not parsed from text.
-4. Run the Python checks too if you like; they still pass.
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
@@ -69,15 +68,16 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. See `docs/goal-0.2.md`.
 
-**Card design for the MVP is done (2026-12-18):** Normal, Fire, Water, Grass, Fighting and Dark, 21 cards each, are mapped in `docs/types-bg.md` with full stats and text, plus terms (Debut, Choose One, Retaliate, Magnet Pull, Resilient, ₽), items (Honey, Pearl, Nature Power, Gem Day, Tomb Turning) and rules (tokens, Gems, "you use" = from your hand, plain copy). Still open: whether dual types other than Dragon fit Normal (user to judge). The code still has the old cards and the ×2 type chart; the ₽ currency strip is planned in the sheet.
+**Card design for the MVP is done and built (2026-12-18):** Normal, Fire, Water, Grass, Fighting and Dark, 21 cards each, are mapped in `docs/types-bg.md` with full stats and text, plus terms (Debut, Choose One, Retaliate, Magnet Pull, Resilient, ₽), items (Honey, Pearl, Nature Power, Gem Day, Tomb Turning) and rules (tokens, Gems, "you use" = from your hand, plain copy). Still open: whether dual types other than Dragon fit Normal (user to judge).
+
+**Built (2026-12-18):** `scripts/build-data.ts` now reads `docs/types-bg.md` (cards, lines, `**Types:**` lines, lobby gates) and `docs/items.md`. Every evolution is by triple; evolution items and the Psychic/Dragon items are out of 0.2. The engine is in `src/core/effects.ts` (one entry per card), with Debut, Choose One (a pending `option` question), Retaliate, Resilient, Magnet Pull (play the card onto a friendly Pokémon of the right type), knock out, plain copy, Tomb Turning, Alolan Rattata's card buff, Mart buffs (Honey, Oricorio), Grass stat-effect bonuses (Maractus, Tropius), free rerolls, Litleo's discount, Volcanion's Recoil price, Zarude, Ogerpon's wildcard triple, and Moves that improve (Quaxly's count, Deep Blues, Quaquaval). The UI shows ₽ on the coins, the count and the price chips; the Pokédex drops Psychic. The old Psychic engine (Teleport, Outlet, Discard) is still in the code, unused.
 
 ## Next work (suggested)
 
-1. Implement the rebased MVP: remove the type chart, rebuild the card data and effects from `docs/types-bg.md`, add the new keywords, build the ₽ strip, and update the tests.
-2. User playtest, then a round of rule and number decisions.
-3. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-4. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
-5. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
+1. User playtest, then a round of rule and number decisions.
+2. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
+3. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
+4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
 

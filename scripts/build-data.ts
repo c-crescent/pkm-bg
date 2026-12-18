@@ -1,112 +1,106 @@
 /**
  * Builds the game's data files from the design docs, so the docs stay the source of truth.
- *   - Roster (badges, types, evolution): tools/roster_check.py
- *   - Stats and card text: docs/cards-*.md
+ *   - Cards (badge, stats, text, lines, types, lobby): docs/types-bg.md
  *   - Items: docs/items.md
  *   - Trainers: docs/GDD.md §4.1
  * Run: npm run data   (writes src/data/*.json). tests/data.test.ts fails if the JSON is out of date.
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => readFileSync(join(root, p), 'utf8');
 
-const TYPE_NAMES: Record<string, string> = {
-  Fi: 'Fire', W: 'Water', G: 'Grass', P: 'Psychic', Fg: 'Fighting', D: 'Dark',
-  N: 'Normal', Dr: 'Dragon', Fl: 'Flying', Gr: 'Ground', E: 'Electric',
-};
-
 /** National Dex / PokeAPI sprite ids. */
 export const DEX: Record<string, number> = {
-  Charmander: 4, Charmeleon: 5, Charizard: 6, Chimchar: 390, Monferno: 391, Infernape: 392,
-  Scorbunny: 813, Raboot: 814, Cinderace: 815, Vulpix: 37, Ninetales: 38, Charcadet: 935,
-  Armarouge: 936, Torkoal: 324, Reshiram: 643, 'Ho-Oh': 250,
-  Totodile: 158, Croconaw: 159, Feraligatr: 160, Quaxly: 912, Quaxwell: 913, Quaquaval: 914,
-  Froakie: 656, Frogadier: 657, Greninja: 658, Magikarp: 129, Gyarados: 130, Wailmer: 320,
-  Wailord: 321, Psyduck: 54, Golduck: 55, Shellder: 90, Cloyster: 91, Tatsugiri: 978,
-  Kyogre: 382, Palkia: 484,
-  Treecko: 252, Grovyle: 253, Sceptile: 254, Rowlet: 722, Dartrix: 723, Decidueye: 724,
-  Snivy: 495, Servine: 496, Serperior: 497, Oddish: 43, Gloom: 44, Vileplume: 45, Applin: 840,
-  Flapple: 841, Appletun: 842, Larvesta: 636, Volcarona: 637, Tropius: 357, Celebi: 251, Shaymin: 492,
-  Abra: 63, Kadabra: 64, Alakazam: 65, Spoink: 325, Grumpig: 326, Gastly: 92, Haunter: 93,
-  Gengar: 94, Ralts: 280, Kirlia: 281, Gardevoir: 282, Gallade: 475, Misdreavus: 200,
-  Mismagius: 429, Mewtwo: 150,
-  Machop: 66, Machoke: 67, Machamp: 68, Riolu: 447, Lucario: 448, Meditite: 307, Medicham: 308,
-  Mankey: 56, Primeape: 57, Timburr: 532, Gurdurr: 533, Conkeldurr: 534, Hawlucha: 701,
-  Kubfu: 891, Urshifu: 892, Zamazenta: 889, Terrakion: 639,
-  Zubat: 41, Golbat: 42, Crobat: 169, Purrloin: 509, Liepard: 510, Houndour: 228, Houndoom: 229,
-  Deino: 633, Zweilous: 634, Hydreigon: 635, Absol: 359, Darkrai: 491,
-  Pidgey: 16, Pidgeotto: 17, Pidgeot: 18, Meowth: 52, Persian: 53, Eevee: 133, Vaporeon: 134,
-  Flareon: 136, Leafeon: 470, Espeon: 196, Umbreon: 197, Lillipup: 506, Herdier: 507,
-  Stoutland: 508, Slakoth: 287, Vigoroth: 288, Slaking: 289, Porygon: 137, Porygon2: 233,
-  'Porygon-Z': 474, Lickitung: 108, Lickilicky: 463, Smeargle: 235, Terapagos: 1024, Regigigas: 486,
-  Dratini: 147, Dragonair: 148, Dragonite: 149, Gible: 443, Gabite: 444, Garchomp: 445,
-  Axew: 610, Fraxure: 611, Haxorus: 612, Duraludon: 884, Druddigon: 621, Drampa: 780,
-  Sunkern: 191, Sunflora: 192, Poochyena: 261,
-  'Mega Charizard X': 10034, 'Mega Charizard Y': 10035, 'Mega Gardevoir': 10051,
-  'Mega Gengar': 10038, 'G-Max Eevee': 10205,
+  Munchlax: 446, Chatot: 441, Smeargle: 235, Kecleon: 352, Audino: 531, Zangoose: 335, Snorlax: 143, "Farfetch'd": 83,
+  Kangaskhan: 115, Spinda: 327, Meowth: 52, Indeedee: 876, Miltank: 241, Cyclizar: 967, Drampa: 780, Castform: 351,
+  Ditto: 132, Bouffalant: 626, Oranguru: 765, Tauros: 128, Regigigas: 486,
+  Charmander: 4, Litleo: 667, Vulpix: 37, Numel: 322, Darumaka: 554, Charmeleon: 5, Darmanitan: 555, Camerupt: 323,
+  Heatmor: 631, Ninetales: 38, Pyroar: 668, Torkoal: 324, Scovillain: 952, Blacephalon: 806, 'Oricorio (Baile Style)': 741,
+  Charizard: 6, Larvesta: 636, Volcanion: 721, Volcarona: 637, 'Ho-Oh': 250, Reshiram: 643,
+  Froakie: 656, Totodile: 158, Quaxly: 912, Shellder: 90, Wailmer: 320, Frogadier: 657, Croconaw: 159, Quaxwell: 913,
+  Relicanth: 369, Feraligatr: 160, Wailord: 321, Delibird: 225, Lapras: 131, Alomomola: 594, Quaquaval: 914, Cloyster: 91,
+  Wishiwashi: 746, Kyogre: 382, Greninja: 658, 'Tapu Fini': 788, Palkia: 484,
+  Bulbasaur: 1, Capsakid: 951, 'Deerling (Summer Form)': 585, 'Deerling (Winter Form)': 585, Sunflora: 192, Ivysaur: 2,
+  Ferroseed: 597, Maractus: 556, Kartana: 798, Sawsbuck: 586, Tropius: 357, Petilil: 548, Comfey: 764, Lilligant: 549,
+  Zarude: 893, Ferrothorn: 598, Celebi: 251, Venusaur: 3, Shaymin: 492, Ogerpon: 1017,
+  Machop: 66, Riolu: 447, Machoke: 67, Timburr: 532, Mienshao: 620, Mankey: 56, Croagunk: 453, Passimian: 766,
+  Hawlucha: 701, Machamp: 68, Gurdurr: 533, Lucario: 448, Throh: 538, 'Iron Hands': 992, Conkeldurr: 534, Primeape: 57,
+  Okidogi: 1014, Virizion: 640, Annihilape: 979, Toxicroak: 454, Koraidon: 1007,
+  Houndour: 228, Gastly: 92, Honedge: 679, Murkrow: 198, 'Alolan Rattata': 10091, Houndoom: 229, Haunter: 93,
+  Houndstone: 972, Dhelmise: 781, Doublade: 680, Spiritomb: 442, Rotom: 479, Absol: 359, Marshadow: 802, Aegislash: 681,
+  Honchkrow: 430, Darkrai: 491, Hoopa: 720, Gengar: 94, Giratina: 487, Yveltal: 717,
+  Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
 };
 
-interface RosterRow { name: string; badge: number; types: string[]; from: string | null; method: string | null; legendary: boolean; section: string; line: number }
+/** Legendary, mythical and paradox Pokémon. */
+const LEGENDARY = new Set([
+  'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Palkia', 'Kartana', 'Zarude', 'Celebi',
+  'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Koraidon', 'Marshadow', 'Darkrai', 'Hoopa', 'Giratina', 'Yveltal',
+]);
 
-export function parseRoster(): RosterRow[] {
-  const py = read('tools/roster_check.py');
-  const m = py.match(/R="""\n([\s\S]*?)"""/);
-  if (!m) throw new Error('roster block not found in tools/roster_check.py');
-  const rows: RosterRow[] = [];
-  let section = '';
-  let line = 0;
-  for (const raw of m[1].trim().split('\n')) {
-    if (raw.startsWith('#')) { section = TYPE_NAMES[raw.slice(1)] ?? raw.slice(1); continue; }
-    line++;
-    for (let part of raw.split(';')) {
-      part = part.trim();
-      const legendary = part.endsWith('*');
-      part = part.replace(/[*\s]+$/, '');
-      const [head, evo] = part.split(' <');
-      const [name, badge, types] = head.split(' ');
-      let from: string | null = null, method: string | null = null;
-      if (evo) { const i = evo.indexOf(' '); from = evo.slice(0, i); method = evo.slice(i + 1); }
-      rows.push({ name, badge: +badge, types: types.split('/').map(t => TYPE_NAMES[t]), from, method, legendary, section, line });
-    }
-  }
-  return rows;
-}
+/**
+ * Tokens (types-bg.md, Decided 8 and each type's Token notes): never in the Mart, only from effects.
+ * `triple` is what three of them evolve into; Zubat has none, so 3 Zubat make a Shiny Zubat.
+ */
+const TOKENS = [
+  { name: 'Sunkern', section: 'Grass', atk: 3, hp: 3, text: '', triple: 'Sunflora' },
+  { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Follow Me.', triple: 'Mienshao' },
+  { name: 'Zubat', section: 'Dark', atk: 1, hp: 1, text: '', triple: null },
+  { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
+];
+
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();
 
-interface TextRow { name: string; badge: number | null; from: string | null; types: string[]; atk: number; hp: number; text: string; file: string }
+interface Row { name: string; badge: number; atk: number; hp: number; text: string; lobby: string | null; section: string }
 
-export function parseCardFiles(): TextRow[] {
-  const out: TextRow[] = [];
-  const files = readdirSync(join(root, 'docs')).filter(f => /^cards-.*\.md$/.test(f)).sort();
-  const normal = /^\| \**([\w-]+)\** \| (\d) \| ([\w/]+) \| (\d+)\/(\d+) \| (.+) \|$/gm;
-  const special = /^\| ([\w -]+?) \| ([\w-]+) ×3 \| ([\w/]+) \| (\d+)\/(\d+) \| (.+) \|$/gm;
-  for (const f of files) {
-    const txt = read(join('docs', f));
-    for (const m of txt.matchAll(normal)) out.push({ name: m[1], badge: +m[2], from: null, types: m[3].split('/'), atk: +m[4], hp: +m[5], text: plain(m[6]), file: f });
-    for (const m of txt.matchAll(special)) out.push({ name: m[1], badge: null, from: m[2], types: m[3].split('/'), atk: +m[4], hp: +m[5], text: plain(m[6]), file: f });
+/** Each type's section of types-bg.md: its card table, its Lines and its Types. */
+export function parseTypesDoc() {
+  const txt = read('docs/types-bg.md');
+  const parts = txt.split(/^## /m);
+  const rows: Row[] = [];
+  const lines: { section: string; chain: string[] }[] = [];
+  const types = new Map<string, string[]>();
+  for (const section of SECTIONS) {
+    const body = parts.find(p => p.startsWith(`${section} (`));
+    if (!body) throw new Error(`types-bg.md: no ${section} section`);
+    for (const m of body.matchAll(/^\| (\d) \| ([^|]+?) \| (\d+)\/(\d+) \| (.+?) \| (.+?) \|$/gm)) {
+      const lobby = m[6].match(/Only when (\w+) is in the lobby/)?.[1] ?? null;
+      rows.push({ name: m[2].trim(), badge: +m[1], atk: +m[3], hp: +m[4], text: plain(m[5]), lobby, section });
+    }
+    const ln = body.match(/^\*\*Lines:\*\* (.+)$/m);
+    if (ln) {
+      const first = ln[1].split(/\. (?=[A-Z])/)[0];
+      for (const chain of first.split('; ')) {
+        const names = chain.split(' → ').map(n => n.replace(/ \(token\)$/, '').trim());
+        if (names[0] === 'Deerling (Summer or Winter Form)') {
+          lines.push({ section, chain: ['Deerling (Summer Form)', ...names.slice(1)] });
+          lines.push({ section, chain: ['Deerling (Winter Form)', ...names.slice(1)] });
+        } else lines.push({ section, chain: names });
+      }
+    }
+    const ty = body.match(/^\*\*Types:\*\* (.+)$/m);
+    if (ty) {
+      const list = ty[1].split(/\. The rest/)[0];
+      for (const m of list.matchAll(/([A-Z][\w'’ ()-]*?) ((?:Fire|Water|Grass|Psychic|Fighting|Dark|Normal|Dragon|Flying|Ground|Electric|Bug|Steel)(?:\/\w+)?)(?: \([^)]*\))?(?:, |$)/g)) {
+        types.set(m[1].trim(), m[2].split('/'));
+      }
+    }
   }
-  return out;
-}
-
-/** Tokens: never in the shop or the roster. `triple` is what three of them evolve into. */
-export function parseTokens() {
-  const re = /^\| ([\w-]+) \| token (\d)(?:, triple → (\w+))? \| (\w+) \| (\d+)\/(\d+) \| (.+) \|$/gm;
-  return [...read('docs/cards-psychic-fighting-dark.md').matchAll(re)]
-    .map(m => ({ name: m[1], badge: +m[2], triple: m[3] as string | undefined, type: m[4], atk: +m[5], hp: +m[6], text: plain(m[7]) }));
+  return { rows, lines, types };
 }
 
 export function parseItems() {
   const txt = read('docs/items.md');
   const re = /^\| ([^|]+) \| (\d) \| (\w+) \| (\d) \| (.+) \|$/gm;
   return [...txt.matchAll(re)].map(m => {
-    const kind = m[3] === 'Neutral' || m[3] === 'Evolution' ? m[3] : 'Type';
-    const evolutions = kind === 'Evolution' ? [...m[5].matchAll(/([\w-]+) → ([\w-]+)/g)].map(e => ({ from: e[1], to: e[2] })) : undefined;
-    return { name: m[1].trim(), badge: +m[2], kind, type: kind === 'Type' ? m[3] : null, cost: +m[4], text: plain(m[5]), ...(evolutions ? { evolutions } : {}) };
+    const kind = m[3] === 'Neutral' || m[3] === 'Effect' ? m[3] : 'Type';
+    return { name: m[1].trim(), badge: +m[2], kind, type: kind === 'Type' ? m[3] : null, cost: +m[4], text: plain(m[5]) };
   });
 }
 
@@ -124,47 +118,51 @@ export function parseTrainers() {
 }
 
 export function buildData() {
-  const roster = parseRoster();
-  const texts = parseCardFiles();
-  const byName = new Map(texts.map(t => [t.name, t]));
+  const { rows, lines, types } = parseTypesDoc();
   const errors: string[] = [];
+  const seen = new Map<string, Row>();
+  for (const r of rows) {
+    const prev = seen.get(r.name);
+    if (prev && (prev.badge !== r.badge || prev.atk !== r.atk || prev.hp !== r.hp || prev.text !== r.text)) errors.push(`${r.name}: listed twice with different cards`);
+    // A card in two lists (Scovillain) belongs to the later one, where its line is.
+    seen.set(r.name, r);
+  }
+  const all = [...seen.values()];
+  const from = new Map<string, string>();
+  const familyOf = new Map<string, number>();
+  lines.forEach((l, i) => {
+    for (let k = 0; k < l.chain.length; k++) {
+      if (k > 0 && !from.has(l.chain[k])) from.set(l.chain[k], l.chain[k - 1]);
+      if (!familyOf.has(l.chain[k])) familyOf.set(l.chain[k], i + 1);
+    }
+  });
+  const evolutionsOf = (name: string) => [...new Set(lines.flatMap(l => { const i = l.chain.indexOf(name); return i >= 0 && i < l.chain.length - 1 ? [l.chain[i + 1]] : []; }))]
+    .map(to => ({ to, method: 'triple' }));
+  let solo = 1000;
+  const typesFor = (name: string, section: string) => types.get(name) ?? [section];
 
-  const cards = roster.map(r => {
-    const t = byName.get(r.name);
-    if (!t) { errors.push(`${r.name}: no card text`); return null; }
-    if (t.badge !== r.badge) errors.push(`${r.name}: badge ${t.badge} vs roster ${r.badge}`);
-    if ([...t.types].sort().join() !== [...r.types].sort().join()) errors.push(`${r.name}: types ${t.types} vs roster ${r.types}`);
+  const cards = all.map(r => {
     if (!(r.name in DEX)) errors.push(`${r.name}: no dex number`);
-    const evolutions = roster.filter(x => x.from === r.name).map(x => ({ to: x.name, method: x.method === 'T' ? 'triple' : x.method! }));
+    const t = typesFor(r.name, r.section);
+    if (!t.includes(r.section)) errors.push(`${r.name}: not ${r.section}`);
     return {
-      name: r.name, badge: r.badge, types: r.types, atk: t.atk, hp: t.hp, text: t.text,
-      dex: DEX[r.name], legendary: r.legendary, section: r.section, line: r.line,
-      from: r.from, method: r.method === null ? null : r.method === 'T' ? 'triple' : r.method,
-      evolutions, token: false as boolean, special: false as boolean, specialFrom: null as string | null,
+      name: r.name, badge: r.badge, types: t, atk: r.atk, hp: r.hp, text: r.text,
+      dex: DEX[r.name], legendary: LEGENDARY.has(r.name), section: r.section, line: familyOf.get(r.name) ?? solo++,
+      from: from.get(r.name) ?? null, method: from.has(r.name) ? 'triple' : null,
+      evolutions: evolutionsOf(r.name), token: false as boolean, special: false as boolean, specialFrom: null as string | null,
+      lobby: r.lobby,
     };
-  }).filter(<T>(x: T | null): x is T => x !== null);
-
-  for (const t of texts.filter(t => t.from)) {
-    const base = cards.find(c => c.name === t.from);
-    if (!base) { errors.push(`${t.name}: base ${t.from} missing`); continue; }
-    if (!(t.name in DEX)) errors.push(`${t.name}: no dex number`);
+  });
+  for (const t of TOKENS) {
     cards.push({
-      name: t.name, badge: base.badge, types: t.types, atk: t.atk, hp: t.hp, text: t.text,
-      dex: DEX[t.name], legendary: base.legendary, section: base.section, line: base.line,
-      from: t.from, method: 'special', evolutions: [], token: false, special: true, specialFrom: t.from,
+      name: t.name, badge: 1, types: typesFor(t.name, t.section), atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
+      section: t.section, line: familyOf.get(t.name) ?? solo++, from: null, method: null,
+      evolutions: t.triple ? [{ to: t.triple, method: 'triple' }] : [], token: true, special: false, specialFrom: null, lobby: null,
     });
   }
-  for (const t of texts) if (!t.from && !roster.some(r => r.name === t.name)) errors.push(`${t.name}: in card files but not in roster`);
-
-  const tokens = parseTokens();
-  for (const t of tokens) {
-    const from = tokens.find(x => x.triple === t.name)?.name ?? null;
-    cards.push({
-      name: t.name, badge: t.badge, types: [t.type], atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
-      section: t.type, line: 0, from, method: from ? 'triple' : null,
-      evolutions: t.triple ? [{ to: t.triple, method: 'triple' }] : [], token: true, special: false, specialFrom: null,
-    });
-  }
+  const names = new Set(cards.map(c => c.name));
+  for (const l of lines) for (const n of l.chain) if (!names.has(n)) errors.push(`Lines: unknown card ${n}`);
+  for (const n of types.keys()) if (!names.has(n)) errors.push(`Types: unknown card ${n}`);
 
   const items = parseItems();
   const trainers = parseTrainers();
@@ -179,5 +177,5 @@ if (isMain) {
   w('cards.json', cards);
   w('items.json', items);
   w('trainers.json', trainers);
-  console.log(`cards: ${cards.length} (${cards.filter(c => c.special).length} special forms), items: ${items.length}, trainers: ${trainers.length} (${trainers.filter(t => t.mvp).length} MVP)`);
+  console.log(`cards: ${cards.length} (${cards.filter(c => c.token).length} tokens), items: ${items.length}, trainers: ${trainers.length} (${trainers.filter(t => t.mvp).length} MVP)`);
 }
