@@ -78,7 +78,25 @@
 | Metronome | Tumultuous Growth | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
 | Dire Hit | Weapons Forge | 2 | Get 3 X Attacks. |
 
-**Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) goes to Badge 6 (user).
+### Badge 5 (approved; Itemfinder's slots still open)
+
+| Item | Battlegrounds | Cost | Text |
+|---|---|---|---|
+| Max Repel | Armor Stash | 3 | Set your armor to 5. |
+| Mystery Gift | Boundless Potential | 3 | Choose One: Discover a Pokémon of your badge; or Discover a Mart item of your badge. |
+| Thick Club | Brood of Nozdormu | 2 | Prankster: double your left-most Pokémon's Atk. (Once, at the start of your next combat.) |
+| Baton Pass | Channel the Devourer | 4 | Sell a friendly Pokémon. Give its stats to a random friendly Pokémon. |
+| Dusk Ball | Contracted Corpse | 3 | Discover an Aftermath Pokémon. |
+| Odd Keystone · Psychic | Corrupted Coin | 2 | Gain ₽2. If you discard this, your maximum ₽ goes up by 2. |
+| Lava Cookie · Fire | Corrupted Cupcakes | 4 | Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon. |
+| Enigma Berry | Forest's Bounty | 2 | Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2. |
+| Rare Candy | Robust Evolution | 1 | Choose a Pokémon. Turn it into a random Pokémon of a higher badge. It keeps its stats. |
+| Premier Ball | Hired Headhunter | 3 | Discover a Debut Pokémon. |
+| Itemfinder | Saloon's Finest | 2 | Refresh the Mart with Mart items. |
+| Ability Capsule | Unmasked Identity | 3 | Discover a new trainer skill. It replaces your current one. |
+| False Swipe | Upper Hand | 3 | Prankster: set a random enemy Pokémon's HP to 1. (Once, at the start of your next combat.) |
+
+**Removed (user):** Golden Touch (Rare Candy takes its place) and Wave of Gold. **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) went to Badge 6, then to Badge 5 (user).
 
 ## Tally
 
