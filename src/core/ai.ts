@@ -84,7 +84,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name);
   return s + buildValue(g, p, name, false);
 }
 
@@ -109,6 +109,34 @@ function passiveValue(g: Game, p: Player, name: string): number {
   }
 }
 
+// ───────────── Counters against the next opponent (docs/ai-plan.md, step 4b) ─────────────
+
+/** The field the AI fights next: the fights are drawn as the turn opens. */
+export function nextFoe(g: Game, p: Player): Unit[] | null {
+  const pair = g.nextPairs?.find(([a, b]) => a === p || b === p);
+  if (!pair) return null;
+  const foe = pair[0] === p ? pair[1] : pair[0];
+  return foe === 'ghost' ? g.ghost?.board ?? null : foe.board;
+}
+
+/** Zangoose and Bouffalant against big Pokémon; Silvally (and Type: Null, its line) against small summons and walls. */
+function counterValue(g: Game, p: Player, name: string): number {
+  if (!['Zangoose', 'Bouffalant', 'Silvally', 'Type: Null'].includes(name)) return 0;
+  const foe = nextFoe(g, p);
+  if (!foe?.length) return 0;
+  if (name === 'Zangoose' || name === 'Bouffalant') {
+    // Big: well above what the AI's own Pokémon have on average.
+    const mine = p.board.length ? p.board.reduce((s, u) => s + u.atk + u.hp, 0) / p.board.length : 10;
+    return Math.min(12, foe.filter(u => u.atk + u.hp >= Math.max(16, mine * 1.6)).length * 4);
+  }
+  const walls = foe.filter(u => { const k = unitKeywords(u); return k.includes('taunt') || k.includes('revive') || k.includes('resilient'); }).length;
+  const summons = foe.filter(u => SUMMONERS.includes(u.card)).length;
+  const v = Math.min(12, (walls + summons) * 2);
+  return name === 'Type: Null' ? v / 2 : v;
+}
+/** Pokémon whose Aftermath or Retaliate summons more. */
+const SUMMONERS = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
+
 /** Lusamine gets ₽1 back for each sale, so she replaces a Pokémon for less. */
 const replaceMargin = (p: Player) => (p.skill === 'Lusamine' ? 0 : 3);
 
@@ -121,6 +149,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   // Grass: Maractus has done its work once played; sell it and buy another.
   if (u.card === 'Maractus' && p.board.includes(u) && planOf(g, p)?.build.type === 'Grass') return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
+  s += counterValue(g, p, u.card);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -408,6 +437,8 @@ export function aiTurn(g: Game, p: Player) {
     // Briar holds ₽1 for her bet once her field is set up: ₽1 for a fair chance at 3 Pearls.
     const hold = p.skill === 'Briar' && p.board.length >= 4 && g.skillInfo(p).usable ? 1 : 0;
     const affordable = opts.filter(o => o.cost <= p.gold - hold && p.hand.length < RULES.handSize).sort((a, b) => b.score - a.score);
+    // An empty field takes a Pokémon first.
+    if (!p.board.length && !g.readyUnits(p).length && affordable.some(o => o.kind === 'unit')) affordable.splice(0, affordable.length, ...affordable.filter(o => o.kind === 'unit'));
     if (starfire(g, p, opts)) { if (!p.alive) return; continue; }
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;

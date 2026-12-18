@@ -235,7 +235,7 @@ export class Game {
 
   startTurn() {
     this.turn++;
-    this.nextPairs = this.alive().some(p => p.skill === 'Briar') ? this.pair() : null;
+    this.nextPairs = this.pair(); // Drawn as the turn opens: Briar bets on them, and the AI counters its next opponent.
     for (const p of this.alive()) {
       p.turn = {};
       for (const u of [...p.board, ...this.handUnits(p)]) this.endTemp(u);
