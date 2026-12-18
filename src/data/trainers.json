@@ -102,11 +102,21 @@
  {
   "name": "Karen",
   "type": "Dark",
-  "kind": "passive",
+  "kind": "active",
   "cost": 0,
   "skill": "Favorites",
-  "text": "Your Mart has 1 extra Pokémon slot, which always shows a Dark Pokémon.",
+  "text": "Give a friendly Pokémon Sturdy until your next turn.",
   "armor": 9,
+  "mvp": true
+ },
+ {
+  "name": "Agatha",
+  "type": "Dark",
+  "kind": "active",
+  "cost": 1,
+  "skill": "Unnatural Selection",
+  "text": "Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower).",
+  "armor": 8,
   "mvp": true
  },
  {

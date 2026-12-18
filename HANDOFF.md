@@ -7,7 +7,7 @@
 
 - **Designed:** all 137 cards, the items, the trainers and the economy (all first-pass numbers).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
-- **Trainer remake (in progress):** Flannery, Nessa, Erika, Sabrina and Maylene are done, and Karen's Favorites was kept as it is. Nemona's Copycat now replaces the shop. Cynthia now has Amulet Coin (Erika's old Growth), and Erika now has Overgrowth. Sonia's Lucky Egg gives a free copy on every odd turn, Boxed until the next turn. **The MVP remake is finished.** For each one, show the type's identity, the current skill and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
+- **Trainer remake, 0.4 pass (in progress):** 2 trainers for each MVP type plus 4 neutral, remade from Battlegrounds hero powers one type at a time. Fire, Water, Grass, Fighting and Dark are done (Bea's Crossroads is TBD; Karen's skill needs a new name); the neutral four are next. Progress is tracked in [docs/trainers-todo.md](docs/trainers-todo.md). For each one, show the type's identity, the current skill and a few options; after the pick, update GDD §4.1, run `npm run data`, then the code and tests.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
 - **Stale:** `docs/balance-report.md` predates the new skills and the type rework. The combos scripted in `scripts/balance.ts` (sections 3 and 4) do too, so rewrite them before the next run. Armor values are unchanged until then.
 - **Boxed cards:** only Sonia's Lucky Egg makes them.

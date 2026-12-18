@@ -49,6 +49,8 @@ export const RULES = {
   ambitionAtk: 30,
   /** Bea: the badge that opens Crossroads. */
   crossroadsBadge: 3,
+  /** Agatha: the badge that opens Unnatural Selection (BG Rune of Damnation: Tier 2). */
+  unnaturalBadge: 2,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

@@ -502,7 +502,7 @@ export class Game {
   }
 
   // ───────────────────────── shop ─────────────────────────
-  shopSize(p: Player): number { return RULES.shopSlots[p.badge - 1] + (p.skill === 'Karen' ? 1 : 0); }
+  shopSize(p: Player): number { return RULES.shopSlots[p.badge - 1]; }
 
   private rollCard(p: Player, f: (name: string) => boolean): ShopSlot | null {
     const cands = SHOP_CARDS.filter(c => (this.pool[c.name] ?? 0) > 0 && f(c.name));
@@ -531,11 +531,9 @@ export class Game {
   lobbyCards(): string[] { return SHOP_CARDS.filter(c => this.inRotation(c.name)).map(c => c.name); }
 
   private slotFilter(p: Player, i: number, exactBadge: boolean) {
-    const karenSlot = p.skill === 'Karen' && i === this.shopSize(p) - 1;
     return (n: string) => {
       const b = card(n).badge;
       if (exactBadge ? b !== p.badge : b > p.badge) return false;
-      if (karenSlot && !isType(n, 'Dark')) return false;
       return true;
     };
   }
@@ -1596,20 +1594,23 @@ export class Game {
     const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea'].includes(p.skill);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Choose One Pokémon left';
+    else if (p.skill === 'Agatha' && p.badge < RULES.unnaturalBadge) reason = `Opens at Badge ${RULES.unnaturalBadge}`;
     else if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
     else if (p.skill === 'Bea' && p.badge < RULES.crossroadsBadge) reason = `Opens at Badge ${RULES.crossroadsBadge}`;
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = 'No Pokémon on your field';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
     return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, needsSlot, reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
   canTarget(p: Player, u: Unit): boolean {
+    if (p.skill === 'Karen') return !unitKeywords(u).includes('revive');
+    if (p.skill === 'Agatha') return isType(u.card, 'Dark');
     return true;
   }
 
@@ -1667,6 +1668,20 @@ export class Game {
       }
       case 'Nemona': this.copycat(p); break;
       case 'Mela': this.starfire(p, slotId); break;
+      case 'Karen': {
+        const u = pick();
+        u.temp.kw.push('revive');
+        this.log(p, `${u.card} has Sturdy until your next turn`);
+        break;
+      }
+      case 'Agatha': {
+        const u = pick();
+        this.knockOut(p, u);
+        if (!p.alive) return ok;
+        const name = this.randomPokemon(p, 'Dark');
+        if (name) this.log(p, `Unnatural Selection: got ${name}`);
+        break;
+      }
       case 'Sabrina': {
         this.discard(p, discardIdx!);
         this.randomPokemon(p, 'Psychic');

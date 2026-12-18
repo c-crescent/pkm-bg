@@ -6,6 +6,7 @@ import { Combat } from '../src/core/combat';
 import { CARDS, ITEMS, RULES, SHOP_CARDS, card } from '../src/core/data';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
+import { unitKeywords } from '../src/core/units';
 
 function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
   const g = new Game({ seed, humans: 1, trainers: [trainer] });
@@ -744,6 +745,42 @@ describe('Gardenia', () => {
     expect(g.handUnits(p).map(u => u.card)).not.toContain('Ogerpon'); // buyOne clears the hand
     buyOne(19);
     expect(g.handUnits(p).map(u => u.card)).toContain('Ogerpon');
+  });
+});
+
+describe('Karen', () => {
+  it('gives a friendly Pokémon Sturdy until her next turn, for ₽0', () => {
+    const { g, p } = newGame(1, 'Karen');
+    const u = put(g, p, 'Charmander');
+    put(g, p, 'Gastly'); // Already has Sturdy, so it can't be picked.
+    expect(g.canTarget(p, p.board[1])).toBe(false);
+    expect(g.useSkill(0, u.uid).ok).toBe(true);
+    expect(unitKeywords(u)).toContain('revive');
+    expect(p.gold).toBe(3);
+    g.startTurn();
+    expect(unitKeywords(u)).not.toContain('revive');
+  });
+});
+
+describe('Agatha', () => {
+  it('opens at Badge 2: knocks out a friendly Dark Pokémon for a random one, for ₽1', () => {
+    const { g, p } = newGame(1, 'Agatha');
+    p.gold = 5;
+    const h = put(g, p, 'Honedge');
+    const gastly = put(g, p, 'Gastly');
+    const c = put(g, p, 'Charmander');
+    expect(g.skillInfo(p).reason).toBe('Opens at Badge 2');
+    p.badge = 2;
+    expect(g.canTarget(p, c)).toBe(false);
+    expect(g.useSkill(0, h.uid).ok).toBe(true);
+    expect(p.board.includes(h)).toBe(false);
+    expect(stats(gastly)).toEqual([card('Gastly').atk + 1, card('Gastly').hp + 2]); // Its Aftermath ran.
+    const got = g.handUnits(p).map(u => card(u.card));
+    expect(got.length).toBe(1);
+    expect(got[0].types).toContain('Dark');
+    expect(got[0].badge).toBeLessThanOrEqual(2);
+    expect(p.gold).toBe(4);
+    expect(poolTotal(g)).toBe(INITIAL);
   });
 });
 

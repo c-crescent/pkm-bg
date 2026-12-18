@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- A new Dark trainer, Agatha. Her skill, Unnatural Selection (₽1), opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon at your badge or lower.
 - A new Fighting trainer, Bea. Her skill, Crossroads (₽3), opens at Badge 3 and Discovers a Choose One Pokémon at your badge or lower. Until then her skill shows the badge it opens at.
 - A new Grass trainer, Gardenia. Her skill, Solar Power, gives an Ogerpon for every 10 cards she buys (Pokémon and items). Her skill shows the count.
 - A new Water trainer, Lana. Her skill, Lana's Aid, gives a random Move at the start of each turn, from a Pokémon at your badge or lower.
@@ -15,6 +16,7 @@
 - A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
 
 ### Changed
+- Karen's skill now costs ₽0 and gives a friendly Pokémon Sturdy until your next turn. Her extra Dark slot in the Mart is gone.
 - Maylene's Bulk Up now costs ₽1 and gets 2 Gems, and can be used twice a turn.
 - Erika's Overgrowth now counts Grass Pokémon you play, not buy: every 3 take ₽3 off your next badge. It no longer gives Sunkern.
 - Nessa's skill is now Nessa's Ambitions (₽1): Discover a Water Pokémon. It opens once your field has 30 total Atk, and stays open after. Until then her skill shows the Atk so far. Rain Dance is gone.

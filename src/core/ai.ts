@@ -262,8 +262,12 @@ export function aiTurn(g: Game, p: Player) {
     const invest = (p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost)
       || p.skill === 'Nessa' // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
       || p.skill === 'Maylene' // So are 2 Gems for ₽1.
-      || p.skill === 'Bea'; // Crossroads costs a buy, and picks the card.
-    if (pw.usable && p.skill !== 'Mela' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+      || p.skill === 'Bea' // Crossroads costs a buy, and picks the card.
+      || p.skill === 'Karen'; // Sturdy for free, on the best Pokémon without it.
+    // Agatha trades her weakest Dark Pokémon, and only one from below her badge, for a random one at it or lower.
+    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && card(u.card).badge < p.badge && !u.shiny).sort((x, y) => unitScore(p, x) - unitScore(p, y))[0] : undefined;
+    if (p.skill === 'Agatha' && pw.usable && fodder && g.useSkill(p.id, fodder.uid).ok) { if (!p.alive) return; continue; }
+    if (pw.usable && p.skill !== 'Mela' && p.skill !== 'Agatha' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
