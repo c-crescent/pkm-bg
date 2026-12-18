@@ -10,6 +10,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Battlegrounds | In the game today |
 |---|---|
 | Battlecry | Debut |
+| Choose One (its own keyword, not a Battlecry) | Choose One |
 | Deathrattle | Aftermath |
 | End of turn | Rest |
 | Start of Combat | Prankster |
@@ -69,7 +70,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Audino | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card |
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
 | 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
-| 3 | Farfetch'd | 4/5 | Debut: choose one: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
+| 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
 | 3 | Kangaskhan | 1/5 | Avenge (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
 | 4 | *5 slots* | | Support for the 5 tribes in the lobby; rotates with the lobby. | *Later* |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
@@ -150,7 +151,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Feraligatr | 4/6 | Whenever you use a card on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a Move is used on this, get a new copy of it. | Zesty Shaker (T4) |
 | 4 | Delibird | 3/3 | Move: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
-| 4 | Lapras | 4/4 | Move: choose one: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
+| 4 | Lapras | 4/4 | Move: Choose One: give your Pokémon +4 Atk, or +4 HP. | Volcanic Visitor (T4) |
 | 4 | Alomomola | 5/1 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Sturdy. | Weary Mage (T4) |
 | 5 | Quaquaval | 4/5 | Move: get a random Badge 1 Water Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Darkcrest Strategist (T5) |
 | 5 | Cloyster | 4/6 | Follow Me. Move: give a Pokémon Stalwart. | Glowscale (T5) |
@@ -211,7 +212,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (current version where there are two: Bloodsnout Warlord gives 3 Gems). Blood Gem is the game's **Gem**.
 
-**Cycle rule (user):** a cycle card (played for a Battlecry or Choose One, or sold for its effect) can only be the earliest stage of a line, or a Pokémon that doesn't evolve. Sawsbuck (Grass) is the one exception.
+**Cycle rule (user):** a cycle card (played for a Debut or Choose One, or sold for its effect) can only be the earliest stage of a line, or a Pokémon that doesn't evolve. Sawsbuck (Grass) is the one exception.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -220,14 +221,14 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Machoke | 2/5 | Strike: get a Gem. | Roadboar (T2) |
 | 2 | Timburr | 2/3 | Debut: your Gems give an extra +1 HP for the rest of the game. | Moon-Bacon Jazzer (T2) |
 | 2 | Mienshao | 2/2 | Aftermath: summon two Mienfoo, and use a Gem on each. | Glowgullet Warlord (T2) |
-| 3 | Mankey | 2/4 | Debut: choose one: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
+| 3 | Mankey | 2/4 | Choose One: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
 | 3 | Croagunk | 5/1 | Aftermath: your Gems give an extra +1 Atk for the rest of the game. | Prickly Piper (T3) |
 | 3 | Passimian | 1/4 | Rest: use a Gem on each adjacent Pokémon. | Bannerboar (T3) |
-| 3 | Hawlucha | 4/5 | Debut: choose one: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
+| 3 | Hawlucha | 4/5 | Choose One: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
 | 4 | Machamp | 2/7 | Double Hit. Strike: use a Gem on each of your other Pokémon. | Bonker (T4) |
 | 4 | Gurdurr | 3/6 | Strike: get a random Choose One card. | Bramble Tunneler (T4) |
 | 4 | Lucario | 4/6 | Stalwart. Whenever a Gem is used on this, use a Gem on another friendly Pokémon. | Geomagus Roogug (T4) |
-| 4 | Throh | 4/4 | Debut: choose one: get a random Fighting Pokémon, or your maximum ₽ goes up by 1. | Snare Trapper (T4) |
+| 4 | Throh | 4/4 | Choose One: get a random Fighting Pokémon, or your maximum ₽ goes up by 1. | Snare Trapper (T4) |
 | 4 | Iron Hands | 5/7 | Once per turn, after a Gem is used on this, gain ₽2. | Hired Ritualist (T4) |
 | 5 | Conkeldurr | 4/9 | Strike: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Refiner (T5) |
 | 5 | Primeape | 4/4 | Strike: use 4 Gems on this permanently. | Razorfen Vineweaver (T5) |
@@ -243,7 +244,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Follow Me (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
-2. **"Choose One card"** (Gurdurr) needs a rule for which cards count: those whose text says "choose one".
+2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is a Pokémon with the Choose One keyword (today Farfetch'd, Mankey, Hawlucha and Throh); Gurdurr gets a random one from the lobby's types. Lapras's Move uses Choose One but is not a card you can get.
 3. **Gem rules** from the type rework (a Gem gives +1/+1; Gems used in combat last that combat) wait for review against Battlegrounds.
 
 ## Dark (Undead, draft)
