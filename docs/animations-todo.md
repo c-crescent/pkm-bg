@@ -1,0 +1,35 @@
+# TODO: effects without an animation
+
+From a sweep of every trigger and effect on 2026-12-19, by reading the code (not watched in the browser). Sorted from easiest to hardest, and roughly easiest first within each level. Tick an item once it has been seen working in the browser.
+
+The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps (`noticeStats`), card flights (`fly`), arrivals (`noticeArrivals`), the Poké Ball (`sendOuts`), the combat faint and damage numbers (`fainting`, `splats`).
+
+## 1. Easy: the animation exists, it just isn't shown
+
+- [x] **Retaliate** (combat): the bolt is drawn but never lit. Add `retaliate` to `emblemOf`. *Kangaskhan, Cyclizar, Aegislash*
+- [x] **Start of turn**: the glow starts before the fight is played, so it is over when the Mart returns. Hold it until then. Quaquaval also has no bolt to light. *Kecleon, Quaquaval*
+- [x] **Stalwart block and Toxic** (combat): the cue is skipped unless it is the last event of the hit. Collect them in `land`, as the damage numbers are.
+- [x] **False Swipe** (combat): HP counts down to 1 with no number on the card.
+
+## 2. Medium: reuse an animation somewhere new
+
+- [ ] **Mart buffs**: stat bumps skip Mart cards (`statCards`). They need an id that survives the row closing up (the slot id). *Ninetales, Capsakid, Indeedee, Lilligant, Oricorio, Honey, Poffin, Pokéblock, Jungle Healing and others*
+- [ ] **Item, TM or Gem used on a Mart Pokémon**: no flight to the target. `finishFlow` only flies to a field target.
+- [ ] **Lure Ball, Starfire**: the card should fly from the Mart to the hand, as a bought one does. *Lure Ball, Mela*
+- [ ] **Summons** (combat): tokens just appear. *Houndour, Houndoom, Houndstone, Mienshao, Hoopa, Aegislash, Zinnia*
+- [ ] **Recoil**: HP or armor just changes. Reuse the hit from a lost fight, plus a cue when it is negated. *Charmander, Charizard, Torkoal, Charmeleon rerolls, Volcanion, Explorer Kit, Mela; negated by Vulpix, Ninetales*
+- [ ] **₽ and armor gained**: coins only animate when spent. *Pearl, Relic Coin, Iron Hands, Cynthia, Max Repel*
+- [ ] **Training completed**: the counter disappears. Needs a hook in `Game.emit`; in combat only the purple ring shows. *Munchlax, Chatot, Smeargle, Zarude*
+- [ ] **Choose One**: the choice opens but the card doesn't react. It has no emblem, so it needs a cue of its own. *Farfetch'd, Mankey, Hawlucha, Throh*
+- [ ] **Shiny Charm**: stats bump, but there is no Shiny flash.
+
+## 3. Hard: a new animation, or the card has already left the screen
+
+- [ ] **Runaway**: the bolt is lit after the Pokémon has left the field, so a copy of the card has to show it. *Kecleon, the Ballers, Sunflora, Celebi*
+- [ ] **Discard**: the card vanishes from the hand. *Sabrina*
+- [ ] **Knock-out in the Mart phase**: the Pokémon vanishes. Play the combat faint on a copy, with its Aftermath glow. *Spinda, Spiritomb, Agatha, Spell Tag*
+- [ ] **Incinerate**: the Mart card vanishes. It should burn up, with embers flying to the eater before its stats bump; several in a row play one after another. *Numel, Heatmor, Scovillain, Larvesta, Ho-Oh, Lava Cookie*
+- [ ] **Keyword gained or lost**: the edge art pops in or out (combat adds a purple ring). Each of the 7 keywords needs a way in and out. *Karen, Cloyster, Alomomola, Croconaw, Poké Toy, Assault Vest, Type: Null, Haunter, Silvally*
+- [ ] **Bouffalant's destroy** (combat): only a purple ring on the victim; nothing links the two.
+- [ ] **Trainer passives**: the skill tile never reacts. There is no hook, so each one has to report when it fires. *Erika, Lusamine, Gardenia, Flannery, Lana and others*
+- [ ] **"Extra time" cards and Toxicroak**: the card causing the extra effect never reacts; only Debut shows its repeats. The engine only counts the extra times, so it has to report which card gave them. *Drampa, Castform, Ditto, Oranguru, Kyogre, Toxicroak*

@@ -715,6 +715,8 @@ function noticeStats() {
     left.forEach(b => { b.fresh = false; });
     if (left.length) bumps.set(id, left); else bumps.delete(id);
   }
+  // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
+  const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
   const sending = [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
@@ -724,8 +726,8 @@ function noticeStats() {
     const changed = was && !still() ? STATS.filter(k => was[k] !== is[k]) : [];
     if (!changed.length) continue;
     // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
-    const at = now + (combat ? 0 : order++ * 60 + (back ? 600 : 0) + (sending ? SEND_OPEN : 0));
-    const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp }));
+    const at = now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0));
+    const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp && splatted(id) }));
     bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
   }
   paintBumps();
@@ -782,10 +784,12 @@ function count() {
 // ───────────────────────── emblem glow ─────────────────────────
 // When an effect shown by an emblem on the card's bottom edge triggers, the emblem glows (`lit-<emblem>` on the card).
 const LIT = 700;
-/** The emblem that shows an effect: the bolt for Prankster, Anticipation, Rest, Moxie and reactions. */
+/** How long what a fight left behind waits for the board to settle. */
+const SETTLE = 600;
+/** The emblem that shows an effect: the bolt for Prankster, Anticipation, Rest, Moxie, Retaliate and reactions. */
 function emblemOf(what: string): string | null {
   switch (what) {
-    case 'prankster': case 'anticipation': case 'rest': case 'moxie': case 'react': return 'trigger';
+    case 'prankster': case 'anticipation': case 'rest': case 'moxie': case 'retaliate': case 'react': return 'trigger';
     case 'strike': case 'aftermath': return what;
     case 'toxic': return 'poisonous';
     default: return null;
@@ -799,6 +803,12 @@ function light(uid: number, what: string) {
   const l = lights.get(uid) ?? { at: Date.now(), emblems: new Set<string>() };
   l.at = Date.now(); l.emblems.add(e);
   lights.set(uid, l);
+}
+/** Start-of-turn effects happen before the fight is shown, so their glow waits here for the shop to return. */
+const dawn = new Set<number>();
+function lightDawn() {
+  for (const uid of dawn) { light(uid, 'anticipation'); const l = lights.get(uid); if (l) l.at += SETTLE; }
+  dawn.clear();
 }
 /** Puts off the ones the latest render started. */
 function holdLights(ms: number) {
@@ -1641,7 +1651,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear();
+  sendOuts.clear(); lights.clear(); dawn.clear();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -1649,7 +1659,8 @@ function newGame() {
   g().onTrigger = (p, u, kind, times) => {
     if (!p.human) return;
     if (kind === 'rest') restShown = true;
-    if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
+    if (kind === 'anticipation') dawn.add(u.uid);
+    else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
@@ -2057,6 +2068,9 @@ const splats = new Map<number, { amount: number; at: number }>();
 const fainting = new Map<number, number>();
 /** Pokémon a Spread attack just clawed, by uid. */
 const claws = new Map<number, number>();
+/** Pokémon whose Stalwart just blocked a hit, and ones whose Toxic just worked, by uid. */
+const blocks = new Map<number, number>(), toxics = new Map<number, number>();
+const CUE = 500;
 
 /**
  * The game moves on to the next turn before the fight is shown, so combat keeps the lobby, hand and
@@ -2133,6 +2147,11 @@ function land(from: number, to: number) {
   const hurt = new Map<number, number>();
   for (const { ev } of ui.mine!.result.frames.slice(from, to + 1)) if (ev.t === 'damage') hurt.set(ev.uid, (hurt.get(ev.uid) ?? 0) + ev.amount);
   for (const [uid, amount] of hurt) splats.set(uid, { amount, at: Date.now() });
+  // Several things can land at once, so each shows on its own Pokémon, not only the last.
+  for (const { ev } of ui.mine!.result.frames.slice(from, to + 1)) {
+    if (ev.t === 'shield') blocks.set(ev.uid, Date.now());
+    if (ev.t === 'trigger' && ev.what === 'toxic') toxics.set(ev.uid, Date.now());
+  }
   const atk = ui.mine!.result.frames[from].ev;
   if (atk.t === 'attack') for (const uid of atk.spread) if (hurt.has(uid)) claws.set(uid, Date.now());
   ui.frame = to;
@@ -2162,8 +2181,8 @@ function playNext() {
     for (const f of frames.slice(i, to + 1)) if (f.ev.t === 'faint') fainting.set(f.ev.uid, Date.now());
     render();
     later(FAINT, () => { fainting.clear(); ui.frame = to; render(); later(220, playNext); });
-  } else if (ev.t === 'damage') {
-    land(i, runEnd(i, e => e.t === 'damage'));
+  } else if (isImpact(ev)) {
+    land(i, runEnd(i, isImpact));
     later(520, playNext);
   } else if (ev.t === 'gain') {
     ui.frame = i;
@@ -2211,7 +2230,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -2241,6 +2260,7 @@ function openTurn() {
   g().playAI(aiTurn);
   ui.view = g().phase === 'over' ? 'over' : 'recruit';
   startTimer();
+  lightDawn();
   openLead = still() ? 0 : AFTER_FIGHT; // A Discover lets the ribbon pass.
   render();
   openLead = 0;
@@ -2257,20 +2277,24 @@ function combatScreen() {
   const foe = foeId === 'ghost' ? null : g().players[foeId];
   const foeName = foe ? foe.name : g().ghost?.name ?? 'Ghost';
   const ev = fr.ev;
+  const cued = (m: Map<number, number>, uid: number) => Date.now() - (m.get(uid) ?? 0) < CUE / ui.speed;
   const cls = (uid: number) => {
     const c: string[] = [];
     if (ev.t === 'attack' && ev.from === uid) c.push('attacking');
     if (ev.t === 'attack' && ev.to === uid) c.push('targeted');
     if (splats.has(uid) && Date.now() - splats.get(uid)!.at < 250) c.push('hit');
-    if (ev.t === 'shield' && ev.uid === uid) c.push('blocked');
+    if (cued(blocks, uid)) c.push('blocked');
+    if (cued(toxics, uid)) c.push('triggering', 'lit-poisonous');
     if (ev.t === 'revive' && ev.uid === uid) c.push('revived');
-    if (ev.t === 'trigger' && ev.uid === uid) c.push('triggering');
-    const lit = ev.t === 'trigger' && ev.uid === uid ? emblemOf(ev.what) : null;
+    const fired = ev.t === 'trigger' && ev.what !== 'toxic' && ev.uid === uid;
+    if (fired) c.push('triggering');
+    const lit = fired ? emblemOf(ev.what) : null;
     if (lit) c.push(`lit-${lit}`);
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
-    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught } } } });
+    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: cued(toxics, u.uid) ? [...u.kw, 'poisonous'] : u.kw, taught: u.taught, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught } } } });
+    if (cued(toxics, u.uid)) el.style.setProperty('--lit-delay', `${toxics.get(u.uid)! - Date.now()}ms`); // Toxic is spent, but its emblem stays to glow.
     const dying = fainting.get(u.uid);
     if (dying) {
       el.classList.add('fainting');

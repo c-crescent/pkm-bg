@@ -14,7 +14,7 @@ type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'shield';
 type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
 
 /** These share one emblem. The card's text says which it is. */
-const MISC: TriggerKind[] = ['prankster', 'rest', 'moxie', 'retaliate', 'runaway'];
+const MISC: TriggerKind[] = ['prankster', 'rest', 'moxie', 'retaliate', 'runaway', 'anticipation'];
 /** So do cards that react to something without a keyword for it, like Absol and Persian. */
 const REACTS = /(^|\. )(Whenever|After (you|every|a|another)|The first time (you|this)|Once per turn)\b/;
 

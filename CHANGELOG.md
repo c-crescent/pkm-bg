@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed
+- Retaliate now lights its bolt when it triggers in combat.
+- Kecleon and Quaquaval now glow when they improve at the start of a turn, once the Mart is back. Quaquaval has a bolt like the other cards that trigger.
+- A Stalwart block and Toxic now always show in combat, even when other damage lands at the same moment.
+- HP lost in combat without damage, such as to False Swipe, now shows as a number on the card.
+
 ## 0.2.1 (2026-12-18)
 
 ### Added
