@@ -27,7 +27,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 **Blast Fire**
 - **Core:** Volcarona (Larvesta line), Blacephalon, Darmanitan (Darumaka line).
-- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Audino, Cloyster's TM).
+- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Type: Null, Protect from Cloyster).
 - Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
 
 **Self-burn**
@@ -52,12 +52,12 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 **In-combat buffs**
 - **Core:** Tapu Fini, Kyogre, Greninja (Froakie line).
-- **Helpers:** Brine (Croconaw) (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring (Alomomola) (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Protect (Cloyster)ter's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Echoed Voice improve).
+- **Helpers:** Brine from Croconaw (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring from Alomomola (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Echoed Voice improve).
 - Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Echoed Voice and Quaxwell's random TM.
 
 **Palkia**
 - **Core:** Palkia, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
-- **Bodies:** Aqua Step (Quaquaval) (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
+- **Bodies:** Aqua Step from Quaquaval (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
   - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Litleo, Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
@@ -67,7 +67,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 **Wishiwashi**
 - **Core:** Wishiwashi (several copies), Ditto.
-- **Helpers:** the same "used" count engine as Palkia. Aqua Ring (Alomomola) (Sturdy: the Aftermath fires twice, four times with Ditto). Withdraw (Froakie) (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
+- **Helpers:** the same "used" count engine as Palkia. Aqua Ring from Alomomola (Sturdy: the Aftermath fires twice, four times with Ditto). Withdraw from Froakie (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
 - Palkia and Wishiwashi are separate builds, but they can share a field when it has room.
 
 **TM lines (any Water board):**
@@ -86,7 +86,7 @@ On every Grass board, the AI plays Maractus for its Debut, sells it and buys ano
 - **Take it only when the AI finds at least 3 Deerling in the early game.** It probably isn't viable until Flying and Steel bring early Stalwart; in the MVP the only early Stalwart is Type: Null.
 - **Core:** the Deerling cards (Summer and Winter forms), the Sawsbuck line, Petilil.
 - **How it plays:** stay on Badge 2, buying, playing and selling Deerling. Each sale buffs the board and improves every later sale.
-- **Helpers:** Lusamine's skill (very good here: ₽1 back for each sale). Weather Ball (both Deerling for ₽4); Poké Flute or Friend Ball on a Deerling. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Ivysaur (+4/+4 per Grass sold), Sunflora (a Sunkern per sale). Audino (Stalwart).
+- **Helpers:** Lusamine's skill (very good here: ₽1 back for each sale). Weather Ball (both Deerling for ₽4); Poké Flute or Friend Ball on a Deerling. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Ivysaur (+4/+4 per Grass sold), Sunflora (a Sunkern per sale). Type: Null (Stalwart).
 
 **Surge**
 - **Core:** Venusaur (Bulbasaur line), alone.
