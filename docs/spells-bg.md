@@ -23,6 +23,42 @@
 | Potion | Tavern Dish Banana | 1 | Give a Pokémon +2/+2. |
 | Poffin | Them Apples | 1 | Mart Pokémon get +1/+2. |
 
+### Badge 2 (approved)
+
+| Item | Battlegrounds | Cost | Text |
+|---|---|---|---|
+| Friend Ball | Chef's Choice | 2 | Choose a Pokémon. Get a different Pokémon that shares a type with it. |
+| X Speed | Fleeting Vigor | 1 | Prankster: give your Pokémon +2/+1. (Once, at the start of your next combat.) |
+| Explorer Kit | Hasty Excavation | 3 | Gain ₽1. You buy this with Recoil 3, not ₽. |
+| Poké Radar | Leaf Through the Pages | 1 | Your next 2 rerolls are free. |
+| Spicy Curry | Might of Stormwind | 2 | Give 4 random friendly Pokémon +1/+2. |
+| Great Ball | Search Through Time | 2 | Discover a Pokémon of your badge. It's Boxed until your next turn. |
+| Coin Case | Strike Oil | 3 | Your maximum ₽ goes up by 1. |
+| Careful Mint | Winner's Bread | 2 | Give a Pokémon +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |
+
+### Badge 3 (approved)
+
+| Item | Battlegrounds | Cost | Text |
+|---|---|---|---|
+| Relic Coin | Careful Investment | 1 | Gain ₽2 next turn. |
+| Copycat | Cry Foul | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
+| Leftovers | Echoing Roar | 2 | Give a friendly Pokémon "Rest: gain +3/+3." |
+| Clever Feather · Flying | Friendly Bounty | 2 | Get a random Pokémon of your most common type. |
+| Health Feather · Flying | Healthy Bounty | 2 | Give 4 random friendly Pokémon +4 HP. |
+| Muscle Feather · Flying | Hostile Bounty | 2 | Give 4 random friendly Pokémon +4 Atk. |
+| Pay Day | Overconfidence | 1 | If you win your next combat, gain ₽3. If you tie, gain ₽1. |
+| Scope Lens | Planar Telescope | 4 | Discover a Pokémon of your most common type. |
+| Super Potion | Repair Job | 2 | Give a Pokémon +4/+8. |
+| Big Malasada | Seafood Stew | 2 | Give a Pokémon +1/+1. Repeat for each different combat keyword on your field. |
+| Swift Feather · Flying | Selfish Bounty | 2 | Give your left-most Pokémon +6/+6. |
+| Exp. Share | Shiny Ring | 2 | Give your Pokémon +1/+1. |
+| Honey | Staff of Enrichment | 2 | Mart Pokémon have +2/+2 for the rest of the game. |
+| Quick Claw | Time Management | 4 | Choose One: give your Pokémon +2/+2; or at the start of your next turn, give your Pokémon +2/+2 twice. |
+| Poké Toy | Tricky Trousers | 1 | Give a Pokémon +1/+2 and Follow Me. If it already has Follow Me, remove it. |
+| Pretty Feather · Flying | Wealthy Bounty | 2 | Gain ₽2. |
+
+**Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) goes to Badge 6 (user).
+
 ## Tally
 
 | Tier | Base | Removed | Added | Total | Neutral | Gated |
