@@ -67,13 +67,16 @@ Everything measured so far was before the type rework, so none of it applies to 
 
 ## Goal for 0.2
 
-Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; evolutions keep the previous stage and add a different effect; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later; work starts with Normal, which feeds all 11 types' mechanics. See `docs/goal-0.2.md` and its open questions.
+Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. See `docs/goal-0.2.md`.
+
+**Card design for the MVP is done (2026-12-18):** Normal, Fire, Water, Grass, Fighting and Dark, 21 cards each, are mapped in `docs/types-bg.md` with full stats and text, plus terms (Debut, Choose One, Retaliate, Magnet Pull, Resilient, ₽), items (Honey, Pearl, Nature Power, Gem Day, Tomb Turning) and rules (tokens, Gems, "you use" = from your hand, plain copy). Still open: whether dual types other than Dragon fit Normal (user to judge). The code still has the old cards and the ×2 type chart; the ₽ currency strip is planned in the sheet.
 
 ## Next work (suggested)
 
-1. User playtest, then a round of rule and number decisions.
-2. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
-3. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
+1. Implement the rebased MVP: remove the type chart, rebuild the card data and effects from `docs/types-bg.md`, add the new keywords, build the ₽ strip, and update the tests.
+2. User playtest, then a round of rule and number decisions.
+3. With the user's consent: rewrite the scripted combos in `scripts/balance.ts`, run the balance report, and set armor.
+4. Smarter AI uses of active trainer skills, so the trainer numbers mean more.
 4. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works
