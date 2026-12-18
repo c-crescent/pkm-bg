@@ -192,6 +192,8 @@ export interface Player {
   typeBuff: Partial<Record<PType, [number, number]>>;
   /** Mart Pokémon sharing a type with these have +X/+Y for the rest of the game (Pokéblock). */
   typeMart: { types: PType[]; atk: number; hp: number }[];
+  /** Each Jungle Healing used: what a random Mart Pokémon gets after every reroll. */
+  healing: [number, number][];
   /** Items waiting on the next combat or turn. */
   later: Later[];
   prank: PrankItem[];
@@ -201,7 +203,7 @@ export interface Player {
   gemBonus: [number, number];
   /** Extra +X/+Y from each shop item that gives stats. */
   itemBonus: [number, number];
-  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `jungleHealing` (Zarude and the item), `grassBought`… */
+  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `grassBought`, `skillMoney` (the maximum ₽ from Cynthia's skill)… */
   counters: Record<string, number>;
   /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`… */
   turn: Record<string, number>;

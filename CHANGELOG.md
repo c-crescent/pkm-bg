@@ -10,6 +10,7 @@
 - A Pokémon knocked out on your turn (by Agatha, Spinda, Spiritomb or Spell Tag) now faints on the field, and what it summoned bursts out of its place.
 - Recoil now hits your HP and armor with a crimson burst that shows the damage, once the card that caused it lands. When Vulpix or Ninetales undoes it, the number shows in gray with a blue "no" sign instead.
 - A Pokémon's details now show what it has from Gems, and how many were used on it. While you aim Expert Belt, every Pokémon with Gems shows it on the card, on your field and in the Mart.
+- A "This game" strip on your bench's label shows everything that lasts for the rest of the game: what your Gems give, extra stats on your Mart items, buffs to the Mart or to a type, extra maximum ₽ and so on. A number lights up when it changes, and hovering or tapping the strip explains each one. "Items used" moved there from the field.
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
@@ -17,6 +18,7 @@
 - Sturdy outside combat now works as it does in combat: the Pokémon comes back after its Aftermath, to the right of what it summoned, or not at all if your field is full by then.
 
 ### Fixed
+- Miracle Seed and Jungle Healing now get the extra stats your Mart items give, like Honey, Pokéblock and Silver Powder. Delibird can now find Jungle Healing.
 - Expert Belt moved the neighbours' Gems at what a Gem gives now, so Gems used earlier took away more than they had given and the target gained too much. It now moves exactly what they gave.
 - Expert Belt now also takes Gems from a Pokémon that evolved or merged after they were used, and Primeape's permanent Gems from combat. Used on a Pokémon in the Mart, it takes the Gems of the ones beside it there.
 - Nature Power and Pokéblock used on a Pokémon in the Mart now buff that Pokémon too, not only the others that share a type with it.

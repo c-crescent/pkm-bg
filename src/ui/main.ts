@@ -7,6 +7,7 @@ import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, train
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText } from '../core/shiny';
 import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { lastingEffects, type Lasting } from '../core/lasting';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -42,7 +43,8 @@ type Detail =
   | { kind: 'move'; from: string; m: number; lvl?: number }
   | { kind: 'option'; from: string; text: string }
   | { kind: 'present'; badge: number; from: string }
-  | { kind: 'trainer'; name: string };
+  | { kind: 'trainer'; name: string }
+  | { kind: 'lasting'; list: Lasting[] };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
@@ -170,10 +172,10 @@ function waitingStrip(label: string, help: string, list: Waiting[]): HTMLElement
     const g = groups.find(o => o.w.item === w.item && o.w.text === w.text);
     if (g) g.n++; else groups.push({ w, n: 1 });
   }
-  return h('span', { class: 'prank-strip' },
+  return h('span', { class: `prank-strip ${label === 'Next turn' ? 'turn' : ''}` },
     h('span', { class: 'prank-label', title: help }, label),
     groups.map(({ w, n }, i) => inspectable(
-      h('span', { class: 'prank-chip' }, itemArt(w.item), h('span', {}, w.text), n > 1 ? h('b', {}, `×${n}`) : null),
+      h('span', { class: 'prank-chip', title: w.text }, itemArt(w.item), h('span', { class: 'prank-text' }, w.text), n > 1 ? h('b', {}, `×${n}`) : null),
       `waiting-${label}-${i}-${w.item}`, { detail: { kind: 'item', name: w.item } })));
 }
 
@@ -183,6 +185,28 @@ function waitingStrips(p: Player): (HTMLElement | null)[] {
     waitingStrip('Next combat', 'These happen once, at your next combat: Prankster items at its start, and the rest when it ends.', combat),
     waitingStrip('Next turn', 'These happen once, at the start of your next turn.', turn),
   ];
+}
+
+/** What the strip showed last, so a number that went up can light. */
+let lastingSeen: { game: Game | null; was: Map<string, string>; lit: Map<string, number> } = { game: null, was: new Map(), lit: new Map() };
+const LASTING_LIT = 900;
+/**
+ * What lasts for the rest of the game, on the bench's label: short here, in full in its details.
+ * The bench stays as it is through a fight, so what the fight adds shows after it.
+ */
+function lastingStrip(p: Player): HTMLElement | null {
+  const list = lastingEffects(p, countsUses(p)), now = Date.now();
+  if (lastingSeen.game !== g()) lastingSeen = { game: g(), was: new Map(), lit: new Map() };
+  const { was, lit } = lastingSeen;
+  for (const l of list) if (was.get(l.key) !== l.value) { was.set(l.key, l.value); lit.set(l.key, now); }
+  if (!list.length) return null;
+  return inspectable(h('span', { class: 'prank-strip lasting' },
+    h('span', { class: 'prank-label' }, h('span', { class: 'lasting-word' }, 'This game '), h('b', {}, `${list.length}`)),
+    h('span', { class: 'lasting-chips' }, list.map(l => {
+      const at = lit.get(l.key) ?? 0, on = now - at < LASTING_LIT;
+      return h('span', { class: `prank-chip ${l.types ? `t-${l.types[0]}` : ''} ${on ? 'lit' : ''}`, style: on ? `animation-delay:${at - now}ms` : null },
+        l.key === 'gem' ? itemArt(GEM) : null, h('span', {}, l.name), h('b', {}, l.value));
+    }))), 'lasting', { detail: { kind: 'lasting', list } });
 }
 
 /** An amount of Pokédollars, for buttons. */
@@ -327,6 +351,7 @@ function detailBody(d: Detail): HTMLElement {
     const p = me();
     return h('div', {}, h('h3', {}, 'Gem'), h('div', { class: 'muted' }, 'Gem item'), h('p', {}, `Give a Pokémon +${1 + p.gemBonus[0]}/+${1 + p.gemBonus[1]}.`));
   }
+  if (d.kind === 'lasting') return h('div', {}, h('h3', {}, 'This game'), h('div', { class: 'muted' }, 'Lasts for the rest of the game'), h('div', { class: 'lasting-list' }, d.list.map(l => h('p', {}, h('b', {}, `${l.name}: `), l.text))));
   if (d.kind === 'option') return h('div', {}, h('h3', {}, d.from), h('p', { html: richText(d.text) }));
   if (d.kind === 'move') {
     const mv = moveOf(d.from);
@@ -385,10 +410,10 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
     return h('div', { class: `full tb-${c.types[0]} ${d.kind === 'move' ? `${spellClass('TM')} ${d.m > 1 ? 'shiny' : ''}` : sceneClass(c.types)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
   }
   const type = d.kind === 'trainer' ? trainer(d.name).type : null;
-  const look = d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
+  const look = d.kind === 'lasting' ? (d.list.length > 4 ? 'wide-list' : '') : d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
   return h('div', { class: `full ${look} ${cls}`, ...props },
     d.kind === 'item' ? tierGem(item(d.name).badge) : d.kind === 'present' ? tierGem(d.badge) : null,
-    d.kind === 'trainer' || d.kind === 'option' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
+    d.kind === 'trainer' || d.kind === 'option' || d.kind === 'lasting' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
@@ -475,7 +500,7 @@ function fightList(fights: Fight[]) {
 
 /** Everything on the card that can hold a keyword: its text, plus what it gained or was taught. */
 function notesFor(d: Detail) {
-  if (d.kind === 'gem') return [];
+  if (d.kind === 'gem' || d.kind === 'lasting') return [];
   const p = me();
   const text = d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
     cardText(d.kind === 'unit' ? d.unit.card : d.name, cardStats(d).shiny),
@@ -2166,15 +2191,14 @@ function recruitScreen() {
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
-      ...waitingStrips(p),
-      countsUses(p) ? h('span', { class: 'muted' }, ` · Items used: ${p.counters.used ?? 0}`) : null),
+      ...waitingStrips(p)),
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
     h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
 
   const hand = h('div', { class: 'hand' },
-    h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play')),
+    h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play'), lastingStrip(p)),
     h('div', { class: 'row fit', style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
       const isActive = f && f.handIdx === i && f.kind !== 'skill';
       const boxed = game.isBoxed(hc);

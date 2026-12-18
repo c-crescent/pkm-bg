@@ -164,13 +164,29 @@ h1, h2, h3, h4 { margin: .3em 0; }
 @keyframes tick { 50% { color: #e0556a; } }
 .zone-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .zone-label button { text-transform: none; letter-spacing: 0; }
-/* Prankster items waiting for the next combat, beside the field's label. */
-.prank-strip { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; padding: 2px 4px 2px 8px; border-radius: 999px; background: #e0ac2c22; border: 1px solid #e0ac2c66; text-transform: none; letter-spacing: 0; animation: fade-in .3s ease-out; }
-.prank-label { color: #ffd76a; font-weight: 700; cursor: help; }
-.prank-chip { display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px 1px 2px; border-radius: 999px; background: #0006; color: var(--text, #fff); font-weight: 700; cursor: default; }
-.prank-chip .sprite { width: 22px; height: 22px; object-fit: contain; }
-.prank-chip .sprite.missing { font-size: 13px; display: grid; place-items: center; }
+/* Strips on a zone's label: items waiting for the next combat or turn, and what lasts for the game.
+   They take no room of their own (negative margins, one line), so the cards never move when one comes or goes. */
+.zone-label:has(.prank-strip) { flex-wrap: nowrap; white-space: nowrap; }
+.prank-strip { display: inline-flex; align-items: center; gap: 4px; min-inline-size: 0; box-sizing: border-box; block-size: 24px; margin-block: -6px; margin-inline-start: 6px; padding-inline: 8px 3px; border-radius: 999px; background: #e0ac2c22; border: 1px solid #e0ac2c66; text-transform: none; letter-spacing: 0; line-height: 16px; }
+.prank-label { flex: none; color: #ffd76a; font-weight: 700; cursor: help; }
+/* Too many for the line: the words shorten, and every item still shows. */
+.prank-chip { display: inline-flex; align-items: center; gap: 3px; min-inline-size: 0; box-sizing: border-box; block-size: 18px; padding-inline: 2px 7px; border-radius: 999px; background: #0006; color: var(--text, #fff); font-weight: 700; cursor: default; }
+.prank-text { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.prank-chip .sprite { flex: none; width: 18px; height: 18px; object-fit: contain; }
+.prank-chip .sprite.missing { font-size: 12px; display: grid; place-items: center; }
 .prank-chip b { color: #ffd76a; }
+.prank-strip.lasting { background: #5b8def1f; border-color: #5b8def66; cursor: help; }
+.hand .zone-label:has(.lasting) .muted { display: none; } /* Its room goes to the chips. */
+.full.wide-list { width: 36em; } .wide-list .lasting-list { columns: 2; column-gap: 1.4em; font-size: .9em; line-height: 1.25; } .wide-list .lasting-list p { break-inside: avoid; margin: 0 0 .45em; }
+.prank-strip.turn { background: #3fae6a22; border-color: #3fae6a88; } .turn .prank-label { color: #8fe0ad; }
+.lasting .prank-label { color: #a9c6ff; }
+/* Chips that don't fit wrap out of sight; the count says how many there are, and the details list them all. */
+.lasting-chips { display: flex; flex-wrap: wrap; gap: 4px; min-inline-size: 0; block-size: 18px; overflow: hidden; }
+.lasting .prank-chip { flex: none; padding-inline-start: 7px; cursor: help; border: 1px solid var(--c, transparent); }
+.lasting .prank-chip .sprite { margin-left: -4px; }
+.lasting .prank-chip.lit { animation: lasting-lit .9s ease-out; }
+@keyframes lasting-lit { 0%, 30% { background: #5b8def; box-shadow: 0 0 8px #a9c6ff; } }
+@media (prefers-reduced-motion: reduce) { .lasting .prank-chip.lit { animation: none; } }
 .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
 .slot { width: 10px; align-self: stretch; }
 .drop-hot { outline: 2px dashed var(--good); outline-offset: 3px; }
@@ -685,6 +701,14 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .speeds { padding: 2px; border-radius: 8px; }
   .ctrl .speeds button { border-radius: 6px; gap: .15em; }
   .zone-label { writing-mode: vertical-rl; transform: rotate(180deg); justify-content: center; margin: 0; font-size: 9px; line-height: 1.3; }
+  /* The label stands on its side. What lasts for the game is a count to tap, and waiting items are their pictures. */
+  .prank-strip { block-size: 16px; margin-block: -3px; margin-inline-start: 2px; padding-inline: 4px; line-height: 12px; }
+  .lasting-chips, .lasting-word, .prank-text { display: none; }
+  .lasting { position: relative; } .lasting .prank-label::before { content: '★ '; } .lasting::after { content: ''; position: absolute; inset: -8px; }
+  /* No room for their names: yellow is the next combat, green the next turn. Many pictures stack up like coins. */
+  .prank-strip:not(.lasting) .prank-label { display: none; }
+  .prank-strip { gap: 1px; }
+  .prank-chip { flex: 0 1 14px; min-inline-size: 0; block-size: 14px; padding-inline: 0; background: none; } .prank-chip .sprite { width: 14px; height: 14px; transform: rotate(90deg); }
   .row.fit { --gap: 12px; }
   .row.board-row { gap: 3px; }
   .slot { width: 6px; }

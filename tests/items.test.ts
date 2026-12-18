@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { Combat } from '../src/core/combat';
-import { card } from '../src/core/data';
+import { ITEMS, card } from '../src/core/data';
+import { ITEM_FX } from '../src/core/effects';
 import type { Player } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
 import { newGame, put, stats, use } from './helpers';
@@ -209,5 +210,43 @@ describe('Mart items', () => {
     p.gold = 5;
     g.reroll(0);
     expect(p.shop.some(s => s && s.atk >= 10 && s.hp >= 10)).toBe(true);
+  });
+});
+
+describe('extra stats on Mart items', () => {
+  /** Every stat the player has anywhere after using the item: now, waiting, and for the rest of the game. */
+  const total = (name: string, extra: [number, number], option: number) => {
+    const { g, p } = newGame(3);
+    p.badge = 6;
+    const [u] = ['Bulbasaur', 'Palkia', 'Murkrow', 'Machop'].map(n => put(g, p, n)); // One for every item that asks for a type.
+    u.kw.push('shield'); // Metal Coat.
+    p.hand = [{ kind: 'item', item: name, id: 5000 }];
+    p.itemBonus = extra;
+    expect((ITEM_FX[name].target ? g.play(0, 0, { target: u.uid }) : g.play(0, 0, {})).ok, `${name} is used`).toBe(true);
+    for (let i = 0; i < 10 && p.pending.length; i++) g.choose(0, option);
+    const held = [...p.board, ...p.shop, ...p.prank, ...p.later, ...p.typeMart].map(x => (x && 'atk' in x ? [x.atk, x.hp] : [0, 0]));
+    const all = [...held, p.shopBuff, p.martBuff, p.darkBuff, ...p.healing, ...Object.values(p.typeBuff)];
+    return [0, 1].map(k => all.reduce((s, b) => s + b[k], 0));
+  };
+  it.each(ITEMS.filter(i => ITEM_FX[i.name].stats).map(i => i.name))('%s gives them', name => {
+    for (const option of [0, 1]) {
+      const plain = total(name, [0, 0], option), more = total(name, [1, 1], option);
+      expect(more[0], 'Atk').toBeGreaterThan(plain[0]);
+      expect(more[1], 'HP').toBeGreaterThan(plain[1]);
+    }
+  });
+  it('every item with stats in its text is marked as giving them', () => {
+    // Leftovers and Cell Battery teach an effect, so the Pokémon gives the stats. Gem Day is about Gems.
+    const not = ['Cell Battery', 'Gem Day', 'Leftovers'];
+    expect(ITEMS.filter(i => /\+\d/.test(i.text) && !ITEM_FX[i.name].stats).map(i => i.name).sort()).toEqual(not);
+  });
+  it('Jungle Healing keeps the extra it was used with', () => {
+    const { g, p } = newGame();
+    p.gold = 10;
+    p.itemBonus = [2, 1];
+    use(g, p, 'Jungle Healing');
+    p.itemBonus = [5, 5];
+    g.reroll(0);
+    expect(p.shop.filter(s => s && s.atk === 12 && s.hp === 11)).toHaveLength(1);
   });
 });

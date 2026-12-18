@@ -6,6 +6,7 @@ import { CARDS, ITEMS, RULES, SHOP_CARDS, card } from '../src/core/data';
 import { teaPicks } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
+import { lastingEffects } from '../src/core/lasting';
 import { newGame, put, settle, stats, use } from './helpers';
 
 /** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
@@ -449,11 +450,11 @@ describe('Grass', () => {
     put(g, p, 'Zarude');
     p.gold = 20;
     for (let i = 0; i < 7; i++) g.reroll(0);
-    expect(p.counters.jungleHealing).toBeUndefined();
+    expect(p.healing).toEqual([]);
     const i = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Jungle Healing');
     expect(i).toBeGreaterThanOrEqual(0);
     expect(g.play(0, i, {}).ok).toBe(true);
-    expect(p.counters.jungleHealing).toBe(1);
+    expect(p.healing).toEqual([[10, 10]]);
     g.reroll(0);
     expect(p.shop.some(s => s && s.atk >= 10)).toBe(true);
   });
@@ -1426,5 +1427,32 @@ describe('Komala', () => {
     const k = put(g, p, 'Komala', { shiny: true });
     p.fights.push({ turn: 1, opponent: 'X', result: 'lost', damage: 3 });
     expect(g.sellGold(p, k)).toBe(10);
+  });
+});
+
+describe('what lasts for the rest of the game', () => {
+  const shown = (p: Player, uses = false) => Object.fromEntries(lastingEffects(p, uses).map(l => [l.name, l.value]));
+  it('lists nothing at the start, and nothing from the trainer skill', () => {
+    const { g, p } = newGame();
+    expect(lastingEffects(p)).toEqual([]);
+    p.gold = 10;
+    expect(g.useSkill(0).ok).toBe(true);
+    expect(p.maxGoldBonus).toBe(1);
+    expect(lastingEffects(p)).toEqual([]);
+    use(g, p, 'Coin Case');
+    expect(shown(p)).toEqual({ 'Max ₽': '+1' });
+  });
+  it('lists what items gave, with the extra from Mart items', () => {
+    const { g, p } = newGame();
+    const riolu = put(g, p, 'Riolu');
+    use(g, p, 'Honey');
+    p.itemBonus = [1, 0];
+    use(g, p, 'Honey'); use(g, p, 'Miracle Seed'); use(g, p, 'Silver Powder'); use(g, p, 'Jungle Healing');
+    use(g, p, 'Pokéblock', riolu); use(g, p, 'Pokéblock', riolu);
+    p.gemBonus = [2, 1];
+    expect(shown(p)).toEqual({
+      Gems: '+3/+2', 'Mart items': '+1/+0', Mart: '+5/+4', 'Grass in Mart': '+4/+3', 'Fighting in Mart': '+8/+6', Bug: '+3/+2', 'Jungle Healing': '+11/+10',
+    });
+    expect(shown(p, true)['Items used']).toBe('7');
   });
 });

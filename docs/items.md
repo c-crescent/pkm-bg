@@ -112,7 +112,7 @@ Never in the Mart. Not a Mart item.
 
 ## 5. Watch in playtesting
 
-- **Jungle Healing**, **Honey**, **Pokéblock** and **Miracle Seed** scale for the rest of the game.
+- **Jungle Healing**, **Honey**, **Pokéblock** and **Miracle Seed** scale for the rest of the game. They all get the extra stats your Mart items give, as they are when the item is used (user, 2026-12-19).
 - **Poké Radar** and **Explorer Kit** are cheap economy.
 
 ## 6. Out of 0.3 (kept for later)

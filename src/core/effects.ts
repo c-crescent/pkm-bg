@@ -557,7 +557,7 @@ export interface ItemFx {
   use: (c: Ctx, target: FxUnit | undefined) => void;
   /** "Trigger an extra time" skips it: it changes or removes its target, or isn't about stats. */
   once?: boolean;
-  /** It gives stats (Delibird). */
+  /** It gives stats: Delibird can find it, and it must give the player's extra item stats (tests/items.test.ts checks every one). */
   stats?: boolean;
   /** It has Choose One (Gurdurr). */
   chooseOne?: boolean;
@@ -616,7 +616,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Soft Sand': E('Gets a random Ground Pokémon and a copy of it.'),
   'Earth Plate': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 2, 2); c.buff(ours(c, 'Ground'), 2, 2); } },
   'Assault Vest': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 7, 7); c.give(u, 'taunt'); } },
-  'Jungle Healing': { use: c => { c.counter('jungleHealing', 1); } },
+  'Jungle Healing': E('After each reroll, a random Mart Pokémon gets +10/+10.', { stats: true }),
   Pokéblock: E('Mart Pokémon sharing a type with the target have +3/+3 for the rest of the game.', { target: any, mart: true, stats: true, once: true }),
   'Expert Belt': E('3 Gems on the target, then it takes the Gems used on its neighbours.', { target: any, mart: true }),
   'Silver Powder': E('Bug Pokémon have +2/+2 wherever they are, for the rest of the game.', { stats: true }),

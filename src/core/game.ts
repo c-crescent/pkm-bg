@@ -72,7 +72,7 @@ export class Game {
         id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
-        shopBuff: [0, 0], martBuff: [0, 0], grassFx: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
+        shopBuff: [0, 0], martBuff: [0, 0], grassFx: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
         lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
@@ -795,10 +795,9 @@ export class Game {
     } else { if (p.gold < RULES.rerollCost) return fail('Not enough ₽'); this.spend(p, RULES.rerollCost); }
     this.refreshShop(p);
     p.stats.rerolls++;
-    // Zarude's Training: after each reroll, a random Mart Pokémon gets +10/+10 (once per Zarude that finished it).
-    for (let z = 0; z < (p.counters.jungleHealing ?? 0); z++) {
+    for (const [a, h] of p.healing) {
       const s = this.rng.pick(p.shop.filter((x): x is ShopSlot => !!x));
-      if (s) { this.onHealing?.(p, s); s.atk += 10; s.hp += 10; }
+      if (s) { this.onHealing?.(p, s); s.atk += a; s.hp += h; }
     }
     this.emit(p, { type: 'reroll' });
     return ok;
@@ -1016,11 +1015,12 @@ export class Game {
 
   /** The effect context for an item: its stats get the player's extra, and double on a targeted Druddigon. */
   private itemCtx(p: Player, pseudo: Unit): Ctx {
-    const c = this.ctx(p, pseudo, 1), plain = { buff: c.buff, buffShop: c.buffShop, martBuff: c.martBuff };
+    const c = this.ctx(p, pseudo, 1), plain = { buff: c.buff, buffShop: c.buffShop, martBuff: c.martBuff, shopBuff: c.shopBuff };
     const [a, h] = p.itemBonus;
     c.buff = (us, atk, hp) => plain.buff(us, atk + a, hp + h);
     c.buffShop = (types, atk, hp) => plain.buffShop(types, atk + a, hp + h);
     c.martBuff = (atk, hp) => plain.martBuff(atk + a, hp + h);
+    c.shopBuff = (atk, hp) => plain.shopBuff(atk + a, hp + h);
     return c;
   }
 
@@ -1254,6 +1254,7 @@ export class Game {
         }
         break;
       }
+      case 'Jungle Healing': p.healing.push([10 + ba, 10 + bh]); break;
       case 'Silver Powder': this.applyTypeBuff(p, 'Bug', 2 + ba, 2 + bh); break;
       case 'Spell Tag': {
         const options = this.discoverOptions({ types: ['Dark'], maxBadge: p.badge });
@@ -1860,7 +1861,7 @@ export class Game {
     const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.skill) {
       case 'Nessa': this.discover(p, 'pokemon', { types: ['Water'] }, "Nessa's Ambitions: Discover a Water Pokémon"); break;
-      case 'Cynthia': p.maxGoldBonus++; break;
+      case 'Cynthia': p.maxGoldBonus++; p.counters.skillMoney = (p.counters.skillMoney ?? 0) + 1; break;
       case 'Maylene': for (let i = 0; i < 2; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
       case 'Bea': {
         this.discover(p, 'pokemon', { types: ['Fighting'] }, 'Crossroads: Discover a Fighting Pokémon');
