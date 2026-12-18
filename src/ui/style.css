@@ -307,6 +307,23 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .trained .rays { width: calc(var(--w) * 1.9); height: calc(var(--w) * 1.9); margin: calc(var(--w) * -.95); background: radial-gradient(circle, #fff6cf 8%, transparent 42%), repeating-conic-gradient(#ffd76a 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 22%, transparent 70%); mask: radial-gradient(circle, #000 22%, transparent 70%); animation: train-rays calc(var(--ms) * .8) calc(var(--d) + var(--ms) * .14) ease-out both; }
 @keyframes train-rays { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(1.05) rotate(40deg); } }
 .trained .ring { width: calc(var(--w) * 1.1); height: calc(var(--w) * 1.1); margin: calc(var(--w) * -.55); border: calc(var(--w) * .04) solid #fff; box-shadow: 0 0 calc(var(--w) * .14) #ffd76a, inset 0 0 calc(var(--w) * .14) #ffd76a; box-sizing: border-box; animation: send-ring calc(var(--ms) * .5) calc(var(--d) + var(--ms) * .18) ease-out both; }
+/* Shiny Charm: the old colors whiten, the Shiny ones come out of the flash (.3s in), and stars ring out. */
+.card.shining { animation: was-plain-card 1ms calc(var(--shine) + .3s) backwards; }
+@keyframes was-plain-card { from, to { --wash: linear-gradient(transparent, transparent); box-shadow: none; } }
+.card.shining > .sprite { animation: shiny-in .75s calc(var(--shine) + .3s) ease-out backwards; }
+@keyframes shiny-in { 0% { opacity: 0; filter: brightness(0) invert(1); transform: scale(1.22); } 1% { opacity: 1; } 35% { filter: brightness(0) invert(1); transform: scale(1.14); } 36% { filter: brightness(3); } 100% { opacity: 1; filter: none; transform: none; } }
+.was-plain { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; animation: plain-out .3s var(--shine) ease-in both; }
+@keyframes plain-out { 0% { filter: none; transform: none; } 70% { filter: brightness(2.6); } 99% { opacity: 1; filter: brightness(8); transform: scale(1.2); } 100% { opacity: 0; } }
+.shining .e-taunt .plate { animation: plain-plate 1ms calc(var(--shine) + .3s) backwards; }
+@keyframes plain-plate { from, to { fill: #929cb0; } }
+.shine { position: absolute; left: 50%; top: 44%; z-index: 3; width: 0; height: 0; pointer-events: none; }
+.shine > i { position: absolute; }
+.shine .glow { inset: calc(var(--w) * -.95); border-radius: 50%; background: radial-gradient(circle, #fff 8%, #ffe48acc 26%, transparent 66%); animation: shine-glow .7s calc(var(--shine) + .12s) ease-out both; }
+@keyframes shine-glow { 0% { opacity: 0; transform: scale(.2); } 28% { opacity: .95; } 100% { opacity: 0; transform: scale(1.15); } }
+.shine .ring { inset: calc(var(--w) * -.5); border-radius: 50%; border: calc(var(--w) * .04) solid #fff; box-shadow: 0 0 calc(var(--w) * .14) #ffd76a, inset 0 0 calc(var(--w) * .14) #ffd76a; animation: send-ring .6s calc(var(--shine) + .3s) ease-out both; }
+.shine .star { --s: calc(var(--w) * .26); left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); filter: drop-shadow(0 0 calc(var(--w) * .04) #ffc83d); animation: shine-star .85s calc(var(--shine) + .3s + var(--n)) ease-out both; }
+.shine .star::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle, #fff 35%, #ffe48a); clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+@keyframes shine-star { 0% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--w) * -.2)) scale(.2); } 25% { opacity: 1; transform: rotate(calc(var(--a) + 18deg)) translateY(calc(var(--w) * -.58)) scale(1.15); } 60% { opacity: 1; transform: rotate(calc(var(--a) + 40deg)) translateY(calc(var(--w) * -.7)) scale(.8); } 100% { opacity: 0; transform: rotate(calc(var(--a) + 60deg)) translateY(calc(var(--w) * -.82)) scale(0); } }
 /* Choose One: the card parts in two lights, its options split out of it, and the picked one goes back into it. */
 .fork { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .fork > i { position: absolute; left: 50%; top: 44%; border-radius: 50%; }

@@ -164,6 +164,9 @@ export class Game {
   /** A Pokémon on the field completed its Training, which stood at `was` before, and is about to get the reward. */
   onTrained?: (p: Player, u: Unit, was: number, goal: number) => void;
 
+  /** A Pokémon on the field just turned Shiny where it stands (Shiny Charm), and is about to get the stats. */
+  onShiny?: (p: Player, u: Unit) => void;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -519,7 +522,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onShiny = undefined;
     return { g: f, p: fp };
   }
 
@@ -1344,6 +1347,7 @@ export class Game {
         const u = target!;
         const [a, hp] = baseStats(u.card, false);
         u.shiny = true;
+        this.onShiny?.(p, u);
         // Its card buff doubles too (Alolan Rattata).
         const c = p.cardBuff[u.card] ?? [0, 0];
         u.atk += a + c[0];

@@ -668,6 +668,7 @@ function copyCard(el: HTMLElement, width = el.offsetWidth) {
   const copy = el.cloneNode(true) as HTMLElement;
   copy.classList.remove('pickable', 'dim', 'active', 'held', 'arrived', 'gained', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise', 'picked', 'fan', 'split');
   copy.querySelector('.fork')?.remove();
+  clearShine(copy);
   copy.classList.add('flying');
   clearBumps(copy);
   clearSendOut(copy);
@@ -685,7 +686,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -837,7 +838,7 @@ function noticeStats() {
   // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
   const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
-  const lead = combat ? 0 : Math.max(fallLead(), trainLead()); // What a knock-out gives shows once the Pokémon is down, and a Training's reward once it is complete.
+  const lead = combat ? 0 : Math.max(fallLead(), trainLead(), shineLead()); // What a knock-out gives shows once the Pokémon is down, a Training's reward once it is complete, and a new Shiny's stats after its flash.
   const sending = !lead && [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
     const was = lastStats.get(id);
@@ -984,6 +985,38 @@ function paintTrained() {
 function holdTrained(ms: number) {
   for (const t of trained.values()) if (Date.now() - t.made < 100) { t.at += ms; t.made = 0; }
   paintTrained();
+}
+
+// ───────────────────────── Shiny Charm ─────────────────────────
+// A Pokémon turning Shiny on the field: its old colors go white, the Shiny ones come out of the flash, and stars
+// ring out as they do when a Shiny appears in the games. The stats follow the flash.
+const SHINE = 1500, SHINE_LEAD = 420;
+const shines = new Map<number, { card: string; at: number; made: number; fresh: boolean }>();
+/** How long the stats of the ones that just turned wait, in ms. */
+const shineLead = () => Math.max(0, ...[...shines.values()].filter(s => s.fresh).map(s => s.at + SHINE_LEAD - Date.now()));
+
+function paintShines() {
+  for (const [uid, s] of shines) {
+    s.fresh = false;
+    const el = ui.view === 'recruit' ? landingEl(uid) : null;
+    if (el) clearShine(el);
+    if (Date.now() >= s.at + SHINE) { shines.delete(uid); continue; }
+    if (!el) continue;
+    el.classList.add('shining');
+    el.style.setProperty('--shine', `${s.at - Date.now()}ms`);
+    el.querySelector('.sprite')?.after(h('i', { class: 'was-plain', 'aria-hidden': 'true' }, sprite(card(s.card).dex, false, s.card)));
+    el.append(h('i', { class: 'shine', 'aria-hidden': 'true', onanimationend: (e: Event) => { if ((e.target as Element).matches('.star:last-child')) clearShine(el); } },
+      h('i', { class: 'glow' }), h('i', { class: 'ring' }), Array.from({ length: 8 }, (_, i) => h('i', { class: 'star', style: `--a:${i * 45}deg;--n:${i * 35}ms` }))));
+  }
+}
+function clearShine(el: HTMLElement) {
+  el.classList.remove('shining');
+  el.querySelectorAll('.was-plain, .shine').forEach(x => x.remove());
+}
+/** Puts off the ones the latest render started. */
+function holdShines(ms: number) {
+  for (const s of shines.values()) if (Date.now() - s.made < 100) { s.at += ms; s.made = 0; }
+  paintShines();
 }
 
 // ───────────────────────── Choose One ─────────────────────────
@@ -2082,6 +2115,7 @@ function newGame() {
     else light(u.uid, kind);
   };
   g().onTrained = (p, u, was, goal) => { if (p.human) noteTrained(u, was, goal); };
+  g().onShiny = (p, u) => { if (p.human && !still()) shines.set(u.uid, { card: u.card, at: Date.now(), made: Date.now(), fresh: true }); };
   g().onGemsMoved = (p, from, to, n) => { const at = (x: Unit | ShopSlot): Landing => ('frozen' in x ? `slot-${x.id}` : x.uid); if (p.human) siphons.push({ from: at(from), to: at(to), n }); };
   g().onRecoil = (p, n, undone) => { if (p.human) noteRecoil(p, n, undone); };
   g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
@@ -2843,6 +2877,7 @@ function render() {
   noticeGains(swapped ? AFTER_FIGHT : 0);
   paintTrained();
   paintForks();
+  paintShines();
   splitOptions();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
   for (const f of falls) f.fresh = false;

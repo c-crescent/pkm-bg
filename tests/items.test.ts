@@ -155,7 +155,10 @@ describe('Mart items', () => {
     const { g, p } = newGame();
     const u = put(g, p, 'Charmander');
     u.atk += 5;
+    const told: (number | string)[][] = [];
+    g.onShiny = (_p, x) => { told.push([x.card, x.atk]); };
     use(g, p, 'Shiny Charm', u);
+    expect(told).toEqual([['Charmander', 1 + 5]]); // Before the stats, so the screen can show the flash first.
     expect(u.shiny).toBe(true);
     expect(stats(u)).toEqual([2 + 5, 6]);
     expect(use(g, p, 'Shiny Charm', u).ok).toBe(false);

@@ -11,6 +11,7 @@
 - Recoil now hits your HP and armor with a crimson burst that shows the damage, once the card that caused it lands. When Vulpix or Ninetales undoes it, the number shows in gray with a blue "no" sign instead.
 - A Pokémon's details now show what it has from Gems, and how many were used on it. While you aim Expert Belt, every Pokémon with Gems shows it on the card, on your field and in the Mart.
 - A "This game" strip on your bench's label shows everything that lasts for the rest of the game: what your Gems give, extra stats on your Mart items, buffs to the Mart or to a type, extra maximum ₽ and so on. A number lights up when it changes, and hovering or tapping the strip explains each one. "Items used" moved there from the field.
+- Shiny Charm now shows the Pokémon turning Shiny: it flashes white, comes out in its Shiny colors in a ring of stars, and its stats follow.
 - Choose One now shows: the card parts in two lights and its options split out of it, and the one you pick goes back into the card it is for. Each option has its own picture of what it does, on Pokémon, TMs and Mart items alike.
 - A completed Training now shows: the counter fills, swells over the Pokémon in a burst of gold, and its reward follows.
 - Money and armor you gain now show: coins drop into their slots with the amount beside them, a higher maximum ₽ opens a new slot, and your shield swells with the armor it got.
