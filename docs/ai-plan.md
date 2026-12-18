@@ -135,6 +135,14 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
 - **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Giratina when the field is full.
 
+### Normal (2026-12-18)
+
+Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Audino, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
+
+**Counters:** the AI values these more when the fields it meets call for them (it sees its last opponent's field).
+- **Against big Pokémon:** Zangoose (Toxic), Bouffalant (Aftermath: destroy the Pokémon that knocked it out).
+- **Against small summons and walls:** a new Badge 5 card modeled on Sin'dorei Straight Shot (Stalwart, Double Hit, Strike: remove Taunt, Sturdy and Resilient from the target). Pokémon to be picked by the user.
+
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
@@ -162,4 +170,4 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: Fire, Water, Grass, Fighting and Dark are done; Normal is next. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: All six types are done (2026-12-18). The Badge 5 Straight Shot card is waiting on its Pokémon. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
