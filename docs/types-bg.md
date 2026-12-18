@@ -167,7 +167,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 2. ~~**Deep Blues** improvement amount.~~ Settled 2026-12-18: each Deep Blues improves future Deep Blues by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
 3. ~~**Natural Blessing** needs a name and a rule.~~ Settled 2026-12-18: **Nature Power**, a Mart item: "Choose a Pokémon. Give all Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
 4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 Moves and items adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Palkia +1/+1).
-5. **Feraligatr** says "a card" where Critter Wrangler says "a spell", so Moves, items and Gems all count.
+5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18: it counts Moves and Mart items only when used on a chosen Pokémon (untargeted ones such as Pearl and Honey don't), and every Gem, including Gems used in combat. Magnetic Pokémon merging don't count.
 
 ## Grass (Elementals, draft)
 
