@@ -110,9 +110,28 @@ function recoilToPlay(p: Player, name: string): number {
   return own + (isType(name, 'Fire') ? p.board.filter(u => u.card === 'Charmander').length : 0);
 }
 
+/** Sturdy brings a Pokémon back from a knock-out outside combat; without it, it's gone for good. */
+const sturdy = (u: Unit) => unitKeywords(u).includes('revive');
+/** Cards whose Debut knocks out a friendly Dark Pokémon. */
+const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
+/** What a knock-out card would hit: only a Sturdy Pokémon, the cheapest one. */
+function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
+  const fx = CARD_FX[u.card];
+  const c = g.ctx(p, u, 1);
+  return [...p.board].filter(x => x !== u && fx.target!(c, x) && sturdy(x)).sort((a, b) => unitScore(p, a) - unitScore(p, b))[0];
+}
+/** A Pokémon the AI holds back: a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
+function holdBack(g: Game, p: Player, u: Unit): boolean {
+  if (u.prog.doomed === g.turn) return !sturdy(u);
+  if (!KNOCKS_OUT.includes(u.card)) return false;
+  const c = g.ctx(p, u, 1);
+  return p.board.some(x => CARD_FX[u.card].target!(c, x)) && !koTarget(g, p, u);
+}
+
 function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   const fx = CARD_FX[u.card];
   const args: PlayArgs = {};
+  if (KNOCKS_OUT.includes(u.card)) { const t = koTarget(g, p, u); if (t) args.target = t.uid; return args; }
   // Magnet Pull: merge onto the best Pokémon it can when the field is full.
   const magnet = g.magnetTargets(p, u);
   if (magnet.length && p.board.length >= RULES.boardSize - 1) { args.target = bestTarget(p, x => magnet.includes(x))!.uid; return args; }
@@ -144,7 +163,7 @@ function playHand(g: Game, p: Player): boolean {
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit) - unitScore(p, a.h.unit));
-    const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)));
+    const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
     if (top) {
       if (p.board.length < RULES.boardSize || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -237,11 +256,8 @@ export function aiTurn(g: Game, p: Player) {
       || p.skill === 'Karen' // Sturdy for free, on the best Pokémon without it.
       || p.skill === 'Briar' // ₽1 for a fair chance at 3 Pearls.
       || p.skill === 'Sada'; // A copy of a Pokémon it already chose once.
-    // Agatha trades her weakest Dark Pokémon, and only one from below her badge, for a random one at it or lower.
-    // One with Sturdy comes back, so it's the best fodder of all.
-    const sturdy = (u: Unit) => unitKeywords(u).includes('revive');
-    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && (sturdy(u) || (card(u.card).badge < p.badge && !u.shiny)))
-      .sort((x, y) => Number(sturdy(y)) - Number(sturdy(x)) || unitScore(p, x) - unitScore(p, y))[0] : undefined;
+    // Agatha knocks out only a Pokémon with Sturdy, which comes back; any other would be gone for good.
+    const fodder = p.skill === 'Agatha' ? [...p.board].filter(u => g.canTarget(p, u) && sturdy(u)).sort((x, y) => unitScore(p, x) - unitScore(p, y))[0] : undefined;
     if (p.skill === 'Agatha' && pw.usable && fodder && g.useSkill(p.id, fodder.uid).ok) { if (!p.alive) return; continue; }
     if (pw.usable && p.skill !== 'Mela' && p.skill !== 'Agatha' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));

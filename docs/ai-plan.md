@@ -115,6 +115,8 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 ### Dark (2026-12-18)
 
+**Knock-outs outside combat hit only Sturdy Pokémon** (user, 2026-12-18): anything else is gone for good. Built: Spiritomb and Spinda wait in the hand until a Sturdy Dark Pokémon is on the field (or no other Dark Pokémon is), Agatha's skill picks only a Sturdy one, and a Spell Tag find waits until next turn unless it has Sturdy.
+
 **Overflow**
 - **Core:** Giratina, Ditto, and summon cards.
 - **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Giratina), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
@@ -123,14 +125,15 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 **Attack scaling**
 - **Core:** Absol, plus any card that scales Dark Atk: Murkrow and Honchkrow (Murkrow line).
-- **How it plays:** raise every Dark Pokémon's Atk for the rest of the game. Absol gives +3, or +6 if it's knocked out outside combat.
-- **Knocking out outside combat** (Absol's +6): Spiritomb, Spinda, Agatha's skill, Spell Tag (Discovered Pokémon is knocked out if played this turn), Darkrai (a Spell Tag).
-- **Helpers:** Yveltal (strong: its Strike gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Ditto (Absol's Aftermath twice). Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
+- **How it plays:** raise every Dark Pokémon's Atk for the rest of the game, wherever it is. Dark Pokémon have little HP, so the Atk needs **many bodies**: the build also wants summons (Houndour and Houndoom's Zubat, Houndstone's Greavard, Hoopa's Alolan Rattata), which are Dark and carry the Atk.
+- **Ditto is still its scaling:** Absol's Aftermath twice.
+- **Absol's +6** (knocked out outside combat) only with Sturdy: Spiritomb, Spinda or Agatha's skill on a Sturdy Absol, or a Spell Tag Absol with Sturdy.
+- **Helpers:** Yveltal (strong: its Strike gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
 
 **Eternal**
 - **Core:** Alolan Rattata (many), Hoopa, Aegislash (Honedge line).
 - **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
-- **Helpers:** knocking out a Rattata outside combat: Spiritomb, Spinda (also gets a plain copy back), Agatha's skill. Ditto (Hoopa's Aftermath twice). Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Giratina when the field is full.
+- **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Giratina when the field is full.
 
 ## Steps
 

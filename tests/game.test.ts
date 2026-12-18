@@ -629,6 +629,36 @@ describe('the computer player', () => {
       if (!p.alive) break;
     }
   });
+  it('knocks out only Sturdy Pokémon outside combat (Spiritomb, Spell Tag, Agatha)', () => {
+    const { g } = newGame(5);
+    const p = g.players[1];
+    const bare = () => { p.shop = []; p.itemShop = []; p.gold = 0; p.pending = []; };
+    // Spiritomb waits while its only target would be gone for good…
+    bare(); p.board = []; p.hand = [];
+    const rattata = put(g, p, 'Alolan Rattata');
+    give(g, p, 'Spiritomb');
+    aiTurn(g, p);
+    expect(p.board.map(u => u.card)).toEqual(['Alolan Rattata']);
+    expect(p.board[0]).toBe(rattata);
+    // …and knocks out a Sturdy one, which comes back.
+    bare(); const gastly = put(g, p, 'Gastly');
+    aiTurn(g, p);
+    expect(p.board.some(u => u.card === 'Spiritomb')).toBe(true);
+    expect(p.board).toContain(gastly);
+    expect(p.board).toContain(rattata);
+    // A Spell Tag find waits a turn, unless it has Sturdy.
+    bare(); p.board = []; p.hand = [];
+    give(g, p, 'Absol').prog.doomed = g.turn;
+    aiTurn(g, p);
+    expect(p.board.length).toBe(0);
+    expect(g.handUnits(p).map(u => u.card)).toEqual(['Absol']);
+    // Agatha's skill skips a Pokémon without Sturdy.
+    bare(); p.hand = []; p.board = [];
+    put(g, p, 'Alolan Rattata');
+    p.skill = 'Agatha'; p.badge = 6; p.gold = 1;
+    aiTurn(g, p);
+    expect(p.board.map(u => u.card)).toEqual(['Alolan Rattata']);
+  });
   it('plays one whole game to a winner, conserving pool copies', () => {
     const g = playAiGame(new Game({ seed: 3, humans: 0 }));
     expect(g.phase).toBe('over');
