@@ -164,6 +164,9 @@ export class Game {
   /** A Pokémon on the field completed its Training, which stood at `was` before, and is about to get the reward. */
   onTrained?: (p: Player, u: Unit, was: number, goal: number) => void;
 
+  /** `into` is about to Incinerate this Mart Pokémon, which is still in its place. */
+  onIncinerate?: (p: Player, s: ShopSlot, into: Unit) => void;
+
   /** A Pokémon on the field just turned Shiny where it stands (Shiny Charm), and is about to get the stats. */
   onShiny?: (p: Player, u: Unit) => void;
 
@@ -522,7 +525,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onShiny = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onShiny = f.onIncinerate = undefined;
     return { g: f, p: fp };
   }
 
@@ -1561,6 +1564,7 @@ export class Game {
     const s = p.shop[i];
     if (!s || !p.board.includes(into)) return;
     const [a, h] = stat(s);
+    this.onIncinerate?.(p, s, into);
     p.shop[i] = null;
     this.pool[s.card]++;
     this.buffUnit(p, into, a, h);

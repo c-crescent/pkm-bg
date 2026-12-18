@@ -227,8 +227,11 @@ describe('Fire', () => {
     const c = put(g, p, 'Charmander');
     setShop(p, 'Sunkern');
     give(g, p, 'Numel');
+    const told: unknown[] = [];
+    g.onIncinerate = (_p, s, into) => { told.push([s.card, into.card, p.shop.includes(s)]); };
     playNamed(g, p, 'Numel', { target: c.uid });
     g.choose(0, 0);
+    expect(told).toEqual([['Sunkern', 'Charmander', true]]); // Still in the Mart, so the screen can show it burn.
     expect(stats(c)).toEqual([1 + 2 + 3, 3 + 2 + 3]); // Numel is Fire too, so Charmander also takes its Recoil
     expect(p.shop.filter(Boolean).length).toBe(0);
   });

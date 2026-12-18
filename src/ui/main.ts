@@ -686,7 +686,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -849,7 +849,7 @@ function noticeStats() {
     // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
     // A card still being dealt changes once it is in.
     const deal = combat ? undefined : dealt.get(id);
-    const siphon = combat ? null : siphonWait(id);
+    const siphon = combat ? null : siphonWait(id) ?? burnWait(id);
     const at = siphon !== null ? now + siphon : Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0) + lead), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
     const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp && splatted(id) }));
     bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
@@ -985,6 +985,91 @@ function paintTrained() {
 function holdTrained(ms: number) {
   for (const t of trained.values()) if (Date.now() - t.made < 100) { t.at += ms; t.made = 0; }
   paintTrained();
+}
+
+// ───────────────────────── Incinerate ─────────────────────────
+// A copy of the Mart card burns away from the bottom up, and its embers fly to the Pokémon that Incinerated it,
+// which flares as they go in. Several burn one after another; the stats come once the last has gone in.
+const BURN = 820, BURN_GAP = 380, EMBERS = 12, FED = 900;
+interface Burn { into: number; box: HTMLElement; from: { x: number; y: number; w: number }; at: number; made: number; fresh: boolean; anims: Animation[] }
+let burns: Burn[] = [];
+/** Set when Mart cards have burned: how long the row waits before it closes up, in ms. */
+let closing: number | null = null;
+/** How long the stats of a Pokémon wait for what it just Incinerated, or null if it hasn't. */
+function burnWait(id: string) {
+  const last = burns.filter(b => b.fresh && String(b.into) === id).pop();
+  return last ? last.at + FED - Date.now() : null;
+}
+
+/** Called while the page still shows the card in the Mart. */
+function noteBurn(slotId: number, into: Unit) {
+  if (ui.view !== 'recruit') return;
+  const from = liftCard(app.querySelector(`.field > .shop [data-deal="slot-${slotId}"]`), null);
+  if (!from) return;
+  const now = Date.now(), before = burns[burns.length - 1];
+  const start = now + Math.max(fallLead(), [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0);
+  const at = Math.max(start, before ? before.at + BURN_GAP : 0);
+  const { left, top } = from.ghost.style;
+  from.ghost.classList.remove('flying', 'iced');
+  from.ghost.style.left = from.ghost.style.top = ''; // The box has its place.
+  const ash = h('div', { class: 'ash' }, from.ghost);
+  const box = h('div', { class: 'burn', 'aria-hidden': 'true', style: `left:${left};top:${top};--w:${from.w}px` }, ash, h('i', { class: 'fire-line' }));
+  const time = { duration: BURN, delay: at - now, fill: 'both' as const };
+  const b: Burn = { into: into.uid, box, from: { x: from.x, y: from.y, w: from.w }, at, made: now, fresh: true, anims: [
+    ash.animate([{ maskPosition: '0 0', filter: 'none' }, { filter: 'sepia(.7) saturate(3) brightness(1.2)', offset: .35 }, { maskPosition: '0 100%', filter: 'sepia(1) saturate(2) brightness(.4)' }], time),
+    box.lastElementChild!.animate([{ backgroundPosition: '0 0' }, { backgroundPosition: '0 100%' }], time),
+  ] };
+  b.anims[0].onfinish = () => box.remove();
+  burns.push(b);
+  document.body.append(box);
+  closing = at + BURN * .8 - now;
+}
+
+/** Sends the embers of the latest burns, once the Pokémon they go to is drawn. */
+function sendEmbers() {
+  const now = Date.now();
+  for (const b of burns) {
+    if (!b.fresh) continue;
+    b.fresh = false;
+    const to = ui.view === 'recruit' ? spotOf(landingEl(b.into)) : null;
+    if (!to) continue;
+    const { x, y, w } = b.from, tall = w / .74;
+    for (let i = 0; i < EMBERS; i++) {
+      // They come off the burning edge as it climbs, spread over its width.
+      const t = i / (EMBERS - 1), sx = x + (((i * 5) % EMBERS) / (EMBERS - 1) - .5) * w * .8, sy = y + (.45 - t * .85) * tall, size = w * (.1 + (i % 3) * .035);
+      const dx = to.x - sx + ((i % 5) - 2) * w * .07, dy = to.y - sy, sway = (i % 2 ? 1 : -1) * w * .22;
+      const ember = h('i', { class: 'ember', 'aria-hidden': 'true', style: `left:${sx - size / 2}px;top:${sy - size / 2}px;width:${size}px;height:${size}px` });
+      document.body.append(ember);
+      const a = ember.animate([
+        { transform: 'scale(.2)', opacity: 0, easing: 'ease-out' },
+        { transform: `translate(${sway}px, ${-w * .18}px) scale(1.2)`, opacity: 1, offset: .35, easing: 'ease-in' },
+        { transform: `translate(${dx}px, ${dy}px) scale(.6)`, opacity: .9 },
+      ], { duration: 460, delay: b.at - now + 60 + t * (FED - 520), fill: 'both' });
+      a.onfinish = () => ember.remove();
+      b.anims.push(a);
+    }
+    const flare = h('i', { class: 'flare', 'aria-hidden': 'true', style: `left:${to.x - to.w}px;top:${to.y - to.w}px;width:${to.w * 2}px;height:${to.w * 2}px` });
+    document.body.append(flare);
+    const a = flare.animate([{ transform: 'scale(.4)', opacity: 0 }, { transform: 'scale(.85)', opacity: .9, offset: .4 }, { transform: 'scale(1.1)', opacity: 0 }], { duration: 420, delay: b.at - now + FED - 220, fill: 'both' });
+    a.onfinish = () => flare.remove();
+    b.anims.push(a);
+  }
+  burns = burns.filter(b => now < b.at + FED);
+}
+
+/** Puts off the ones the latest render started. Call before holdFalls, which puts off the rows too. */
+function holdBurns(ms: number) {
+  const now = Date.now(), late = burns.filter(b => now - b.made < 100);
+  for (const b of late) {
+    b.at += ms; b.made = 0;
+    for (const a of b.anims) a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
+  }
+  if (late.length && !falls.some(f => now - f.made < 100)) holdSlides(ms);
+}
+
+function endBurns() {
+  document.querySelectorAll('.burn, .ember, .flare').forEach(x => x.remove());
+  burns = []; closing = null;
 }
 
 // ───────────────────────── Shiny Charm ─────────────────────────
@@ -1281,8 +1366,11 @@ function holdFalls(ms: number) {
   if (!late.length) return;
   for (const f of late) { f.at += ms; f.next += ms; f.made = 0; faintAt(f); }
   for (const b of births.values()) if (b.at > now) b.at += ms;
-  for (const a of document.getAnimations()) if (a.id === 'slide') a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
+  holdSlides(ms);
   paintBirths();
+}
+function holdSlides(ms: number) {
+  for (const a of document.getAnimations()) if (a.id === 'slide') a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
 }
 
 function paintBirths() {
@@ -2099,7 +2187,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = [];
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; endBurns();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -2116,6 +2204,7 @@ function newGame() {
   };
   g().onTrained = (p, u, was, goal) => { if (p.human) noteTrained(u, was, goal); };
   g().onShiny = (p, u) => { if (p.human && !still()) shines.set(u.uid, { card: u.card, at: Date.now(), made: Date.now(), fresh: true }); };
+  g().onIncinerate = (p, s, into) => { if (p.human) noteBurn(s.id, into); };
   g().onGemsMoved = (p, from, to, n) => { const at = (x: Unit | ShopSlot): Landing => ('frozen' in x ? `slot-${x.id}` : x.uid); if (p.human) siphons.push({ from: at(from), to: at(to), n }); };
   g().onRecoil = (p, n, undone) => { if (p.human) noteRecoil(p, n, undone); };
   g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
@@ -2505,11 +2594,13 @@ function endTurn() {
   restShown = false;
   g().endShop(aiTurn);
   render();
-  if (restShown) setTimeout(startFight, REST_PAUSE); else startFight();
+  if (restShown) setTimeout(startFight, Math.max(REST_PAUSE, showLeft() + REST_BEAT)); else startFight();
 }
-/** Whether a Rest effect of yours triggered as the Mart phase ended, and how long it shows before the fight. */
+/** Whether a Rest effect of yours triggered as the Mart phase ended. The fight waits until all it caused has played, and a beat more. */
 let restShown = false;
-const REST_PAUSE = 900;
+const REST_PAUSE = 900, REST_BEAT = 250;
+/** How long until everything now playing on the page is over, in ms. What loops forever doesn't count. */
+const showLeft = () => Math.max(0, ...document.getAnimations().map(a => Number(a.effect?.getComputedTiming().endTime ?? 0) - Number(a.currentTime ?? 0)).filter(Number.isFinite));
 
 function startFight() {
   if (!g().rested) return;
@@ -2853,8 +2944,9 @@ function overScreen() {
 const AFTER_FIGHT = 1600;
 function render() {
   const old = measureFar();
-  const part = parting, spots = part === null ? null : rowSpots(); // Before the next screen is built, like the far cards.
-  parting = null;
+  const part = parting ?? closing, spots = part === null ? null : rowSpots(); // Before the next screen is built, like the far cards.
+  if (parting === null) for (const k of spots?.keys() ?? []) if (!k.startsWith('slot-')) spots!.delete(k); // Only the Mart's row closes up after a burn.
+  parting = closing = null;
   let view: HTMLElement;
   switch (ui.view) {
     case 'title': view = titleScreen(); break;
@@ -2863,7 +2955,7 @@ function render() {
     case 'combat': view = combatScreen(); break;
     default: view = overScreen();
   }
-  if (ui.view !== 'recruit') { letGo(); endCombos(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
+  if (ui.view !== 'recruit') { letGo(); endCombos(); endBurns(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
   const swapped = planTransition(view, old);
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
@@ -2873,6 +2965,7 @@ function render() {
   paintSendOuts();
   paintLights();
   sendSiphons();
+  sendEmbers();
   paintRecoil();
   noticeGains(swapped ? AFTER_FIGHT : 0);
   paintTrained();

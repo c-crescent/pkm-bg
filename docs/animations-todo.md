@@ -26,9 +26,9 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 ## 3. Hard: a new animation, or the card has already left the screen
 
 - [ ] **Runaway**: the bolt is lit after the Pokémon has left the field, so a copy of the card has to show it. *Kecleon, the Ballers, Sunflora, Celebi*
-- [ ] **Discard**: the card vanishes from the hand. *Sabrina*
+- [ ] **Discard**: the card vanishes from the hand. *Sabrina* (On hold: the user said on 2026-12-19 that Discard won't be in for a while.)
 - [x] **Knock-out in the Mart phase**: the Pokémon vanishes. Play the combat faint on a copy, with its Aftermath glow. *Spinda, Spiritomb, Agatha, Spell Tag*
-- [ ] **Incinerate**: the Mart card vanishes. It should burn up, with embers flying to the eater before its stats bump; several in a row play one after another. *Numel, Heatmor, Scovillain, Larvesta, Ho-Oh, Lava Cookie*
+- [x] **Incinerate**: the Mart card vanishes. It should burn up, with embers flying to the eater before its stats bump; several in a row play one after another. *Numel, Heatmor, Scovillain, Larvesta, Ho-Oh, Lava Cookie*
 - [ ] **Keyword gained or lost**: the edge art pops in or out (combat adds a purple ring). Each of the 7 keywords needs a way in and out. *Karen, Cloyster, Alomomola, Croconaw, Poké Toy, Assault Vest, Type: Null, Haunter, Silvally*
 - [ ] **Bouffalant's destroy** (combat): only a purple ring on the victim; nothing links the two.
 - [ ] **Trainer passives**: the skill tile never reacts. There is no hook, so each one has to report when it fires. *Erika, Lusamine, Gardenia, Flannery, Lana and others*
