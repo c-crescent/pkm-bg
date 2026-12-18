@@ -53,7 +53,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 3. **Murlocs are the Venomous tribe,** so Toxic belongs to Ground.
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that feed each tribe, all 11 of them.
 5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
-6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and money to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
+6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and the currency to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built): keep the 10 gold coins with a ₽ stamped on each, count "₽5 / 7", price chips "₽3", the card price badge stays a bare number, and "money" in UI text becomes ₽. Code names (`gold`, `moneyBar`) stay.
 
 ## Normal (draft)
@@ -104,7 +104,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
 | 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Consumes a Mart Pokémon. | The user's card |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
-| 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of money. | Malchezaar (T3) |
+| 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of ₽. | Malchezaar (T3) |
 | 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
 | 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
 | 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
@@ -116,7 +116,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
 | 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
-| 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of money. | The user's card |
+| 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | The user's card |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
@@ -146,7 +146,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
 | 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
 | 3 | Quaxwell | 2/3 | Strike: get a random Move. This uses a copy of it, on itself if it can. | Profound Thinker (T3) |
-| 3 | Relicanth | 2/2 | Move: gain 1 money. | Warden of Old (T3) |
+| 3 | Relicanth | 2/2 | Move: gain ₽1. | Warden of Old (T3) |
 | 4 | Feraligatr | 4/6 | Whenever you use a card on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a Move is used on this, get a new copy of it. | Zesty Shaker (T4) |
 | 4 | Delibird | 3/3 | Move: get a random Mart item that gives stats. | Rimescale Priestess (T4) |
@@ -190,7 +190,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
 | 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
-| 5 | Zarude | 3/6 | Training (spend 7 money): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
+| 5 | Zarude | 3/6 | Training (spend ₽7): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
 | 5 | Ferrothorn | 5/6 | Follow Me. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
 | 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
 | 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |
@@ -227,8 +227,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Machamp | 2/7 | Double Hit. Strike: use a Gem on each of your other Pokémon. | Bonker (T4) |
 | 4 | Gurdurr | 3/6 | Strike: get a random Choose One card. | Bramble Tunneler (T4) |
 | 4 | Lucario | 4/6 | Stalwart. Whenever a Gem is used on this, use a Gem on another friendly Pokémon. | Geomagus Roogug (T4) |
-| 4 | Throh | 4/4 | Debut: choose one: get a random Fighting Pokémon, or gain 1 maximum money. | Snare Trapper (T4) |
-| 4 | Iron Hands | 5/7 | Once per turn, after a Gem is used on this, gain 2 money. | Hired Ritualist (T4) |
+| 4 | Throh | 4/4 | Debut: choose one: get a random Fighting Pokémon, or your maximum ₽ goes up by 1. | Snare Trapper (T4) |
+| 4 | Iron Hands | 5/7 | Once per turn, after a Gem is used on this, gain ₽2. | Hired Ritualist (T4) |
 | 5 | Conkeldurr | 4/9 | Strike: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Refiner (T5) |
 | 5 | Primeape | 4/4 | Strike: use 4 Gems on this permanently. | Razorfen Vineweaver (T5) |
 | 5 | Okidogi | 3/3 | Aftermath: use 3 Gems on each of your Fighting Pokémon. | Three Lil' Quilboar (T5) |
