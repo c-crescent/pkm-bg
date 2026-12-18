@@ -77,6 +77,9 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .skill-name { font-weight: 700; margin-top: 8px; }
 
 /* ── Recruit layout ── */
+/* In play nothing is text to select: dragging across the table must never turn into a selection (or a native drag) that fights a card drag. */
+.recruit, .recruit * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.recruit img { -webkit-user-drag: none; }
 .recruit { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
 .main { flex: 1; display: grid; grid-template-columns: 210px 1fr; gap: 12px; padding: 12px; min-height: 0; }
 /* Three equal rows. The right column holds the shop controls, End turn (inside the board) and your status. */
