@@ -219,7 +219,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Riolu | 2/1 | Debut: get 2 Gems. | Razorfen Geomancer (T1) |
 | 2 | Machoke | 2/5 | Strike: get a Gem. | Roadboar (T2) |
 | 2 | Timburr | 2/3 | Debut: your Gems give an extra +1 HP for the rest of the game. | Moon-Bacon Jazzer (T2) |
-| 2 | Falinks | 2/2 | Aftermath: summon two 1/1 Fighting tokens with Follow Me, and use a Gem on each. | Glowgullet Warlord (T2) |
+| 2 | Mienshao | 2/2 | Aftermath: summon two Mienfoo, and use a Gem on each. | Glowgullet Warlord (T2) |
 | 3 | Mankey | 2/4 | Debut: choose one: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
 | 3 | Croagunk | 5/1 | Aftermath: your Gems give an extra +1 Atk for the rest of the game. | Prickly Piper (T3) |
 | 3 | Passimian | 1/4 | Rest: use a Gem on each adjacent Pokémon. | Bannerboar (T3) |
@@ -237,10 +237,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Toxicroak | 5/4 | Your Gems give twice their stats in combat. | Needling Crone (T6) |
 | 6 | Koraidon | 9/4 | Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
 
-**Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak. The rest don't evolve. Koraidon is Fighting's Dragon boss.
+**Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak; Mienfoo (token) → Mienshao. The rest don't evolve. Koraidon is Fighting's Dragon boss.
+
+**Token:** Mienfoo is a 1/1 Fighting token with Follow Me. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 
 **Open:**
-1. **Falinks' tokens** (Battlegrounds' 1/1 Quilboar with Taunt) need a Pokémon.
+1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Follow Me (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
 2. **"Choose One card"** (Gurdurr) needs a rule for which cards count: those whose text says "choose one".
 3. **Gem rules** from the type rework (a Gem gives +1/+1; Gems used in combat last that combat) wait for review against Battlegrounds.
 
