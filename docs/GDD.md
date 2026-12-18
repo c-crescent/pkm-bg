@@ -109,7 +109,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Mela** (Fire) | Active · 2g | *Starfire* | Take a card from the Mart. Recoil 2. | 8 |
 | **Nessa** (Water) | Active · 1g | *Nessa's Ambitions* | Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon. | 8 |
 | **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random Move (from a Pokémon at your badge or lower). | 8 |
-| **Erika** (Grass) | Passive | *Overgrowth* | Every time you buy 3 Grass Pokémon, get a Sunkern. | 8 |
+| **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 8 |
+| **Gardenia** (Grass) | Passive | *Solar Power* | After you buy 10 cards (Pokémon and items), get an Ogerpon. Once a game. | 8 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less. | 9 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 9 |
 | **Maylene** (Fighting) | Active · 0g | *Bulk Up* | Get a Gem. | 8 |
@@ -121,10 +122,11 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 7 |
 
 **Design notes:**
-- **Mix:** 8 active (Mela, Nessa, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 5 passive (Flannery, Lana, Erika, Karen, Rika), 1 start-of-game (Sonia).
+- **Mix:** 8 active (Mela, Nessa, Sabrina, Iono, Maylene, Skyla, Nemona, Cynthia), 6 passive (Flannery, Lana, Erika, Gardenia, Karen, Rika), 1 start-of-game (Sonia).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and 4 neutral ones, which also cover Normal: 14 in all. Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about Moves, not Mart items.
+- **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, after 10 cards bought, in the manner of Ragnaros's BUY, INSECT!; Mart buys count, cards gained any other way don't.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.

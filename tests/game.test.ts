@@ -548,7 +548,8 @@ describe('Normal', () => {
     for (const h of p.hand) {
       if (h.kind !== 'item') continue;
       const d = ITEMS.find(i => i.name === h.item)!;
-      expect(d.kind === 'Neutral' || d.type === 'Fire', h.item).toBe(true);
+      // Type items are gated by the lobby's types, not by the field (0.3).
+      expect(d.kind === 'Neutral' || (d.kind === 'Type' && g.rotation.includes(d.type!)), h.item).toBe(true);
     }
   });
 
@@ -691,6 +692,36 @@ describe('Lana', () => {
     const moves = p.hand.filter(h => h.kind === 'move');
     expect(moves.length).toBe(4);
     for (const m of moves) if (m.kind === 'move') expect(card(m.from).badge).toBeLessThanOrEqual(p.badge);
+  });
+});
+
+describe('Erika', () => {
+  it('Overgrowth: every 3 Grass Pokémon played take ₽3 off the next badge', () => {
+    const { g, p } = newGame(1, 'Erika');
+    p.badgeCost = 5;
+    for (const n of ['Bulbasaur', 'Charmander', 'Capsakid']) { give(g, p, n); playNamed(g, p, n); }
+    expect(p.badgeCost).toBe(5);
+    give(g, p, 'Sunkern'); playNamed(g, p, 'Sunkern');
+    expect(p.badgeCost).toBe(2);
+    expect(g.overgrowth(p)).toBe(0);
+  });
+});
+
+describe('Gardenia', () => {
+  it('Solar Power: after 10 cards bought, an Ogerpon, once', () => {
+    const { g, p } = newGame(1, 'Gardenia');
+    const buyOne = (k: number) => {
+      p.gold = 10; p.hand = [];
+      if (k % 2) { setShop(p, 'Charmander'); expect(g.buy(0, 0).ok).toBe(true); }
+      else { p.itemShop = [{ id: 900 + k, item: 'Potion', frozen: false }]; expect(g.buyItem(0, 0).ok).toBe(true); }
+    };
+    for (let k = 0; k < 9; k++) buyOne(k);
+    expect(g.solarPower(p)).toBe(9);
+    buyOne(9);
+    expect(g.handUnits(p).map(u => u.card)).toContain('Ogerpon');
+    expect(g.solarPower(p)).toBeNull();
+    for (let k = 10; k < 20; k++) buyOne(k);
+    expect(g.handUnits(p).map(u => u.card)).not.toContain('Ogerpon');
   });
 });
 

@@ -166,8 +166,20 @@ export class Game {
 
   log(p: Player, text: string) { p.log.push(`T${this.turn}: ${text}`); if (p.log.length > 200) p.log.shift(); }
 
-  /** Erika's Overgrowth: Grass Pokémon bought toward the next Sunkern. */
-  overgrowth(p: Player): number { return (p.counters.grassBought ?? 0) % RULES.overgrowthGrass; }
+  /** Erika's Overgrowth: Grass Pokémon played toward the next badge discount. */
+  overgrowth(p: Player): number { return (p.counters.grassPlayed ?? 0) % RULES.overgrowthGrass; }
+  /** Gardenia's Solar Power: cards bought toward Ogerpon, or null once she has it. */
+  solarPower(p: Player): number | null { return p.counters.solarDone ? null : p.counters.solarBought ?? 0; }
+
+  /** Gardenia: Pokémon and items bought count; at RULES.solarPowerBuys she gets an Ogerpon, once a game. */
+  private solarBuy(p: Player) {
+    if (p.skill !== 'Gardenia' || p.counters.solarDone) return;
+    p.counters.solarBought = (p.counters.solarBought ?? 0) + 1;
+    if (p.counters.solarBought < RULES.solarPowerBuys) return;
+    p.counters.solarDone = 1;
+    this.addCard(p, 'Ogerpon');
+    this.log(p, 'Solar Power: got an Ogerpon');
+  }
 
   extraTimes(p: Player, kind: ExtraKind): number {
     let n = 0;
@@ -584,10 +596,7 @@ export class Game {
     p.stats.pokemonBought++;
     this.log(p, `Bought ${s.card}`);
     this.emit(p, { type: 'buy', what: 'pokemon' });
-    if (p.skill === 'Erika' && isType(s.card, 'Grass')) {
-      p.counters.grassBought = (p.counters.grassBought ?? 0) + 1;
-      if (!this.overgrowth(p)) { this.addCard(p, 'Sunkern'); this.log(p, 'Overgrowth: got a Sunkern'); }
-    }
+    this.solarBuy(p);
     this.checkEvolutions(p);
     return ok;
   }
@@ -605,6 +614,7 @@ export class Game {
     p.stats.itemsBought++;
     this.log(p, `Bought ${s.item}`);
     this.emit(p, { type: 'buy', what: 'item' });
+    this.solarBuy(p);
     this.checkEvolutions(p);
     return ok;
   }
@@ -769,6 +779,13 @@ export class Game {
     // Spell Tag: a Pokémon it found is knocked out if you play it the turn you got it.
     if (u.prog.doomed === this.turn && p.board.includes(u)) { delete u.prog.doomed; this.knockOut(p, u); }
     this.emit(p, { type: 'play', unit: u });
+    if (p.skill === 'Erika' && isType(u.card, 'Grass')) {
+      p.counters.grassPlayed = (p.counters.grassPlayed ?? 0) + 1;
+      if (!this.overgrowth(p) && p.badge < 6) {
+        p.badgeCost = Math.max(0, p.badgeCost - RULES.overgrowthDiscount);
+        this.log(p, `Overgrowth: your next badge costs ₽${RULES.overgrowthDiscount} less`);
+      }
+    }
     this.checkEvolutions(p);
     return ok;
   }

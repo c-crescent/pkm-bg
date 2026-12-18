@@ -45,7 +45,17 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Overgrowth",
-  "text": "Every time you buy 3 Grass Pokémon, get a Sunkern.",
+  "text": "After every 3 Grass Pokémon you play, your next badge costs ₽3 less.",
+  "armor": 8,
+  "mvp": true
+ },
+ {
+  "name": "Gardenia",
+  "type": "Grass",
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Solar Power",
+  "text": "After you buy 10 cards (Pokémon and items), get an Ogerpon. Once a game.",
   "armor": 8,
   "mvp": true
  },

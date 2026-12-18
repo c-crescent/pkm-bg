@@ -1821,7 +1821,9 @@ function recruitScreen() {
       'Reroll ', price === 'recoil' ? h('span', { class: 'recoil' }, '−1 HP') : price === 'free' ? h('span', { class: 'free' }, 'Free') : coin(RULES.rerollCost)),
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
+  const solar = game.solarPower(p);
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
+    : p.skill === 'Gardenia' && solar !== null ? `${solar}/${RULES.solarPowerBuys}`
     : p.skill === 'Flannery' && !game.flameOpen(p) ? `${game.flameDealt(p)}/${RULES.flameChargeDamage}`
     : p.skill === 'Nessa' && !game.ambitionOpen(p) ? `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk` : null;
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
