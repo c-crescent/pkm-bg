@@ -10,7 +10,7 @@
   --good: #4cc27a;
   --bad: #e0556a;
   --t-Fire: #f08030; --t-Water: #6890f0; --t-Grass: #78c850; --t-Psychic: #f85888; --t-Fighting: #c03028;
-  --t-Dark: #705848; --t-Normal: #a8a878; --t-Dragon: #7038f8; --t-Flying: #a890f0; --t-Ground: #e0c068; --t-Electric: #f8d030;
+  --t-Dark: #705848; --t-Normal: #a8a878; --t-Dragon: #7038f8; --t-Flying: #a890f0; --t-Ground: #e0c068; --t-Electric: #f8d030; --t-Steel: #b8b8d0; --t-Bug: #a8b820;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: radial-gradient(circle at 50% 0%, #1d2440, var(--bg) 60%); color: var(--text); font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
@@ -213,14 +213,17 @@ h1, h2, h3, h4 { margin: .3em 0; }
 @keyframes heart-level { from { clip-path: inset(calc((1 - var(--was)) * 92%) 0 0); } }
 
 /* ── Backdrops: what fills a card behind its art. --bd is the drawing (backdrops.ts), --wash a tint over it ── */
-.bd { --wash: linear-gradient(transparent, transparent); --floor: linear-gradient(transparent, transparent);
+.bd { --wash: linear-gradient(transparent, transparent);
   --glow: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--tc) 58%, #10131f), color-mix(in srgb, var(--tc) 24%, #10131f) 90%);
-  background: var(--wash), var(--bd, none) center / 100% 100% no-repeat, var(--floor), var(--glow); }
+  background: var(--wash), var(--bd, none) center / 100% 100% no-repeat, var(--glow); }
 .bd.spell { --glow: radial-gradient(circle, color-mix(in srgb, var(--tc) 78%, #fff), color-mix(in srgb, var(--tc) 42%, #10131f) 46%, color-mix(in srgb, var(--tc) 16%, #0c0e17) 85%); }
-.bd:is(.floor-Fire, .floor-Water, .floor-Grass, .floor-Psychic, .floor-Fighting, .floor-Dark, .floor-Normal, .floor-Dragon, .floor-Flying, .floor-Ground, .floor-Electric) { --floor: linear-gradient(transparent 55%, color-mix(in srgb, var(--tc2) 60%, transparent)); }
-.floor-Fire { --tc2: var(--t-Fire); } .floor-Water { --tc2: var(--t-Water); } .floor-Grass { --tc2: var(--t-Grass); } .floor-Psychic { --tc2: var(--t-Psychic); }
-.floor-Fighting { --tc2: var(--t-Fighting); } .floor-Dark { --tc2: var(--t-Dark); } .floor-Normal { --tc2: var(--t-Normal); } .floor-Dragon { --tc2: var(--t-Dragon); }
-.floor-Flying { --tc2: var(--t-Flying); } .floor-Ground { --tc2: var(--t-Ground); } .floor-Electric { --tc2: var(--t-Electric); }
+/* Two types split the card along the seam in backdrops.ts (62% across at the top, 38% at the bottom). */
+.bd.dual { --glow: radial-gradient(circle at 50% 42%, transparent 30%, #10131f8c 95%),
+  linear-gradient(100deg, color-mix(in srgb, var(--tc) 58%, #10131f) 46%, color-mix(in srgb, var(--tc2) 58%, #10131f) 54%); }
+.tc2-Fire { --tc2: var(--t-Fire); } .tc2-Water { --tc2: var(--t-Water); } .tc2-Grass { --tc2: var(--t-Grass); } .tc2-Psychic { --tc2: var(--t-Psychic); }
+.tc2-Fighting { --tc2: var(--t-Fighting); } .tc2-Dark { --tc2: var(--t-Dark); } .tc2-Normal { --tc2: var(--t-Normal); } .tc2-Dragon { --tc2: var(--t-Dragon); }
+.tc2-Flying { --tc2: var(--t-Flying); } .tc2-Ground { --tc2: var(--t-Ground); } .tc2-Electric { --tc2: var(--t-Electric); }
+.tc2-Steel { --tc2: var(--t-Steel); } .tc2-Bug { --tc2: var(--t-Bug); }
 .spell-Neutral { --tc: #8f9ab5; } .spell-Evolution { --tc: #d9b84a; } .spell-Gem { --tc: #b9bce0; }
 .wrap-1 { --tc: #8d99ae; } .wrap-2 { --tc: #c9773a; } .wrap-3 { --tc: #25a25a; } .wrap-4 { --tc: #2b86e8; } .wrap-5 { --tc: #9346e0; } .wrap-6 { --tc: #eaa400; }
 .bd.special { --wash: linear-gradient(160deg, #d94dff80, #7a1fa030 45%, #d94dff4d); }
@@ -278,7 +281,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .cost.recoil-cost { background: radial-gradient(circle at 35% 30%, #ffb3bd, #e2475c 50%, #8f1d2c); border-color: #5a0d18; color: #fff; }
 .prog { position: absolute; top: 2px; right: 4px; font-size: calc(var(--w) * .12); background: #000a; border-radius: 6px; padding: 0 4px; color: #ffd76a; }
 @media (hover: hover) {
-  .card.bd:hover { background-size: auto, 114% 114%, auto, auto; } /* The scene leans in. */
+  .card.bd:hover { background-size: auto, 114% 114%, auto; } /* The scene leans in. */
   .card:not(.empty):hover { transform: translateY(-3px); box-shadow: 0 6px 18px #000a; }
 }
 
@@ -381,10 +384,10 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 
 .tb-Fire { --tc: var(--t-Fire); } .tb-Water { --tc: var(--t-Water); } .tb-Grass { --tc: var(--t-Grass); } .tb-Psychic { --tc: var(--t-Psychic); }
 .tb-Fighting { --tc: var(--t-Fighting); } .tb-Dark { --tc: #9a7c66; } .tb-Normal { --tc: var(--t-Normal); } .tb-Dragon { --tc: var(--t-Dragon); }
-.tb-Flying { --tc: var(--t-Flying); } .tb-Ground { --tc: var(--t-Ground); } .tb-Electric { --tc: var(--t-Electric); }
+.tb-Flying { --tc: var(--t-Flying); } .tb-Ground { --tc: var(--t-Ground); } .tb-Electric { --tc: var(--t-Electric); } .tb-Steel { --tc: var(--t-Steel); } .tb-Bug { --tc: var(--t-Bug); }
 .t-Fire { --c: var(--t-Fire); } .t-Water { --c: var(--t-Water); } .t-Grass { --c: var(--t-Grass); } .t-Psychic { --c: var(--t-Psychic); }
 .t-Fighting { --c: var(--t-Fighting); } .t-Dark { --c: var(--t-Dark); } .t-Normal { --c: var(--t-Normal); } .t-Dragon { --c: var(--t-Dragon); }
-.t-Flying { --c: var(--t-Flying); } .t-Ground { --c: var(--t-Ground); } .t-Electric { --c: var(--t-Electric); }
+.t-Flying { --c: var(--t-Flying); } .t-Ground { --c: var(--t-Ground); } .t-Electric { --c: var(--t-Electric); } .t-Steel { --c: var(--t-Steel); } .t-Bug { --c: var(--t-Bug); }
 
 /* ── Side panels ── */
 .lobby { flex: 1; min-height: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; overflow: auto; }

@@ -1,6 +1,6 @@
 /**
- * Backdrops: the pattern that fills a card behind its art. Pokémon stand in a scene of their first type,
- * over a floor in the color of their second; spells float in a pattern. Each is drawn once, in white and
+ * Backdrops: the pattern that fills a card behind its art. Pokémon stand in a scene of their type; two types
+ * split the card along a slanted seam, each with its own scene and color; spells float in a pattern. Each is drawn once, in white and
  * black only, so the card's --tc shows through, and every card picks its own from its type or kind.
  * A type without a scene here gets the plain glow. style.css (.bd) lays out the layers.
  */
@@ -30,6 +30,14 @@ export const SCENES: Partial<Record<PType, string>> = {
   Dragon: `<g fill="none" stroke="#fff" stroke-width="2" opacity=".24">${times(7, r => times(6, i => `<path d="M${i * 20 - (r % 2 ? 10 : 0)} ${r * 20}q0 16 10 18 10-2 10-18"/>`))}</g>`,
   /** Mesas under a low sun. */
   Ground: '<circle cx="76" cy="34" r="13" fill="#fff" opacity=".35"/><path fill="#000" opacity=".2" d="M0 135V84h8l4-14h20l5 14h12l4 12h16l4-20h18l4 20h5v39z"/><g fill="#fff"><path opacity=".13" d="M0 135v-26q28-12 54 0t46-4v30z"/><path opacity=".15" d="M0 135v-12q22-8 48 0t52-2v14z"/></g>',
+  /** Clouds and gusts. */
+  Flying: '<g fill="#fff"><path opacity=".2" d="M58 44q0-9 9-9 3-8 12-7 7-6 14 1 9 0 9 9v6H58z"/><path opacity=".16" d="M-2 76q0-8 8-8 3-7 11-6 6-5 13 1 8 0 8 8v5H-2z"/><path opacity=".15" d="M0 135v-26q8-9 19-4 6-11 19-6 10-9 22-1 12-7 19 3 12-2 21 8v26z"/></g><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".4"><path d="M6 30h36q8 0 8-7t-7-7-6 6"/><path d="M52 70h36q7 0 7 6t-6 6-6-5"/><path d="M60 96h26M10 94h20"/></g>',
+  /** Riveted plates. */
+  Steel: '<g fill="none" stroke="#fff" stroke-width="2" opacity=".22"><path d="M0 34H100M0 78H100M0 118H100M34 0V34M70 34V78M26 78V118M64 118V135"/></g><g fill="#fff" opacity=".3">' + times(8, i => `<circle cx="${[6, 28, 40, 64, 6, 94, 32, 58][i]}" cy="${[28, 28, 40, 40, 72, 84, 112, 124][i]}" r="2"/>`) + '</g><path fill="#fff" opacity=".1" d="M0 0L100 0 100 20 0 60z"/>',
+  /** Honeycomb. */
+  Bug: `<g fill="none" stroke="#fff" stroke-width="2" opacity=".22">${times(8, r => times(5, i => `<path d="M${i * 24 + (r % 2 ? 12 : 0)} ${r * 20 - 6}l10 6v12l-10 6-10-6v-12z"/>`))}</g>`,
+  /** Bolts and sparks. */
+  Electric: '<g fill="#fff"><path opacity=".2" d="M62-4L30 64h20l-16 75 44-88H56l20-55z"/><path opacity=".3" d="M14 20l-6 14h5l-4 13 11-17h-5l5-10zM88 78l-6 14h5l-4 13 11-17h-5l5-10z"/></g>',
 };
 
 /** One small symbol per type, 20 across and centered on 0,0, for the ring behind its items. */
@@ -71,16 +79,25 @@ const SPELLS: Record<Spell, string> = {
   Present: rays(12, 75) + `<g opacity=".7">${CONFETTI.map(([x, y, turn], i) => `<rect x="${x}" y="${y}" width="6" height="3.5" rx="1" fill="${['#ffd76a', '#fff', '#ff8d92'][i % 3]}" transform="rotate(${turn} ${x} ${y})"/>`).join('')}</g>`,
 };
 
-/** The classes that give a Pokémon's card its scene. */
-export const sceneClass = ([first, second]: readonly PType[]) => `bd bd-${first} ${second ? `floor-${second}` : ''}`;
+/** The classes that give a Pokémon's card its scene: one type's fills the card, two types split it. */
+export const sceneClass = ([first, second]: readonly PType[]) => (second ? `bd dual bd-${first}-${second} tc2-${second}` : `bd bd-${first}`);
+
+/** The slanted seam two types share: the first type keeps the left, the second the right. style.css
+ *  (.bd.dual) splits the color along the same line. */
+const SEAM = { top: 62, bottom: 38 };
+const dual = (a: string, b: string) => `<defs><clipPath id="l"><path d="M0 0H${SEAM.top}L${SEAM.bottom} 135H0z"/></clipPath><clipPath id="r"><path d="M${SEAM.top} 0H100V135H${SEAM.bottom}z"/></clipPath></defs>`
+  + `<g clip-path="url(#l)">${a}</g><g clip-path="url(#r)">${b}</g><path d="M${SEAM.top} 0L${SEAM.bottom} 135" stroke="#fff" stroke-width="1.2" opacity=".35"/>`;
 /** The classes that give a spell's card its pattern: an item's by its type, any other's by its kind. */
 export const spellClass = (of: Spell | PType) => `bd spell spell-${of}`;
 
 const rule = (cls: string, body: string) => `.${cls}{--bd:url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 135">${body}</svg>`)}")}`;
 /** One rule per backdrop, so each drawing is in the page once however many cards use it. */
-export function backdropCss(): string {
+export function backdropCss(pairs: readonly (readonly PType[])[] = []): string {
+  const seen = new Set<string>();
   return [
     ...Object.entries(SCENES).map(([t, body]) => rule(`bd-${t}`, body)),
+    ...pairs.filter(([a, b]) => b && !seen.has(`${a}-${b}`) && seen.add(`${a}-${b}`))
+      .map(([a, b]) => rule(`bd-${a}-${b}`, dual(SCENES[a] ?? '', SCENES[b] ?? ''))),
     ...Object.entries(SYMBOLS).map(([t, d]) => rule(`spell-${t}`, charm(d))),
     ...Object.entries(SPELLS).map(([k, body]) => rule(`spell-${k}`, body)),
   ].join('\n');

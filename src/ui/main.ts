@@ -46,7 +46,7 @@ type Detail =
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
-document.head.append(h('style', {}, backdropCss(), statCss()));
+document.head.append(h('style', {}, backdropCss(CARDS.map(c => c.types)), statCss()));
 const app = document.getElementById('app')!;
 const ui = {
   view: 'title' as View,
