@@ -1559,9 +1559,17 @@ const RULES_TEXT = [
   'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (₽1). Hover any card to read it.',
 ];
 
+/** The nine trainers on the menu: drawn at random from those with art, and kept until a game starts, so typing a name doesn't reshuffle them. */
+let menuLineup: typeof TRAINERS | null = null;
+function drawLineup() {
+  const pool = TRAINERS.filter(t => trainerArt('portraits', t.name));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  return pool.slice(0, 9);
+}
+
 function titleScreen() {
-  // The trainers with art stand side by side; the middle one leads until another is pointed at.
-  const lineup = TRAINERS.filter(t => trainerArt('portraits', t.name));
+  // The trainers stand side by side; the middle one leads until another is pointed at.
+  const lineup = (menuLineup ??= drawLineup());
   const lead = Math.floor((lineup.length - 1) / 2);
   return h('div', { class: 'screen title' },
     h('header', {},
@@ -1604,6 +1612,7 @@ function howToModal() {
 }
 
 function newGame() {
+  menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
   sendOuts.clear(); lights.clear();
   ui.arrived.clear(); ui.seen.clear();
