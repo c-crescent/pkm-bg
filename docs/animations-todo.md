@@ -20,7 +20,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 - [x] **Recoil**: HP or armor just changes. Reuse the hit from a lost fight, plus a cue when it is negated. *Charmander, Charizard, Torkoal, Charmeleon rerolls, Volcanion, Explorer Kit, Mela; negated by Vulpix, Ninetales*
 - [x] **₽ and armor gained**: coins only animate when spent. *Pearl, Relic Coin, Iron Hands, Cynthia, Max Repel*
 - [x] **Training completed**: the counter disappears. Needs a hook in `Game.emit`; in combat only the purple ring shows. *Munchlax, Chatot, Smeargle, Zarude*
-- [ ] **Choose One**: the choice opens but the card doesn't react. It has no emblem, so it needs a cue of its own. *Farfetch'd, Mankey, Hawlucha, Throh*
+- [x] **Choose One**: the choice opens but the card doesn't react. It has no emblem, so it needs a cue of its own. *Farfetch'd, Mankey, Hawlucha, Throh*
 - [ ] **Shiny Charm**: stats bump, but there is no Shiny flash.
 
 ## 3. Hard: a new animation, or the card has already left the screen

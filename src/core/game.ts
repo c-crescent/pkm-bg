@@ -981,7 +981,7 @@ export class Game {
     try {
       const c = this.ctx(p, t ?? p.board[0] ?? this.newUnit(h.from), 1);
       // A TM's choice comes from the card that taught it, not the Pokémon it runs on.
-      c.choose = (title, options, then) => { p.pending.push({ kind: 'option', title, card: h.from, options, resolve: then }); };
+      c.choose = this.asker(p, h.from);
       for (let i = 0; i <= (t ? this.extraTimes(p, 'use') : 0); i++) mv.apply(c, t, h.m, h.lvl ?? 0);
     } finally {
       this.keepMove = false;
@@ -1008,15 +1008,19 @@ export class Game {
   }
 
   // ───────────────────────── items ─────────────────────────
-  /** An item left the hand for its effect. Evolution items count too. Gem Day is not a Mart item
-   *  (Battlegrounds' Gem Day is no Tavern spell); Pearl is (Tavern Coin is one). */
-  private noteItem(p: Player, target?: Unit, item?: string) {
+  /** An item left the hand for its effect. Evolution items count too. */
+  private noteItem(p: Player, target?: Unit) {
     p.turn.items = (p.turn.items ?? 0) + 1;
     this.usedFromHand(p, target);
-    if (item !== 'Gem Day') this.emit(p, { type: 'itemUsed' });
+    this.emit(p, { type: 'itemUsed' });
   }
 
   /** The effect context for an item: its stats get the player's extra, and double on a targeted Druddigon. */
+  /** Puts a Choose One to the player. `uid` is the Pokémon that asks, if one does. */
+  private asker(p: Player, from: string, uid?: number): Ctx['choose'] {
+    return (title, options, then) => { p.pending.push({ kind: 'option', title, card: from, uid, options: options.map(o => o.text), art: options.map(o => o.art), resolve: then }); };
+  }
+
   private itemCtx(p: Player, pseudo: Unit): Ctx {
     const c = this.ctx(p, pseudo, 1), plain = { buff: c.buff, buffShop: c.buffShop, martBuff: c.martBuff, shopBuff: c.shopBuff };
     const [a, h] = p.itemBonus;
@@ -1135,7 +1139,7 @@ export class Game {
     } finally {
       this.args = {};
     }
-    if (p.alive) this.noteItem(p, target, h.item);
+    if (p.alive) this.noteItem(p, target);
     if (!p.alive) return ok;
     this.checkEvolutions(p);
     return ok;
@@ -1153,6 +1157,7 @@ export class Game {
   private runItem(p: Player, name: string, target: Unit | undefined) {
     const fx = ITEM_FX[name];
     const c = this.itemCtx(p, this.pseudoUnit());
+    c.choose = this.asker(p, name);
     const [ba, bh] = p.itemBonus;
     const types = target ? card(target.card).types : [];
     switch (name) {
@@ -1210,7 +1215,10 @@ export class Game {
         break;
       }
       case 'Quick Claw':
-        c.choose('Quick Claw', ['Give your Pokémon +2/+2', 'At the start of your next turn, give your Pokémon +2/+2 twice'], i => {
+        c.choose('Quick Claw', [
+          { text: 'Give your Pokémon +2/+2', art: { of: 'field', stats: [2, 2] } },
+          { text: 'At the start of your next turn, give your Pokémon +2/+2 twice', art: { of: 'field', stats: [2, 2], times: 2, later: true } },
+        ], i => {
           if (i) p.later.push({ kind: 'quickClaw', atk: 2 + ba, hp: 2 + bh });
           else c.buff(c.friends(), 2, 2);
         });
@@ -1288,7 +1296,7 @@ export class Game {
       }
       case 'Max Repel': p.armor = 5; break;
       case 'Mystery Gift':
-        c.choose('Mystery Gift', ['Discover a Pokémon of your badge', 'Discover a Mart item of your badge'], i => {
+        c.choose('Mystery Gift', [{ text: 'Discover a Pokémon of your badge', art: { of: 'pokemon' } }, { text: 'Discover a Mart item of your badge', art: { of: 'items' } }], i => {
           if (!i) return this.discover(p, 'pokemon', { badge: p.badge }, 'Mystery Gift: Discover a Pokémon');
           // Never itself (Mystery Gift is Badge 5, so at Badge 5 it would be one of its own options).
           const names = this.martItems(p, false, true).filter(n => n !== 'Mystery Gift');
@@ -1307,7 +1315,7 @@ export class Game {
       case 'Premier Ball': this.discoverByTrigger(p, 'debut', 'Premier Ball: Discover a Debut Pokémon'); break;
       case 'Enigma Berry': {
         const uid = target!.uid;
-        c.choose('Enigma Berry', ['Give it +6/+6 twice', 'Give your Pokémon +2/+2'], i => {
+        c.choose('Enigma Berry', [{ text: 'Give it +6/+6 twice', art: { of: 'target', uid, stats: [6, 6], times: 2 } }, { text: 'Give your Pokémon +2/+2', art: { of: 'field', stats: [2, 2] } }], i => {
           if (i) c.buff(c.friends(), 2, 2);
           else this.buffAnywhere(p, uid, 2 * (6 + ba), 2 * (6 + bh));
         });
@@ -2016,7 +2024,7 @@ export class Game {
       incinerate: (into, how = 'ask') => (how === 'mostHp' ? g.incinerateMostHp(p, into as Unit) : how === 'random' ? g.incinerateRandom(p, into as Unit) : g.askIncinerate(p, into as Unit)),
       knockOut: u => { if (u) g.knockOut(p, u as Unit); },
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
-      choose: (title, options, then) => { p.pending.push({ kind: 'option', title, card: self.card, options, resolve: then }); },
+      choose: g.asker(p, self.card, self.uid),
       addItem: n => { g.addToHand(p, { kind: 'item', item: n, id: g.newId() }); },
       addCard: n => g.addCard(p, n),
       addMove: n => { g.addToHand(p, { kind: 'move', from: n, m: 1, id: g.newId() }); },

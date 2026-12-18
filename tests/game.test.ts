@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
-import { CARDS, ITEMS, RULES, SHOP_CARDS, card } from '../src/core/data';
-import { teaPicks } from '../src/core/effects';
+import { CARDS, ITEMS, RULES, SHOP_CARDS, card, isCard } from '../src/core/data';
+import { CARD_FX, CHOOSE_ONE_ITEMS, ITEM_FX, teaPicks } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
 import { lastingEffects } from '../src/core/lasting';
+import { GEM, itemRemote } from '../src/ui/sprites';
 import { newGame, put, settle, stats, use } from './helpers';
 
 /** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
@@ -664,14 +665,15 @@ describe('Normal', () => {
     expect(teaPicks([['Fire'], ['Fire'], ['Grass', 'Normal']])).toHaveLength(2);
     expect(teaPicks([])).toEqual([]);
   });
-  it('Pearl counts as a Mart item; Gem Day does not', () => {
+  it('Pearl and Gem Day count as Mart items', () => {
     const { g, p } = newGame();
     const c = put(g, p, 'Charizard');
     use(g, p, 'Pearl');
     expect(stats(c)).toEqual([5 + 1, 5 + 1]);
     use(g, p, 'Gem Day');
     settle(g);
-    expect(stats(c)).toEqual([5 + 1, 5 + 1]);
+    expect(stats(c)).toEqual([5 + 2, 5 + 2]);
+    expect(p.gemBonus).toEqual([1, 0]); // Arm Day
   });
   it('type-support cards only appear when their type is in the lobby', () => {
     const g = new Game({ seed: 1, humans: 1 });
@@ -1494,4 +1496,25 @@ describe("Chatot's Training", () => {
     expect(stats(chatot)).toEqual([kept[0] + 2, kept[1] + 1]);
     expect(stats(riolu)).toEqual([other[0] + 2, other[1] + 1]);
   });
+});
+
+describe('Choose One pictures', () => {
+  const cards = [...CARDS.filter(c => CARD_FX[c.name]?.chooseOne).map(c => c.name), 'Lapras', ...CHOOSE_ONE_ITEMS];
+  it.each(cards)('%s has a different picture on each option', name => {
+    const { g, p } = newGame();
+    p.badge = 6; p.gold = 9;
+    const t = put(g, p, 'Riolu');
+    p.hand = [name === 'Lapras' ? { kind: 'move', from: name, m: 1, id: g.newId() } : isCard(name) ? { kind: 'unit', unit: g.newUnit(name) } : { kind: 'item', item: name, id: g.newId() }];
+    expect(g.play(0, 0, ITEM_FX[name]?.target ? { target: t.uid } : {}).ok).toBe(true);
+    const pd = p.pending[0];
+    if (pd?.kind !== 'option' || !pd.art) throw new Error('no pictures');
+    expect(pd.art).toHaveLength(pd.options.length);
+    expect(new Set(pd.art.map(a => JSON.stringify(a))).size).toBe(pd.options.length);
+    expect(pd.card).toBe(name);
+    expect(pd.uid).toBe(CARD_FX[name]?.chooseOne ? p.board[1].uid : undefined);
+  });
+});
+
+it('no item looks like a Gem', () => {
+  expect(ITEMS.filter(i => itemRemote(i.name)[0] === itemRemote(GEM)[0]).map(i => i.name)).toEqual([]);
 });

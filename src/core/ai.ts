@@ -299,7 +299,7 @@ function itemScore(g: Game, p: Player, name: string): number {
     'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
     'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
     'Exp. Candy XL': n * 8, 'Cell Battery': of('Electric') * 6, 'Shiny Charm': 22, 'Poké Flute': 3,
-    'Gem Day': 5,
+    'Gem Day': of('Fighting') ? 5 : 1,
   };
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
   const top = planOf(g, p);

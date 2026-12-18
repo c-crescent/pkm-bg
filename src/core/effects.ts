@@ -4,7 +4,7 @@
  * effects that need combat (attacks) do nothing, and stat gains and summoned Pokémon are permanent (items.md §1).
  * The cards and their rules are in docs/types-bg.md.
  */
-import type { Keyword, PType, Taught } from './types';
+import type { Choice, Keyword, PType, Taught } from './types';
 import { card } from './data';
 import type { Rng } from './rng';
 
@@ -108,7 +108,7 @@ export interface Ctx {
   /** Recruit: knocks out a friendly Pokémon for good. Its Aftermath triggers. */
   knockOut(u: FxUnit | undefined): void;
   discover(kind: 'pokemon' | 'item', filter: Filter, title: string, then?: (name: string) => void): void;
-  choose(title: string, options: string[], then: (choice: number) => void): void;
+  choose(title: string, options: Choice[], then: (choice: number) => void): void;
   addItem(name: string): void;
   addCard(name: string): void;
   /** A TM card from this Pokémon to the hand. */
@@ -295,7 +295,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Zangoose: { kw: ['poisonous'] },
   Komala: {}, // Sells for ₽5 (₽10 Shiny) after a lost combat: see Game.sellGold.
   Snorlax: { debut: getItem('Poké Doll', 2) },
-  "Farfetch'd": { chooseOne: c => c.choose("Farfetch'd: your Mart items give an extra", [`+${2 * c.m} Atk`, `+${2 * c.m} HP`], i => (i ? c.itemBonus(0, 2 * c.m) : c.itemBonus(2 * c.m, 0))) },
+  "Farfetch'd": { chooseOne: c => c.choose("Farfetch'd: your Mart items give an extra", [{ text: `+${2 * c.m} Atk`, art: { of: 'items', stats: [2 * c.m, 0] } }, { text: `+${2 * c.m} HP`, art: { of: 'items', stats: [0, 2 * c.m] } }], i => (i ? c.itemBonus(0, 2 * c.m) : c.itemBonus(2 * c.m, 0))) },
   Kangaskhan: { retaliateN: 3, retaliate: c => c.buffPerm(c.adjacent(c.self), 2 * c.m, 2 * c.m) },
   Spinda: {
     target: (c, u) => c.is(u, 'Dark') && u.uid !== c.self.uid,
@@ -389,7 +389,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Delibird: { move: unaimed('Bestow', n => (n > 1 ? 'Get 2 random Mart items that give stats.' : 'Get a random Mart item that gives stats.'), (c, _t, n) => c.randomItem(n, true)) },
   Lapras: {
     move: unaimed('Helping Hand', n => `Choose One: give your Pokémon +${4 * n} Atk, or +${4 * n} HP, until your next turn.`,
-      (c, _t, n) => c.choose('Helping Hand: give your Pokémon', [`+${4 * n} Atk`, `+${4 * n} HP`], i => c.tempBuff(c.friends(), i ? 0 : 4 * n, i ? 4 * n : 0))),
+      (c, _t, n) => c.choose('Helping Hand: give your Pokémon', [{ text: `+${4 * n} Atk`, art: { of: 'field', stats: [4 * n, 0] } }, { text: `+${4 * n} HP`, art: { of: 'field', stats: [0, 4 * n] } }], i => c.tempBuff(c.friends(), i ? 0 : 4 * n, i ? 4 * n : 0))),
   },
   Alomomola: {
     move: aimed('Aqua Ring', n => `Give a Pokémon +${2 * n}/+${2 * n} until your next turn. If it's a Water Pokémon, also give it Sturdy.`,
@@ -455,10 +455,10 @@ export const CARD_FX: Record<string, CardFx> = {
   Machoke: { strike: c => c.gems(c.m) },
   Timburr: { debut: gemPower(0, 1) },
   Mienshao: { aftermath: c => times(2, () => { const u = c.summon('Mienfoo'); if (u) c.useGem(u); }) },
-  Mankey: { chooseOne: c => c.choose('Mankey: choose one', [`Your Gems give an extra +${c.m}/+${c.m}`, `Get ${4 * c.m} Gems`], i => (i ? c.gems(4 * c.m) : c.gemBonus(c.m, c.m))) },
+  Mankey: { chooseOne: c => c.choose('Mankey: choose one', [{ text: `Your Gems give an extra +${c.m}/+${c.m}`, art: { of: 'gem', stats: [c.m, c.m] } }, { text: `Get ${4 * c.m} Gems`, art: { of: 'gem', times: 4 * c.m } }], i => (i ? c.gems(4 * c.m) : c.gemBonus(c.m, c.m))) },
   Croagunk: { aftermath: gemPower(1, 0) },
   Passimian: { rest: getItem('Gem Day') },
-  Hawlucha: { chooseOne: c => c.choose('Hawlucha: choose one', [`Your next ${2 * c.m} rerolls are free`, `Get ${3 * c.m} Gems`], i => (i ? c.gems(3 * c.m) : c.counter('freeRerolls', 2 * c.m))) },
+  Hawlucha: { chooseOne: c => c.choose('Hawlucha: choose one', [{ text: `Your next ${2 * c.m} rerolls are free`, art: { of: 'reroll', times: 2 * c.m } }, { text: `Get ${3 * c.m} Gems`, art: { of: 'gem', times: 3 * c.m } }], i => (i ? c.gems(3 * c.m) : c.counter('freeRerolls', 2 * c.m))) },
   Machamp: { kw: ['doubleAttack'], strike: gemsOn(1, c => c.others()) },
   Gurdurr: {
     strike: c => times(c.m, () => {
@@ -472,7 +472,7 @@ export const CARD_FX: Record<string, CardFx> = {
     kw: ['shield'],
     on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && !ev.fromLucario) times(c.m, () => c.useGem(c.random(c.others()), { fromLucario: true })); } },
   },
-  Throh: { chooseOne: c => c.choose('Throh: choose one', ['Get a random Fighting Pokémon', `Your maximum ₽ goes up by ${c.m}`], i => (i ? c.maxGold(c.m) : times(c.m, () => c.randomPokemon('Fighting')))) },
+  Throh: { chooseOne: c => c.choose('Throh: choose one', [{ text: c.m > 1 ? `Get ${c.m} random Fighting Pokémon` : 'Get a random Fighting Pokémon', art: { of: 'pokemon', type: 'Fighting', times: c.m } }, { text: `Your maximum ₽ goes up by ${c.m}`, art: { of: 'money', plus: c.m } }], i => (i ? c.maxGold(c.m) : times(c.m, () => c.randomPokemon('Fighting')))) },
   'Iron Hands': { on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && c.mode === 'recruit' && c.limit('ironHands', 1)) c.goldNow(2 * c.m); } } },
   Conkeldurr: { strike: gemPower(1, 1) },
   Primeape: { strike: c => times(4 * c.m, () => c.useGem(c.self, { perm: true })) },
@@ -653,7 +653,10 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Shiny Charm': E('Makes the target Shiny (no Present).', { target: (_c, u) => !u.shiny && card(u.card).badge <= 4, once: true }),
   'Poké Flute': E('Refreshes the Mart with Pokémon sharing a type with the target.', { target: any, mart: true, once: true }),
   // Only from Pokémon
-  'Gem Day': { chooseOne: true, use: c => c.choose('Gem Day: your Gems give an extra', ['+1 Atk', '+1 HP'], i => (i ? c.gemBonus(0, 1) : c.gemBonus(1, 0))) },
+  'Gem Day': { chooseOne: true, use: c => c.choose('Gem Day', [
+    { text: 'Your Gems give an extra +1 Atk for the rest of the game.', art: { of: 'item', item: 'Power Bracer', name: 'Arm Day', stats: [1, 0] } },
+    { text: 'Your Gems give an extra +1 HP for the rest of the game.', art: { of: 'item', item: 'Power Weight', name: 'Leg Day', stats: [0, 1] } },
+  ], i => (i ? c.gemBonus(0, 1) : c.gemBonus(1, 0))) },
 };
 
 /** Mart items with Choose One, for Gurdurr. */

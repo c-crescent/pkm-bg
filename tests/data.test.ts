@@ -115,15 +115,14 @@ describe('cards', () => {
 });
 
 describe('items (docs/items.md)', () => {
-  it('has 67 items: 66 in the Mart (18 gated to a type, 48 neutral) and Gem Day, which only Pokémon give', () => {
+  it('has 67 items, all in the Mart: 19 gated to a type, 48 neutral', () => {
     expect(ITEMS.length).toBe(67);
-    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(18);
+    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(19);
     expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(48);
-    expect(ITEMS.filter(i => i.kind === 'Effect').map(i => i.name)).toEqual(['Gem Day']);
   });
-  it('has 55 Mart items in the MVP lobby: the neutral ones and 7 gated to its types', () => {
+  it('has 56 Mart items in the MVP lobby: the neutral ones and 8 gated to its types', () => {
     const gated = ITEMS.filter(i => i.kind === 'Type' && (MVP_TYPES as readonly string[]).includes(i.type!)).map(i => i.name);
-    expect(gated.sort()).toEqual(['Big Root', 'Expert Belt', 'Lava Cookie', 'Miracle Seed', 'Muddy Water', 'Spell Tag', 'Weather Ball']);
+    expect(gated.sort()).toEqual(['Big Root', 'Expert Belt', 'Gem Day', 'Lava Cookie', 'Miracle Seed', 'Muddy Water', 'Spell Tag', 'Weather Ball']);
   });
   it('has costs 1–5 and badges 1–6', () => {
     for (const i of ITEMS) { expect(i.cost).toBeGreaterThanOrEqual(1); expect(i.cost).toBeLessThanOrEqual(5); expect(i.badge).toBeGreaterThanOrEqual(1); expect(i.badge).toBeLessThanOrEqual(6); }

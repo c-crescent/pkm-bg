@@ -459,7 +459,7 @@ Uses the working terms from §6.3. Themed names come last.
 - Items have their **own badge tiers** and cost **1–3 money**.
 - **Unlimited supply:** items are not a shared limited pool. The item slot rolls from items at your badge or lower: neutral items always, and type items when that type is in the lobby (0.3, [items.md](items.md) §1). The MVP has no evolution items. They show up in the shop's dedicated item slot and go to the hand when bought.
 - **Discovers** (from evolutions, Poké Balls, etc.) draw only from **in-rotation** Pokémon at the target badge, and take copies from the shared pool. Out-of-rotation Pokémon come only from specific card or trainer effects that say so.
-- **Type items (0.3):** 18 of the 66 Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
+- **Type items (0.3):** 19 of the 67 Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
 - Example item families:
   - **Potions / Berries:** stat buffs.
   - **TMs:** permanently teach a keyword Ability to a Pokémon.

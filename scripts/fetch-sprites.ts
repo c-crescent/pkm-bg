@@ -4,7 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { CARDS, ITEMS } from '../src/core/data';
-import { GEM, itemFile, itemRemote, pokemonFile, pokemonRemote } from '../src/ui/sprites';
+import { ART_ONLY, GEM, itemFile, itemRemote, pokemonFile, pokemonRemote } from '../src/ui/sprites';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dir = join(root, 'public/sprites');
@@ -12,7 +12,7 @@ const dir = join(root, 'public/sprites');
 const SIZE = 384;
 const want: { file: string; from: string[] }[] = [];
 for (const c of CARDS) for (const shiny of [false, true]) want.push({ file: pokemonFile(c.dex, shiny), from: pokemonRemote(c.dex, shiny) });
-for (const name of [...ITEMS.map(i => i.name), GEM]) want.push({ file: itemFile(name), from: itemRemote(name) });
+for (const name of [...ITEMS.map(i => i.name), GEM, ...ART_ONLY]) want.push({ file: itemFile(name), from: itemRemote(name) });
 
 const got: string[] = [];
 let failed = 0;

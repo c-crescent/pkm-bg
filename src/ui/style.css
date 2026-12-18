@@ -307,6 +307,35 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .trained .rays { width: calc(var(--w) * 1.9); height: calc(var(--w) * 1.9); margin: calc(var(--w) * -.95); background: radial-gradient(circle, #fff6cf 8%, transparent 42%), repeating-conic-gradient(#ffd76a 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 22%, transparent 70%); mask: radial-gradient(circle, #000 22%, transparent 70%); animation: train-rays calc(var(--ms) * .8) calc(var(--d) + var(--ms) * .14) ease-out both; }
 @keyframes train-rays { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(1.05) rotate(40deg); } }
 .trained .ring { width: calc(var(--w) * 1.1); height: calc(var(--w) * 1.1); margin: calc(var(--w) * -.55); border: calc(var(--w) * .04) solid #fff; box-shadow: 0 0 calc(var(--w) * .14) #ffd76a, inset 0 0 calc(var(--w) * .14) #ffd76a; box-sizing: border-box; animation: send-ring calc(var(--ms) * .5) calc(var(--d) + var(--ms) * .18) ease-out both; }
+/* Choose One: the card parts in two lights, its options split out of it, and the picked one goes back into it. */
+.fork { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.fork > i { position: absolute; left: 50%; top: 44%; border-radius: 50%; }
+.fork .ring { width: calc(var(--w) * 1.1); height: calc(var(--w) * 1.1); margin: calc(var(--w) * -.55); box-sizing: border-box; border: calc(var(--w) * .04) solid #fff; box-shadow: 0 0 calc(var(--w) * .14) #fff8; animation: send-ring .5s calc(var(--d) + .12s) ease-out both; }
+.fork .left, .fork .right { --o: calc(var(--w) * .42); width: var(--o); height: var(--o); margin: calc(var(--o) / -2); background: radial-gradient(circle, #fff 18%, var(--fc) 48%, transparent 72%); filter: drop-shadow(0 0 calc(var(--w) * .1) var(--fc)); animation: fork-out .7s var(--d) ease-in-out both; }
+.fork .left { --fc: #ffb52e; --to: -1; } .fork .right { --fc: #4fb4ff; --to: 1; }
+@keyframes fork-out { 0% { transform: scale(0); opacity: 0; } 25% { transform: scale(1.5); opacity: 1; } 62% { transform: translateX(calc(var(--to) * var(--w) * .62)) scale(1); opacity: 1; } 100% { transform: translateX(calc(var(--to) * var(--w) * .9)) translateY(calc(var(--w) * -.5)) scale(.4); opacity: 0; } }
+.full.fan.split { animation-name: split-out; }
+@keyframes split-out { from { transform: translate(var(--fx), var(--fy)) scale(.12); filter: brightness(3); opacity: 0; } 35% { opacity: 1; } }
+.full.flying { position: fixed; z-index: 22; margin: 0; pointer-events: none; }
+.full.opt { width: 15em; text-align: center; }
+.full.opt .full-body p { font-size: 1.1em; }
+.opt-art { height: 8em; }
+.opt-art.opt-art .sprite { width: 6.2em; height: 6.2em; }
+.opt-group { display: flex; justify-content: center; align-items: center; }
+.opt-art .opt-group .sprite { width: 4.6em; height: 4.6em; margin-inline: -.55em; }
+.opt-art .opt-group .item-sprite { width: 3.9em; height: 3.9em; margin-inline: -.35em; }
+.opt-group.n3 > :nth-child(2) { z-index: 1; transform: translateY(-.5em) scale(1.15); }
+.opt-ball { position: relative; display: grid; place-items: center; }
+.opt-ball b { position: absolute; right: -.1em; top: -.15em; font-size: 2.2em; line-height: 1; -webkit-text-stroke: .16em #10131c; paint-order: stroke fill; }
+.opt-reload, .opt-coin { width: 5.4em; height: 5.4em; }
+.opt-reload svg, .opt-later svg { display: block; width: 100%; height: 100%; }
+.opt-coin { display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; color: #7a5200; font-style: normal; background: radial-gradient(circle at 35% 30%, #fff2bd, var(--gold) 42%, #c98a12 95%); border: .3em solid #7a5200; box-shadow: inset 0 0 0 .25em #ffe48a88; }
+.opt-coin .rub { width: 2.2em; height: 2.9em; }
+.opt-art > .stats { position: absolute; inset: auto 0 -.5em; display: flex; justify-content: center; gap: 2.4em; }
+.opt-art > .stats span { font-size: 1.55em; width: 2em; height: 2em; }
+.opt-art > .opt-times { position: absolute; right: .35em; top: .1em; font-size: 2em; line-height: 1.1; color: #fff; -webkit-text-stroke: .18em #10131c; paint-order: stroke fill; }
+.opt-art > .opt-later { position: absolute; left: .7em; top: .6em; width: 2.6em; height: 2.6em; }
+.opt-art > .type, .opt-art > .types { position: absolute; bottom: -.3em; }
 .sendout { --b: calc(var(--w) * .72); position: absolute; z-index: 1; left: 50%; top: 44%; width: 0; height: 0; pointer-events: none; }
 .sendout i { position: absolute; }
 .sendout .half { width: var(--b); height: calc(var(--b) / 2); left: calc(var(--b) / -2); box-sizing: border-box; border: calc(var(--w) * .035) solid #12202e; overflow: hidden; }

@@ -256,6 +256,14 @@
   "text": "Gain ₽2."
  },
  {
+  "name": "Gem Day",
+  "badge": 3,
+  "kind": "Type",
+  "type": "Fighting",
+  "cost": 1,
+  "text": "Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP."
+ },
+ {
   "name": "Miracle Seed",
   "badge": 4,
   "kind": "Type",
@@ -526,13 +534,5 @@
   "type": null,
   "cost": 2,
   "text": "Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it."
- },
- {
-  "name": "Gem Day",
-  "badge": 1,
-  "kind": "Effect",
-  "type": null,
-  "cost": 1,
-  "text": "Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP."
  }
 ]

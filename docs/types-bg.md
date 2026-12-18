@@ -282,7 +282,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Types:** Hawlucha Fighting/Flying, Lucario Fighting/Steel, Iron Hands Fighting/Electric, Virizion Fighting/Grass, Koraidon Fighting/Dragon, Mienfoo Fighting. The rest are Fighting. Croagunk's, Toxicroak's and Okidogi's Poison and Annihilape's Ghost are left out.
 
-**Item (only Pokémon give it, not a Mart item):** Gem Day: Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP.
+**Item:** Gem Day, a Badge 3 Mart item when Fighting is in the lobby (user, 2026-12-19), which Passimian also gives. Choose One: **Arm Day**, your Gems give an extra +1 Atk for the rest of the game; or **Leg Day**, +1 HP.
 
 **Token:** Mienfoo is a 1/1 Fighting token with Taunt. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 

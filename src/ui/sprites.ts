@@ -28,7 +28,7 @@ export function pokemonRemote(dex: number, shiny: boolean): string[] {
 const ITEM_ART: Record<string, string> = {
   Poffin: 'poffin-case', 'Odd Egg': 'mystery-egg', 'Spicy Curry': 'tamato-berry', 'Relic Coin': 'relic-gold',
   'Clever Feather': 'clever-wing', 'Health Feather': 'health-wing', 'Muscle Feather': 'muscle-wing', 'Swift Feather': 'swift-wing', 'Pretty Feather': 'pretty-wing',
-  Pokéblock: 'pokeblock-case', Itemfinder: 'dowsing-machine', 'Mystery Gift': 'gracidea', 'Gem Day': 'normal-gem',
+  Pokéblock: 'pokeblock-case', Itemfinder: 'dowsing-machine', 'Mystery Gift': 'gracidea', 'Gem Day': 'star-piece',
   'Pay Day': 'tm-normal', 'Baton Pass': 'tm-normal', 'False Swipe': 'tm-normal', 'Weather Ball': 'tm-normal', 'Nature Power': 'tm-normal',
   'Jungle Healing': 'tm-grass', 'Muddy Water': 'tm-water',
 };
@@ -42,3 +42,5 @@ export const itemFile = (name: string) => `items/${itemSlug(name)}.webp`;
 export const pokemonSprite = (dex: number, shiny: boolean) => withLocal(pokemonFile(dex, shiny), pokemonRemote(dex, shiny));
 export const itemSprite = (name: string) => withLocal(itemFile(name), itemRemote(name));
 export const GEM = 'Normal Gem';
+/** Items that are only pictures: the two options of Gem Day. */
+export const ART_ONLY = ['Power Bracer', 'Power Weight'];

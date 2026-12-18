@@ -135,12 +135,30 @@ export interface PrankItem { item: 'X Speed' | 'Thick Club' | 'False Swipe'; atk
 
 export interface ItemSlot { item: string; frozen: boolean; id: number }
 
+/** What an option's picture shows. `stats` are drawn as badges, `times` as ×n, and `later` as a clock: it waits for your next turn. */
+export interface OptionArt {
+  /** field: your Pokémon. target: the Pokémon `uid`. pokemon: one you get (of `type`). items: Mart items. */
+  of: 'gem' | 'item' | 'field' | 'target' | 'pokemon' | 'items' | 'reroll' | 'money';
+  stats?: [number, number];
+  times?: number;
+  /** Money: how much more. */
+  plus?: number;
+  later?: boolean;
+  type?: PType;
+  uid?: number;
+  /** The item shown, and what the option is called if it has a name of its own. */
+  item?: string;
+  name?: string;
+}
+/** One side of a Choose One. The picture is required, so no option can go without its own. */
+export interface Choice { text: string; art: OptionArt }
+
 export type Pending =
   | { kind: 'discover'; title: string; options: string[]; what: 'pokemon' | 'item'; bonus?: [number, number]; resolve?: (choice: number) => void }
   | { kind: 'form'; title: string; options: string[]; resolve: (choice: number) => void }
   /** A plain choice between labels (Porygon). */
   /** `players`: the two players of the fight Briar bets on (option 0 is the first). */
-  | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number] }
+  | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number]; /** Choose One: a picture for each option. */ art?: OptionArt[]; /** The Pokémon on the field that asks. */ uid?: number }
   /** A shop Pokémon to Incinerate. null takes the one with the most stats. */
   | { kind: 'incinerate'; title: string; /** The Pokémon that incinerates. */ uid: number; resolve: (slot: number | null) => void };
 

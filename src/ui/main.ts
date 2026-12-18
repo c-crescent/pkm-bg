@@ -6,7 +6,7 @@ import { aiPickTrainer, aiTurn } from '../core/ai';
 import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText } from '../core/shiny';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { lastingEffects, type Lasting } from '../core/lasting';
 import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
@@ -41,7 +41,7 @@ type Detail =
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
   | { kind: 'move'; from: string; m: number; lvl?: number }
-  | { kind: 'option'; from: string; text: string }
+  | { kind: 'option'; from: string; text: string; art?: OptionArt }
   | { kind: 'present'; badge: number; from: string }
   | { kind: 'trainer'; name: string }
   | { kind: 'lasting'; list: Lasting[] };
@@ -353,6 +353,7 @@ function detailBody(d: Detail): HTMLElement {
     return h('div', {}, h('h3', {}, 'Gem'), h('div', { class: 'muted' }, 'Gem item'), h('p', {}, `Give a Pokémon +${1 + p.gemBonus[0]}/+${1 + p.gemBonus[1]}.`));
   }
   if (d.kind === 'lasting') return h('div', {}, h('h3', {}, 'This game'), h('div', { class: 'muted' }, 'Lasts for the rest of the game'), h('div', { class: 'lasting-list' }, d.list.map(l => h('p', {}, h('b', {}, `${l.name}: `), l.text))));
+  if (d.kind === 'option' && d.art) return h('div', {}, d.art.name ? h('h3', {}, d.art.name) : null, h('p', { html: richText(d.text) })); // The ribbon names the card, and the picture is the option's own.
   if (d.kind === 'option') return h('div', {}, h('h3', {}, d.from), h('p', { html: richText(d.text) }));
   if (d.kind === 'move') {
     const mv = moveOf(d.from);
@@ -393,6 +394,37 @@ function detailBody(d: Detail): HTMLElement {
   );
 }
 
+/** The Pokémon with this uid, wherever the player can see it, and the place it has there. */
+function whereIs(uid: number | undefined): { name: string; shiny: boolean; at: Landing } | null {
+  const u = me().board.find(x => x.uid === uid), s = me().shop.find(x => x && x.uid !== undefined && x.uid === uid);
+  return uid === undefined ? null : u ? { name: u.card, shiny: u.shiny, at: u.uid } : s ? { name: s.card, shiny: false, at: `slot-${s.id}` } : null;
+}
+
+const RELOAD = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#10131c" stroke-width="12"/><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#7fd4ff" stroke-width="6.5"/></g></svg>';
+const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2f5fa" stroke="#10131c" stroke-width="2.5"/><path d="M12 6.5V12l4 2.5" fill="none" stroke="#10131c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** The picture of one option of a Choose One: what it acts on, and over it what that gets. */
+function optionArt(a: OptionArt): HTMLElement {
+  const trio = (els: HTMLElement[]) => h('div', { class: `opt-group n${els.length}` }, els);
+  const ball = () => itemArt('Poké Ball');
+  const target = a.of === 'target' ? whereIs(a.uid) : null;
+  const field = me().board.slice(0, 3).map(u => sprite(card(u.card).dex, u.shiny, u.card));
+  const main = a.of === 'gem' ? itemArt(GEM)
+    : a.of === 'item' ? itemArt(a.item!)
+    : a.of === 'items' ? trio(['X Attack', 'Potion', 'Poké Doll'].map(itemArt))
+    : a.of === 'field' ? (field.length ? trio(field) : ball())
+    : a.of === 'target' ? (target ? sprite(card(target.name).dex, target.shiny, target.name) : ball())
+    : a.of === 'reroll' ? h('i', { class: 'opt-reload', html: RELOAD })
+    : a.of === 'money' ? h('i', { class: 'opt-coin' }, rub())
+    : h('div', { class: 'opt-ball' }, ball(), h('b', {}, '?'));
+  const [atk, hp] = a.stats ?? [0, 0];
+  return h('div', { class: `full-art small opt-art of-${a.of} ${a.type ? `t-${a.type}` : ''}`, 'aria-hidden': 'true' }, main,
+    atk || hp ? h('div', { class: 'stats' }, atk ? h('span', { class: 'atk' }, `+${atk}`) : null, hp ? h('span', { class: 'hp' }, `+${hp}`) : null) : null,
+    a.plus ? h('b', { class: 'opt-times' }, `+${a.plus}`) : (a.times ?? 1) > 1 ? h('b', { class: 'opt-times' }, `×${a.times}`) : null,
+    a.later ? h('i', { class: 'opt-later', html: CLOCK }) : null,
+    a.type ? typeChips([a.type]) : null);
+}
+
 /** The full detail view: used in the popup and wherever the player picks a card. */
 function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   const body = detailBody(d);
@@ -405,6 +437,11 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
       h('div', { class: 'full-art' }, sprite(c.dex, st.shiny, c.name)),
       body,
       statBadges(st.atk, st.hp, d.kind === 'card' ? d.now?.maxHp : undefined));
+  }
+  if (d.kind === 'option' && d.art) {
+    const c = isCard(d.from) ? card(d.from) : null, i = c ? null : ITEMS.find(x => x.name === d.from);
+    const look = d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${c.types[0]} ${sceneClass(c.types)}` : i ? itemClass(i) : '';
+    return h('div', { class: `full opt ${look} ${cls}`, ...props }, optionArt(d.art), body);
   }
   if (d.kind === 'move' || (d.kind === 'option' && isCard(d.from))) {
     const c = card(d.from);
@@ -629,7 +666,8 @@ function liftCard(el: Element | null | undefined, at = dropAt) {
 /** A card to float over the page, at the size it has now. */
 function copyCard(el: HTMLElement, width = el.offsetWidth) {
   const copy = el.cloneNode(true) as HTMLElement;
-  copy.classList.remove('pickable', 'dim', 'active', 'held', 'arrived', 'gained', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise');
+  copy.classList.remove('pickable', 'dim', 'active', 'held', 'arrived', 'gained', 'drop-hot', 'deal-flip', 'deal-drop', 'deal-rise', 'picked', 'fan', 'split');
+  copy.querySelector('.fork')?.remove();
   copy.classList.add('flying');
   clearBumps(copy);
   clearSendOut(copy);
@@ -647,7 +685,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -946,6 +984,37 @@ function paintTrained() {
 function holdTrained(ms: number) {
   for (const t of trained.values()) if (Date.now() - t.made < 100) { t.at += ms; t.made = 0; }
   paintTrained();
+}
+
+// ───────────────────────── Choose One ─────────────────────────
+// The card that asks parts in two lights, one to each side, and its options come out of it. The one picked goes
+// back into the card it is for, and what it does follows.
+const FORK = 700, FORK_OPEN = 420;
+const forks = new Map<number, { at: number; made: number }>();
+function paintForks() {
+  for (const [uid, f] of forks) {
+    const el = landingEl(uid);
+    el?.querySelector('.fork')?.remove();
+    if (Date.now() >= f.at + FORK) forks.delete(uid);
+    else el?.append(h('i', { class: 'fork', 'aria-hidden': 'true', style: `--d:${f.at - Date.now()}ms`, onanimationend: (e: Event) => { const x = e.currentTarget as Element; if (e.target === x.lastChild) x.remove(); } }, h('i', { class: 'ring' }), h('i', { class: 'left' }), h('i', { class: 'right' })));
+  }
+}
+/** Puts off the ones the latest render started. */
+function holdForks(ms: number) {
+  for (const f of forks.values()) if (Date.now() - f.made < 100) { f.at += ms; f.made = 0; }
+  paintForks();
+}
+/** Starts each option of a Choose One that is opening from the card that asks. */
+function splitOptions() {
+  const pd = ui.view === 'recruit' ? me().pending[0] : undefined;
+  const at = pd?.kind === 'option' && pd.art && pd.uid !== undefined ? spotOf(landingEl(pd.uid)) : null;
+  if (at) for (const el of app.querySelectorAll<HTMLElement>('.modal-back.opening .full.fan')) {
+    el.classList.remove('fan'); // Its start would hide where it ends.
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--fx', `${at.x - r.left - r.width / 2}px`);
+    el.style.setProperty('--fy', `${at.y - r.top - r.height / 2}px`);
+    el.classList.add('fan', 'split');
+  }
 }
 
 // ───────────────────────── Send Out ─────────────────────────
@@ -1521,13 +1590,15 @@ function finishFlow(f: Flow) {
   const before = new Set(me().board.map(u => u.uid));
   const asked = me().pending[0];
   const r = g().play(0, f.handIdx, f.args);
-  const asks = me().pending[0], opens = !!from && !!asks && asks !== asked && asks.kind === 'discover';
-  if (opens) openLead = hc?.kind !== 'unit' ? UNWRAP : f.source === undefined ? FLIGHT + SEND_OPEN : SEND_OPEN;
+  const asks = me().pending[0], splits = asks?.kind === 'option' && !!asks.art;
+  const opens = !!from && !!asks && asks !== asked && (asks.kind === 'discover' || splits);
+  if (opens) openLead = hc?.kind !== 'unit' ? UNWRAP : (f.source === undefined ? FLIGHT : 0) + (splits ? FORK_OPEN : SEND_OPEN);
   if (opens && hc?.kind !== 'unit') burstOpen(from);
   act(r);
   openLead = 0;
   if (!r.ok || !hc) return;
   if (hc.kind !== 'unit') {
+    if (opens && splits) return; // It burst open into its options, and the one picked goes to the target.
     if (f.args.target !== undefined) fly(from, f.args.target, true);
     else if (f.args.mart !== undefined) fly(from, `slot-${f.args.mart}`, true);
     return;
@@ -2004,6 +2075,7 @@ function newGame() {
     if (!p.human) return;
     const fell = kind === 'aftermath' && falls.find(f => f.uid === u.uid && f.fresh);
     if (fell) { fell.ghost.classList.add('lit-aftermath'); return; } // It has left the field, so its copy shows it.
+    if (kind === 'chooseOne') { if (!still()) forks.set(u.uid, { at: Date.now(), made: Date.now() }); return; }
     if (kind === 'rest') restShown = true;
     if (kind === 'anticipation') dawn.add(u.uid);
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
@@ -2130,6 +2202,13 @@ function finishPick() {
     for (const p of g().players) if (!p.human) aiPickTrainer(g(), p.id); // You choose first; the bots share out the rest.
     return openTurn();
   }
+  const pd = me().pending[0];
+  if (pd?.kind === 'option' && pd.art) {
+    const to = whereIs(pd.art[i]?.uid ?? pd.uid)?.at, from = to === undefined ? null : liftCard(app.querySelector('.full.picked'), null);
+    act(g().choose(0, i)); // What it adds to the hand comes in as any effect's does.
+    if (to !== undefined) fly(from, to, true);
+    return;
+  }
   const before = new Set(me().hand);
   comboOrigin = spotOf(app.querySelector('.full.picked'));
   if (comboOrigin) comboOrigin.w = app.querySelector<HTMLElement>('.hand .row > .card')?.offsetWidth ?? comboOrigin.w;
@@ -2172,7 +2251,7 @@ function pendingModal(p: Player) {
   const pd = p.pending[0];
   if (!pd || pd.kind === 'incinerate') return null; // A Pokémon to Incinerate is picked from the shop itself.
   return pickModal(pd, pd.kind === 'option' ? pd.title : 'Choose one', pd.options.map((n, i) => {
-    const d: Detail = pd.kind === 'option' ? { kind: 'option', from: pd.card, text: n } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
+    const d: Detail = pd.kind === 'option' ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined };
     return option(d, i, `pick-${i}-${n}`);
   }));
@@ -2763,6 +2842,8 @@ function render() {
   paintRecoil();
   noticeGains(swapped ? AFTER_FIGHT : 0);
   paintTrained();
+  paintForks();
+  splitOptions();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
   for (const f of falls) f.fresh = false;
   flyTaken();

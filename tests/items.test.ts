@@ -57,8 +57,16 @@ describe('Mart items', () => {
     expect(names).toContain('Lava Cookie');
     expect(names).toContain('Spell Tag');
     expect(names).not.toContain('Health Feather');
-    expect(names).not.toContain('Gem Day');
     expect(names).toContain('Pearl');
+  });
+  it('Gem Day is in the Mart from Badge 3 while Fighting is in the lobby', () => {
+    const { g, p } = newGame();
+    p.badge = 2;
+    expect(g.martItems(p)).not.toContain('Gem Day');
+    p.badge = 3;
+    expect(g.martItems(p)).toContain('Gem Day');
+    g.rotation = ['Fire', 'Water', 'Grass', 'Dark'] as never;
+    expect(g.martItems(p)).not.toContain('Gem Day');
   });
   it('Explorer Kit costs Recoil 3, not ₽', () => {
     const { g, p } = newGame();

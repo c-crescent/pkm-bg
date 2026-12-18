@@ -1,6 +1,6 @@
 # Mart items rebased on Battlegrounds (0.3 spell list)
 
-> **Built 2026-12-18.** The game reads the list from [items.md](items.md); how the engine reads each item is in its §4.
+> **Built 2026-12-18.** The game reads the list from [items.md](items.md); how the engine reads each item is in its §3.
 
 > Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm follows Electric and does not work on our Dragon bosses (user).
 
@@ -58,6 +58,7 @@
 | Quick Claw | Time Management | 4 | Choose One: give your Pokémon +2/+2; or at the start of your next turn, give your Pokémon +2/+2 twice. |
 | Poké Toy | Tricky Trousers | 1 | Give a Pokémon +1/+2 and Taunt. If it already has Taunt, remove it. |
 | Pretty Feather · Flying | Wealthy Bounty | 2 | Gain ₽2. |
+| Gem Day · Fighting | Gem Day | 1 | Choose One: your Gems give an extra +1 Atk for the rest of the game (Arm Day), or +1 HP (Leg Day). (Added by the user, 2026-12-19; Passimian gives it too.) |
 
 ### Badge 4 (approved)
 
@@ -114,13 +115,13 @@
 |---|---|---|---|
 | 1 | 8 | 8 | 0 |
 | 2 | 8 | 8 | 0 |
-| 3 | 16 | 11 | 5 (Flying ×5) |
+| 3 | 17 | 11 | 6 (Flying ×5, Fighting) |
 | 4 | 16 | 7 | 9 (Grass ×3, Ground ×2, Fighting, Bug, Steel, Dark) |
 | 5 | 14 | 11 | 3 (Psychic, Fire, Water) |
 | 6 | 4 | 3 | 1 (Electric) |
-| **All** | **66** | **48** | **18** |
+| **All** | **67** | **48** | **19** |
 
-In the MVP lobby: **55** (48 neutral, plus Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water). Gem Day stays as an item only Pokémon give.
+In the MVP lobby: **56** (48 neutral, plus Gem Day, Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water).
 
 **Removed (user):** Golden Touch (Rare Candy takes its place) and Wave of Gold. **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) went to Badge 6, then to Badge 5 (user).
 

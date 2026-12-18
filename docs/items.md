@@ -2,13 +2,13 @@
 
 > Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
 >
-> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 66 items: 48 neutral and 18 gated to a type. The 0.2 items not in that list are gone (section 6).
+> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 67 items: 48 neutral and 19 gated to a type. The 0.2 items not in that list are gone (section 5).
 
 ---
 
 ## 1. Rules
 
-- **Mart items** are every item below except Gem Day (Battlegrounds' Gem Day is no Tavern spell). Pearl is sold in the Mart. **Gems are not Mart items** (types-bg.md, Fighting).
+- **Mart items** are every item below. Gem Day is one too, at Badge 3 when Fighting is in the lobby (user, 2026-12-19). **Gems are not Mart items** (types-bg.md, Fighting).
 - **"a Pokémon"** (Battlegrounds' "a minion") can be one on your field or in the Mart; **"a friendly Pokémon"** only one on your field. A Mart Pokémon keeps what it was given when you buy it; what lasts "until your next turn" ends at the start of your next turn there too. TMs and Gems can target the Mart the same way.
 - **Gated items** name a type and appear only when that type is in the lobby. Normal has none.
 - **Prankster on an item** happens once, at the start of your next combat.
@@ -17,7 +17,7 @@
 
 ---
 
-## 2. Items in the Mart (66)
+## 2. Items in the Mart (67)
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
@@ -53,6 +53,7 @@
 | Quick Claw | 3 | Neutral | 4 | Choose One: give your Pokémon +2/+2; or at the start of your next turn, give your Pokémon +2/+2 twice. |
 | Poké Toy | 3 | Neutral | 1 | Give a Pokémon +1/+2 and Taunt. If it already has Taunt, remove it. |
 | Pretty Feather | 3 | Flying | 2 | Gain ₽2. |
+| Gem Day | 3 | Fighting | 1 | Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP. |
 | Miracle Seed | 4 | Grass | 2 | Grass Pokémon in the Mart have +3/+3 for the rest of the game. |
 | Big Root | 4 | Grass | 1 | Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP. |
 | Soft Sand | 4 | Ground | 4 | Get a random Ground Pokémon and a copy of it. |
@@ -90,17 +91,7 @@
 
 ---
 
-## 3. Items only Pokémon give (1)
-
-Never in the Mart. Not a Mart item.
-
-| Item | B | Type | Cost | Text |
-|---|---|---|---|---|
-| Gem Day | 1 | Effect | 1 | Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP. |
-
----
-
-## 4. How the engine reads them
+## 3. How the engine reads them
 
 - **Rare Candy** turns the Pokémon into a random Pokémon of the next badge up, never further. A Badge 6 Pokémon turns into a different random Badge 6 one. It has the same Atk and HP as before; gained keywords stay.
 - **Shiny Charm** doubles the printed stats and keeps what it gained, with no Present.
@@ -110,12 +101,12 @@ Never in the Mart. Not a Mart item.
 - **Expert Belt** counts the Gems used on each Pokémon (from any source, and kept through evolving) and moves the stats those Gems gave, not what a Gem gives now. It never takes more than the Pokémon still has. Used on a Mart Pokémon, it takes from the Mart Pokémon beside it (user, 2026-12-19).
 - **Tea** picks so the most types are covered (a bipartite matching).
 
-## 5. Watch in playtesting
+## 4. Watch in playtesting
 
 - **Jungle Healing**, **Honey**, **Pokéblock** and **Miracle Seed** scale for the rest of the game. They all get the extra stats your Mart items give, as they are when the item is used (user, 2026-12-19).
 - **Poké Radar** and **Explorer Kit** are cheap economy.
 
-## 6. Out of 0.3 (kept for later)
+## 5. Out of 0.3 (kept for later)
 
 - **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
 - **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate.
