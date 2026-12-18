@@ -74,7 +74,11 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
 | 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
 | 3 | Kangaskhan | 1/5 | Avenge (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
-| 4 | *5 slots* | | Support for the 5 tribes in the lobby; rotates with the lobby. | *Later* |
+| 4 | Spinda | 4/4 | Debut: knock out a friendly Dark Pokémon to get a plain copy of it. | Disguised Graverobber (T3). Only when Dark is in the lobby |
+| 4 | Meowth | 5/8 | Move: Discover a Mart item. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
+| 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
+| 4 | Miltank | 3/4 | Follow Me. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
+| 4 | Cyclizar | 2/6 | Avenge (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
 | 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
@@ -93,6 +97,8 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game and still needs a themed name.
 - **Training** is the game's name for Mission.
+- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one; the post-MVP types' cards come later. Stats copy the originals from their own tiers.
+- **Dragon is a type, just never a rolled one** (user), so Normal/Dragon Pokémon (Drampa, Cyclizar) are fine in Normal. Other dual types aren't (Meloetta was rejected).
 
 ## Fire (Demons, draft)
 
