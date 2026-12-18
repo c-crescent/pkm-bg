@@ -9,7 +9,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 | Battlegrounds | In the game today |
 |---|---|
-| Battlecry | Send Out |
+| Battlecry | Debut |
 | Deathrattle | Aftermath |
 | End of turn | Rest |
 | Start of Combat | Prankster |
@@ -66,17 +66,17 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
 | 2 | Audino | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card |
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
-| 3 | Snorlax | 2/3 | Send Out: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
-| 3 | Farfetch'd | 4/5 | Send Out: choose one: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
+| 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
+| 3 | Farfetch'd | 4/5 | Debut: choose one: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
 | 3 | Kangaskhan | 1/5 | Avenge (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
 | 4 | *5 slots* | | Support for the 5 tribes in the lobby; rotates with the lobby. | *Later* |
-| 5 | Drampa | 2/4 | Your Send Out effects trigger twice. | Brann Bronzebeard (T5) |
+| 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
 | 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
 | 5 | Bouffalant | 6/2 | Aftermath: destroy the Pokémon that knocked this out. | Leeroy the Reckless (T5) |
 | 6 | Oranguru | 6/6 | Cards other than Pokémon that you use on a friendly Pokémon trigger twice. | Balinda Stonehearth (T6) |
-| 6 | Tauros | 6/7 | Send Out: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
-| 6 | Regigigas | 10/10 | Send Out: get a random Badge 5 Pokémon. | The user's card |
+| 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
+| 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | The user's card |
 
 **Notes:**
 - **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Follow Me"), so Snorlax gets Poké Dolls.
@@ -98,9 +98,9 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
 | 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
-| 1 | Litleo | 2/1 | Send Out: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
+| 1 | Litleo | 2/1 | Debut: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
-| 2 | Numel | 3/2 | Send Out: a friendly Fire Pokémon Consumes a Mart Pokémon. | The user's card |
+| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Consumes a Mart Pokémon. | The user's card |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of money. | Malchezaar (T3) |
 | 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
@@ -108,12 +108,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 3 | Heatmor | 1/1 | Rest: Consume a random Mart Pokémon. | The user's card |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
 | 4 | Pyroar | 4/3 | Follow Me. Aftermath: get a Staff of Enrichment. | Shadowdancer (T4) |
-| 4 | Torkoal | 4/4 | Send Out: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
+| 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Follow Me. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Follow Me. After you play a Fire Pokémon, Consume a random Mart Pokémon. | The user's card |
-| 5 | Oricorio (Baile Style) | 5/5 | Send Out and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
+| 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of money. | The user's card |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Consumes a Mart Pokémon. | Batty Terrorguard (T6) |
@@ -122,7 +122,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. Capsakid → Scovillain is a Grass line. The rest don't evolve. Reshiram is Fire's Dragon boss.
 
 **Open:**
-1. **Battlecry** needs a better name than Send Out (user).
+1. ~~**Battlecry** needs a better name than Debut.~~ Settled 2026-12-18: **Debut**.
 2. **Resilient** has no definition in the saved card data; its rule needs writing.
 3. **Staff of Enrichment** ("Mart Pokémon have +2/+2 for the rest of the game") needs a Pokémon item name.
 4. **Undo:** Vulpix and Ninetales undo Recoil only, as the current rule says, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
@@ -139,7 +139,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Froakie | 1/2 | Move: give a Pokémon +1/+2 and Follow Me. | Deep-Sea Angler (T3, 2/3, +2/+6), changed by the user |
 | 1 | Totodile | 1/4 | Move: give a Pokémon +2 Atk. | Mini-Myrmidon (T1) |
 | 2 | Quaxly | 1/2 | Move: give a Pokémon +1/+1. Improves by +1/+1 for every 3 Moves and items you've used this game. | Thaumaturgist (T2) |
-| 2 | Shellder | 4/3 | Send Out: get a Coin. | Shell Collector (T2) |
+| 2 | Shellder | 4/3 | Debut: get a Coin. | Shell Collector (T2) |
 | 2 | Wailmer | 2/5 | The first Move used on this each turn is permanent. | Lava Lurker (T2) |
 | 3 | Frogadier | 2/2 | Move (Deep Blues): give a Pokémon +2/+2. Improve your future Deep Blues. | Deep Blue Crooner (T3) |
 | 3 | Croconaw | 2/6 | Move: give a Pokémon +2/+2. If it's a Water Pokémon, also give it Double Hit. | Waverider (T3) |
@@ -174,18 +174,18 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
 | 1 | Bulbasaur | 3/3 | After you play another Grass Pokémon, gain +1 HP. | Molten Rock (T1) |
-| 1 | Capsakid | 3/3 | Send Out: Grass Pokémon in the Mart have +1/+1 for the rest of the game. | Dune Dweller (T1) |
+| 1 | Capsakid | 3/3 | Debut: Grass Pokémon in the Mart have +1/+1 for the rest of the game. | Dune Dweller (T1) |
 | 2 | Deerling (Summer Form) | 4/3 | Runaway: give your Pokémon +1 Atk. Improve your future Ballers. | Fire Baller (T2) |
 | 2 | Deerling (Winter Form) | 3/4 | Runaway: give your Pokémon +1 HP. Improve your future Ballers. | Snow Baller (T2) |
 | 2 | Sunflora | 3/3 | Runaway: get a Sunkern. | Sellemental (T2) |
 | 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
 | 3 | Ferroseed | 5/6 | Magnetic. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
-| 3 | Maractus | 3/2 | Send Out: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
+| 3 | Maractus | 3/2 | Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
 | 3 | Kartana | 6/3 | After this attacks and knocks out a Pokémon, deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
 | 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Ballers. | Air Baller (T4) |
 | 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
-| 4 | Petilil | 4/5 | Send Out: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
-| 4 | Comfey | 2/2 | Send Out: get a random Grass Pokémon. | Tavern Tempest (T4) |
+| 4 | Petilil | 4/5 | Debut: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
+| 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
 | 4 | Scovillain | 4/5 | Rest: Absorb the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |
 | 5 | Lilligant | 6/6 | Whenever you use a Mart item, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Living Azerite (T5) |
 | 5 | Zarude | 3/6 | Training (spend 7 money): for the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. | Air Revenant (T5) with Easterly Winds |
@@ -214,26 +214,26 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
 | 1 | Machop | 2/3 | Strike: use a Gem on this. | Tusked Camper (T1) |
-| 1 | Riolu | 2/1 | Send Out: get 2 Gems. | Razorfen Geomancer (T1) |
+| 1 | Riolu | 2/1 | Debut: get 2 Gems. | Razorfen Geomancer (T1) |
 | 2 | Machoke | 2/5 | Strike: get a Gem. | Roadboar (T2) |
-| 2 | Timburr | 2/3 | Send Out: your Gems give an extra +1 HP for the rest of the game. | Moon-Bacon Jazzer (T2) |
+| 2 | Timburr | 2/3 | Debut: your Gems give an extra +1 HP for the rest of the game. | Moon-Bacon Jazzer (T2) |
 | 2 | Falinks | 2/2 | Aftermath: summon two 1/1 Fighting tokens with Follow Me, and use a Gem on each. | Glowgullet Warlord (T2) |
-| 3 | Mankey | 2/4 | Send Out: choose one: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
+| 3 | Mankey | 2/4 | Debut: choose one: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
 | 3 | Croagunk | 5/1 | Aftermath: your Gems give an extra +1 Atk for the rest of the game. | Prickly Piper (T3) |
 | 3 | Passimian | 1/4 | Rest: use a Gem on each adjacent Pokémon. | Bannerboar (T3) |
-| 3 | Hawlucha | 4/5 | Send Out: choose one: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
+| 3 | Hawlucha | 4/5 | Debut: choose one: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
 | 4 | Machamp | 2/7 | Double Hit. Strike: use a Gem on each of your other Pokémon. | Bonker (T4) |
 | 4 | Gurdurr | 3/6 | Strike: get a random Choose One card. | Bramble Tunneler (T4) |
 | 4 | Lucario | 4/6 | Stalwart. Whenever a Gem is used on this, use a Gem on another friendly Pokémon. | Geomagus Roogug (T4) |
-| 4 | Throh | 4/4 | Send Out: choose one: get a random Fighting Pokémon, or gain 1 maximum money. | Snare Trapper (T4) |
+| 4 | Throh | 4/4 | Debut: choose one: get a random Fighting Pokémon, or gain 1 maximum money. | Snare Trapper (T4) |
 | 4 | Iron Hands | 5/7 | Once per turn, after a Gem is used on this, gain 2 money. | Hired Ritualist (T4) |
 | 5 | Conkeldurr | 4/9 | Strike: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Refiner (T5) |
 | 5 | Primeape | 4/4 | Strike: use 4 Gems on this permanently. | Razorfen Vineweaver (T5) |
 | 5 | Okidogi | 3/3 | Aftermath: use 3 Gems on each of your Fighting Pokémon. | Three Lil' Quilboar (T5) |
-| 5 | Virizion | 4/5 | Send Out: use 2 Gems on each of your other Pokémon. | Gem Smuggler (T5) |
+| 5 | Virizion | 4/5 | Debut: use 2 Gems on each of your other Pokémon. | Gem Smuggler (T5) |
 | 6 | Annihilape | 5/5 | Whenever a friendly Pokémon with Strike attacks, use 3 Gems on each of your Pokémon. | Bloodsnout Warlord (T6) |
 | 6 | Toxicroak | 5/4 | Your Gems give twice their stats in combat. | Needling Crone (T6) |
-| 6 | Koraidon | 9/4 | Send Out and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
+| 6 | Koraidon | 9/4 | Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
 
 **Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak. The rest don't evolve. Koraidon is Fighting's Dragon boss.
 
@@ -251,14 +251,14 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Houndour | 1/1 | Aftermath: summon two Zubat. | Harmless Bonehead (T1) |
 | 1 | Gastly | 2/1 | Follow Me. Sturdy. | Risen Rider (T1) |
 | 2 | Honedge | 2/1 | Sturdy. Aftermath: give a friendly Dark Pokémon +1/+2. | Scarlet Skull (T2) |
-| 2 | Murkrow | 1/4 | Send Out: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are. | Nerubian Deathswarmer (T2) |
+| 2 | Murkrow | 1/4 | Debut: your Dark Pokémon have +1 Atk for the rest of the game, wherever they are. | Nerubian Deathswarmer (T2) |
 | 2 | Alolan Rattata | 4/2 | Has +4/+2 for each friendly Alolan Rattata knocked out this game, wherever this is. | Eternal Knight (T2, legacy) |
 | 3 | Houndoom | 3/3 | Aftermath: summon three Zubat. | Cadaver Caretaker (T3, legacy) |
 | 3 | Haunter | 5/2 | Aftermath: give a different friendly Dark Pokémon Sturdy. | Mummifier (T3) |
 | 3 | Houndstone | 2/1 | Aftermath: summon a Greavard. | Handless Forsaken (T3) |
 | 3 | Dhelmise | 3/1 | Magnetic. Sturdy. Can merge onto Steel and Dark Pokémon. | Prosthetic Hand (T3) |
 | 4 | Doublade | 4/6 | Whenever you would summon a Pokémon with your board full, give your Pokémon with the most HP +12/+12. | Saronite Colossus (T4) |
-| 4 | Spiritomb | 4/5 | Send Out: knock out a friendly Dark Pokémon to Discover a Dark Pokémon. | Maw Caster (T4) |
+| 4 | Spiritomb | 4/5 | Debut: knock out a friendly Dark Pokémon to Discover a Dark Pokémon. | Maw Caster (T4) |
 | 4 | Rotom | 6/3 | Aftermath: your Mart items give an extra +1 Atk for the rest of the game. | Friendly Geist (T4, legacy) |
 | 4 | Absol | 6/3 | Aftermath: your Dark Pokémon have +3 Atk for the rest of the game, wherever they are (+6 if this is knocked out outside combat). | Plaguerunner (T4) |
 | 4 | Marshadow | 4/2 | Strike: get a plain copy of a random enemy Pokémon. | Campfire Shadow (T4, legacy) |
