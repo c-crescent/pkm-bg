@@ -169,6 +169,14 @@ describe('triggers', () => {
     expect(d.atk).toBeGreaterThanOrEqual(2);
     expect(count(c, 'Volcarona')).toBeGreaterThan(0);
   });
+  it('Volcarona buffs everyone but the Fire Pokémon that dealt the damage, itself included', () => {
+    const fire = unit('Charmander', { atk: 1, hp: 500 }), normal = blank(0, 500), v = unit('Volcarona', { atk: 0, hp: 500 });
+    const c = run([fire, normal, v], [punch(0, 2)]);
+    c.run();
+    const first = c.frames.find(f => f.boards[0].some(u => u.uid === v.uid && u.atk > 0))!;
+    const atk = (u: { uid: number }) => first.boards[0].find(x => x.uid === u.uid)!.atk;
+    expect([atk(fire), atk(normal), atk(v)]).toEqual([1, 2, 2]);
+  });
   it('Kartana deals its excess damage to a neighbour of the target', () => {
     const l = blank(0, 100), t = blank(0, 1, ['taunt']), r = blank(0, 100);
     const c = run([unit('Kartana', { atk: 10, hp: 100 })], [l, t, r]);
@@ -176,13 +184,13 @@ describe('triggers', () => {
     const hurt = c.frames.filter(f => f.ev.t === 'damage' && (f.ev.uid === l.uid || f.ev.uid === r.uid)).map(f => (f.ev as { amount: number }).amount);
     expect(hurt).toContain(9);
   });
-  it('Blacephalon hurts every non-Fire Pokémon, on both sides', () => {
-    const fire = unit('Charmander', { atk: 0, hp: 50 }), other = blank(0, 50), foe = blank(5, 50);
-    const c = run([unit('Blacephalon', { atk: 0, hp: 1 }), fire, other], [foe]);
+  it('Blacephalon spares only friendly Fire Pokémon', () => {
+    const fire = unit('Charmander', { atk: 0, hp: 50 }), other = blank(0, 50), foe = blank(5, 50), foeFire = unit('Charmander', { atk: 0, hp: 50 });
+    const c = run([unit('Blacephalon', { atk: 0, hp: 1 }), fire, other], [foe, foeFire]);
     c.boards[0][0].kw.add('taunt');
     c.run();
     const hit = (u: { uid: number }) => c.frames.some(f => f.ev.t === 'damage' && f.ev.uid === u.uid && (f.ev as { amount: number }).amount === 2);
-    expect([hit(fire), hit(other), hit(foe)]).toEqual([false, true, true]);
+    expect([hit(fire), hit(other), hit(foe), hit(foeFire)]).toEqual([false, true, true, true]);
   });
   it('Wishiwashi reads the count of cards used this game', () => {
     const w = unit('Totodile', { atk: 0, hp: 500 });

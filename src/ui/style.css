@@ -297,6 +297,16 @@ h1, h2, h3, h4 { margin: .3em 0; }
 @keyframes stat-sheen { 0% { background-position: 0 -20%; opacity: 0; } 15% { opacity: 1; } 100% { background-position: 0 120%; opacity: 0; } }
 /* Send Out: a Poké Ball opens over the card. --send is when it starts, --n the wait before a repeat's ring.
    The ball opens a third of the way in (SEND_OPEN in main.ts). */
+/* Training complete: the counter leaves its corner, swells over the card in gold and goes. */
+.trained { position: absolute; inset: 0; z-index: 3; pointer-events: none; font-style: normal; }
+.trained > i { position: absolute; left: 50%; top: 42%; border-radius: 50%; }
+.trained .prog { font-weight: 400; opacity: 0; animation: prog-was 1ms var(--d) backwards; }
+@keyframes prog-was { from, to { opacity: 1; } }
+.trained .full-count { position: absolute; left: 50%; top: 42%; padding: .12em .5em; border-radius: .5em; font-size: calc(var(--w) * .2); font-weight: 900; line-height: 1.15; white-space: nowrap; color: #3a2400; background: linear-gradient(#fff2bd, #ffc83d 55%, #f0a01e); border: calc(var(--w) * .018) solid #7a5200; box-shadow: 0 0 calc(var(--w) * .16) #ffd76a; animation: train-count var(--ms) var(--d) ease-out both; }
+@keyframes train-count { 0% { opacity: 0; transform: translate(0, calc(var(--w) * -.55)) scale(.5); } 8% { opacity: 1; } 24% { transform: translate(-50%, -50%) scale(1.45); } 36%, 74% { opacity: 1; transform: translate(-50%, -50%); } 100% { opacity: 0; transform: translate(-50%, -110%) scale(.9); } }
+.trained .rays { width: calc(var(--w) * 1.9); height: calc(var(--w) * 1.9); margin: calc(var(--w) * -.95); background: radial-gradient(circle, #fff6cf 8%, transparent 42%), repeating-conic-gradient(#ffd76a 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 22%, transparent 70%); mask: radial-gradient(circle, #000 22%, transparent 70%); animation: train-rays calc(var(--ms) * .8) calc(var(--d) + var(--ms) * .14) ease-out both; }
+@keyframes train-rays { 0% { opacity: 0; transform: scale(.2); } 25% { opacity: .9; } 100% { opacity: 0; transform: scale(1.05) rotate(40deg); } }
+.trained .ring { width: calc(var(--w) * 1.1); height: calc(var(--w) * 1.1); margin: calc(var(--w) * -.55); border: calc(var(--w) * .04) solid #fff; box-shadow: 0 0 calc(var(--w) * .14) #ffd76a, inset 0 0 calc(var(--w) * .14) #ffd76a; box-sizing: border-box; animation: send-ring calc(var(--ms) * .5) calc(var(--d) + var(--ms) * .18) ease-out both; }
 .sendout { --b: calc(var(--w) * .72); position: absolute; z-index: 1; left: 50%; top: 44%; width: 0; height: 0; pointer-events: none; }
 .sendout i { position: absolute; }
 .sendout .half { width: var(--b); height: calc(var(--b) / 2); left: calc(var(--b) / -2); box-sizing: border-box; border: calc(var(--w) * .035) solid #12202e; overflow: hidden; }

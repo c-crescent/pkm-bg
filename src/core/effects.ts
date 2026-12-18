@@ -282,7 +282,8 @@ export const CARD_FX: Record<string, CardFx> = {
   // ───────────── Normal: doublers, generic payoffs, one card for each type ─────────────
   Munchlax: { training: training('munchlax', 4, 'buy 4 cards', bought, gain(4, 4)) },
   Chatot: {
-    training: training('chatot', 1, 'fill your field', (c, ev) => (ev.type === 'play' && c.friends().length >= 7 ? 1 : 0), c => c.buff(c.friends(), 2 * c.m, c.m)),
+    // However the last place was filled: played, summoned or back through Sturdy, in a fight too.
+    training: training('chatot', 1, 'fill your field', (c, ev) => ((ev.type === 'play' || ev.type === 'summon' || ev.type === 'revived') && c.friends().length >= 7 ? 1 : 0), c => c.buffPerm(c.friends(), 2 * c.m, c.m)),
   },
   Smeargle: { training: training('smeargle', 5, 'buy 5 cards', bought, c => times(c.m, () => c.discover('pokemon', { badge: 4, not: [c.self.card] }, 'Smeargle: Discover a Badge 4 Pokémon'))) },
   Kecleon: {
@@ -338,13 +339,14 @@ export const CARD_FX: Record<string, CardFx> = {
   Scovillain: { rest: c => times(c.m, () => c.incinerate(c.self, 'mostHp')) },
   Blacephalon: {
     kw: ['taunt'],
-    aftermath: c => c.hurt([...c.others(), ...c.enemies()].filter(u => !c.is(u, 'Fire')), 2 * c.m),
+    aftermath: c => c.hurt([...c.others(u => !c.is(u, 'Fire')), ...c.enemies()], 2 * c.m),
   },
   Charizard: { on: { itemUsed: c => { c.recoil(1); c.buff(ours(c, 'Fire'), c.m, c.m); } } },
   Larvesta: { kw: ['taunt'], on: { play: onPlay(['Fire'], c => times(c.m, () => c.incinerate(c.self, 'random'))) } },
   'Oricorio (Baile Style)': { debut: c => c.martBuff(5 * c.m, 5 * c.m), aftermath: c => c.martBuff(5 * c.m, 5 * c.m) },
   Volcanion: { engine: 'Game.buy takes Recoil instead of ₽ for it.' },
-  Volcarona: { on: { dealt: (c, ev) => { if (c.is(ev.unit, 'Fire')) c.buff(c.others(), 2 * c.m, c.m); } } },
+  // Everyone but the one that dealt the damage, so Volcarona too when it was another.
+  Volcarona: { on: { dealt: (c, ev) => { if (c.is(ev.unit, 'Fire')) c.buff(c.friends(u => u.uid !== ev.unit.uid), 2 * c.m, c.m); } } },
   'Ho-Oh': { on: { itemUsed: c => times(c.m, () => { const u = c.random(rest(c, 'Fire')); if (u) c.incinerate(u, 'random'); }) } },
   Reshiram: { rest: c => c.itemBonus(c.m, c.m) },
 

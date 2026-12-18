@@ -9,7 +9,7 @@ import { card } from './data';
 export const SHINY_TEXT: Record<string, string> = {
   // Normal
   Munchlax: 'Training (buy 4 cards): gain +8/+8.',
-  Chatot: 'Training (fill your board): give your Pokémon +4/+2.',
+  Chatot: 'Training (fill your board): give your Pokémon +4/+2 permanently.',
   Smeargle: 'Training (buy 5 cards): Discover a Badge 4 Pokémon, twice.',
   Kecleon: 'Runaway: Discover a Badge 1 Pokémon, twice. Improves by 1 badge at the start of each turn it\'s on your board (up to Badge 6).',
   'Type: Null': 'Aftermath: give 2 friendly Pokémon Stalwart.',
@@ -45,12 +45,12 @@ export const SHINY_TEXT: Record<string, string> = {
   Pyroar: 'Taunt. Aftermath: get 2 Honeys.',
   Torkoal: 'Debut: Discover a Fire Pokémon, twice. Recoil equal to each one\'s badge.',
   Scovillain: 'Rest: Incinerate the Mart Pokémon with the most HP, twice.',
-  Blacephalon: 'Taunt. Aftermath: deal 4 damage to all other Pokémon except Fire Pokémon.',
+  Blacephalon: 'Taunt. Aftermath: deal 4 damage to all other Pokémon except friendly Fire Pokémon.',
   Charizard: 'Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +2/+2.',
   Larvesta: 'Taunt. After you play a Fire Pokémon, Incinerate 2 random Mart Pokémon.',
   'Oricorio (Baile Style)': 'Debut and Aftermath: Mart Pokémon have +10/+10 for the rest of the game.',
   Volcanion: 'Buying this costs Recoil 3 instead of ₽.',
-  Volcarona: 'After a friendly Fire Pokémon deals damage, give your other Pokémon +4/+2.',
+  Volcarona: 'After a friendly Fire Pokémon deals damage, give friendly Pokémon other than it +4/+2.',
   'Ho-Oh': 'After you use a Mart item, twice: another friendly Fire Pokémon Incinerates a random Mart Pokémon.',
   Reshiram: 'Rest: your Mart items give an extra +2/+2 for the rest of the game.',
   // Water (a TM from a Shiny has its own doubled text)

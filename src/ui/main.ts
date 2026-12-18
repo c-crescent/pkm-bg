@@ -647,7 +647,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -730,7 +730,9 @@ function buy(kind: 'shop' | 'itemShop', i: number) {
   const result = kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i);
   const got = me().hand.find(c => !before.has(c) && name === (c.kind === 'unit' ? c.unit.card : c.kind === 'item' ? c.item : null));
   if (got) ui.seen.add(got); // It flies in, so it needs no arrival of its own.
+  if (got && from && trainLead()) openLead = FLIGHT; // Smeargle's Discover waits for the card that completed it.
   act(result);
+  openLead = 0;
   comboOrigin = null;
   if (got && !inFlight.has(got)) fly(from, got); // One that evolved at once is already on its way.
 }
@@ -747,7 +749,7 @@ function noticeArrivals() {
   for (const [c, a] of ui.arrived) { if (now >= a.at + ARRIVE || !hand.includes(c)) ui.arrived.delete(c); else a.fresh = false; }
   const gained = still() ? [] : hand.filter(c => !ui.seen.has(c) && !ui.arrived.has(c) && !isEvolving(c));
   // What a fight or a new turn brought waits for the shop to return; what a Send Out gives follows its ball opening.
-  const wait = farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0;
+  const wait = Math.max(farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0, trainLead());
   gained.forEach((c, i) => ui.arrived.set(c, { at: now + wait + i * ARRIVE_GAP, gained: true, fresh: true }));
   ui.seen = new Set(hand);
 }
@@ -797,7 +799,7 @@ function noticeStats() {
   // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
   const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
-  const lead = combat ? 0 : fallLead(); // What a knock-out gives shows once the Pokémon is down.
+  const lead = combat ? 0 : Math.max(fallLead(), trainLead()); // What a knock-out gives shows once the Pokémon is down, and a Training's reward once it is complete.
   const sending = !lead && [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
     const was = lastStats.get(id);
@@ -908,6 +910,42 @@ function paintLights() {
     for (const e of l.emblems) el.classList.add(`lit-${e}`);
     el.style.setProperty('--lit-delay', `${l.at - now}ms`);
   }
+}
+
+// ───────────────────────── Training ─────────────────────────
+// When a Pokémon completes its Training, the counter leaves its corner full, swells over the card in a burst of
+// gold and is gone. The reward follows it.
+const TRAIN = 1200, TRAIN_LEAD = 450;
+/** By uid, on the board or in a fight. `fresh` until the render that first shows it. */
+const trained = new Map<number, { at: number; was: number; goal: number; made: number; fresh: boolean }>();
+
+function noteTrained(u: Unit, was: number, goal: number) {
+  if (ui.view !== 'recruit' || still()) return;
+  // One that filled the field comes in first.
+  const now = Date.now(), entered = Math.max(0, ...[...births.values()].map(b => b.at + b.ms - now));
+  const sending = [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0;
+  trained.set(u.uid, { at: now + Math.max(fallLead(), entered, sending), was, goal, made: now, fresh: true });
+}
+/** How long the rewards of the Trainings just completed wait, in ms. */
+const trainLead = () => Math.max(0, ...[...trained.values()].filter(t => t.fresh).map(t => t.at + TRAIN_LEAD - Date.now()));
+
+/** The counter bursting, `ms` long in all. */
+const trainMark = (t: { at: number; was: number; goal: number }, ms: number) => h('i', { class: 'trained', style: `--d:${t.at - Date.now()}ms;--ms:${ms}ms`, 'aria-hidden': 'true' },
+  h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('b', { class: 'full-count', onanimationend: (e: Event) => (e.target as Element).closest('.trained')?.remove() }, `✓ ${t.goal}/${t.goal}`), h('b', { class: 'prog' }, `${t.was}/${t.goal}`));
+
+/** Draws every one still playing, from wherever it has got to. */
+function paintTrained() {
+  for (const [uid, t] of trained) {
+    t.fresh = false;
+    const el = ui.view === 'recruit' ? landingEl(uid) : null;
+    el?.querySelector('.trained')?.remove();
+    if (Date.now() >= t.at + TRAIN) trained.delete(uid); else el?.append(trainMark(t, TRAIN));
+  }
+}
+/** Puts off the ones the latest render started. */
+function holdTrained(ms: number) {
+  for (const t of trained.values()) if (Date.now() - t.made < 100) { t.at += ms; t.made = 0; }
+  paintTrained();
 }
 
 // ───────────────────────── Send Out ─────────────────────────
@@ -1388,7 +1426,7 @@ let openLead = 0;
 /** Works out when a Discover opens, the first time it is drawn. */
 function noteOpening(of: object) {
   if (ui.opening.of === of) return;
-  ui.opening = { of, at: Date.now() + openLead, over: !openLead && !!app.querySelector('.modal-back') };
+  ui.opening = { of, at: Date.now() + openLead + trainLead(), over: !openLead && !trainLead() && !!app.querySelector('.modal-back') };
 }
 
 function burstOpen(from: NonNullable<ReturnType<typeof liftCard>>) {
@@ -1971,6 +2009,7 @@ function newGame() {
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
   };
+  g().onTrained = (p, u, was, goal) => { if (p.human) noteTrained(u, was, goal); };
   g().onGemsMoved = (p, from, to, n) => { const at = (x: Unit | ShopSlot): Landing => ('frozen' in x ? `slot-${x.id}` : x.uid); if (p.human) siphons.push({ from: at(from), to: at(to), n }); };
   g().onRecoil = (p, n, undone) => { if (p.human) noteRecoil(p, n, undone); };
   g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
@@ -2519,6 +2558,12 @@ function playNext() {
     render();
     dealIntoHand(ev.cards);
     later(520, playNext);
+  } else if (ev.t === 'trigger' && ev.what === 'training') {
+    const goal = CARD_FX[frames[i].boards.flat().find(u => u.uid === ev.uid)?.card ?? '']?.training?.goal ?? 1;
+    if (!still()) trained.set(ev.uid, { at: Date.now(), was: goal - 1, goal, made: 0, fresh: false });
+    ui.frame = i;
+    render();
+    later(TRAIN_LEAD + 150, playNext);
   } else {
     ui.frame = i;
     render();
@@ -2560,7 +2605,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -2630,6 +2675,8 @@ function combatScreen() {
       el.classList.add('fainting');
       el.style.animation = `faint ${FAINT / ui.speed}ms ${dying - Date.now()}ms both`;
     }
+    const tr = trained.get(u.uid);
+    if (tr && Date.now() - tr.at < TRAIN / ui.speed) el.append(trainMark(tr, TRAIN / ui.speed));
     const claw = claws.get(u.uid);
     if (claw && Date.now() - claw < CLAW / ui.speed) el.append(clawMarks(claw - Date.now()));
     const sp = splats.get(u.uid), life = SPLAT / ui.speed;
@@ -2715,6 +2762,7 @@ function render() {
   sendSiphons();
   paintRecoil();
   noticeGains(swapped ? AFTER_FIGHT : 0);
+  paintTrained();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
   for (const f of falls) f.fresh = false;
   flyTaken();

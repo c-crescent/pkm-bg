@@ -67,7 +67,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
 | 1 | Munchlax | 2/3 | Training (buy 4 cards): gain +4/+4. | The user's card |
-| 1 | Chatot | 2/3 | Training (fill your board): give your Pokémon +2/+1. | Patron Gatherer (T1) |
+| 1 | Chatot | 2/3 | Training (fill your board): give your Pokémon +2/+1 permanently. | Patron Gatherer (T1) |
 | 2 | Smeargle | 3/3 | Training (buy 5 cards): Discover a Badge 4 Pokémon. | Obsessive Artisan (T2) |
 | 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
 | 2 | Type: Null | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card (was Audino's; replaced by Type: Null, user, 2026-12-18) |
@@ -130,12 +130,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Pyroar | 4/3 | Taunt. Aftermath: get a Honey. | Shadowdancer (T4) |
 | 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
-| 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except Fire Pokémon. | The user's card |
+| 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except friendly Fire Pokémon. | The user's card |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Taunt. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | The user's card |
 | 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | The user's card |
-| 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give your other Pokémon +2/+1. | The user's card |
+| 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give friendly Pokémon other than it +2/+1. | The user's card |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Incinerates a random Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
 
@@ -182,7 +182,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
-**TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. What lasts "until your next turn" ends at the start of your next turn.
+**TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. **Everything a TM gives a Pokémon lasts until your next turn**, stats and keywords alike, even where the Battlegrounds text leaves it open (Waverider, Weary Mage; user, 2026-12-19). It ends at the start of your next turn. Wailmer is the exception.
 
 | TM | From | What it does |
 |---|---|---|

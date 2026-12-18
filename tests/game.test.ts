@@ -1063,7 +1063,7 @@ describe('Summons in the Mart phase', () => {
   it('a summon with no room sets off Giratina', () => {
     const { g, p } = newGame();
     const h = put(g, p, 'Houndour'), gi = put(g, p, 'Giratina');
-    for (const n of ['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Chatot']) put(g, p, n);
+    for (const n of ['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Machop']) put(g, p, n);
     const [a, b] = stats(gi);
     g.knockOut(p, h); // One Zubat fits, the other doesn't.
     expect(names(p).filter(n => n === 'Zubat').length).toBe(1);
@@ -1454,5 +1454,44 @@ describe('what lasts for the rest of the game', () => {
       Gems: '+3/+2', 'Mart items': '+1/+0', Mart: '+5/+4', 'Grass in Mart': '+4/+3', 'Fighting in Mart': '+8/+6', Bug: '+3/+2', 'Jungle Healing': '+11/+10',
     });
     expect(shown(p, true)['Items used']).toBe('7');
+  });
+});
+
+describe("Chatot's Training", () => {
+  const six = (g: Game, p: Player, ...first: string[]) => first.concat(['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Snorlax', 'Machop']).slice(0, 5).map(n => put(g, p, n));
+  it('completes when a summon fills the field in the Mart phase', () => {
+    const { g, p } = newGame(), seen: number[][] = [];
+    const chatot = put(g, p, 'Chatot'), [houndour] = six(g, p, 'Houndour');
+    g.onTrained = (_p, u, was, goal) => { seen.push([u.uid, was, goal]); };
+    const before = stats(chatot);
+    g.knockOut(p, houndour); // 5 left, and two Zubat.
+    expect(p.board.length).toBe(RULES.boardSize);
+    expect(stats(chatot)).toEqual([before[0] + 2, before[1] + 1]);
+    expect(seen).toEqual([[chatot.uid, 0, 1]]);
+  });
+  it('completes when a Pokémon back through Sturdy fills the field', () => {
+    const { g, p } = newGame();
+    const chatot = put(g, p, 'Chatot'), [hoopa] = six(g, p, 'Hoopa');
+    g.knockOut(p, hoopa); // 5 left, a Rattata, then Hoopa.
+    expect(p.board.length).toBe(RULES.boardSize);
+    expect(chatot.done.chatot).toBe(true);
+  });
+  it('completes when a summon fills the field in a fight, once', () => {
+    const { g, p } = newGame();
+    const chatot = put(g, p, 'Chatot'), [houndour] = six(g, p, 'Houndour');
+    for (const u of p.board) u.hp = 60;
+    houndour.hp = 1; houndour.kw.push('taunt');
+    const kept = stats(chatot), riolu = p.board.find(u => u.card === 'Riolu')!, other = stats(riolu);
+    const foe = g.newUnit('Machop'); foe.hp = 40;
+    const r = new Combat([g.side(p), { units: [foe], badge: 1, owner: null, gemBonus: [0, 0], name: 'foe' }], g.rng, { record: true }).run();
+    const i = r.frames.findIndex(f => f.ev.t === 'trigger' && f.ev.what === 'training');
+    expect(i).toBeGreaterThan(0);
+    expect(r.frames.filter(f => f.ev.t === 'trigger' && f.ev.what === 'training')).toHaveLength(1);
+    const atk = (k: number) => r.frames[k].boards[0].find(u => u.uid === chatot.uid)!.atk;
+    expect(atk(r.frames.length - 1)).toBe(atk(i) + 2);
+    expect(chatot.done.chatot).toBe(true);
+    // "Permanently": the Pokémon on the field keep it after the fight.
+    expect(stats(chatot)).toEqual([kept[0] + 2, kept[1] + 1]);
+    expect(stats(riolu)).toEqual([other[0] + 2, other[1] + 1]);
   });
 });

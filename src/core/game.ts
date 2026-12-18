@@ -161,6 +161,9 @@ export class Game {
   /** A Pokémon was summoned outside combat by `by`, or came back through Sturdy (`by` is itself). */
   onEnter?: (p: Player, u: Unit, by: Unit) => void;
 
+  /** A Pokémon on the field completed its Training, which stood at `was` before, and is about to get the reward. */
+  onTrained?: (p: Player, u: Unit, was: number, goal: number) => void;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -516,7 +519,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = undefined;
     return { g: f, p: fp };
   }
 
@@ -1945,6 +1948,7 @@ export class Game {
           if (u.prog[tr.key] >= tr.goal) {
             u.done[tr.key] = true;
             this.log(p, `${u.card} completed its Training`);
+            this.onTrained?.(p, u, u.prog[tr.key] - k, tr.goal);
             tr.reward(c);
           }
         }
