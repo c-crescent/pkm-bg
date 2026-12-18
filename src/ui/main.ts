@@ -1822,7 +1822,8 @@ function recruitScreen() {
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
-    : p.skill === 'Flannery' && !game.flameOpen(p) ? `${game.flameDealt(p)}/${RULES.flameChargeDamage}` : null;
+    : p.skill === 'Flannery' && !game.flameOpen(p) ? `${game.flameDealt(p)}/${RULES.flameChargeDamage}`
+    : p.skill === 'Nessa' && !game.ambitionOpen(p) ? `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk` : null;
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
     skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth }),
       'skill', { detail: { kind: 'trainer', name: p.skill }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
@@ -1945,7 +1946,8 @@ function skillTile(name: string, o: { usable?: boolean; onclick?: () => void; ta
   const state = !active ? `passive ${o.on ? 'lit' : ''}` : o.usable ? 'ready' : o.show ? '' : 'off';
   return h(o.show ? 'div' : 'button', { class: `skill ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.skill}, ${active ? `costs ${t.cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
     src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { class: 'skill-label' }, t.skill),
-    active ? coin(t.cost) : h('span', { class: `skill-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
+    // A locked active skill (Nessa's Ambitions) shows its progress where its cost goes.
+    active && !o.tag ? coin(t.cost) : h('span', { class: `skill-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
 }
 
 /** HP and armor. With `damage`, the hit from a lost fight: armor soaks it first, and a burst shows the number. */

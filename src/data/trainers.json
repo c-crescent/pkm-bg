@@ -23,9 +23,19 @@
   "name": "Nessa",
   "type": "Water",
   "kind": "active",
+  "cost": 1,
+  "skill": "Nessa's Ambitions",
+  "text": "Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon.",
+  "armor": 8,
+  "mvp": true
+ },
+ {
+  "name": "Lana",
+  "type": "Water",
+  "kind": "passive",
   "cost": 0,
-  "skill": "Rain Dance",
-  "text": "Trigger a friendly Pokémon's Rest.",
+  "skill": "Lana's Aid",
+  "text": "At the start of each turn, get a random Move (from a Pokémon at your badge or lower).",
   "armor": 8,
   "mvp": true
  },

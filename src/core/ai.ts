@@ -259,7 +259,8 @@ export function aiTurn(g: Game, p: Player) {
     // Trainer skill with leftover gold.
     const pw = g.skillInfo(p);
     // Cynthia's Amulet Coin is an investment: early on, the AI takes it whenever it can still buy afterwards.
-    const invest = p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost;
+    const invest = (p.skill === 'Cynthia' && g.turn <= 8 && p.gold >= pw.cost + RULES.buyCost)
+      || p.skill === 'Nessa'; // A ₽1 Discover of a Water Pokémon is worth taking whenever it's open.
     if (pw.usable && p.skill !== 'Mela' && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;

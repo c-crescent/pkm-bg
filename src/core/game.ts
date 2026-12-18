@@ -230,6 +230,7 @@ export class Game {
         this.log(p, `${h.unit.card} is unboxed`);
       }
       if (p.skill === 'Flannery' && this.flameOpen(p)) this.flameCharge(p);
+      if (p.skill === 'Lana') this.lanasAid(p);
       if (p.skill === 'Sonia' && this.turn % 2 === 1) this.starterCopy(p); // Turn 1's waits for her choice.
       const frozen = p.shop.some(s => s?.frozen) || p.itemShop.some(s => s?.frozen);
       if (frozen) {
@@ -264,6 +265,24 @@ export class Game {
     const was = this.flameOpen(p);
     p.counters.flameDealt = this.flameDealt(p) + n;
     if (!was && this.flameOpen(p)) this.log(p, `Flame Charge is open: your Pokémon have dealt ${RULES.flameChargeDamage} damage`);
+  }
+
+  /** Lana's Aid: a random Move from a lobby Pokémon at your badge or lower. */
+  private lanasAid(p: Player) {
+    const from = this.rng.pick(this.lobbyCards().filter(n => CARD_FX[n]?.move && card(n).badge <= p.badge));
+    if (!from) return;
+    this.addToHand(p, { kind: 'move', from, m: 1, id: this.newId() });
+    this.log(p, `Lana's Aid: got ${from}'s Move`);
+  }
+
+  /** Nessa's Ambitions: total Atk on the field, toward RULES.ambitionAtk. Once reached, it stays open. */
+  fieldAtk(p: Player): number { return p.board.reduce((s, u) => s + u.atk, 0); }
+  ambitionOpen(p: Player): boolean {
+    if (!p.counters.ambition && this.phase === 'recruit' && this.fieldAtk(p) >= RULES.ambitionAtk) {
+      p.counters.ambition = 1;
+      this.log(p, `Nessa's Ambitions is open: your field has ${RULES.ambitionAtk} Atk`);
+    }
+    return !!p.counters.ambition;
   }
 
   /** Once open: 2 random Fire Pokémon at the start of each turn. */
@@ -1483,6 +1502,7 @@ export class Game {
   }
 
   checkEvolutions(p: Player) {
+    if (p.skill === 'Nessa') this.ambitionOpen(p);
     for (let guard = 0; guard < 20; guard++) {
       if (!p.alive || (!this.stoneStep(p) && !this.tripleStep(p))) return;
     }
@@ -1552,21 +1572,21 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = p.skill === 'Mela';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa'].includes(p.skill);
     let reason: string | undefined;
-    if (p.skillUses >= 1) reason = 'Already used this turn';
+    if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
+    else if (p.skillUses >= 1) reason = 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if ((p.skill === 'Maylene' || p.skill === 'Mela') && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Nessa' ? 'No Rest Pokémon' : 'No Pokémon on your field';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
     return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, needsSlot, reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
   canTarget(p: Player, u: Unit): boolean {
-    if (p.skill === 'Nessa') return hasTrigger(u.card, u.taught, 'rest');
     return true;
   }
 
@@ -1614,7 +1634,7 @@ export class Game {
     const t = trainer(p.skill);
     const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.skill) {
-      case 'Nessa': this.runTrigger(p, pick(), 'rest'); break;
+      case 'Nessa': this.discover(p, 'pokemon', { types: ['Water'] }, "Nessa's Ambitions: Discover a Water Pokémon"); break;
       case 'Cynthia': p.maxGoldBonus++; break;
       case 'Maylene': this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
       case 'Nemona': this.copycat(p); break;

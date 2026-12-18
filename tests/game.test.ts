@@ -662,6 +662,38 @@ describe('Flannery', () => {
   });
 });
 
+describe('Nessa', () => {
+  it("Nessa's Ambitions opens at 30 Atk on the field, stays open, and Discovers a Water Pokémon for ₽1", () => {
+    const { g, p } = newGame(1, 'Nessa');
+    p.gold = 5;
+    const u = g.newUnit('Totodile');
+    p.board.push(u);
+    expect(g.skillInfo(p).reason).toBe('Opens at 30 Atk on your field');
+    u.atk = 30;
+    g.checkEvolutions(p);
+    u.atk = 1; // Selling or shrinking afterwards doesn't close it again.
+    expect(g.skillInfo(p).usable).toBe(true);
+    expect(g.useSkill(0).ok).toBe(true);
+    const pd = p.pending[0] as { kind: string; options: string[] };
+    expect(pd.kind).toBe('discover');
+    for (const n of pd.options) expect(card(n).types).toContain('Water');
+    expect(g.choose(0, 0).ok).toBe(true);
+    expect(g.handUnits(p).map(x => x.card)).toEqual([pd.options[0]]);
+    expect(p.gold).toBe(4);
+  });
+});
+
+describe('Lana', () => {
+  it("Lana's Aid gives a random Move at the start of each turn, from a Pokémon at your badge or lower", () => {
+    const { g, p } = newGame(1, 'Lana');
+    expect(p.hand.filter(h => h.kind === 'move').length).toBe(1); // Turn 1 has one too.
+    for (let t = 0; t < 3; t++) g.startTurn();
+    const moves = p.hand.filter(h => h.kind === 'move');
+    expect(moves.length).toBe(4);
+    for (const m of moves) if (m.kind === 'move') expect(card(m.from).badge).toBeLessThanOrEqual(p.badge);
+  });
+});
+
 describe('Mela', () => {
   it('Starfire takes a Mart Pokémon, with what was used on it, for ₽2 and Recoil 2', () => {
     const { g, p } = newGame(1, 'Mela');

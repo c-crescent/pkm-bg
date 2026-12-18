@@ -41,6 +41,8 @@ export const RULES = {
   overgrowthGrass: 3,
   /** Flannery: damage her Pokémon must deal (whole game) before Flame Charge opens (BG Bloodfury: 150). */
   flameChargeDamage: 150,
+  /** Nessa: total Atk on the field that opens Nessa's Ambitions (BG Azshara's Ambition: 30). */
+  ambitionAtk: 30,
   startGold: 3,
   buyCost: 3,
   sellValue: 1,

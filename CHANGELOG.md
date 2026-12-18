@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- A new Water trainer, Lana. Her skill, Lana's Aid, gives a random Move at the start of each turn, from a Pokémon at your badge or lower.
 - A new Fire trainer, Mela. Her skill, Starfire (₽2), takes any card from the Mart, Pokémon or item, and costs Recoil 2.
 - Cards now have a background. Each Pokémon stands in a scene of its type, such as flames, waves or a moonlit hill, over a floor in the color of its second type. Type items sit in a ring of their type's symbol, and neutral items, evolution items, Gems, Moves and Presents each have a pattern of their own. Shiny and special cards keep theirs under a gold or purple tint.
 - Evolving now has an animation: the copies (and the stone, if one was used) fly to the middle of the field, spin together and merge in a flash, and the evolved Pokémon bursts out with its reward. You can keep playing while it runs.
@@ -12,6 +13,7 @@
 - A card an effect adds to your hand during combat, such as Torkoal's Aftermath, now drops into the hand the moment it happens, instead of after the fight.
 
 ### Changed
+- Nessa's skill is now Nessa's Ambitions (₽1): Discover a Water Pokémon. It opens once your field has 30 total Atk, and stays open after. Until then her skill shows the Atk so far. Rain Dance is gone.
 - Flannery's Flame Charge now has a goal: once her Pokémon have dealt 150 damage in combat over the game, she gets 2 random Fire Pokémon at the start of each turn. Her skill shows the damage so far.
 - A player's HP is now a red heart that drains and their armor a blue shield to its right, in the player list (in place of the health bar) and on the trainer cards.
 - A Boxed card's Atk, HP and effects now sit in front of the glass at full brightness, so you can read them while it is shut.

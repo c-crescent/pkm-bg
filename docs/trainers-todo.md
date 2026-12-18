@@ -5,7 +5,7 @@
 Target: 2 trainers for each MVP type and 4 neutral ones (which also cover Normal), 14 in all. Skills are remade from Battlegrounds hero powers, one type at a time.
 
 - [x] Fire: Flannery's *Flame Charge* copies Lord Jaraxxus (after her Pokémon deal 150 damage, 2 random Fire Pokémon each turn); new trainer Mela, *Starfire* (Lich Baz'hial's Graveyard Shift: ₽2, take a Mart card, Recoil 2). Mela needs portrait and skill art.
-- [ ] Water: Nessa's *Rain Dance* triggers Rest, which isn't Water's any more; 1 open slot
+- [x] Water: Nessa's *Nessa's Ambitions* copies Queen Azshara (opens at 30 Atk on the field, then ₽1: Discover a Water Pokémon); new trainer Lana, *Lana's Aid* (Lady Vashj's Relics of the Deep: a random Move each turn). Lana needs portrait and skill art; Nessa's skill art still shows Rain Dance.
 - [ ] Grass: Erika; 1 open slot
 - [ ] Fighting: Maylene; 1 open slot
 - [ ] Dark: Karen; 1 open slot
