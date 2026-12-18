@@ -84,8 +84,33 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
+  s += passiveValue(g, p, name);
   return s + buildValue(g, p, name, false);
 }
+
+// ───────────── Passive and start-of-game trainers (docs/ai-plan.md, step 4) ─────────────
+
+/** Sonia's line: her starter and what it evolves into. */
+function soniaLine(p: Player): string[] {
+  if (!p.starter) return [];
+  const out = [p.starter];
+  for (let i = 0; i < out.length; i++) for (const e of card(out[i]).evolutions) if (!out.includes(e.to)) out.push(e.to);
+  return out;
+}
+
+/** What a trainer's passive adds to a Pokémon card. */
+function passiveValue(g: Game, p: Player, name: string): number {
+  switch (p.skill) {
+    // Erika: every 3rd Grass Pokémon played makes the next badge ₽3 cheaper; the one that lands it counts most.
+    case 'Erika': return isType(name, 'Grass') ? (g.overgrowth(p) === RULES.overgrowthGrass - 1 ? 6 : 3) : 0;
+    // Sonia holds the copies of her line for the triple.
+    case 'Sonia': return soniaLine(p).includes(name) ? 6 : 0;
+    default: return 0;
+  }
+}
+
+/** Lusamine gets ₽1 back for each sale, so she replaces a Pokémon for less. */
+const replaceMargin = (p: Player) => (p.skill === 'Lusamine' ? 0 : 3);
 
 export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
@@ -95,6 +120,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   // Grass: Maractus has done its work once played; sell it and buy another.
   if (u.card === 'Maractus' && p.board.includes(u) && planOf(g, p)?.build.type === 'Grass') return s - 12;
+  if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -131,7 +157,9 @@ function itemScore(g: Game, p: Player, name: string): number {
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
   const top = planOf(g, p);
   const helps = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
-  return (map[name] ?? 2) + liked + helps - d.cost * 2.5;
+  // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
+  const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
+  return (map[name] ?? 2) + liked + helps + solar - d.cost * 2.5;
 }
 
 function bestTarget(g: Game, p: Player, f: (u: Unit) => boolean): Unit | undefined {
@@ -225,7 +253,7 @@ function playHand(g: Game, p: Player): boolean {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = [...p.board].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
-        if (worst && unitScore(p, top.h.unit, g) > unitScore(p, worst, g) + 3) {
+        if (worst && unitScore(p, top.h.unit, g) > unitScore(p, worst, g) + replaceMargin(p)) {
           g.sell(p.id, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -343,8 +371,13 @@ function starfire(g: Game, p: Player, opts: { kind: 'unit' | 'item'; i: number; 
 }
 
 /** The badge the AI aims for this turn. */
-function badgeTarget(g: Game, _p: Player): number {
-  return BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
+function badgeTarget(g: Game, p: Player, landed = false): number {
+  let t = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
+  // Dawn levels toward the badge her next Discovered Pokémon waits on, once it's the next one.
+  if (p.skill === 'Dawn' && p.festival.some(f => f.badge === p.badge + 1)) t = Math.max(t, p.badge + 1);
+  // Erika buys her badge when the ₽3 discount lands.
+  if (p.skill === 'Erika' && landed) t = Math.max(t, p.badge + 1);
+  return t;
 }
 
 export function aiTurn(g: Game, p: Player) {
@@ -352,13 +385,14 @@ export function aiTurn(g: Game, p: Player) {
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
   skillsFirst(g, p);
   if (!p.alive) return;
-  const target = badgeTarget(g, p);
+  const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);
   let rerolls = 0;
   const maxRerolls = g.turn >= 6 ? 4 : 2;
   for (let guard = 0; guard < 60; guard++) {
     playHand(g, p);
     if (!p.alive) return;
     // Level up on the curve, or when it is free.
+    const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
     if (p.badge < 6 && (p.badgeCost === 0 || (p.badge < target && p.gold >= p.badgeCost))) {
       if (g.buyBadge(p.id).ok) continue;
     }
@@ -377,7 +411,7 @@ export function aiTurn(g: Game, p: Player) {
     if (starfire(g, p, opts)) { if (!p.alive) return; continue; }
     const boardFull = p.board.length >= RULES.boardSize;
     const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
-    const pick = affordable.find(o => (o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + 3 || o.score > 25));
+    const pick = affordable.find(o => (o.kind === 'item' ? o.score > 4 : !boardFull || o.score > worst + replaceMargin(p) || o.score > 25));
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
