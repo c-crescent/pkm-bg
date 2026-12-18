@@ -78,6 +78,27 @@ All Water play spams Moves, whatever the build: the AI uses every Move each turn
 - Shellder → Cloyster: Pearl, then Stalwart.
 - Single cards: Relicanth, Alomomola, Lapras, Delibird. Off-type: Meowth, Oranguru (cards used on a friendly Pokémon trigger twice).
 
+### Grass (2026-12-18)
+
+On every Grass board, the AI plays Maractus for its Debut, sells it and buys another: each one adds +2 Atk to every Grass stat effect for the rest of the game. Tropius's Aftermath adds +2 HP the same way (Ditto doubles it, Drampa doubles Maractus). Both count for any stat effect from a Grass Pokémon, Mart buffs from Grass cards included, and not for items or non-Grass cards.
+
+**Bucks**
+- **Take it only when the AI finds at least 3 Deerling in the early game.** It probably isn't viable until Flying and Steel bring early Stalwart; in the MVP the only early Stalwart is Audino.
+- **Core:** the Deerling cards (Summer and Winter forms), the Sawsbuck line, Petilil.
+- **How it plays:** stay on Badge 2, buying, playing and selling Deerling. Each sale buffs the board and improves every later sale.
+- **Helpers:** Lusamine's skill (very good here: ₽1 back for each sale). Weather Ball (both Deerling for ₽4); Poké Flute or Friend Ball on a Deerling. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Ivysaur (+4/+4 per Grass sold), Sunflora (a Sunkern per sale). Audino (Stalwart).
+
+**Surge**
+- **Core:** Venusaur (Bulbasaur line), alone.
+- **How it plays:** every Grass Pokémon played gives your Grass Pokémon +2/+3, so the AI plays as many Grass Pokémon as it can afford.
+- **Helpers:** cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Drampa (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
+
+**Shop buff**
+- **Core:** Shaymin, Lilligant (Petilil line).
+- **How it plays:** grow the Mart's Grass Pokémon, then take the growth: Shaymin takes the top Mart Pokémon's stats after every 3 Grass plays, and buying a buffed Pokémon takes it too.
+- **Magnet Pull is very good here:** a buffed Ferroseed (onto Grass or Steel) or Dhelmise (onto Steel or Dark) merges its stats onto a Pokémon on the field without taking a slot.
+- **Helpers:** Grass Mart buffs (Capsakid, Lilligant). Other Mart buffs: Indeedee, Miracle Seed, Honey, Oricorio, Jungle Healing, Zarude, Pokéblock or Nature Power on a Grass Pokémon. Taking the Mart's stats: Big Root, Scovillain. Keeping Grass in the Mart: Poké Flute on a Grass Pokémon. Cheap items for Lilligant (as Fire). Free rerolls, which also feed Jungle Healing: Petilil, Poké Radar.
+
 ## Steps
 
 - [ ] **1. A way to measure.** Keep a frozen copy of today's AI as the baseline. Add `npm run ai-duel`: on the same seeds, new-AI players against baseline players, with average placement for each trainer, new against old.
@@ -105,4 +126,4 @@ All Water play spams Moves, whatever the build: the AI uses every Move each turn
 
 ## Open
 
-- **Builds and their core cards**, from the user, type by type: Fire and Water are done; Grass is next, then Fighting, Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
+- **Builds and their core cards**, from the user, type by type: Fire, Water and Grass are done; Fighting is next, then Dark and Normal. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).
