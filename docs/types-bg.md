@@ -204,3 +204,44 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 2. **Shaymin repeats** every 3 Grass Pokémon (user).
 3. **Magnetic is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
 4. **Sunkern's other rules** (sells for 1, no Mart buffs) are from the type rework and wait for review.
+
+## Fighting (Quilboar, draft)
+
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (current version where there are two: Bloodsnout Warlord gives 3 Gems). Blood Gem is the game's **Gem**.
+
+**Cycle rule (user):** a cycle card (played for a Battlecry or Choose One, or sold for its effect) can only be the earliest stage of a line, or a Pokémon that doesn't evolve. Sawsbuck (Grass) is the one exception.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Machop | 2/3 | Strike: use a Gem on this. | Tusked Camper (T1) |
+| 1 | Riolu | 2/1 | Send Out: get 2 Gems. | Razorfen Geomancer (T1) |
+| 2 | Machoke | 2/5 | Strike: get a Gem. | Roadboar (T2) |
+| 2 | Timburr | 2/3 | Send Out: your Gems give an extra +1 HP for the rest of the game. | Moon-Bacon Jazzer (T2) |
+| 2 | Falinks | 2/2 | Aftermath: summon two 1/1 Fighting tokens with Follow Me, and use a Gem on each. | Glowgullet Warlord (T2) |
+| 3 | Mankey | 2/4 | Send Out: choose one: your Gems give an extra +1/+1 for the rest of the game, or get 4 Gems. | Fearless Foodie (T3) |
+| 3 | Croagunk | 5/1 | Aftermath: your Gems give an extra +1 Atk for the rest of the game. | Prickly Piper (T3) |
+| 3 | Passimian | 1/4 | Rest: use a Gem on each adjacent Pokémon. | Bannerboar (T3) |
+| 3 | Hawlucha | 4/5 | Send Out: choose one: your next 2 rerolls are free, or get 3 Gems. | Sly Infiltrator (T3) |
+| 4 | Machamp | 2/7 | Double Hit. Strike: use a Gem on each of your other Pokémon. | Bonker (T4) |
+| 4 | Gurdurr | 3/6 | Strike: get a random Choose One card. | Bramble Tunneler (T4) |
+| 4 | Lucario | 4/6 | Stalwart. Whenever a Gem is used on this, use a Gem on another friendly Pokémon. | Geomagus Roogug (T4) |
+| 4 | Throh | 4/4 | Send Out: choose one: get a random Fighting Pokémon, or gain 1 maximum money. | Snare Trapper (T4) |
+| 4 | Iron Hands | 5/7 | Once per turn, after a Gem is used on this, gain 2 money. | Hired Ritualist (T4) |
+| 5 | Conkeldurr | 4/9 | Strike: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Refiner (T5) |
+| 5 | Primeape | 4/4 | Strike: use 4 Gems on this permanently. | Razorfen Vineweaver (T5) |
+| 5 | Okidogi | 3/3 | Aftermath: use 3 Gems on each of your Fighting Pokémon. | Three Lil' Quilboar (T5) |
+| 5 | Virizion | 4/5 | Send Out: use 2 Gems on each of your other Pokémon. | Gem Smuggler (T5) |
+| 6 | Annihilape | 5/5 | Whenever a friendly Pokémon with Strike attacks, use 3 Gems on each of your Pokémon. | Bloodsnout Warlord (T6) |
+| 6 | Toxicroak | 5/4 | Your Gems give twice their stats in combat. | Needling Crone (T6) |
+| 6 | Koraidon | 9/4 | Send Out and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
+
+**Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak. The rest don't evolve. Koraidon is Fighting's Dragon boss.
+
+**Open:**
+1. **Falinks' tokens** (Battlegrounds' 1/1 Quilboar with Taunt) need a Pokémon.
+2. **"Choose One card"** (Gurdurr) needs a rule for which cards count: those whose text says "choose one".
+3. **Gem rules** from the type rework (a Gem gives +1/+1; Gems used in combat last that combat) wait for review against Battlegrounds.
+
+## Dark (Undead, next)
+
+Core: Reborn (Sturdy), Deathrattles (Aftermath), and Attack for the rest of the game. The Poochyena tokens moved to Bug. 21 cards at 2-3-4-5-4-3, Dragon bosses included. Waiting for the user's mechanic list.
