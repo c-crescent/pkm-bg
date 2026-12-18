@@ -88,7 +88,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .ctrl .arrow { color: var(--muted); }
 .ctrl .recoil { color: #ff8c9b; }
 .ctrl .free { color: #7dffa8; }
-.coin { --c: 1.75em; display: inline-grid; place-items: center; min-width: var(--c); height: var(--c); padding: 0 .3em; border-radius: 1em; background: radial-gradient(circle at 35% 30%, #ffe9a0, var(--gold) 45%, #c98a12); border: 2px solid #7a5200; color: #3a2400; font-size: .85em; font-weight: 900; line-height: 1; vertical-align: middle; }
+.coin { --c: 1.75em; display: inline-flex; align-items: center; justify-content: center; min-width: var(--c); height: var(--c); padding: 0 .3em; border-radius: 1em; background: radial-gradient(circle at 35% 30%, #ffe9a0, var(--gold) 45%, #c98a12); border: 2px solid #7a5200; color: #3a2400; font-size: .85em; font-weight: 900; line-height: 1; vertical-align: middle; }
 /* ── Trainer card: the portrait fills the panel, with everything else on top ── */
 .trainer-card { --tile: 76px; --pad: 11px; position: relative; overflow: hidden; padding: 0; background: radial-gradient(circle at 50% 32%, color-mix(in srgb, var(--tc, #8a93ad) 72%, #fff), color-mix(in srgb, var(--tc, #8a93ad) 45%, #10131f) 85%); }
 .trainer-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 58%, #ffffff1c 58.5%); }
@@ -111,6 +111,10 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .skill.ready:disabled::after { display: none; }
 @keyframes skill-ready { from { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .skill.ready:not(:disabled)::after { animation: none; } }
+.rub-wrap { display: inline-flex; align-items: center; }
+.rub { height: .82em; width: auto; margin-right: .06em; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linejoin: round; }
+/* The text sign stays for copying and screen readers, out of sight. */
+.rub-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skill .coin { position: absolute; z-index: 1; top: -11px; right: -9px; font-size: 14px; }
 .skill-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border: 1.5px solid var(--gold); border-radius: 1em; background: #1b2233; color: #ffe08a; font-size: 12px; line-height: 1.15; z-index: 1; }
 .you-col { display: flex; flex-direction: column; gap: var(--g); min-width: 0; min-height: 0; }

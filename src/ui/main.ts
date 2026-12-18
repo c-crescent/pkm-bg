@@ -186,7 +186,23 @@ function waitingStrips(p: Player): (HTMLElement | null)[] {
 }
 
 /** An amount of Pokédollars, for buttons. */
-const coin = (n: number | string) => h('span', { class: 'coin' }, `₽${n}`);
+/**
+ * The ₽ sign, drawn: system fonts at heavy weights (Segoe UI Black on Windows) have no ₽ glyph, and the
+ * fallback shows a bare P. It takes the text colour; screen readers and copying still get "₽".
+ */
+function rub(): Element {
+  const ns = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(ns, 'svg');
+  s.setAttribute('viewBox', '0 0 12 16');
+  s.setAttribute('class', 'rub');
+  s.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('d', 'M4 15V1.5h3.4a3.4 3.4 0 0 1 0 6.8H1 M1 11.6h7.4');
+  s.append(path);
+  const t = h('span', { class: 'rub-text' }, '₽');
+  return h('span', { class: 'rub-wrap' }, s, t);
+}
+const coin = (n: number | string) => h('span', { class: 'coin' }, rub(), `${n}`);
 
 /** Only an unusual price is shown: ₽3 is the norm. */
 const costCoin = (cost: number) => (cost === RULES.buyCost ? null : h('div', { class: 'cost' }, cost));
@@ -1790,7 +1806,7 @@ function moneyBar(p: Player) {
       const fading = i >= p.gold && i < from && elapsed < 700;
       return h('span', { class: i < p.gold ? '' : fading ? 'spent fading' : 'spent', style: fading ? `animation-delay:${-elapsed}ms` : null });
     })),
-    h('div', { class: 'money-count' }, h('b', {}, `₽${p.gold}`), h('small', {}, ` / ${max}`)));
+    h('div', { class: 'money-count' }, h('b', {}, rub(), `${p.gold}`), h('small', {}, ` / ${max}`)));
 }
 
 /** Your status above your money, as one cell of the right-hand column. */
