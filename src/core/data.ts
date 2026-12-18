@@ -41,7 +41,7 @@ export const RULES = {
   /** Erika: Grass Pokémon played per badge discount, and the discount (BG Avalanche: 3 Elementals, 3 Gold). */
   overgrowthGrass: 3,
   overgrowthDiscount: 3,
-  /** Gardenia: cards bought (Pokémon and items) before Solar Power gives an Ogerpon, once a game. */
+  /** Gardenia: cards bought (Pokémon and items) for each Ogerpon from Solar Power. */
   solarPowerBuys: 10,
   /** Flannery: damage her Pokémon must deal (whole game) before Flame Charge opens (BG Bloodfury: 150). */
   flameChargeDamage: 150,

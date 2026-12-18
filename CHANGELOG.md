@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- A new Grass trainer, Gardenia. Her skill, Solar Power, gives an Ogerpon once she has bought 10 cards (Pokémon and items). Her skill shows the count.
+- A new Grass trainer, Gardenia. Her skill, Solar Power, gives an Ogerpon for every 10 cards she buys (Pokémon and items). Her skill shows the count.
 - A new Water trainer, Lana. Her skill, Lana's Aid, gives a random Move at the start of each turn, from a Pokémon at your badge or lower.
 - A new Fire trainer, Mela. Her skill, Starfire (₽2), takes any card from the Mart, Pokémon or item, and costs Recoil 2.
 - Cards now have a background. Each Pokémon stands in a scene of its type, such as flames, waves or a moonlit hill, over a floor in the color of its second type. Type items sit in a ring of their type's symbol, and neutral items, evolution items, Gems, Moves and Presents each have a pattern of their own. Shiny and special cards keep theirs under a gold or purple tint.

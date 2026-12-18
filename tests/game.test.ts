@@ -708,7 +708,7 @@ describe('Erika', () => {
 });
 
 describe('Gardenia', () => {
-  it('Solar Power: after 10 cards bought, an Ogerpon, once', () => {
+  it('Solar Power: an Ogerpon for every 10 cards bought', () => {
     const { g, p } = newGame(1, 'Gardenia');
     const buyOne = (k: number) => {
       p.gold = 10; p.hand = [];
@@ -719,9 +719,11 @@ describe('Gardenia', () => {
     expect(g.solarPower(p)).toBe(9);
     buyOne(9);
     expect(g.handUnits(p).map(u => u.card)).toContain('Ogerpon');
-    expect(g.solarPower(p)).toBeNull();
-    for (let k = 10; k < 20; k++) buyOne(k);
-    expect(g.handUnits(p).map(u => u.card)).not.toContain('Ogerpon');
+    expect(g.solarPower(p)).toBe(0);
+    for (let k = 10; k < 19; k++) buyOne(k);
+    expect(g.handUnits(p).map(u => u.card)).not.toContain('Ogerpon'); // buyOne clears the hand
+    buyOne(19);
+    expect(g.handUnits(p).map(u => u.card)).toContain('Ogerpon');
   });
 });
 

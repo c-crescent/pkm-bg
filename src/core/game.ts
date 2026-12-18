@@ -168,15 +168,14 @@ export class Game {
 
   /** Erika's Overgrowth: Grass Pokémon played toward the next badge discount. */
   overgrowth(p: Player): number { return (p.counters.grassPlayed ?? 0) % RULES.overgrowthGrass; }
-  /** Gardenia's Solar Power: cards bought toward Ogerpon, or null once she has it. */
-  solarPower(p: Player): number | null { return p.counters.solarDone ? null : p.counters.solarBought ?? 0; }
+  /** Gardenia's Solar Power: cards bought toward the next Ogerpon. */
+  solarPower(p: Player): number { return (p.counters.solarBought ?? 0) % RULES.solarPowerBuys; }
 
-  /** Gardenia: Pokémon and items bought count; at RULES.solarPowerBuys she gets an Ogerpon, once a game. */
+  /** Gardenia: Pokémon and items bought count; every RULES.solarPowerBuys she gets an Ogerpon. */
   private solarBuy(p: Player) {
-    if (p.skill !== 'Gardenia' || p.counters.solarDone) return;
+    if (p.skill !== 'Gardenia') return;
     p.counters.solarBought = (p.counters.solarBought ?? 0) + 1;
-    if (p.counters.solarBought < RULES.solarPowerBuys) return;
-    p.counters.solarDone = 1;
+    if (this.solarPower(p)) return;
     this.addCard(p, 'Ogerpon');
     this.log(p, 'Solar Power: got an Ogerpon');
   }

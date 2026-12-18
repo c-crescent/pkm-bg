@@ -55,7 +55,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Solar Power",
-  "text": "After you buy 10 cards (Pokémon and items), get an Ogerpon. Once a game.",
+  "text": "Every time you buy 10 cards (Pokémon and items), get an Ogerpon.",
   "armor": 8,
   "mvp": true
  },
