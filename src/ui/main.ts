@@ -2,7 +2,9 @@
 import './style.css';
 import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { trainerArt } from './trainerArt';
-import { aiPickTrainer, aiTurn } from '../core/ai';
+import { aiTurn } from '../core/ai';
+import { Journal, checksum, type Step as GameStep } from '../core/journal';
+import { clearSave, loadSave, writeSave, type Save } from './save';
 import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText } from '../core/shiny';
@@ -87,7 +89,35 @@ const ui = {
   boxes: new Map<HandCard, number>(),
   money: { turn: 0, now: 0, from: 0, at: 0 },
   name: localStorage.getItem('pkm-name') ?? 'You',
+  /** The saved game the title screen offers to continue, and whether it is being replayed now. */
+  saved: loadSave() as Save | null,
+  restoring: false,
 };
+
+// ───────────────────────── saving ─────────────────────────
+/** The game and every step taken in it. All the UI's changes to the game go through `take`, so the save can replay them. */
+let journal: Journal | null = null;
+function take(s: Exclude<GameStep, ['fight']>) { const r = journal!.act(s); persist(); return r; }
+function fightStep() { const r = journal!.fight(); persist(); return r; }
+
+/** Worth keeping while you are still in it: alive, or the champion who can still keep going. */
+const keepable = (game: Game) => { const p = game.players[0]; return game.phase === 'over' ? game.canKeepGoing(p) : p.alive; };
+
+/** Writes the one save, or removes it once the game is no longer yours to continue. */
+function persist() {
+  const game = journal?.game;
+  if (!game || game !== ui.game) return;
+  if (!keepable(game)) return clearSave();
+  const p = game.players[0];
+  writeSave({
+    seed: journal!.seed, name: journal!.name, steps: journal!.steps, check: checksum(game),
+    label: game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`,
+    timerLeft: ui.view === 'recruit' && !game.rested ? Math.max(0, ui.timerEnd - Date.now()) : null,
+  });
+}
+// The turn timer's time left is only written on a step, so it is brought up to date as the page goes.
+addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') persist(); });
 
 /** Before a game starts, the Pokédex reads cards through a stand-in: the default rotation and a fresh player. */
 let preview: Game | null = null;
@@ -783,7 +813,7 @@ function buy(kind: 'shop' | 'itemShop', i: number) {
   const from = liftCard(slot && app.querySelector(`[data-deal="slot-${slot.id}"]`));
   const before = new Set(me().hand), name = slot && ('card' in slot ? slot.card : slot.item);
   comboOrigin = from;
-  const result = kind === 'shop' ? g().buy(0, i) : g().buyItem(0, i);
+  const result = kind === 'shop' ? take(['buy', i]) : take(['buyItem', i]);
   const got = me().hand.find(c => !before.has(c) && name === (c.kind === 'unit' ? c.unit.card : c.kind === 'item' ? c.item : null));
   if (got) ui.seen.add(got); // It flies in, so it needs no arrival of its own.
   if (got && from && trainLead()) openLead = FLIGHT; // Smeargle's Discover waits for the card that completed it.
@@ -1850,12 +1880,12 @@ function runFlow(f: Flow) {
 
 function finishFlow(f: Flow) {
   ui.flow = null;
-  if (f.kind === 'skill') return act(g().useSkill(0, f.args.target, f.args.discard ?? undefined, f.args.mart));
+  if (f.kind === 'skill') return act(take(['skill', f.args.target ?? null, f.args.discard ?? null, f.args.mart ?? null]));
   const hc = me().hand[f.handIdx];
   const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
   const before = new Set(me().board.map(u => u.uid));
   const asked = me().pending[0];
-  const r = g().play(0, f.handIdx, f.args);
+  const r = take(['play', f.handIdx, f.args]);
   const asks = me().pending[0], splits = asks?.kind === 'option' && !!asks.art;
   const opens = !!from && !!asks && asks !== asked && (asks.kind === 'discover' || splits);
   if (opens) openLead = hc?.kind !== 'unit' ? UNWRAP : (f.source === undefined ? FLIGHT : 0) + (splits ? FORK_OPEN : SEND_OPEN);
@@ -1882,7 +1912,7 @@ function finishFlow(f: Flow) {
 function flowPick(kind: Step, value: number | null) {
   const f = currentFlow();
   if (!f || f.steps[0] !== kind) return;
-  if (f.kind === 'pending') return act(g().choose(0, value));
+  if (f.kind === 'pending') return act(take(['choose', value]));
   // A played card has left the hand by the time of its discard; a skill takes no card with it.
   if (kind === 'discard') f.args.discard = value === null ? null : f.handIdx >= 0 && value > f.handIdx ? value - 1 : value;
   if (kind === 'target' && value !== null) f.args.target = value;
@@ -2258,7 +2288,7 @@ document.addEventListener('drop', e => {
 /** The gap the card was let go over, for the board's drop. */
 let dropPos: number | null = null;
 function dropOnBoard(d: DragData) {
-  if (d.from === 'board') { if (dropPos !== null) act(g().move(0, d.idx, dropPos)); return; }
+  if (d.from === 'board') { if (dropPos !== null) act(take(['move', d.idx, dropPos])); return; }
   if (d.from === 'hand') return startPlay(d.idx, dropPos ?? undefined, magnetAt(d.idx, dropPos) ?? undefined);
 }
 
@@ -2298,6 +2328,8 @@ function titleScreen() {
       h('img', { src: trainerArt('portraits', t.name)!, alt: '', draggable: 'false' }), h('span', {}, t.name)))),
     h('div', { class: 'title-actions' },
       h('button', { class: 'play', onclick: newGame }, h('span', {}, 'Play'), h('i', { class: 'knob' }), h('span', {}, 'Battle')),
+      ui.saved ? h('button', { class: 'continue', disabled: ui.restoring, onclick: continueGame },
+        h('b', {}, ui.restoring ? 'Restoring…' : 'Continue'), h('span', {}, ui.saved.label)) : null,
       h('div', { class: 'title-chips' },
         h('label', { class: 'chip' }, h('span', {}, 'Trainer name'),
           h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
@@ -2331,8 +2363,59 @@ function howToModal() {
 }
 
 function newGame() {
+  clearSave();
+  ui.saved = null;
+  journal = Journal.start(ui.seed, ui.name || 'You');
+  setUp(journal);
+  ui.view = 'trainer';
+  render();
+  persist();
+}
+
+/**
+ * The title screen's Continue: the saved steps play again on a fresh game, with nothing animating.
+ * If they don't reach the saved game, the save is dropped. A fight cut off by the refresh is skipped to its result.
+ */
+function continueGame() {
+  const s = ui.saved;
+  if (!s || ui.restoring) return;
+  ui.restoring = true;
+  render();
+  setTimeout(() => { // Lets "Restoring…" show: a long game takes a moment to replay.
+    let j: Journal | null = null;
+    try { j = Journal.replay(s.seed, s.name, s.steps); } catch { j = null; }
+    ui.restoring = false;
+    if (!j || checksum(j.game) !== s.check || !keepable(j.game)) {
+      clearSave();
+      ui.saved = null;
+      return toast('The saved game couldn\'t be restored.');
+    }
+    journal = j;
+    ui.saved = null;
+    ui.seed = s.seed;
+    setUp(j);
+    const game = j.game, last = s.steps.at(-1)?.[0];
+    if (game.phase === 'trainer') { ui.view = 'trainer'; return render(); }
+    if (game.phase === 'over') { ui.view = 'recruit'; return showEnding(); }
+    // A fight that hadn't started, or was playing: skip to its result.
+    if (last === 'endShop' || last === 'fight') {
+      const mine = (last === 'endShop' ? fightStep() : game.lastPairings).find(pr => pr.a === 0 || pr.b === 0);
+      afterCombat();
+      if (mine) toast(mine.result.winner === null ? 'Your last fight was a draw.' : (mine.result.winner === 0) === (mine.a === 0) ? 'You won your last fight.' : 'You lost your last fight.');
+      return;
+    }
+    if (last === 'trainer' || last === 'keepGoing') return openTurn(); // The next turn hadn't opened.
+    ui.view = 'recruit';
+    ui.timerEnd = Date.now() + (s.timerLeft ?? RULES.timer(game.turn) * 1000);
+    render();
+    persist();
+  }, 30);
+}
+
+/** Everything the screen keeps about a game, fresh for this one, and the engine's hooks that animate it. */
+function setUp(j: Journal) {
   menuLineup = null;
-  ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
+  ui.game = j.game;
   sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; skillCues = []; passiveFired = false; endBurns(); endGusts();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
@@ -2360,8 +2443,6 @@ function newGame() {
   g().onHealing = (p, s) => { if (p.human) lastStats.set(`slot-${s.id}`, { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp }); };
   g().onPassive = p => { if (p.human) passiveFired = true; };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
-  ui.view = 'trainer';
-  render();
 }
 
 function startTimer() { ui.timerEnd = Date.now() + RULES.timer(g().turn) * 1000; }
@@ -2433,6 +2514,8 @@ function menu() {
 
 /** Back to the title screen, with a fresh seed and nothing left over from the last game. */
 function leaveGame() {
+  clearSave();
+  journal = null;
   stopCombat();
   hushRibbon();
   clearCombatFx();
@@ -2473,21 +2556,20 @@ function finishPick() {
   clearTimeout(timer);
   ui.picked = null;
   if (ui.view === 'trainer') {
-    g().pickTrainer(0, g().offers[0][i]);
-    for (const p of g().players) if (!p.human) aiPickTrainer(g(), p.id); // You choose first; the bots share out the rest.
+    take(['trainer', g().offers[0][i]]); // You choose first; the bots share out the rest.
     return openTurn();
   }
   const pd = me().pending[0];
   if (pd?.kind === 'option' && pd.art) {
     const to = whereIs(pd.art[i]?.uid ?? pd.uid)?.at, from = to === undefined ? null : liftCard(app.querySelector('.full.picked'), null);
-    act(g().choose(0, i)); // What it adds to the hand comes in as any effect's does.
+    act(take(['choose', i])); // What it adds to the hand comes in as any effect's does.
     if (to !== undefined) fly(from, to, true);
     return;
   }
   const before = new Set(me().hand);
   comboOrigin = spotOf(app.querySelector('.full.picked'));
   if (comboOrigin) comboOrigin.w = app.querySelector<HTMLElement>('.hand .row > .card')?.offsetWidth ?? comboOrigin.w;
-  const result = g().choose(0, i);
+  const result = take(['choose', i]);
   comboOrigin = null;
   for (const c of me().hand) if (!before.has(c) && !isEvolving(c)) ui.arrived.set(c, { at: Date.now(), gained: false, fresh: false });
   act(result);
@@ -2589,18 +2671,18 @@ function recruitScreen() {
     if (!skill || !usable) return;
     if (pinfo.needsDiscard) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['discard'], label: skill.skill, valid: () => false });
     if (pinfo.needsSlot) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['mart'], label: skill.skill, valid: () => false });
-    if (!pinfo.needsTarget) return act(game.useSkill(0));
+    if (!pinfo.needsTarget) return act(take(['skill', null, null, null]));
     const valid = (u: Unit) => game.canTarget(p, u);
     runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['target'], label: skill.skill, valid });
   };
 
   const price = game.rerollPrice(p);
   const shopPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(game.buyBadge(0)), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ₽${p.badgeCost}` },
+    h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(take(['buyBadge'])), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ₽${p.badgeCost}` },
       tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
-    h('button', { disabled: locked, onclick: () => act(game.reroll(0)), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
+    h('button', { disabled: locked, onclick: () => act(take(['reroll'])), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
       'Reroll ', price === 'recoil' ? h('span', { class: 'recoil' }, '−1 HP') : price === 'free' ? h('span', { class: 'free' }, 'Free') : coin(RULES.rerollCost)),
-    h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(game.freeze(0)) }, frozen ? '❄ Frozen' : '❄ Freeze'));
+    h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(take(['freeze'])) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
@@ -2611,7 +2693,7 @@ function recruitScreen() {
       : h('button', { class: 'skill off', disabled: true }, h('span', { class: 'skill-label' }, 'Trainer skill')));
   const youCol = youColumn(youPanel, moneyBar(p));
 
-  const shopZone = dropZone(d => { if (d.from === 'board') act(game.sell(0, p.board[d.idx].uid)); }, d => d.from === 'board');
+  const shopZone = dropZone(d => { if (d.from === 'board') act(take(['sell', p.board[d.idx].uid])); }, d => d.from === 'board');
   const unfilled = game.phase === 'trainer';
   const goods = unfilled ? [...Array<null>(game.shopSize(p)).fill(null)] : p.shop;
   const items = unfilled ? [...Array<null>(RULES.itemSlots[p.badge - 1]).fill(null)] : p.itemShop;
@@ -2651,7 +2733,7 @@ function recruitScreen() {
     };
     // Activate: a button on the card; on a touch screen, in its details.
     const ability = game.activateInfo(p, u), canUse = !!ability?.usable && !locked && !step;
-    const use = () => act(game.activate(0, u.uid));
+    const use = () => act(take(['activate', u.uid]));
     const button = ability ? h('button', { class: 'activate', disabled: !canUse, title: ability.reason, onpointerdown: (e: Event) => { if (!pointer.touch) e.stopPropagation(); }, onclick: use }, 'Activate', coin(ability.cost)) : undefined;
     boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`,
       canUse ? [{ label: 'Activate', run: use, main: true }] : undefined, undefined, false, button));
@@ -2743,7 +2825,7 @@ function endTurn() {
   inFlight.clear();
   // End of Turn (Rest) closes the Mart phase, on the Mart field: it shows there before the fight.
   restShown = false;
-  g().endShop(aiTurn);
+  take(['endShop']);
   render();
   if (restShown) setTimeout(startFight, Math.max(REST_PAUSE, showLeft() + REST_BEAT)); else startFight();
 }
@@ -2758,7 +2840,7 @@ function startFight() {
   render();
   keepTable();
   handDeals.length = 0;
-  const pairings = g().fight();
+  const pairings = fightStep();
   ui.mine = pairings.find(pr => pr.a === 0 || pr.b === 0) ?? null;
   if (ui.mine && ui.mine.result.frames.length) {
     ui.view = 'combat'; ui.frame = 0; ui.blow = 0; clearCombatFx(); playCombat(INTRO);
@@ -3039,10 +3121,11 @@ function afterCombat() {
 
 /** A new recruit phase. The AI players make their moves at once, so the lobby shows what they have now. */
 function openTurn() {
-  g().playAI(aiTurn);
+  take(['open']);
   if (g().phase === 'over') return showEnding();
   ui.view = 'recruit';
   startTimer();
+  persist(); // Now with the turn's time.
   lightDawn();
   openLead = still() ? 0 : AFTER_FIGHT; // A Discover lets the ribbon pass.
   render();
@@ -3143,6 +3226,7 @@ function combatScreen() {
 
 // ───────────────────────── game over ─────────────────────────
 function showEnding() {
+  persist(); // Removed, unless the champion can still keep going.
   ui.endedInFight = ui.view === 'combat';
   ui.view = 'over'; ui.flow = null; ui.dex = false;
   closePop();
@@ -3151,7 +3235,7 @@ function showEnding() {
 }
 
 function keepGoing() {
-  if (g().keepGoing(0).ok) openTurn();
+  if (take(['keepGoing']).ok) openTurn();
 }
 
 /** A popup with your result and your field, over the table as the game left it. */
@@ -3239,7 +3323,7 @@ setInterval(() => {
     if (holding()) return letGo();
     if (gliding.size) return; // A card let go gets home before the turn ends.
     finishPick();
-    while (me().pending.length) g().choose(0, null);
+    while (me().pending.length) take(['choose', null]);
     endTurn();
   }
 }, 250);
@@ -3251,8 +3335,8 @@ document.addEventListener('keydown', e => {
   if (ui.view === 'title' && (ui.howTo || ui.dex)) { if (e.key === 'Escape') { closePop(); ui.howTo = ui.dex = false; render(); } return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
     const asked = currentFlow()?.kind === 'pending';
-    if (e.key === 'r' && !asked) act(g().reroll(0));
-    if (e.key === 'f' && !asked) act(g().freeze(0));
+    if (e.key === 'r' && !asked) act(take(['reroll']));
+    if (e.key === 'f' && !asked) act(take(['freeze']));
     if (e.key === 'Escape') { ui.flow = null; ui.log = false; render(); }
   }
 });

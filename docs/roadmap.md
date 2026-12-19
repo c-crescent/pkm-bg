@@ -43,6 +43,8 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 Iono (benched since the GDD) and a second Electric trainer.
 
+- [x] **Auto-save** (2026-12-19, user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
+
 ## 0.5: Ground
 
 Rika (benched) and a second Ground trainer. Steel is split from Ground, so check what stays here.

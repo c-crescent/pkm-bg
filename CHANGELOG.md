@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Your game is saved as you play. If the page is refreshed or closed, Continue on the title screen picks it up where you left it, with the turn timer where it was. A fight cut off by the refresh skips to its result. The save is removed when the game ends, when you start a new one, after 7 days, or when the game has been updated since.
+
 ## 0.3.0 (2026-12-19)
 
 ### Added

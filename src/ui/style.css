@@ -46,6 +46,10 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .title .play { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: .7em; min-width: 340px; padding: .55em 2.6em; border: 1px solid #5fd391; border-radius: 16px; background: linear-gradient(#3dba70, #2a9658); color: #fff; font-size: clamp(14px, 2.6vh, 22px); font-weight: 800; text-transform: uppercase; letter-spacing: .14em; box-shadow: inset 0 1px 0 #ffffff33, 0 6px 20px #0008; transition: filter .15s, transform .08s; }
 .title .play:hover { border-color: #8cebb4; background: linear-gradient(#3dba70, #2a9658); filter: brightness(1.08); }
 .title .play:active { transform: scale(.98); }
+.title .continue { display: flex; flex-direction: column; align-items: center; gap: .15em; min-width: 340px; padding: .5em 1.6em; border: 1px solid #5fd39188; border-radius: 12px; background: #12151fcc; color: #fff; font-size: clamp(12px, 2vh, 17px); }
+.title .continue b { text-transform: uppercase; letter-spacing: .12em; }
+.title .continue span { font-size: .8em; color: #aeb6cc; }
+.title .continue:hover:not(:disabled) { border-color: #8cebb4; }
 .play .knob { position: relative; display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 50%; border: 4px solid #12151f; background: #f4f6fb; }
 .play .knob::before { content: ''; position: absolute; z-index: -1; top: 50%; left: -100vw; right: -100vw; height: 4px; margin-top: -2px; background: #12151f; }
 .play .knob::after { content: ''; width: 34%; height: 34%; border-radius: 50%; border: 2px solid #12151f; }

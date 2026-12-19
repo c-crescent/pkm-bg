@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import { Journal, checksum, type Step } from '../src/core/journal';
+
+/** Plays the human seat through the journal for a few turns: buy what it can, play it, answer every question. */
+function play(seed: number, turns: number, at?: (j: Journal) => void) {
+  const j = Journal.start(seed, 'You');
+  const g = j.game, p = g.players[0];
+  j.act(['trainer', g.offers[0][0]]);
+  j.act(['open']);
+  for (let t = 0; t < turns && g.phase === 'recruit' && p.alive; t++) {
+    for (let k = 0; k < 6; k++) {
+      const i = p.shop.findIndex(s => s !== null);
+      if (i < 0 || p.hand.length >= 10 || !j.act(['buy', i]).ok) break;
+      at?.(j);
+      if (p.board.length < 7) j.act(['play', 0, {}]);
+      while (p.pending.length) { at?.(j); j.act(['choose', 0]); }
+    }
+    j.act(['reroll']);
+    if (p.board.length > 1) j.act(['move', 0, 1]);
+    j.act(['endShop']);
+    j.fight();
+    if (g.phase !== 'recruit') break;
+    j.act(['open']);
+  }
+  return j;
+}
+
+/** Through storage and back, as the browser keeps it. */
+const stored = (j: Journal) => JSON.parse(JSON.stringify(j.steps)) as Step[];
+
+describe('journal', () => {
+  it('replays to the same game', () => {
+    const j = play(7, 4);
+    expect(j.steps.length).toBeGreaterThan(10);
+    const r = Journal.replay(j.seed, j.name, stored(j));
+    expect(checksum(r.game)).toBe(checksum(j.game));
+    expect(r.game.players[0].board.map(u => u.uid)).toEqual(j.game.players[0].board.map(u => u.uid));
+  });
+
+  it('replays to a question still open, with the same options', () => {
+    let checked = 0;
+    for (let seed = 1; seed <= 30 && !checked; seed++) play(seed, 8, j => {
+      const pd = j.game.players[0].pending[0];
+      if (!pd || checked > 3) return;
+      const r = Journal.replay(j.seed, j.name, stored(j));
+      expect(checksum(r.game)).toBe(checksum(j.game));
+      expect(r.game.players[0].pending[0]).toMatchObject({ kind: pd.kind, title: pd.title, ...('options' in pd ? { options: pd.options } : {}) });
+      r.act(['choose', 0]); // Its callback was made again, so it can be answered.
+      checked++;
+    });
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('replays to between the end of the Mart phase and the fight', () => {
+    const j = Journal.start(11, 'You');
+    j.act(['trainer', j.game.offers[0][0]]);
+    j.act(['open']);
+    j.act(['buy', 0]);
+    j.act(['endShop']);
+    const r = Journal.replay(j.seed, j.name, stored(j));
+    expect(r.game.rested).toBe(true);
+    expect(checksum(r.fight() && r.game)).toBe(checksum(j.fight() && j.game));
+  });
+
+  it('notices a different game', () => {
+    const j = play(5, 2);
+    const steps = stored(j);
+    steps.splice(steps.findIndex(s => s[0] === 'buy'), 1);
+    expect(checksum(Journal.replay(j.seed, j.name, steps).game)).not.toBe(checksum(j.game));
+  });
+
+  it('keeps a failed step, and fails it again', () => {
+    const j = Journal.start(2, 'You');
+    j.act(['trainer', j.game.offers[0][0]]);
+    j.act(['open']);
+    expect(j.act(['sell', 999]).ok).toBe(false);
+    expect(j.steps.at(-1)).toEqual(['sell', 999]);
+    expect(checksum(Journal.replay(j.seed, j.name, stored(j)).game)).toBe(checksum(j.game));
+  });
+});
