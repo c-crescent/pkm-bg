@@ -19,7 +19,7 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the new type in lobbies with the existing types, `ai-duel` and balance runs recorded in docs/balance-report.md (`npm run balance` writes it). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.3.0)
+## Where we are (0.3.1)
 
 - Built: 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 149 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
@@ -39,11 +39,13 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
   - [x] *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): now Oricorio (Baile Style), in place of its old effect (user, 2026-12-19).
   - [x] *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): now Lapras at Badge 5, with the TM Rain Dance. Cloyster moved to Badge 4.
 
+## 0.3.1: Auto-save, released 2026-12-19
+
+- [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
+
 ## 0.4: Electric (next)
 
 Iono (benched since the GDD) and a second Electric trainer.
-
-- [x] **Auto-save** (2026-12-19, user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
 
 ## 0.5: Ground
 
