@@ -723,7 +723,7 @@ export class Game {
   }
 
   /** A shop slot for `name`, with the player's shop buffs. The caller takes the copy from the pool. */
-  private shopSlot(p: Player, name: string): ShopSlot {
+  shopSlot(p: Player, name: string): ShopSlot {
     const dark = this.darkFor(p, name), grass = isType(name, 'Grass') ? p.shopBuff : [0, 0], all = p.martBuff;
     let a = grass[0] + dark[0] + all[0], h = grass[1] + dark[1] + all[1];
     for (const b of p.typeMart) if (isType(name, ...b.types)) { a += b.atk; h += b.hp; }

@@ -22,7 +22,7 @@
 ## Where we are (0.2.0)
 
 - Built: 6 lobby types (Fire, Water, Grass, Fighting, Dark, Normal), 127 Mart cards and 4 tokens, 67 Mart items, 20 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
-- Carried into 0.3: `scripts/balance.ts` sections 3 and 4 are stale, so 0.3 rewrites them and runs a new balance report as part of its balance step (the old report is removed). Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
+- Carried into 0.3: the rewrite of `scripts/balance.ts` (done 2026-12-19; the old report is removed). Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates)
 
@@ -32,7 +32,7 @@ Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First rel
 - [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby, by a card's main type.
 - [x] **Bot build** (2026-12-19): any 2 generators and 2 payoffs ([ai-plan.md](ai-plan.md), Flying).
 - [x] **Trainers** (2026-12-19): Skyla's *Skyliner* and Kahili's *On Target*.
-- [ ] **Balance:** rewrite sections 3 and 4 of `scripts/balance.ts`, then a balance report.
+- [x] **Balance script** (2026-12-19): sections 3 and 4 of `scripts/balance.ts` now follow the AI's builds. No card tuning in 0.3 (user, 2026-12-19). A report hasn't been run.
 
 - [x] **Show the lobby's types** (2026-12-19): over the trainers to choose from, then under the player list (on a phone, with the log).
 - [x] **Endless mode** (2026-12-19, user): the champion can keep going against #2 and #3 until their HP runs out ([GDD.md](GDD.md), section 9). The ending is now a popup over the table.
