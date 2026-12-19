@@ -8,7 +8,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 2. **Builds, not a fixed type:** each build has a set of core cards. The AI doesn't commit to its trainer's type up front. Once it has found a build's core cards, it commits to that build. Most types have 2 builds; the user lists them, one type at a time, starting with Fire.
    **Before it has a build, the AI plays for tempo:** it buys the cards that give the most stats for the ₽, and it is willing to roll past, or sell, cards that don't help.
    **Leaning and pivoting:** most builds have core cards from Badge 5, so the AI doesn't wait for a full build to act on it. It plays toward the build it is furthest along, so those cards score higher, but it pivots if it finds all the core cards of another build. An earlier stage counts toward its line (Darumaka toward Darmanitan).
-   **Copies of core cards:** many builds want several copies of a core card on the field (several Palkia or Wishiwashi). The AI values a second copy of a core card instead of treating it as a duplicate, and it is happy to triple: a third copy of a final becomes a Shiny, which doubles its numbers.
+   **Copies of core cards:** many builds want several copies of a core card on the field (several Suicune or Wishiwashi). The AI values a second copy of a core card instead of treating it as a duplicate, and it is happy to triple: a third copy of a final becomes a Shiny, which doubles its numbers.
 3. **Measuring:** running AI games for `ai-duel` is allowed (about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
@@ -57,20 +57,20 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - **Helpers:** Brine from Croconaw (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring from Alomomola (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Echoed Voice improve).
 - Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Echoed Voice and Quaxwell's random TM.
 
-**Palkia**
-- **Core:** Palkia, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
+**Suicune**
+- **Core:** Suicune, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
 - **Bodies:** Aqua Step from Quaquaval (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
   - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Litleo, Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
   - TMs that pay: Relicanth (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
   - Economy items: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
-- Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Palkia's gain.
+- Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Suicune's gain.
 
 **Wishiwashi**
 - **Core:** Wishiwashi (several copies), Ditto.
-- **Helpers:** the same "used" count engine as Palkia. Aqua Ring from Alomomola (Sturdy: the Aftermath fires twice, four times with Ditto). Withdraw from Froakie (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
-- Palkia and Wishiwashi are separate builds, but they can share a field when it has room.
+- **Helpers:** the same "used" count engine as Suicune. Aqua Ring from Alomomola (Sturdy: the Aftermath fires twice, four times with Ditto). Withdraw from Froakie (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
+- Suicune and Wishiwashi are separate builds, but they can share a field when it has room.
 
 **TM lines (any Water board):**
 - Froakie → Frogadier → Greninja: a TM at every stage; Echoed Voice improve.
@@ -103,7 +103,7 @@ On every Grass board, the AI plays Maractus for its Debut, sells it and buys ano
 
 ### Fighting (2026-12-18)
 
-Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Charge), Koraidon (Debut and Aftermath), Passimian (a Gem Day each Rest).
+Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Charge), Buzzwole (Debut and Aftermath), Passimian (a Gem Day each Rest).
 
 **Combat Gem scaling**
 - **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Toxicroak with Okidogi, or Toxicroak with Annihilape.
@@ -120,8 +120,8 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Knock-outs outside combat hit only Sturdy Pokémon** (user, 2026-12-18): anything else is gone for good. Built: Spiritomb and Spinda wait in the hand until a Sturdy Dark Pokémon is on the field (or no other Dark Pokémon is), Agatha's skill picks only a Sturdy one, and a Spell Tag find waits until next turn unless it has Sturdy.
 
 **Overflow**
-- **Core:** Giratina, Ditto, and summon cards.
-- **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Giratina), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
+- **Core:** Pecharunt, Ditto, and summon cards.
+- **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Pecharunt), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
 - **Summon cards:** Houndour (2 Zubat) and Houndoom (3 Zubat), Houndstone (a Greavard), Hoopa and Aegislash (Alolan Rattata); off-type Mienshao (2 Mienfoo); Zinnia's skill.
 - **Helpers:** Doublade (+12/+12 to the Pokémon with the most HP per overflow). Ditto doubles every summoning Aftermath. Sturdy, so a summoner dies twice: Haunter's Aftermath, Karen's skill (Hoopa and Honedge have it already).
 
@@ -135,7 +135,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Eternal**
 - **Core:** Alolan Rattata (many), Hoopa, Aegislash (Honedge line).
 - **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
-- **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Giratina when the field is full.
+- **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Pecharunt when the field is full.
 
 ### Flying (2026-12-19)
 
@@ -202,7 +202,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 **Build play, scored (user, 2026-12-18):**
 - Bucks: a Deerling on the field is sell fodder once the AI leans Bucks, so it sells one for each new Deerling (Runaway buffs the field) and stays on Badge 2 until turn 8.
-- Palkia: with a Palkia on the field, cheap Water Pokémon (Badge 1–2, no TM, no evolution) are sell fodder once played.
+- Suicune: with a Suicune on the field, cheap Water Pokémon (Badge 1–2, no TM, no evolution) are sell fodder once played.
 - Overflow: while the field has room, any Pokémon card is worth +4, so the field fills to 7.
 - Recoil budget: unless Vulpix or Ninetales undoes it, the AI takes at most a third of its life above 8 in Recoil each turn (at least 1), and never goes within 4 of 0.
 - Lucario: Gems go on Lucario first (it passes each on).
@@ -224,7 +224,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 The AI is still too easy for a human. Weak spots found: it doesn't arrange its field, leaves ₽ unspent (at most 2–4 rerolls, none below ₽4), never freezes, and fights trial combats only for close swaps on a full field.
 
-- [x] **Field arrangement** (user, 2026-12-18), left (attacks first) to right: Charge, then Spread, then the rest, then Aftermath, then Pokémon that strengthen the field while on it (Ditto, Kyogre, and any that react to combat events: Volcarona, Annihilape, Giratina, Kangaskhan…), and Taunt last. Within a group the field keeps its order. ai-duel: 4.13 vs 4.87 (before: 4.18 vs 4.82), seeds 101–200: 4.16 vs 4.84 (before: 4.20 vs 4.80).
+- [x] **Field arrangement** (user, 2026-12-18), left (attacks first) to right: Charge, then Spread, then the rest, then Aftermath, then Pokémon that strengthen the field while on it (Ditto, Kyogre, and any that react to combat events: Volcarona, Annihilape, Pecharunt, Kangaskhan…), and Taunt last. Within a group the field keeps its order. ai-duel: 4.13 vs 4.87 (before: 4.18 vs 4.82), seeds 101–200: 4.16 vs 4.84 (before: 4.20 vs 4.80).
 - [x] **Spend every ₽** (2026-12-18). ₽ doesn't carry over, so what's left at the end of a turn is lost: about ₽1.07 a turn, ₽3–4 on turns 13–14.
   - With ₽ that can't buy a Pokémon, the AI buys any item worth having whatever its price, else rerolls (up to 3 more times) to find one.
   - **The big leak:** on a full field the AI bought any Pokémon scoring above 25, which late in the game is nearly all of them, then found the swap not worth it. The card sat in the hand, and the hand filled with 10 Pokémon. Now a buy on a full field must beat the weakest Pokémon there (clear calls by score, close ones by trial fights).
@@ -252,7 +252,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 1. **The field holds 6** (user, 2026-12-18). As soon as 6 Pokémon are on the field, slot 7 is the cycle slot. Before that, every slot is an ordinary one, as now. No build needs 7 keepers, so there are no exceptions.
 2. **A cycle play:** play the Pokémon in the cycle slot, resolve its Debut or Choose One, then sell it at once (₽1 back, and its Runaway fires). The slot is free again for the next one.
 3. **The slot is filled right before combat** (user, 2026-12-18), so the AI always fights with 7. As the last play of the turn, the best spare Pokémon in the hand goes into it: a counter for the next opponent (Zangoose, Bouffalant, Silvally), else the one that adds the most to the fight. Next turn it is sold when the slot is needed (₽1 back), or kept there if nothing needs cycling.
-4. **Overflow fills to 7 the same way:** its summons find the field full in combat, which is where Giratina and Doublade trigger, so it needs no rule of its own.
+4. **Overflow fills to 7 the same way:** its summons find the field full in combat, which is where Pecharunt and Doublade trigger, so it needs no rule of its own.
 5. **The 6 are kept for combat.** Playing from the hand compares against the 6 field Pokémon only. A Pokémon that beats the weakest of the 6 replaces it (the swap rules from Pass 2, trial fights included); the Pokémon in the cycle slot is never counted as one of the 6.
 6. **Buying counts slot 7 as an ordinary slot:** a Pokémon that beats the weakest of all 7 is worth buying, and goes into the slot. Comparing buys against the 6 only meant the slot often had nothing to fill it (seeds 101–200: 3.65 against 3.54).
 7. **When nothing needs cycling, the best spare takes the slot at once,** not at the end of the turn, so it gets the turn's buffs too (3.59 → 3.54 on seeds 101–200).
@@ -262,8 +262,8 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 
 In order, each time the AI has the ₽ and the slot is free:
 
-- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Palkia's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Litleo, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Drampa and Castform make them worth more.
-- **Build plays that count a Pokémon played:** Palkia and Surge (Venusaur) grow on every Water or Grass Pokémon played; Erika's discount counts Grass plays; Lusamine gets ₽1 back for each sale.
+- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Suicune's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Litleo, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Drampa and Castform make them worth more.
+- **Build plays that count a Pokémon played:** Suicune and Surge (Venusaur) grow on every Water or Grass Pokémon played; Erika's discount counts Grass plays; Lusamine gets ₽1 back for each sale.
 - **Dead hand cards:** Pokémon that won't make the 6 (a Discover or Flame Charge Pokémon that scores below the weakest field Pokémon) are played and sold, for ₽1, rather than left in the hand. This fixes Pass 2's **still lost** item.
 
 Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand), core cards of the top build, and Spiritomb or Spinda with no Sturdy target (held back, as now).
@@ -272,7 +272,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 - `keepers` and `keepersFull`: the field without the cycle slot, full at 6. `playHand` compares swaps against them.
 - `slotUnit`: the Pokémon in the slot, tracked as `counters.aiCycle` (the one played there last), else the weakest of the 7.
-- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Drampa), Maractus on Grass, Deerling for Bucks, Water for Palkia and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
+- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Drampa), Maractus on Grass, Deerling for Bucks, Water for Suicune and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
 - `playHand` cycles after the ordinary plays: the best cycle card, else a dead card past the 2 best spares (`SPARE_HAND`).
 - `fillSlot` at the end of the turn, then the hand is played once more for what a Debut gave.
 - **Not built:** buying cycle cards from the Mart for the slot. It measured worse (seeds 1–100: 3.59 against 3.47 without it).

@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Most Pokémon now have one type. A second type stays only where the Pokémon's Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Charizard, Houndour and the rest are now one type, and "your Flying Pokémon" no longer counts them.
+- A Pokémon is now in the game when any of its types is in the lobby, not just its main type. Yveltal appears with Dark or Flying, and Scovillain with Fire or Grass.
+- Suicune replaces Palkia, Buzzwole replaces Koraidon and Pecharunt replaces Giratina. They are the same cards, at the same badge. Their Battlegrounds originals aren't Dragons.
+- Noivern and Altaria are now Flying only, and Cyclizar and Drampa are Normal only. Farfetch'd and Squawkabilly are Normal only too.
+- Yveltal now takes Rayquaza's place in Flying's list. It is the same card as in Dark.
+
+### Removed
+- Rayquaza, and with it the count of Shiny Pokémon you've played. The game has 148 Mart cards, down from 149.
+- The AI no longer looks for Rayquaza in its Flying build.
+
 ## 0.3.1 (2026-12-19)
 
 ### Added

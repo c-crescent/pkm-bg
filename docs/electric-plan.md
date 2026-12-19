@@ -18,9 +18,9 @@ Electric is modeled on Battlegrounds' **Dragons**. Their cards are mostly about 
 ## Already decided or built
 
 - **Terms** (types-bg.md, "Terms"): Battlecry is Debut, end of turn is Rest, Start of Combat is Prankster, Rally is Charge, Divine Shield is Stalwart, Tavern spell is Mart item, Activate stays Activate (₽n).
-- **Cell Battery** (Dragonstorm, Badge 6, ₽3): "Give your Electric Pokémon 'Rest: gain +2/+2.'" It is written and built, but only offered when Electric is in the lobby, so it has never appeared. It doesn't work on Dragon bosses (spells-bg.md).
+- **Cell Battery** (Dragonstorm, Badge 6, ₽3): "Give your Electric Pokémon 'Rest: gain +2/+2.'" It is written and built, but only offered when Electric is in the lobby, so it has never appeared. It works on Reshiram and Noibat only if they are Electric, which they are not.
 - **Iono's draft skill** (GDD §4.1): *Volt Switch*, active, ₽1: "Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less." Draft armor 9. It was written before trainers were remade from Battlegrounds hero powers, so it may need remaking (trainers-todo.md, "Benched").
-- **Electric as a second type** is already on Iron Hands (Fighting/Electric) and Rotom (Dark/Electric). The lobby goes by a card's main type, but any "your Electric Pokémon" text will count them.
+- **Electric as a second type** is no longer on Iron Hands or Rotom: the dual-types rework (2026-12-19) made them Fighting and Dark only. A card is in the lobby when any of its types is.
 - **Normal's support**: Drampa (Brann Bronzebeard: your Debut effects trigger twice) already serves a Debut type.
 
 ## Source material
@@ -39,9 +39,9 @@ That is more than enough for 2-3-4-5-4-3. The user picks the cards; this list is
 These come from Electric overlapping with what is already in the game:
 
 1. **Mart items: Electric works with Flying** (user, 2026-12-19). Flying's Noibat (Timecap'n Hooktail, itself a Dragon) and Noivern pay off using Mart items, and Flying makes them (Feathers). Electric's item cards should feed that, and be fed by it. Water doesn't work with Mart items (user): its count and TMs are its own.
-2. **"Your Dragons" becomes "your Electric Pokémon",** not "your Dragon Pokémon". Dragon stays a second type on bosses. Cell Battery already follows this rule.
+2. **"Your Dragons" becomes "your Electric Pokémon",** not "your Dragon Pokémon". Dragon stays only on Reshiram and Noibat. Cell Battery already follows this rule.
 3. **Battlegrounds' Dragon tokens** (Whelps, Chromadrakes): whether Electric gets a token family depends on the cards the user picks (user).
-4. **Electric's Dragons:** which of its Badge 5–6 cards get Dragon as a second type (roadmap, "Second types").
+4. ~~**Electric's Dragons:**~~ Gone with the dual-types rework (2026-12-19): Dragon is only on Reshiram and Noibat.
 
 ## Order of work
 

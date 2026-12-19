@@ -20,7 +20,7 @@ A single-player, browser-based auto battler modeled on *Hearthstone Battleground
 - **Platform:** Web (desktop browser first). No backend.
 - **Mode:** 1 human + 7 AI opponents.
 - **Art:** Official sprites loaded from PokeAPI's sprite repository, shown in a custom card frame. Shiny sprites are used for Shiny forms.
-- **Roster:** 149 Mart Pokémon (127 in the MVP, then Flying's 21 and Squawkabilly; full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
+- **Roster:** 148 Mart Pokémon (127 in the MVP, then Flying's 21 and Squawkabilly, less Rayquaza and the repeat of Yveltal; full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
 
 ---
 
@@ -75,8 +75,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 3.3 Type rotation
 - Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark and Flying (2026-12-19).
-- Dragon is never one of the rolled types.
-- A Pokémon is in the pool if its **main type** is active: the type whose section lists it in [types-bg.md](types-bg.md). Its second type doesn't count (user, 2026-12-19), so Charizard needs Fire, not Flying.
+- Dragon is never one of the rolled types. Only Reshiram and Noibat have it, as a second type, so they appear because of Fire and Flying.
+- A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying) still needs it.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
 
 ---
@@ -152,7 +152,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 5.1 Card anatomy
 - **Name, sprite, badge tier**
-- **Type(s):** one or two. A dual-type counts as **both** types for every effect ("friendly Water Pokémon" includes Gyarados).
+- **Type(s):** one, or two for a few cards (6 now, user, 2026-12-19). A dual-type counts as **both** types for every effect ("friendly Water Pokémon" includes Gyarados).
 - **Attack / HP**
 - **Keyword Abilities** (§6.3) and/or **unique card text**
 - **Evolution info:** the next stage
@@ -389,7 +389,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 
 1. Core loop with 6 badges, shop, freeze, reroll, sell
 2. Combat sim with keyword Abilities
-3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal and the Dragons of those types. 127 Mart cards, full evolution lines only ([types-bg.md](types-bg.md))
+3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal (Dragon is now only on Reshiram and Noibat, see [dual-types-plan.md](dual-types-plan.md)). 127 Mart cards, full evolution lines only ([types-bg.md](types-bg.md))
 4. Triple evolution, Rare Candy, Shinies
 5. 20 trainers
 6. Normal-difficulty AI
@@ -402,5 +402,5 @@ Later: the full roster, Easy and Hard AI, stats screen and run history.
 
 ## 12. Open Questions (next round)
 
-1. **Card design:** all 149 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
+1. **Card design:** all 148 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
 2. **Damage cap and timer values:** to tune in playtesting.

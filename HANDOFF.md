@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-19 · **Next: the dual-types rework, before 0.4 Electric.** Planned and fully decided, not built: [docs/dual-types-plan.md](docs/dual-types-plan.md). Most cards become one type, Dragon is taken off the other types' bosses (Suicune, Buzzwole and Pecharunt take three of their cards; Rayquaza leaves, Yveltal joins Flying), and a card is in the lobby when any of its types is. Resume at the plan's "Work, in order", step 4 (steps 2 and 3 are done; 148 Mart cards now).
+> 2026-12-19 · **The dual-types rework is built** ([docs/dual-types-plan.md](docs/dual-types-plan.md)): most cards are one type, Suicune, Buzzwole and Pecharunt replace Palkia, Koraidon and Giratina, Rayquaza is out (Yveltal is in Flying's list), a card is in the lobby when any of its types is, and there are 148 Mart cards. Left: one `npm run ai-duel` run (step 4), then **0.4 Electric**. The work is on branch `claude/eager-gates-grx2yl`, not yet on `main`.
 >
 > 2026-12-19 · **0.3.1 is released: auto-save** ([docs/save-plan.md](docs/save-plan.md)): the game is saved as a seed plus every step you take, and Continue replays it. **Every change the UI makes to the game must go through `take(...)` in `src/ui/main.ts`** (or `fightStep`), or saves stop replaying. A new engine action the player can take needs a `Step` in `src/core/journal.ts`.
 >
@@ -11,7 +11,7 @@
 
 ## Where we are
 
-- **Designed:** all cards of the 7 types built so far, Normal included (149 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
+- **Designed:** all cards of the 7 types built so far, Normal included (148 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
 - **Smarter AI built (2026-12-18):** all 5 steps of [docs/ai-plan.md](docs/ai-plan.md). `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`): about 4.3 against 4.7 average placement. Per-trainer results need more games than one duel runs (see the plan).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/trainers-todo.md](docs/trainers-todo.md). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
@@ -55,7 +55,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon is no longer a type's boss: only Reshiram and Noibat have it, 2026-12-19); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Names (user, 2026-12-18)
 
@@ -75,7 +75,7 @@ Everything measured so far was before the 0.2 rebase, so none of it applies to t
 
 ## Goal for 0.2
 
-Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. A type's cards should read as that type with the name hidden, and Normal has cards that feed all 11 types' mechanics. (Older designs, from before the rebase, are in git history: commit 02c9eb9 is the last with them.)
+Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type (since the 2026-12-19 dual-types rework it is only on Reshiram and Noibat); 5 types per lobby + Normal; MVP is 5 types + Normal; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. A type's cards should read as that type with the name hidden, and Normal has cards that feed all 11 types' mechanics. (Older designs, from before the rebase, are in git history: commit 02c9eb9 is the last with them.)
 
 **Normal changes (user, 2026-12-18):** Type: Null replaced Audino (same card) and evolves into Silvally, a new Badge 5 counter to small summons and walls (Sin'dorei Straight Shot). Munchlax now evolves into Snorlax. The cycle rule reads: a Pokémon that stays on the field must not evolve into a cycle card; cycle into cycle is fine.
 

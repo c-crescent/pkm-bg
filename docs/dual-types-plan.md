@@ -1,6 +1,6 @@
 # Plan: Dragon decoupled, and dual types cut back (before 0.4)
 
-> **Status (2026-12-19): planned and fully decided; steps 2 (types-bg.md) and 3 (code) are done.** To resume, start at "Work, in order", step 4. Yveltal takes Rayquaza's place in Flying's list but is the same card as Dark's, so the game has 148 Mart cards, not 149 (20 at Badge 6, 10 of them legendaries).
+> **Status (2026-12-19): built, except the AI duel in step 4.** Steps 2, 3 and 5 are done. The AI no longer looks for Rayquaza; one `npm run ai-duel` run is left. Yveltal takes Rayquaza's place in Flying's list but is the same card as Dark's, so the game has 148 Mart cards, not 149 (20 at Badge 6, 10 of them legendaries).
 >
 > **Revised 2026-12-19 with the user's answers.** 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types** (user).
 > Later, Dragon becomes its own type modeled on Battlegrounds' Dragons, Electric becomes Murlocs, and Ground becomes a type that is only in this game. Those changes are not in this plan.
@@ -133,7 +133,7 @@ In all: 6 stay dual-type, 4 bosses are replaced or removed, and 58 become one ty
    - Remove Rayquaza's effect.
    - Run the tests. Fix the ones that relied on a second type or on Rayquaza; the cards stay as written.
 4. **AI:** the Flying build without Rayquaza; one `npm run ai-duel` run to check that no build falls apart.
-5. **The other docs and the CHANGELOG.** Then 0.4 Electric goes on as planned.
+5. ~~**The other docs and the CHANGELOG.**~~ Done (spells-bg.md had no Dragon-boss sentence left to change). Then 0.4 Electric goes on as planned.
 
 ## Decisions (user, 2026-12-19)
 

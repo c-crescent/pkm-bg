@@ -16,20 +16,20 @@
 - [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
 - [ ] Trainers: the benched one for the type, plus a second (the 0.4 target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
-- [ ] Second types: Dragon on the type's late-game cards where the design calls for it.
+- [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [dual-types-plan.md](dual-types-plan.md)). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.9 run can use it. No balance report until 0.9 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
 ## Where we are (0.3.1)
 
-- Built: 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 149 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Built: 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 148 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
 Skyla and a second Flying trainer, Kahili. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
 
 - [x] **Cards** (2026-12-19): 21 Mart cards with Activate and the Feathers ([types-bg.md](types-bg.md), Flying).
-- [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby, by a card's main type.
+- [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby. A card is in when any of its types is (changed 2026-12-19).
 - [x] **Bot build** (2026-12-19): any 2 generators and 2 payoffs ([ai-plan.md](ai-plan.md), Flying).
 - [x] **Trainers** (2026-12-19): Skyla's *Skyliner* and Kahili's *On Target*.
 - [x] **Balance script** (2026-12-19): sections 3 and 4 of `scripts/balance.ts` now follow the AI's builds. No card tuning in 0.3 (user, 2026-12-19). A report hasn't been run.
@@ -44,9 +44,9 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 - [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
 
-## Before 0.4: dual types cut back (next)
+## Before 0.4: dual types cut back (built; AI duel left)
 
-Planned and fully decided, not built: [dual-types-plan.md](dual-types-plan.md). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
+Built 2026-12-19 ([dual-types-plan.md](dual-types-plan.md)); the `npm run ai-duel` check is the one thing left. Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
 
 ## 0.4: Electric
 
