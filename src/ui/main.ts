@@ -12,7 +12,7 @@ import { unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
 import { KEYWORD_RE, keywordNotes } from './keywords';
-import { edgeEffects, edgeIcon } from './edges';
+import { clearGoing, drawGoing, edgeEffects, edgeIcon, isDrawn, shownEdges, stoneGuard, type Edge, type Emblem } from './edges';
 import { presentArt } from './present';
 import { backdropCss, sceneClass, spellClass } from './backdrops';
 import { crunch, fullness, statCss, statTone } from './stats';
@@ -253,6 +253,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
     class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(o.atk, o.hp)} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
+    'data-poke': o.name,
     ...o.props,
   },
   sprite(c.dex, !!o.shiny, c.name),
@@ -824,6 +825,11 @@ type Stat = (typeof STATS)[number];
 interface Bump { stat: Stat; from: number; to: number; at: number; ms: number; /** Made by the latest render. */ fresh: boolean; /** Combat damage has its own number on the card. */ quiet: boolean }
 const bumps = new Map<string, Bump[]>();
 const lastStats = new Map<string, Record<Stat, number>>();
+/** A keyword's art coming onto a card, or leaving it. It goes by the same comparison as the stats, and at the same moment. */
+interface Turn { kind: Edge | Emblem; on: boolean; at: number; ms: number; fresh: boolean }
+const turns = new Map<string, Turn[]>();
+const lastEdges = new Map<string, { card: string; kinds: (Edge | Emblem)[] }>();
+const TURN = 750;
 let statsOf: { game: Game | null; view: View } = { game: null, view: 'title' };
 let counting = 0;
 
@@ -836,8 +842,8 @@ const badgeOf = (el: HTMLElement, stat: Stat) => el.querySelector<HTMLElement>(`
 
 function noticeStats() {
   const combat = ui.view === 'combat', back = statsOf.view === 'combat' && !combat;
-  if (statsOf.game !== ui.game) { bumps.clear(); lastStats.clear(); }
-  if (!combat) for (const m of [bumps, lastStats]) for (const id of m.keys()) if (id.startsWith('fight-')) m.delete(id);
+  if (statsOf.game !== ui.game) for (const m of [bumps, lastStats, turns, lastEdges]) m.clear();
+  if (!combat) for (const m of [bumps, lastStats, turns, lastEdges]) for (const id of m.keys()) if (id.startsWith('fight-')) m.delete(id);
   statsOf = { game: ui.game, view: ui.view };
   const now = Date.now();
   for (const [id, list] of bumps) {
@@ -845,6 +851,13 @@ function noticeStats() {
     left.forEach(b => { b.fresh = false; });
     if (left.length) bumps.set(id, left); else bumps.delete(id);
   }
+  for (const [id, list] of turns) {
+    const left = list.filter(t => now < t.at + t.ms);
+    left.forEach(t => { t.fresh = false; });
+    if (left.length) turns.set(id, left); else turns.delete(id);
+  }
+  // One coming back through Sturdy has its own way in, and arrives with what it has.
+  const reborn = (id: string) => { const b = births.get(Number(id.replace(/^fight-\d-/, ''))); return !!b && now < b.at + b.ms; };
   // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
   const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
@@ -855,26 +868,32 @@ function noticeStats() {
     const is = { atk: Number(badgeOf(el, 'atk').dataset.v), hp: Number(badgeOf(el, 'hp').dataset.v) };
     lastStats.set(id, is);
     const changed = was && !still() ? STATS.filter(k => was[k] !== is[k]) : [];
-    if (!changed.length) continue;
+    const had = lastEdges.get(id), name = el.dataset.poke!, kinds = shownEdges(el);
+    lastEdges.set(id, { card: name, kinds });
+    const turned = had?.card === name && !still() && !reborn(id)
+      ? [...kinds.filter(k => !had.kinds.includes(k)).map(kind => ({ kind, on: true })), ...had.kinds.filter(k => !kinds.includes(k)).map(kind => ({ kind, on: false }))] : [];
+    if (!changed.length && !turned.length) continue;
     // In the shop phase a team-wide change runs along the row. What a fight left behind waits for the board to settle.
     // A card still being dealt changes once it is in.
     const deal = combat ? undefined : dealt.get(id);
     const siphon = combat ? null : siphonWait(id) ?? burnWait(id);
     const at = siphon !== null ? now + siphon : Math.max(now + (combat ? 0 : order++ * 60 + (back ? SETTLE : 0) + (sending ? SEND_OPEN : 0) + lead), deal ? deal.at + TRANSITIONS[deal.kind].in : 0);
     const made = changed.map(stat => ({ stat, from: was![stat], to: is[stat], at, ms: combat ? BUMP / ui.speed : BUMP, fresh: true, quiet: combat && stat === 'hp' && is.hp < was!.hp && splatted(id) }));
-    bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
+    if (made.length) bumps.set(id, [...(bumps.get(id) ?? []).filter(b => !changed.includes(b.stat)), ...made]);
+    if (turned.length) turns.set(id, [...(turns.get(id) ?? []).filter(t => !turned.some(x => x.kind === t.kind)), ...turned.map(t => ({ ...t, at, ms: combat ? TURN / ui.speed : TURN, fresh: true }))]);
   }
   paintBumps();
 }
 
 /** Puts off what the latest render noticed. */
 function holdBumps(ms: number) {
-  for (const list of bumps.values()) for (const b of list) if (b.fresh) { b.at += ms; b.fresh = false; }
+  for (const list of [...bumps.values(), ...turns.values()]) for (const b of list) if (b.fresh) { b.at += ms; b.fresh = false; }
   paintBumps();
 }
 
 function clearBumps(el: HTMLElement) {
   el.querySelectorAll('.bump, .sheen').forEach(x => x.remove());
+  el.querySelectorAll('.going').forEach(clearGoing);
   for (const b of el.querySelectorAll<HTMLElement>('.bumped')) {
     b.classList.remove('bumped', 'up', 'down');
     b.textContent = crunch(Number(b.dataset.v));
@@ -894,6 +913,12 @@ function paintBumps() {
       badge.classList.add('bumped', way);
       badge.style.cssText = b.stat === 'hp' ? `${time};--was:${fullness(b.from, Number(badge.dataset.max))}` : time;
       if (!b.quiet) badge.parentElement!.append(h('i', { class: `bump of-${b.stat} ${way}`, style: time, 'aria-hidden': 'true' }, h('b', {}, `${way === 'up' ? '+' : '−'}${crunch(Math.abs(b.to - b.from))}`)));
+    }
+    for (const t of turns.get(id) ?? []) {
+      const time = `--d:${t.at - now}ms;--ms:${t.ms}ms`;
+      if (!t.on) { drawGoing(el, t.kind, time); continue; }
+      const art = el.querySelector<HTMLElement>(`.e-${t.kind}:not(.going)`);
+      if (art) { art.classList.add('coming'); art.style.cssText = time; }
     }
     const up = list.find(b => b.to > b.from);
     if (up) el.append(h('i', { class: 'sheen', style: `--d:${up.at - now}ms;--ms:${up.ms}ms`, 'aria-hidden': 'true' }));
@@ -2672,12 +2697,14 @@ function startFight() {
 
 // A combat is recorded one change at a time. The viewer plays some of them together: an attack is a
 // lunge, every hit landing at contact, and the way back; faints wait for their animation to finish.
-const LUNGE = 260, RETURN = 420, SPLAT = 1200, FAINT = 800, CLAW = 600;
+const LUNGE = 260, RETURN = 420, SPLAT = 1200, FAINT = 800, CLAW = 600, GUARD = 560;
 /** Damage numbers on screen, and the Pokémon playing their faint. Both by uid. */
 const splats = new Map<number, { amount: number; at: number }>();
 const fainting = new Map<number, number>();
 /** Pokémon a Spread attack just clawed, by uid. */
 const claws = new Map<number, number>();
+/** Resilient Pokémon an attack just landed on. Other damage isn't halved, so it doesn't show. */
+const guards = new Map<number, number>();
 /** Pokémon whose Stalwart just blocked a hit, and ones whose Toxic just worked, by uid. */
 const blocks = new Map<number, number>(), toxics = new Map<number, number>();
 const CUE = 500;
@@ -2766,7 +2793,11 @@ function land(from: number, to: number) {
     if (ev.t === 'trigger' && ev.what === 'toxic') toxics.set(ev.uid, Date.now());
   }
   const atk = ui.mine!.result.frames[from].ev;
-  if (atk.t === 'attack') for (const uid of atk.spread) if (hurt.has(uid)) claws.set(uid, Date.now());
+  if (atk.t === 'attack') {
+    for (const uid of atk.spread) if (hurt.has(uid)) claws.set(uid, Date.now());
+    const tough = new Set(ui.mine!.result.frames[from].boards.flat().filter(u => u.kw.includes('resilient')).map(u => u.uid));
+    for (const uid of [atk.to, ...atk.spread]) if (tough.has(uid) && hurt.has(uid)) guards.set(uid, Date.now());
+  }
   ui.frame = to;
   render();
 }
@@ -2833,7 +2864,7 @@ function playNext() {
   } else {
     ui.frame = i;
     render();
-    later(ev.t === 'end' ? 0 : 320, playNext);
+    later(ev.t === 'end' ? 0 : turnsKeyword(i) ? 480 : 320, playNext);
   }
 }
 
@@ -2904,7 +2935,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); guards.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -2941,6 +2972,16 @@ function openTurn() {
   if (ui.view === 'recruit') announce('Mart phase begins');
 }
 
+/** Whether this frame is a keyword coming or going that needs no ring: its own art shows it. Losing only Resilient shows nothing. */
+function turnsKeyword(i: number): boolean {
+  const frames = ui.mine!.result.frames, ev = frames[i]?.ev;
+  if (ev?.t !== 'trigger') return false;
+  if (ev.what !== 'lose') return !still() && isDrawn(ev.what);
+  const kw = (n: number) => frames[n]?.boards.flat().find(u => u.uid === ev.uid)?.kw ?? [], now = kw(i);
+  const lost = kw(i - 1).filter(k => !now.includes(k));
+  return lost.length > 0 && (!still() || lost.every(k => k === 'resilient'));
+}
+
 function combatScreen() {
   const pr = ui.mine!;
   const frames = pr.result.frames;
@@ -2952,6 +2993,7 @@ function combatScreen() {
   const foeName = foe ? foe.name : g().ghost?.name ?? 'Ghost';
   const ev = fr.ev;
   const cued = (m: Map<number, number>, uid: number) => Date.now() - (m.get(uid) ?? 0) < CUE / ui.speed;
+  const turning = turnsKeyword(ui.frame);
   const cls = (uid: number) => {
     const c: string[] = [];
     if (ev.t === 'attack' && ev.from === uid) c.push('attacking');
@@ -2962,7 +3004,7 @@ function combatScreen() {
     if (ev.t === 'revive' && ev.uid === uid) c.push('revived');
     if (ev.t === 'destroy' && ev.uid === uid && still()) c.push('triggering');
     const fired = ev.t === 'trigger' && ev.what !== 'toxic' && ev.uid === uid;
-    if (fired) c.push('triggering');
+    if (fired && !turning) c.push('triggering');
     const lit = fired ? emblemOf(ev.what) : null;
     if (lit) c.push(`lit-${lit}`);
     return c.join(' ');
@@ -2977,6 +3019,8 @@ function combatScreen() {
     }
     const tr = trained.get(u.uid);
     if (tr && Date.now() - tr.at < TRAIN / ui.speed) el.append(trainMark(tr, TRAIN / ui.speed));
+    const guard = guards.get(u.uid);
+    if (guard && Date.now() - guard < GUARD / ui.speed) el.append(h('i', { class: 'guard', 'aria-hidden': 'true', html: stoneGuard(), style: `animation-duration:${GUARD / ui.speed}ms;animation-delay:${guard - Date.now()}ms` }));
     const claw = claws.get(u.uid);
     if (claw && Date.now() - claw < CLAW / ui.speed) el.append(clawMarks(claw - Date.now()));
     const sp = splats.get(u.uid), life = SPLAT / ui.speed;

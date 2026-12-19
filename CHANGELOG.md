@@ -24,6 +24,8 @@
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
+- When a Resilient Pokémon is attacked, stone plates close around it to take the blow.
+- Keywords now visibly come and go, in the Mart phase and in fights: Taunt's shield slams on and breaks in two, Stalwart's bubble swells and bursts, Sturdy's flames flare up and go out, Double Hit's gusts blow in and away, and Toxic pops in and drops off. This also shows when one wears off at the start of your turn.
 - Oranguru now also repeats what reacts to the card you use: with it, a Mart item used on a friendly Pokémon triggers Charizard, Ho-Oh, Lilligant and Feraligatr twice (three times with a Shiny Oranguru). Each time also counts toward Water's "every 3 items used". It now works with every item used on a Pokémon: Lava Cookie, Metronome, Friend Ball, Pokéblock, Rare Candy, Poké Flute, Leftovers, Shiny Charm and Baton Pass used to be left out. Cards used on a Mart Pokémon are no longer repeated, since Oranguru says "a friendly Pokémon".
 - Gem Day is now a Badge 3 Mart item, sold for ₽1 when Fighting is in the lobby, and using one counts as using a Mart item. Its two options are Arm Day (your Gems give an extra +1 Atk) and Leg Day (+1 HP), and it has its own icon.
 - What an Aftermath summons outside combat now joins your field and stays: knock out Houndour with Agatha, for example, and you get two Zubat. They can evolve, and a full field sets off Doublade and Giratina.

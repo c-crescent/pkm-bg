@@ -609,6 +609,29 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .card.triggering { --ring: #b088ff; }
 .edge.e-shield { inset: calc(var(--w) * -.09 - 2px); border-radius: calc(var(--w) * .2); border: max(calc(var(--w) * .022), 1.5px) solid #fff0a8; box-shadow: 0 0 calc(var(--w) * .1) #ffd94acc, inset 0 0 calc(var(--w) * .16) #ffdf5ccc;
   background: linear-gradient(125deg, transparent 12%, #fffbe059 18% 25%, transparent 31%), radial-gradient(ellipse at center, transparent 45%, #ffd94a4d 85%); }
+/* A keyword comes onto a card, or leaves it, each in a way of its own. --d and --ms are when and how long. */
+.coming { animation: var(--in) var(--ms) var(--d) ease-out backwards; }
+.going { animation: var(--out) var(--ms) var(--d) ease-in both; }
+.e-taunt { --in: taunt-in; --out: whole-out; } .e-shield { --in: bubble-in; --out: bubble-out; } .e-revive { --in: flame-in; --out: flame-out; transform-origin: 50% 30%; } .e-doubleAttack { --in: gust-in; --out: gust-out; }
+.emblem { --in: emblem-in; --out: emblem-out; }
+/* Taunt: the steel shield slams shut around the card, and breaks in two. */
+@keyframes taunt-in { 0% { opacity: 0; transform: scale(1.7); } 30% { opacity: 1; transform: scale(.94); filter: brightness(2.4) drop-shadow(0 0 8px #fff); } 45% { transform: scale(1.05); } 60%, 100% { transform: none; filter: none; } }
+@keyframes whole-out { from, to { opacity: 1; } }
+.going.e-taunt svg { position: absolute; inset: 0; animation: plate-out var(--ms) var(--d) ease-in both; --way: -1; clip-path: polygon(0 0, 52% 0, 44% 22%, 56% 45%, 45% 70%, 52% 100%, 0 100%); }
+.going.e-taunt svg + svg { --way: 1; clip-path: polygon(100% 0, 52% 0, 44% 22%, 56% 45%, 45% 70%, 52% 100%, 100% 100%); }
+@keyframes plate-out { 0% { transform: none; filter: none; } 18% { transform: translateX(calc(var(--way) * 4%)); filter: brightness(2.2); } 45% { opacity: 1; filter: none; } 100% { opacity: 0; transform: translate(calc(var(--way) * 24%), 26%) rotate(calc(var(--way) * 16deg)); } }
+/* Stalwart: the bubble swells around it, and bursts. */
+@keyframes bubble-in { 0% { opacity: 0; transform: scale(.35); } 35% { opacity: 1; transform: scale(1.12); filter: brightness(1.8); } 52% { transform: scale(.97); } 68%, 100% { transform: none; filter: none; } }
+@keyframes bubble-out { 0% { transform: none; } 14% { transform: scale(.96); filter: brightness(1.8); border-style: solid; } 15% { border-style: dashed; background: none; } 100% { opacity: 0; transform: scale(1.3); border-style: dashed; background: none; border-width: 1px; } }
+/* Sturdy: the spirit flames flare up, and are snuffed. */
+@keyframes flame-in { 0% { opacity: 0; transform: scale(1, 0); } 30% { opacity: 1; transform: scale(1.08, 1.4); filter: brightness(1.9) drop-shadow(0 0 8px #b79cff); } 48% { transform: scale(.98, .9); } 64% { transform: scale(1.02, 1.1); } 100% { transform: none; filter: none; } }
+@keyframes flame-out { 0% { transform: none; } 25% { transform: scale(1.03, 1.2); filter: brightness(1.5); } 60% { opacity: .9; transform: scale(.98, .6); filter: grayscale(.8); } 100% { opacity: 0; transform: translateY(-9%) scale(1, .15); filter: grayscale(1); } }
+/* Double Hit: the gusts blow in, one side and the other, and blow away. */
+@keyframes gust-in { 0% { opacity: 0; transform: scaleX(1.8); } 32% { opacity: 1; transform: scaleX(.92); filter: brightness(1.8) drop-shadow(0 0 6px #c9f6ff); } 50% { transform: scaleX(1.1); } 68%, 100% { transform: none; filter: none; } }
+@keyframes gust-out { 0% { transform: none; } 22% { transform: scaleX(.94); } 100% { opacity: 0; transform: scaleX(1.7); filter: blur(2px); } }
+/* An emblem pops in, and drops off. */
+@keyframes emblem-in { 0% { opacity: 0; transform: scale(0) rotate(-120deg); } 35% { opacity: 1; transform: scale(1.7) rotate(8deg); filter: brightness(1.6) drop-shadow(0 0 6px #fff); } 55% { transform: scale(.9); } 70%, 100% { transform: none; filter: drop-shadow(0 1px 2px #000a); } }
+@keyframes emblem-out { 0% { transform: none; } 22% { transform: translateY(-25%) scale(1.15); } 100% { opacity: 0; transform: translateY(90%) rotate(35deg) scale(.6); filter: grayscale(1); } }
 /* The emblems fit between the stats, which leave less room at 3 digits. */
 .emblems { --room: .46; --m: min(calc(var(--w) * .29), calc(var(--w) * var(--room) / var(--e))); position: absolute; left: 0; right: 0; bottom: calc(var(--w) * -.12 - 2px); display: flex; justify-content: center; pointer-events: none; }
 .wide .emblems { --room: .42; }
@@ -744,6 +767,12 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .claws svg { width: 100%; height: 100%; transform: rotate(-12deg) scale(1.2); }
 .claws .slash { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px #ff5a3c) drop-shadow(0 0 6px #ff5a3c);
   stroke-dasharray: 1; stroke-dashoffset: 1; animation: claw-rake calc(.22s / var(--speed, 1)) ease-out both; }
+/* Resilient: stone plates close around it as the blow lands, take it and fade. The damage shows over them. */
+.guard { position: absolute; inset: calc(var(--w) * -.16 - 2px); z-index: 2; pointer-events: none; animation: guard both; }
+.guard svg { display: block; width: 100%; height: 100%; }
+@keyframes guard { 0% { opacity: 0; transform: scale(1.35); } 16% { opacity: 1; transform: scale(.95); filter: brightness(1.9); } 30% { transform: scale(1.04); filter: none; } 42%, 65% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.06); } }
+@keyframes guard-still { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .guard { animation-name: guard-still; } }
 @keyframes claw-rake { to { stroke-dashoffset: 0; } }
 @keyframes claws-fade { 0%, 60% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .claws .slash { animation: none; stroke-dashoffset: 0; } }

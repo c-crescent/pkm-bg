@@ -10,12 +10,15 @@ import type { TriggerKind } from '../core/effects';
 import { hasTrigger } from '../core/units';
 import { KEYWORD_NAMES, type Keyword, type Taught } from '../core/types';
 
-type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'shield';
-type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
+export type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'shield';
+export type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
 
 /** These share one emblem. The card's text says which it is. */
 const MISC: TriggerKind[] = ['prankster', 'rest', 'moxie', 'retaliate', 'runaway', 'anticipation'];
-/** So do cards that react to something without a keyword for it, like Absol and Persian. */
+/**
+ * So do cards that react to something without a keyword for it, like Absol and Persian. Cards that make other
+ * effects trigger again (Oranguru, Ditto) get no emblem and no animation: what they repeat is what shows.
+ */
 const REACTS = /(^|\. )(Whenever|After (you|every|a|another)|The first time (you|this)|Once per turn)\b/;
 
 // Card units: the card is 100 wide and 135 tall, and the drawing reaches 16 past every side.
@@ -65,6 +68,36 @@ function layer(kind: Edge | Emblem, cls: string, svg: string): HTMLElement {
   el.setAttribute('aria-label', NAMES[kind]);
   el.innerHTML = svg;
   return el;
+}
+
+/** What a drawn card shows on its edges. */
+export const shownEdges = (el: HTMLElement) => [...el.querySelectorAll(':scope > .edge, :scope > .emblems > .emblem')].map(x => x.className.match(/\be-(\w+)/)![1] as Edge | Emblem);
+/** Resilient: plates of stone that show only while an attack lands on it. */
+export const stoneGuard = () => frame('<path d="M14,-12 H86 L112,16 V119 L86,147 H14 L-12,119 V16 Z M24,10 L10,24 V111 L24,125 H76 L90,111 V24 L76,10 Z" fill="#b98a58" fill-rule="evenodd" stroke="#2a1a10" stroke-width="3" stroke-linejoin="round"/>'
+  + '<path d="M14,-12 H86 L76,10 H24 Z M-12,16 L14,-12 L24,10 L10,24 Z" fill="#f0cf9a"/><path d="M86,147 H14 L24,125 H76 Z M112,119 L86,147 L76,125 L90,111 Z" fill="#7c5433"/>'
+  + '<path d="M14,-12 L24,10 M86,-12 L76,10 M112,16 L90,24 M112,119 L90,111 M86,147 L76,125 M14,147 L24,125 M-12,119 L10,111 M-12,16 L10,24" stroke="#2a1a10" stroke-width="2.5"/>');
+/** The keywords with a drawing of their own that stays on the card. Spread has none, and Resilient shows only when attacked. */
+export const isDrawn = (kw: string) => kw in EDGES || kw === 'poisonous';
+
+/** Puts back a keyword the card no longer has, to play its way out (`going`). It takes itself away. */
+export function drawGoing(el: HTMLElement, kind: Edge | Emblem, time: string) {
+  const row = el.querySelector<HTMLElement>(':scope > .emblems');
+  const isEdge = kind in EDGES, art = isEdge ? EDGES[kind as Edge] : EMBLEMS[kind as Emblem];
+  const old = layer(kind, `${isEdge ? 'edge' : 'emblem'} going`, kind === 'taunt' ? art + art : art); // The steel shield breaks in two.
+  old.setAttribute('aria-hidden', 'true');
+  old.style.cssText = time;
+  old.addEventListener('animationend', () => clearGoing(old));
+  if (isEdge) { if (row) row.before(old); else el.append(old); return; }
+  const into = row ?? document.createElement('div');
+  if (!row) { into.className = 'emblems'; el.append(into); }
+  into.prepend(old);
+  into.style.setProperty('--e', String(into.children.length));
+}
+export function clearGoing(old: Element) {
+  const row = old.parentElement;
+  old.remove();
+  if (!row?.classList.contains('emblems')) return;
+  if (row.children.length) row.style.setProperty('--e', String(row.children.length)); else row.remove();
 }
 
 /** Everything lasting about this Pokémon, drawn back to front. */
