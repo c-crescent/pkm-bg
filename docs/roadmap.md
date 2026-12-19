@@ -44,7 +44,11 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 - [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
 
-## 0.4: Electric (next)
+## Before 0.4: dual types cut back (next)
+
+Planned and fully decided, not built: [dual-types-plan.md](dual-types-plan.md). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
+
+## 0.4: Electric
 
 Iono (benched since the GDD) and a second Electric trainer.
 

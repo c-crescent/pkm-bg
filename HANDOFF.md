@@ -1,5 +1,7 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
+> 2026-12-19 · **Next: the dual-types rework, before 0.4 Electric.** Planned and fully decided, not built: [docs/dual-types-plan.md](docs/dual-types-plan.md). Most cards become one type, Dragon is taken off the other types' bosses (Suicune, Buzzwole and Pecharunt take three of their cards; Rayquaza leaves, Yveltal joins Flying), and a card is in the lobby when any of its types is. Resume at the plan's "Work, in order", step 2.
+>
 > 2026-12-19 · **0.3.1 is released: auto-save** ([docs/save-plan.md](docs/save-plan.md)): the game is saved as a seed plus every step you take, and Continue replays it. **Every change the UI makes to the game must go through `take(...)` in `src/ui/main.ts`** (or `fightStep`), or saves stop replaying. A new engine action the player can take needs a `Step` in `src/core/journal.ts`.
 >
 > 2026-12-19 · **0.3.0 is released: Flying is in** (Pirates): 21 cards and a Normal support card (Squawkabilly), 2 trainers (Skyla, Kahili), Activate (₽n), Feathers, an AI build, and lobbies that draw 5 of the 6 types. That makes 149 Mart cards and 4 tokens. Cards, rules and their Battlegrounds originals: `docs/types-bg.md`, Flying; how the AI plays it: [docs/ai-plan.md](docs/ai-plan.md). Also new: Endless mode after a win, and the ending as a popup (GDD §9). 316 tests pass, 2 skipped. Next is 0.4, Electric: see [docs/roadmap.md](docs/roadmap.md).

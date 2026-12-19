@@ -1,6 +1,8 @@
 # Plan: Dragon decoupled, and dual types cut back (before 0.4)
 
-> **Draft, revised 2026-12-19 with the user's answers.** 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types** (user).
+> **Status (2026-12-19): planned and fully decided, not built.** Every question is answered; to resume, start at "Work, in order", step 2.
+>
+> **Revised 2026-12-19 with the user's answers.** 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types** (user).
 > Later, Dragon becomes its own type modeled on Battlegrounds' Dragons, Electric becomes Murlocs, and Ground becomes a type that is only in this game. Those changes are not in this plan.
 
 ## The rules
@@ -37,16 +39,16 @@ Farfetch'd and Squawkabilly become **Normal only** (user, 2026-12-19): their ori
 
 | Card | Section, badge | Original | What happens |
 |---|---|---|---|
-| Palkia | Water, 6 | Groundbreaker (Naga) | A new Water Pokémon, with the same card. Suggestions below. |
-| Koraidon | Fighting, 6 | Sanguine Champion (Quilboar) | A new Fighting Pokémon, with the same card. Suggestions below. |
-| Giratina | Dark, 6 | Catacomb Crasher (Undead) | A new Dark Pokémon, with the same card. Suggestions below. |
+| Palkia | Water, 6 | Groundbreaker (Naga) | **Suicune** (user), with the same card. |
+| Koraidon | Fighting, 6 | Sanguine Champion (Quilboar) | **Buzzwole** (user), with the same card. |
+| Giratina | Dark, 6 | Catacomb Crasher (Undead) | **Pecharunt** (user), with the same card. |
 | Rayquaza | Flying, 6 | Hooktusk, Master Marauder (Pirate) | **Leaves the game, card and all.** Yveltal takes its place in Flying's list. |
 
-By rules 1 and 2, a replacement has one type.
+By rules 1 and 2, a replacement has one type: Suicune is Water, Buzzwole is Fighting (its Bug is dropped) and Pecharunt is Dark (Poison and Ghost are written as Dark). Pokédex numbers: Suicune 245, Buzzwole 794, Pecharunt 1025.
 
-#### Suggested replacements (user asked; for the user to pick)
+#### The suggestions the user picked from (2026-12-19)
 
-Legendaries or Mythicals for Badge 6, none of them Dragons, and none already in the game (Kyogre and Darkrai are). The first in each list is the one recommended.
+Legendaries or Mythicals for Badge 6, none of them Dragons, and none already in the game (Kyogre and Darkrai are). The user picked Suicune, Buzzwole and Pecharunt.
 
 | Card | Suggestion | Real types | Why |
 |---|---|---|---|
@@ -122,7 +124,7 @@ In all: 6 stay dual-type, 4 bosses are replaced or removed, and 58 become one ty
 
 ## Work, in order
 
-1. **User:** the Pokémon for Palkia's, Koraidon's and Giratina's cards.
+1. ~~**User:** the Pokémon for Palkia's, Koraidon's and Giratina's cards.~~ Done: Suicune, Buzzwole, Pecharunt.
 2. **types-bg.md:** the Types lines, a decision for the lobby rule, the replaced rows, Yveltal in Flying's list in place of Rayquaza, and these rules as a new decision.
 3. **Code:**
    - Rebuild the data.
@@ -133,13 +135,14 @@ In all: 6 stay dual-type, 4 bosses are replaced or removed, and 58 become one ty
 4. **AI:** the Flying build without Rayquaza; one `npm run ai-duel` run to check that no build falls apart.
 5. **The other docs and the CHANGELOG.** Then 0.4 Electric goes on as planned.
 
-## Questions for the user
+## Decisions (user, 2026-12-19)
 
-1. **The Pokémon** for the Palkia, Koraidon and Giratina cards (suggestions above).
+No open questions.
 
-Settled (user, 2026-12-19):
 - A card is in the lobby when any of its types is.
-- Steel stays only on the two Magnet Pull cards whose originals are Mechs.
+- Steel stays only on the two Magnet Pull cards whose originals are Mechs (Ferroseed, Dhelmise).
+- Dragon stays only where the original is a Dragon (Reshiram, Noibat). The other bosses are replaced: Palkia by **Suicune**, Koraidon by **Buzzwole**, Giratina by **Pecharunt**. Rayquaza leaves, and Yveltal takes its place in Flying's list.
 - Noivern, Altaria, Cyclizar and Drampa become their type that isn't Dragon (Flying, Normal), subject to change later.
 - Litleo is to be replaced later.
 - Farfetch'd and Squawkabilly become Normal only.
+- Nothing is hidden in the Pokédex.
