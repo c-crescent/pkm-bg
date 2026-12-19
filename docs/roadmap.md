@@ -7,7 +7,8 @@
 - **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
 - **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
-- Every release ends the same way: tests pass, a playtest turns up nothing blocking, the balance numbers for the new lobbies are recorded, and the CHANGELOG, docs and HANDOFF are current.
+- **No balance report until 0.9** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.9 balance pass.
+- Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current.
 
 ### What a type release contains
 
@@ -17,7 +18,7 @@
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: Dragon on the type's late-game cards where the design calls for it.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
-- [ ] Balance: the new type in lobbies with the existing types, `ai-duel` and balance runs recorded in docs/balance-report.md (`npm run balance` writes it). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
+- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.9 run can use it. No balance report until 0.9 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
 ## Where we are (0.3.1)
 
@@ -46,6 +47,8 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 ## 0.4: Electric (next)
 
 Iono (benched since the GDD) and a second Electric trainer.
+
+Plan (draft, for the user to verify): [electric-plan.md](electric-plan.md).
 
 ## 0.5: Ground
 
