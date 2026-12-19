@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- Endless mode: when you win, you can keep going. #2 and #3 come back at full HP, and again each time you beat them both. They get extra ₽ that grows every turn: +₽1, then +₽2, +₽3, and so on. It lasts until your HP runs out, and your score is the rounds you survived.
+- Endless mode: when you win, you can keep going. #2 and #3 come back at 1 HP, but can't take damage any more. They get extra ₽ that grows every turn: +₽1, then +₽2, +₽3, and so on. It lasts until your HP runs out, and your score is the rounds you survived.
 - Flying, a new type with 21 Pokémon from Skarmory to Rayquaza. It makes extra ₽ and collects Feathers (5 Mart items that only appear when Flying is in the lobby), and its strongest Pokémon grow as you gain ₽, spend it, use Mart items or Discover cards.
 - Two Flying trainers. Skyla's Skyliner gives you ₽1 after you buy a Flying Pokémon. Kahili's On Target opens on turn 3 and gets you a random Feather for ₽2.
 - Each game now has 5 of the 6 types, drawn at random, plus Normal. You see which ones when you choose your trainer, and under the player list for the rest of the game (on a phone, tap Log).

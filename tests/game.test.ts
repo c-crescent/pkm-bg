@@ -985,7 +985,7 @@ describe('the computer player', () => {
     expect(g.keepGoing(0).ok).toBe(true);
     expect([g.phase, g.turn, p.hp, g.endless!.rounds]).toEqual(['recruit', turn + 1, 17, 0]);
     expect(g.alive().map(q => q.id)).toEqual([0, 1, 2]);
-    expect([a.hp, b.hp]).toEqual([30, 30]);
+    expect([a.hp, b.hp]).toEqual([1, 1]);
     expect([a.gold, b.gold]).toEqual([p.gold + 1, p.gold + 1]);
     expect(a.shop.length).toBeGreaterThan(0);
     // The champion meets a living rival, and both in turn.
@@ -993,20 +993,19 @@ describe('the computer player', () => {
     const first = foe();
     expect(first).not.toBe('ghost');
     g.ghost!.board = [];
-    for (const q of [a, b]) { q.board = []; q.hp = 30; }
-    p.board[0].atk = 1;
+    for (const q of [a, b]) q.board = [];
     g.endTurn();
     expect(g.endless!.rounds).toBe(1);
     expect([a, b]).toContain(foe());
     expect([a.gold, b.gold]).toEqual([p.gold + 2, p.gold + 2]);
     expect(foe()).not.toBe(first);
 
-    // Beating both brings them back, and the extra money goes on from where it was.
-    for (let i = 0; i < 4 && g.endless!.wave === 1; i++) { win(); g.endTurn(); }
-    expect([g.endless!.wave, a.alive, b.alive, a.hp, g.phase]).toEqual([2, true, true, 30, 'recruit']);
-    const extra = g.endless!.rounds + 1;
-    expect(extra).toBeGreaterThan(2);
-    expect([a.gold, b.gold]).toEqual([p.gold + extra, p.gold + extra]);
+    // Nothing hurts them: they stay in, and the extra money keeps growing.
+    expect(g.lastPairings.find(x => x.a === 0 || x.b === 0)).toMatchObject({ damageTo: expect.any(Number), damage: 0 });
+    g.recoil(a, 50);
+    for (let i = 0; i < 3; i++) { for (const q of [a, b]) q.board = []; g.endTurn(); }
+    expect([a.alive, b.alive, a.hp, b.hp, g.endless!.rounds, g.phase]).toEqual([true, true, 1, 1, 4, 'recruit']);
+    expect([a.gold, b.gold]).toEqual([p.gold + 5, p.gold + 5]);
 
     // It ends with the champion, whoever else is left.
     const rounds = g.endless!.rounds;

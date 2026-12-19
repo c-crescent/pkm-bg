@@ -367,7 +367,7 @@ function resolvePending(g: Game, p: Player) {
  * a third of its life above 8, and never pays it near 0 HP.
  */
 export function safeRecoil(p: Player, n: number): boolean {
-  if (!n || p.board.some(u => CARD_FX[u.card]?.negates)) return true;
+  if (!n || p.rival || p.board.some(u => CARD_FX[u.card]?.negates)) return true;
   const life = p.hp + p.armor;
   const spent = p.stats.recoilTaken - (recoilAtStart.get(p) ?? p.stats.recoilTaken);
   return life > n + 4 && spent + n <= Math.max(1, Math.floor((life - 8) / 3));
@@ -604,7 +604,7 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   // Erika buys her badge when the ₽3 discount lands.
   if (p.skill === 'Erika' && landed) t = Math.max(t, p.badge + 1);
   // A curve that reacts (docs/ai-plan.md, step 5): faster when healthy and rich, slower when hurt or behind.
-  const life = p.hp + p.armor;
+  const life = p.rival ? RULES.startHp : p.hp + p.armor;
   const power = (q: Player) => q.board.reduce((s, u) => s + u.atk + u.hp, 0);
   const others = g.alive().filter(q => q !== p);
   const avg = others.length ? others.reduce((s, q) => s + power(q), 0) / others.length : 0;
@@ -703,7 +703,7 @@ function levelByTrial(g: Game, p: Player): boolean | null {
     aiTurn(a.g, a.p); aiTurn(b.g, b.p);
     if (!a.p.alive || !b.p.alive) return null;
     const loss = fieldPower(b.g, b.p, foes) - fieldPower(a.g, a.p, foes);
-    const life = p.hp + p.armor;
+    const life = p.rival ? RULES.startHp : p.hp + p.armor;
     return loss <= LEVEL_WORTH[p.badge + 1] * Math.max(0, life - 8) / (RULES.startHp - 8);
   } finally { forks--; }
 }

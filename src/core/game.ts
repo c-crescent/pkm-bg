@@ -59,8 +59,8 @@ export class Game {
   offers: string[][] = [];
   lastPairings: Pairing[] = [];
   eliminatedOrder: number[] = [];
-  /** Endless mode, once the champion keeps going: who it is, how often the others have come back, the turn they last did, and the rounds survived. */
-  endless: { id: number; wave: number; since: number; rounds: number } | null = null;
+  /** Endless mode, once the champion keeps going: who it is, and the rounds they have survived. */
+  endless: { id: number; rounds: number } | null = null;
   private uidSeq = 1;
   private idSeq = 1;
   private args: PlayArgs = {};
@@ -439,10 +439,7 @@ export class Game {
     if (!this.checkOver()) {
       if (this.opts.maxTurns && this.turn >= this.opts.maxTurns) this.finish();
       else {
-        if (this.endless) {
-          this.endless.rounds++;
-          if (this.alive().length === 1) this.nextWave();
-        }
+        if (this.endless) this.endless.rounds++;
         this.startTurn();
       }
     }
@@ -452,7 +449,7 @@ export class Game {
   /** The champion can play on against the rest of the top 3. */
   canKeepGoing(p: Player): boolean { return this.phase === 'over' && !this.endless && p.alive && p.placement === 1; }
 
-  /** Endless mode: the rest of the top 3 comes back, and again each time both are beaten. The champion never heals. */
+  /** Endless mode: the rest of the top 3 comes back for good, at 1 HP that nothing can take. The champion never heals. */
   keepGoing(pid: number): Result {
     const p = this.players[pid];
     if (!this.canKeepGoing(p)) return fail('Only the champion can keep going');
@@ -460,32 +457,25 @@ export class Game {
     this.rested = false; // The game can end on Recoil, before the fights.
     while (p.pending.length) this.choose(pid, null);
     p.hand = p.hand.filter(h => h.kind !== 'move');
-    this.rivals = this.players.filter(q => q.placement === 2 || q.placement === 3);
-    this.endless = { id: pid, wave: 0, since: 0, rounds: 0 };
-    this.nextWave();
+    this.endless = { id: pid, rounds: 0 };
+    for (const q of this.players.filter(x => x.placement === 2 || x.placement === 3)) this.revive(q);
     this.startTurn();
     return ok;
   }
-  private rivals: Player[] = [];
 
   /** The extra money the champion's rivals get this turn: ₽1 on the first turn of endless mode, and 1 more every turn. */
-  endlessGold(p: Player): number { return this.endless && p.alive && p.id !== this.endless.id ? this.endless.rounds + 1 : 0; }
+  endlessGold(p: Player): number { return this.endless && p.rival ? this.endless.rounds + 1 : 0; }
 
-  /** Everyone the champion beat comes back at full HP, with the field and hand they went out with. */
-  private nextWave() {
-    const e = this.endless!;
-    e.wave++;
-    e.since = this.turn + 1;
-    for (const p of this.rivals) {
-      Object.assign(p, { alive: true, placement: 0, hp: RULES.startHp, armor: 0, pending: [], prank: [] });
-      p.hand = p.hand.filter(h => h.kind !== 'move');
-      for (const u of [...p.board, ...this.handUnits(p)]) u.copies = this.takeCopy(u.card); // Theirs went back to the pool.
-      this.log(p, `Back for endless mode, with +₽${this.endlessGold(p)}, and 1 more each turn`);
-    }
+  /** Back with the field and bench they went out with. */
+  private revive(p: Player) {
+    Object.assign(p, { alive: true, rival: true, placement: 0, hp: 1, armor: 0, pending: [], prank: [] });
+    p.hand = p.hand.filter(h => h.kind !== 'move');
+    for (const u of [...p.board, ...this.handUnits(p)]) u.copies = this.takeCopy(u.card); // Theirs went back to the pool.
+    this.log(p, 'Back for endless mode');
   }
 
   checkOver(): boolean {
-    if (this.endless) { // Only the champion's end matters; the others come back after the fights.
+    if (this.endless) { // Only the champion can go out.
       if (this.players[this.endless.id].alive) return false;
       this.phase = 'over';
       return true;
@@ -523,8 +513,8 @@ export class Game {
     const live = this.rng.shuffle(this.alive());
     const pairs: [Player, Player | 'ghost'][] = [];
     if (live.length % 2 === 1) {
-      // In endless mode the champion fights a living player while there is one, and not the same one twice in a row.
-      const champ = this.endless && live.length > 1 ? this.players[this.endless.id] : null;
+      // In endless mode the champion always fights a rival, never the ghost, and not the same one twice in a row.
+      const champ = this.endless ? this.players[this.endless.id] : null;
       const last = champ?.lastOpponents[champ.lastOpponents.length - 1];
       const i = !champ ? -1 : live.some(p => p.id === last) ? live.findIndex(p => p.id === last) : live.findIndex(p => p !== champ);
       const g = live.splice(i, 1)[0];
@@ -649,7 +639,8 @@ export class Game {
         sideB = { ...g.side, units: g.board, badge: g.badge, owner: null, name: g.name };
       } else sideB = this.side(b);
       const res = new Combat([this.side(a), sideB], this.rng.fork(), { record }).run();
-      const dmg = Math.min(cap, res.damage);
+      const loser = res.winner === 0 ? b : res.winner === 1 ? a : null;
+      const dmg = loser && loser !== 'ghost' && loser.rival ? 0 : Math.min(cap, res.damage);
       let damageTo: number | null = null;
       const vitals: Pairing['vitals'] = [{ hp: a.hp, armor: a.armor }, b === 'ghost' ? null : { hp: b.hp, armor: b.armor }];
       if (res.winner === 0 && b !== 'ghost') { this.damage(b, dmg); damageTo = b.id; }
@@ -707,6 +698,7 @@ export class Game {
   }
 
   private damage(p: Player, n: number) {
+    if (p.rival) return;
     const fromArmor = Math.min(p.armor, n);
     p.armor -= fromArmor;
     p.hp -= n - fromArmor;

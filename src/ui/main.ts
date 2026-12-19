@@ -3048,7 +3048,7 @@ function openTurn() {
   render();
   openLead = 0;
   const e = g().endless;
-  announce(e?.since === g().turn ? `Your rivals are back${e.wave > 1 ? ' again' : ''}: +₽${e.rounds + 1} and rising` : 'Mart phase begins');
+  announce(e?.rounds === 0 ? 'Your rivals are back: +₽1 and rising' : 'Mart phase begins');
 }
 
 /** Whether this frame is a keyword coming or going that needs no ring: its own art shows it. Losing only Resilient shows nothing. */
@@ -3117,7 +3117,7 @@ function combatScreen() {
 
   // Both health totals are from the start of the fight until the loser takes the hit.
   const [mine, theirs] = mySide === 0 ? pr.vitals : [pr.vitals[1]!, pr.vitals[0]];
-  const hit = (on: boolean) => (on && ui.blow ? pr.damage : undefined);
+  const hit = (on: boolean) => (on && ui.blow && pr.damage ? pr.damage : undefined);
   you.querySelector('.hp-now')!.replaceWith(vitals(mine, hit(lost)));
 
   const badge = foe ? foe.badge : g().ghost?.badge ?? 1;
@@ -3160,17 +3160,15 @@ function overScreen() {
   const finished = game.phase === 'over', canGo = game.canKeepGoing(p);
   const standings = [...game.players].sort((a, b) => a.placement - b.placement); // Those still playing have no place yet, and come first.
   const simulate = () => { for (let i = 0; i < 60 && game.phase === 'recruit'; i++) game.endTurn(aiTurn); render(); };
-  const times = (e?.wave ?? 1) - 1;
   return h('div', { class: 'ending' },
     h('div', { inert: 'true' }, ui.endedInFight ? combatScreen() : recruitScreen()),
     h('div', { class: 'modal-back' }, h('div', { class: 'modal ending-modal', role: 'dialog', 'aria-label': 'Game over' },
       h('h3', { class: 'ribbon' }, e ? 'Your endless run is over' : p.placement === 1 ? '🏆 You are the champion!' : `You finished #${p.placement}`),
       e ? h('div', { class: 'score' }, h('b', {}, e.rounds), h('span', {}, `round${e.rounds === 1 ? '' : 's'} survived`)) : null,
-      e ? h('div', { class: 'muted' }, times ? `You beat your rivals ${times === 1 ? 'once' : `${times} times`} more` : 'Your rivals got their revenge') : null,
       h('div', { class: 'muted' }, `Trainer ${p.trainer} · Badge ${p.badge} · ${game.turn} turn${game.turn === 1 ? '' : 's'} · seed ${ui.seed}`),
       p.board.length ? h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))) : null,
       e ? null : h('ol', { class: 'standings' }, standings.map(x => h('li', { class: x.human ? 'me' : '' }, `${fullName(x)}${x.alive && !finished ? ' (still playing)' : ''}`))),
-      canGo ? h('div', { class: 'muted' }, 'Keep going until your HP runs out. #2 and #3 come back, with more extra ₽ every turn.') : null,
+      canGo ? h('div', { class: 'muted' }, 'Last as long as you can. #2 and #3 can\'t be hurt, and get more ₽ every turn.') : null,
       h('div', { class: 'ending-buttons' },
         canGo ? h('button', { class: 'big', onclick: keepGoing }, 'Keep going') : null,
         !finished ? h('button', { onclick: simulate }, 'Simulate the rest') : null,

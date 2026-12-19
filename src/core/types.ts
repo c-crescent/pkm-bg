@@ -198,6 +198,8 @@ export interface Player {
   itemShop: (ItemSlot | null)[];
   alive: boolean;
   placement: number;
+  /** One of the champion's rivals in endless mode: nothing can hurt them. */
+  rival?: boolean;
   /** What Grass Pokémon in the Mart have for the rest of the game. */
   shopBuff: [number, number];
   /** What every Pokémon in the Mart has for the rest of the game (Honey, Oricorio). */
