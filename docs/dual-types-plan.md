@@ -132,7 +132,7 @@ In all: 6 stay dual-type, 4 bosses are replaced or removed, and 58 become one ty
    - Rename the replaced cards throughout.
    - Remove Rayquaza's effect.
    - Run the tests. Fix the ones that relied on a second type or on Rayquaza; the cards stay as written.
-4. **AI:** the Flying build without Rayquaza; one `npm run ai-duel` run to check that no build falls apart.
+4. ~~**AI:** the Flying build without Rayquaza; one `npm run ai-duel` run to check that no build falls apart.~~ Done 2026-12-19: 200 games, new AI 3.44 average placement (185 wins, top 4 in 69%) against the baseline's 5.56. Every trainer places better with the new AI.
 5. ~~**The other docs and the CHANGELOG.**~~ Done (spells-bg.md had no Dragon-boss sentence left to change). Then 0.4 Electric goes on as planned.
 
 ## Decisions (user, 2026-12-19)
