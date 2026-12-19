@@ -237,6 +237,14 @@ describe('Fire', () => {
     expect(stats(c)).toEqual([1 + 2 + 3, 3 + 2 + 3]); // Numel is Fire too, so Charmander also takes its Recoil
     expect(p.shop.filter(Boolean).length).toBe(0);
   });
+  it('Numel does nothing without another friendly Fire Pokémon, and never Incinerates for itself', () => {
+    const { g, p } = newGame();
+    setShop(p, 'Sunkern');
+    give(g, p, 'Numel');
+    playNamed(g, p, 'Numel');
+    expect(p.pending.length).toBe(0);
+    expect(p.shop.filter(Boolean).length).toBe(1);
+  });
   it('Oricorio gives Mart Pokémon +1/+2 for the rest of the game for each card used on it, and Oranguru repeats it', () => {
     for (const [own, ora, per] of [[false, null, 1], [true, null, 2], [false, false, 2], [false, true, 3]] as const) {
       const { g, p } = newGame();

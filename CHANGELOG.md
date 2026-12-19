@@ -9,6 +9,9 @@
 - Noivern and Altaria are now Flying only, and Cyclizar and Drampa are Normal only. Farfetch'd and Squawkabilly are Normal only too.
 - Yveltal now takes Rayquaza's place in Flying's list. It is the same card as in Dark.
 
+### Fixed
+- Numel's Debut needs another friendly Fire Pokémon. It no longer picks itself as the one that Incinerates.
+
 ### Removed
 - Rayquaza, and with it the count of Shiny Pokémon you've played. The game has 148 Mart cards, down from 149.
 - The AI no longer looks for Rayquaza in its Flying build.

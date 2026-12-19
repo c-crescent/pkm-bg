@@ -128,7 +128,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
 | 1 | Litleo | 2/1 | Debut: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
-| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Incinerates a random Mart Pokémon. | Mind Muck (T2) |
+| 2 | Numel | 3/2 | Debut: another friendly Fire Pokémon Incinerates a random Mart Pokémon. | Mind Muck (T2) |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of ₽. | Malchezaar (T3) |
 | 3 | Darmanitan | 4/4 | After another friendly Fire Pokémon deals damage, gain +2/+2 permanently. | Devout Hellcaller (T3) |

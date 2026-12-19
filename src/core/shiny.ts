@@ -36,7 +36,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Charmander: 'After you play another Fire Pokémon, Recoil 1 and gain +4/+4.',
   Litleo: 'Debut: the next Mart item you buy costs 2 less.',
   Vulpix: 'Whenever you take Recoil damage, undo it and gain +4 HP.',
-  Numel: 'Debut: a friendly Fire Pokémon Incinerates 2 random Mart Pokémon.',
+  Numel: 'Debut: another friendly Fire Pokémon Incinerates 2 random Mart Pokémon.',
   Darumaka: 'Resilient.',
   Charmeleon: 'Your first 4 rerolls each turn cost Recoil 1 instead of ₽.',
   Darmanitan: 'After another friendly Fire Pokémon deals damage, gain +4/+4 permanently.',

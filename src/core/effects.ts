@@ -355,8 +355,8 @@ export const CARD_FX: Record<string, CardFx> = {
   Litleo: { debut: c => { c.counter('itemDiscount', c.m); } },
   Vulpix: { negates: true, on: { recoil: gain(0, 2) } },
   Numel: {
-    target: (c, u) => c.is(u, 'Fire'),
-    debut: c => { const u = c.target(x => c.is(x, 'Fire')); if (u) times(c.m, () => c.incinerate(u, 'random')); },
+    target: (c, u) => c.is(u, 'Fire') && u.uid !== c.self.uid,
+    debut: c => { const u = c.target(x => c.is(x, 'Fire') && x.uid !== c.self.uid); if (u) times(c.m, () => c.incinerate(u, 'random')); },
   },
   Darumaka: { kw: ['resilient'] },
   Charmeleon: { recoilRerolls: 2 },
