@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-19)
 
 ### Added
 - Endless mode: when you win, you can keep going. #2 and #3 come back at 1 HP, but can't take damage any more. They get extra ₽ that grows every turn: +₽1, then +₽2, +₽3, and so on. It lasts until your HP runs out, and your score is the rounds you survived.

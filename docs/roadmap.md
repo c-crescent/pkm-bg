@@ -19,14 +19,13 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the new type in lobbies with the existing types, `ai-duel` and balance runs recorded in docs/balance-report.md (`npm run balance` writes it). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.2.0)
+## Where we are (0.3.0)
 
-- Built: 6 lobby types (Fire, Water, Grass, Fighting, Dark, Normal), 127 Mart cards and 4 tokens, 67 Mart items, 20 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
-- Carried into 0.3: the rewrite of `scripts/balance.ts` (done 2026-12-19; the old report is removed). Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
+- Built: 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 149 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
-## 0.3: Flying (Pirates)
-
-Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
+## 0.3: Flying (Pirates), released 2026-12-19
+Skyla and a second Flying trainer, Kahili. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
 
 - [x] **Cards** (2026-12-19): 21 Mart cards with Activate and the Feathers ([types-bg.md](types-bg.md), Flying).
 - [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby, by a card's main type.
@@ -40,7 +39,7 @@ Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First rel
   - [x] *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): now Oricorio (Baile Style), in place of its old effect (user, 2026-12-19).
   - [x] *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): now Lapras at Badge 5, with the TM Rain Dance. Cloyster moved to Badge 4.
 
-## 0.4: Electric
+## 0.4: Electric (next)
 
 Iono (benched since the GDD) and a second Electric trainer.
 
