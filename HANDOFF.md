@@ -10,7 +10,7 @@
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/trainers-todo.md](docs/trainers-todo.md). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
-- **Stale:** `docs/balance-report.md` predates the new skills and the type rework. The combos scripted in `scripts/balance.ts` (sections 3 and 4) do too, so rewrite them before the next run. Armor values are unchanged until then.
+- **Stale:** the combos scripted in `scripts/balance.ts` (sections 3 and 4) predate the new skills and cards, so rewrite them before the next run. There is no current balance report. Armor values are unchanged until then.
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests and reviews rules 31–45 in `docs/prototype.md` §3, which the rework added.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).
@@ -33,14 +33,13 @@ npm run dev
 
 | File | What it is |
 |---|---|
-| `docs/GDD.md` (v0.16), `docs/roster-mvp.md`, `docs/cards-*.md`, `docs/items.md` | The design, as before. **The game data is built from these files.** |
+| `docs/types-bg.md` (cards), `docs/items.md`, `docs/GDD.md` (rules, trainers) | The design. **The game data is built from these files.** |
 | `docs/prototype.md` | Architecture, what's built, and **the rule interpretations to review** (§3) |
-| `docs/balance-report.md` | Latest balance run (regenerate with `npm run balance`) |
 | `src/core/` | Engine: `data.ts`, `effects.ts` (every card and item), `combat.ts`, `game.ts`, `ai.ts` |
 | `src/ui/` | Browser UI (plain TypeScript + DOM, Vite) |
 | `scripts/` | `build-data.ts`, `sim.ts`, `balance.ts`, `fetch-sprites.ts` |
 | `tests/` | Data checks (the Python checks ported), combat rules, game rules, every card and item, full games (off by default) |
-| `tools/` | Python checks, from before 0.2. For 0.2, `docs/types-bg.md` is the source of truth for cards, badges and types |
+| `tools/` | `bg_search.py`, which searches the Battlegrounds card reference. `docs/types-bg.md` is the source of truth for cards, badges and types |
 
 ## Changing cards
 
@@ -50,7 +49,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/type-rework.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon 0-1-4-6-6-4); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
 
 ## Names (user, 2026-12-18)
 
@@ -66,11 +65,11 @@ None right now.
 
 ## Balance
 
-Everything measured so far was before the type rework, so none of it applies to the current cards. Older findings are in `docs/balance-report.md` and in git history.
+Everything measured so far was before the 0.2 rebase, so none of it applies to the current cards. `npm run balance` writes a new `docs/balance-report.md`.
 
 ## Goal for 0.2
 
-Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. See `docs/goal-0.2.md`.
+Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type, only a second type on late-game bosses of other types, which cards can name; 5 types per lobby + Normal; MVP is 5 types + Normal + their Dragons; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. A type's cards should read as that type with the name hidden, and Normal has cards that feed all 11 types' mechanics. (Older designs, from before the rebase, are in git history: commit 02c9eb9 is the last with them.)
 
 **Normal changes (user, 2026-12-18):** Type: Null replaced Audino (same card) and evolves into Silvally, a new Badge 5 counter to small summons and walls (Sin'dorei Straight Shot). Munchlax now evolves into Snorlax. The cycle rule reads: a Pokémon that stays on the field must not evolve into a cycle card; cycle into cycle is fine.
 

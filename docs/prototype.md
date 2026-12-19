@@ -8,8 +8,8 @@
 
 | Part | File | Notes |
 |---|---|---|
-| Data build | `scripts/build-data.ts` | Reads the roster from `tools/roster_check.py`, stats and text from `docs/cards-*.md`, items from `docs/items.md` and trainers from GDD §4.1. Writes `src/data/*.json`. A test fails if the JSON is out of date. |
-| Rules data | `src/core/data.ts` | Economy numbers (GDD §3), type chart (§6.2), lookups. |
+| Data build | `scripts/build-data.ts` | Reads the cards (badge, stats, text, lines, types) from `docs/types-bg.md`, items from `docs/items.md` and trainers from GDD §4.1. Writes `src/data/*.json`. A test fails if the JSON is out of date. |
+| Rules data | `src/core/data.ts` | Economy numbers (GDD §3), lookups. |
 | Card effects | `src/core/effects.ts` | One entry per card (145, with special forms and tokens) and per item (36 with effects). Each effect is written once against a context with a recruit and a combat version. |
 | Combat | `src/core/combat.ts` | Deterministic, seeded. Records frames for the combat viewer. |
 | Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer skills, turn loop, matchmaking, ghosts. |
@@ -24,9 +24,9 @@
 
 - **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, damage cap of 5, then 10 from turn 4 and 15 from turn 8 (none once 4 or fewer players are left), hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
 - **Shared pool:** 1,582 copies (18/15/13/11/9/6). Tests check that no copy is ever created or lost. The one that plays full AI games only runs with `AI_GAMES=1 npm test`.
-- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, the type chart both ways, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
-- **Evolution (§8):** triples with a Present as the reward (play it to Discover), stone pairs (automatic), Rare Candy, Megas and G-Max (with the Charizard X/Y choice), Shiny fallback, buff carry-over, taught effects and keywords carried over.
-- **All 137 cards, 5 special forms, 3 tokens, 47 items and 9 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
+- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
+- **Evolution (§8):** triples with a Present as the reward (play it to Discover), Shiny for finals, buff carry-over, taught effects and keywords carried over.
+- **All 127 Mart cards, 4 tokens, 67 items and 20 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
@@ -51,7 +51,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 8. *(Rage was removed in the type rework.)*
 9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
 10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
-11. **(decided)** **Spread:** the neighbours take the same damage as the target, using the **target's** type multiplier, and don't hit back.
+11. **(decided)** **Spread:** the neighbours take the same damage as the target and don't hit back.
 12. **(decided)** **Sturdy:** all Aftermaths resolve first, then the Pokémon returns to its place, behind its tokens. If the board is full by then, it doesn't come back. Ho-Oh's return follows the same order. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
 13. A combat that reaches **300 attacks** (for example two 0-Atk boards) ends in a draw.
 14. *(Duraludon no longer depends on its neighbours.)*
@@ -59,7 +59,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 16. **Mankey's** and other combat Gems go to your hand straight away.
 17. **Gems used by effects** count as Gems used, so they trigger Lucario. A Gem that came from a Lucario doesn't trigger another one.
 18. **Urshifu** and items that trigger an effect do so with "extra time" cards applied (Stoutland, Lickilicky).
-19. Special forms count as their base card's badge for player damage (Mega Charizard counts 5).
+19. *(Special forms were removed in 0.2.)*
 
 **Recruit phase**
 

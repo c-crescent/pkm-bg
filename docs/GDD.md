@@ -1,7 +1,7 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
 > **Status:** Draft v0.16 (6 badges) · 2026-12-16
-> **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. There is no type chart any more (no weakness, no triangles); the MVP lobby is Fire, Water, Grass, Fighting and Dark plus Normal; the cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
+> **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The MVP lobby is Fire, Water, Grass, Fighting and Dark plus Normal; the cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
 ---
@@ -12,15 +12,15 @@ A single-player, browser-based auto battler modeled on *Hearthstone Battleground
 
 | Pillar | Meaning |
 |---|---|
-| **Familiar loop, Pokémon soul** | The Battlegrounds structure with Pokémon systems (types, evolution, Megas, stones, Abilities) layered on top. |
-| **Evolution is the payoff** | Collecting copies and items to evolve is the core long-term goal of every run. |
-| **Readable chaos** | Combat is automatic but always explainable: type multipliers and keyword Abilities are shown clearly. |
+| **Familiar loop, Pokémon soul** | The Battlegrounds structure with Pokémon systems (types, evolution, Shinies, Abilities) layered on top. |
+| **Evolution is the payoff** | Collecting copies to evolve is the core long-term goal of every run. |
+| **Readable chaos** | Combat is automatic but always explainable: triggers and keyword Abilities are shown clearly. |
 
 ### 1.1 Platform & scope
 - **Platform:** Web (desktop browser first). No backend.
 - **Mode:** 1 human + 7 AI opponents.
 - **Art:** Official sprites loaded from PokeAPI's sprite repository, shown in a custom card frame. Shiny sprites are used for Shiny forms.
-- **Roster:** 137 Pokémon in the MVP (full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Uses the 9 consolidated types (§6.2).
+- **Roster:** 127 Mart Pokémon in the MVP (full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
 
 ---
 
@@ -66,7 +66,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | 6 | 10 | 6 | 6 |
 
 - The shop also shows **1 item slot**, which becomes **2 item slots from Badge 5** (see §7).
-- **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Dragonite and Hydreigon. Legendary Megas/Shinies can happen but should be rare (6 copies each).
+- **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Dragonite and Hydreigon. Legendary Shinies can happen but should be rare (6 copies each).
 - **Badges 4–5:** where most final stages sit.
 
 ### 3.2 The shared pool
@@ -74,12 +74,9 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby rolls **2 of the 3 type triangles** (6 types, see §6.2).
-- The **neutral types (Normal, Dragon) are always in the pool** on top of that.
-- Whole triangles guarantee that **every active type has a counter in the lobby**.
-- This gives 3 lobby variants in the MVP. More will come as type triangles are added.
+- Each lobby has **5 types, plus Normal**, which is always in. The MVP has exactly 5 (Fire, Water, Grass, Fighting, Dark), so nothing rotates yet.
+- Dragon is never one of the rolled types: a Dragon is in the pool when its other type is.
 - A Pokémon is in the pool if **either** of its types is active.
-- Evolution items only show up in the item shop if you own a Pokémon that uses them (§7).
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
 
 ---
@@ -156,8 +153,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Name, sprite, badge tier**
 - **Type(s):** one or two. A dual-type counts as **both** types for every effect ("friendly Water Pokémon" includes Gyarados).
 - **Attack / HP**
-- **Keyword Abilities** (§6.2) and/or **unique card text**
-- **Evolution info:** next stage(s) and the method for each
+- **Keyword Abilities** (§6.3) and/or **unique card text**
+- **Evolution info:** the next stage
 
 ### 5.2 Evolution stages in the shop
 **Every stage of an evolution line is its own shop card** at the right badge tier.
@@ -171,8 +168,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 5.5 Stat budget & type identities
 - **Stat scale:** small BG-style numbers. Each badge has a budget (Atk + HP) for a card with no text: 6 / 8 / 10 / 12 / 15 / 18 for Badges 1–6. A card with an effect gives up stats to match ("text costs stats").
-- **Type identities:** see the locked mechanic matrix (§6.4).
-- The details and the first card designs are in [cards-fire-water-grass.md](cards-fire-water-grass.md).
+- **Type identities and every card:** [types-bg.md](types-bg.md).
 
 ### 5.4 Synergy scope
 - "Friendly X Pokémon" effects count **only Pokémon on the board**, never the hand (as in BG). Cards that care about the hand say "in your hand" explicitly.
@@ -194,69 +190,10 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ### 6.1a Combat edge rules
 - **Full board:** a summon (an Aftermath spawn, a token) with no free slot **fizzles**. Summons appear to the right of where the source unit was. Sturdy (Reborn) returns the unit to its own slot after its Aftermath, or not at all if the board is full. **The Mart phase works the same way** (user, 2026-12-19): when an effect knocks out a Pokémon there, it leaves the field, its Aftermath's summons take its place and stay, and then Sturdy brings it back if there is still room.
 - **Zero attack:** Atk floors at 0. A 0-Atk Pokémon still takes its attack turn and still receives counter-damage, but deals no damage.
-- **Multi-hit and splash:** type multipliers are worked out **per hit and per target**. Each Double Attack hit and each Cleave target uses its own matchup.
 
-### 6.2 Types & type chart
+### 6.2 Types
 
-> **Superseded by 0.2 (built 2026-12-18):** there is no type chart in the game any more. Attacks deal their plain Atk. Types are families of cards (types-bg.md); the section below is kept for history.
-
-**9 triangle types + 2 neutral types**, in the spirit of the TCG. Mainline types map onto them:
-
-| Game type | Includes mainline types | Role |
-|---|---|---|
-| Fire | Fire | Triangle |
-| Water | Water, **Ice** | Triangle |
-| Grass | Grass, **Bug** | Triangle |
-| Electric | Electric | Triangle |
-| Psychic | Psychic, **Ghost**, **Fairy** | Triangle |
-| Fighting | Fighting | Triangle |
-| Dark | Dark, **Poison** | Triangle |
-| Ground | Ground, **Rock**, **Steel** | Triangle |
-| Flying | Flying | Triangle |
-| **Normal** | Normal | **Neutral** |
-| **Dragon** | Dragon | **Neutral** |
-
-**Neutral types (Normal, Dragon):**
-- They are full types, so they **count for type effects and synergies**.
-- They **have no weakness** and are **super effective against nothing** (always ×1).
-- **Dragon skews to late badges.** Dragon cards sit mostly at **Badge 4–6**, and only the first stages of pseudo-legendary lines (Dratini, Gible, Deino…) go as low as Badge 3 (Applin, at Badge 2, is the exception). Normal covers the early and mid badges.
-- A dual-type with one neutral type uses its other type for the chart. Gyarados (Water/Flying) is unaffected; Dragonite (Dragon/Flying) is weak to Electric through Flying.
-
-- **Neutral types are always in the pool**, in every lobby, alongside the 2 rolled triangles (like BG's neutral minions).
-
-**Steel folds into Ground** (Ground, Rock, Steel: the hard, earthy type).
-
-**Mapping rules:**
-- **No type is excluded anymore.** Every mainline type maps to a game type: Lucario (Fighting/Steel) becomes Fighting/Ground, Garchomp becomes Dragon/Ground, Pidgey becomes Normal/Flying.
-- Two mainline types that map to the same game type **collapse into one**: Onix (Rock/Ground), Steelix (Steel/Ground) and Excadrill (Ground/Steel) all become Ground; Gastly (Ghost/Poison) becomes Psychic/Dark; Lapras (Water/Ice) becomes Water.
-- **Eevee** is now simply **Normal** (neutral), which replaces the earlier "typeless" exception.
-
-**Three triangles** (A → B means A is super effective against B):
-
-```
-Fire → Grass → Water → Fire
-Psychic → Fighting → Dark → Psychic
-Electric → Flying → Ground → Electric
-```
-
-| Defender | Weak to (×2) |
-|---|---|
-| Fire | Water |
-| Water | Grass |
-| Grass | Fire |
-| Psychic | Dark |
-| Fighting | Psychic |
-| Dark | Fighting |
-| Electric | Ground |
-| Flying | Electric |
-| Ground | Flying |
-
-**Rules:**
-- **Weakness only.** There are no resistances or immunities. A type is ×1 against everything outside its own triangle pairing, and against the neutral types.
-- Weakness is **×2**. A dual-type defender takes ×2 if either of its types is weak to the attacker's type. Each type has a unique weakness, so **×4 can't happen**.
-- **Dual-type attackers** use whichever of their types gives the higher multiplier.
-- It applies in **both directions**: the attacker's and defender's simultaneous damage are each modified by their own type against the other.
-- Apply all flat modifiers first, then the multiplier. Only **attack damage** uses the chart; effect damage (card text such as "deal 3 damage") does not.
+There is no type chart: attacks deal their plain Atk. Types are families of cards, 11 of them plus Normal, each modeled on a Battlegrounds tribe. The list is in [types-bg.md](types-bg.md), "Types".
 
 ### 6.3 Keyword & effect glossary (working terms, before theming)
 
@@ -302,7 +239,7 @@ This is the complete vocabulary that card text can use. **Working terms are func
 |---|---|---|
 | D1 | **Buff** | Gain stats. Permanent in the recruit phase, this-combat-only during combat (see buff duration below). |
 | D2 | **Debuff** | Lose stats (Atk floors at 0). |
-| D3 | **Deal damage** | Effect damage, which ignores the type chart. |
+| D3 | **Deal damage** | Effect damage. |
 | D4 | **Summon** | Create a Pokémon or token on the board. Fizzles if the board is full. |
 | D5 | **Discover** | Choose 1 of 3 offered cards (rotation pool, §7). |
 | D6 | **Generate** | Add a specific card to the hand (fizzles if the hand is full). |
@@ -314,7 +251,7 @@ This is the complete vocabulary that card text can use. **Working terms are func
 | D12 | **Transform** | Turn a Pokémon into another card, keeping its bonus stats. |
 | D13 | **Copy** | Create a copy of a Pokémon or card. |
 | D14 | **Positional words** | Adjacent, left-most, right-most, random, highest/lowest Atk/HP. |
-| D15 | **Evolve** | Triple or item evolution (§8). Cards may refer to it ("after you evolve a Pokémon…"). |
+| D15 | **Evolve** | Triple evolution (§8). Cards may refer to it ("after you evolve a Pokémon…"). |
 | D16 | **Boxed** | The card is in your hand and takes up a slot, but can't be played, discarded or evolved until it opens at the start of the stated turn. |
 
 #### E. BG mechanics presumed left out (not on your list)
@@ -326,7 +263,7 @@ Avenge, Magnetic, Spellcraft, Stealth, Tavern spells as minion-generated cards. 
 
 **Timing words for card text:** see the themed names in §6.3a (Send Out, Anticipation, Rest, Prankster, Aftermath, and so on).
 
-A **Shiny** Pokémon's effects are twice as strong: the numbers on its card text are doubled, and so are implicit counts ("a Gem" becomes 2 Gems). Its effects don't trigger twice. Recoil amounts and Training goals are not doubled. Megas and G-Max forms have their own text (§8.5).
+A **Shiny** Pokémon's effects are twice as strong: the numbers on its card text are doubled, and so are implicit counts ("a Gem" becomes 2 Gems). Its effects don't trigger twice. Recoil amounts and Training goals are not doubled.
 
 ### 6.3a Themed names (partly final)
 
@@ -372,84 +309,9 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 - **Gems** keeps the BG name, since Gems exist in Pokémon too (type Gems).
 - **Shop Buff has no keyword.** Shop-buffing effects are written as plain card text.
 
-### 6.4 Mechanic identity matrix (LOCKED)
+### 6.4 Mechanic identities
 
-> **Being reworked, one type at a time (from 2026-12-17).** See [type-rework.md](type-rework.md), which replaces this section and is what the game uses. The matrix below is history.
-
-Uses the working terms from §6.3. Themed names come last.
-
-**Structure:**
-- **23 mechanics:** 10 triggers, 7 keywords, 6 systems.
-- **Strong owner:** the type built around the mechanic, with payoff cards ("whenever you trigger an On Death…").
-- **Weak owner:** a type that uses it now and then, with no payoffs.
-- **Taunt** is also on 2 cards of every type and 3 Normal cards, whatever its owners below. It costs about 1 stat point.
-- Every mechanic has one strong owner and one weak owner, with two exceptions:
-  - **Effect Immunity** is a **utility** keyword, with no strong owner (weak: Normal).
-  - **Cleave** has **no weak owner** (strong: Dragon).
-- **Slots per type:**
-  - 9 triangle types: **2 strong + 2 weak**
-  - Normal and Dragon (neutral): **2 strong + 2 weak**
-- **Every type has 2 strong + 2 weak.** That makes 22 strong slots and 22 weak slots.
-
-#### By type
-
-| Type | Strong | Weak | Identity |
-|---|---|---|---|
-| **Fire** | Self-Damage, On First Damage | On Attack, On Kill | *Burns itself to power up.* Pays HP and turns damage taken into Attack. |
-| **Water** | End of Turn, Consume | Start of Turn, Poisonous | *The rising tide.* Grows every turn and swallows shop Pokémon. |
-| **Grass** | On Play, Shop Buff | Revive, Gems | *Growth.* Each Pokémon played feeds the board, and the shop itself ripens. |
-| **Electric** | Start of Turn, Activate | Taunt, On Play | *Charge and discharge.* Powers up at turn start, with clickable abilities. |
-| **Psychic** | On Discard, Revive | On Death, Shield | *Mind and spirit* (Ghost/Fairy). Value from the hand; things come back. |
-| **Fighting** | On Attack, Gems | Double Attack, Mission | *Training.* Swing often and bulk up on protein (Gems). |
-| **Dark** | On Death, Poisonous | On Discard, Consume | *Value from loss and toxins.* |
-| **Flying** | Double Attack, Start of Combat | On Sell, Shop Buff | *Speed.* Strike twice, strike first. |
-| **Ground** | Taunt, Shield | Activate, On First Damage | *Walls* (Rock/Steel). Draws fire and soaks it; Steel machines. |
-| **Normal** ⚪ | Mission, On Sell | End of Turn, Effect Immunity | *Generalists.* Missions and selling for value, available in every lobby from the early badges. |
-| **Dragon** ⚪ | On Kill, Cleave | Start of Combat, Self-Damage | *Apex predators.* Late-badge power: sweeping attacks that snowball off finishing blows. |
-
-⚪ = neutral type, always in the pool.
-
-#### By mechanic
-
-| Group | Mechanic | Strong | Weak |
-|---|---|---|---|
-| Trigger | On Play | Grass | Electric |
-| Trigger | Start of Turn | Electric | Water |
-| Trigger | End of Turn | Water | Normal |
-| Trigger | Start of Combat | Flying | Dragon |
-| Trigger | On Death | Dark | Psychic |
-| Trigger | On Attack | Fighting | Fire |
-| Trigger | On Sell | Normal | Flying |
-| Trigger | On Discard | Psychic | Dark |
-| Trigger | On First Damage | Fire | Ground |
-| Trigger | On Kill | Dragon | Fire |
-| Keyword | Shield | Ground | Psychic |
-| Keyword | Double Attack | Flying | Fighting |
-| Keyword | Taunt | Ground | Electric |
-| Keyword | Revive | Psychic | Grass |
-| Keyword | Poisonous | Dark | Water |
-| Keyword | Effect Immunity | — (utility) | Normal |
-| Keyword | Cleave | Dragon | — |
-| System | Mission | Normal | Fighting |
-| System | Activate | Electric | Ground |
-| System | Gems | Fighting | Grass |
-| System | Shop Buff | Grass | Flying |
-| System | Consume | Water | Dark |
-| System | Self-Damage | Fire | Dragon |
-
-#### Design notes
-- **Mission belongs to Normal,** an early/mid-badge neutral type, so missions show up early enough to finish. Dragon, the late-badge type, owns **On Kill** and **Cleave**, which pay off immediately in combat.
-- **Neutral types own lobby-wide archetypes.** Normal (Mission, On Sell) and Dragon (On Kill, Cleave) are in every lobby, so those are always available, while the triangle mechanics rotate. Gems now rotate with Fighting.
-- **Pairs that cross types** (a mechanic whose strong and weak owners mix):
-  - Fire's Self-Damage is shared with Dragon (Outrage-style).
-  - Water's Consume is shared with Dark (devouring).
-  - Ground's Shield is shared with Psychic (barriers like Reflect).
-  - Dark's On Death is shared with Psychic (Ghosts).
-- **Biggest change from earlier drafts:** **Start of Combat moved from Fire to Flying.** Fire's burst now comes from Self-Damage and On First Damage instead. The Fire/Water/Grass card slice will be reworked to match.
-- **Changes from v5:** Double Attack's weak owner moved back to **Fighting**. On Kill's weak owner moved to **Fire**. **Cleave** became Dragon's second strong mechanic, so Fire no longer has it.
-- **Changes from v4:** Double Attack's weak owner moved from Fighting to **Dragon** (Dragon Darts), which evens out the counts.
-- **Changes from v3:** Mission moved from Dragon to **Normal**, Gems from Normal to **Fighting**, and On Kill from Fighting to **Dragon**. Fighting keeps On Kill as a weak mechanic.
-- **Changes from v2:** Steel folded into Ground; Ground gains Shield. On Sell goes to Normal. Shop Buff goes to Grass and Consume to Water (the old Gulp split in two).
+Which type owns which mechanic is in [types-bg.md](types-bg.md), "Types".
 
 ---
 
@@ -463,74 +325,28 @@ Uses the working terms from §6.3. Themed names come last.
 - Example item families:
   - **Potions / Berries:** stat buffs.
   - **TMs:** permanently teach a keyword Ability to a Pokémon.
-  - **Evolution Stones:** trigger stone evolutions (§8.3).
-  - **Rare Candy:** instantly evolves one Pokémon (§8.4).
+  - **Rare Candy:** turns one Pokémon into a random one of the next badge (§8.4).
   - **Utility:** e.g. a Poké Ball (Discover a Pokémon), or an Escape Rope (refresh the shop for free).
 
 ---
 
 ## 8. Evolution
 
-### 8.1 Methods
-Every evolution branch has one **bespoke method**. A Pokémon that can evolve has exactly **one default branch, evolved by triple**. Other branches use other methods.
+### 8.1 Method
+**Every evolution is by triple:** own 3 copies of the same stage (field + hand) and they merge into the next stage. There are no evolution items, Megas, G-Max or regional forms.
 
-| Method | Trigger |
-|---|---|
-| **Triple (default)** | Own 3 copies of the same stage (board + hand): they merge into the default next stage. |
-| **Stone** | Own 2 copies + the matching evolution item: they evolve into that item's branch **automatically**. |
-
-**Evolution items count as "stones".** This covers the actual Evolution Stones (Fire, Water, Thunder, Leaf, Moon, Sun, Shiny, Dusk, Dawn, Ice) and the mainline held-item evolutions (Metal Coat, King's Rock, Dragon Scale, Razor Claw, Razor Fang, Protector, Electirizer, Magmarizer, Reaper Cloth, Upgrade, Dubious Disc, etc.). Every one of them is a consumable shop item that works the same way.
-
-Mainline evolutions with no item (friendship, trade, level, location) **use the default triple**. There are no other methods.
-
-**Reassigned stones:** branches with no mainline item reuse an existing stone, so that each branch has a distinct trigger:
-- **Dawn Stone → Espeon**
-- **Dusk Stone → Umbreon**
-- **Moon Stone → Sylveon**
-
-These stones keep their mainline uses too (Dawn: Gallade/Froslass, Dusk: Honchkrow/Mismagius, Moon: Clefable and others), so one stone can serve several lines.
-
-**All-item lines:** if every real evolution of a Pokémon needs an item, its triple gives its **special form** (G-Max, Mega or regional), or **Shiny** if it has none.
-- Eevee → triple → **G-Max Eevee**. All 8 Eeveelutions use their own stones.
-- The same applies to Clefairy, Jigglypuff, Onix, Scyther and other all-item lines.
-- **Exception, Pikachu:** triple → **Raichu**. The Thunder Stone → **Alolan Raichu**. The rule can be overridden line by line when the triple is more intuitive.
-
-Example: **Kirlia** (mixed methods)
-- Triple → **Gardevoir** (default)
-- 2 Kirlia + **Dawn Stone** → **Gallade**
+An evolution never has less Atk or HP than its previous stage. Its effect may be entirely different.
 
 ### 8.2 Triple evolution
-- Only **identical cards at the same stage** count (2 Charmander + 1 Charmeleon is not a triple).
+- Only **identical cards at the same stage** count (2 Charmander + 1 Charmeleon is not a triple). Ogerpon stands in for any Grass Pokémon.
 - The result goes to the **hand**.
 - **Reward:** a **Present** card in your hand. Play it at any time, this turn or later, to Discover a Pokémon from **one badge higher** than your badge when you evolved (capped at Badge 6). Its badge is fixed then; the three options are drawn when it is opened. It takes up a hand slot.
 
-### 8.3 Stone evolution
-- When you have 2 copies of a stone-eligible Pokémon plus the matching stone, the evolution **triggers automatically**.
-- It's **fully automatic, with no confirmation prompt**. It triggers the moment the condition is met (buying the second copy or the item).
-- The stone determines the branch (Eevee + Water Stone → Vaporeon).
-- **Reward:** a Present, the same as a triple.
-- If the condition is met for more than one line at once, they resolve left to right (board first, then hand).
-
 ### 8.4 Rare Candy
-- Instantly evolves **one** Pokémon into its **default** branch, with no Present.
-- **It works on fully evolved Pokémon too:** they become their Mega/special form (the player picks if there are several), or go Shiny if they have none. The same rules as §8.5 apply, but with no Present.
-- High item tier and rare.
+Not an evolution: it turns a Pokémon into a random one of the next badge with the same stats, and gives no Present ([items.md](items.md)).
 
 ### 8.5 Fully evolved and non-evolving Pokémon
-Tripling a Pokémon that has no further evolution:
-1. If it has **one** special form (Mega, G-Max or regional), it becomes that form.
-2. If it has **several** (Charizard → Mega X / Mega Y, Mewtwo → Mega X / Mega Y), the **player picks**.
-3. If it has **none**, it becomes **Shiny**: double base stats, doubled card text, shiny sprite.
-
-These upgrades also give a Present.
-
-**How a final was reached doesn't matter.** Finals reached by item (Gengar via Linking Cord, Vaporeon via Water Stone) triple into Mega/Shiny exactly like finals reached by triple.
-
-**Terminal forms:** Megas, G-Max forms and Shinies are the end of the line, and extra copies just stack on the board. Regional forms reached by stone (e.g. Alolan Raichu) count as **normal finals**, so they can triple into Shiny.
-
-**Mega/G-Max vs Shiny:**
-- **Mega / G-Max** is its **own hand-designed card**, with tuned stats and a new effect. It's a flavorful sidegrade.
-- **Shiny** is a **mechanical upgrade**: doubled base stats and doubled card text (like a BG golden).
+Tripling a Pokémon that has no further evolution makes it **Shiny**: double base stats, doubled card text, shiny sprite. It also gives a Present. A Shiny is the end of the line; extra copies just stack on the field.
 
 ### 8.6 Buff carry-over
 The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught Abilities (from TMs) carry over too.
@@ -543,7 +359,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 - Each shop option is scored by:
   - Type synergy with the current board
   - Tempo (raw stats for the current badge)
-  - Evolution progress (owned copies, held stones)
+  - Evolution progress (owned copies)
   - Economy (when to earn a badge or reroll)
 - Difficulty controls scoring accuracy, how much rerolling they do, positioning skill and how sensibly they use their trainer skill.
 - **Matchmaking:** a random opponent, avoiding the last 2 opponents faced where possible. With an odd number of trainers alive, one fights the **ghost** (final board) of the most recently eliminated trainer.
@@ -555,8 +371,8 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 
 - **Stack (proposed):** TypeScript and a web framework of choice. All game logic lives in a pure, framework-independent core.
 - **Deterministic combat sim:** seeded RNG, so combats can be replayed and tested.
-- **Data-driven cards:** Pokémon, items, trainers and the type chart are defined in JSON/TS data files.
-- **Sprites:** fetched from the PokeAPI sprites repo and cached locally. Includes shiny and Mega sprites.
+- **Data-driven cards:** Pokémon, items and trainers are defined in JSON/TS data files.
+- **Sprites:** fetched from the PokeAPI sprites repo and cached locally. Includes shiny sprites.
 - **Built:** the MVP prototype implements this document. See [prototype.md](prototype.md) for the architecture and the rule interpretations the code made.
 
 ---
@@ -564,11 +380,10 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 ## 11. MVP Scope
 
 1. Core loop with 6 badges, shop, freeze, reroll, sell
-2. Combat sim with the type chart and keyword Abilities
-3. **Types:** 2 triangles (Fire/Water/Grass and Psychic/Fighting/Dark) plus the neutral Normal and Dragon. Electric/Flying/Ground is post-MVP, so lobby rotation is inactive in the MVP
-   **Roster:** 137 cards, 21 per type at 2-3-4-5-4-3, full evolution lines only ([roster-mvp.md](roster-mvp.md))
-4. Triple and stone evolution, Rare Candy, Megas/Shinies
-5. 9 trainers
+2. Combat sim with keyword Abilities
+3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal and the Dragons of those types. 127 Mart cards, full evolution lines only ([types-bg.md](types-bg.md))
+4. Triple evolution, Rare Candy, Shinies
+5. 20 trainers
 6. Normal-difficulty AI
 
 Later: the full roster, Easy and Hard AI, stats screen and run history.
@@ -577,5 +392,5 @@ Later: the full roster, Easy and Hard AI, stats screen and run history.
 
 ## 12. Open Questions (next round)
 
-1. **Card design:** all 137 cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the [balance report](balance-report.md) and the rule interpretations in [prototype.md](prototype.md) §3.
+1. **Card design:** all 127 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
 2. **Damage cap and timer values:** to tune in playtesting.

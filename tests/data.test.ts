@@ -1,4 +1,4 @@
-/** The Python checks (tools/*.py) as automated tests, plus engine coverage of every card and item. */
+/** Checks of the cards, items and trainers, plus engine coverage of every card and item. */
 import { describe, expect, it } from 'vitest';
 import { buildData } from '../scripts/build-data';
 import cardsJson from '../src/data/cards.json';

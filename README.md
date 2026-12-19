@@ -23,7 +23,7 @@ npm run dev       # then open the printed localhost URL
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the game in the browser |
-| `npm test` | Runs the test suite: the old Python checks, combat rules, game rules, full AI games |
+| `npm test` | Runs the test suite: data checks, combat rules, game rules, full AI games |
 | `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item or trainer in `docs/` |
 | `npm run sim -- 10 1` | Plays 10 all-AI games from seed 1 and prints the results |
 | `npm run ai-duel -- 100 1` | The AI against its frozen baseline: 100 seeds, each played twice with the seats swapped; average placement overall and per trainer (`--builds` adds the builds reached) |
@@ -40,11 +40,10 @@ The published site loads images from the PokeAPI repository on GitHub; it doesn'
 
 | Path | What it is |
 |---|---|
-| `docs/` | The design: GDD, roster, card files, items. **The card data comes from here.** |
+| `docs/` | The design: GDD, cards (`types-bg.md`), items. **The card data comes from here.** |
 | `docs/prototype.md` | How the prototype implements the rules, and every rule interpretation it had to make |
-| `docs/balance-report.md` | The latest balance run |
 | `src/core/` | The game itself, with no DOM: data, effects, combat, game engine, AI |
 | `src/ui/` | The browser interface |
 | `scripts/` | Data build, simulations, balance runs, sprite cache |
 | `tests/` | Vitest tests |
-| `tools/` | The original Python check scripts (`roster_check.py` is still the source of truth for badges and types) |
+| `tools/` | `bg_search.py` searches the Battlegrounds card reference |

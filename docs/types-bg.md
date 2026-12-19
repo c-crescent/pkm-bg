@@ -1,6 +1,6 @@
 # Types rebased on Battlegrounds (0.2, draft)
 
-> Started 2026-12-18. **Approach (decided):** build all 11 types from their Battlegrounds tribe's mechanics first, then sprinkle the Pokémon themes and specifics back in. Until then this file uses Battlegrounds terms. Where it disagrees with [type-rework.md](type-rework.md), this file is newer.
+> Started 2026-12-18. **Approach (decided):** build all 11 types from their Battlegrounds tribe's mechanics first, then sprinkle the Pokémon themes and specifics back in. Until then this file uses Battlegrounds terms.
 > Counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
 ## Terms

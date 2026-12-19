@@ -6,30 +6,37 @@
 
 - **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
 - **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
+- **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
 - Every release ends the same way: tests pass, a playtest turns up nothing blocking, the balance numbers for the new lobbies are recorded, and the CHANGELOG, docs and HANDOFF are current.
 
 ### What a type release contains
 
-- [ ] 21 Mart cards on the 2-3-4-5-4-3 layout, full evolution lines, modeled on a Battlegrounds tribe (docs/types-bg.md, docs/roster-mvp.md), with the type's Debut, keywords and tokens.
+- [ ] 21 Mart cards on the 2-3-4-5-4-3 layout, full evolution lines, modeled on a Battlegrounds tribe (docs/types-bg.md), with the type's Debut, keywords and tokens.
 - [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
 - [ ] Trainers: the benched one for the type, plus a second (the 0.4 target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: Dragon on the type's late-game cards where the design calls for it.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
-- [ ] Balance: the new type in lobbies with the existing types, `ai-duel` and balance runs recorded in docs/balance-report.md. Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
+- [ ] Balance: the new type in lobbies with the existing types, `ai-duel` and balance runs recorded in docs/balance-report.md (`npm run balance` writes it). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
 ## Where we are (0.2.0)
 
-- Built: 6 lobby types (Fire, Water, Grass, Fighting, Dark, Normal), 126 Mart cards and 4 tokens, 66 Mart items, 20 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
-- Carried into 0.3: `scripts/balance.ts` sections 3 and 4 and docs/balance-report.md are stale, so 0.3 rewrites them as part of its balance step. Armor values are fine as they are and stay until every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
+- Built: 6 lobby types (Fire, Water, Grass, Fighting, Dark, Normal), 127 Mart cards and 4 tokens, 67 Mart items, 20 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Carried into 0.3: `scripts/balance.ts` sections 3 and 4 are stale, so 0.3 rewrites them and runs a new balance report as part of its balance step (the old report is removed). Armor values are fine as they are and stay until every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
-## 0.3: Electric
+## 0.3: Flying (Pirates)
 
-Iono (benched since the GDD) and a second Electric trainer. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
+Next up (user, 2026-12-19). Skyla (benched) and a second Flying trainer. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
 
-## 0.4: Flying
+- [ ] **Show the lobby's types** (user): tell the player which types are in when a game is created, and keep the list in reach during the game.
+- [ ] **Endless mode** (user): carry on after the game ends. Its rules aren't designed yet.
+- [ ] **Two more cards for types already in** (user). Each still needs its Pokémon, picked by the user:
+  - *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): "Whenever you cast a spell on this, give minions in the Tavern +1/+2 this game."
+  - *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): "Spellcraft: Your Tavern spells give an extra +1/+1 this game."
 
-Skyla (benched) and a second Flying trainer.
+## 0.4: Electric
+
+Iono (benched since the GDD) and a second Electric trainer.
 
 ## 0.5: Ground
 
@@ -45,13 +52,14 @@ Split from Grass; two new trainers.
 
 ## 0.8: Psychic (the last type)
 
-Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back.
+Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
 
 ## 0.9: Release candidate
 
 No new types. The cross-cutting work that doesn't belong to any one type:
 
 - [ ] Easy, Normal and Hard AI chosen on the menu (GDD §11 "Later").
+- [ ] A new ending summary (user), shown when a game is over.
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.
 - [ ] Accessibility: a colour-blind cue on types (a shape or letter beside the colour) and a text-size option. Keyboard play is out of scope (user, 2026-12-18); so are screen readers.
@@ -63,7 +71,7 @@ All 11 types plus Normal playable, with the balance report current and the docs 
 
 ## Questions for the user
 
-1. Is the type order right? It is my guess: Electric, Flying and Ground first because their trainers are benched, then the two splits (Steel, Bug), then Psychic last (user, 2026-12-18).
+1. Flying is next and Psychic is last (user). Is the order between them right? It is my guess: Electric and Ground first because their trainers are benched, then the two splits (Steel, Bug).
 2. Is every type in scope for 1.0, or should some wait until after it?
-3. Do Easy/Hard AI and the stats screen belong in 0.9, or earlier in the run (for example between types)?
+3. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.9, or earlier in the run (for example between types)?
 4. Are sound and multiplayer wanted at all? Neither is in the GDD; the roadmap leaves out multiplayer.
