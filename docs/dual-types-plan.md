@@ -96,6 +96,7 @@ In all: 8 stay dual-type, 4 bosses are replaced or removed, 51 become one type, 
   - the Pokédex numbers in `scripts/build-data.ts`;
   - the tests;
   - ai-plan.md and animations-todo.md.
+- **Magnet Pull has fewer places to merge.** Ferroseed merges onto Steel and Grass Pokémon, Dhelmise onto Steel and Dark. Ferroseed and Dhelmise are now the only Steel Pokémon, so in practice each can merge onto the other, and onto its own type. Before, they could also merge onto Kartana, Ferrothorn, Lucario, the Honedge line, Skarmory and Corviknight (`effects.ts`, `magnet`). Their text stays as written.
 - **Each type's payoffs count fewer cards from other types.** Flying loses the most: Charizard, Ho-Oh, Oricorio, Murkrow, Honchkrow, Zubat, Tropius, Hawlucha, Delibird and Chatot stop counting as Flying. No card changes for this before the 0.9 balance pass (roadmap).
 - **Docs:**
   - types-bg.md: the `**Types:**` lines, the boss sentences ("Reshiram is Fire's Dragon boss" stays, the other three go), and the old note that dual types "fit Normal" goes.
