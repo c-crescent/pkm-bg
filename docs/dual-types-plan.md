@@ -70,9 +70,22 @@ Charizard, Ho-Oh, Bombirdier and Larvesta were borderline in the first draft. Th
 
 In all: 16 stay dual-type, 4 bosses are replaced or removed, 43 become one type, and 5 are open (Litleo, Noivern, Altaria, Cyclizar, Drampa). 16 + 4 + 43 + 5 = 68.
 
-## Yveltal in two lists
+## Lobbies: any of a card's types (user)
 
-Yveltal stays in Dark's list and also goes into Flying's, as Scovillain is in both Fire's and Grass's. `scripts/build-data.ts` gives a card in two lists to the **later** section, which here is Flying. The lobby goes by a card's section, so **Yveltal only appears when Flying is in the lobby**, even in a game with Dark. That's how Scovillain works today: it needs Grass, even in a game with Fire. Dark then has fewer Badge 6 cards in a lobby without Flying (question 4).
+**A card is in the lobby when any of its types is (user, 2026-12-19).** Dual types are now rare, so a card no longer needs its main type in the lobby. Before, the main type (its section) decided it, and a second type didn't count. Normal is always in. A card that only appears with a given type in the lobby (Squawkabilly with Flying) still needs that type.
+
+- **Yveltal** appears when Dark **or** Flying is in the lobby. Listed in both types' lists, it fits both.
+- **Scovillain** appears with Fire or Grass. Today it needs Grass.
+- **Litleo,** if it becomes Fire/Water, also appears in lobbies with Water and without Fire.
+- **Reshiram and Noibat** don't appear because of Dragon until Dragon is a type of its own, since Dragon is never one of the lobby's types. **Steel cards** appear in Steel lobbies once Steel is a type of its own; until then, only their other type counts.
+- **The code:** `inRotation` (`src/core/game.ts`) checks `c.types` against the lobby's types and Normal. It no longer checks `c.section`, nor `NEUTRAL_TYPES`: that list holds Dragon as always in play, so Reshiram and Noibat would appear in every lobby. A card's section stays as it is: the Pokédex and the AI still use it to group cards. A card in two lists still belongs to the later one there, so Yveltal is grouped with Flying.
+- **Tests:**
+  - "a card is in the lobby by its main type only" is turned around, to check that any of a card's types counts.
+  - `LOBBY_CARDS` in `tests/game.test.ts` filters by every type of a card, not its section.
+- **Docs that say "by a card's main type":**
+  - electric-plan.md: "The lobby goes by a card's main type".
+  - roadmap.md: under 0.3, "by a card's main type".
+  - The comment on `inRotation`.
 
 ## What else changes
 
@@ -98,9 +111,10 @@ Yveltal stays in Dark's list and also goes into Flying's, as Scovillain is in bo
 ## Work, in order
 
 1. **User:** the questions below, and the Pokémon for Palkia's, Koraidon's and Giratina's cards.
-2. **types-bg.md:** the Types lines, the replaced rows, Yveltal in Flying's list in place of Rayquaza, and these rules as a new decision.
+2. **types-bg.md:** the Types lines, a decision for the lobby rule, the replaced rows, Yveltal in Flying's list in place of Rayquaza, and these rules as a new decision.
 3. **Code:**
    - Rebuild the data.
+   - Change the lobby rule in `inRotation`.
    - Rename the replaced cards throughout.
    - Remove Rayquaza's effect.
    - Run the tests. Fix the ones that relied on a second type or on Rayquaza; the cards stay as written.
@@ -112,5 +126,6 @@ Yveltal stays in Dark's list and also goes into Flying's, as Scovillain is in bo
 1. **The Dragons that aren't bosses** (Noivern, Altaria, Cyclizar, Drampa): one type, keep Dragon as an exception, or replace?
 2. **Litleo:** its original, Ominous Seer, is Demon/Naga. Does rule 3 make it Fire/Water, or does it go to Fire only?
 3. **Farfetch'd and Squawkabilly:** their originals are neutral, so only the mechanics rule keeps them Normal/Flying. Keep them?
-4. **Yveltal:** is it fine that it only appears when Flying is in the lobby, as Scovillain only appears with Grass? Or should a card in two lists appear when **either** of its types is in the lobby? That would be a rule change, and it would also apply to Scovillain.
-5. **The Pokémon** for the Palkia, Koraidon and Giratina cards.
+4. **The Pokémon** for the Palkia, Koraidon and Giratina cards.
+
+Settled: a card is in the lobby when any of its types is (user, 2026-12-19).
