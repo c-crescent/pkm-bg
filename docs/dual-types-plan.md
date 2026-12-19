@@ -9,7 +9,7 @@
 2. **A Battlegrounds original with two tribes gives two types (user, from Yveltal).** If the Battlegrounds card is in two tribes, the card has both matching types. **Steel works the same way (user, 2026-12-19):** only the two Magnet Pull cards whose originals are Mechs keep it (Ferroseed, and Dhelmise). The other Steel cards lose it. Steel had been kept for all of them (an earlier answer, superseded).
 3. **Dragon only where the Battlegrounds original is a Dragon (user).** Any other Dragon on a type's legendary Badge 6 card (its "boss") is removed, and the card is **replaced** by a Pokémon that isn't a Dragon.
 4. **Normal is never a second type.** No card names "Normal Pokémon", so it does nothing there.
-5. **Nothing is hidden in the Pokédex (user).** The Dragon tab shows Reshiram, Noibat, Noivern, Altaria, Cyclizar and Drampa; the Steel tab shows Ferroseed and Dhelmise.
+5. **Nothing is hidden in the Pokédex (user).** The Dragon tab shows Reshiram and Noibat; the Steel tab shows Ferroseed and Dhelmise.
 
 ## Battlegrounds originals with two tribes
 
@@ -60,16 +60,9 @@ Legendaries or Mythicals for Badge 6, none of them Dragons, and none already in 
 |  | Spectrier | Ghost (Dark in this game) | Calyrex's ghostly steed. |
 |  | Ting-Lu | Dark/Ground | Very bulky, which fits 4/10. It would be Dark only. |
 
-### Dragon only, until Dragon is its own type (4)
+### Dragons that aren't bosses lose Dragon (4)
 
-**Noivern, Altaria, Cyclizar and Drampa keep their second type, Dragon, as their only type** (user, 2026-12-19; subject to change later). They stay in their current lists (Flying, Normal) until Dragon has its own.
-
-- **They don't appear in the Mart:** Dragon is never one of the lobby's types, and a card needs one of its types in the lobby.
-- **Altaria and Noivern still come from triples:** an evolution ignores the lobby (`tripleResult`), so three Swablu still make Altaria, and three Noibat make Noivern. A Dragon card's copies are never in the pool, so selling one doesn't put a copy back.
-- **Cyclizar and Drampa have no way into a game.** Normal loses its doubler for Debut (Drampa) and Cyclizar, so 22 of Normal's 24 cards are left in the Mart.
-- **Flying's Mart** loses Altaria (Badge 4), Noivern (Badge 6) and Rayquaza, and gains Yveltal: 19 cards in the Mart, 2 of them at Badge 6 (Braviary, Yveltal).
-- Noivern's and Altaria's text still names Flying Pokémon, and stays as written.
-- **The AI:** Drampa is a helper in 6 builds, Altaria in one, and Noivern and Rayquaza are Flying payoffs (`ai-builds.ts`). Remove them where the AI looks for them, or leave them: a card that never appears does no harm. Check with ai-duel.
+**Noivern, Altaria, Cyclizar and Drampa become their type that isn't Dragon** (user, 2026-12-19; subject to change later): Noivern and Altaria are Flying only, and Cyclizar and Drampa are Normal only. They stay in their lists and in the Mart as before. Noibat keeps Flying/Dragon (rule 2), so it differs in type from Noivern, its evolution.
 
 ### To be replaced later (1)
 
@@ -77,14 +70,13 @@ Legendaries or Mythicals for Badge 6, none of them Dragons, and none already in 
 
 ### One type only (58)
 
-- **Normal:** Chatot, Farfetch'd, Indeedee, Squawkabilly, Oranguru.
+- **Normal:** Chatot, Farfetch'd, Indeedee, Cyclizar, Squawkabilly, Drampa, Oranguru.
 - **Fire:** Litleo, Numel, Camerupt, Pyroar, Charizard, Larvesta, Oricorio (Baile Style), Volcanion, Volcarona, Ho-Oh.
 - **Water:** Delibird, Quaquaval, Greninja.
 - **Grass:** Deerling (Summer Form), Deerling (Winter Form), Sawsbuck, Kartana, Ferrothorn, Tropius, Zarude, Celebi.
 - **Fighting:** Hawlucha, Lucario, Iron Hands, Virizion.
 - **Dark:** Houndour, Houndoom, Honedge, Doublade, Aegislash, Murkrow, Honchkrow, Alolan Rattata, Rotom, Marshadow, Hoopa, and the Zubat token.
-- **Dragon:** Noivern, Altaria, Cyclizar, Drampa (see above).
-- **Flying:** Skarmory, Corviknight, Doduo, Dodrio, Swablu, Wingull, Cramorant, Pelipper, Rufflet, Flamigo, Bombirdier, Braviary.
+- **Flying:** Skarmory, Corviknight, Doduo, Dodrio, Swablu, Altaria, Noivern, Wingull, Cramorant, Pelipper, Rufflet, Flamigo, Bombirdier, Braviary.
 
 Charizard, Ho-Oh, Bombirdier, Larvesta, Lucario and Ferrothorn were borderline in the first draft. Their originals are each in one tribe, so rule 2 doesn't apply. The same goes for the Steel cards that lose Steel: Kartana, Ferrothorn, Lucario, Honedge, Doublade, Aegislash, Skarmory and Corviknight.
 
@@ -148,6 +140,6 @@ In all: 6 stay dual-type, 4 bosses are replaced or removed, and 58 become one ty
 Settled (user, 2026-12-19):
 - A card is in the lobby when any of its types is.
 - Steel stays only on the two Magnet Pull cards whose originals are Mechs.
-- Noivern, Altaria, Cyclizar and Drampa become Dragon only, subject to change later.
+- Noivern, Altaria, Cyclizar and Drampa become their type that isn't Dragon (Flying, Normal), subject to change later.
 - Litleo is to be replaced later.
 - Farfetch'd and Squawkabilly become Normal only.
