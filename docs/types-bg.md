@@ -69,15 +69,15 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
-| 1 | Munchlax | 2/3 | Training (buy 4 cards): gain +4/+4. | The user's card |
+| 1 | Munchlax | 2/3 | Training (buy 4 cards): gain +4/+4. | Gluttonous Trogg (T1) |
 | 1 | Chatot | 2/3 | Training (fill your board): give your Pokémon +2/+1 permanently. | Patron Gatherer (T1) |
 | 2 | Smeargle | 3/3 | Training (buy 5 cards): Discover a Badge 4 Pokémon. | Obsessive Artisan (T2) |
 | 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
-| 2 | Type: Null | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | The user's card (was Audino's; replaced by Type: Null, user, 2026-12-18) |
+| 2 | Type: Null | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | Selfless Hero (T2) (was Audino's; replaced by Type: Null, user, 2026-12-18) |
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
 | 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
 | 3 | Farfetch'd | 4/5 | Choose One: your Mart items give an extra +2 Atk for the rest of the game, or +2 HP. | Intrepid Botanist (T3) |
-| 3 | Kangaskhan | 1/5 | Retaliate (3): give adjacent Pokémon +2/+2 permanently. | The user's card |
+| 3 | Kangaskhan | 1/5 | Retaliate (3): give adjacent Pokémon +2/+2 permanently. | Budding Greenthumb (T3) |
 | 4 | Spinda | 4/4 | Debut: knock out a friendly Dark Pokémon to get a plain copy of it. | Disguised Graverobber (T3). Only when Dark is in the lobby |
 | 4 | Meowth | 5/8 | TM: Thief. | Silivaz the Vindictive (T6). Only when Water is in the lobby |
 | 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
@@ -92,7 +92,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Silvally | 3/4 | Stalwart. Double Hit. Charge: remove Taunt, Sturdy and Resilient from the target. | Sin'dorei Straight Shot (T4), as Badge 5 (user) |
 | 6 | Oranguru | 6/6 | Cards other than Pokémon that you use on a friendly Pokémon trigger twice. | Balinda Stonehearth (T6) |
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
-| 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | The user's card |
+| 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | Archaedas (T6) |
 
 **Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve.
 
@@ -117,7 +117,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Fire (Demons, draft)
 
-21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card or the user's card, in the game's terms. Revised 2026-12-18 for the new evolution rule: each evolution has only its own effect. Revised again for the cycle rule (see Fighting): Pyroar and Torkoal swapped mechanics, and so did Camerupt (now Badge 3) and Oricorio (now Badge 5).
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms. Revised 2026-12-18 for the new evolution rule: each evolution has only its own effect. Revised again for the cycle rule (see Fighting): Pyroar and Torkoal swapped mechanics, and so did Camerupt (now Badge 3) and Oricorio (now Badge 5).
 
 **Evolution rule (revised 2026-12-18, user):** an evolution never has less Atk or HP than its previous stage, and its effect may be entirely different. The three line rules found under the old rule (all cycle or all board, never trigger its own payoff, not too much text) came from evolutions keeping their earlier text, so they no longer apply. The pairings below were made under them and still meet the stats rule.
 
@@ -126,22 +126,22 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
 | 1 | Litleo | 2/1 | Debut: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
-| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Incinerates a random Mart Pokémon. | The user's card |
+| 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Incinerates a random Mart Pokémon. | Mind Muck (T2) |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of ₽. | Malchezaar (T3) |
-| 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | The user's card |
-| 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | The user's card |
-| 3 | Heatmor | 1/1 | Rest: Incinerate a random Mart Pokémon. | The user's card |
+| 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | Devout Hellcaller (T3), which counts only Demons |
+| 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | Floating Watcher (T3) |
+| 3 | Heatmor | 1/1 | Rest: Incinerate a random Mart Pokémon. | False Implicator (T3) |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
 | 4 | Pyroar | 4/3 | Taunt. Aftermath: get a Honey. | Shadowdancer (T4) |
 | 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
-| 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except friendly Fire Pokémon. | The user's card |
+| 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except friendly Fire Pokémon. | Silent Enforcer (T4) |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
-| 5 | Larvesta | 4/6 | Taunt. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | The user's card |
+| 5 | Larvesta | 4/6 | Taunt. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | Insatiable Ur'zul (T5) |
 | 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
-| 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | The user's card |
-| 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give friendly Pokémon other than it +2/+1. | The user's card |
+| 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | Leeching Felhound (T3, 3/3), changed by the user |
+| 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give friendly Pokémon other than it +2/+1. | Lord of the Ruins (T6) |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Incinerates a random Mart Pokémon. | Batty Terrorguard (T6) |
 | 6 | Reshiram | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Felfire Conjurer (T6) |
 
@@ -158,7 +158,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Water (Naga, draft)
 
-21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (all from the legacy file) or the user's card. Spellcraft is the game's **TM**: you get the TM card each turn, and what it gives lasts until your next turn. "Spells you've cast this game" is Water's count of items used.
+21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (all from the legacy file). Spellcraft is the game's **TM**: you get the TM card each turn, and what it gives lasts until your next turn. "Spells you've cast this game" is Water's count of items used.
 
 **Builds (user):** the Deep Blue cards share the Greninja line, the Critter Wrangler build is the Feraligatr line, and Thaumaturgist, Warden of Old and Showy Cyclist stay on separate cards.
 
