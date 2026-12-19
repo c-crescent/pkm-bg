@@ -730,6 +730,15 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 @keyframes evoGlow { 0%, 100% { filter: drop-shadow(0 0 2px #ffd84d66); } 50% { filter: drop-shadow(0 0 9px #ffd84dcc); } }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes pulse { 50% { opacity: .5; } }
+/* A shot from one Pokémon to another, in the color of the source's type (--tc), and the burst where it lands. */
+.shot, .shot-hit { --hot: color-mix(in srgb, var(--tc) 35%, #fff); --deep: color-mix(in srgb, var(--tc) 75%, #000); position: fixed; pointer-events: none; }
+.shot { z-index: 16; }
+.shot > i { position: absolute; }
+.shot .orb { inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff 22%, var(--hot) 42%, var(--tc) 66%, var(--deep)); box-shadow: 0 0 10px 3px var(--hot), 0 0 26px 8px var(--tc); }
+.shot .tail { right: 50%; top: 8%; bottom: 8%; width: 320%; transform-origin: right; background: linear-gradient(to left, #fff, var(--hot) 15%, var(--tc) 45%, transparent); clip-path: polygon(100% 0, 100% 100%, 0 50%); filter: blur(1px); }
+.shot-hit { z-index: 15; background: radial-gradient(circle, #fff 14%, var(--hot) 30%, var(--tc) 50%, var(--deep) 68%);
+  clip-path: polygon(50% 0, 58% 30%, 85% 15%, 70% 42%, 100% 50%, 70% 58%, 85% 85%, 58% 70%, 50% 100%, 42% 70%, 15% 85%, 30% 58%, 0 50%, 30% 42%, 15% 15%, 42% 30%); animation: shot-hit .46s ease-out both; }
+@keyframes shot-hit { 0% { transform: scale(.25) rotate(-20deg); opacity: 1; } 30% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1.25) rotate(14deg); opacity: 0; } }
 /* Spread: three claw marks rake across each neighbour that was hit, then fade. */
 .claws { position: absolute; inset: 0; z-index: 4; pointer-events: none; border-radius: inherit; overflow: hidden; animation: claws-fade both; }
 .claws svg { width: 100%; height: 100%; transform: rotate(-12deg) scale(1.2); }

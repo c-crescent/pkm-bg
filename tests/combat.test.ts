@@ -161,6 +161,10 @@ describe('triggers', () => {
   it('Bouffalant takes down the Pokémon that knocked it out, through Stalwart', () => {
     const c = run([unit('Bouffalant', { atk: 0, hp: 1 })], [blank(50, 999, ['shield'])]);
     expect(c.run().winner).toBeNull();
+    const uid = (card: string) => c.frames[0].boards.flat().find(u => u.card === card)!.uid;
+    const i = c.frames.findIndex(f => f.ev.t === 'destroy'), ev = c.frames[i].ev;
+    expect(ev).toMatchObject({ t: 'destroy', by: uid('Bouffalant') }); // So the screen can link the two.
+    expect(c.frames.slice(0, i).some(f => f.ev.t === 'faint' && f.ev.uid === uid('Bouffalant'))).toBe(true);
   });
   it('Darmanitan grows when another friend deals damage, Volcarona when a Fire friend does', () => {
     const d = unit('Darmanitan', { atk: 0, hp: 500 });

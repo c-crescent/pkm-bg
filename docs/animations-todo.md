@@ -30,7 +30,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 - [x] **Knock-out in the Mart phase**: the Pokémon vanishes. Play the combat faint on a copy, with its Aftermath glow. *Spinda, Spiritomb, Agatha, Spell Tag*
 - [x] **Incinerate**: the Mart card vanishes. It should burn up, with embers flying to the eater before its stats bump; several in a row play one after another. *Numel, Heatmor, Scovillain, Larvesta, Ho-Oh, Lava Cookie*
 - [ ] **Keyword gained or lost**: the edge art pops in or out (combat adds a purple ring). Each of the 7 keywords needs a way in and out. *Karen, Cloyster, Alomomola, Croconaw, Poké Toy, Assault Vest, Type: Null, Haunter, Silvally*
-- [ ] **Bouffalant's destroy** (combat): only a purple ring on the victim; nothing links the two.
+- [x] **Bouffalant's destroy** (combat): only a purple ring on the victim; nothing links the two. Now a shot any effect with a single target can use: `shoot` and `struck` in `main.ts`, in the color of the source's type.
 - [ ] **Trainer passives**: the skill tile never reacts. There is no hook, so each one has to report when it fires. *Erika, Lusamine, Gardenia, Flannery, Lana and others*
 - [ ] **"Extra time" cards and Toxicroak**: the card causing the extra effect never reacts; only Debut shows its repeats. The engine only counts the extra times, so it has to report which card gave them. *Drampa, Castform, Ditto, Oranguru, Kyogre, Toxicroak*
 

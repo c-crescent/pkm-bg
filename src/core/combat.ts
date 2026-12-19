@@ -277,13 +277,13 @@ export class Combat {
     return n;
   }
 
-  /** Smeargle: the Pokémon that knocked this out faints, whatever protects it. Sturdy still brings it back. */
+  /** Bouffalant: the Pokémon that knocked this out faints, whatever protects it. Sturdy still brings it back. */
   destroyKiller(u: CUnit) {
     const k = u.killer;
     if (!k || k.dead || k.hp <= 0) return;
     k.hp = 0;
     k.killer = u;
-    this.frame({ t: 'trigger', uid: k.uid, what: 'destroy' }, `${this.name(u)} takes ${this.name(k)} down with it`);
+    this.frame({ t: 'destroy', uid: k.uid, by: u.uid }, `${this.name(u)} takes ${this.name(k)} down with it`);
   }
 
   /** Returns a fainted Pokémon to its place, behind its tokens. With no room it stays down. */

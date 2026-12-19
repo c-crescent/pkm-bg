@@ -2811,6 +2811,14 @@ function playNext() {
     if (ascent) announce('Dragon Ascent');
     // Several from one Pokémon come out in quick succession.
     later(ascent ? 1200 : frames[i + 1]?.ev.t === 'summon' ? BIRTH_GAP : BIRTH + 60, playNext);
+  } else if (ev.t === 'destroy') {
+    const away = shoot(ev.by, ev.uid, i);
+    later(away ? SHOT : 0, () => {
+      ui.frame = i;
+      render();
+      if (away) struck(ev.uid, away);
+      later(away ? 480 : 320, playNext);
+    });
   } else if (ev.t === 'gain') {
     ui.frame = i;
     render();
@@ -2854,6 +2862,39 @@ function lunge(ev: Attack, keys: Keyframe[], ms: number, easing: string) {
   el.animate(keys, { duration: ms / ui.speed, easing, fill: 'forwards' });
 }
 
+// A shot from one Pokémon to another, for any effect in a fight that picks out a single target. It gathers where the
+// source is, or where it stood if it has fainted, and flies in the color of the source's type.
+const SHOT = 560;
+/** Fires it. Returns the way it flies and its color class, or null if there is nothing to show. */
+function shoot(by: number, uid: number, frame: number): { x: number; y: number; tint: string } | null {
+  const from = spotOf(fighter(0, by) ?? fighter(1, by)) ?? stood.get(by), to = spotOf(fighter(0, uid) ?? fighter(1, uid));
+  const source = ui.mine!.result.frames.slice(0, frame).reverse().flatMap(f => f.boards.flat()).find(u => u.uid === by);
+  if (!from || !to || !source || still()) return null;
+  const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy) || 1, w = to.w * .62, tint = `tb-${card(source.card).types[0]}`;
+  const el = h('div', { class: `shot ${tint}`, 'aria-hidden': 'true', style: `left:${from.x - w / 2}px;top:${from.y - w / 2}px;width:${w}px;height:${w}px` }, h('i', { class: 'tail' }), h('i', { class: 'orb' }));
+  document.body.append(el);
+  const turn = `rotate(${Math.atan2(dy, dx)}rad)`, time = { duration: SHOT / ui.speed, fill: 'both' as const };
+  // Turned first, so it always flies along its own x.
+  el.animate([
+    { transform: `${turn} scale(.1)`, opacity: 0, easing: 'ease-out' },
+    { transform: `${turn} scale(1.2)`, opacity: 1, offset: .4, easing: 'ease-in-out' },
+    { transform: `${turn} translateX(${-w * .35}px) scale(1)`, opacity: 1, offset: .55, easing: 'cubic-bezier(.6, 0, 1, .8)' },
+    { transform: `${turn} translateX(${far}px) scale(1)`, opacity: 1 },
+  ], time).onfinish = () => el.remove();
+  el.firstElementChild!.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(0)', opacity: 0, offset: .58 }, { transform: 'scaleX(1)', opacity: 1, offset: .85 }, { transform: 'scaleX(1)', opacity: 1 }], time);
+  return { x: dx / far, y: dy / far, tint };
+}
+/** It lands: a burst on the one it hits, which is knocked back the way the shot went. */
+function struck(uid: number, way: { x: number; y: number; tint: string }) {
+  const el = fighter(0, uid) ?? fighter(1, uid), at = spotOf(el);
+  if (!el || !at) return;
+  const burst = h('i', { class: `shot-hit ${way.tint}`, 'aria-hidden': 'true', style: `left:${at.x - at.w}px;top:${at.y - at.w}px;width:${at.w * 2}px;height:${at.w * 2}px;animation-duration:${460 / ui.speed}ms` });
+  burst.addEventListener('animationend', () => burst.remove());
+  document.body.append(burst);
+  const push = (n: number, deg: number) => `translate(${way.x * at.w * n}px, ${way.y * at.w * n}px) rotate(${deg}deg)`, turn = way.x < 0 ? -1 : 1;
+  el.animate([{ transform: 'none', filter: 'brightness(2.2)' }, { transform: push(.32, 9 * turn), filter: 'brightness(1.3)', offset: .22 }, { transform: push(.1, -4 * turn), offset: .55 }, { transform: 'none', filter: 'none' }], { duration: 460 / ui.speed, easing: 'ease-out' });
+}
+
 /** Three claw marks that rake across a Pokémon a Spread attack hit, one after another. */
 function clawMarks(delay: number) {
   const slash = (i: number) => `<path class="slash" style="animation-delay:${i * 70 / ui.speed + delay}ms" d="M${22 + i * 26},6 Q${30 + i * 26},50 ${16 + i * 26},96" pathLength="1"/>`;
@@ -2863,7 +2904,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -2919,6 +2960,7 @@ function combatScreen() {
     if (cued(blocks, uid)) c.push('blocked');
     if (cued(toxics, uid)) c.push('triggering', 'lit-poisonous');
     if (ev.t === 'revive' && ev.uid === uid) c.push('revived');
+    if (ev.t === 'destroy' && ev.uid === uid && still()) c.push('triggering');
     const fired = ev.t === 'trigger' && ev.what !== 'toxic' && ev.uid === uid;
     if (fired) c.push('triggering');
     const lit = fired ? emblemOf(ev.what) : null;
