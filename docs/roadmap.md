@@ -36,9 +36,9 @@ Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First rel
 
 - [x] **Show the lobby's types** (2026-12-19): over the trainers to choose from, then under the player list (on a phone, with the log).
 - [ ] **Endless mode** (user): carry on after the game ends. Its rules aren't designed yet.
-- [ ] **Two more cards for types already in** (user). Each still needs its Pokémon, picked by the user:
+- [x] **Two more cards for types already in** (2026-12-19, user), each in place of an old effect:
   - [x] *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): now Oricorio (Baile Style), in place of its old effect (user, 2026-12-19).
-  - *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): "Spellcraft: Your Tavern spells give an extra +1/+1 this game."
+  - [x] *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): now Lapras at Badge 5, with the TM Rain Dance. Cloyster moved to Badge 4.
 
 ## 0.4: Electric
 

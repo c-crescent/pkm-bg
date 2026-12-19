@@ -258,6 +258,25 @@ describe('Fire', () => {
       expect(p.shop.every(s => !s || (s.atk >= 3 * per && s.hp >= 6 * per))).toBe(true);
     }
   });
+  it('Lapras gives Rain Dance each turn: Mart items give an extra +1/+1 for the rest of the game, and it adds up', () => {
+    const { g, p } = newGame();
+    const t = put(g, p, 'Sunkern');
+    put(g, p, 'Oranguru'); // Rain Dance isn't used on a Pokémon, so it isn't repeated.
+    give(g, p, 'Lapras');
+    playNamed(g, p, 'Lapras');
+    const rain = p.hand.findIndex(h => h.kind === 'move' && h.from === 'Lapras');
+    expect(g.play(0, rain).ok).toBe(true);
+    expect(p.itemBonus).toEqual([1, 1]);
+    p.hand = [{ kind: 'move', from: 'Lapras', m: 2, id: 1 }]; // From a Shiny.
+    g.play(0, 0);
+    expect(p.itemBonus).toEqual([3, 3]);
+    p.board = [t];
+    use(g, p, 'Potion', t);
+    expect(stats(t)).toEqual([3 + 2 + 3, 3 + 2 + 3]);
+    p.hand = [{ kind: 'gem', id: 2 }]; // Not a Mart item.
+    g.play(0, 0, { target: t.uid });
+    expect(stats(t)).toEqual([9, 9]);
+  });
   it('Litleo makes the next Mart item cost ₽1 less', () => {
     const { g, p } = newGame();
     give(g, p, 'Litleo');
@@ -1692,12 +1711,12 @@ describe("Chatot's Training", () => {
 });
 
 describe('Choose One pictures', () => {
-  const cards = [...CARDS.filter(c => CARD_FX[c.name]?.chooseOne).map(c => c.name), 'Lapras', ...CHOOSE_ONE_ITEMS];
+  const cards = [...CARDS.filter(c => CARD_FX[c.name]?.chooseOne).map(c => c.name), ...CHOOSE_ONE_ITEMS];
   it.each(cards)('%s has a different picture on each option', name => {
     const { g, p } = newGame();
     p.badge = 6; p.gold = 9;
     const t = put(g, p, 'Riolu');
-    p.hand = [name === 'Lapras' ? { kind: 'move', from: name, m: 1, id: g.newId() } : isCard(name) ? { kind: 'unit', unit: g.newUnit(name) } : { kind: 'item', item: name, id: g.newId() }];
+    p.hand = [isCard(name) ? { kind: 'unit', unit: g.newUnit(name) } : { kind: 'item', item: name, id: g.newId() }];
     expect(g.play(0, 0, ITEM_FX[name]?.target ? { target: t.uid } : {}).ok).toBe(true);
     const pd = p.pending[0];
     if (pd?.kind !== 'option' || !pd.art) throw new Error('no pictures');

@@ -176,10 +176,10 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Feraligatr | 4/6 | Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a TM is used on this, get a new copy of it. | Zesty Shaker (T4) |
 | 4 | Delibird | 3/3 | TM: Bestow. | Rimescale Priestess (T4) |
-| 4 | Lapras | 4/4 | TM: Helping Hand. | Volcanic Visitor (T4) |
+| 4 | Cloyster | 4/6 | Taunt. TM: Protect. | Glowscale (T5), moved to Badge 4 to make room for Lapras (user, 2026-12-19) |
 | 4 | Alomomola | 5/1 | TM: Aqua Ring. | Weary Mage (T4) |
 | 5 | Quaquaval | 4/5 | TM: Aqua Step. Aqua Step improves by 1 badge at the start of each turn this is on your board (up to Badge 6). | Darkcrest Strategist (T5) |
-| 5 | Cloyster | 4/6 | Taunt. TM: Protect. | Glowscale (T5) |
+| 5 | Lapras | 3/8 | TM: Rain Dance. | Tranquil Meditative (T5) (was Volcanic Visitor at Badge 4; replaced by the user, 2026-12-19) |
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Echoed Voice on it (3 times per combat). | Bluesy Siren (T6) |
@@ -188,7 +188,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Palkia is Water's Dragon boss.
 
-**TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. **Everything a TM gives a Pokémon lasts until your next turn**, stats and keywords alike, even where the Battlegrounds text leaves it open (Waverider, Weary Mage; user, 2026-12-19). It ends at the start of your next turn. Wailmer is the exception.
+**TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. **Everything a TM gives a Pokémon lasts until your next turn**, stats and keywords alike, even where the Battlegrounds text leaves it open (Waverider, Weary Mage; user, 2026-12-19). It ends at the start of your next turn. Wailmer is the exception. Rain Dance gives a Pokémon nothing itself, and its bonus lasts for the rest of the game.
 
 | TM | From | What it does |
 |---|---|---|
@@ -200,7 +200,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Brine | Croconaw | Give a Pokémon +2/+2 until your next turn. If it's a Water Pokémon, also give it Double Hit. |
 | Make It Rain | Relicanth | Gain ₽1. |
 | Bestow | Delibird | Get a random Mart item that gives stats. |
-| Helping Hand | Lapras | Choose One: give your Pokémon +4 Atk, or +4 HP, until your next turn. |
+| Rain Dance | Lapras | Your Mart items give an extra +1/+1 for the rest of the game. |
 | Aqua Ring | Alomomola | Give a Pokémon +2/+2 until your next turn. If it's a Water Pokémon, also give it Sturdy. |
 | Aqua Step | Quaquaval | Get a random Badge 1 Water Pokémon (higher as Quaquaval improves). |
 | Protect | Cloyster | Give a Pokémon Stalwart until your next turn. |
@@ -294,7 +294,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Open:**
 1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Taunt (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
-2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart. Helping Hand (Lapras's TM) uses Choose One but is not a card you can get.
+2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart.
 3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Palkia. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
 ## Dark (Undead, draft)

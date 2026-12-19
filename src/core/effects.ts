@@ -417,10 +417,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Feraligatr: { on: { cast: (c, ev) => c.buff(ev.target, 2 * c.m, 2 * c.m) } },
   Wailord: { engine: 'Once per turn (twice on a Shiny), a TM used on it comes back to your hand (Game.useMove).' },
   Delibird: { move: unaimed('Bestow', n => (n > 1 ? 'Get 2 random Mart items that give stats.' : 'Get a random Mart item that gives stats.'), (c, _t, n) => c.randomItem(n, true)) },
-  Lapras: {
-    move: unaimed('Helping Hand', n => `Choose One: give your Pokémon +${4 * n} Atk, or +${4 * n} HP, until your next turn.`,
-      (c, _t, n) => c.choose('Helping Hand: give your Pokémon', [{ text: `+${4 * n} Atk`, art: { of: 'field', stats: [4 * n, 0] } }, { text: `+${4 * n} HP`, art: { of: 'field', stats: [0, 4 * n] } }], i => c.tempBuff(c.friends(), i ? 0 : 4 * n, i ? 4 * n : 0))),
-  },
+  Lapras: { move: unaimed('Rain Dance', n => `Your Mart items give an extra +${n}/+${n} for the rest of the game.`, (c, _t, n) => c.itemBonus(n, n)) },
   Alomomola: {
     move: aimed('Aqua Ring', n => `Give a Pokémon +${2 * n}/+${2 * n} until your next turn. If it's a Water Pokémon, also give it Sturdy.`,
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['revive'] : []); }),

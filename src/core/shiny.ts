@@ -67,7 +67,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Feraligatr: 'Whenever you use a card from your hand on a friendly Pokémon, give it +4/+4.',
   Wailord: 'Twice per turn, when a TM is used on this, get a new copy of it.',
   Delibird: 'TM: Bestow.',
-  Lapras: 'TM: Helping Hand.',
+  Lapras: 'TM: Rain Dance.',
   Alomomola: 'TM: Aqua Ring.',
   Quaquaval: 'TM: Aqua Step. Aqua Step improves by 1 badge at the start of each turn this is on your board (up to Badge 6).',
   Cloyster: 'Taunt. TM: Protect.',
