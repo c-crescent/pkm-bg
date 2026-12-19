@@ -870,14 +870,15 @@ export class Game {
         const s = this.martSlot(p, args.mart);
         if (!s) return fail('No such Mart Pokémon');
         p.hand.splice(handIdx, 1);
-        this.withMart(s, u => { for (let i = 0; i <= this.extraTimes(p, 'use'); i++) this.useGem(p, u); this.usedFromHand(p); });
+        this.withMart(s, u => this.cast(p, 1, () => this.useGem(p, u)));
         return ok;
       }
       const t = this.findUnit(p, args.target) ?? this.rng.pick(p.board);
       if (!t) return fail('No Pokémon to use the Gem on');
       p.hand.splice(handIdx, 1);
-      for (let i = 0; i <= this.extraTimes(p, 'use'); i++) this.useGem(p, t);
-      this.usedFromHand(p, t);
+      const times = this.castTimes(p, t);
+      this.cast(p, times, () => this.useGem(p, t));
+      this.castOn(p, t, times);
       return ok;
     }
     if (h.kind === 'move') return this.useMove(p, handIdx, args);
@@ -959,10 +960,20 @@ export class Game {
     return u.card === 'Wailmer' && (p.turn[`wailmer${u.uid}`] ?? 0) < (u.shiny ? 2 : 1);
   }
 
-  /** A card from the hand was used: it counts for Water's count, and on a friendly Pokémon for Feraligatr. */
-  private usedFromHand(p: Player, target?: Unit) {
-    p.counters.used = (p.counters.used ?? 0) + 1;
-    if (target && p.board.includes(target)) this.emit(p, { type: 'cast', target });
+  /** How often a card from the hand is cast: Oranguru adds to it on a friendly Pokémon, not on one in the Mart. */
+  private castTimes(p: Player, target?: Unit) {
+    return 1 + (target && p.board.includes(target) ? this.extraTimes(p, 'use') : 0);
+  }
+
+  /** Runs a card from the hand `times` times (Oranguru). Each is a use of its own for Water's count, which the next one already sees. */
+  private cast(p: Player, times: number, run: () => void) {
+    for (let i = 0; i < times; i++) { run(); this.countUse(p); }
+  }
+  private countUse(p: Player) { p.counters.used = (p.counters.used ?? 0) + 1; }
+
+  /** A card from the hand was used on a Pokémon, `times` times: a friendly one sets off Feraligatr each time. */
+  private castOn(p: Player, target: Unit | undefined, times: number) {
+    for (let i = 0; i < times && p.alive; i++) if (target && p.board.includes(target)) this.emit(p, { type: 'cast', target });
   }
 
   private useMove(p: Player, handIdx: number, args: PlayArgs): Result {
@@ -984,11 +995,12 @@ export class Game {
     const keep = !!t && this.keepsMoves(p, t);
     if (keep) p.turn[`wailmer${t!.uid}`] = (p.turn[`wailmer${t!.uid}`] ?? 0) + 1;
     this.keepMove = keep;
+    const times = this.castTimes(p, t);
     try {
       const c = this.ctx(p, t ?? p.board[0] ?? this.newUnit(h.from), 1);
       // A TM's choice comes from the card that taught it, not the Pokémon it runs on.
       c.choose = this.asker(p, h.from);
-      for (let i = 0; i <= (t ? this.extraTimes(p, 'use') : 0); i++) mv.apply(c, t, h.m, h.lvl ?? 0);
+      this.cast(p, times, () => mv.apply(c, t, h.m, h.lvl ?? 0));
     } finally {
       this.keepMove = false;
     }
@@ -998,8 +1010,8 @@ export class Game {
       this.addToHand(p, { kind: 'move', from: h.from, m: h.m, lvl: h.lvl, id: this.newId() });
     }
     p.turn.moves = (p.turn.moves ?? 0) + 1;
-    this.usedFromHand(p, t);
-    this.emit(p, { type: 'moveUsed' });
+    this.castOn(p, t, times);
+    for (let i = 0; i < times && p.alive; i++) this.emit(p, { type: 'moveUsed' });
     this.checkEvolutions(p);
     return ok;
   }
@@ -1015,10 +1027,10 @@ export class Game {
 
   // ───────────────────────── items ─────────────────────────
   /** An item left the hand for its effect. Evolution items count too. */
-  private noteItem(p: Player, target?: Unit) {
+  private noteItem(p: Player, target?: Unit, times = 1) {
     p.turn.items = (p.turn.items ?? 0) + 1;
-    this.usedFromHand(p, target);
-    this.emit(p, { type: 'itemUsed' });
+    this.castOn(p, target, times);
+    for (let i = 0; i < times && p.alive; i++) this.emit(p, { type: 'itemUsed' });
   }
 
   /** The effect context for an item: its stats get the player's extra, and double on a targeted Druddigon. */
@@ -1138,14 +1150,14 @@ export class Game {
     p.hand.splice(handIdx, 1);
     this.log(p, `Used ${h.item}${target ? ` on ${target.card}${target === this.martProxy ? ' in the Mart' : ''}` : ''}`);
     this.args = { ...args, target: target?.uid };
+    const times = this.castTimes(p, target);
     try {
       if (fx.discard1) this.discard(p, args.discard!);
-      const reps = target && !fx.once ? this.extraTimes(p, 'use') : 0;
-      for (let i = 0; i <= reps; i++) this.runItem(p, h.item, target);
+      this.cast(p, times, () => { target = this.runItem(p, h.item, target); });
     } finally {
       this.args = {};
     }
-    if (p.alive) this.noteItem(p, target);
+    if (p.alive) this.noteItem(p, target, times);
     if (!p.alive) return ok;
     this.checkEvolutions(p);
     return ok;
@@ -1159,8 +1171,9 @@ export class Game {
     return this.rng.pick([...n].filter(([, k]) => k === top).map(([t]) => t));
   }
 
-  /** What one item does. Metronome calls it for the items it rolls. */
-  private runItem(p: Player, name: string, target: Unit | undefined) {
+  /** What one item does. Metronome calls it for the items it rolls. Returns its target, which Rare Candy turns into another Pokémon. */
+  private runItem(p: Player, name: string, target: Unit | undefined): Unit | undefined {
+    if (target && target !== this.martProxy && !p.board.includes(target)) return target; // An earlier cast took it off the field (Baton Pass).
     const fx = ITEM_FX[name];
     const c = this.itemCtx(p, this.pseudoUnit());
     c.choose = this.asker(p, name);
@@ -1291,12 +1304,13 @@ export class Game {
           const f = ITEM_FX[n];
           let t: Unit | undefined;
           if (f.target) {
-            const onIt = !!target && f.target(probe, target) && (f.mart || p.board.includes(target));
+            const onIt = !!target && f.target(probe, target) && (target === this.martProxy ? f.mart : p.board.includes(target));
             t = onIt ? target : this.rng.pick(p.board.filter(u => f.target!(probe, u)));
             if (!t) continue;
           }
           this.log(p, `Metronome used ${n}${t ? ` on ${t.card}` : ''}`);
-          this.runItem(p, n, t);
+          const now = this.runItem(p, n, t);
+          if (t && t === target) target = now;
         }
         break;
       }
@@ -1327,7 +1341,7 @@ export class Game {
         });
         break;
       }
-      case 'Rare Candy': this.rareCandy(p, target!); break;
+      case 'Rare Candy': target = this.rareCandy(p, target!); break;
       case 'Itemfinder': {
         for (const s of p.shop) if (s) this.pool[s.card]++;
         const n = this.shopSize(p) + RULES.itemSlots[p.badge - 1];
@@ -1348,6 +1362,7 @@ export class Game {
       }
       case 'Shiny Charm': {
         const u = target!;
+        if (u.shiny) break; // Cast twice: it already is.
         const [a, hp] = baseStats(u.card, false);
         u.shiny = true;
         this.onShiny?.(p, u);
@@ -1370,6 +1385,7 @@ export class Game {
       default:
         fx.use(c, target);
     }
+    return target;
   }
 
   /** A Unit for a Mart slot, with what was used on it. */
@@ -1398,13 +1414,13 @@ export class Game {
     for (const s of p.shop) if (s && isType(s.card, type)) { s.atk += a; s.hp += h; }
   }
 
-  /** Rare Candy: a random Pokémon of the next badge up, with the same stats. Badge 6 can't change. */
-  private rareCandy(p: Player, u: Unit) {
+  /** Rare Candy: a random Pokémon of the next badge up, with the same stats. Returns what it is now. */
+  private rareCandy(p: Player, u: Unit): Unit {
     // One badge up; a Badge 6 Pokémon becomes a different Badge 6 one.
     const b = Math.min(card(u.card).badge + 1, 6);
     const options = this.lobbyCards().filter(n => card(n).badge === b && n !== u.card && (this.pool[n] ?? 0) > 0);
     const n = this.rng.pick(options);
-    if (!n) return;
+    if (!n) return u;
     this.log(p, `Rare Candy turned ${u.card} into ${n}`);
     this.pool[n]--;
     if (u === this.martProxy) {
@@ -1412,7 +1428,7 @@ export class Game {
       this.pool[u.card]++;
       u.card = n;
       u.prog = {};
-      return;
+      return u;
     }
     this.returnCopies(u);
     const nu: Unit = { ...u, uid: this.newUid(), card: n, copies: { [n]: 1 }, prog: {}, done: {} };
@@ -1420,6 +1436,7 @@ export class Game {
     if (i >= 0) p.board[i] = nu;
     else { const h = p.hand.find(x => x.kind === 'unit' && x.unit === u); if (h?.kind === 'unit') h.unit = nu; }
     this.onEvolve?.(p, { from: [u], item: 'Rare Candy', to: nu, present: null });
+    return nu;
   }
 
   /** Ability Capsule's offer: 3 active or passive skills of other trainers whose type is in the lobby, or neutral. */
@@ -1762,6 +1779,7 @@ export class Game {
       this.log(p, `${e.from} evolved into ${e.to} with a ${h.item}!`);
       const present = this.givePresent(p, e.from);
       this.onEvolve?.(p, { from: pair, item: h.item, to: nu, present });
+      this.countUse(p);
       this.noteItem(p);
       return true;
     }

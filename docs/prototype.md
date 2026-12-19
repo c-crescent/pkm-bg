@@ -88,7 +88,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 39. **Absorb** returns the absorbed copy to the pool. Nothing happens with an empty shop.
 40. **The Oddish line** adds its printed amount on each sale (double for a Shiny), after its own Runaway.
 41. **Extra stats for shop items** count once per Pokémon the item gives stats to, or per shop Pokémon for Growth Mulch. Lasting shop buffs (Miracle Seed) get none. Druddigon doubles the total.
-42. **Porygon-Z** repeats any item used on one of your Pokémon, Recoil included. It can't repeat Rare Candy or Black Sludge. The item still counts once.
+42. **Oranguru** (once Porygon-Z) casts any card used on one of your Pokémon twice, with no exceptions. Each cast counts and sets off reactions (2026-12-19, user).
 43. **Random shop items** are never evolution items, are your badge or lower, and are neutral or of a type on your board.
 44. **Tokens** appear where the Pokémon fainted. With 7 on the board they are lost. They attack in that place, so tokens of a Pokémon that fainted while attacking go next. If it comes back, it waits for the next round. Shiny makes a token Shiny. The same goes for a knock-out in the Mart phase (user, 2026-12-19), where the tokens stay on your field: they can evolve, and sell for ₽1.
 45. **Cards gained in a fight** go to your hand at once, but nothing evolves until it ends.

@@ -283,7 +283,8 @@ function itemScore(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
   const n = p.board.length;
   /** Pokémon that pay off whenever an item is used like any item. */
-  const liked = p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + p.board.filter(u => CARD_FX[u.card]?.on?.cast).length * 2;
+  const times = fx.target ? 1 + g.extraTimes(p, 'use') : 1; // Oranguru repeats them too.
+  const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + p.board.filter(u => CARD_FX[u.card]?.on?.cast).length * 2) * times;
   const map: Record<string, number> = {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
     'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,

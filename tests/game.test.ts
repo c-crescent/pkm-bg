@@ -376,7 +376,7 @@ describe('Water', () => {
     g.play(0, 0, { target: t.uid });
     expect(t.temp.atk).toBe(2 + 4);
   });
-  it('Feraligatr gives +2/+2 to a friend you use a card on, and Oranguru repeats the card', () => {
+  it('Feraligatr gives +2/+2 to a friend you use a card on, and Oranguru repeats both', () => {
     const { g, p } = newGame();
     put(g, p, 'Feraligatr');
     const t = put(g, p, 'Sunkern');
@@ -384,7 +384,107 @@ describe('Water', () => {
     expect(stats(t)).toEqual([3 + 2 + 2, 3 + 2 + 2]);
     put(g, p, 'Oranguru');
     use(g, p, 'Potion', t);
-    expect(stats(t)).toEqual([7 + 4 + 2, 7 + 4 + 2]);
+    expect(stats(t)).toEqual([7 + 4 + 4, 7 + 4 + 4]);
+    p.hand = [{ kind: 'gem', id: 1 }];
+    g.play(0, 0, { target: t.uid });
+    expect(stats(t)).toEqual([15 + 2 + 4, 15 + 2 + 4]);
+  });
+  it('Oranguru repeats what reacts to a Mart item used on a friend, like Charizard', () => {
+    for (const [shiny, times] of [[false, 2], [true, 3]] as const) {
+      const { g, p } = newGame();
+      const c = put(g, p, 'Charizard');
+      const t = put(g, p, 'Sunkern');
+      put(g, p, 'Oranguru', { shiny });
+      const health = p.hp + p.armor, used = p.counters.used ?? 0;
+      use(g, p, 'Potion', t);
+      expect(stats(c)).toEqual([5 + times, 5 + times]);
+      expect(p.hp + p.armor).toBe(health - times); // Its Recoil too.
+      expect(p.counters.used).toBe(used + times); // Water's count.
+      use(g, p, 'Pearl'); // Not used on a Pokémon: once.
+      expect(stats(c)).toEqual([5 + times + 1, 5 + times + 1]);
+      use(g, p, 'Leftovers', t); // Every item used on a friend is cast that often.
+      expect(stats(c)).toEqual([5 + times * 2 + 1, 5 + times * 2 + 1]);
+    }
+  });
+  it('Oranguru casts Rare Candy again on what the Pokémon became, and Feraligatr buffs that one', () => {
+    const { g, p } = newGame();
+    const t = put(g, p, 'Machop');
+    put(g, p, 'Oranguru'); put(g, p, 'Feraligatr');
+    const total = poolTotal(g), was = stats(t);
+    use(g, p, 'Rare Candy', t);
+    expect(card(p.board[0].card).badge).toBe(Math.min(6, card('Machop').badge + 2));
+    expect(stats(p.board[0])).toEqual([was[0] + 4, was[1] + 4]);
+    expect(poolTotal(g)).toBe(total);
+  });
+  it('Oranguru casts every other item on a friend twice too', () => {
+    const fresh = (card: string) => { const { g, p } = newGame(); const t = put(g, p, card); put(g, p, 'Oranguru'); p.counters.used = 0; return { g, p, t }; };
+    {
+      const { g, p, t } = fresh('Charmander');
+      p.hand = [];
+      use(g, p, 'Friend Ball', t);
+      expect(p.hand).toHaveLength(2);
+    }
+    {
+      const { g, p, t } = fresh('Charmander');
+      use(g, p, 'Pokéblock', t);
+      expect(p.typeMart).toHaveLength(2);
+    }
+    {
+      const { g, p, t } = fresh('Charmander');
+      let burns = 0;
+      g.onIncinerate = () => burns++;
+      p.shop = Array.from({ length: 7 }, (_, i) => ({ card: 'Machop', atk: 0, hp: 0, frozen: false, id: 7000 + i }));
+      use(g, p, 'Lava Cookie', t);
+      expect(burns).toBe(6);
+    }
+    {
+      const { g, p, t } = fresh('Charmander');
+      use(g, p, 'Metronome', t);
+      expect(p.log.filter(l => l.includes('Metronome used')).length).toBeGreaterThan(2);
+    }
+    {
+      const { g, p, t } = fresh('Sunkern'); // Shiny once: the second cast finds it Shiny already.
+      use(g, p, 'Shiny Charm', t);
+      expect([t.shiny, ...stats(t)]).toEqual([true, card('Sunkern').atk * 2, card('Sunkern').hp * 2]);
+      expect(p.counters.used).toBe(2);
+    }
+    {
+      const { g, p, t } = fresh('Charmander'); // Sold once.
+      const gold = p.gold, o = stats(p.board[1]);
+      use(g, p, 'Baton Pass', t);
+      expect(p.gold).toBe(gold + 1);
+      expect(stats(p.board[0])).toEqual([o[0] + card('Charmander').atk, o[1] + card('Charmander').hp]);
+      expect(p.counters.used).toBe(2);
+    }
+  });
+  it('Oranguru leaves cards used on a Mart Pokémon at one cast', () => {
+    const { g, p } = newGame();
+    put(g, p, 'Oranguru');
+    const c = put(g, p, 'Charizard');
+    p.counters.used = 0;
+    p.shop = [{ card: 'Machop', atk: 0, hp: 0, frozen: false, id: 7000 }];
+    const slot = () => [p.shop[0]!.atk, p.shop[0]!.hp];
+    use(g, p, 'Potion', undefined, { mart: 7000 });
+    expect(slot()).toEqual([2, 2]);
+    expect(stats(c)).toEqual([6, 6]);
+    p.hand = [{ kind: 'gem', id: 1 }];
+    g.play(0, 0, { mart: 7000 });
+    expect(slot()).toEqual([3, 3]);
+    p.hand = [{ kind: 'move', from: 'Totodile', m: 1, id: 2 }];
+    g.play(0, 0, { mart: 7000 });
+    expect(slot()).toEqual([5, 3]);
+    expect(p.counters.used).toBe(3);
+  });
+  it('each time Oranguru repeats a TM counts for Water, and the next one already has it', () => {
+    const { g, p } = newGame();
+    const t = put(g, p, 'Sunkern');
+    put(g, p, 'Oranguru');
+    const water = Object.keys(CARD_FX).find(n => CARD_FX[n].move?.text(() => 0, 0, 1).includes("for every 3 items you've used"))!;
+    p.counters.used = 2;
+    p.hand = [{ kind: 'move', from: water, m: 1, id: 1 }];
+    g.play(0, 0, { target: t.uid });
+    expect(stats(t)).toEqual([3 + 1 + 2, 3 + 1 + 2]);
+    expect(p.counters.used).toBe(4);
   });
   it('a Shiny Feraligatr gives +4/+4', () => {
     const { g, p } = newGame();
