@@ -1,0 +1,152 @@
+/**
+ * Trainer portraits and skill art, cut from Pokémon TCG cards on TCGdex. See docs/trainer-art.md.
+ *
+ *   npm run trainer-art -- missing                  which trainers still have no portrait or skill art
+ *   npm run trainer-art -- search <name> [...]      find printings by exact card name; writes .art/search.png
+ *   npm run trainer-art -- grid <cardId> [...]      cards with a 50px grid, to read crop boxes; writes .art/grid.png
+ *   npm run trainer-art -- crop [trainer ...]       cut every entry of CROPS (or only these trainers) into src/ui/trainers
+ *   npm run trainer-art -- sheet [trainer ...]      every crop of CROPS (or these trainers) on one sheet; writes .art/sheet.png
+ *
+ * Downloaded cards are cached in .art/cards (gitignored).
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const cache = join(root, '.art');
+const cards = join(cache, 'cards');
+const art = join(root, 'src/ui/trainers');
+const API = 'https://api.tcgdex.net/v2/en';
+/** TCGdex's high images are 600×825. Crop boxes are written in those coordinates. */
+const W = 600, H = 825;
+
+type Kind = 'portraits' | 'skills';
+/** [kind, trainer file name, TCGdex card id, x0, y0, x1, y1] on a 600×825 card. Portraits are 16:10, skills square. */
+type Crop = [Kind, string, string, number, number, number, number];
+
+/** Where each piece of art came from. Art added before 2026-12-19 was made by hand and is not listed. */
+export const CROPS: Crop[] = [
+  ['portraits', 'skyla', 'swsh4.5-72', 50, 120, 470, 382],
+  ['portraits', 'kahili', 'sm8-210', 105, 105, 567, 394],
+  ['skills', 'skyla', 'xy8-148', 140, 135, 430, 425], // Skyliner: Skyla by her plane
+  ['skills', 'kahili', 'sm8-179', 150, 122, 450, 422], // On Target: wings and feathers
+  ['skills', 'mela', 'sv08.5-140', 40, 110, 420, 490], // Starfire
+  ['skills', 'lana', 'sv06-219', 110, 160, 440, 490], // Lana's Aid: the card of the same name
+  ['skills', 'gardenia', 'svp-123', 140, 100, 440, 400], // Solar Power: Teal Mask Ogerpon
+  ['skills', 'iono', 'sv09-163', 170, 100, 510, 440], // Volt Switch: Iono's Kilowattrel
+  ['skills', 'bea', 'swsh4-147', 140, 117, 450, 427], // Crossroads
+  ['skills', 'agatha', 'swsh6-129', 120, 117, 430, 427], // Unnatural Selection
+  ['skills', 'dawn', 'me02-129', 70, 110, 480, 520], // Grand Festival
+  ['skills', 'briar', 'sv07-171', 120, 110, 500, 490], // Educated Guess: the Tera crystal
+  ['skills', 'sada', 'sv04-256', 120, 172, 460, 512], // Paradox Rift: Professor Sada's Vitality
+  ['skills', 'gloria', 'swsh9-141', 150, 118, 460, 428], // Champion Time
+  ['skills', 'zinnia', 'swsh7-110', 20, 135, 380, 495], // Dragon Ascent: Rayquaza V
+  ['skills', 'lusamine', 'sm2-116', 140, 112, 450, 422], // Paradise Reserve: Aether Paradise Conservation Area
+  ['skills', 'nessa', 'swsh4-157', 160, 118, 470, 428], // Nessa's Ambitions
+  ['skills', 'karen', 'swsh6-193', 70, 165, 410, 505], // Revival Blessing: Karen's Conviction
+];
+const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
+
+async function card(id: string): Promise<string> {
+  const file = join(cards, `${id}.png`);
+  if (existsSync(file)) return file;
+  const r = await fetch(`${API}/cards/${encodeURIComponent(id)}`);
+  if (!r.ok) throw new Error(`TCGdex has no card ${id} (${r.status})`);
+  const { image } = await r.json() as { image?: string };
+  if (!image) throw new Error(`TCGdex has no image for ${id}`);
+  const img = await fetch(`${image}/high.png`);
+  if (!img.ok) throw new Error(`image for ${id}: ${img.status}`);
+  mkdirSync(cards, { recursive: true });
+  writeFileSync(file, Buffer.from(await img.arrayBuffer()));
+  return file;
+}
+
+const label = (text: string, width: number) =>
+  ({ input: Buffer.from(`<svg width="${width}" height="18"><text x="2" y="14" font-size="14" font-family="sans-serif">${text.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text></svg>`) });
+
+/** Pictures in a grid, each with a label above it. */
+async function contact(out: string, items: { label: string; file: string; w: number; h: number }[], cols: number) {
+  const cw = Math.max(...items.map(i => i.w)) + 8, ch = Math.max(...items.map(i => i.h)) + 22;
+  const parts = [];
+  for (const [i, it] of items.entries()) {
+    const left = (i % cols) * cw, top = Math.floor(i / cols) * ch;
+    parts.push({ ...label(it.label, it.w), left, top });
+    parts.push({ input: await sharp(it.file).resize(it.w, it.h, { fit: 'contain', background: '#fff' }).toBuffer(), left, top: top + 18 });
+  }
+  mkdirSync(cache, { recursive: true });
+  await sharp({ create: { width: Math.min(cols, items.length) * cw, height: Math.ceil(items.length / cols) * ch, channels: 3, background: '#fff' } })
+    .composite(parts).png().toFile(out);
+  console.log(out);
+}
+
+async function search(names: string[]) {
+  const found: { label: string; file: string; w: number; h: number }[] = [];
+  for (const name of names) {
+    const r = await fetch(`${API}/cards?name=${encodeURIComponent(name)}`);
+    const list = (await r.json()) as { id: string; name: string; image?: string }[];
+    // TCGdex matches substrings ("Rika" finds "Erika's Oddish"), so keep exact names only.
+    const exact = list.filter(c => c.name.toLowerCase() === name.toLowerCase() && c.image);
+    console.log(`${name}: ${exact.map(c => c.id).join(' ') || 'no card'}`);
+    for (const c of exact) found.push({ label: c.id, file: await card(c.id), w: 180, h: 248 });
+  }
+  if (found.length) await contact(join(cache, 'search.png'), found, 8);
+}
+
+async function grid(ids: string[]) {
+  let svg = `<svg width="${W}" height="${H}">`;
+  for (let x = 0; x <= W; x += 50) svg += `<line x1="${x}" y1="0" x2="${x}" y2="${H}" stroke="${x % 100 ? '#0f0' : '#f0f'}" opacity=".7"/><text x="${x + 2}" y="12" font-size="11" fill="#f0f">${x}</text>`;
+  for (let y = 0; y <= H; y += 50) svg += `<line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="${y % 100 ? '#0f0' : '#f0f'}" opacity=".7"/><text x="2" y="${y - 2}" font-size="11" fill="#f0f">${y}</text>`;
+  svg += '</svg>';
+  const parts = [];
+  for (const [i, id] of ids.entries()) {
+    const input = await sharp(await card(id)).resize(W, H, { fit: 'fill' }).composite([{ input: Buffer.from(svg) }]).toBuffer();
+    parts.push({ ...label(id, W), left: i * (W + 10), top: 0 }, { input, left: i * (W + 10), top: 18 });
+  }
+  mkdirSync(cache, { recursive: true });
+  const out = join(cache, 'grid.png');
+  await sharp({ create: { width: ids.length * (W + 10), height: H + 18, channels: 3, background: '#fff' } }).composite(parts).png().toFile(out);
+  console.log(out);
+}
+
+const pick = (only: string[]) => CROPS.filter(c => !only.length || only.includes(c[1]));
+
+async function crop(only: string[]) {
+  for (const [kind, trainer, id, x0, y0, x1, y1] of pick(only)) {
+    const file = await card(id);
+    const { width = W } = await sharp(file).metadata();
+    const f = width / W;
+    const [w, h] = SIZE[kind];
+    const out = join(art, kind, `${trainer}.webp`);
+    await sharp(file)
+      .extract({ left: Math.round(x0 * f), top: Math.round(y0 * f), width: Math.round((x1 - x0) * f), height: Math.round((y1 - y0) * f) })
+      .resize(w, h, { fit: 'cover', kernel: 'lanczos3' }).webp({ quality: 86 }).toFile(out);
+    console.log(`${kind}/${trainer}.webp  ← ${id}`);
+  }
+}
+
+async function sheet(only: string[]) {
+  const items = pick(only).map(([kind, trainer, id]) => ({
+    label: `${kind === 'portraits' ? 'portrait' : 'skill'}: ${trainer} (${id})`,
+    file: join(art, kind, `${trainer}.webp`),
+    w: kind === 'portraits' ? 320 : 192, h: kind === 'portraits' ? 200 : 192,
+  })).filter(i => existsSync(i.file));
+  await contact(join(cache, 'sheet.png'), items, 5);
+}
+
+function missing() {
+  const trainers = JSON.parse(readFileSync(join(root, 'src/data/trainers.json'), 'utf8')) as { name: string; skill: string; mvp?: boolean }[];
+  const has = (kind: Kind, name: string) => ['webp', 'png', 'jpg'].some(ext => existsSync(join(art, kind, `${name.toLowerCase()}.${ext}`)));
+  for (const t of trainers) {
+    const gaps = (['portraits', 'skills'] as Kind[]).filter(k => !has(k, t.name)).map(k => k === 'portraits' ? 'portrait' : 'skill art');
+    if (gaps.length) console.log(`${t.name} (${t.skill}${t.mvp ? '' : ', benched'}): no ${gaps.join(', no ')}`);
+  }
+}
+
+const [cmd, ...args] = process.argv.slice(2);
+const run: Record<string, () => unknown> = {
+  missing, search: () => search(args), grid: () => grid(args), crop: () => crop(args), sheet: () => sheet(args),
+};
+if (!run[cmd]) { console.log('usage: npm run trainer-art -- missing | search <name>... | grid <cardId>... | crop [trainer...] | sheet [trainer...]'); process.exit(1); }
+await run[cmd]();

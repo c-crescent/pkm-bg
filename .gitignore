@@ -10,3 +10,6 @@ public/sprites/
 
 # Bundled simulation scripts (npm run sim, ai-duel, balance)
 .sims/
+
+# Trainer art cache (npm run trainer-art)
+.art/
