@@ -101,7 +101,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 47. **(decided)** **Activate** works once per turn for each Pokémon, and turning it Shiny resets that. It can't be used in combat.
 48. **(decided)** A **Feather repeated by Corviknight** counts as that many Mart items used, everywhere.
 49. **(decided)** A card is in the lobby by its **main type** only.
-50. **"Whenever you spend ₽5"** and the like count on past the goal: ₽7 spent leaves ₽2 toward the next. Each Pokémon counts for itself, from when it reaches the field.
+50. **(decided)** **"Whenever you spend ₽5"** and the like count on past the goal: ₽7 spent leaves ₽2 toward the next. Each Pokémon counts for itself, from when it reaches the field.
 
 ## 4. Not in this prototype
 
