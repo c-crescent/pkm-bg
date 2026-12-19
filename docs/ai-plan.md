@@ -140,7 +140,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 ### Flying (2026-12-19)
 
 **Feathers** (user: flexible, any 2 generators with any 2 payoffs, though higher-badge ones are often better)
-- **Core:** 2 different generators (Corviknight, Braviary, Drifblim, Bombirdier) and 2 different payoffs (Noibat, Rayquaza, Noivern, Pelipper, Tornadus). A second copy of the same card fills no slot.
+- **Core:** 2 different generators (Corviknight, Braviary, Drifblim, Bombirdier) and 2 different payoffs (Noibat, Noivern, Pelipper, Tornadus). A second copy of the same card fills no slot.
 - **Commits at 2 generators and 1 payoff** (user, 2026-12-19). The second payoff stays worth finding after that.
 - **How it plays** (user): spend ₽ to make ₽. Cycling cards is extremely important. Altaria played at the end of the turn buffs the field a lot. Tornadus isn't held back (user, 2026-12-19): it pays off on every gain, so it is played at once. Bombirdier is a generator mostly with Drampa, which repeats its Debut.
 - **In the AI:** Swablu sells for what it cost, so it goes through the cycle slot. Corvisquire's Activate is used every turn. Altaria waits in the hand until the ₽ is spent, since its HP grows with it.
