@@ -1,98 +1,116 @@
 # Plan: Dragon decoupled, and dual types cut back (before 0.4)
 
-> **Draft (2026-12-19), for the user to verify.** The user decided (2026-12-19): 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types.**
+> **Draft, revised 2026-12-19 with the user's answers.** 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types** (user).
 > Later, Dragon becomes its own type modeled on Battlegrounds' Dragons, Electric becomes Murlocs, and Ground becomes a type that is only in this game. Those changes are not in this plan.
 
-## The rule (proposed wording)
+## The rules
 
-> A Pokémon has a second type only when its own effect is a payoff or an enabler for that type's core (types-bg.md, "Types"), so that both types want it. The Pokémon's real types don't decide it.
+1. **Most cards have one type.** A second type stays only when the card's mechanics help both types. The Pokémon's real types don't decide it.
+2. **Steel stays (user).** Every Steel dual type there is now stays, because Steel is their mechanical identity (Magnet Pull, Stalwart, Aftermath).
+3. **A Battlegrounds original with two tribes gives two types (user, from Yveltal).** If the Battlegrounds card is in two tribes, the card has both matching types.
+4. **Dragon only where the Battlegrounds original is a Dragon (user).** Any other Dragon on a type's legendary Badge 6 card (its "boss") is removed, and the card is **replaced** by a Pokémon that isn't a Dragon.
+5. **Normal is never a second type.** No card names "Normal Pokémon", so it does nothing there.
+6. **Nothing is hidden in the Pokédex (user).** The Dragon tab shows Reshiram and Noibat; the Steel tab shows the 10 Steel cards.
 
-From the rule:
+## Battlegrounds originals with two tribes
 
-- **Normal is never a second type.** No card or item names "Normal Pokémon", so the Normal on Litleo, Pyroar and the others does nothing.
-- **Dragon is never a second type** until Dragon is its own type. Each type's legendary Badge 6 card (Reshiram, Palkia, Koraidon, Giratina, Rayquaza) loses Dragon, so "Fire's Dragon boss" and the like go away.
-- **A type that isn't built yet** (Steel, Bug, Psychic, Electric, Ground) has no core in the game, so a second type of one of those helps nothing yet. It is dropped now, and added back if that type's design wants a card that links the two types. The exception is Magnet Pull, which names Steel in its text (see below).
+Every card's original was checked (`docs/reference/`, current card first):
 
-## What a second type does today
+| Card | Now | Original | Tribes | Gives |
+|---|---|---|---|---|
+| Scovillain | Grass/Fire | Flaming Enforcer | Elemental/Demon | Grass/Fire, no change |
+| Reshiram | Fire/Dragon | Felfire Conjurer | Demon/Dragon | Fire/Dragon, **the only boss that keeps Dragon** |
+| Ferroseed | Grass/Steel | Technical Element | Elemental/Mech | Grass/Steel, no change |
+| Dhelmise | Dark/Grass | Prosthetic Hand | Undead/Mech | **Dark/Steel** (it merges onto Steel and Dark) |
+| Yveltal | Dark/Flying | Dead Sea Ravager | Undead/Pirate | Dark/Flying, no change; it **replaces Rayquaza in Flying's list** |
+| Noibat | Flying/Dragon | Timecap'n Hooktail | Dragon/Pirate | Flying/Dragon, no change |
+| Litleo | Fire/Normal | Ominous Seer | Demon/Naga | **Fire/Water?** (question 2) |
 
-A second type is not just a label. Today it counts for:
+## The result, card by card (68 dual types now)
 
-- payoffs: "your X Pokémon", "after you play an X Pokémon", "X Pokémon in the Mart";
-- Mart filters (Squawkabilly), Discover (Celebi, Bea), "get a random X Pokémon" (Cyclizar, Ferrothorn, Soft Sand);
-- the lasting buffs per type (Murkrow, Honchkrow);
-- the AI's type count.
+### Dual types that stay (16)
 
-The lobby goes by a card's **main** type (its section), so no card leaves or joins a lobby. What changes is how much each card counts for other types.
+- **Steel (9):** Ferroseed, Kartana, Ferrothorn (Grass/Steel); Lucario (Fighting/Steel); Honedge, Doublade, Aegislash (Dark/Steel); Skarmory, Corviknight (Flying/Steel).
+- **Original with two tribes (5):** Dhelmise (now Dark/Steel, the 10th Steel card), Scovillain, Reshiram, Yveltal, Noibat.
+- **Mechanics (2):** Farfetch'd (Normal/Flying), whose bonus to Mart items feeds Flying's Feathers, and Squawkabilly (Normal/Flying), which fills the Mart with Flying Pokémon. Both originals are neutral, so only rule 1 keeps them (question 3).
 
-## The audit: 68 of 153 cards are dual-type
+### Replaced: Dragon bosses whose original isn't a Dragon (4)
 
-### Keep (5)
-
-| Card | Types | Why both types want it |
-|---|---|---|
-| Farfetch'd | Normal/Flying | Its bonus to Mart items feeds Flying's Feathers. |
-| Squawkabilly | Normal/Flying | A Flying-only card that fills the Mart with Flying Pokémon; Flying payoffs should count it. |
-| Scovillain | Grass/Fire | It is already in both types' lists. Fire's Incinerate eats the Mart Pokémon that Grass buffs. |
-| Ferroseed | Grass/Steel | Magnet Pull (Steel's core), and it merges onto Steel and Grass. |
-| Dhelmise | **Dark/Steel** (was Dark/Grass) | It merges onto Steel and Dark Pokémon. Grass plays no part in its effect, and Steel does. |
-
-### Borderline: one type is proposed, the user decides (6)
-
-| Card | Types | For keeping both | Proposed |
+| Card | Section, badge | Original | What happens |
 |---|---|---|---|
-| Charizard | Fire/Flying | It pays off Mart items (Feathers), but only Fire gets the reward. | Fire |
-| Ho-Oh | Fire/Flying | The same: Mart items trigger it, and Fire gets the reward. | Fire |
-| Bombirdier | Flying/Dark | Its Aftermath helps Honchkrow, but Honchkrow counts any Aftermath, whatever its type. | Flying |
-| Lucario | Fighting/Steel | Stalwart is Steel's core; review it at Steel. | Fighting |
-| Larvesta | Fire/Bug | Taunt is Bug's (Beasts); review it at Bug. | Fire |
-| Ferrothorn | Grass/Steel | Its line, Ferroseed, keeps Steel. Its own effect (Taunt, Aftermath: get a Grass Pokémon) helps only Grass. | Grass |
+| Palkia | Water, 6 | Groundbreaker (Naga) | A new Water Pokémon, with the same card. **User picks.** |
+| Koraidon | Fighting, 6 | Sanguine Champion (Quilboar) | A new Fighting Pokémon, with the same card. **User picks.** |
+| Giratina | Dark, 6 | Catacomb Crasher (Undead) | A new Dark Pokémon, with the same card. **User picks.** |
+| Rayquaza | Flying, 6 | Hooktusk, Master Marauder (Pirate) | **Leaves the game, card and all.** Yveltal takes its place in Flying's list. |
 
-### One type only (57)
+Rules 1 and 2 say a replacement has one type, unless it's Steel.
 
-- **Normal:** Chatot, Indeedee, Cyclizar, Drampa, Oranguru.
-- **Fire:** Litleo, Numel, Camerupt, Pyroar, Oricorio (Baile Style), Volcanion, Volcarona, Reshiram.
-- **Water:** Delibird, Quaquaval, Greninja, Palkia.
-- **Grass:** Deerling (Summer Form), Deerling (Winter Form), Sawsbuck, Kartana, Tropius, Zarude, Celebi.
-- **Fighting:** Hawlucha, Iron Hands, Virizion, Koraidon.
-- **Dark:** Houndour, Houndoom, Honedge, Doublade, Aegislash, Murkrow, Honchkrow, Alolan Rattata, Rotom, Marshadow, Hoopa, Giratina, Yveltal, and the Zubat token.
-- **Flying:** Skarmory, Doduo, Dodrio, Swablu, Wingull, Cramorant, Pelipper, Noibat, Altaria, Noivern, Rayquaza, Flamigo, Rufflet, Corviknight, Braviary.
+### Open: Dragons that aren't bosses (4)
 
-If the borderline cards go to one type, 5 of 153 cards stay dual-type (it was 68).
+| Card | Line | Original | The problem |
+|---|---|---|---|
+| Noivern | Noibat → Noivern | Wizened Captain (Pirate) | Noibat keeps Dragon. Its only evolution is Noivern, so replacing Noivern means replacing Noibat too. |
+| Altaria | Swablu → Altaria | Lovesick Balladist (Pirate) | Replacing it means replacing Swablu too. |
+| Cyclizar | none (Normal) | Impatient Doomsayer (neutral) | You decided earlier that Normal/Dragon "is fine in Normal". |
+| Drampa | none (Normal) | Brann Bronzebeard (neutral today; Murloc/Dragon in the old pool) | The same. |
 
-## What the game loses (expected, no tuning before 0.9)
+For each one: keep the Pokémon with one type, keep Dragon as an exception (for example, a line keeps its first stage's types), or replace it (question 1).
 
-Each type's payoffs count fewer cards from other types. The biggest losses:
+### One type only (44, plus Litleo if question 2 goes that way)
 
-- **Flying payoffs** (Pelipper, Noivern, Rayquaza, Flamigo, Squawkabilly) no longer count these 11 cards from other types: Charizard, Ho-Oh, Oricorio, Murkrow, Honchkrow, Yveltal, Zubat, Tropius, Hawlucha, Delibird, Chatot.
-- **Fire payoffs** keep only Scovillain from other types, and lose Houndour and Houndoom.
-- **Grass payoffs** lose Virizion and Dhelmise. **Water payoffs** lose Volcanion, Wingull, Pelipper and Cramorant.
+- **Normal:** Chatot, Indeedee, Oranguru.
+- **Fire:** Numel, Camerupt, Pyroar, Charizard, Larvesta, Oricorio (Baile Style), Volcanion, Volcarona, Ho-Oh.
+- **Water:** Delibird, Quaquaval, Greninja.
+- **Grass:** Deerling (Summer Form), Deerling (Winter Form), Sawsbuck, Tropius, Zarude, Celebi.
+- **Fighting:** Hawlucha, Iron Hands, Virizion.
+- **Dark:** Houndour, Houndoom, Murkrow, Honchkrow, Alolan Rattata, Rotom, Marshadow, Hoopa, and the Zubat token.
+- **Flying:** Doduo, Dodrio, Swablu, Wingull, Cramorant, Pelipper, Rufflet, Flamigo, Bombirdier, Braviary.
 
-Because of this, every type reads more clearly as itself: you can tell a card's type with its name hidden.
+Charizard, Ho-Oh, Bombirdier and Larvesta were borderline in the first draft. Their originals are in one tribe, so rule 3 doesn't apply, and neither does rule 2.
+
+16 stay dual-type, 4 bosses are replaced or removed, 44 become one type, and Litleo, Noivern, Altaria, Cyclizar and Drampa are open. 16 + 4 + 44 + 5 = 69: Yveltal is counted twice, since it stays dual-type and also takes Rayquaza's place.
+
+## Yveltal in two lists
+
+Yveltal stays in Dark's list and also goes into Flying's, as Scovillain is in both Fire's and Grass's. `scripts/build-data.ts` gives a card in two lists to the **later** section, which here is Flying. The lobby goes by a card's section, so **Yveltal only appears when Flying is in the lobby**, even in a game with Dark. That's how Scovillain works today: it needs Grass, even in a game with Fire. Dark then has fewer Badge 6 cards in a lobby without Flying (question 4).
+
+## What else changes
+
+- **Rayquaza's card goes.** Hooktusk's effect leaves the game: Discover gives your Flying Pokémon +2/+2, improved by each Shiny you've played. These go with it:
+  - its code in `effects.ts`, `game.ts`, `lasting.ts` and `shiny.ts` (the count of Shinies played, if nothing else uses it);
+  - Skarmory's note "playing it counts for Rayquaza";
+  - Rayquaza in the Flying AI build (`ai-builds.ts`, ai-plan.md).
+- **The replaced Pokémon:** a card's name is its key in several places, all changed by the same rename:
+  - `effects.ts`, `shiny.ts`, `ai-builds.ts`, `ai.ts` and `scripts/balance.ts`;
+  - the Pokédex numbers in `scripts/build-data.ts`;
+  - the tests;
+  - ai-plan.md and animations-todo.md.
+- **Each type's payoffs count fewer cards from other types.** Flying loses the most: Charizard, Ho-Oh, Oricorio, Murkrow, Honchkrow, Zubat, Tropius, Hawlucha, Delibird and Chatot stop counting as Flying. No card changes for this before the 0.9 balance pass (roadmap).
+- **Docs:**
+  - types-bg.md: the `**Types:**` lines, the boss sentences ("Reshiram is Fire's Dragon boss" stays, the other three go), and the old note that dual types "fit Normal" goes.
+  - GDD: lines 69, 78 and 392.
+  - HANDOFF: the Dragon layout "0-1-4-6-6-4".
+  - roadmap.md: the "Second types: Dragon…" item.
+  - spells-bg.md: "does not work on our Dragon bosses", since only Reshiram and Noibat are left.
+  - electric-plan.md: Iron Hands and Rotom lose Electric; question 4 ("Electric's Dragons") goes.
+  - CHANGELOG.
 
 ## Work, in order
 
-1. **User:** the borderline cards, and the questions below.
-2. **types-bg.md:**
-   - Rewrite each section's `**Types:**` line. `scripts/build-data.ts` builds `cards.json` from them.
-   - Remove the "Dragon boss" sentences and the note under Normal that dual types "fit Normal" (decided earlier, superseded by this rule).
-   - Add the rule as a decision.
+1. **User:** the questions below, and the Pokémon for Palkia's, Koraidon's and Giratina's cards.
+2. **types-bg.md:** the Types lines, the replaced rows, Yveltal in Flying's list in place of Rayquaza, and these rules as a new decision.
 3. **Code:**
    - Rebuild the data.
-   - Take Dragon out of `NEUTRAL_TYPES` (`src/core/data.ts`).
-   - Hide the empty Dragon tab in the Pokédex (`DEX_TYPES`, `src/ui/main.ts`). Steel's tab would show only Ferroseed and Dhelmise; decide whether it stays.
-   - Run the tests. Some tests may rely on a card's second type, such as Zubat being Flying or Charizard counting as Flying. Fix the tests; the cards stay as written.
-4. **Other docs:**
-   - GDD: lines 69, 78 and 392.
-   - HANDOFF: the Dragon layout "0-1-4-6-6-4", and the "Dragon is never a rolled type" summary.
-   - roadmap.md: the "Second types: Dragon…" item in "What a type release contains".
-   - spells-bg.md: "does not work on our Dragon bosses".
-   - electric-plan.md: Iron Hands and Rotom lose Electric; question 4 ("Electric's Dragons") goes.
-   - CHANGELOG.
-5. **AI:** run `npm run ai-duel` once to check that no build falls apart now that it counts fewer types.
+   - Rename the replaced cards throughout.
+   - Remove Rayquaza's effect.
+   - Run the tests. Fix the ones that relied on a second type or on Rayquaza; the cards stay as written.
+4. **AI:** the Flying build without Rayquaza; one `npm run ai-duel` run to check that no build falls apart.
+5. **The other docs and the CHANGELOG.** Then 0.4 Electric goes on as planned.
 
 ## Questions for the user
 
-1. **The borderline 6:** keep any of them dual-type?
-2. **Dhelmise:** Dark/Steel, or Dark only?
-3. **Pokémon whose real type is Dragon** (Reshiram, Palkia, Koraidon, Giratina, Rayquaza, Noibat, Noivern, Altaria, Cyclizar, Drampa): do they stay in their current types as single-type cards, or are they swapped for other Pokémon now, so the Dragon type can have them later?
-4. **Pokédex:** hide the Dragon and Steel tabs until those types are built?
+1. **The Dragons that aren't bosses** (Noivern, Altaria, Cyclizar, Drampa): one type, keep Dragon as an exception, or replace?
+2. **Litleo:** its original, Ominous Seer, is Demon/Naga. Does rule 3 make it Fire/Water, or does it go to Fire only?
+3. **Farfetch'd and Squawkabilly:** their originals are neutral, so only the mechanics rule keeps them Normal/Flying. Keep them?
+4. **Yveltal:** is it fine that it only appears when Flying is in the lobby, as Scovillain only appears with Grass? Or should a card in two lists appear when **either** of its types is in the lobby? That would be a rule change, and it would also apply to Scovillain.
+5. **The Pokémon** for the Palkia, Koraidon and Giratina cards.
