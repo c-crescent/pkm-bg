@@ -36,12 +36,12 @@ export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 export const BUILDS: Build[] = [
   // ── Fire ──
   { id: 'blast', type: 'Fire', core: [['Volcarona'], ['Blacephalon'], ['Darmanitan']],
-    helpers: ['Ditto', 'Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Oricorio (Baile Style)', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
+    helpers: ['Ditto', 'Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
       'Scope Lens', 'Cyclizar', 'Cloyster'] },
   { id: 'selfburn', type: 'Fire', core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Charmeleon'], ['Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
     helpers: ['Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', "Farfetch'd", 'Rotom', 'Castform', 'Drampa', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
-  { id: 'martbuff', type: 'Fire', core: [['Larvesta'], ['Pyroar'], ['Ho-Oh']],
-    helpers: ['Oricorio (Baile Style)', 'Honey', 'Reshiram', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Numel', 'Heatmor', 'Scovillain',
+  { id: 'martbuff', type: 'Fire', core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
+    helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Numel', 'Heatmor', 'Scovillain',
       'Lava Cookie', 'Castform', 'Ditto', 'Drampa', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   // ── Water ──
   { id: 'tide', type: 'Water', core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],
@@ -57,7 +57,7 @@ export const BUILDS: Build[] = [
   { id: 'surge', type: 'Grass', core: [['Venusaur']],
     helpers: ['Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Drampa', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
   { id: 'shopbuff', type: 'Grass', core: [['Shaymin'], ['Lilligant']],
-    helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Indeedee', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Jungle Healing', 'Zarude', 'Pokéblock',
+    helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Indeedee', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
       'Nature Power', 'Big Root', 'Scovillain', 'Poké Flute', 'Petilil', 'Poké Radar', ...CHEAP_ITEMS] },
   // ── Fighting ── (each Toxicroak combo counts on its own)
   { id: 'gems-okidogi', type: 'Fighting', core: [['Toxicroak'], ['Okidogi']],

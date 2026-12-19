@@ -77,6 +77,58 @@ describe('AI build play', () => {
   });
 });
 
+describe('AI with Oricorio', () => {
+  const setup = (...field: string[]) => {
+    const { g, p } = newGame(1);
+    for (const n of field) put(g, p, n);
+    p.hand = []; p.shop = []; p.itemShop = []; p.gold = 0;
+    return { g, p };
+  };
+  const O = 'Oricorio (Baile Style)';
+
+  it('uses its items, TMs and Gems on it, not on a bigger Pokémon', () => {
+    const { g, p } = setup('Regigigas', O);
+    p.hand = [{ kind: 'item', item: 'Potion', id: 1 }, { kind: 'move', from: 'Totodile', m: 1, id: 2 }, { kind: 'gem', id: 3 }];
+    aiTurn(g, p);
+    expect(p.hand).toEqual([]);
+    expect(p.martBuff).toEqual([3, 6]);
+  });
+  it('keeps Rare Candy and Baton Pass off it', () => {
+    for (const item of ['Rare Candy', 'Baton Pass']) {
+      const { g, p } = setup('Machop', O, 'Sunkern');
+      p.hand = [{ kind: 'item', item, id: 1 }];
+      aiTurn(g, p);
+      expect(p.hand.some(h => h.kind === 'item'), item).toBe(false);
+      expect(p.board.some(u => u.card === O), item).toBe(true);
+    }
+  });
+  it('buys an item to use on it that it would leave otherwise, and values it more with Oranguru', () => {
+    const buys = (...field: string[]) => {
+      const { g, p } = setup(...field);
+      p.itemShop = [{ item: 'Poké Toy', frozen: false, id: 1 }, { item: 'Pearl', frozen: false, id: 2 }];
+      p.gold = 1;
+      aiTurn(g, p);
+      return p.martBuff;
+    };
+    expect(buys(O)).toEqual([1, 2]);
+    expect(buys(O, 'Oranguru')).toEqual([2, 4]);
+    const plain = setup('Machop'), ora = setup('Oranguru'), dance = setup(O), toy = setup('Machop');
+    toy.p.hand = [{ kind: 'item', item: 'Potion', id: 1 }];
+    expect(cardScore(ora.g, ora.p, O)).toBeGreaterThan(cardScore(plain.g, plain.p, O));
+    expect(cardScore(toy.g, toy.p, O)).toBeGreaterThan(cardScore(plain.g, plain.p, O));
+    expect(cardScore(dance.g, dance.p, 'Oranguru')).toBeGreaterThan(cardScore(plain.g, plain.p, 'Oranguru')); // A bonus.
+  });
+  it('commits to Mart buff with Ho-Oh and Oricorio, without Oranguru', () => {
+    const { g, p } = setup(O);
+    const plain = setup('Machop');
+    expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['martbuff', false]);
+    const extra = (n: string) => cardScore(g, p, n) - cardScore(plain.g, plain.p, n);
+    expect(extra('Ho-Oh')).toBeGreaterThan(extra('Oranguru')); // The missing core piece comes first.
+    put(g, p, 'Ho-Oh');
+    expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['martbuff', true]);
+  });
+});
+
 describe('AI field arrangement', () => {
   it('puts Charge first, then Spread, plain, Aftermath, field-strengtheners, and Taunt last', () => {
     const { g, p } = newGame(1);

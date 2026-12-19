@@ -139,7 +139,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except friendly Fire Pokémon. | Silent Enforcer (T4) |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
 | 5 | Larvesta | 4/6 | Taunt. After you play a Fire Pokémon, Incinerate a random Mart Pokémon. | Insatiable Ur'zul (T5) |
-| 5 | Oricorio (Baile Style) | 5/5 | Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game. | Champion of Sargeras, changed by the user |
+| 5 | Oricorio (Baile Style) | 4/8 | Whenever you use a card from your hand on this, Mart Pokémon have +1/+2 for the rest of the game. | Devilish Distractor (T5) (was Champion of Sargeras; replaced by the user, 2026-12-19) |
 | 5 | Volcanion | 4/5 | Buying this costs Recoil 3 instead of ₽. | Leeching Felhound (T3, 3/3), changed by the user |
 | 6 | Volcarona | 5/6 | After a friendly Fire Pokémon deals damage, give friendly Pokémon other than it +2/+1. | Lord of the Ruins (T6) |
 | 6 | Ho-Oh | 6/2 | After you use a Mart item, another friendly Fire Pokémon Incinerates a random Mart Pokémon. | Batty Terrorguard (T6) |

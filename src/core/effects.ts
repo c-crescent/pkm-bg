@@ -191,6 +191,9 @@ export interface CardFx {
   /** Shiny wherever it is, with its printed stats. It never evolves. */
   alwaysShiny?: boolean;
   training?: Training;
+
+  /** Its `on.cast` counts only cards used on this Pokémon itself, not on its friends. */
+  onSelf?: boolean;
   on?: Handlers;
   /** "Your X trigger an extra time." */
   extra?: ExtraKind;
@@ -370,7 +373,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Charizard: { on: { itemUsed: c => { c.recoil(1); c.buff(ours(c, 'Fire'), c.m, c.m); } } },
   Larvesta: { kw: ['taunt'], on: { play: onPlay(['Fire'], c => times(c.m, () => c.incinerate(c.self, 'random'))) } },
-  'Oricorio (Baile Style)': { debut: c => c.martBuff(5 * c.m, 5 * c.m), aftermath: c => c.martBuff(5 * c.m, 5 * c.m) },
+  'Oricorio (Baile Style)': { onSelf: true, on: { cast: c => c.martBuff(c.m, 2 * c.m) } },
   Volcanion: { engine: 'Game.buy takes Recoil instead of ₽ for it.' },
   // Everyone but the one that dealt the damage, so Volcarona too when it was another.
   Volcarona: { on: { dealt: (c, ev) => { if (c.is(ev.unit, 'Fire')) c.buff(c.friends(u => u.uid !== ev.unit.uid), 2 * c.m, c.m); } } },

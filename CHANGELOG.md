@@ -30,6 +30,7 @@
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
+- Oricorio (Baile Style) is now 4/8, and gives Mart Pokémon +1/+2 for the rest of the game whenever you use a card from your hand on it. Oranguru repeats this. It used to be 5/5, and gave +5/+5 when played and when knocked out.
 - Bea's Crossroads now costs ₽1, down from ₽3.
 - Trainers now start with the armor of the Battlegrounds hero their skill comes from. Most have more than before: Mela has 20, up from 8, and Cynthia 17, up from 6. Gardenia (13) and Sonia (15) also have more.
 - A Pokémon is now in the game when its main type is in the lobby. Its second type no longer counts: Charizard, for example, needs Fire, not Flying.

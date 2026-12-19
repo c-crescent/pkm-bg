@@ -49,7 +49,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Blacephalon: 'Taunt. Aftermath: deal 4 damage to all other Pokémon except friendly Fire Pokémon.',
   Charizard: 'Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +2/+2.',
   Larvesta: 'Taunt. After you play a Fire Pokémon, Incinerate 2 random Mart Pokémon.',
-  'Oricorio (Baile Style)': 'Debut and Aftermath: Mart Pokémon have +10/+10 for the rest of the game.',
+  'Oricorio (Baile Style)': 'Whenever you use a card from your hand on this, Mart Pokémon have +2/+4 for the rest of the game.',
   Volcanion: 'Buying this costs Recoil 3 instead of ₽.',
   Volcarona: 'After a friendly Fire Pokémon deals damage, give friendly Pokémon other than it +4/+2.',
   'Ho-Oh': 'After you use a Mart item, twice: another friendly Fire Pokémon Incinerates a random Mart Pokémon.',

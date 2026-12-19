@@ -27,7 +27,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 **Blast Fire**
 - **Core:** Volcarona (Larvesta line), Blacephalon, Darmanitan (Darumaka line).
-- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Oricorio, Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Type: Null, Protect from Cloyster).
+- **Helpers:** Ditto (the strongest: Aftermath again). More Fire bodies dealing damage: Houndour/Houndoom, Charmander, Vulpix. More Aftermath: Pyroar, Type: Null (Stalwart on Volcarona or Darmanitan). Finding pieces: Dusk Ball, Torkoal, Scope Lens, Cyclizar. Keeping Volcarona alive: Taunt in front (Blacephalon, Larvesta, Pyroar), or Stalwart (Type: Null, Protect from Cloyster).
 - Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
 
 **Self-burn**
@@ -35,14 +35,16 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 - **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Numel).
 
 **Mart buff**
-- **Core:** Larvesta, Pyroar (Litleo line), Ho-Oh.
-- **Helpers:** Lasting Mart buffs: Oricorio, Honey, Reshiram (its item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar, Oricorio), Drampa (Oricorio), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
+- **Core:** Ho-Oh, Oricorio (user, 2026-12-19; before that Larvesta, Pyroar and Ho-Oh).
+- **Helpers:** Larvesta, Pyroar (its Honeys). Cards to use on Oricorio; Oranguru, which repeats them, is only a bonus. Lasting Mart buffs: Honey, Reshiram (its item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
 
 **Cheap items** (for Charizard and Ho-Oh):
 - Low price: Potion, X Attack, Poffin, Poké Doll, Poké Toy.
 - Pay for themselves, so they count as cheap: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
 - Pokémon and cards that hand you items: Shellder (Pearl), Snorlax (2 Poké Dolls), Dire Hit (3 X Attacks), Pyroar (Honey), Darkrai (Spell Tag), Tauros, Mystery Gift, and the TMs of Meowth and Delibird.
 - Litleo makes the next item ₽1 cheaper.
+
+**Oricorio** (2026-12-19): while one is on the field, the AI uses its Mart items, TMs and Gems on it, a Shiny one first. Exceptions: Baton Pass and Rare Candy, which would take it off the field, and Gems when Lucario is there to pass them on. Items with a target are worth more to buy, and it values Oricorio more with cards to use on it, TMs that come every turn, and an Oranguru it already has.
 
 Larvesta, Ho-Oh and the Incinerate cards fit both self-burn and Mart buff, so the AI can lean toward both until one completes.
 

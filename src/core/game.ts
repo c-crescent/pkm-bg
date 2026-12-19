@@ -2054,7 +2054,7 @@ export class Game {
       if (!p.board.includes(u) || !p.alive) continue;
       const fx = CARD_FX[u.card];
       const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
-      if (h) { this.onReact?.(p, u); h(this.ctx(p, u, u.shiny ? 2 : 1), ev); }
+      if (h && !(fx.onSelf && ev.type === 'cast' && ev.target.uid !== u.uid)) { this.onReact?.(p, u); h(this.ctx(p, u, u.shiny ? 2 : 1), ev); }
       const tally = fx?.tally;
       if (tally) {
         const c = this.ctx(p, u, u.shiny ? 2 : 1), k = tally.count(c, ev), had = u.prog[tally.key] ?? 0;

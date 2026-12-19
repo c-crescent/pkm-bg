@@ -905,9 +905,9 @@
    "Fire",
    "Flying"
   ],
-  "atk": 5,
-  "hp": 5,
-  "text": "Debut and Aftermath: Mart Pokémon have +5/+5 for the rest of the game.",
+  "atk": 4,
+  "hp": 8,
+  "text": "Whenever you use a card from your hand on this, Mart Pokémon have +1/+2 for the rest of the game.",
   "dex": 741,
   "legendary": false,
   "section": "Fire",

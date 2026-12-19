@@ -237,13 +237,26 @@ describe('Fire', () => {
     expect(stats(c)).toEqual([1 + 2 + 3, 3 + 2 + 3]); // Numel is Fire too, so Charmander also takes its Recoil
     expect(p.shop.filter(Boolean).length).toBe(0);
   });
-  it('Oricorio gives every Mart Pokémon +5/+5 for the rest of the game', () => {
-    const { g, p } = newGame();
-    give(g, p, 'Oricorio (Baile Style)');
-    playNamed(g, p, 'Oricorio (Baile Style)');
-    expect(p.shop.every(s => !s || (s.atk === 5 && s.hp === 5))).toBe(true);
-    g.reroll(0);
-    expect(p.shop.every(s => !s || (s.atk >= 5 && s.hp >= 5))).toBe(true);
+  it('Oricorio gives Mart Pokémon +1/+2 for the rest of the game for each card used on it, and Oranguru repeats it', () => {
+    for (const [own, ora, per] of [[false, null, 1], [true, null, 2], [false, false, 2], [false, true, 3]] as const) {
+      const { g, p } = newGame();
+      const o = put(g, p, 'Oricorio (Baile Style)', { shiny: own }), other = put(g, p, 'Sunkern');
+      if (ora !== null) put(g, p, 'Oranguru', { shiny: ora });
+      const lit: string[] = [];
+      g.onReact = (_p, u) => { lit.push(u.card); };
+      use(g, p, 'Potion', other); // On another Pokémon, or on none: nothing.
+      use(g, p, 'Pearl');
+      expect([p.martBuff, lit]).toEqual([[0, 0], []]);
+      use(g, p, 'Potion', o);
+      expect(p.martBuff).toEqual([per, 2 * per]);
+      p.hand = [{ kind: 'gem', id: 1 }];
+      g.play(0, 0, { target: o.uid });
+      p.hand = [{ kind: 'move', from: 'Totodile', m: 1, id: 2 }];
+      g.play(0, 0, { target: o.uid });
+      expect(p.martBuff).toEqual([3 * per, 6 * per]);
+      g.reroll(0);
+      expect(p.shop.every(s => !s || (s.atk >= 3 * per && s.hp >= 6 * per))).toBe(true);
+    }
   });
   it('Litleo makes the next Mart item cost ₽1 less', () => {
     const { g, p } = newGame();

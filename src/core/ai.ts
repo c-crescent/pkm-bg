@@ -102,7 +102,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + (owned ? 0 : dancerValue(g, p, name));
   return s + buildValue(g, p, name, false);
 }
 
@@ -116,6 +116,23 @@ function soniaLine(p: Player): string[] {
   return out;
 }
 
+// ───────────── Oricorio: every card used on it buffs the Mart for the rest of the game ─────────────
+
+const DANCER = 'Oricorio (Baile Style)';
+/** Cards that sell their target or turn it into another Pokémon, so never for Oricorio. */
+const LOSES_TARGET = ['Baton Pass', 'Rare Candy'];
+/** The Oricorio on the field to use a card on, a Shiny one first. */
+const dancer = (p: Player, f: (u: Unit) => boolean = () => true): Unit | undefined =>
+  p.board.filter(u => u.card === DANCER && f(u)).sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+/** Whether this hand card, used on a Pokémon, can go to Oricorio. */
+const feedsDancer = (h: HandCard): boolean =>
+  h.kind === 'gem' || (h.kind === 'move' && !!CARD_FX[h.from].move?.aimed) || (h.kind === 'item' && !!ITEM_FX[h.item]?.target && !LOSES_TARGET.includes(h.item));
+/** What Oricorio adds to a field (0 for any other card): more with cards to use on it, TMs that come every turn, and Oranguru to repeat them. */
+function dancerValue(g: Game, p: Player, name: string): number {
+  if (name !== DANCER) return 0;
+  const cards = p.hand.filter(feedsDancer).length + p.board.filter(u => CARD_FX[u.card]?.move?.aimed).length;
+  return (3 + Math.min(6, 1.5 * cards)) * (1 + 0.5 * g.extraTimes(p, 'use'));
+}
 /** What a trainer's passive adds to a Pokémon card. */
 function passiveValue(g: Game, p: Player, name: string): number {
   switch (p.skill) {
@@ -170,7 +187,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (u.card === 'Maractus' && p.board.includes(u) && planOf(g, p)?.build.type === 'Grass') return s - 12;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -290,7 +307,10 @@ function itemScore(g: Game, p: Player, name: string): number {
   /** Pokémon that pay off whenever an item is used like any item. */
   const feather = FEATHERS.includes(name) ? g.extraTimes(p, 'feather') : 0; // Corviknight
   const times = (fx.target ? 1 + g.extraTimes(p, 'use') : 1) + feather; // Oranguru repeats them too.
-  const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + p.board.filter(u => CARD_FX[u.card]?.on?.cast).length * 2) * times;
+  const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + (fx.target ? p.board.filter(u => CARD_FX[u.card]?.on?.cast && !CARD_FX[u.card].onSelf).length * 2 : 0)) * times;
+  // Used on Oricorio, it buffs the Mart too: +1/+2, three quarters of a Honey, each time.
+  const dance = fx.target && !LOSES_TARGET.includes(name) ? dancer(p, u => fx.target!(g.ctx(p, u, 1), u)) : undefined;
+  const danced = dance ? 0.75 * (3 + g.turn / 2) * (dance.shiny ? 2 : 1) * times : 0;
   const map: Record<string, number> = {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
     'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,
@@ -314,7 +334,7 @@ function itemScore(g: Game, p: Player, name: string): number {
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
-  return base + liked + helps + solar - d.cost * 2.5;
+  return base + liked + danced + helps + solar - d.cost * 2.5;
 }
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
@@ -404,8 +424,10 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   return args;
 }
 
-/** Where a TM does the most: on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
+/** Where a TM does the most: on Oricorio, on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
+  const dance = dancer(p);
+  if (dance) return dance;
   const keeps = bestTarget(g, p, u => g.keepsMoves(p, u));
   if (keeps) return keeps;
   const water = bestTarget(g, p, u => isType(u.card, 'Water'));
@@ -455,7 +477,7 @@ function playHand(g: Game, p: Player): boolean {
     const gi = p.hand.findIndex(h => h.kind === 'gem');
     if (gi >= 0 && p.board.length) {
       // Lucario passes each Gem on to another Pokémon, so it gets them first.
-      const t = bestTarget(g, p, u => u.card === 'Lucario') ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+      const t = bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
       if (g.play(p.id, gi, { target: t.uid }).ok) { acted = true; continue; }
     }
     // Items
@@ -465,7 +487,7 @@ function playHand(g: Game, p: Player): boolean {
       const fx = ITEM_FX[h.item];
       const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
       // Baton Pass sells its target: the weakest one.
-      const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : bestTarget(g, p, u => fx.target!(c, u));
+      const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? bestTarget(g, p, u => fx.target!(c, u));
       if (g.play(p.id, ii, { target: t?.uid }).ok) { acted = true; continue; }
       // Unusable now: drop it from consideration by leaving it in hand.
     }
