@@ -549,6 +549,15 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .log div { margin-bottom: 4px; }
 .lobby.show-log .log { display: block; }
 .lobby.show-log .lobby-row { display: none; }
+/* The game's types: under the player list, and over the trainers to choose from. */
+.game-types { flex: none; display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px; }
+.game-types-label { font-size: 12px; font-weight: 700; color: var(--muted); }
+.game-types .types { flex-wrap: wrap; gap: 4px; }
+.game-types .type { font-size: 12px; }
+.pick .game-types { flex-direction: row; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 999px; }
+.pick .game-types-label { font-size: 14px; color: var(--text); }
+.pick .game-types .type { font-size: 14px; padding: 2px 11px; border-radius: 10px; }
+.modal-back.opening .game-types { animation: fade-in .4s var(--d) backwards; }
 .menu { flex: none; display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px; }
 .menu button { flex: 1; min-width: 0; padding: 7px 4px; }
 .menu button.on, .menu button.on:hover { background: #2f4f86; border-color: #6d9ef0; box-shadow: inset 0 0 0 1px #6d9ef0; }
@@ -826,6 +835,14 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .zone-label .muted, .lobby-meta, .lobby-last { display: none; }
   .lobby { padding: 4px; border-radius: 10px; }
   .log { font-size: 10px; }
+  /* The player list needs the full height, so the types show with the log. */
+  .side:has(.lobby:not(.show-log)) .game-types { display: none; }
+  .side .game-types { padding: 3px 4px; border-radius: 10px; }
+  .side .game-types-label { display: none; }
+  .side .game-types .types { gap: 2px; }
+  .side .game-types .type { font-size: 9px; padding: 0 4px; border-radius: 5px; }
+  .pick .game-types { padding: 3px 12px; }
+  .pick .game-types-label, .pick .game-types .type { font-size: 11px; }
   .menu { flex-direction: column; gap: 3px; padding: 3px; border-radius: 10px; }
   .menu button { font-size: 11px; padding: 3px; }
   .dex { border-radius: 10px; }
@@ -872,6 +889,9 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .flow-banner { padding: 4px 10px; font-size: 12px; }
   .modal { padding: 8px 14px 10px; gap: 6px; }
   .modal.pick { padding: 4px 14px 12px; }
+  /* The types sit beside the ribbon, so the trainers keep their height. */
+  .modal.pick:has(.game-types) { flex-flow: row wrap; justify-content: center; }
+  .pick:has(.game-types) > .row, .pick:has(.game-types) > .hold-hint { flex-basis: 100%; text-align: center; }
   .ribbon { font-size: 15px; padding: 4px 40px; }
   .row.combat-row { gap: 9px; }
   .speeds { gap: 3px; }
@@ -881,6 +901,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   body::after { content: 'Turn your phone sideways to play'; position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; background: var(--bg); font-size: 20px; font-weight: 700; }
 }
 @media (max-height: 560px) and (max-width: 740px) {
+  .pick .game-types-label { display: none; }
   .center { --side: 112px; }
   .hp-now { --s: 23px; }
   .ctrl button { font-size: 12px; gap: 4px; padding: 2px 4px; }

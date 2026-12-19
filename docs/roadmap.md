@@ -34,7 +34,7 @@ Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First rel
 - [x] **Trainers** (2026-12-19): Skyla's *Skyliner* and Kahili's *On Target*.
 - [ ] **Balance:** rewrite sections 3 and 4 of `scripts/balance.ts`, then a balance report.
 
-- [ ] **Show the lobby's types** (user): tell the player which types are in when a game is created, and keep the list in reach during the game.
+- [x] **Show the lobby's types** (2026-12-19): over the trainers to choose from, then under the player list (on a phone, with the log).
 - [ ] **Endless mode** (user): carry on after the game ends. Its rules aren't designed yet.
 - [ ] **Two more cards for types already in** (user). Each still needs its Pokémon, picked by the user:
   - *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): "Whenever you cast a spell on this, give minions in the Tavern +1/+2 this game."

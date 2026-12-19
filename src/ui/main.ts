@@ -2271,6 +2271,7 @@ const RULES_TEXT = [
   'TMs are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
   'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
   'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
+  'Each game has 5 types, drawn at random, plus Normal. They are listed when you choose your trainer, and under the player list after that (on a phone, tap Log).',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
   'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (₽1). Hover any card to read it.',
 ];
@@ -2409,6 +2410,10 @@ function showLog(on: boolean) {
   if (el) { markLog(el); el.scrollTop = 0; }
 }
 
+/** The types drawn for this game. Normal is in every game, so it isn't listed as one of them. */
+const gameTypes = () => h('div', { class: 'game-types', title: 'Normal Pokémon are in every game' },
+  h('span', { class: 'game-types-label' }, 'Types this game'), typeChips(g().rotation));
+
 /** Below the player list. Leaving a game takes a second press, since it can't be undone. */
 function menu() {
   const dex = h('button', { class: `dex-btn ${ui.dex ? 'on' : ''}`, 'aria-pressed': String(ui.dex), onclick: () => showDex(!ui.dex) }, 'Pokédex');
@@ -2494,7 +2499,7 @@ function option(d: Detail, i: number, key: string) {
   return pickCard(d, key, () => pickOption(i));
 }
 /** A pick-one has no window: just the choices over the dimmed table, under a ribbon. */
-function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '') {
+function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '', intro: Kid = null) {
   noteOpening(of);
   const { at, over } = ui.opening, end = at + DEAL_OUT + (options.length - 1) * DEAL_GAP, left = end - Date.now();
   const opening = !ui.picked && !still() && left > 0;
@@ -2502,7 +2507,7 @@ function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '')
     el.classList.add('fan');
     el.style.cssText += `;--from:${(options.length - 1) / 2 - i};animation-delay:${at + i * DEAL_GAP - Date.now()}ms`;
   });
-  const el = h('div', { class: `modal-back ${opening ? 'opening' : ''} ${over ? 'over' : ''}`, style: opening ? `--d:${at - Date.now()}ms` : null }, h('div', { class: 'modal pick' }, h('h3', { class: 'ribbon' }, ribbon), holdHint(), h('div', { class: `row ${cls}` }, options)));
+  const el = h('div', { class: `modal-back ${opening ? 'opening' : ''} ${over ? 'over' : ''}`, style: opening ? `--d:${at - Date.now()}ms` : null }, h('div', { class: 'modal pick' }, h('h3', { class: 'ribbon' }, ribbon), intro, holdHint(), h('div', { class: `row ${cls}` }, options)));
   if (opening) window.setTimeout(() => el.classList.remove('opening'), left);
   return el;
 }
@@ -2512,7 +2517,7 @@ function trainerModal() {
   return pickModal(g(), 'Choose your trainer', g().offers[0].map((n, i) => {
     const el = option({ kind: 'trainer', name: n }, i, `pick-${n}`);
     return addTrainerHead(el, n, n, { hp: RULES.startHp, armor: trainer(n).armor });
-  }), 'trainers');
+  }), 'trainers', gameTypes());
 }
 
 function pendingModal(p: Player) {
@@ -2677,7 +2682,7 @@ function recruitScreen() {
       }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
     })));
 
-  const side = h('div', { class: 'side' }, lobby(), menu());
+  const side = h('div', { class: 'side' }, lobby(), gameTypes(), menu());
 
   return h('div', { class: 'recruit' },
     ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youCol)

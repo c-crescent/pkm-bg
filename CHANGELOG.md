@@ -5,7 +5,7 @@
 ### Added
 - Flying, a new type with 21 Pokémon from Skarmory to Rayquaza. It makes extra ₽ and collects Feathers (5 Mart items that only appear when Flying is in the lobby), and its strongest Pokémon grow as you gain ₽, spend it, use Mart items or Discover cards.
 - Two Flying trainers. Skyla's Skyliner gives you ₽1 after you buy a Flying Pokémon. Kahili's On Target opens on turn 3 and gets you a random Feather for ₽2.
-- Each game now has 5 of the 6 types, drawn at random, plus Normal.
+- Each game now has 5 of the 6 types, drawn at random, plus Normal. You see which ones when you choose your trainer, and under the player list for the rest of the game (on a phone, tap Log).
 - Squawkabilly, a Normal Pokémon at Badge 4 that only appears with Flying: when you sell it, it refreshes the Mart with Flying Pokémon and takes a random one for you.
 - Activate, a new kind of ability: press the button on the Pokémon and pay its cost to use it, once per turn. Making the Pokémon Shiny lets you use it again. Corvisquire is the first to have one.
 - The other players can now build around Flying, and use its ₽ makers in other builds.
