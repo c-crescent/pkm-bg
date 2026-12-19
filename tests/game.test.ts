@@ -5,7 +5,7 @@ import { Combat } from '../src/core/combat';
 import { CARDS, ITEMS, LOBBY_POOL, RULES, SHOP_CARDS, card, isCard } from '../src/core/data';
 import { CARD_FX, CHOOSE_ONE_ITEMS, FEATHERS, ITEM_FX, teaPicks } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
-import { isType, unitKeywords } from '../src/core/units';
+import { alwaysShiny, isType, unitKeywords } from '../src/core/units';
 import { lastingEffects } from '../src/core/lasting';
 import { GEM, itemRemote } from '../src/ui/sprites';
 import { newGame, put, settle, stats, use } from './helpers';
@@ -125,6 +125,7 @@ describe('evolution (GDD §8)', () => {
     const { g, p } = newGame();
     for (let i = 0; i < 3; i++) give(g, p, 'Charmander');
     g.checkEvolutions(p);
+    settle(g);
     p.badge = 4;
     g.endTurn();
     expect(p.pending.length).toBe(0);
@@ -350,6 +351,7 @@ describe('Fire', () => {
     expect(stats(c)).toEqual([1 + 3, 3 + 3]);
     put(g, p, 'Charmander'); put(g, p, 'Charmander');
     g.checkEvolutions(p);
+    settle(g);
     expect(g.handUnits(p)[0].taught).toEqual(['rest+3/+3']);
   });
 });
@@ -585,10 +587,50 @@ describe('Grass', () => {
     g.sell(0, b.uid);
     expect(stats(t)).toEqual([3 + 1 + 2, 3]);
   });
+  it('a triple of a Pokémon that can evolve asks: its next stage first, or its Shiny self', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 3; i++) give(g, p, 'Charmander');
+    g.checkEvolutions(p);
+    const pd = p.pending[0];
+    if (pd?.kind !== 'form') throw new Error('no form choice');
+    expect(pd.options).toEqual(['Charmeleon', 'Charmander']);
+    expect(pd.shinies).toEqual([false, true]);
+    expect(g.handUnits(p)).toEqual([]); // the three are gone, nothing is made until you choose
+    g.choose(0, 1);
+    const u = g.handUnits(p)[0];
+    expect([u.card, u.shiny]).toEqual(['Charmander', true]);
+    expect(p.hand.some(h => h.kind === 'present')).toBe(true);
+    g.addCard(p, 'Charmander'); g.addCard(p, 'Charmander'); g.addCard(p, 'Charmander');
+    expect(p.pending[0]?.kind).toBe('form'); // a Shiny does not count toward the next triple
+  });
+  it('knows when one more copy would complete a triple', () => {
+    const { g, p } = newGame();
+    expect(g.wouldEvolve(p, 'Charmander')).toBe(false);
+    put(g, p, 'Charmander');
+    expect(g.wouldEvolve(p, 'Charmander')).toBe(false);
+    put(g, p, 'Charmander');
+    expect(g.wouldEvolve(p, 'Charmander')).toBe(true);
+    expect(g.wouldEvolve(p, 'Squirtle')).toBe(false);
+  });
+  it('skipping the choice evolves', () => {
+    const { g, p } = newGame();
+    for (let i = 0; i < 3; i++) give(g, p, 'Charmander');
+    g.checkEvolutions(p);
+    g.choose(0, null);
+    expect(g.handUnits(p).map(u => [u.card, u.shiny])).toEqual([['Charmeleon', false]]);
+  });
+  it('a Pokémon with no further stage still goes Shiny with no question', () => {
+    const { g, p } = newGame();
+    const last = SHOP_CARDS.find(c => c.from && !c.evolutions.length && !c.special && !alwaysShiny(c.name))!;
+    for (let i = 0; i < 3; i++) g.addCard(p, last.name);
+    expect(p.pending.length).toBe(0);
+    expect(g.handUnits(p).some(u => u.card === last.name && u.shiny)).toBe(true);
+  });
   it('Ogerpon triples with any Grass Pokémon', () => {
     const { g, p } = newGame();
     give(g, p, 'Bulbasaur'); give(g, p, 'Bulbasaur'); give(g, p, 'Ogerpon');
     g.checkEvolutions(p);
+    settle(g);
     expect(g.handUnits(p).map(u => u.card)).toContain('Ivysaur');
   });
   it('Zarude: spending ₽7 gets a Jungle Healing; once used, each reroll gives a Mart Pokémon +10/+10', () => {
@@ -617,6 +659,7 @@ describe('Grass', () => {
   it('3 Sunkern become a Sunflora with a Present', () => {
     const { g, p } = newGame();
     for (let i = 0; i < 3; i++) g.addCard(p, 'Sunkern');
+    settle(g);
     expect(p.hand.map(h => (h.kind === 'unit' ? h.unit.card : h.kind))).toEqual(['Sunflora', 'present']);
     expect(poolTotal(g)).toBe(INITIAL);
   });
@@ -718,6 +761,7 @@ describe('Fighting', () => {
     const { g, p } = newGame();
     for (let i = 0; i < 3; i++) g.useGem(p, put(g, p, 'Machop'));
     g.checkEvolutions(p);
+    settle(g);
     const u = [...p.board, ...g.handUnits(p)].find(x => x.card === 'Machoke')!;
     expect(u.gems).toEqual({ n: 3, atk: 3, hp: 3 });
   });
@@ -1591,6 +1635,7 @@ describe('Sonia', () => {
     g.startTurn(); // turn 5: the third is Boxed, so nothing evolves yet
     expect(copies()).toEqual([2, 3]);
     g.startTurn(); // turn 6: it opens, and the three triple into the next stage
+    settle(g);
     expect([...g.handUnits(p), ...p.board].some(u => u.card === SHOP_CARDS.find(x => x.name === name)!.evolutions[0].to)).toBe(true);
   });
 });

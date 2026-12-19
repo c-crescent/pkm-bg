@@ -1,26 +1,26 @@
 # Roadmap: 0.2.0 to 1.0
 
-> **DRAFT (2026-12-18), for the user to verify.** The milestones and their order are proposals. Release numbers are package versions; the "0.2 / 0.3 / 0.4" in the GDD and HANDOFF are older design-pass labels and don't map one to one.
+> **DRAFT (2026-12-18), for the user to verify.** The milestones and their order are proposals. Release numbers are package versions; the "0.2 / 0.3 / 0.4" in the GDD, HANDOFF and trainers-todo are older design-pass labels and don't map one to one.
 
 ## How releases work
 
 - **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
 - **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
-- **No balance report until 0.9** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.9 balance pass.
+- **No balance report until 0.10** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.10 balance pass.
 - Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current.
 
 ### What a type release contains
 
 - [ ] 21 Mart cards on the 2-3-4-5-4-3 layout, full evolution lines, modeled on a Battlegrounds tribe (docs/types-bg.md), with the type's Debut, keywords and tokens.
 - [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
-- [ ] Trainers: the benched one for the type, plus a second (the 0.4 target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
+- [ ] Trainers: the benched one for the type, plus a second (the target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
-- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.9 run can use it. No balance report until 0.9 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
+- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.10 run can use it. No balance report until 0.10 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.3.1)
+## Where we are (0.4.0)
 
 - Built: 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 148 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
@@ -44,33 +44,36 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 - [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
 
-## Before 0.4: dual types cut back (built)
+## 0.4.0: Dual types cut back and the tripling choice, released 2026-12-20
 
-Built 2026-12-19 (the rules are in [types-bg.md](types-bg.md), rule 10); the `npm run ai-duel` check passed (new AI 3.44, baseline 5.56). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
+- [x] **Dual types cut back** (2026-12-19): the rules are in [types-bg.md](types-bg.md), rule 10; the `npm run ai-duel` check passed (new AI 3.44, baseline 5.56). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
+- [x] **Tripling is a choice** (2026-12-20, user): a triple of a Pokémon that can evolve offers its next stage (or each form) or its Shiny self, at every stage. The Present comes either way, ending the turn with the choice open evolves, and bots always evolve ([GDD.md](GDD.md) §8.5). `ai-duel` (40 pairs): the new AI still beats the baseline.
+- [x] **Shorter evolution animation** (2026-12-20, user): 1.2 s, down from 2.4 s.
+- [x] **Triple glow on a Discover** (2026-12-20, user): a Pokémon that would complete a triple glows, as in the Mart.
 
-## 0.4: Electric
+## 0.5: Electric
 
 Iono (benched since the GDD) and a second Electric trainer.
 
-Plan (draft, for the user to verify): [electric-plan.md](electric-plan.md).
-
-## 0.5: Ground
-
-Rika (benched) and a second Ground trainer. Steel is split from Ground, so check what stays here.
+Plan (draft, for the user to verify): [electric-plans.md](electric-plans.md).
 
 ## 0.6: Steel
 
-Split from Ground; two new trainers.
+Split from Ground; two new trainers. It comes before Ground, so work out here what Steel takes from Ground's list.
 
 ## 0.7: Bug
 
 Split from Grass; two new trainers.
 
-## 0.8: Psychic (the last type)
+## 0.8: Psychic
 
 Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
 
-## 0.9: Release candidate
+## 0.9: Ground (the last type)
+
+Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Steel is already split from Ground by now, so Ground keeps what stays.
+
+## 0.10: Release candidate
 
 No new types. The cross-cutting work that doesn't belong to any one type:
 
@@ -87,7 +90,7 @@ All 11 types plus Normal playable, with the balance report current and the docs 
 
 ## Questions for the user
 
-1. Flying is next and Psychic is last (user). Is the order between them right? It is my guess: Electric and Ground first because their trainers are benched, then the two splits (Steel, Bug).
+1. Electric is next and Ground is last (user, 2026-12-20). Is the order between them right? It is my guess: Electric first because its trainers are benched, then the two splits (Steel, Bug), then Psychic, and Ground last (user, 2026-12-20).
 2. Is every type in scope for 1.0, or should some wait until after it?
-3. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.9, or earlier in the run (for example between types)?
+3. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.10, or earlier in the run (for example between types)?
 4. Are sound and multiplayer wanted at all? Neither is in the GDD; the roadmap leaves out multiplayer.

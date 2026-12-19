@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 (2026-12-20)
 
 ### Changed
+- A Pokémon in a Discover glows when picking it would complete a triple, as in the Mart.
+- A triple of a Pokémon that can evolve now asks you to choose: its next stage, or its Shiny self (double stats and text, and the end of the line). The Present comes either way, and ending the turn with the choice open evolves it. Bots always evolve.
+- The evolution animation is about half as long (1.2 s, down from 2.4 s).
 - Most Pokémon now have one type. A second type stays only where the Pokémon's Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Charizard, Houndour and the rest are now one type, and "your Flying Pokémon" no longer counts them.
 - A Pokémon is now in the game when any of its types is in the lobby, not just its main type. Yveltal appears with Dark or Flying, and Scovillain with Fire or Grass.
 - Suicune replaces Palkia, Buzzwole replaces Koraidon and Pecharunt replaces Giratina. They are the same cards, at the same badge. Their Battlegrounds originals aren't Dragons.

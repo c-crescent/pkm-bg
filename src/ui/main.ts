@@ -39,7 +39,7 @@ interface Flow {
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
-  | { kind: 'card'; name: string; bonus?: [number, number]; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
+  | { kind: 'card'; name: string; bonus?: [number, number]; /** Its Shiny form (a triple's choice). */ shiny?: boolean; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
   | { kind: 'move'; from: string; m: number; lvl?: number }
@@ -359,8 +359,8 @@ function evoLines(name: string): string[] {
   const c = card(name);
   if (alwaysShiny(name)) return ['Already Shiny: it doesn\'t evolve.'];
   const out: string[] = [];
-  for (const e of c.evolutions) out.push(e.method === 'triple' ? `Triple → ${e.to}` : `Pair + ${e.method} → ${e.to}`);
-  if (!c.evolutions.some(e => e.method === 'triple') && !c.special) {
+  for (const e of c.evolutions) if (e.method !== 'triple') out.push(`Pair + ${e.method} → ${e.to}`);
+  if (!c.special) {
     const r = g().tripleResult(name);
     out.push(`Triple → ${r.map(x => (x.shiny ? `Shiny ${x.to}` : x.to)).join(' or ')}`);
   }
@@ -372,8 +372,8 @@ function evoLines(name: string): string[] {
 function cardStats(d: Detail & { kind: 'unit' | 'card' }) {
   if (d.kind === 'unit') return { atk: d.unit.atk, hp: d.unit.hp, shiny: d.unit.shiny };
   if (d.now) return d.now;
-  const c = card(d.name);
-  return { atk: c.atk + (d.bonus?.[0] ?? 0), hp: c.hp + (d.bonus?.[1] ?? 0), shiny: alwaysShiny(d.name) };
+  const shiny = !!d.shiny || alwaysShiny(d.name), [atk, hp] = baseStats(d.name, shiny);
+  return { atk: atk + (d.bonus?.[0] ?? 0), hp: hp + (d.bonus?.[1] ?? 0), shiny };
 }
 
 const presentText = (badge: number) => `Discover a Badge ${badge} Pokémon.`;
@@ -1652,7 +1652,7 @@ function dealIn() {
 // The copies that combine fly up to the middle of the field, circle each other and merge in a flash. The
 // evolved Pokémon bursts out with its Present, and both go to the hand. The game has already moved on by
 // then, so the real cards wait hidden, as they do for a flight. Nothing here blocks a click.
-const GATHER = 1000, REVEAL = 950, DELIVER = 420;
+const GATHER = 500, REVEAL = 450, DELIVER = 250;
 interface Spot { x: number; y: number; w: number }
 interface Combo { from: { card: () => HTMLElement; spot: Spot | null }[]; to: Unit; present: HandCard | null; tc: string }
 /** Evolutions the next shop screen will show. One that happens as a turn ends waits for the fight to finish. */
@@ -1702,7 +1702,7 @@ function endCombos() {
   comboFree = 0;
 }
 
-const burst = () => [h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('i', { class: 'ring', style: '--n:140ms' }),
+const burst = () => [h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('i', { class: 'ring', style: '--n:80ms' }),
   ...Array.from({ length: 14 }, (_, i) => h('i', { class: 'spark', style: `--a:${i * 360 / 14 + (i % 2) * 9}deg;--far:${i % 2 ? 2.1 : 2.8}` }))];
 
 function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
@@ -1748,7 +1748,7 @@ function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
   const apart = gift ? w * .62 : 0;
   const shown = [
     { el: evolved, x: -apart, big: 1.35, late: 0 },
-    ...(gift ? [{ el: gift, x: apart * 1.3, big: 1.1, late: 260 }] : []),
+    ...(gift ? [{ el: gift, x: apart * 1.3, big: 1.1, late: 150 }] : []),
   ];
   for (const { el, x, big, late } of shown) {
     el.animate([
@@ -1756,7 +1756,7 @@ function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
       { transform: `translate(${x}px, ${late ? -w * .5 : 0}px) scale(${big * 1.15})`, filter: 'brightness(2.2)', opacity: 1, offset: .4 },
       { transform: `translate(${x}px, 0) scale(${big * .96})`, filter: 'brightness(1)', offset: .7 },
       { transform: `translate(${x}px, 0) scale(${big})`, filter: 'brightness(1)', opacity: 1 },
-    ], { duration: 520, delay: wait + GATHER + late, easing: 'ease-out', fill: 'both' });
+    ], { duration: 300, delay: wait + GATHER + late, easing: 'ease-out', fill: 'both' });
   }
 
   window.setTimeout(() => {
@@ -1771,7 +1771,7 @@ function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
       el.animate([
         { transform: `translate(${x}px, 0) scale(${big})`, opacity: 1 },
         { transform: `translate(${spot.x - mid.x}px, ${spot.y - mid.y}px) scale(${spot.w / w})`, opacity: end ? 1 : 0 },
-      ], { duration: DELIVER, delay: i * 90, easing: 'ease-in-out', fill: 'both' }).onfinish = () => {
+      ], { duration: DELIVER, delay: i * 50, easing: 'ease-in-out', fill: 'both' }).onfinish = () => {
         el.remove();
         inFlight.delete(to);
         landingEl(to)?.classList.remove('inflight');
@@ -2301,7 +2301,7 @@ const RULES_TEXT = [
   'Buy Pokémon (₽3) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.',
   'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or TM straight onto its target; right-click or Esc cancels.',
   'TMs are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
-  'Three copies of the same Pokémon evolve, and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
+  'Three copies of the same Pokémon evolve, or turn into one Shiny (your choice), and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
   'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
   'Each game has 5 types, drawn at random, plus Normal. They are listed when you choose your trainer, and under the player list after that (on a phone, tap Log).',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
@@ -2540,7 +2540,7 @@ function typeLine(top: string[]) {
     !top.length ? h('span', {}, 'None yet') : top.length > 1 ? h('span', { class: 'type mixed' }, 'Mixed') : typeChips(top));
 }
 
-const pickCard = (d: Detail, key: string, onclick: () => void) => inspectable(fullCard(d, 'pickable', { onclick }), key, { detail: d, kwOnly: true });
+const pickCard = (d: Detail, key: string, onclick: () => void, cls = '') => inspectable(fullCard(d, `pickable ${cls}`, { onclick }), key, { detail: d, kwOnly: true });
 const holdHint = () => h('div', { class: 'muted hold-hint' }, 'Tap a card to pick it. Hold it to read its keywords.');
 
 const LINGER = 1000, UNBOX = 1700;
@@ -2578,9 +2578,9 @@ function finishPick() {
 const since = (at: number) => `animation-delay:${at - Date.now()}ms;--d:${at - Date.now()}ms`;
 
 /** One option of a pick-one. Once one is picked, it lingers and the others vanish. */
-function option(d: Detail, i: number, key: string) {
+function option(d: Detail, i: number, key: string, cls = '') {
   if (ui.picked) return ui.picked.i === i ? fullCard(d, 'picked', { style: since(ui.picked.at) }) : fullCard(d, 'passed');
-  return pickCard(d, key, () => pickOption(i));
+  return pickCard(d, key, () => pickOption(i), cls);
 }
 /** A pick-one has no window: just the choices over the dimmed table, under a ribbon. */
 function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '', intro: Kid = null) {
@@ -2607,10 +2607,11 @@ function trainerModal() {
 function pendingModal(p: Player) {
   const pd = p.pending[0];
   if (!pd || pd.kind === 'incinerate') return null; // A Pokémon to Incinerate is picked from the shop itself.
-  return pickModal(pd, pd.kind === 'option' ? pd.title : 'Choose one', pd.options.map((n, i) => {
+  return pickModal(pd, pd.kind === 'option' || pd.kind === 'form' ? pd.title : 'Choose one', pd.options.map((n, i) => {
     const d: Detail = pd.kind === 'option' ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
-      : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined };
-    return option(d, i, `pick-${i}-${n}`);
+      : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined, shiny: pd.kind === 'form' && pd.shinies[i] };
+    // A Pokémon that would complete a triple glows, as it does in the Mart.
+    return option(d, i, `pick-${i}-${n}`, pd.kind === 'discover' && pd.what === 'pokemon' && g().wouldEvolve(p, n) ? 'evo-ready' : '');
   }));
 }
 

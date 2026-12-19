@@ -229,11 +229,11 @@ h1, h2, h3, h4 { margin: .3em 0; }
    --d is the wait before it starts, --gather how long the copies take to merge (playCombo in main.ts). */
 .combo { position: fixed; z-index: 15; width: 0; height: 0; pointer-events: none; }
 .combo > i { position: absolute; border-radius: 50%; }
-.combo .glow { inset: calc(var(--w) * -2.6); background: radial-gradient(circle, #fff9 0, var(--tc, #ffd76a) 14%, #0b0e16aa 42%, transparent 70%); animation: combo-glow calc(var(--gather) + .95s) var(--d) both; }
-.combo .rays { inset: calc(var(--w) * -2.4); background: radial-gradient(circle, #fff 10%, transparent 40%), repeating-conic-gradient(var(--tc, #ffd76a) 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%); animation: combo-rays 1.1s ease-out both; }
-.combo .ring { inset: calc(var(--w) * -1); border: calc(var(--w) * .06) solid #fff; box-shadow: 0 0 calc(var(--w) * .2) var(--tc, #ffd76a), inset 0 0 calc(var(--w) * .2) var(--tc, #ffd76a); animation: combo-ring .7s ease-out var(--n, 0s) both; }
-.combo .spark { left: calc(var(--w) * -.06); top: calc(var(--w) * -.06); width: calc(var(--w) * .12); height: calc(var(--w) * .12); background: #fff; box-shadow: 0 0 calc(var(--w) * .12) calc(var(--w) * .03) var(--tc, #ffd76a); animation: combo-spark .85s cubic-bezier(.1, .7, .4, 1) both; }
-.combo-name { position: absolute; z-index: 16; bottom: calc(var(--w) * 1.1); left: 0; width: max-content; font-size: calc(var(--w) * .28); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: calc(var(--w) * .045) #10131c; paint-order: stroke fill; animation: combo-name 1.3s both; }
+.combo .glow { inset: calc(var(--w) * -2.6); background: radial-gradient(circle, #fff9 0, var(--tc, #ffd76a) 14%, #0b0e16aa 42%, transparent 70%); animation: combo-glow calc(var(--gather) + .5s) var(--d) both; }
+.combo .rays { inset: calc(var(--w) * -2.4); background: radial-gradient(circle, #fff 10%, transparent 40%), repeating-conic-gradient(var(--tc, #ffd76a) 0 8deg, transparent 8deg 24deg); -webkit-mask: radial-gradient(circle, #000 20%, transparent 70%); mask: radial-gradient(circle, #000 20%, transparent 70%); animation: combo-rays .6s ease-out both; }
+.combo .ring { inset: calc(var(--w) * -1); border: calc(var(--w) * .06) solid #fff; box-shadow: 0 0 calc(var(--w) * .2) var(--tc, #ffd76a), inset 0 0 calc(var(--w) * .2) var(--tc, #ffd76a); animation: combo-ring .45s ease-out var(--n, 0s) both; }
+.combo .spark { left: calc(var(--w) * -.06); top: calc(var(--w) * -.06); width: calc(var(--w) * .12); height: calc(var(--w) * .12); background: #fff; box-shadow: 0 0 calc(var(--w) * .12) calc(var(--w) * .03) var(--tc, #ffd76a); animation: combo-spark .5s cubic-bezier(.1, .7, .4, 1) both; }
+.combo-name { position: absolute; z-index: 16; bottom: calc(var(--w) * 1.1); left: 0; width: max-content; font-size: calc(var(--w) * .28); font-weight: 900; line-height: 1; color: #fff; -webkit-text-stroke: calc(var(--w) * .045) #10131c; paint-order: stroke fill; animation: combo-name .85s both; }
 @keyframes combo-glow { 0% { transform: scale(.2); opacity: 0; } 50% { transform: scale(.9); opacity: .9; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); opacity: 0; } }
 @keyframes combo-rays { 0% { transform: scale(.2); opacity: 0; } 18% { opacity: 1; } 100% { transform: scale(1.1) rotate(50deg); opacity: 0; } }
 @keyframes combo-ring { 0% { transform: scale(.3); opacity: 0; } 15% { opacity: 1; } 100% { transform: scale(2.3); opacity: 0; } }
@@ -787,6 +787,9 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 
 /* A Mart card that would complete an evolution glows softly. */
 .card.evo-ready { animation: evoGlow 1.8s ease-in-out infinite; }
+/* The same glow on a Discover's full card, on a layer of its own so the deal-out animation is left alone. */
+.full.evo-ready::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: evoRing 1.8s ease-in-out infinite; }
+@keyframes evoRing { 0%, 100% { box-shadow: 0 0 4px #ffd84d66; } 50% { box-shadow: 0 0 20px 3px #ffd84dcc; } }
 @keyframes evoGlow { 0%, 100% { filter: drop-shadow(0 0 2px #ffd84d66); } 50% { filter: drop-shadow(0 0 9px #ffd84dcc); } }
 @keyframes bob { 50% { transform: translateY(-3px); } }
 @keyframes pulse { 50% { opacity: .5; } }

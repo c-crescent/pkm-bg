@@ -34,5 +34,5 @@ All commands are `npm run trainer-art -- <command>` (`scripts/trainer-art.ts`). 
 ## What's left (2026-12-19)
 
 - **Rika** (benched): no portrait or skill art. Her cards are sv04-172, sv04-241 and sv04-258.
-- **Taunie:** no skill art, and there is no TCG card of her. Her portrait looks like fan art (it has an "NG" watermark). Ask the user before replacing it.
+- **Taunie:** there is no TCG card of her. Her skill art is a picture the user supplied (2026-12-20): her brushing her hair, cut square from x 0, y 50, 380 px wide of the 380×496 original. It is not in `CROPS`. Her portrait looks like fan art (it has an "NG" watermark). Ask the user before replacing it.
 - Art made before 2026-12-19 was cut by hand and is not in `CROPS`.

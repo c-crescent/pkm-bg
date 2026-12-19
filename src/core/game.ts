@@ -1795,14 +1795,12 @@ export class Game {
   }
 
   // ───────────────────────── evolution (GDD §8) ─────────────────────────
-  /** What a triple (or Rare Candy) of this card becomes. */
+  /** What a triple of this card can become: each next form first, then its Shiny self (the end of the line). */
   tripleResult(name: string): { to: string; shiny: boolean }[] {
     const c = card(name);
     const t = c.evolutions.find(e => e.method === 'triple');
-    if (t) return [{ to: t.to, shiny: false }];
-    const forms = CARDS.filter(x => x.specialFrom === name);
-    if (forms.length) return forms.map(f => ({ to: f.name, shiny: false }));
-    return [{ to: name, shiny: true }];
+    const forms = t ? [t.to] : CARDS.filter(x => x.specialFrom === name).map(f => f.name);
+    return [...forms.map(to => ({ to, shiny: false })), { to: name, shiny: true }];
   }
 
   private merge(p: Player, units: Unit[], to: string, shiny: boolean): Unit {
@@ -1842,10 +1840,14 @@ export class Game {
       return !!def && def.kind === 'Evolution' && (def.evolutions ?? []).some(e => this.evolvable(p, e.from).length >= 2);
     }
     const s = p.shop[i];
-    if (!s) return false;
-    const owned = this.evolvable(p, s.card).length;
+    return !!s && this.wouldEvolve(p, s.card);
+  }
+
+  /** True when one more copy of this card (bought from the Mart, or Discovered) would evolve it right away. */
+  wouldEvolve(p: Player, name: string): boolean {
+    const owned = this.evolvable(p, name).length;
     if (owned >= 2) return true;
-    return owned >= 1 && p.hand.some(h => h.kind === 'item' && (item(h.item).evolutions ?? []).some(e => e.from === s.card));
+    return owned >= 1 && p.hand.some(h => h.kind === 'item' && (item(h.item).evolutions ?? []).some(e => e.from === name));
   }
 
   private removeOwned(p: Player, units: Unit[]) {
@@ -1929,7 +1931,7 @@ export class Game {
         this.onEvolve?.(p, { from: three, to: nu, present });
       };
       if (results.length > 1) {
-        p.pending.unshift({ kind: 'form', title: `Triple! Choose ${name}'s form`, options: results.map(r => r.to), resolve: i => make(results[i] ?? results[0]) });
+        p.pending.unshift({ kind: 'form', title: `Triple! ${name}: evolve or go Shiny`, options: results.map(r => r.to), shinies: results.map(r => r.shiny), resolve: i => make(results[i] ?? results[0]) });
       } else make(results[0]);
       return true;
     }

@@ -358,6 +358,8 @@ function resolvePending(g: Game, p: Player) {
       let best = 0, bs = -Infinity;
       pd.options.forEach((n, i) => { const s = itemScore(g, p, n); if (s > bs) { bs = s; best = i; } });
       g.choose(p.id, best);
+    } else if (pd.kind === 'form') {
+      g.choose(p.id, 0); // Evolve: the Shiny option is second.
     } else g.choose(p.id, g.rng.int(pd.options.length));
   }
 }

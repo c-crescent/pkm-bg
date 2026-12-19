@@ -155,7 +155,7 @@ export interface Choice { text: string; art: OptionArt }
 
 export type Pending =
   | { kind: 'discover'; title: string; options: string[]; what: 'pokemon' | 'item'; bonus?: [number, number]; resolve?: (choice: number) => void }
-  | { kind: 'form'; title: string; options: string[]; resolve: (choice: number) => void }
+  | { kind: 'form'; title: string; options: string[]; /** Which options are the Shiny form. */ shinies: boolean[]; resolve: (choice: number) => void }
   /** A plain choice between labels (Porygon). */
   /** `players`: the two players of the fight Briar bets on (option 0 is the first). */
   | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number]; /** Choose One: a picture for each option. */ art?: OptionArt[]; /** The Pokémon on the field that asks. */ uid?: number }

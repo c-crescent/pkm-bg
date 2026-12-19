@@ -347,7 +347,7 @@ An evolution never has less Atk or HP than its previous stage. Its effect may be
 Not an evolution: it turns a Pokémon into a random one of the next badge with the same stats, and gives no Present ([items.md](items.md)).
 
 ### 8.5 Fully evolved and non-evolving Pokémon
-Tripling a Pokémon that has no further evolution makes it **Shiny**: double base stats, doubled card text, shiny sprite. It also gives a Present. A Shiny is the end of the line; extra copies just stack on the field.
+Tripling a Pokémon that can evolve asks you to choose: its next stage (or a form, for a branching one), or its **Shiny** self. Tripling one with no further evolution makes it Shiny with no question. Shiny means double base stats, doubled card text, shiny sprite. Either choice gives a Present. A Shiny is the end of the line; extra copies just stack on the field. Skipping the choice (ending the turn) evolves.
 
 ### 8.6 Buff carry-over
 The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught Abilities (from TMs) carry over too.
