@@ -16,7 +16,7 @@
 - [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
 - [ ] Trainers: the benched one for the type, plus a second (the 0.4 target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
-- [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [dual-types-plan.md](dual-types-plan.md)). Dragon only where the original is a Dragon.
+- [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.9 run can use it. No balance report until 0.9 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
@@ -46,7 +46,7 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 ## Before 0.4: dual types cut back (built)
 
-Built 2026-12-19 (history in the deprecated [dual-types-plan.md](dual-types-plan.md); the rules are in types-bg.md rule 10); the `npm run ai-duel` check passed (new AI 3.44, baseline 5.56). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
+Built 2026-12-19 (the rules are in [types-bg.md](types-bg.md), rule 10); the `npm run ai-duel` check passed (new AI 3.44, baseline 5.56). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
 
 ## 0.4: Electric
 

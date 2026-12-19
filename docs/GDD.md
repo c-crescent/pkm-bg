@@ -389,7 +389,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 
 1. Core loop with 6 badges, shop, freeze, reroll, sell
 2. Combat sim with keyword Abilities
-3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal (Dragon is now only on Reshiram and Noibat, see [dual-types-plan.md](dual-types-plan.md)). 127 Mart cards, full evolution lines only ([types-bg.md](types-bg.md))
+3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal (Dragon is now only on Reshiram and Noibat, see [types-bg.md](types-bg.md), rule 10). 127 Mart cards, full evolution lines only ([types-bg.md](types-bg.md))
 4. Triple evolution, Rare Candy, Shinies
 5. 20 trainers
 6. Normal-difficulty AI
