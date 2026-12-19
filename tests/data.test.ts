@@ -21,9 +21,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 149 Mart cards, 14/21/28/36/29/21 per badge', () => {
-    expect(roster.length).toBe(149);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([14, 21, 28, 36, 29, 21]);
+  it('has 148 Mart cards, 14/21/28/36/29/20 per badge', () => {
+    expect(roster.length).toBe(148);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([14, 21, 28, 36, 29, 20]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -35,10 +35,10 @@ describe('roster (docs/types-bg.md)', () => {
   it('gives each evolving Pokémon at most one triple branch', () => {
     for (const c of roster) expect(c.evolutions.filter(e => e.method === 'triple').length, c.name).toBeLessThanOrEqual(1);
   });
-  it('has 11 legendaries or mythicals among the 21 Badge 6 cards', () => {
+  it('has 10 legendaries or mythicals among the 20 Badge 6 cards', () => {
     const b6 = roster.filter(c => c.badge === 6);
-    expect(b6.length).toBe(21);
-    expect(b6.filter(c => c.legendary).length).toBe(11);
+    expect(b6.length).toBe(20);
+    expect(b6.filter(c => c.legendary).length).toBe(10);
   });
   it('gates the Normal type-support cards on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby).map(c => `${c.name}:${c.lobby}`).sort();
@@ -60,7 +60,7 @@ describe('stats', () => {
   });
   it('has 4 tokens, none of them in the Mart', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(149);
+    expect(SHOP_CARDS.length).toBe(148);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {

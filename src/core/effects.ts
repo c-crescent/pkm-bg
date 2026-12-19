@@ -224,7 +224,7 @@ const getItem = (name: string, n = 1): Fx => c => times(n * c.m, () => c.addItem
 export const FEATHERS = ['Clever Feather', 'Health Feather', 'Muscle Feather', 'Swift Feather', 'Pretty Feather'];
 const getFeather: Fx = c => times(c.m, () => c.addItem(c.random(FEATHERS)!));
 const spent = (_c: Ctx, ev: GameEvent) => (ev.type === 'spend' ? ev.amount : 0);
-/** Altaria: +2 HP, and 1 more for every ₽ spent this turn. Rayquaza: +2/+2, and +1/+1 for every Shiny played this game (user). */
+/** Altaria: +2 HP, and 1 more for every ₽ spent this turn. */
 const grown = (n: number) => 2 + n;
 const gemPower = (atk: number, hp: number): Fx => c => c.gemBonus(atk * c.m, hp * c.m);
 const lastingDark = (atk: number, hp: number): Fx => c => c.darkBuff(atk * c.m, hp * c.m);
@@ -439,7 +439,7 @@ export const CARD_FX: Record<string, CardFx> = {
     now: counter => `Echoed Voice now gives +${deepBlues(counter)}/+${deepBlues(counter)}.`,
   },
   'Tapu Fini': { debut: c => muddyWater(c), aftermath: c => muddyWater(c), strike: c => muddyWater(c) },
-  Palkia: { on: { play: onPlay(['Water'], c => { const k = tide(c.counter) * c.m; c.buff(c.self, k, k); }) }, now: tideNow(1, 1) },
+  Suicune: { on: { play: onPlay(['Water'], c => { const k = tide(c.counter) * c.m; c.buff(c.self, k, k); }) }, now: tideNow(1, 1) },
 
   // ───────────── Grass: the Mart grows, payoffs for playing and selling ─────────────
   Bulbasaur: { on: { play: onPlay(['Grass'], gain(0, 1)) } },
@@ -507,7 +507,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Virizion: { debut: gemsOn(2, c => c.others()) },
   Annihilape: { on: { attack: (c, ev) => { if (c.hasTrigger(ev.unit, 'strike')) gemsOn(3, x => x.friends())(c); } } },
   Toxicroak: { engine: 'Combat Gems give twice their stats with it (Combat ctx useGem).' },
-  Koraidon: { debut: gemPower(1, 1), aftermath: gemPower(1, 1) },
+  Buzzwole: { debut: gemPower(1, 1), aftermath: gemPower(1, 1) },
   Mienfoo: { kw: ['taunt'] },
 
   // ───────────── Dark: Aftermath, tokens, Sturdy, Atk for the rest of the game ─────────────
@@ -546,7 +546,7 @@ export const CARD_FX: Record<string, CardFx> = {
       },
     },
   },
-  Giratina: { on: { summonFull: c => c.buffPerm(c.friends(), 3 * c.m, 2 * c.m) } },
+  Pecharunt: { on: { summonFull: c => c.buffPerm(c.friends(), 3 * c.m, 2 * c.m) } },
   Yveltal: { strike: c => { const a = c.self.atk * c.m; c.buff(c.rng.sample(c.others(), 4), a, 0); } },
   Zubat: {},
   Greavard: { kw: ['revive'] },
@@ -583,10 +583,6 @@ export const CARD_FX: Record<string, CardFx> = {
     now: (_c, prog) => `Gained ₽ ${prog('gained') % 5} of 5 times.`,
   },
   Tornadus: { on: { gain: c => c.buff(ours(c, 'Flying'), c.m, c.m) } },
-  Rayquaza: {
-    on: { discover: c => { const k = grown(c.counter('shinyPlayed')) * c.m; c.buff(rest(c, 'Flying'), k, k); } },
-    now: (counter, _prog, m) => { const k = grown(counter('shinyPlayed')) * m; return `Now +${k}/+${k}.`; },
-  },
   Braviary: {
     tally: { key: 'spent', goal: 10, count: spent, fire: getFeather },
     now: (_c, prog) => `₽${prog('spent') % 10} of ₽10 spent.`,

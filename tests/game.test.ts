@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
-import { CARDS, ITEMS, RULES, SHOP_CARDS, card, isCard } from '../src/core/data';
+import { CARDS, ITEMS, LOBBY_POOL, RULES, SHOP_CARDS, card, isCard } from '../src/core/data';
 import { CARD_FX, CHOOSE_ONE_ITEMS, FEATHERS, ITEM_FX, teaPicks } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 import { isType, unitKeywords } from '../src/core/units';
@@ -29,7 +29,7 @@ function poolTotal(g: Game): number {
 }
 
 /** The pool of the tests' lobby, which has no Flying. */
-const LOBBY_CARDS = SHOP_CARDS.filter(c => c.section !== 'Flying' && c.lobby !== 'Flying');
+const LOBBY_CARDS = SHOP_CARDS.filter(c => c.lobby !== 'Flying' && (c.types as string[]).some(t => t === 'Normal' || (t !== 'Flying' && (LOBBY_POOL as string[]).includes(t))));
 const INITIAL = LOBBY_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);
 
 describe('setup and economy (GDD §3)', () => {
@@ -529,7 +529,7 @@ describe('Water', () => {
   });
   it('Water counts go up every 3 cards used from the hand', () => {
     const { g, p } = newGame();
-    const pa = put(g, p, 'Palkia');
+    const pa = put(g, p, 'Suicune');
     const base = stats(pa);
     p.counters.used = 3;
     give(g, p, 'Totodile');
@@ -840,9 +840,9 @@ describe('Normal', () => {
   });
   it('Nature Power buffs every Pokémon sharing a type with the target', () => {
     const { g, p } = newGame();
-    const a = put(g, p, 'Charmander'), b = put(g, p, 'Houndour'), c = put(g, p, 'Sunkern');
+    const a = put(g, p, 'Charmander'), b = put(g, p, 'Scovillain'), c = put(g, p, 'Sunkern');
     use(g, p, 'Nature Power', a);
-    expect([a.atk, b.atk, c.atk]).toEqual([1 + 2, 1 + 2, 3]); // Houndour is Dark/Fire
+    expect([a.atk, b.atk, c.atk]).toEqual([1 + 2, 4 + 2, 3]); // Scovillain is Grass/Fire
   });
   it('random and discovered items are Mart items the player can use', () => {
     const { g, p } = newGame();
@@ -1257,9 +1257,9 @@ describe('Summons in the Mart phase', () => {
     expect(p.board.includes(h)).toBe(false);
     expect(g.pool['Hoopa']).toBeGreaterThanOrEqual(pool);
   });
-  it('a summon with no room sets off Giratina', () => {
+  it('a summon with no room sets off Pecharunt', () => {
     const { g, p } = newGame();
-    const h = put(g, p, 'Houndour'), gi = put(g, p, 'Giratina');
+    const h = put(g, p, 'Houndour'), gi = put(g, p, 'Pecharunt');
     for (const n of ['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Machop']) put(g, p, n);
     const [a, b] = stats(gi);
     g.knockOut(p, h); // One Zubat fits, the other doesn't.
@@ -1482,7 +1482,7 @@ describe('Flying trainers', () => {
     g.onPassive = x => { if (x === p) beats++; };
     const t = put(g, p, 'Tornadus');
     p.gold = 10;
-    setShop(p, 'Doduo', 'Murkrow', 'Charmander');
+    setShop(p, 'Doduo', 'Yveltal', 'Charmander');
     g.buy(0, 0); expect(p.gold).toBe(8);
     g.buy(0, 1); expect(p.gold).toBe(6);
     g.buy(0, 2); expect(p.gold).toBe(3);
@@ -1792,11 +1792,14 @@ describe('for Flying', () => {
     fx.on = { [type]: (_c: unknown, ev: { amount?: number }) => { seen.push(ev.amount ?? 1); } } as never;
     try { run(seen); } finally { fx.on = had; }
   };
-  it('a card is in the lobby by its main type only', () => {
+  it('a card is in the lobby when any of its types is', () => {
     const g = new Game({ seed: 1, humans: 1 });
     g.rotation = ['Water', 'Grass', 'Dark', 'Flying'] as never;
-    for (const n of ['Charizard', 'Ho-Oh', 'Reshiram', 'Koraidon', 'Hawlucha']) expect(g.inRotation(n), n).toBe(false);
-    for (const n of ['Murkrow', 'Tropius', 'Palkia', 'Drampa', 'Chatot']) expect(g.inRotation(n), n).toBe(true);
+    for (const n of ['Charizard', 'Ho-Oh', 'Reshiram', 'Buzzwole', 'Hawlucha']) expect(g.inRotation(n), n).toBe(false);
+    for (const n of ['Murkrow', 'Tropius', 'Suicune', 'Drampa', 'Chatot', 'Noibat', 'Scovillain', 'Yveltal']) expect(g.inRotation(n), n).toBe(true);
+    g.rotation = ['Fire', 'Fighting'] as never;
+    for (const n of ['Scovillain', 'Reshiram', 'Buzzwole']) expect(g.inRotation(n), n).toBe(true);
+    for (const n of ['Yveltal', 'Suicune', 'Noibat']) expect(g.inRotation(n), n).toBe(false);
   });
   it('₽ gained: effects and sales now, next turn\'s ₽ once per source as it arrives, never the turn\'s own', () => counting('gain', seen => {
     const { g, p } = newGame();
@@ -1822,8 +1825,6 @@ describe('for Flying', () => {
     const { g, p } = flying();
     for (let i = 0; i < 3; i++) g.addCard(p, 'Skarmory');
     expect(g.handUnits(p).map(u => [u.card, u.shiny, u.atk, u.hp])).toEqual(Array(3).fill(['Skarmory', true, 2, 2]));
-    playNamed(g, p, 'Skarmory');
-    expect(p.counters.shinyPlayed).toBe(1);
   });
   it('Corvisquire activates once a turn for ₽1, and again once Shiny', () => {
     const { g, p } = flying();
@@ -1843,16 +1844,12 @@ describe('for Flying', () => {
     expect(p.counters.used).toBe(2);
     expect(k.atk).toBe(8 + 2);
   });
-  it('Altaria gives 2 HP and 1 more per ₽ spent; Rayquaza +2/+2 and +1/+1 more per Shiny played', () => {
+  it('Altaria gives 2 HP and 1 more per ₽ spent', () => {
     const { g, p } = flying();
     const t = put(g, p, 'Tornadus');
     p.turn.spent = 5;
     give(g, p, 'Altaria'); playNamed(g, p, 'Altaria', { target: t.uid });
     expect(stats(t)).toEqual([3, 7 + 7]);
-    put(g, p, 'Rayquaza');
-    p.counters.shinyPlayed = 3;
-    g.discover(p, 'item', {}, 'x'); g.choose(0, 0);
-    expect(stats(t)).toEqual([3 + 5, 14 + 5]);
   });
   it('Pelipper counts ₽ spent past each 5; Flamigo counts Flying Pokémon got; Wingull gains HP with Atk', () => {
     const { g, p } = flying();

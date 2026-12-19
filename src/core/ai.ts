@@ -67,25 +67,25 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   // The econ engine pays for any build; a second piece makes it one (user).
   if (b.type !== 'Flying' && ECON_ENGINE.includes(name)) v += owned.some(u => u.card !== name && ECON_ENGINE.includes(u.card)) ? 5 : 3;
   if (top.done && !v && !isType(name, b.type)) v -= onField ? 5 : 3;
-  // How the build plays (docs/ai-plan.md): Surge and Palkia want bodies of their type; Dark wants Aftermath fodder.
-  if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'palkia' && isType(name, 'Water')))) v += 3;
+  // How the build plays (docs/ai-plan.md): Surge and Suicune want bodies of their type; Dark wants Aftermath fodder.
+  if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'suicune' && isType(name, 'Water')))) v += 3;
   if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
-  // Overflow keeps all 7 slots full, so Giratina's summons overflow: any card that fills a slot is worth more.
+  // Overflow keeps all 7 slots full, so Pecharunt's summons overflow: any card that fills a slot is worth more.
   if (lean && b.id === 'overflow' && !onField && p.board.length + g.readyUnits(p).length < RULES.boardSize) v += 4;
   return v;
 }
 
 /**
  * Pokémon the AI plays and sells again (docs/ai-plan.md), so another can be bought and played:
- * Bucks sells Deerling (each Runaway buffs the field and improves later ones); Palkia sells its cheap
- * Water bodies once played (each play grows every Palkia, and a sale gives ₽1 back). TM lines stay: their TMs count too.
+ * Bucks sells Deerling (each Runaway buffs the field and improves later ones); Suicune sells its cheap
+ * Water bodies once played (each play grows every Suicune, and a sale gives ₽1 back). TM lines stay: their TMs count too.
  */
 function cycleFodder(g: Game, p: Player, u: Unit): boolean {
   if (u.shiny) return false;
   const pl = planOf(g, p);
   if (!pl || !(pl.done || pl.progress >= 0.5)) return false;
   if (pl.build.id === 'bucks') return DEERLING.includes(u.card);
-  if (pl.build.id === 'palkia') return p.board.some(x => x.card === 'Palkia') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
+  if (pl.build.id === 'suicune') return p.board.some(x => x.card === 'Suicune') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
   return false;
 }
 
@@ -221,7 +221,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Drampa') ? 1.6 : 1);
   if (name === 'Maractus' && top?.build.type === 'Grass') v += 6;
   if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
-  if (lean && ((top.build.id === 'palkia' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
+  if (lean && ((top.build.id === 'suicune' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
   if (name === 'Swablu') v += 3; // It sells for what it cost.
   if (name === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost') v += 5;

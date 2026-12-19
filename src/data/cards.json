@@ -29,8 +29,7 @@
   "name": "Chatot",
   "badge": 1,
   "types": [
-   "Normal",
-   "Flying"
+   "Normal"
   ],
   "atk": 2,
   "hp": 3,
@@ -161,8 +160,7 @@
   "name": "Farfetch'd",
   "badge": 3,
   "types": [
-   "Normal",
-   "Flying"
+   "Normal"
   ],
   "atk": 4,
   "hp": 5,
@@ -246,8 +244,7 @@
   "name": "Indeedee",
   "badge": 4,
   "types": [
-   "Normal",
-   "Psychic"
+   "Normal"
   ],
   "atk": 6,
   "hp": 6,
@@ -289,8 +286,7 @@
   "name": "Cyclizar",
   "badge": 4,
   "types": [
-   "Normal",
-   "Dragon"
+   "Normal"
   ],
   "atk": 2,
   "hp": 6,
@@ -311,8 +307,7 @@
   "name": "Squawkabilly",
   "badge": 4,
   "types": [
-   "Normal",
-   "Flying"
+   "Normal"
   ],
   "atk": 1,
   "hp": 1,
@@ -354,8 +349,7 @@
   "name": "Drampa",
   "badge": 5,
   "types": [
-   "Normal",
-   "Dragon"
+   "Normal"
   ],
   "atk": 2,
   "hp": 4,
@@ -460,8 +454,7 @@
   "name": "Oranguru",
   "badge": 6,
   "types": [
-   "Normal",
-   "Psychic"
+   "Normal"
   ],
   "atk": 6,
   "hp": 6,
@@ -550,8 +543,7 @@
   "name": "Litleo",
   "badge": 1,
   "types": [
-   "Fire",
-   "Normal"
+   "Fire"
   ],
   "atk": 2,
   "hp": 1,
@@ -603,8 +595,7 @@
   "name": "Numel",
   "badge": 2,
   "types": [
-   "Fire",
-   "Ground"
+   "Fire"
   ],
   "atk": 3,
   "hp": 2,
@@ -703,8 +694,7 @@
   "name": "Camerupt",
   "badge": 3,
   "types": [
-   "Fire",
-   "Ground"
+   "Fire"
   ],
   "atk": 4,
   "hp": 4,
@@ -767,8 +757,7 @@
   "name": "Pyroar",
   "badge": 4,
   "types": [
-   "Fire",
-   "Normal"
+   "Fire"
   ],
   "atk": 4,
   "hp": 3,
@@ -853,8 +842,7 @@
   "name": "Charizard",
   "badge": 5,
   "types": [
-   "Fire",
-   "Flying"
+   "Fire"
   ],
   "atk": 5,
   "hp": 5,
@@ -875,8 +863,7 @@
   "name": "Larvesta",
   "badge": 5,
   "types": [
-   "Fire",
-   "Bug"
+   "Fire"
   ],
   "atk": 4,
   "hp": 6,
@@ -902,8 +889,7 @@
   "name": "Oricorio (Baile Style)",
   "badge": 5,
   "types": [
-   "Fire",
-   "Flying"
+   "Fire"
   ],
   "atk": 4,
   "hp": 8,
@@ -924,8 +910,7 @@
   "name": "Volcanion",
   "badge": 5,
   "types": [
-   "Fire",
-   "Water"
+   "Fire"
   ],
   "atk": 4,
   "hp": 5,
@@ -946,8 +931,7 @@
   "name": "Volcarona",
   "badge": 6,
   "types": [
-   "Fire",
-   "Bug"
+   "Fire"
   ],
   "atk": 5,
   "hp": 6,
@@ -968,8 +952,7 @@
   "name": "Ho-Oh",
   "badge": 6,
   "types": [
-   "Fire",
-   "Flying"
+   "Fire"
   ],
   "atk": 6,
   "hp": 2,
@@ -1283,8 +1266,7 @@
   "name": "Delibird",
   "badge": 4,
   "types": [
-   "Water",
-   "Flying"
+   "Water"
   ],
   "atk": 3,
   "hp": 3,
@@ -1347,8 +1329,7 @@
   "name": "Quaquaval",
   "badge": 5,
   "types": [
-   "Water",
-   "Fighting"
+   "Water"
   ],
   "atk": 4,
   "hp": 5,
@@ -1432,8 +1413,7 @@
   "name": "Greninja",
   "badge": 6,
   "types": [
-   "Water",
-   "Dark"
+   "Water"
   ],
   "atk": 8,
   "hp": 8,
@@ -1472,16 +1452,15 @@
   "lobby": null
  },
  {
-  "name": "Palkia",
+  "name": "Suicune",
   "badge": 6,
   "types": [
-   "Water",
-   "Dragon"
+   "Water"
   ],
   "atk": 6,
   "hp": 4,
   "text": "After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 items you've used from your hand this game.",
-  "dex": 484,
+  "dex": 245,
   "legendary": true,
   "section": "Water",
   "line": 1034,
@@ -1549,8 +1528,7 @@
   "name": "Deerling (Summer Form)",
   "badge": 2,
   "types": [
-   "Grass",
-   "Normal"
+   "Grass"
   ],
   "atk": 4,
   "hp": 3,
@@ -1576,8 +1554,7 @@
   "name": "Deerling (Winter Form)",
   "badge": 2,
   "types": [
-   "Grass",
-   "Normal"
+   "Grass"
   ],
   "atk": 3,
   "hp": 4,
@@ -1698,8 +1675,7 @@
   "name": "Kartana",
   "badge": 3,
   "types": [
-   "Grass",
-   "Steel"
+   "Grass"
   ],
   "atk": 6,
   "hp": 3,
@@ -1720,8 +1696,7 @@
   "name": "Sawsbuck",
   "badge": 4,
   "types": [
-   "Grass",
-   "Normal"
+   "Grass"
   ],
   "atk": 6,
   "hp": 6,
@@ -1742,8 +1717,7 @@
   "name": "Tropius",
   "badge": 4,
   "types": [
-   "Grass",
-   "Flying"
+   "Grass"
   ],
   "atk": 4,
   "hp": 1,
@@ -1832,8 +1806,7 @@
   "name": "Zarude",
   "badge": 5,
   "types": [
-   "Grass",
-   "Dark"
+   "Grass"
   ],
   "atk": 3,
   "hp": 6,
@@ -1854,8 +1827,7 @@
   "name": "Ferrothorn",
   "badge": 5,
   "types": [
-   "Grass",
-   "Steel"
+   "Grass"
   ],
   "atk": 5,
   "hp": 6,
@@ -1876,8 +1848,7 @@
   "name": "Celebi",
   "badge": 5,
   "types": [
-   "Grass",
-   "Psychic"
+   "Grass"
   ],
   "atk": 4,
   "hp": 4,
@@ -2159,8 +2130,7 @@
   "name": "Hawlucha",
   "badge": 3,
   "types": [
-   "Fighting",
-   "Flying"
+   "Fighting"
   ],
   "atk": 4,
   "hp": 5,
@@ -2228,8 +2198,7 @@
   "name": "Lucario",
   "badge": 4,
   "types": [
-   "Fighting",
-   "Steel"
+   "Fighting"
   ],
   "atk": 4,
   "hp": 6,
@@ -2271,8 +2240,7 @@
   "name": "Iron Hands",
   "badge": 4,
   "types": [
-   "Fighting",
-   "Electric"
+   "Fighting"
   ],
   "atk": 5,
   "hp": 7,
@@ -2361,8 +2329,7 @@
   "name": "Virizion",
   "badge": 5,
   "types": [
-   "Fighting",
-   "Grass"
+   "Fighting"
   ],
   "atk": 4,
   "hp": 5,
@@ -2422,16 +2389,15 @@
   "lobby": null
  },
  {
-  "name": "Koraidon",
+  "name": "Buzzwole",
   "badge": 6,
   "types": [
-   "Fighting",
-   "Dragon"
+   "Fighting"
   ],
   "atk": 9,
   "hp": 4,
   "text": "Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game.",
-  "dex": 1007,
+  "dex": 794,
   "legendary": true,
   "section": "Fighting",
   "line": 1049,
@@ -2447,8 +2413,7 @@
   "name": "Houndour",
   "badge": 1,
   "types": [
-   "Dark",
-   "Fire"
+   "Dark"
   ],
   "atk": 1,
   "hp": 1,
@@ -2500,8 +2465,7 @@
   "name": "Honedge",
   "badge": 2,
   "types": [
-   "Dark",
-   "Steel"
+   "Dark"
   ],
   "atk": 2,
   "hp": 1,
@@ -2527,8 +2491,7 @@
   "name": "Murkrow",
   "badge": 2,
   "types": [
-   "Dark",
-   "Flying"
+   "Dark"
   ],
   "atk": 1,
   "hp": 4,
@@ -2554,8 +2517,7 @@
   "name": "Alolan Rattata",
   "badge": 2,
   "types": [
-   "Dark",
-   "Normal"
+   "Dark"
   ],
   "atk": 4,
   "hp": 2,
@@ -2576,8 +2538,7 @@
   "name": "Houndoom",
   "badge": 3,
   "types": [
-   "Dark",
-   "Fire"
+   "Dark"
   ],
   "atk": 3,
   "hp": 3,
@@ -2646,7 +2607,7 @@
   "badge": 3,
   "types": [
    "Dark",
-   "Grass"
+   "Steel"
   ],
   "atk": 3,
   "hp": 1,
@@ -2667,8 +2628,7 @@
   "name": "Doublade",
   "badge": 4,
   "types": [
-   "Dark",
-   "Steel"
+   "Dark"
   ],
   "atk": 4,
   "hp": 6,
@@ -2715,8 +2675,7 @@
   "name": "Rotom",
   "badge": 4,
   "types": [
-   "Dark",
-   "Electric"
+   "Dark"
   ],
   "atk": 6,
   "hp": 3,
@@ -2758,8 +2717,7 @@
   "name": "Marshadow",
   "badge": 4,
   "types": [
-   "Dark",
-   "Fighting"
+   "Dark"
   ],
   "atk": 4,
   "hp": 2,
@@ -2780,8 +2738,7 @@
   "name": "Aegislash",
   "badge": 5,
   "types": [
-   "Dark",
-   "Steel"
+   "Dark"
   ],
   "atk": 4,
   "hp": 8,
@@ -2802,8 +2759,7 @@
   "name": "Honchkrow",
   "badge": 5,
   "types": [
-   "Dark",
-   "Flying"
+   "Dark"
   ],
   "atk": 4,
   "hp": 8,
@@ -2845,8 +2801,7 @@
   "name": "Hoopa",
   "badge": 5,
   "types": [
-   "Dark",
-   "Psychic"
+   "Dark"
   ],
   "atk": 8,
   "hp": 1,
@@ -2885,16 +2840,15 @@
   "lobby": null
  },
  {
-  "name": "Giratina",
+  "name": "Pecharunt",
   "badge": 6,
   "types": [
-   "Dark",
-   "Dragon"
+   "Dark"
   ],
   "atk": 4,
   "hp": 10,
   "text": "Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently.",
-  "dex": 487,
+  "dex": 1025,
   "legendary": true,
   "section": "Dark",
   "line": 1058,
@@ -2918,7 +2872,7 @@
   "text": "Charge: give 4 other friendly Pokémon this Pokémon's Atk.",
   "dex": 717,
   "legendary": true,
-  "section": "Dark",
+  "section": "Flying",
   "line": 1059,
   "from": null,
   "method": null,
@@ -2932,8 +2886,7 @@
   "name": "Skarmory",
   "badge": 1,
   "types": [
-   "Flying",
-   "Steel"
+   "Flying"
   ],
   "atk": 2,
   "hp": 2,
@@ -2954,8 +2907,7 @@
   "name": "Doduo",
   "badge": 1,
   "types": [
-   "Flying",
-   "Normal"
+   "Flying"
   ],
   "atk": 3,
   "hp": 1,
@@ -2981,8 +2933,7 @@
   "name": "Swablu",
   "badge": 2,
   "types": [
-   "Flying",
-   "Normal"
+   "Flying"
   ],
   "atk": 3,
   "hp": 3,
@@ -3034,8 +2985,7 @@
   "name": "Wingull",
   "badge": 2,
   "types": [
-   "Flying",
-   "Water"
+   "Flying"
   ],
   "atk": 2,
   "hp": 5,
@@ -3087,8 +3037,7 @@
   "name": "Cramorant",
   "badge": 3,
   "types": [
-   "Flying",
-   "Water"
+   "Flying"
   ],
   "atk": 1,
   "hp": 1,
@@ -3162,8 +3111,7 @@
   "name": "Dodrio",
   "badge": 4,
   "types": [
-   "Flying",
-   "Normal"
+   "Flying"
   ],
   "atk": 3,
   "hp": 2,
@@ -3184,8 +3132,7 @@
   "name": "Rufflet",
   "badge": 4,
   "types": [
-   "Flying",
-   "Normal"
+   "Flying"
   ],
   "atk": 4,
   "hp": 6,
@@ -3211,8 +3158,7 @@
   "name": "Altaria",
   "badge": 4,
   "types": [
-   "Flying",
-   "Dragon"
+   "Flying"
   ],
   "atk": 3,
   "hp": 4,
@@ -3233,8 +3179,7 @@
   "name": "Flamigo",
   "badge": 4,
   "types": [
-   "Flying",
-   "Fighting"
+   "Flying"
   ],
   "atk": 6,
   "hp": 6,
@@ -3255,8 +3200,7 @@
   "name": "Pelipper",
   "badge": 4,
   "types": [
-   "Flying",
-   "Water"
+   "Flying"
   ],
   "atk": 2,
   "hp": 5,
@@ -3277,8 +3221,7 @@
   "name": "Bombirdier",
   "badge": 5,
   "types": [
-   "Flying",
-   "Dark"
+   "Flying"
   ],
   "atk": 5,
   "hp": 4,
@@ -3299,8 +3242,7 @@
   "name": "Corviknight",
   "badge": 5,
   "types": [
-   "Flying",
-   "Steel"
+   "Flying"
   ],
   "atk": 8,
   "hp": 8,
@@ -3360,33 +3302,10 @@
   "lobby": null
  },
  {
-  "name": "Rayquaza",
-  "badge": 6,
-  "types": [
-   "Flying",
-   "Dragon"
-  ],
-  "atk": 8,
-  "hp": 8,
-  "text": "After you Discover a card, give your other Flying Pokémon +2/+2. Improves by +1/+1 for each Shiny Pokémon you've played this game.",
-  "dex": 384,
-  "legendary": true,
-  "section": "Flying",
-  "line": 1065,
-  "from": null,
-  "method": null,
-  "evolutions": [],
-  "token": false,
-  "special": false,
-  "specialFrom": null,
-  "lobby": null
- },
- {
   "name": "Braviary",
   "badge": 6,
   "types": [
-   "Flying",
-   "Normal"
+   "Flying"
   ],
   "atk": 6,
   "hp": 10,
@@ -3407,8 +3326,7 @@
   "name": "Noivern",
   "badge": 6,
   "types": [
-   "Flying",
-   "Dragon"
+   "Flying"
   ],
   "atk": 6,
   "hp": 6,
@@ -3481,8 +3399,7 @@
   "name": "Zubat",
   "badge": 1,
   "types": [
-   "Dark",
-   "Flying"
+   "Dark"
   ],
   "atk": 1,
   "hp": 1,
@@ -3490,7 +3407,7 @@
   "dex": 41,
   "legendary": false,
   "section": "Dark",
-  "line": 1066,
+  "line": 1065,
   "from": null,
   "method": null,
   "evolutions": [],

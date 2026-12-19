@@ -228,7 +228,7 @@ const LASTING_LIT = 900;
  * The bench stays as it is through a fight, so what the fight adds shows after it.
  */
 function lastingStrip(p: Player): HTMLElement | null {
-  const list = lastingEffects(p, countsUses(p), p.board.some(u => u.card === 'Rayquaza') || g().handUnits(p).some(u => u.card === 'Rayquaza')), now = Date.now();
+  const list = lastingEffects(p, countsUses(p)), now = Date.now();
   if (lastingSeen.game !== g()) lastingSeen = { game: g(), was: new Map(), lit: new Map() };
   const { was, lit } = lastingSeen;
   for (const l of list) if (was.get(l.key) !== l.value) { was.set(l.key, l.value); lit.set(l.key, now); }

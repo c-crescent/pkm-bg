@@ -94,11 +94,11 @@ export class Game {
   }
 
   // ───────────────────────── helpers ─────────────────────────
-  /** In this lobby's pool: the card's main type (its section, not its second type) is in the lobby or neutral, and a type-support card's type is in the lobby. */
+  /** In this lobby's pool: any of the card's types is in the lobby, or it is Normal (always in), and a type-support card's type is in the lobby. Dragon never counts: it is not a lobby type. */
   inRotation(name: string): boolean {
     const c = card(name);
     if (c.lobby && !this.rotation.includes(c.lobby)) return false;
-    return [...this.rotation, ...NEUTRAL_TYPES].some(t => t === c.section);
+    return c.types.some(t => t === 'Normal' || this.rotation.includes(t));
   }
   player(pid: number): Player { return this.players[pid]; }
   get human(): Player | undefined { return this.players.find(p => p.human); }
@@ -1039,14 +1039,10 @@ export class Game {
     for (const k of unitKeywords(u)) if (!unitKeywords(onto).includes(k)) onto.kw.push(k);
     for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
     p.stats.plays++;
-    this.countShiny(p, u);
     this.log(p, `${u.card} merged onto ${onto.card} with Magnet Pull`);
     this.checkEvolutions(p);
     return ok;
   }
-
-  /** Rayquaza grows with every Shiny Pokémon played this game. */
-  private countShiny(p: Player, u: Unit) { if (u.shiny) p.counters.shinyPlayed = (p.counters.shinyPlayed ?? 0) + 1; }
 
   private playUnit(p: Player, handIdx: number, args: PlayArgs): Result {
     const h = p.hand[handIdx] as Extract<HandCard, { kind: 'unit' }>;
@@ -1058,7 +1054,6 @@ export class Game {
     const pos = Math.max(0, Math.min(args.pos ?? p.board.length, p.board.length));
     p.board.splice(pos, 0, u);
     p.stats.plays++;
-    this.countShiny(p, u);
     this.log(p, `Played ${u.card}`);
     this.args = args;
     this.giveMove(p, u);

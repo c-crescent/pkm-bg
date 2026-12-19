@@ -1,6 +1,6 @@
 # Plan: Dragon decoupled, and dual types cut back (before 0.4)
 
-> **Status (2026-12-19): planned and fully decided; step 2 (types-bg.md) is done, the code is not.** To resume, start at "Work, in order", step 3. `npm run data` fails until the code is renamed.
+> **Status (2026-12-19): planned and fully decided; steps 2 (types-bg.md) and 3 (code) are done.** To resume, start at "Work, in order", step 4. Yveltal takes Rayquaza's place in Flying's list but is the same card as Dark's, so the game has 148 Mart cards, not 149 (20 at Badge 6, 10 of them legendaries).
 >
 > **Revised 2026-12-19 with the user's answers.** 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types** (user).
 > Later, Dragon becomes its own type modeled on Battlegrounds' Dragons, Electric becomes Murlocs, and Ground becomes a type that is only in this game. Those changes are not in this plan.
@@ -126,7 +126,7 @@ In all: 6 stay dual-type, 4 bosses are replaced or removed, and 58 become one ty
 
 1. ~~**User:** the Pokémon for Palkia's, Koraidon's and Giratina's cards.~~ Done: Suicune, Buzzwole, Pecharunt.
 2. ~~**types-bg.md:** the Types lines, a decision for the lobby rule, the replaced rows, Yveltal in Flying's list in place of Rayquaza, and these rules as a new decision.~~ Done.
-3. **Code:**
+3. ~~**Code:**~~ Done (321 tests pass).
    - Rebuild the data.
    - Change the lobby rule in `inRotation`.
    - Rename the replaced cards throughout.

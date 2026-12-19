@@ -75,7 +75,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Kyogre: 'Your items used in combat trigger two extra times.',
   Greninja: 'Whenever a friendly Water Pokémon attacks, this uses Echoed Voice on it (6 times per combat).',
   'Tapu Fini': 'Debut, Aftermath and Charge: use Muddy Water twice.',
-  Palkia: 'After you play a Water Pokémon, gain +2/+2. Improves by +2/+2 for every 3 items you\'ve used from your hand this game.',
+  Suicune: 'After you play a Water Pokémon, gain +2/+2. Improves by +2/+2 for every 3 items you\'ve used from your hand this game.',
   // Grass
   Bulbasaur: 'After you play another Grass Pokémon, gain +2 HP.',
   Capsakid: 'Debut: Grass Pokémon in the Mart have +2/+2 for the rest of the game.',
@@ -118,7 +118,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Virizion: 'Debut: use 4 Gems on each of your other Pokémon.',
   Annihilape: 'Whenever a friendly Pokémon with Charge attacks, use 6 Gems on each of your Pokémon.',
   Toxicroak: 'Your Gems give three times their stats in combat.',
-  Koraidon: 'Debut and Aftermath: your Gems give an extra +2/+2 for the rest of the game.',
+  Buzzwole: 'Debut and Aftermath: your Gems give an extra +2/+2 for the rest of the game.',
   // Dark (a Shiny's tokens are Shiny)
   Houndour: 'Aftermath: summon two Shiny Zubat.',
   Gastly: 'Taunt. Sturdy.',
@@ -139,7 +139,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Darkrai: 'Aftermath: get 2 Spell Tags.',
   Hoopa: 'Sturdy. Aftermath: summon a Shiny Alolan Rattata.',
   Gengar: 'After a friendly Pokémon comes back through Sturdy, give your right-most Dark Pokémon Atk and HP equal to twice its Atk.',
-  Giratina: 'Whenever you would summon a Pokémon with your board full, give your Pokémon +6/+4 permanently.',
+  Pecharunt: 'Whenever you would summon a Pokémon with your board full, give your Pokémon +6/+4 permanently.',
   Yveltal: 'Charge: give 4 other friendly Pokémon twice this Pokémon\'s Atk.',
   // Flying
   Skarmory: 'Stalwart. Always Shiny, but gives no Present.',
@@ -160,7 +160,6 @@ export const SHINY_TEXT: Record<string, string> = {
   Corviknight: 'Your Feathers trigger three times.',
   Drifblim: 'After you gain ₽ 5 times, get 2 random Mart items.',
   Tornadus: 'After you gain ₽, give your Flying Pokémon +2/+2.',
-  Rayquaza: 'After you Discover a card, give your other Flying Pokémon +4/+4. Improves by +2/+2 for each Shiny Pokémon you\'ve played this game.',
   Braviary: 'After you spend ₽10, get 2 random Feathers.',
   Noivern: 'Whenever you use a Mart item, give your Flying Pokémon +6/+4.',
   // Tokens

@@ -229,7 +229,7 @@ describe('extra stats on Mart items', () => {
   const total = (name: string, extra: [number, number], option: number) => {
     const { g, p } = newGame(3);
     p.badge = 6;
-    const [u] = ['Bulbasaur', 'Palkia', 'Murkrow', 'Machop'].map(n => put(g, p, n)); // One for every item that asks for a type.
+    const [u] = ['Bulbasaur', 'Suicune', 'Murkrow', 'Machop'].map(n => put(g, p, n)); // One for every item that asks for a type.
     u.kw.push('shield'); // Metal Coat.
     p.hand = [{ kind: 'item', item: name, id: 5000 }];
     p.itemBonus = extra;

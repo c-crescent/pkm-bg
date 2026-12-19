@@ -29,7 +29,7 @@ export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 
 /** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
-const PAYOFFS = ['Noibat', 'Rayquaza', 'Noivern', 'Pelipper', 'Tornadus'];
+const PAYOFFS = ['Noibat', 'Noivern', 'Pelipper', 'Tornadus'];
 /** The "econ engine" (user): Flying cards worth having in any build, two together most. */
 export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 
@@ -46,10 +46,10 @@ export const BUILDS: Build[] = [
   // ── Water ──
   { id: 'tide', type: 'Water', core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],
     helpers: ['Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Frogadier', 'Ditto', 'Drampa', 'Quaxwell'] },
-  { id: 'palkia', type: 'Water', core: [['Palkia']], many: ['Palkia'],
+  { id: 'suicune', type: 'Water', core: [['Suicune']], many: ['Suicune'],
     helpers: ['Quaquaval', 'Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
   { id: 'wishiwashi', type: 'Water', core: [['Wishiwashi'], ['Ditto']], many: ['Wishiwashi'],
-    helpers: ['Alomomola', 'Froakie', 'Dusk Ball', 'Palkia', ...WATER_ECONOMY] },
+    helpers: ['Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
   // ── Grass ──
   { id: 'bucks', type: 'Grass', core: [DEERLING, ['Sawsbuck'], ['Petilil']], many: [...DEERLING, 'Sawsbuck'],
     gate: owned => owned.filter(u => [...DEERLING, 'Sawsbuck'].includes(u.card)).length >= 3,
@@ -68,13 +68,13 @@ export const BUILDS: Build[] = [
   { id: 'lucario', type: 'Fighting', core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
     helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Miltank', 'Gurdurr', 'Virizion', 'Expert Belt', 'Drampa', 'Timburr', 'Feraligatr', 'Throh'] },
   // ── Dark ──
-  { id: 'overflow', type: 'Dark', core: [['Giratina'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
+  { id: 'overflow', type: 'Dark', core: [['Pecharunt'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
     helpers: ['Doublade', 'Haunter', 'Hoopa', 'Honedge', 'Houndour', 'Houndoom', 'Houndstone', 'Aegislash', 'Mienshao'] },
   { id: 'attack', type: 'Dark', core: [['Absol'], ['Honchkrow']],
     helpers: ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto',
       'Spiritomb', 'Spinda'] },
   { id: 'eternal', type: 'Dark', core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
-    helpers: ['Ditto', 'Haunter', 'Doublade', 'Giratina'] },
+    helpers: ['Ditto', 'Haunter', 'Doublade', 'Pecharunt'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
   { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
     helpers: ['Drampa', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
@@ -87,7 +87,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
     'Relicanth', 'Alomomola', 'Lapras', 'Delibird', 'Meowth', 'Oranguru'],
   Grass: ['Maractus', 'Tropius'],
   Flying: ['Skarmory', 'Doduo', 'Dodrio', 'Wingull', 'Drifloon'],
-  Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Koraidon', 'Passimian'],
+  Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
 };
 
 /** The stages before a card, nearest first (Darmanitan: Darumaka). */

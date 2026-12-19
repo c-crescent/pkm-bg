@@ -22,26 +22,26 @@ export const DEX: Record<string, number> = {
   Charizard: 6, Larvesta: 636, Volcanion: 721, Volcarona: 637, 'Ho-Oh': 250, Reshiram: 643,
   Froakie: 656, Totodile: 158, Quaxly: 912, Shellder: 90, Wailmer: 320, Frogadier: 657, Croconaw: 159, Quaxwell: 913,
   Relicanth: 369, Feraligatr: 160, Wailord: 321, Delibird: 225, Lapras: 131, Alomomola: 594, Quaquaval: 914, Cloyster: 91,
-  Wishiwashi: 746, Kyogre: 382, Greninja: 658, 'Tapu Fini': 788, Palkia: 484,
+  Wishiwashi: 746, Kyogre: 382, Greninja: 658, 'Tapu Fini': 788, Suicune: 245,
   Bulbasaur: 1, Capsakid: 951, 'Deerling (Summer Form)': 585, 'Deerling (Winter Form)': 585, Sunflora: 192, Ivysaur: 2,
   Ferroseed: 597, Maractus: 556, Kartana: 798, Sawsbuck: 586, Tropius: 357, Petilil: 548, Comfey: 764, Lilligant: 549,
   Zarude: 893, Ferrothorn: 598, Celebi: 251, Venusaur: 3, Shaymin: 492, Ogerpon: 1017,
   Machop: 66, Riolu: 447, Machoke: 67, Timburr: 532, Mienshao: 620, Mankey: 56, Croagunk: 453, Passimian: 766,
   Hawlucha: 701, Machamp: 68, Gurdurr: 533, Lucario: 448, Throh: 538, 'Iron Hands': 992, Conkeldurr: 534, Primeape: 57,
-  Okidogi: 1014, Virizion: 640, Annihilape: 979, Toxicroak: 454, Koraidon: 1007,
+  Okidogi: 1014, Virizion: 640, Annihilape: 979, Toxicroak: 454, Buzzwole: 794,
   Houndour: 228, Gastly: 92, Honedge: 679, Murkrow: 198, 'Alolan Rattata': 10091, Houndoom: 229, Haunter: 93,
   Houndstone: 972, Dhelmise: 781, Doublade: 680, Spiritomb: 442, Rotom: 479, Absol: 359, Marshadow: 802, Aegislash: 681,
-  Honchkrow: 430, Darkrai: 491, Hoopa: 720, Gengar: 94, Giratina: 487, Yveltal: 717,
+  Honchkrow: 430, Darkrai: 491, Hoopa: 720, Gengar: 94, Pecharunt: 1025, Yveltal: 717,
   Skarmory: 227, Doduo: 84, Swablu: 333, Rookidee: 821, Wingull: 278, Corvisquire: 822, Cramorant: 845, Noibat: 714, Drifloon: 425,
   Dodrio: 85, Rufflet: 627, Altaria: 334, Squawkabilly: 931, Flamigo: 973, Pelipper: 279, Bombirdier: 962, Corviknight: 823, Drifblim: 426,
-  Tornadus: 641, Rayquaza: 384, Braviary: 628, Noivern: 715,
+  Tornadus: 641, Braviary: 628, Noivern: 715,
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
 };
 
 /** Legendary, mythical and paradox Pokémon. */
 const LEGENDARY = new Set([
-  'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Palkia', 'Kartana', 'Zarude', 'Celebi',
-  'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Koraidon', 'Marshadow', 'Darkrai', 'Hoopa', 'Giratina', 'Yveltal', 'Tornadus', 'Rayquaza',
+  'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Suicune', 'Kartana', 'Zarude', 'Celebi',
+  'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Pecharunt', 'Yveltal', 'Tornadus',
 ]);
 
 /**

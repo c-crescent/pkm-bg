@@ -6,9 +6,9 @@ export interface Lasting { key: string; name: string; value: string; text: strin
 
 /**
  * Everything that lasts for the rest of the game, from cards and items. What the trainer skill counts is on the skill itself.
- * `uses`: also count the items used, for a player with a Pokémon that grows with them. `shinies`: the same for Shiny Pokémon played (Rayquaza).
+ * `uses`: also count the items used, for a player with a Pokémon that grows with them.
  */
-export function lastingEffects(p: Player, uses = false, shinies = false): Lasting[] {
+export function lastingEffects(p: Player, uses = false): Lasting[] {
   const out: Lasting[] = [];
   const plus = ([a, h]: readonly [number, number]) => `+${a}/+${h}`;
   const stat = (key: string, name: string, b: readonly [number, number] | undefined, text: (v: string) => string, types?: PType[]) => {
@@ -29,14 +29,13 @@ export function lastingEffects(p: Player, uses = false, shinies = false): Lastin
   for (const [t, b] of Object.entries(p.typeBuff) as [PType, [number, number]][]) stat(`type-${t}`, t, b, v => `Your ${t} Pokémon have ${v}, wherever they are.`, [t]);
   stat('grassFx', 'Grass effects', p.grassFx, v => `Your Grass Pokémon's effects that give stats give an extra ${v}.`, ['Grass']);
   for (const [name, b] of Object.entries(p.cardBuff)) stat(`card-${name}`, name, b, v => `Your ${name} have ${v}, wherever they are.`);
-  const { ballers = 0, deepBlues = 0, skillMoney = 0, used = 0, shinyPlayed = 0 } = p.counters;
+  const { ballers = 0, deepBlues = 0, skillMoney = 0, used = 0 } = p.counters;
   if (ballers) out.push({ key: 'ballers', name: 'Deerling, Sawsbuck', value: `+${ballers}`, text: `The Runaway of your Deerling and Sawsbuck gives ${ballers} more of each stat it gives.` });
   if (deepBlues) out.push({ key: 'echoed', name: 'Echoed Voice', value: plus([2 + 2 * deepBlues, 2 + 2 * deepBlues]), text: `Echoed Voice gives ${plus([2 + 2 * deepBlues, 2 + 2 * deepBlues])}.` });
   const heals = p.healing.map(plus);
   if (heals.length) out.push({ key: 'jungle', name: 'Jungle Healing', value: heals.length > 1 ? `×${heals.length}` : heals[0], text: `After each reroll, a random Mart Pokémon gets ${heals.join(', then one gets ')}.` });
   const money = p.maxGoldBonus - skillMoney;
   if (money > 0) out.push({ key: 'money', name: 'Max ₽', value: `+${money}`, text: `Your maximum ₽ is ${money} higher.` });
-  if (shinies && shinyPlayed) out.push({ key: 'shinies', name: 'Shiny played', value: `${shinyPlayed}`, text: `You've played ${shinyPlayed} Shiny Pokémon.` });
   if (uses) out.push({ key: 'used', name: 'Items used', value: `${used}`, text: `You've used ${used} item${used === 1 ? '' : 's'} from your hand.` });
   return out;
 }
