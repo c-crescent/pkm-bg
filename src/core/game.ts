@@ -594,7 +594,8 @@ export class Game {
   trialSide(p: Player): CombatSide {
     const s = this.side(p);
     const copy = (u: Unit): Unit => ({ ...u, kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done }, temp: { ...u.temp, kw: [...u.temp.kw] }, copies: {} });
-    return { ...s, units: p.board.map(copy), owner: null, counters: { ...p.counters }, turn: { ...p.turn } };
+    // The hand's Pokémon are read in combat (Shinx, Luxio, Xurkitree…), so the trial has its own copies.
+    return { ...s, units: p.board.map(copy), owner: null, hand: p.hand.map(h => (h.kind === 'unit' ? { ...h, unit: copy(h.unit) } : h)), counters: { ...p.counters }, turn: { ...p.turn } };
   }
 
   side(p: Player): CombatSide {
@@ -620,7 +621,7 @@ export class Game {
       // Nothing evolves until the fight is over: the copies could be in it.
       addCard: n => { this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, n) }); },
       addMove: n => { this.addToHand(p, { kind: 'move', from: n, m: 1, id: this.newId() }); },
-      randomItem: (n, stats) => this.randomItem(p, n, stats),
+      randomItem: (n, stats, badge) => this.randomItem(p, n, stats, badge),
       randomPokemon: f => this.randomPokemon(p, f),
       lobby: () => this.lobbyCards(),
     };
@@ -897,19 +898,32 @@ export class Game {
     this.returnCopies(u);
     p.stats.sells++;
     if (p.skill === 'Lusamine') { this.passive(p, 'Lusamine'); this.bankGold(p, 1); this.log(p, 'Paradise Reserve: ₽1 more next turn'); }
+    if (p.skill === 'Elesa') {
+      p.counters.highway = (p.counters.highway ?? 0) + 1;
+      if (!this.highway(p)) {
+        this.passive(p, 'Elesa');
+        const name = this.randomPokemon(p, 'Electric');
+        if (name) this.log(p, `Highway Star: got ${name}`);
+      }
+    }
   }
+
+  /** Elesa's Highway Star: Pokémon sold toward the next random Electric Pokémon. Every sale counts, an item's too. */
+  highway(p: Player): number { return (p.counters.highway ?? 0) % RULES.highwaySells; }
 
   /** A Pokémon's Activate: what it costs, and why it can't be used now, if it can't. Null if it has none. */
   activateInfo(p: Player, u: Unit): { cost: number; usable: boolean; reason?: string } | null {
     const fx = CARD_FX[u.card];
     if (!fx?.activate) return null;
     const cost = fx.activateCost ?? 0;
-    const reason = !p.board.includes(u) ? 'Not on your field' : p.turn[`activated${u.uid}`] ? 'Already used this turn' : p.gold < cost ? 'Not enough ₽' : undefined;
+    const probe = this.ctx(p, u, 1);
+    const reason = !p.board.includes(u) ? 'Not on your field' : p.turn[`activated${u.uid}`] ? 'Already used this turn' : p.gold < cost ? 'Not enough ₽'
+      : fx.activateTarget && !p.board.some(x => fx.activateTarget!(probe, x)) ? 'No Electric Pokémon with a Debut' : undefined;
     return { cost, usable: !reason, reason };
   }
 
-  /** Activate (₽n): the player uses a Pokémon's ability, once a turn. */
-  activate(pid: number, uid: number): Result {
+  /** Activate (₽n): the player uses a Pokémon's ability, once a turn. `target`: the friendly Pokémon picked, if it asks for one (Audino); else a random valid one. */
+  activate(pid: number, uid: number, target?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const u = this.findUnit(p, uid), info = u && this.activateInfo(p, u);
     if (!u || !info) return fail('Nothing to Activate');
@@ -917,7 +931,8 @@ export class Game {
     p.turn[`activated${uid}`] = 1;
     this.spend(p, info.cost);
     this.log(p, `Activated ${u.card}`);
-    this.runTrigger(p, u, 'activate');
+    this.args = { target };
+    try { this.runTrigger(p, u, 'activate'); } finally { this.args = {}; }
     this.checkEvolutions(p);
     return ok;
   }
@@ -1000,6 +1015,7 @@ export class Game {
         if (!s) return fail('No such Mart Pokémon');
         p.hand.splice(handIdx, 1);
         this.withMart(s, u => this.cast(p, 1, () => this.useGem(p, u)));
+        this.emit(p, { type: 'played', badge: 0 });
         return ok;
       }
       const t = this.findUnit(p, args.target) ?? this.rng.pick(p.board);
@@ -1008,6 +1024,7 @@ export class Game {
       const times = this.castTimes(p, t);
       this.cast(p, times, () => this.useGem(p, t));
       this.castOn(p, t, times);
+      this.emit(p, { type: 'played', badge: 0 });
       return ok;
     }
     if (h.kind === 'move') return this.useMove(p, handIdx, args);
@@ -1022,6 +1039,7 @@ export class Game {
     p.hand.splice(handIdx, 1);
     this.log(p, `Opened a Badge ${h.badge} Present`);
     this.pushDiscover(p, options, `Present: Discover a Badge ${h.badge} Pokémon`);
+    this.emit(p, { type: 'played', badge: h.badge });
     return ok;
   }
 
@@ -1067,6 +1085,7 @@ export class Game {
     // Spell Tag: a Pokémon it found is knocked out if you play it the turn you got it.
     if (u.prog.doomed === this.turn && p.board.includes(u)) { delete u.prog.doomed; this.knockOut(p, u); }
     this.emit(p, { type: 'play', unit: u });
+    this.emit(p, { type: 'played', badge: card(u.card).badge, uid: u.uid });
     if (p.skill === 'Erika' && isType(u.card, 'Grass')) {
       p.counters.grassPlayed = (p.counters.grassPlayed ?? 0) + 1;
       if (!this.overgrowth(p) && p.badge < 6) {
@@ -1142,6 +1161,7 @@ export class Game {
     p.turn.moves = (p.turn.moves ?? 0) + 1;
     this.castOn(p, t, times);
     for (let i = 0; i < times && p.alive; i++) this.emit(p, { type: 'moveUsed' });
+    this.emit(p, { type: 'played', badge: 0 });
     this.checkEvolutions(p);
     return ok;
   }
@@ -1159,6 +1179,7 @@ export class Game {
   /** An item left the hand for its effect. Evolution items count too. */
   private noteItem(p: Player, target?: Unit, times = 1) {
     p.turn.items = (p.turn.items ?? 0) + 1;
+    p.turn.martUsed = (p.turn.martUsed ?? 0) + times; // Raikou counts every use, Corviknight's repeats too.
     this.castOn(p, target, times);
     for (let i = 0; i < times && p.alive; i++) this.emit(p, { type: 'itemUsed' });
   }
@@ -1180,13 +1201,15 @@ export class Game {
   }
 
   /** Mart items the player could find: not the ones only Pokémon give, at their badge or lower (exactly it with `exact`), neutral or gated to a type in the lobby. */
-  martItems(p: Player, stats = false, exact = false): string[] {
-    return ITEMS.filter(i => (i.kind === 'Neutral' || i.kind === 'Type') && (exact ? i.badge === p.badge : i.badge <= p.badge)
+  martItems(p: Player, stats = false, exact: boolean | number = false): string[] {
+    const at = exact === true ? p.badge : exact;
+    return ITEMS.filter(i => (i.kind === 'Neutral' || i.kind === 'Type') && (at !== false ? i.badge === at : i.badge <= p.badge)
       && (!i.type || this.rotation.includes(i.type)) && (!stats || ITEM_FX[i.name]?.stats)).map(i => i.name);
   }
 
-  randomItem(p: Player, n: number, stats = false) {
-    const pool = this.martItems(p, stats);
+  /** `badge`: only items of exactly this badge. */
+  randomItem(p: Player, n: number, stats = false, badge?: number) {
+    const pool = this.martItems(p, stats, badge ?? false);
     for (let i = 0; i < n && pool.length; i++) this.addToHand(p, { kind: 'item', item: this.rng.pick(pool)!, id: this.newId() });
   }
 
@@ -1290,6 +1313,7 @@ export class Game {
     }
     if (p.alive) this.noteItem(p, target, times);
     if (!p.alive) return ok;
+    this.emit(p, { type: 'played', badge: item(h.item).badge });
     this.checkEvolutions(p);
     return ok;
   }
@@ -1378,8 +1402,8 @@ export class Game {
         }
         break;
       }
-      case 'Soft Sand': {
-        const n = c.randomPokemon({ types: ['Ground'] });
+      case 'Electric Memory': {
+        const n = c.randomPokemon({ types: ['Electric'] });
         if (n) this.addToHand(p, { kind: 'unit', unit: (this.pool[n] ?? 0) > 0 ? this.freshUnit(p, n) : this.newUnit(n) });
         break;
       }
@@ -1743,14 +1767,16 @@ export class Game {
   }
 
   // ───────────────────────── Discover ─────────────────────────
-  discoverOptions(f: Filter, n = 3): string[] {
-    const cands = SHOP_CARDS.filter(c => (this.pool[c.name] ?? 0) > 0
+  discoverOptions(f: Filter, n = 3): string[] { return this.rng.sample(this.discoverCands(f), n); }
+
+  /** Every card a Discover with this filter could offer. Draws nothing from the rng, so the UI may ask it at any time. */
+  discoverCands(f: Filter): string[] {
+    return SHOP_CARDS.filter(c => (this.pool[c.name] ?? 0) > 0
       && (f.badge === undefined || c.badge === f.badge)
       && (f.maxBadge === undefined || c.badge <= f.maxBadge)
       && (f.types === undefined || f.types.some(t => c.types.includes(t)))
       && (f.names === undefined || f.names.includes(c.name))
       && !f.not?.includes(c.name)).map(c => c.name);
-    return this.rng.sample(cands, n);
   }
 
   /** With `then`, the choice goes to it instead of the hand. `after` hears of it once it is in the hand. */
@@ -1940,16 +1966,19 @@ export class Game {
 
   /** Rare Candy (GDD §8.4): default branch, no Present. */
   // ───────────────────────── trainer skills ─────────────────────────
-  skillInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; needsSlot?: boolean; reason?: string } {
+  skillInfo(p: Player): { usable: boolean; cost: number; needsTarget: boolean; needsDiscard?: boolean; needsSlot?: boolean; /** The slot must be a Mart Pokémon (Iono). */ pokemonOnly?: boolean; reason?: string } {
     const t = trainer(p.skill);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
-    const needsSlot = p.skill === 'Mela';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili'].includes(p.skill);
+    const needsSlot = p.skill === 'Mela' || p.skill === 'Iono';
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono'].includes(p.skill);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
     else if (p.skill === 'Kahili' && this.turn < RULES.onTargetTurn) reason = `Opens on turn ${RULES.onTargetTurn}`;
+    else if (p.skill === 'Iono' && this.turn < RULES.streamerTurn) reason = `Opens on turn ${RULES.streamerTurn}`;
+    else if (p.skill === 'Iono' && !p.shop.some(Boolean)) reason = 'No Pokémon in the Mart';
+    else if (p.skill === 'Iono' && !this.discoverCands({ types: ['Electric'], maxBadge: p.badge }).length) reason = 'No Electric Pokémon left to Discover';
     else if (p.skill === 'Sada' && !this.paradoxOptions(p).length) reason = 'No Pokémon fainted last combat';
     else if (p.skill === 'Briar' && !this.wagerFights(p).length) reason = 'No other fight to bet on';
     else if (p.skill === 'Briar' && p.wager) reason = 'Already bet this turn';
@@ -1959,11 +1988,11 @@ export class Game {
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
     else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
-    else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
+    else if (needsSlot && p.skill === 'Mela' && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
-    return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, needsSlot, reason };
+    return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono', reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
@@ -2012,6 +2041,25 @@ export class Game {
     this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
   }
 
+  /**
+   * Iono's Electric Streamer: a Mart Pokémon (by slot id, else a random one) is replaced by the Electric Pokémon
+   * the player Discovers; the one it replaces goes back to the pool.
+   */
+  private streamer(p: Player, slotId?: number) {
+    const slots = p.shop.filter((s): s is ShopSlot => !!s);
+    const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots);
+    if (!s) return;
+    const options = this.discoverOptions({ types: ['Electric'], maxBadge: p.badge });
+    this.pushDiscover(p, options, `Electric Streamer: Discover an Electric Pokémon to replace ${s.card}`, undefined, name => {
+      const i = p.shop.indexOf(s);
+      if (i < 0 || (this.pool[name] ?? 0) <= 0) return;
+      this.pool[s.card]++;
+      this.pool[name]--;
+      p.shop[i] = { ...this.shopSlot(p, name), frozen: s.frozen };
+      this.log(p, `Electric Streamer: ${s.card} became ${name}`);
+    });
+  }
+
   useSkill(pid: number, targetUid?: number, discardIdx?: number, slotId?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const info = this.skillInfo(p);
@@ -2030,6 +2078,7 @@ export class Game {
       case 'Nemona': this.copycat(p); break;
       case 'Mela': this.starfire(p, slotId); break;
       case 'Kahili': this.addToHand(p, { kind: 'item', item: this.rng.pick(FEATHERS)!, id: this.newId() }); break;
+      case 'Iono': this.streamer(p, slotId); break;
       case 'Sada': {
         const options = this.rng.sample(this.paradoxOptions(p), 3);
         this.pushDiscover(p, options, 'Paradox Rift: Discover a plain copy of a Pokémon that fainted last combat', undefined,
@@ -2090,6 +2139,22 @@ export class Game {
     }
   }
 
+  /**
+   * Runs a trigger the player isn't there to answer (Electivire's Rest: the turn is over): any target is picked at random,
+   * and every choice it opens (a Discover, a Pokémon in the hand) is made at random too, from the same seeded dice.
+   */
+  triggerAtRandom(p: Player, u: Unit, kind: TriggerKind) {
+    if (!p.board.includes(u)) return;
+    const from = p.pending.length, args = this.args;
+    this.args = {};
+    try { this.runTrigger(p, u, kind); } finally { this.args = args; }
+    while (p.pending.length > from) {
+      const [pd] = p.pending.splice(from, 1);
+      if (pd.kind === 'incinerate') pd.resolve(null);
+      else if (pd.options.length) pd.resolve?.(this.rng.int(pd.options.length));
+    }
+  }
+
   emit(p: Player, ev: GameEvent) {
     for (const u of [...p.board]) {
       if (!p.board.includes(u) || !p.alive) continue;
@@ -2121,6 +2186,16 @@ export class Game {
           }
         }
       }
+    }
+    this.emitToHand(p, ev);
+  }
+
+  /** Pokémon in the hand react too (Zeraora), but not Boxed ones. */
+  private emitToHand(p: Player, ev: GameEvent) {
+    for (const u of this.readyUnits(p)) {
+      if (!p.alive) return;
+      const h = CARD_FX[u.card]?.hand?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
+      if (h && this.readyUnits(p).includes(u)) h(this.ctx(p, u, u.shiny ? 2 : 1), ev);
     }
   }
 
@@ -2189,7 +2264,7 @@ export class Game {
       addItem: n => { g.addToHand(p, { kind: 'item', item: n, id: g.newId() }); },
       addCard: n => g.addCard(p, n),
       addMove: n => { g.addToHand(p, { kind: 'move', from: n, m: 1, id: g.newId() }); },
-      randomItem: (n, stats) => g.randomItem(p, n, stats),
+      randomItem: (n, stats, badge) => g.randomItem(p, n, stats, badge),
       randomPokemon: f => { const n = g.randomPokemon(p, f); g.checkEvolutions(p); return n; },
       lobbyCards: () => g.lobbyCards(),
       attackNow: () => {},
@@ -2198,6 +2273,10 @@ export class Game {
       destroyKiller: () => {},
       summon: (name, o) => g.summon(p, self, name, o),
       trigger: (u, kind) => { if (u) g.runTrigger(p, u as Unit, kind); },
+      triggerAtRandom: (u, kind) => { if (u) g.triggerAtRandom(p, u as Unit, kind); },
+      hand: () => g.readyUnits(p),
+      buffHand: (u, a, h) => { const x = g.readyUnits(p).find(y => y.uid === u?.uid); if (x) g.buffUnit(p, x, a, h); },
+      summonFromHand: () => undefined,
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as Unit).taught ?? [], kind),
       extra: kind => g.extraTimes(p, kind),
       progress: (u, key, d) => { const x = u as Unit; x.prog[key] = (x.prog[key] ?? 0) + d; return x.prog[key]; },

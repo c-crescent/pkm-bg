@@ -28,8 +28,9 @@ function poolTotal(g: Game): number {
   return n;
 }
 
-/** The pool of the tests' lobby, which has no Flying. */
-const LOBBY_CARDS = SHOP_CARDS.filter(c => c.lobby !== 'Flying' && (c.types as string[]).some(t => t === 'Normal' || (t !== 'Flying' && (LOBBY_POOL as string[]).includes(t))));
+/** The pool of the tests' lobby, which has no Flying or Electric. */
+const OUT = ['Flying', 'Electric'];
+const LOBBY_CARDS = SHOP_CARDS.filter(c => !OUT.includes(c.lobby ?? '') && (c.types as string[]).some(t => t === 'Normal' || (!OUT.includes(t) && (LOBBY_POOL as string[]).includes(t))));
 const INITIAL = LOBBY_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);
 
 describe('setup and economy (GDD §3)', () => {
@@ -1876,10 +1877,10 @@ describe('for Flying', () => {
     expect(seen).toEqual([1, 1, 2, 2]);
   }));
   const flying = () => { const x = newGame(1, 'Cynthia', ['Fire', 'Water', 'Grass', 'Dark', 'Flying']); x.p.gold = 30; return x; };
-  it('a lobby draws 5 of the 6 types', () => {
+  it('a lobby draws 5 of the 7 types', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 30; seed++) { const r = new Game({ seed, humans: 1 }).rotation; expect(new Set(r).size).toBe(5); r.forEach(t => seen.add(t)); }
-    expect(seen.size).toBe(6);
+    expect(seen.size).toBe(7);
   });
   it('Skarmory is always Shiny at 2/2, and three of them do not evolve', () => {
     const { g, p } = flying();

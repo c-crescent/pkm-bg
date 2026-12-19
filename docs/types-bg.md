@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.4.0 (2026-12-20).** Built: Normal, Fire, Water, Grass, Fighting, Dark and Flying, 148 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.5 (2026-12-20).** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying and Electric, 170 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -47,7 +47,7 @@ The game's names for Battlegrounds mechanics:
 | Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | 0.8 |
 | Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
 | Ground | None: only in this game | – | – | To be designed | 0.10 |
-| Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | 0.5 ([plan](electric-plans.md)) |
+| Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | Built |
 | Dragon | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells | 0.7 |
 | Normal | Neutral | 88 | Every mechanic, in small doses | Trigger doublers, generic payoffs, and cards that feed each tribe | Built |
 
@@ -71,7 +71,7 @@ The game's names for Battlegrounds mechanics:
 
 ## Normal (neutral minions)
 
-24 cards at 2-3-4-7-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+25 cards at 2-3-4-8-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino at Badge 4, user, 2026-12-20). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -90,6 +90,7 @@ The game's names for Battlegrounds mechanics:
 | 4 | Miltank | 3/4 | Taunt. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
 | 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
 | 4 | Squawkabilly | 1/1 | Runaway: refresh the Mart with Flying Pokémon, then take a random one. | Coast Guard (T5 4/4, legacy), at 1/1 (user). Only when Flying is in the lobby |
+| 4 | Audino | 5/5 | Activate (₽0): trigger a friendly Electric Pokémon's Debut. | Kelp Keeper (T4, 5/5, legacy), at ₽0 and for Electric Debuts only (user). Only when Electric is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -100,7 +101,7 @@ The game's names for Battlegrounds mechanics:
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | Archaedas (T6) |
 
-**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve.
+**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino included).
 
 **Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type. Squawkabilly still appears only with Flying in the lobby.
 
@@ -115,10 +116,11 @@ The game's names for Battlegrounds mechanics:
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, TMs, Gems, Poké Dolls and the rest.
 - **Oranguru repeats the reactions too** (user, 2026-12-19): whatever happens after you use the card, such as Charizard, Ho-Oh, Lilligant and Feraligatr, triggers as many times as the card does. Oranguru means "cast twice", so each time also counts for Water's count (Quaxly's TM, Wishiwashi and Suicune). Only on a friendly Pokémon: a card used on one in the Mart is cast once (user). No item is left out (user): Rare Candy's second cast is on the Pokémon it became, while Leftovers, Shiny Charm and Baton Pass have nothing left to do the second time but still count and set off reactions.
 - **Squawkabilly** refreshes the Mart's Pokémon and leaves its items, as Poké Flute does. The one it takes is random, and its slot stays empty. With a full hand it takes nothing. A Shiny takes 2.
+- **Audino** is Electric's support card. Its Activate is ₽0 and works once per turn, and again when Audino becomes Shiny (as in Flying). The player picks the Electric Pokémon on their field and answers its Debut as if it had just been played; only an Electric Pokémon with a Debut can be picked, and with none there is nothing to Activate. A Shiny Audino triggers that Debut twice. Drampa doubles it like any Debut.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
-- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the six built types have theirs. Stats copy the originals from their own tiers.
+- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the seven built types have theirs. Stats copy the originals from their own tiers.
 
 ## Fire (Demons)
 
@@ -385,3 +387,55 @@ How they work:
 - **Flamigo** counts every Flying Pokémon that reaches your bench while it is on your field: bought, found, given, or evolved.
 - **"Improves"**: Altaria's +2 HP grows by 1 for each ₽1 spent this turn. The Battlegrounds cards don't print the step. Shiny doubles the whole amount.
 - **Wingull's** HP is permanent even when the Atk is only for a turn. In a fight, the HP lasts as long as the Atk does.
+
+## Electric (Murlocs)
+
+21 cards at 2-3-4-5-4-3 (user, 2026-12-20): the user picked the Battlegrounds cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Ambitious Recruit takes Captain Cookie's slot, so Flying's list doesn't change. The plan, builds and mapping are in [electric-plans.md](electric-plans.md).
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Elekid | 2/2 | Debut: gain a random combat keyword. | Bubble Gunner (T1) |
+| 1 | Shinx | 3/3 | Prankster: if this is in your hand, summon a copy of it. | Flighty Scout (T1) |
+| 2 | Pichu | 2/2 | Runaway: get a random Electric Pokémon. | Tad (T2) |
+| 2 | Tadbulb | 3/3 | Runaway: your Mart items give an extra +1/+1 for the rest of the game. | Shoalfin Mystic (T2) |
+| 2 | Mareep | 2/3 | Debut: give your other Electric Pokémon +2 HP. | Coldlight Seer (T2, legacy) |
+| 3 | Pincurchin | 5/2 | Aftermath: summon the Electric Pokémon with the most HP from your hand, for this combat only. | Bassgill (T3, legacy) |
+| 3 | Luxio | 4/5 | Once you have room each combat, summon the Electric Pokémon with the most Atk from your hand, for this combat only. | Diremuck Forager (T3) |
+| 3 | Morpeko | 3/3 | Taunt. Debut and Aftermath: get a Big Malasada. | Gormling Gourmet (T3) |
+| 3 | Yamper | 1/1 | Debut and Aftermath: get a random Badge 1 Mart item. | Coldlight Diver (T3, legacy) |
+| 4 | Zeraora | 6/6 | While this is in your hand, after you play an Electric Pokémon, gain +6/+6. | Bream Counter (T4) |
+| 4 | Electabuzz | 4/4 | Rest: gain +2/+2 and a random combat keyword. | Apprentice of Sefin (T4) |
+| 4 | Pikachu | 3/2 | Debut and Aftermath: get a Cell Battery. | Deepwater Chieftain (T4) |
+| 4 | Raikou | 6/6 | Debut: give a Pokémon in your hand +6/+6. Improves by +4/+4 for each Mart item you've used this turn. | Ambitious Recruit (T4) |
+| 4 | Flaaffy | 3/7 | Whenever you use an item on this, give the left-most Pokémon in your hand +9/+9. | Twilight Tidehunter (T4, legacy) |
+| 5 | Bellibolt | 4/6 | After you play 3 Pokémon, get a random Badge 3 Mart item. | Gorloc Gardener (T5) |
+| 5 | Luxray | 4/5 | Stalwart. Prankster: gain the Atk of the Pokémon in your hand with the most Atk. | Costume Enthusiast (T5) |
+| 5 | Boltund | 3/2 | Debut: if you have another Electric Pokémon, Discover an Electric Pokémon. | Primalfin Lookout (T5) |
+| 5 | Raichu | 5/3 | Debut: give your other Pokémon +3/+2. Repeat for each different combat keyword on your field. | Hackerfin (T5) |
+| 6 | Xurkitree | 6/6 | Prankster: gain the Atk and HP of all the Pokémon in your hand. | Choral Mrrrglr (T6) |
+| 6 | Electivire | 8/5 | Rest: trigger the Debuts of adjacent Pokémon. | Young Murk-Eye (T6) |
+| 6 | Ampharos | 3/7 | After you play a card of Badge 3 or lower, give your Electric Pokémon +4/+4. | Primitive Painter (T6) |
+
+**Lines:** Elekid → Electabuzz → Electivire; Shinx → Luxio → Luxray; Pichu → Pikachu → Raichu; Mareep → Flaaffy → Ampharos; Tadbulb → Bellibolt; Yamper → Boltund. The rest don't evolve. Xurkitree is Electric's boss, and Raikou and Zeraora are legendary and mythical too.
+
+**Types:** All are Electric only. Morpeko's Dark half is left out because its original is only a Murloc (rule 10 above).
+
+**Rules** (user, 2026-12-20, and the engine's readings):
+1. **Random combat keyword** (Elekid, Electabuzz): one of Stalwart, Sturdy, Toxic, Double Hit, Taunt or Resilient, never Spread, and one the Pokémon doesn't already have. A Pokémon with all six gets nothing. Gained on your turn, it is permanent. A Shiny gains 2.
+2. **What the hand counts for.** A card "in your hand" is a Pokémon you can play: **Boxed Pokémon don't count, and are never summoned or buffed**. Ghosts have no hand, so their hand effects do nothing.
+3. **Reading the hand in combat** (Xurkitree, Luxray): all the Pokémon in your hand, Xurkitree the summed Atk and HP, Luxray the highest Atk, for that combat only like other Prankster gains. A Shiny gains twice that.
+4. **Summoning from the hand** (Shinx, Pincurchin, Luxio): the summoned Pokémon is a copy with the hand card's current Atk, HP and keywords; **the real card never leaves the hand and is never changed by the fight**. It is placed at the right end of the field, and needs room (with none, the card stays and it counts as a summon with a full field, for Doublade and Pecharunt). With nothing to summon, nothing happens.
+   - **Shinx** summons a copy of itself from the hand at the start of combat, after the Pranksters on the field (a Shiny summons one copy with double its stats, as golden Flighty Scout does). The original stays in hand, and Shinx's copies don't use the hand card up for Pincurchin and Luxio.
+   - **Pincurchin and Luxio** each summon the Electric Pokémon with the most HP (Pincurchin) or Atk (Luxio) from the hand, the left-most on a tie. **One hand card can't be summoned twice in a combat by these two.** **Luxio acts once per combat**, the first time its field has room, as Zinnia's Dragon Ascent does (a Shiny Luxio summons 2).
+5. **Zeraora** grows only while it is in the hand, permanently, for each Electric Pokémon you play. Playing Zeraora itself doesn't count (another Zeraora in hand does). A Boxed Zeraora doesn't grow.
+6. **Flaaffy** counts the items you use on it from your hand, as Feraligatr does: Mart items, TMs and Gems you use on it, and nothing a Pokémon's effect uses. "The left-most Pokémon in your hand" skips items and Boxed Pokémon.
+7. **Raikou:** you choose the Pokémon in your hand (Boxed ones can't be). The base is +6/+6 and each Mart item you've used this turn adds another +4/+4: none gives +6/+6, 1 gives +10/+10, 2 gives +14/+14. Battlegrounds doesn't print the step; the user set +4/+4. A Shiny doubles the whole amount. With no Pokémon in hand, nothing happens. What it gives is permanent, and the Pokémon keeps it when it is played.
+8. **Bellibolt:** any Pokémon you play counts, but not Bellibolt itself. It repeats every 3. The item is a random Badge 3 Mart item among the lobby's items.
+9. **Ampharos:** it reacts after you play a Pokémon, or use an item from your hand, whose Badge is 3 or lower. **Gems and TMs always count**, a Present counts by its own Badge (one above yours when you earned it), and a Mart item by its Badge. Ampharos's own play doesn't count. A Magnet Pull merge isn't a play, as today.
+10. **Raichu** counts the combat keywords on your whole field, all seven, Raichu itself included (as Big Malasada does). It gives +3/+2 once, and once more for each different keyword.
+11. **Boltund** needs another Electric Pokémon on your field when it is played.
+12. **Pikachu** gives Cell Battery. **Morpeko** gives Big Malasada. **Yamper** gives any random Badge 1 Mart item. An Aftermath in combat gives its items to the owner, as Drifloon does.
+13. **Electivire** triggers, one after the other, the Debut of the Pokémon on its **left** and then the one on its **right**, by their position on the field when its Rest triggers (**"adjacent" is exactly the next place on each side, with nothing random about it**; at the end of a row there is one neighbour). Each works as if the card had just been played, and it is a Rest, so the turn is over and nothing waits on you:
+    - A Debut that needs a target picks a random valid one (Raikou: a random Pokémon in your hand, Boxed ones left out). A Debut that Discovers takes a random one of the options it would have offered (Boltund). Both use the game's seeded dice, so a replay matches. Rest never pauses for a choice.
+    - Choose One isn't a Debut. A neighbour with no Debut does nothing. Drampa doubles these Debuts, and Castform repeats Electivire's Rest. A Shiny Electivire triggers each Debut twice.
+14. **Audino** (Normal, Badge 4) works during your turn, so you choose, as you do when you play the card: the Electric Pokémon on your field whose Debut it triggers, and any target or Discover that Debut asks for (Raikou's Pokémon in hand, Boltund's Discover). The engine picks a random valid target when none is given.

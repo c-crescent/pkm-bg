@@ -24,7 +24,7 @@ type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 type Step = 'discard' | 'target' | 'shop' | 'mart';
 interface Flow {
   /** `pending` is a question a Pokémon on the board asks: what to Incinerate. */
-  kind: 'unit' | 'item' | 'gem' | 'skill' | 'pending';
+  kind: 'unit' | 'item' | 'gem' | 'skill' | 'pending' | 'activate';
   handIdx: number;
   /** The Pokémon whose effect is being aimed. One being played already stands on the board. */
   source?: number;
@@ -36,6 +36,8 @@ interface Flow {
   optional?: string;
   /** The target can also be a Mart Pokémon ("a Pokémon" items, Gems and aimed TMs). */
   mart?: (s: ShopSlot) => boolean;
+  /** A Mart step takes only a Pokémon, not an item (Iono). */
+  pokemonOnly?: boolean;
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
@@ -444,7 +446,10 @@ function detailBody(d: Detail): HTMLElement {
 /** The Pokémon with this uid, wherever the player can see it, and the place it has there. */
 function whereIs(uid: number | undefined): { name: string; shiny: boolean; at: Landing } | null {
   const u = me().board.find(x => x.uid === uid), s = me().shop.find(x => x && x.uid !== undefined && x.uid === uid);
-  return uid === undefined ? null : u ? { name: u.card, shiny: u.shiny, at: u.uid } : s ? { name: s.card, shiny: alwaysShiny(s.card), at: `slot-${s.id}` } : null;
+  // A Pokémon in the hand (Raikou's choice): it is found by its card.
+  const hc = me().hand.find(x => x.kind === 'unit' && x.unit.uid === uid);
+  return uid === undefined ? null : u ? { name: u.card, shiny: u.shiny, at: u.uid } : s ? { name: s.card, shiny: alwaysShiny(s.card), at: `slot-${s.id}` }
+    : hc?.kind === 'unit' ? { name: hc.unit.card, shiny: hc.unit.shiny, at: hc } : null;
 }
 
 const RELOAD = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#10131c" stroke-width="12"/><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#7fd4ff" stroke-width="6.5"/></g></svg>';
@@ -1881,6 +1886,7 @@ function runFlow(f: Flow) {
 function finishFlow(f: Flow) {
   ui.flow = null;
   if (f.kind === 'skill') return act(take(['skill', f.args.target ?? null, f.args.discard ?? null, f.args.mart ?? null]));
+  if (f.kind === 'activate') return act(take(['activate', f.source!, f.args.target ?? null]));
   const hc = me().hand[f.handIdx];
   const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
   const before = new Set(me().board.map(u => u.uid));
@@ -1942,7 +1948,7 @@ function flowBanner(): HTMLElement | null {
   if (!f) return null;
   const step = f.steps[0];
   const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: choose a card on your bench to discard.`
-    : step === 'mart' ? `${f.label}: choose a card in the Mart.`
+    : step === 'mart' ? `${f.label}: choose a ${f.pokemonOnly ? 'Pokémon' : 'card'} in the Mart.`
     : `${f.label}: choose a Pokémon on your field${f.mart ? ' or in the Mart' : ''}.`;
   return h('div', { class: `flow-banner ${step === 'shop' ? 'low' : ''}` }, text,
     step === 'shop' ? h('button', { onclick: () => flowPick('shop', null) }, 'Best one for me') : null,
@@ -2671,7 +2677,7 @@ function recruitScreen() {
   const useSkill = () => {
     if (!skill || !usable) return;
     if (pinfo.needsDiscard) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['discard'], label: skill.skill, valid: () => false });
-    if (pinfo.needsSlot) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['mart'], label: skill.skill, valid: () => false });
+    if (pinfo.needsSlot) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['mart'], label: skill.skill, valid: () => false, pokemonOnly: pinfo.pokemonOnly });
     if (!pinfo.needsTarget) return act(take(['skill', null, null, null]));
     const valid = (u: Unit) => game.canTarget(p, u);
     runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['target'], label: skill.skill, valid });
@@ -2687,6 +2693,7 @@ function recruitScreen() {
 
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
+    : p.skill === 'Elesa' ? `${game.highway(p)}/${RULES.highwaySells}`
     : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
     skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth, locked: skillLock(p) !== null }),
@@ -2713,7 +2720,7 @@ function recruitScreen() {
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
       items.map((s, i) => s
-        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${step === 'mart' ? 'pickable' : step ? 'dim' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })), onclick: () => { if (step === 'mart') flowPick('mart', s.id); } }, undefined, game.itemBuysWithRecoil(s.item) ? -item(s.item).cost : game.itemCost(p, s.item))
+        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${step === 'mart' && !f?.pokemonOnly ? 'pickable' : step ? 'dim' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })), onclick: () => { if (step === 'mart' && !f?.pokemonOnly) flowPick('mart', s.id); } }, undefined, game.itemBuysWithRecoil(s.item) ? -item(s.item).cost : game.itemCost(p, s.item))
         : unfilled ? h('div', { class: 'card empty item' }) : null),
     ));
 
@@ -2734,7 +2741,9 @@ function recruitScreen() {
     };
     // Activate: a button on the card; on a touch screen, in its details.
     const ability = game.activateInfo(p, u), canUse = !!ability?.usable && !locked && !step;
-    const use = () => act(take(['activate', u.uid]));
+    // Audino asks which Electric Pokémon's Debut to trigger.
+    const aim = CARD_FX[u.card]?.activateTarget;
+    const use = () => (aim ? runFlow({ kind: 'activate', handIdx: -1, source: u.uid, args: {}, steps: ['target'], label: u.card, valid: x => aim(game.ctx(p, u, 1), x) }) : act(take(['activate', u.uid])));
     const button = ability ? h('button', { class: 'activate', disabled: !canUse, title: ability.reason, onpointerdown: (e: Event) => { if (!pointer.touch) e.stopPropagation(); }, onclick: use }, 'Activate', coin(ability.cost)) : undefined;
     boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`,
       canUse ? [{ label: 'Activate', run: use, main: true }] : undefined, undefined, false, button));

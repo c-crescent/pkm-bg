@@ -84,7 +84,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **MVP pool: 9 trainers.** Iono and Rika are benched until their type arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
+- **MVP pool: 9 trainers.** Rika is benched until her type arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
   - **9 type slots**, one per consolidated type (a Gym Leader or Elite Four member who fits)
   - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover skills
 - **Skill mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
@@ -108,7 +108,6 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random TM (from a Pokémon at your badge or lower). | 16 |
 | **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 15 |
 | **Gardenia** (Grass) | Passive | *Solar Power* | Every time you buy 10 cards (Pokémon and items), get an Ogerpon. | 13 |
-| **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less. | 9 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 10 |
 | **Maylene** (Fighting) | Active · 1g | *Bulk Up* | Get 2 Gems. Twice per turn. | 18 |
 | **Bea** (Fighting) | Active · 1g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower). | 10 |
@@ -117,6 +116,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 8 |
 | **Skyla** (Flying) | Passive | *Skyliner* | After you buy a Flying Pokémon, gain ₽1. | 14 |
 | **Kahili** (Flying) | Active · 2g | *On Target* | Opens on turn 3: get a random Feather. | 11 |
+| **Elesa** (Electric) | Passive | *Highway Star* | After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current badge or lower). (5 left!) | 12 |
+| **Iono** (Electric) | Active · 0g | *Electric Streamer* | Opens on turn 4: choose a Pokémon in the Mart, then Discover an Electric Pokémon to replace it. | 15 |
 | **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 17 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 17 |
 | **Dawn** (Neutral) | Start-of-game | *Grand Festival* | Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge. | 14 |
@@ -129,16 +130,17 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 15 |
 
 **Design notes:**
-- **Mix:** 13 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Nemona, Cynthia, Briar, Sada), 9 passive (Flannery, Lana, Erika, Gardenia, Rika, Skyla, Gloria, Zinnia, Lusamine), 3 start-of-game (Dawn, Taunie, Sonia).
+- **Mix:** 13 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Nemona, Cynthia, Briar, Sada), 10 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Skyla, Gloria, Zinnia, Lusamine), 3 start-of-game (Dawn, Taunie, Sonia).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
 - **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, for every 10 cards bought, with no limit per game (user, 2026-12-18); Mart buys count, cards gained any other way don't.
 - **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: first a Choose One Discover (only 4 such Pokémon exist), then **(user, 2026-12-18) Discover a Fighting Pokémon, opening at Badge 4**. Since it costs ₽1 (user, 2026-12-19; it was ₽3), it matches Alexstrasza's Queen of Dragons.
 - **Dark (done):** Karen's Revival Blessing copies The Lich King's Reborn Rites. Agatha's Unnatural Selection copies The Jailer's Rune of Damnation; the knock-out is outside combat, so Aftermath triggers and Absol gives its +6. **Sturdy works in the Mart phase too** (user, 2026-12-18; Battlegrounds' Reborn does, since minions can be destroyed in the shop phase): a Pokémon with Sturdy knocked out on your turn comes back after its Aftermath, as in combat, with its Atk and 1 HP and without Sturdy. If what it summoned filled the field, it doesn't come back (user, 2026-12-19).
+- **Electric (done; user, 2026-12-20):** Elesa's Highway Star copies Fungalmancer Flurgl's Gone Fishing: every 5th Pokémon you sell (sold from the field, by Baton Pass and other item sales too, as for Lusamine) gets you a random Electric Pokémon at your badge or lower. Iono's Electric Streamer is the user's: opens on turn 4, ₽0, once per turn; you choose a Pokémon in the Mart, then Discover an Electric Pokémon, which takes its slot (the Pokémon it replaces goes back to the pool). It replaces *Volt Switch*. Both need Electric in the lobby.
 - **Flying (done; user, 2026-12-19):** Skyla's Skyliner copies Cap'n Hoggarr (I'm the Cap'n Now). Any Pokémon with Flying as one of its types counts, and only buying it: one you are given, or that an effect takes from the Mart, doesn't. The ₽1 is a gain, so it sets off Tornadus and Drifblim. Kahili's On Target is the user's: a Feather is Battlegrounds' Bounty.
 - **Neutral (user, 2026-12-18):** Dawn copies Ambassador Faelin (Expedition Plans), Taunie A. F. Kay (Procrastinate), Briar Lord Barov (Friendly Wager; the Pearl is the Tavern Coin), Sada Sylvanas Windrunner (Reclaimed Souls), Gloria Aranna Starseeker (Demon Hunter Training), Zinnia Vanndar Stormpike (Stormpike Strength) and Lusamine Trade Prince Gallywix (Smart Savings). **Skipping a turn** means no buying or anything else: straight to combat. Sonia's Lucky Egg and Cynthia's Amulet Coin are kept.
-- **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; the benched Iono and Rika are still to be set.
+- **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.

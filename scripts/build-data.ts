@@ -35,6 +35,9 @@ export const DEX: Record<string, number> = {
   Skarmory: 227, Doduo: 84, Swablu: 333, Rookidee: 821, Wingull: 278, Corvisquire: 822, Cramorant: 845, Noibat: 714, Drifloon: 425,
   Dodrio: 85, Rufflet: 627, Altaria: 334, Squawkabilly: 931, Flamigo: 973, Pelipper: 279, Bombirdier: 962, Corviknight: 823, Drifblim: 426,
   Tornadus: 641, Braviary: 628, Noivern: 715,
+  Elekid: 239, Electabuzz: 125, Electivire: 466, Shinx: 403, Luxio: 404, Luxray: 405, Pichu: 172, Pikachu: 25, Raichu: 26,
+  Mareep: 179, Flaaffy: 180, Ampharos: 181, Tadbulb: 938, Bellibolt: 939, Yamper: 835, Boltund: 836, Pincurchin: 871, Morpeko: 877,
+  Zeraora: 807, Raikou: 243, Xurkitree: 796, Audino: 531,
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
 };
 
@@ -42,6 +45,7 @@ export const DEX: Record<string, number> = {
 const LEGENDARY = new Set([
   'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Suicune', 'Kartana', 'Zarude', 'Celebi',
   'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Pecharunt', 'Yveltal', 'Tornadus',
+  'Raikou', 'Zeraora', 'Xurkitree',
 ]);
 
 /**
@@ -55,7 +59,7 @@ const TOKENS = [
   { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
 ];
 
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();

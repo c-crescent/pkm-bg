@@ -56,6 +56,10 @@ export const RULES = {
   paradoxTurn: 3,
   /** Kahili: the turn On Target opens (user). */
   onTargetTurn: 3,
+  /** Elesa: Pokémon sold for each random Electric Pokémon (BG Gone Fishing: 5). */
+  highwaySells: 5,
+  /** Iono: the turn Electric Streamer opens (user). */
+  streamerTurn: 4,
   /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */
   championAttacks: 14,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */
@@ -77,6 +81,6 @@ export const RULES = {
 
 export const NEUTRAL_TYPES: PType[] = ['Normal', 'Dragon'];
 /** The types a lobby draws from (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
-export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying'];
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric'];
 /** How many of them each lobby has, next to Normal. */
 export const LOBBY_TYPES = 5;

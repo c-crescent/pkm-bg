@@ -23,7 +23,7 @@ export interface Owner {
   addItem(name: string): void;
   addCard(name: string): void;
   addMove(from: string): void;
-  randomItem(n: number, stats?: boolean): void;
+  randomItem(n: number, stats?: boolean, badge?: number): void;
   randomPokemon(f: Parameters<Ctx['randomPokemon']>[0]): string | undefined;
   /** The Mart cards in the lobby. */
   lobby(): string[];
@@ -48,6 +48,8 @@ export interface CombatSide {
   prank?: PrankItem[];
   /** Zinnia's Dragon Ascent: once there's room, summon a copy of the Pokémon with the most HP. */
   ascent?: boolean;
+  /** The hand, for a side with no owner (trial fights, tests). With an owner, the owner's hand is read. */
+  hand?: readonly HandCard[];
 }
 
 export interface CUnit extends FxUnit {
@@ -95,6 +97,8 @@ export class Combat {
   private fainted: [string[], string[]] = [[], []];
   /** Dragon Ascent has summoned its copy this fight. */
   private ascended: [boolean, boolean] = [false, false];
+  /** The Pokémon in each hand that were already summoned from it this fight (Pincurchin, Luxio): once each. */
+  private fromHand: [Set<number>, Set<number>] = [new Set(), new Set()];
   private maxAttacks: number;
   private tokens = 0;
   /** The Pokémon taking its turn to attack, until it faints. */
@@ -141,6 +145,47 @@ export class Combat {
     if (i >= 0) return i + 1;
     const j = b.findIndex(x => u.right.includes(x));
     return j < 0 ? b.length : j;
+  }
+
+  /** The Pokémon in a side's hand that count (Boxed ones don't), as the fight stands. They are the real cards: only read, never changed. */
+  handUnits(side: 0 | 1): Unit[] {
+    const s = this.sides[side], cards = s.owner ? s.owner.hand() : s.hand ?? [];
+    return cards.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : []));
+  }
+
+  /**
+   * Summons a copy of a Pokémon in the hand, for this fight only, at the right end of its field: the card keeps what it has
+   * and stays in the hand. `once`: no other summon from the hand may use this card again. With no room, nothing happens
+   * (and it still counts as a summon on a full field).
+   */
+  summonFromHand(side: 0 | 1, u: Unit | undefined, once = true, times = 1): CUnit | undefined {
+    if (!u || (once && this.fromHand[side].has(u.uid))) return undefined;
+    if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
+    if (once) this.fromHand[side].add(u.uid);
+    const c = this.makeUnit(u, side);
+    c.uid = -(side * 1000 + ++this.tokens);
+    c.src = null;
+    c.atk *= times;
+    c.hp *= times;
+    c.maxHp = c.hp;
+    this.put(c, this.boards[side].length);
+    this.frame({ t: 'summon', uid: c.uid, by: u.uid, hand: true }, `${this.sides[side].name} summons ${this.name(c)} from the hand`);
+    this.emit(side, { type: 'summon', unit: c });
+    return c;
+  }
+
+  /** Luxio: the first time its side has room, once each combat. Like Dragon Ascent, it is checked at the start and whenever the fainted have gone. */
+  private room() {
+    for (const s of [0, 1] as const) {
+      for (const u of [...this.living(s)]) {
+        const f = CARD_FX[u.card]?.room;
+        if (!f || u.dead || u.uses.room || this.mute.has(u.uid) || this.boards[s].length >= RULES.boardSize) continue;
+        // With nothing to summon yet it waits: a card may still reach the hand.
+        const had = this.fromHand[s].size;
+        f(this.ctx(u, u.shiny ? 2 : 1));
+        if (this.fromHand[s].size > had) u.uses.room = 1;
+      }
+    }
   }
 
   /** Zinnia's Dragon Ascent: the first time a side has room, a copy of its Pokémon with the most HP, beside it. */
@@ -311,7 +356,7 @@ export class Combat {
     for (let guard = 0; guard < 200; guard++) {
       const order: (0 | 1)[] = [this.turnSide, (1 - this.turnSide) as 0 | 1];
       const dying: CUnit[] = order.flatMap(s => this.boards[s].filter(u => !u.dead && u.hp <= 0));
-      if (!dying.length) { this.ascend(); return; }
+      if (!dying.length) { this.ascend(); this.room(); return; }
       for (const u of dying) {
         this.take(u);
         u.dead = true;
@@ -424,6 +469,7 @@ export class Combat {
   run(): CombatResult {
     this.frame({ t: 'start' }, 'Combat begins!');
     this.ascend();
+    this.room();
     const [a, b] = [this.boards[0].length, this.boards[1].length];
     let first: 0 | 1 = a > b ? 0 : b > a ? 1 : (this.rng.int(2) as 0 | 1);
     // Prankster (Start of Combat): the first attacker's side resolves first: its items, then its Pokémon left to right.
@@ -436,6 +482,7 @@ export class Combat {
         this.runTrigger(u, 'prankster');
         this.processDeaths();
       }
+      this.handPranksters(s);
     }
     let side = first;
     while (this.boards[0].length && this.boards[1].length && this.attacks < this.maxAttacks) {
@@ -451,6 +498,19 @@ export class Combat {
     if (winner !== null) damage = this.sides[winner].badge + this.boards[winner].reduce((s, u) => s + damageBadge(u.card), 0);
     this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
     return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt, attacksBy: this.attacksBy, fainted: this.fainted };
+  }
+
+  /** Shinx: Prankster from the hand. Each Pokémon there acts for itself, left to right, after the ones on the field. */
+  private handPranksters(side: 0 | 1) {
+    for (const u of [...this.handUnits(side)]) {
+      const f = CARD_FX[u.card]?.handPrankster;
+      if (!f) continue;
+      const self = this.makeUnit(u, side);
+      self.src = null;
+      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `${this.sides[side].name}'s ${u.shiny ? '✨' : ''}${u.card} in the hand: Prankster`);
+      f(this.ctx(self, u.shiny ? 2 : 1));
+      this.processDeaths();
+    }
   }
 
   /** An item's Prankster: it happens once, at the start of this combat. */
@@ -561,7 +621,7 @@ export class Combat {
       addItem: n => cb.gaining(owner, () => owner?.addItem(n)),
       addCard: n => cb.gaining(owner, () => owner?.addCard(n)),
       addMove: n => cb.gaining(owner, () => owner?.addMove(n)),
-      randomItem: (n, stats) => cb.gaining(owner, () => owner?.randomItem(n, stats)),
+      randomItem: (n, stats, badge) => cb.gaining(owner, () => owner?.randomItem(n, stats, badge)),
       randomPokemon: f => cb.gaining(owner, () => owner?.randomPokemon(f)),
       lobbyCards: () => owner?.lobby() ?? SHOP_CARDS.map(c => c.name),
       attackTarget: () => self.target,
@@ -570,6 +630,10 @@ export class Combat {
       summon: (name, o) => cb.summon(self, name, o),
       attackNow: u => cb.attackOnce(u as CUnit),
       trigger: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
+      triggerAtRandom: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
+      hand: unused => cb.handUnits(side).filter(u => !unused || !cb.fromHand[side].has(u.uid)),
+      buffHand: () => {},
+      summonFromHand: (u, o) => cb.summonFromHand(side, cb.handUnits(side).find(x => x.uid === u?.uid), o?.once ?? true, o?.times),
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind),
       extra: kind => cb.extraTimes(side, kind),
       progress: (u, key, d) => { const s = (u as CUnit).src; if (!s || !owner) return 0; s.prog[key] = (s.prog[key] ?? 0) + d; return s.prog[key]; },

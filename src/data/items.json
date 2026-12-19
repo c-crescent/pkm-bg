@@ -280,20 +280,20 @@
   "text": "Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP."
  },
  {
-  "name": "Soft Sand",
+  "name": "Electric Memory",
   "badge": 4,
   "kind": "Type",
-  "type": "Ground",
+  "type": "Electric",
   "cost": 4,
-  "text": "Get a random Ground Pokémon and a copy of it."
+  "text": "Get a random Electric Pokémon and a copy of it."
  },
  {
-  "name": "Earth Plate",
+  "name": "Cell Battery",
   "badge": 4,
   "kind": "Type",
-  "type": "Ground",
+  "type": "Electric",
   "cost": 2,
-  "text": "Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2."
+  "text": "Give a Pokémon +2/+2. Give your Electric Pokémon +2/+2."
  },
  {
   "name": "Assault Vest",
@@ -510,14 +510,6 @@
   "type": null,
   "cost": 4,
   "text": "Give your Pokémon +2/+2 twice."
- },
- {
-  "name": "Cell Battery",
-  "badge": 6,
-  "kind": "Type",
-  "type": "Electric",
-  "cost": 3,
-  "text": "Give your Electric Pokémon \"Rest: gain +2/+2.\""
  },
  {
   "name": "Shiny Charm",

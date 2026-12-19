@@ -64,7 +64,7 @@ export interface TrainerDef {
 }
 
 /** Effects taught by items; they carry over through evolution (GDD §8.6). */
-export type Taught = 'recoil+1/+1' | 'strike-gem' | 'rest+3/+3' | 'rest+2/+2';
+export type Taught = 'recoil+1/+1' | 'strike-gem' | 'rest+3/+3';
 
 /** What a TM or X Attack gives: it lasts through combat and ends at the start of your next turn. */
 export interface Temp { atk: number; hp: number; kw: Keyword[] }
@@ -255,8 +255,8 @@ export type CombatEvent =
   | { t: 'shield'; uid: number }
   | { t: 'faint'; uid: number }
   | { t: 'revive'; uid: number }
-  /** `by`: the Pokémon it comes from, which may have fainted. `ascent`: Zinnia's copy. */
-  | { t: 'summon'; uid: number; by: number; ascent?: boolean }
+  /** `by`: the Pokémon it comes from, which may have fainted. `ascent`: Zinnia's copy. `hand`: summoned from the owner's hand, so `by` is a card in the hand, not on the field. */
+  | { t: 'summon'; uid: number; by: number; ascent?: boolean; hand?: boolean }
   | { t: 'trigger'; uid: number; what: string }
   /** `by`, which has fainted, takes this one down with it (Bouffalant). */
   | { t: 'destroy'; uid: number; by: number }

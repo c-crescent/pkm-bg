@@ -34,7 +34,7 @@
 | 4 | Zeraora | Bream Counter | 6/6 | While this is in your hand, after you play an Electric Pokémon, gain +6/+6. | Hand |
 | 4 | Electabuzz | Apprentice of Sefin | 4/4 | Rest: gain +2/+2 and a random combat keyword. | Board |
 | 4 | Pikachu | Deepwater Chieftain | 3/2 | Debut and Aftermath: get a Cell Battery (see Items). | Both |
-| 4 | Raikou | Ambitious Recruit | 6/6 | Debut: give a Pokémon in your hand +6/+6. Improved by the Mart items you've used this turn. | Cycle |
+| 4 | Raikou | Ambitious Recruit | 6/6 | Debut: give a Pokémon in your hand +6/+6. Improves by +4/+4 for each Mart item you've used this turn. | Cycle |
 | 4 | Flaaffy | Twilight Tidehunter (legacy) | 3/7 | Whenever you use an item on this, give the left-most Pokémon in your hand +9/+9. | Board |
 | 5 | Bellibolt | Gorloc Gardener | 4/6 | After you play 3 Pokémon, get a random Badge 3 Mart item. | Board |
 | 5 | Luxray | Costume Enthusiast | 4/5 | Stalwart. Prankster: gain the Atk of the Pokémon in your hand with the most Atk. | Board |

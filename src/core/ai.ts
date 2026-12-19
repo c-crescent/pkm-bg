@@ -318,14 +318,14 @@ function itemScore(g: Game, p: Player, name: string): number {
     'Relic Coin': 4, 'Escape Rope': 6, Leftovers: 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
-    'Miracle Seed': 4, 'Big Root': 7, 'Soft Sand': 10, 'Earth Plate': 4 + of('Ground') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
+    'Miracle Seed': 4, 'Big Root': 7, 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
     Pokéblock: 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
     'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10, 'Spell Tag': of('Dark') ? 8 : 4,
     Metronome: 7, 'Dire Hit': 12,
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
     'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
     'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
-    'Exp. Candy XL': n * 8, 'Cell Battery': of('Electric') * 6, 'Shiny Charm': 22, 'Poké Flute': 3,
+    'Exp. Candy XL': n * 8, 'Shiny Charm': 22, 'Poké Flute': 3,
     'Gem Day': of('Fighting') ? 5 : 1,
   };
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
@@ -339,7 +339,7 @@ function itemScore(g: Game, p: Player, name: string): number {
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
 /** Items that hand you a random Pokémon, not one you pick. Discovers of your badge are left out: they can find a swap or a triple. */
-const GIVES_RANDOM = ['Friend Ball', 'Clever Feather', 'Escape Rope', 'Soft Sand'];
+const GIVES_RANDOM = ['Friend Ball', 'Clever Feather', 'Escape Rope', 'Electric Memory'];
 
 function bestTarget(g: Game, p: Player, f: (u: Unit) => boolean): Unit | undefined {
   return [...p.board].filter(f).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
@@ -360,6 +360,12 @@ function resolvePending(g: Game, p: Player) {
       g.choose(p.id, best);
     } else if (pd.kind === 'form') {
       g.choose(p.id, 0); // Evolve: the Shiny option is second.
+    } else if (pd.kind === 'option' && pd.art?.length && pd.art.every(a => a.of === 'target')) {
+      // Raikou: the Pokémon in the hand that gains the most is the one worth the most.
+      const hand = g.handUnits(p);
+      let best = 0, bs = -Infinity;
+      pd.art.forEach((a, i) => { const u = hand.find(x => x.uid === a.uid); const sc = u ? unitScore(p, u, g) : -Infinity; if (sc > bs) { bs = sc; best = i; } });
+      g.choose(p.id, best);
     } else g.choose(p.id, g.rng.int(pd.options.length));
   }
 }

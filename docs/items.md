@@ -2,7 +2,7 @@
 
 > Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
 >
-> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 67 items: 48 neutral and 19 gated to a type. The 0.2 items not in that list are gone (section 5).
+> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 67 items: 48 neutral and 19 gated to a type. **0.5 (2026-12-20):** two Ground items became Electric's, and the old Badge 6 Cell Battery left, so there are 66 (48 neutral and 18 gated). The 0.2 items not in that list are gone (section 5).
 
 ---
 
@@ -17,7 +17,7 @@
 
 ---
 
-## 2. Items in the Mart (67)
+## 2. Items in the Mart (66)
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
@@ -56,8 +56,8 @@
 | Gem Day | 3 | Fighting | 1 | Choose One: your Gems give an extra +1 Atk for the rest of the game, or +1 HP. |
 | Miracle Seed | 4 | Grass | 2 | Grass Pokémon in the Mart have +3/+3 for the rest of the game. |
 | Big Root | 4 | Grass | 1 | Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP. |
-| Soft Sand | 4 | Ground | 4 | Get a random Ground Pokémon and a copy of it. |
-| Earth Plate | 4 | Ground | 2 | Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2. |
+| Electric Memory | 4 | Electric | 4 | Get a random Electric Pokémon and a copy of it. |
+| Cell Battery | 4 | Electric | 2 | Give a Pokémon +2/+2. Give your Electric Pokémon +2/+2. |
 | Assault Vest | 4 | Neutral | 2 | Give a Pokémon +7/+7 and Taunt. |
 | Jungle Healing | 4 | Neutral | 1 | For the rest of the game, after each reroll, give a random Mart Pokémon +10/+10. |
 | Pokéblock | 4 | Neutral | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
@@ -85,7 +85,6 @@
 | False Swipe | 5 | Neutral | 3 | Prankster: set a random enemy Pokémon's HP to 1. |
 | Muddy Water | 5 | Water | 2 | Give your Pokémon +3/+3. Give your Water Pokémon another +3/+3. |
 | Exp. Candy XL | 6 | Neutral | 4 | Give your Pokémon +2/+2 twice. |
-| Cell Battery | 6 | Electric | 3 | Give your Electric Pokémon "Rest: gain +2/+2." |
 | Shiny Charm | 6 | Neutral | 5 | Choose a friendly Pokémon of Badge 4 or lower. Make it Shiny. |
 | Poké Flute | 6 | Neutral | 2 | Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it. |
 
@@ -109,5 +108,5 @@
 ## 5. Out of 0.3 (kept for later)
 
 - **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
-- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate.
+- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate, and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name; it is parked until Dragon is built in 0.7 ([electric-plans.md](electric-plans.md), Items).
 - **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.

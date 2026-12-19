@@ -60,16 +60,6 @@
   "mvp": true
  },
  {
-  "name": "Iono",
-  "type": "Electric",
-  "kind": "active",
-  "cost": 1,
-  "skill": "Volt Switch",
-  "text": "Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less.",
-  "armor": 9,
-  "mvp": false
- },
- {
   "name": "Sabrina",
   "type": "Psychic",
   "kind": "active",
@@ -147,6 +137,26 @@
   "skill": "On Target",
   "text": "Opens on turn 3: get a random Feather.",
   "armor": 11,
+  "mvp": true
+ },
+ {
+  "name": "Elesa",
+  "type": "Electric",
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Highway Star",
+  "text": "After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current badge or lower). (5 left!)",
+  "armor": 12,
+  "mvp": true
+ },
+ {
+  "name": "Iono",
+  "type": "Electric",
+  "kind": "active",
+  "cost": 0,
+  "skill": "Electric Streamer",
+  "text": "Opens on turn 4: choose a Pokémon in the Mart, then Discover an Electric Pokémon to replace it.",
+  "armor": 15,
   "mvp": true
  },
  {

@@ -16,7 +16,7 @@ export type Step =
   | ['sell', number]
   | ['play', number, PlayArgs]
   | ['move', number, number]
-  | ['activate', number]
+  | ['activate', number, (number | null)?] // Audino also names the Pokémon whose Debut it triggers.
   | ['choose', number | null]
   | ['reroll']
   | ['freeze']
@@ -46,7 +46,7 @@ export function apply(g: Game, s: Step): Result | Pairing[] {
     case 'sell': return g.sell(0, s[1]);
     case 'play': return g.play(0, s[1], s[2]);
     case 'move': return g.move(0, s[1], s[2]);
-    case 'activate': return g.activate(0, s[1]);
+    case 'activate': return g.activate(0, s[1], u(s[2]));
     case 'choose': return g.choose(0, s[1]);
     case 'reroll': return g.reroll(0);
     case 'freeze': return g.freeze(0);

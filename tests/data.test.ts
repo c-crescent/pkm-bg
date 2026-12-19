@@ -8,7 +8,7 @@ import { CARDS, ITEMS, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
 import { SHINY_TEXT } from '../src/core/shiny';
 
-const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'] as const;
+const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Electric'] as const;
 const roster = CARDS.filter(c => !c.special && !c.token);
 
 describe('generated data', () => {
@@ -21,9 +21,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 148 Mart cards, 14/21/28/36/29/20 per badge', () => {
-    expect(roster.length).toBe(148);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([14, 21, 28, 36, 29, 20]);
+  it('has 170 Mart cards, 16/24/32/42/33/23 per badge', () => {
+    expect(roster.length).toBe(170);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([16, 24, 32, 42, 33, 23]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -35,14 +35,16 @@ describe('roster (docs/types-bg.md)', () => {
   it('gives each evolving Pokémon at most one triple branch', () => {
     for (const c of roster) expect(c.evolutions.filter(e => e.method === 'triple').length, c.name).toBeLessThanOrEqual(1);
   });
-  it('has 10 legendaries or mythicals among the 20 Badge 6 cards', () => {
+  it('has 11 legendaries or mythicals among the 23 Badge 6 cards', () => {
     const b6 = roster.filter(c => c.badge === 6);
-    expect(b6.length).toBe(20);
-    expect(b6.filter(c => c.legendary).length).toBe(10);
+    expect(b6.length).toBe(23);
+    expect(b6.filter(c => c.legendary).length).toBe(11);
+    // Raikou and Zeraora are legendary and mythical too, at Badge 4.
+    expect(roster.filter(c => c.legendary && c.badge === 4).map(c => c.name).sort()).toContain('Raikou');
   });
   it('gates the Normal type-support cards on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Cyclizar:Fire', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark', 'Squawkabilly:Flying']);
+    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark', 'Squawkabilly:Flying']);
   });
   it('has no Psychic cards', () => {
     expect(CARDS.filter(c => c.types.includes('Psychic') && c.types[0] === 'Psychic')).toEqual([]);
@@ -60,14 +62,14 @@ describe('stats', () => {
   });
   it('has 4 tokens, none of them in the Mart', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(148);
+    expect(SHOP_CARDS.length).toBe(170);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
       const fx = CARD_FX[c.name];
       expect(!!fx.move, c.name).toBe(/(^|\. )TM( \([^)]+\))?: /.test(c.text));
       expect(!!fx.training, c.name).toBe(/Training \(/.test(c.text));
-      expect(fx.activate ? `Activate (₽${fx.activateCost}): ` : null, c.name).toBe(/(?:^|\. )(Activate \(₽\d\): )/.exec(c.text)?.[1] ?? null);
+      expect(fx.activate ? `Activate (₽${fx.activateCost ?? 0}): ` : null, c.name).toBe(/(?:^|\. )(Activate \(₽\d\): )/.exec(c.text)?.[1] ?? null);
       expect(!!fx.chooseOne, `${c.name} Choose One`).toBe(/^Choose One: /.test(c.text));
       expect(!!fx.retaliate, `${c.name} Retaliate`).toBe(/Retaliate \(\d\)/.test(c.text));
       for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Debut', 'debut'], ['Runaway', 'runaway'], ['Charge', 'strike']] as const) {
@@ -117,14 +119,14 @@ describe('cards', () => {
 });
 
 describe('items (docs/items.md)', () => {
-  it('has 67 items, all in the Mart: 19 gated to a type, 48 neutral', () => {
-    expect(ITEMS.length).toBe(67);
-    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(19);
+  it('has 66 items, all in the Mart: 18 gated to a type, 48 neutral', () => {
+    expect(ITEMS.length).toBe(66);
+    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(18);
     expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(48);
   });
-  it('has 56 Mart items in a lobby without Flying: the neutral ones and 8 gated to its types', () => {
+  it('has 58 Mart items in a lobby without Flying: the neutral ones and 10 gated to its types', () => {
     const gated = ITEMS.filter(i => i.kind === 'Type' && (MVP_TYPES as readonly string[]).includes(i.type!)).map(i => i.name);
-    expect(gated.sort()).toEqual(['Big Root', 'Expert Belt', 'Gem Day', 'Lava Cookie', 'Miracle Seed', 'Muddy Water', 'Spell Tag', 'Weather Ball']);
+    expect(gated.sort()).toEqual(['Big Root', 'Cell Battery', 'Electric Memory', 'Expert Belt', 'Gem Day', 'Lava Cookie', 'Miracle Seed', 'Muddy Water', 'Spell Tag', 'Weather Ball']);
   });
   it('has costs 1–5 and badges 1–6', () => {
     for (const i of ITEMS) { expect(i.cost).toBeGreaterThanOrEqual(1); expect(i.cost).toBeLessThanOrEqual(5); expect(i.badge).toBeGreaterThanOrEqual(1); expect(i.badge).toBeLessThanOrEqual(6); }
@@ -135,11 +137,11 @@ describe('items (docs/items.md)', () => {
 });
 
 describe('trainers', () => {
-  it('has 23 trainers: 12 active, 8 passive, 3 start-of-game', () => {
-    expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Mela', 'Nessa', 'Lana', 'Erika', 'Gardenia', 'Sabrina', 'Maylene', 'Bea', 'Karen', 'Agatha', 'Skyla', 'Kahili',
+  it('has 25 trainers: 13 active, 9 passive, 3 start-of-game', () => {
+    expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Mela', 'Nessa', 'Lana', 'Erika', 'Gardenia', 'Sabrina', 'Maylene', 'Bea', 'Karen', 'Agatha', 'Skyla', 'Kahili', 'Elesa', 'Iono',
       'Nemona', 'Cynthia', 'Dawn', 'Taunie', 'Briar', 'Sada', 'Gloria', 'Zinnia', 'Lusamine', 'Sonia']);
-    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(12);
-    expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(8);
+    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(13);
+    expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(9);
     expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(3);
   });
 });

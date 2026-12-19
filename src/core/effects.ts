@@ -4,7 +4,7 @@
  * effects that need combat (attacks) do nothing, and stat gains and summoned Pokémon are permanent (items.md §1).
  * The cards and their rules are in docs/types-bg.md.
  */
-import type { Choice, Keyword, PType, Taught } from './types';
+import { KEYWORD_NAMES, type Choice, type Keyword, type PType, type Taught } from './types';
 import { card } from './data';
 import type { Rng } from './rng';
 
@@ -17,6 +17,8 @@ export type GameEvent =
   | { type: 'discard'; unit: FxUnit | null }
   | { type: 'reroll' }
   | { type: 'play'; unit: FxUnit }
+  /** A card left the hand for its effect: a Pokémon (`uid`), a Mart item, a Gem, a TM or a Present. `badge` is its own (Gems and TMs have 0). */
+  | { type: 'played'; badge: number; uid?: number }
   /** A Pokémon or an item was bought. */
   | { type: 'buy'; what: 'pokemon' | 'item' }
   /** ₽ spent on anything. */
@@ -121,8 +123,8 @@ export interface Ctx {
   addCard(name: string): void;
   /** A TM card from this Pokémon to the hand. */
   addMove(from: string): void;
-  /** Random Mart items the player could use; `stats`: only ones that give stats. */
-  randomItem(n: number, stats?: boolean): void;
+  /** Random Mart items the player could use; `stats`: only ones that give stats; `badge`: only ones of exactly this badge. */
+  randomItem(n: number, stats?: boolean, badge?: number): void;
   /** A random Pokémon from the pool, at the player's badge or lower unless the filter says. Returns its name if it reached the hand. */
   randomPokemon(f: PType | Filter): string | undefined;
   /** The Mart cards in this lobby. */
@@ -137,6 +139,14 @@ export interface Ctx {
   /** Combat: a token next to this one, if there is room. */
   summon(name: string, o?: { atk?: number; hp?: number; kw?: Keyword[] }): FxUnit | undefined;
   trigger(u: FxUnit | undefined, kind: TriggerKind): void;
+  /** Recruit: like `trigger`, but every choice the card asks for is made at random (Electivire's Rest: the turn is over). */
+  triggerAtRandom(u: FxUnit | undefined, kind: TriggerKind): void;
+  /** The Pokémon in the owner's hand that count: Boxed ones don't. Combat: the hand as it stands, none for a ghost; `unused` leaves out the ones already summoned this fight. */
+  hand(unused?: boolean): FxUnit[];
+  /** Recruit: a Pokémon in the hand has these stats for good. Combat: nothing. */
+  buffHand(u: FxUnit | undefined, atk: number, hp: number): void;
+  /** Combat: summons a copy of a Pokémon in the hand (the card stays in the hand, whatever happens to the copy) at the right end of the field. `times`: the copy has its stats this many times over. */
+  summonFromHand(u: FxUnit | undefined, o?: { once?: boolean; times?: number }): FxUnit | undefined;
   hasTrigger(u: FxUnit, kind: TriggerKind): boolean;
   /** How many extra times this kind triggers for this side. */
   extra(kind: ExtraKind): number;
@@ -184,6 +194,14 @@ export interface CardFx {
   /** Activate (₽n): the player uses it for `activateCost`, once a turn (Game.activate). */
   activate?: Fx;
   activateCost?: number;
+  /** Which friendly Pokémon the player picks for its Activate, if any (Audino). */
+  activateTarget?: (c: Ctx, u: FxUnit) => boolean;
+  /** Prankster, but only from the hand: the card is not on the field (Shinx). */
+  handPrankster?: Fx;
+  /** "Once you have room each combat": it acts the first time its side has room, once (Luxio). */
+  room?: Fx;
+  /** Reacts to events while it is in the hand (Zeraora). Boxed cards don't. */
+  hand?: Handlers;
   /** "Whenever this gains Atk from another source": the HP it gains, as lasting as the Atk. Twice that for a Shiny. */
   gainAtk?: number;
   /** "Whenever you do this `goal` times": the engine counts (in `prog[key]`) and runs `fire` each time the goal is reached; what is left over counts on. */
@@ -223,6 +241,13 @@ const getItem = (name: string, n = 1): Fx => c => times(n * c.m, () => c.addItem
 /** Battlegrounds' Bounties: the Mart items gated to Flying. */
 export const FEATHERS = ['Clever Feather', 'Health Feather', 'Muscle Feather', 'Swift Feather', 'Pretty Feather'];
 const getFeather: Fx = c => times(c.m, () => c.addItem(c.random(FEATHERS)!));
+/** Electric's random combat keyword: never Spread. */
+const RANDOM_KEYWORDS: Keyword[] = ['shield', 'revive', 'poisonous', 'doubleAttack', 'taunt', 'resilient'];
+const ALL_KEYWORDS = Object.keys(KEYWORD_NAMES) as Keyword[];
+/** `n` random combat keywords for `u`, each one it doesn't have yet. With all six, nothing. */
+const randomKeywords = (c: Ctx, u: FxUnit, n: number) => times(n, () => { const k = c.random(RANDOM_KEYWORDS.filter(x => !c.has(u, x))); if (k) c.give(u, k); });
+/** The Pokémon in the hand that hold the most of something (the left-most on a tie). */
+const mostIn = (list: FxUnit[], key: (u: FxUnit) => number): FxUnit | undefined => list.reduce<FxUnit | undefined>((best, u) => (!best || key(u) > key(best) ? u : best), undefined);
 const spent = (_c: Ctx, ev: GameEvent) => (ev.type === 'spend' ? ev.amount : 0);
 /** Altaria: +2 HP, and 1 more for every ₽ spent this turn. */
 const grown = (n: number) => 2 + n;
@@ -349,6 +374,13 @@ export const CARD_FX: Record<string, CardFx> = {
   Oranguru: { extra: 'use' },
   Tauros: { debut: c => times(c.m, () => c.discover('item', {}, 'Tauros: Discover a Mart item')) },
   Regigigas: { debut: c => times(c.m, () => c.randomPokemon({ badge: 5 })) },
+  Audino: {
+    activateTarget: (c, u) => c.is(u, 'Electric') && c.hasTrigger(u, 'debut'),
+    activate: c => {
+      const u = c.target(x => c.is(x, 'Electric') && c.hasTrigger(x, 'debut'));
+      if (u) times(c.m, () => c.trigger(u, 'debut'));
+    },
+  },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────
   Charmander: { on: { play: onPlay(['Fire'], c => { c.recoil(1); c.buff(c.self, 2 * c.m, 2 * c.m); }) } },
@@ -588,6 +620,45 @@ export const CARD_FX: Record<string, CardFx> = {
     now: (_c, prog) => `₽${prog('spent') % 10} of ₽10 spent.`,
   },
   Noivern: { on: { itemUsed: c => c.buff(ours(c, 'Flying'), 3 * c.m, 2 * c.m) } },
+
+  // ───────────── Electric: the hand, Murlocs, and the Debuts ─────────────
+  Elekid: { debut: c => randomKeywords(c, c.self, c.m) },
+  Shinx: { handPrankster: c => { c.summonFromHand(c.self, { once: false, times: c.m }); } },
+  Pichu: { runaway: c => times(c.m, () => c.randomPokemon('Electric')) },
+  Tadbulb: { runaway: c => c.itemBonus(c.m, c.m) },
+  Mareep: { debut: c => c.buff(rest(c, 'Electric'), 0, 2 * c.m) },
+  Pincurchin: { aftermath: c => times(c.m, () => c.summonFromHand(mostIn(c.hand(true).filter(u => c.is(u, 'Electric')), u => u.hp))) },
+  Luxio: { room: c => times(c.m, () => c.summonFromHand(mostIn(c.hand(true).filter(u => c.is(u, 'Electric')), u => u.atk))) },
+  Morpeko: { kw: ['taunt'], debut: getItem('Big Malasada'), aftermath: getItem('Big Malasada') },
+  Yamper: { debut: c => c.randomItem(c.m, false, 1), aftermath: c => c.randomItem(c.m, false, 1) },
+  Zeraora: { hand: { play: (c, ev) => { if (c.is(ev.unit, 'Electric')) c.buffPerm(c.self, 6 * c.m, 6 * c.m); } } },
+  Electabuzz: { rest: c => { c.buff(c.self, 2 * c.m, 2 * c.m); randomKeywords(c, c.self, c.m); } },
+  Pikachu: { debut: getItem('Cell Battery'), aftermath: getItem('Cell Battery') },
+  Raikou: {
+    debut: c => {
+      const n = (6 + 4 * c.counter('turn:martUsed')) * c.m, mine = c.hand();
+      if (!mine.length) return;
+      if (mine.length === 1) return c.buffHand(mine[0], n, n);
+      c.choose(`Raikou: give a Pokémon in your hand +${n}/+${n}`, mine.map(u => ({ text: `${u.card} (${u.atk}/${u.hp})`, art: { of: 'target', uid: u.uid, stats: [n, n] } })), i => c.buffHand(mine[i], n, n));
+    },
+    now: (counter, _prog, m) => `Now +${(6 + 4 * counter('turn:martUsed')) * m}/+${(6 + 4 * counter('turn:martUsed')) * m}. ${counter('turn:martUsed')} Mart items used this turn.`,
+  },
+  Flaaffy: { onSelf: true, on: { cast: c => { const u = c.hand()[0]; if (u) c.buffHand(u, 9 * c.m, 9 * c.m); } } },
+  Bellibolt: {
+    tally: { key: 'played', goal: 3, count: (c, ev) => (ev.type === 'play' && ev.unit.uid !== c.self.uid ? 1 : 0), fire: c => c.randomItem(c.m, false, 3) },
+    now: (_c, prog) => `${prog('played') % 3} of 3 Pokémon played.`,
+  },
+  Luxray: { kw: ['shield'], prankster: c => { const u = mostIn(c.hand(), x => x.atk); if (u) c.buff(c.self, u.atk * c.m, 0); } },
+  Boltund: { debut: c => { if (c.others(u => c.is(u, 'Electric')).length) times(c.m, () => c.discover('pokemon', { types: ['Electric'], not: [c.self.card] }, 'Boltund: Discover an Electric Pokémon')); } },
+  Raichu: {
+    debut: c => {
+      const kws = new Set(c.friends().flatMap(u => ALL_KEYWORDS.filter(k => c.has(u, k))));
+      times(1 + kws.size, () => c.buff(c.others(), 3 * c.m, 2 * c.m));
+    },
+  },
+  Xurkitree: { prankster: c => { const h = c.hand(); c.buff(c.self, h.reduce((n, u) => n + u.atk, 0) * c.m, h.reduce((n, u) => n + u.hp, 0) * c.m); } },
+  Electivire: { rest: c => { for (const u of c.adjacent(c.self)) times(c.m, () => c.triggerAtRandom(u, 'debut')); } },
+  Ampharos: { on: { played: (c, ev) => { if (ev.badge <= 3 && ev.uid !== c.self.uid) c.buff(ours(c, 'Electric'), 4 * c.m, 4 * c.m); } } },
 };
 
 /** A plain copy: the card as printed (types-bg.md, Dark). Tokens stay tokens. */
@@ -596,19 +667,17 @@ export function plainCopy(name: string): string {
   return c.special && c.specialFrom ? c.specialFrom : name;
 }
 
-/** Effects taught by items (Leftovers, Cell Battery). The first two came from 0.2's Flame Orb and Black Belt; no item teaches them now. */
+/** Effects taught by items (Leftovers). The first two came from 0.2's Flame Orb and Black Belt; no item teaches them now. */
 export const TAUGHT_FX: Record<Taught, { strike?: Fx; moxie?: Fx; rest?: Fx; on?: Handlers }> = {
   'recoil+1/+1': { on: { recoil: c => c.buff(c.self, 1, 1) } },
   'strike-gem': { strike: c => c.useGem(c.self) },
   'rest+3/+3': { rest: c => c.buff(c.self, 3, 3) },
-  'rest+2/+2': { rest: c => c.buff(c.self, 2, 2) },
 };
 
 export const TAUGHT_TEXT: Record<Taught, string> = {
   'recoil+1/+1': 'Whenever you take Recoil damage, gain +1/+1.',
   'strike-gem': 'Charge: use a Gem on this.',
   'rest+3/+3': 'Rest: gain +3/+3.',
-  'rest+2/+2': 'Rest: gain +2/+2.',
 };
 
 // ───────────── Items ─────────────
@@ -678,8 +747,8 @@ export const ITEM_FX: Record<string, ItemFx> = {
     target: t('Grass'), stats: true,
     use: (c, u) => { const s = c.martMostHp(); if (s) c.buff(u, Math.floor(s[0] / 2), Math.floor(s[1] / 2)); },
   },
-  'Soft Sand': E('Gets a random Ground Pokémon and a copy of it.'),
-  'Earth Plate': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 2, 2); c.buff(ours(c, 'Ground'), 2, 2); } },
+  'Electric Memory': E('Gets a random Electric Pokémon and a copy of it.'),
+  'Cell Battery': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 2, 2); c.buff(ours(c, 'Electric'), 2, 2); } },
   'Assault Vest': { target: any, mart: true, stats: true, use: (c, u) => { c.buff(u, 7, 7); c.give(u, 'taunt'); } },
   'Jungle Healing': E('After each reroll, a random Mart Pokémon gets +10/+10.', { stats: true }),
   Pokéblock: E('Mart Pokémon sharing a type with the target have +3/+3 for the rest of the game.', { target: any, mart: true, stats: true }),
@@ -712,7 +781,6 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Muddy Water': { stats: true, use: c => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); } },
   // Badge 6
   'Exp. Candy XL': { stats: true, use: c => { c.buff(c.friends(), 2, 2); c.buff(c.friends(), 2, 2); } },
-  'Cell Battery': { use: c => { for (const u of ours(c, 'Electric')) c.teach(u, 'rest+2/+2'); } },
   'Shiny Charm': E('Makes the target Shiny (no Present).', { target: (_c, u) => !u.shiny && card(u.card).badge <= 4 }),
   'Poké Flute': E('Refreshes the Mart with Pokémon sharing a type with the target.', { target: any, mart: true }),
   // Only from Pokémon

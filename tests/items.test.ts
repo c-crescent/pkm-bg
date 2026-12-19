@@ -247,8 +247,8 @@ describe('extra stats on Mart items', () => {
     }
   });
   it('every item with stats in its text is marked as giving them', () => {
-    // Leftovers and Cell Battery teach an effect, so the Pokémon gives the stats. Gem Day is about Gems.
-    const not = ['Cell Battery', 'Gem Day', 'Leftovers'];
+    // Leftovers teaches an effect, so the Pokémon gives the stats. Gem Day is about Gems.
+    const not = ['Gem Day', 'Leftovers'];
     expect(ITEMS.filter(i => /\+\d/.test(i.text) && !ITEM_FX[i.name].stats).map(i => i.name).sort()).toEqual(not);
   });
   it('Jungle Healing keeps the extra it was used with', () => {

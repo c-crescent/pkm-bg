@@ -2,7 +2,7 @@
 
 > **Built 2026-12-18.** The game reads the list from [items.md](items.md); how the engine reads each item is in its §3.
 
-> Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm follows Electric and does not work on our Dragon bosses (user).
+> Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm followed Electric until 0.5; it is out of the game until Dragon is built (0.7).
 
 ## Rules (user, 2026-12-18)
 
@@ -66,8 +66,8 @@
 |---|---|---|---|
 | Miracle Seed · Grass | Align the Elements | 2 | Grass Pokémon in the Mart have +3/+3 for the rest of the game. |
 | Big Root · Grass | Arcane Absorption | 1 | Give a friendly Grass Pokémon half the stats of the Mart Pokémon with the most HP. |
-| Soft Sand · Ground | Cloning Conch | 4 | Get a random Ground Pokémon and a copy of it. |
-| Earth Plate · Ground | Deepwater Clan | 2 | Give a Pokémon +2/+2. Give your Ground Pokémon +2/+2. |
+| Electric Memory · Electric | Cloning Conch | 4 | Get a random Electric Pokémon and a copy of it. (Was Soft Sand, a Ground item, until 0.5.) |
+| Cell Battery · Electric | Deepwater Clan | 2 | Give a Pokémon +2/+2. Give your Electric Pokémon +2/+2. (Was Earth Plate, a Ground item, until 0.5.) |
 | Assault Vest | Defender's Rites | 2 | Give a Pokémon +7/+7 and Taunt. |
 | Jungle Healing | Easterly Winds | 1 | For the rest of the game, after the Mart is refreshed, give a random Pokémon in it +10/+10. (Zarude's Training gives you one.) |
 | Pokéblock | Eonar's Favor | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
@@ -105,7 +105,6 @@
 | Item | Battlegrounds | Cost | Text |
 |---|---|---|---|
 | Exp. Candy XL | Azerite Empowerment | 4 | Give your Pokémon +2/+2 twice. |
-| Cell Battery · Electric | Dragonstorm | 3 | Give your Electric Pokémon "Rest: gain +2/+2." |
 | Shiny Charm | Eyes of the Earth Mother | 5 | Choose a friendly Pokémon of Badge 4 or lower. Make it Shiny (no Present). |
 | Poké Flute | Lost Staff of Hamuul | 2 | Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it. |
 
@@ -116,10 +115,10 @@
 | 1 | 8 | 8 | 0 |
 | 2 | 8 | 8 | 0 |
 | 3 | 17 | 11 | 6 (Flying ×5, Fighting) |
-| 4 | 16 | 7 | 9 (Grass ×3, Ground ×2, Fighting, Bug, Steel, Dark) |
+| 4 | 16 | 7 | 9 (Grass ×3, Electric ×2, Fighting, Bug, Steel, Dark) |
 | 5 | 14 | 11 | 3 (Psychic, Fire, Water) |
-| 6 | 4 | 3 | 1 (Electric) |
-| **All** | **67** | **48** | **19** |
+| 6 | 3 | 3 | 0 |
+| **All** | **66** | **48** | **18** |
 
 In the MVP lobby: **56** (48 neutral, plus Gem Day, Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water).
 
@@ -193,8 +192,8 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 |---|---|---|---|---|
 | Align the Elements | 2 | Give Elementals in the Tavern +3/+3 this game. | Grass | Added from legacy T4 |
 | Arcane Absorption | 1 | Give a friendly Elemental half the stats of the highest-Health minion in the Tavern. | Grass |  |
-| Cloning Conch | 4 | Get a random Murloc and a copy of it. | Ground |  |
-| Deepwater Clan | 2 | Give a minion +2/+2. Give your Murlocs +2/+2. | Ground |  |
+| Cloning Conch | 4 | Get a random Murloc and a copy of it. | Electric | Electric Memory (0.5; was Soft Sand) |
+| Deepwater Clan | 2 | Give a minion +2/+2. Give your Murlocs +2/+2. | Electric | Cell Battery (0.5; was Earth Plate) |
 | Defender's Rites | 2 | Give a minion +7/+7 and Taunt. |  |  |
 | Easterly Winds | 1 | After the Tavern is Refreshed this game, give a random minion in it +10/+10. |  |  |
 | Eonar's Favor | 2 | Choose a minion. Give minions of its type in the Tavern +3/+3 this game. |  |  |
@@ -232,7 +231,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|
 | Azerite Empowerment | 4 | Give your minions +2/+2 twice. |  |  |
-| Dragonstorm | 3 | Give your Dragons "At the end of your turn, gain +2/+2." | Electric |  |
+| Dragonstorm | 3 | Give your Dragons "At the end of your turn, gain +2/+2." | Electric | Out of the game since 0.5; it was the old Cell Battery (Badge 6). Parked for Dragon (0.7) |
 | Eyes of the Earth Mother | 5 | Choose a friendly minion from Tier 4 or below. Make it Golden. |  |  |
 | Lost Staff of Hamuul | 2 | Choose a minion. Refresh the Tavern with minions of its type. |  |  |
 | Queen's Command | 2 | Give your minions +3/+3. Give all your Naga another +3/+3. | Water | Added from legacy T5 (+2/+2 there; user set +3/+3). Tapu Fini (Ruthless Queensguard) uses it |
