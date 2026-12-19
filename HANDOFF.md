@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-19 · **The dual-types rework is built** ([docs/dual-types-plan.md](docs/dual-types-plan.md)): most cards are one type, Suicune, Buzzwole and Pecharunt replace Palkia, Koraidon and Giratina, Rayquaza is out (Yveltal is in Flying's list), a card is in the lobby when any of its types is, and there are 148 Mart cards. Left: one `npm run ai-duel` run (step 4), then **0.4 Electric**. The work is on branch `claude/eager-gates-grx2yl`, not yet on `main`.
+> 2026-12-19 · **The dual-types rework is built** ([docs/dual-types-plan.md](docs/dual-types-plan.md)): most cards are one type, Suicune, Buzzwole and Pecharunt replace Palkia, Koraidon and Giratina, Rayquaza is out (Yveltal is in Flying's list), a card is in the lobby when any of its types is, and there are 148 Mart cards. Left: one `npm run ai-duel` run (step 4), then **0.4 Electric**.
 >
 > 2026-12-19 · **0.3.1 is released: auto-save** ([docs/save-plan.md](docs/save-plan.md)): the game is saved as a seed plus every step you take, and Continue replays it. **Every change the UI makes to the game must go through `take(...)` in `src/ui/main.ts`** (or `fightStep`), or saves stop replaying. A new engine action the player can take needs a `Step` in `src/core/journal.ts`.
 >
