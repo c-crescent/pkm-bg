@@ -109,11 +109,26 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .skill-label { white-space: normal; text-align: center; font-size: 11px; line-height: 1.15; min-width: 0; text-shadow: 0 1px 2px #000, 0 0 3px #000; }
 .trainer-card .skill.off, .trainer-card .skill:disabled:not(.passive) { filter: grayscale(.75) brightness(.68); cursor: default; }
 .trainer-card .skill.passive { cursor: default; }
-.skill.ready::after, .skill.lit::after { content: ''; position: absolute; inset: -6px; border: 3px solid #7dffa8; border-radius: 17px; box-shadow: 0 0 12px #4cc27a; pointer-events: none; }
+.skill.ready::after { content: ''; position: absolute; inset: -6px; border: 3px solid #7dffa8; border-radius: 17px; box-shadow: 0 0 12px #4cc27a; pointer-events: none; }
 .skill.ready:not(:disabled)::after { animation: skill-ready 1.6s ease-in-out infinite alternate; }
 .skill.ready:disabled::after { display: none; }
 @keyframes skill-ready { from { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .skill.ready:not(:disabled)::after { animation: none; } }
+/* A passive at work: its tile beats once and sends out a ring. --d and --ms are when and how long. */
+@keyframes skill-fire { 0%, 100% { transform: none; } 18% { transform: scale(1.14); filter: brightness(1.5); } 40% { transform: scale(.97); filter: none; } 55% { transform: none; } }
+.skill-fx, .skill-fx > i { position: absolute; inset: 0; pointer-events: none; }
+.skill-fx .ring { inset: -3px; border: 3px solid #fff3b0; border-radius: 16px; box-shadow: 0 0 12px color-mix(in srgb, var(--tc, #8a93ad) 60%, #fff); animation: skill-ring var(--ms) var(--d) ease-out both; }
+@keyframes skill-ring { 0%, 8% { opacity: 0; transform: none; } 18% { opacity: 1; } 75%, 100% { opacity: 0; transform: scale(1.55); } }
+/* A locked skill opens: still dim, it draws in, then bursts into color, and its bolt or price pops up where the lock was. */
+@keyframes skill-open { 0% { transform: none; filter: grayscale(.75) brightness(.68); } 24% { transform: scale(.84); filter: grayscale(.75) brightness(.55); } 36% { transform: scale(1.22); filter: brightness(2.6); } 52% { transform: scale(.96); filter: brightness(1.2); } 66%, 85% { transform: none; filter: none; } 100% { transform: none; } }
+.skill.opening > :is(.skill-tag, .coin) { animation: skill-tag-in var(--ms) var(--d) ease-out backwards; }
+@keyframes skill-tag-in { 0%, 40% { opacity: 0; scale: 0; } 58% { opacity: 1; scale: 1.5; } 72%, 100% { opacity: 1; scale: 1; } }
+.skill-fx.open .ring { animation-name: skill-open-ring; }
+@keyframes skill-open-ring { 0%, 30% { opacity: 0; transform: scale(.9); } 38% { opacity: 1; } 85%, 100% { opacity: 0; transform: scale(2); } }
+.skill-fx .rays { inset: -70%; z-index: -1; border-radius: 50%; background: repeating-conic-gradient(#fff3b0 0 9deg, transparent 9deg 30deg); mask: radial-gradient(circle, #000 25%, transparent 68%); animation: skill-rays var(--ms) var(--d) ease-out both; }
+@keyframes skill-rays { 0%, 30% { opacity: 0; transform: scale(.4); } 45% { opacity: .9; } 100% { opacity: 0; transform: scale(1.1) rotate(45deg); } }
+.skill-fx .spark { inset: calc(50% - 3px); border-radius: 50%; background: #fff6c4; box-shadow: 0 0 6px #ffd76a; animation: skill-spark var(--ms) var(--d) ease-out both; }
+@keyframes skill-spark { 0%, 32% { opacity: 0; transform: rotate(var(--a)) translateX(20px); } 38% { opacity: 1; } 90%, 100% { opacity: 0; transform: rotate(var(--a)) translateX(calc(var(--tile, 76px) * .95)) scale(.3); } }
 .rub-wrap { display: inline-flex; align-items: center; }
 .rub { height: .82em; width: auto; margin-right: .06em; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linejoin: round; }
 /* The text sign stays for copying and screen readers, out of sight. */
@@ -793,7 +808,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .trainer-card .skill { padding: 1px; border-width: 2px; border-radius: 9px; }
   .trainer-card .skill img { border-radius: 6px; }
   .skill-label { font-size: 7px; }
-  .skill.ready::after, .skill.lit::after { inset: -4px; border-width: 2px; border-radius: 11px; }
+  .skill.ready::after { inset: -4px; border-width: 2px; border-radius: 11px; }
   .skill .coin { font-size: 10px; top: -8px; right: -5px; }
   .skill-tag { font-size: 8px; padding: 1px 5px; bottom: -5px; }
   .money-bar { gap: 3px; }

@@ -697,7 +697,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); holdGusts(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdSkill(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); holdGusts(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -759,7 +759,7 @@ function slideUnder(from: ReturnType<typeof liftCard>, uid: number) {
   if (!from || !el) return;
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
-  holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); // What the merge gives shows once it is in.
+  holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdSkill(FLIGHT); holdArrivals(FLIGHT); // What the merge gives shows once it is in.
   // Inside the board's row and before the target, it is painted under it; its z-index is lowered from the flying card's 15.
   from.ghost.style.zIndex = '0';
   el.before(from.ghost);
@@ -799,7 +799,7 @@ function noticeArrivals() {
   for (const [c, a] of ui.arrived) { if (now >= a.at + ARRIVE || !hand.includes(c)) ui.arrived.delete(c); else a.fresh = false; }
   const gained = still() ? [] : hand.filter(c => !ui.seen.has(c) && !ui.arrived.has(c) && !isEvolving(c));
   // What a fight or a new turn brought waits for the shop to return; what a Send Out gives follows its ball opening.
-  const wait = Math.max(farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0, trainLead());
+  const wait = Math.max(farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0, trainLead(), skillLead());
   gained.forEach((c, i) => ui.arrived.set(c, { at: now + wait + i * ARRIVE_GAP, gained: true, fresh: true }));
   ui.seen = new Set(hand);
 }
@@ -985,6 +985,66 @@ function paintLights() {
     if (!el) continue;
     for (const e of l.emblems) el.classList.add(`lit-${e}`);
     el.style.setProperty('--lit-delay', `${l.at - now}ms`);
+  }
+}
+
+// ───────────────────────── trainer skill ─────────────────────────
+// The skill's tile beats when a passive does its work, and wakes up when a skill that was locked opens
+// (Flannery's 150 damage, Agatha's Badge 2). Your own opens when its lock has gone since the last render.
+const CUES = { fire: { ms: 800, lead: 280 }, open: { ms: 1300, lead: 850 } };
+interface SkillCue { kind: keyof typeof CUES; who: 'you' | 'foe'; at: number; ms: number; made: number; fresh: boolean }
+let skillCues: SkillCue[] = [];
+/** A passive has triggered since the recruit screen was last drawn. What a new turn brings waits here through the fight. */
+let passiveFired = false;
+let lastSkill: { game: Game; skill: string; locked: boolean } | null = null;
+
+/** What still keeps the skill from working, for its tile. */
+function skillLock(p: Player): string | null {
+  const game = g();
+  switch (p.skill) {
+    case 'Flannery': return game.flameOpen(p) ? null : `${game.flameDealt(p)}/${RULES.flameChargeDamage}`;
+    case 'Gloria': return game.championOpen(p) ? null : `${game.championAttacks(p)}/${RULES.championAttacks}`;
+    case 'Zinnia': return game.turn >= RULES.ascentTurn ? null : `Turn ${RULES.ascentTurn}`;
+    case 'Nessa': return game.ambitionOpen(p) ? null : `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk`;
+    case 'Bea': return p.badge >= RULES.crossroadsBadge ? null : `Badge ${RULES.crossroadsBadge}`;
+    case 'Agatha': return p.badge >= RULES.unnaturalBadge ? null : `Badge ${RULES.unnaturalBadge}`;
+    case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
+    default: return null;
+  }
+}
+/** Call before drawing the hand: what the passive gives follows its tile. */
+function noticeSkill(p: Player) {
+  const locked = skillLock(p) !== null, had = lastSkill, fired = passiveFired, now = Date.now();
+  lastSkill = { game: g(), skill: p.skill, locked };
+  passiveFired = false;
+  if (still()) return;
+  let at = now + Math.max(farSide === 'foe' ? 700 : 0, fallLead(), trainLead(), [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0);
+  const cue = (kind: SkillCue['kind']) => { skillCues.push({ kind, who: 'you', at, ms: CUES[kind].ms, made: now, fresh: true }); at += CUES[kind].lead; };
+  if (had?.game === g() && had.skill === p.skill && had.locked && !locked) cue('open');
+  if (fired) cue('fire');
+}
+const skillLead = () => Math.max(0, ...skillCues.filter(c => c.fresh).map(c => c.at + CUES[c.kind].lead - Date.now()));
+/** Puts off the ones the latest render started. */
+function holdSkill(ms: number) {
+  for (const c of skillCues) if (Date.now() - c.made < 100) { c.at += ms; c.made = 0; }
+  paintSkill();
+}
+function paintSkill() {
+  const now = Date.now();
+  skillCues = skillCues.filter(c => now < c.at + c.ms);
+  for (const who of ['you', 'foe'] as const) {
+    const el = app.querySelector<HTMLElement>(`.trainer-card.${who} .skill`);
+    if (!el) continue;
+    const mine = skillCues.filter(c => c.who === who);
+    el.querySelectorAll('.skill-fx').forEach(x => x.remove());
+    el.classList.toggle('opening', mine.some(c => c.kind === 'open'));
+    el.style.animation = mine.map(c => `skill-${c.kind} ${c.ms}ms ${c.at - now}ms ease-out ${c.kind === 'open' ? 'backwards' : 'none'}`).join(', ');
+    for (const c of mine) {
+      const time = `--d:${c.at - now}ms;--ms:${c.ms}ms`;
+      if (c.kind === 'open') el.style.cssText += `;${time}`;
+      el.append(h('i', { class: `skill-fx ${c.kind}`, 'aria-hidden': 'true', style: time }, c.kind === 'open' ? h('i', { class: 'rays' }) : null, h('i', { class: 'ring' }),
+        c.kind === 'open' ? Array.from({ length: 8 }, (_, i) => h('i', { class: 'spark', style: `--a:${i * 45 + 20}deg` })) : null));
+    }
   }
 }
 
@@ -2265,7 +2325,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; endBurns(); endGusts();
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; skillCues = []; passiveFired = false; endBurns(); endGusts();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -2290,6 +2350,7 @@ function newGame() {
   g().onEnter = (p, u, by) => { if (p.human) noteEnter(u, by); };
   g().onTake = (p, s, to, by) => { if (p.human) noteTaken(s.id, to, by); };
   g().onHealing = (p, s) => { if (p.human) lastStats.set(`slot-${s.id}`, { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp }); };
+  g().onPassive = p => { if (p.human) passiveFired = true; };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
   ui.view = 'trainer';
   render();
@@ -2499,6 +2560,7 @@ const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /i
 
 function recruitScreen() {
   const game = g(), p = me();
+  noticeSkill(p);
   noticeArrivals();
   const f = currentFlow();
   const step = f?.steps[0];
@@ -2530,16 +2592,9 @@ function recruitScreen() {
 
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
-    : p.skill === 'Flannery' && !game.flameOpen(p) ? `${game.flameDealt(p)}/${RULES.flameChargeDamage}`
-    : p.skill === 'Nessa' && !game.ambitionOpen(p) ? `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk`
-    : p.skill === 'Bea' && p.badge < RULES.crossroadsBadge ? `Badge ${RULES.crossroadsBadge}`
-    : p.skill === 'Agatha' && p.badge < RULES.unnaturalBadge ? `Badge ${RULES.unnaturalBadge}`
-    : p.skill === 'Sada' && game.turn < RULES.paradoxTurn ? `Turn ${RULES.paradoxTurn}`
-    : p.skill === 'Zinnia' && game.turn < RULES.ascentTurn ? `Turn ${RULES.ascentTurn}`
-    : p.skill === 'Gloria' && !game.championOpen(p) ? `${game.championAttacks(p)}/${RULES.championAttacks}`
-    : p.skill === 'Briar' && p.wager ? 'Bet placed' : null;
+    : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
-    skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth }),
+    skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth, locked: skillLock(p) !== null }),
       'skill', { detail: { kind: 'trainer', name: p.skill }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
       : h('button', { class: 'skill off', disabled: true }, h('span', { class: 'skill-label' }, 'Trainer skill')));
   const youCol = youColumn(youPanel, moneyBar(p));
@@ -2643,9 +2698,9 @@ function addTrainerHead(el: HTMLElement, name: string, title: Kid, health: Vital
 }
 
 /** The skill as a tile: its price on the corner, or a bolt (or progress) when it works by itself. */
-function skillTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; on?: boolean; /** Only shows the skill: it isn't yours to use here. */ show?: boolean } = {}) {
+function skillTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; /** Not open yet, so a passive is dimmed too. */ locked?: boolean; /** Only shows the skill: it isn't yours to use here. */ show?: boolean } = {}) {
   const t = trainer(name), src = trainerArt('skills', name), active = t.kind === 'active';
-  const state = !active ? `passive ${o.on ? 'lit' : ''}` : o.usable ? 'ready' : o.show ? '' : 'off';
+  const state = !active ? `passive ${o.locked ? 'off' : ''}` : o.usable ? 'ready' : o.show ? '' : 'off';
   return h(o.show ? 'div' : 'button', { class: `skill ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.skill}, ${active ? `costs ${t.cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
     src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { class: 'skill-label' }, t.skill),
     // A locked active skill (Nessa's Ambitions) shows its progress where its cost goes.
@@ -2839,7 +2894,12 @@ function playNext() {
     parting = 0;
     render();
     const ascent = ev.t === 'summon' && ev.ascent;
-    if (ascent) announce('Dragon Ascent');
+    if (ascent) {
+      announce('Dragon Ascent');
+      const mine = frames[i].boards[ui.mine!.a === 0 ? 0 : 1].some(u => u.uid === ev.uid), now = Date.now();
+      if (!still()) skillCues.push({ kind: 'fire', who: mine ? 'you' : 'foe', at: now, ms: CUES.fire.ms / ui.speed, made: 0, fresh: false });
+      paintSkill();
+    }
     // Several from one Pokémon come out in quick succession.
     later(ascent ? 1200 : frames[i + 1]?.ev.t === 'summon' ? BIRTH_GAP : BIRTH + 60, playNext);
   } else if (ev.t === 'destroy') {
@@ -2935,7 +2995,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); guards.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); guards.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); skillCues = []; document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -3111,9 +3171,10 @@ function render() {
   paintTrained();
   paintForks();
   paintShines();
+  paintSkill();
   splitOptions();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
-  for (const x of [...falls, ...gusts]) x.fresh = false;
+  for (const x of [...falls, ...gusts, ...skillCues]) x.fresh = false;
   flyTaken();
   applyHeld();
   drawArrow();

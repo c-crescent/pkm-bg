@@ -170,6 +170,11 @@ export class Game {
   /** A Pokémon on the field just turned Shiny where it stands (Shiny Charm), and is about to get the stats. */
   onShiny?: (p: Player, u: Unit) => void;
 
+  /** The player's passive trainer skill is about to do something. Dragon Ascent is in the fight's own record instead. */
+  onPassive?: (p: Player) => void;
+  /** Reports it, unless Ability Capsule gave the player another skill. */
+  private passive(p: Player, name: string) { if (p.skill === name) this.onPassive?.(p); }
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -202,6 +207,7 @@ export class Game {
     if (p.skill !== 'Gardenia') return;
     p.counters.solarBought = (p.counters.solarBought ?? 0) + 1;
     if (this.solarPower(p)) return;
+    if (p.hand.length < RULES.handSize) this.passive(p, 'Gardenia');
     this.addCard(p, 'Ogerpon');
     this.log(p, 'Solar Power: got an Ogerpon');
   }
@@ -279,6 +285,7 @@ export class Game {
       if (p.skill === 'Flannery' && this.flameOpen(p)) this.flameCharge(p);
       if (p.skill === 'Lana') this.lanasAid(p);
       if (p.trainer === 'Taunie' && this.turn === (p.counters.skipThrough ?? 0) + 1) {
+        this.passive(p, 'Taunie');
         for (const badge of [3, 4]) this.discover(p, 'pokemon', { badge }, `Fashionably Late: Discover a Badge ${badge} Pokémon`);
       }
       if (p.skill === 'Sonia' && this.turn % 2 === 1) this.starterCopy(p); // Turn 1's waits for her choice.
@@ -303,6 +310,7 @@ export class Game {
   /** Lucky Egg: a copy of her Pokémon on every odd turn, Boxed until the next one. */
   private starterCopy(p: Player) {
     if (!p.starter || p.hand.length >= RULES.handSize) return;
+    this.passive(p, 'Sonia');
     this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, p.starter), boxed: this.turn + 1 });
     this.log(p, `Lucky Egg: got ${p.starter}`);
   }
@@ -336,6 +344,7 @@ export class Game {
   private lanasAid(p: Player) {
     const from = this.rng.pick(this.lobbyCards().filter(n => CARD_FX[n]?.move && card(n).badge <= p.badge));
     if (!from) return;
+    if (p.hand.length < RULES.handSize) this.passive(p, 'Lana');
     this.addToHand(p, { kind: 'move', from, m: 1, id: this.newId() });
     this.log(p, `Lana's Aid: got ${CARD_FX[from].move!.name} (${from}'s TM)`);
   }
@@ -352,6 +361,7 @@ export class Game {
 
   /** Once open: 2 random Fire Pokémon at the start of each turn. */
   private flameCharge(p: Player) {
+    if (p.hand.length < RULES.handSize) this.passive(p, 'Flannery');
     for (let i = 0; i < 2; i++) {
       const name = this.randomPokemon(p, 'Fire');
       if (name) this.log(p, `Flame Charge: got ${name}`);
@@ -525,7 +535,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onShiny = f.onIncinerate = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onShiny = f.onIncinerate = f.onPassive = undefined;
     return { g: f, p: fp };
   }
 
@@ -735,6 +745,7 @@ export class Game {
     const cost = this.buyCost(p, s);
     const recoil = this.buysWithRecoil(s);
     if (!recoil && p.gold < cost) return fail('Not enough ₽');
+    if (this.championFree(p)) this.passive(p, 'Gloria');
     p.shop[i] = null;
     if (recoil) { this.recoil(p, cost); if (!p.alive) { this.pool[s.card]++; return ok; } } else this.spend(p, cost);
     // What was used on it in the Mart comes with it.
@@ -791,7 +802,7 @@ export class Game {
     this.emit(p, { type: 'sell', unit: u });
     this.returnCopies(u);
     p.stats.sells++;
-    if (p.skill === 'Lusamine') { p.goldNext += 1; this.log(p, 'Paradise Reserve: ₽1 more next turn'); }
+    if (p.skill === 'Lusamine') { this.passive(p, 'Lusamine'); p.goldNext += 1; this.log(p, 'Paradise Reserve: ₽1 more next turn'); }
   }
 
   reroll(pid: number): Result {
@@ -845,6 +856,7 @@ export class Game {
     this.log(p, `Earned Badge ${p.badge}`);
     for (const f of p.festival.filter(x => x.badge === p.badge)) {
       p.festival.splice(p.festival.indexOf(f), 1);
+      this.passive(p, 'Dawn');
       this.addCard(p, f.card);
       this.log(p, `Grand Festival: got ${f.card}`);
     }
@@ -941,6 +953,7 @@ export class Game {
     if (p.skill === 'Erika' && isType(u.card, 'Grass')) {
       p.counters.grassPlayed = (p.counters.grassPlayed ?? 0) + 1;
       if (!this.overgrowth(p) && p.badge < 6) {
+        this.passive(p, 'Erika');
         p.badgeCost = Math.max(0, p.badgeCost - RULES.overgrowthDiscount);
         this.log(p, `Overgrowth: your next badge costs ₽${RULES.overgrowthDiscount} less`);
       }

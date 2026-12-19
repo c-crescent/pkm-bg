@@ -1333,6 +1333,40 @@ describe('Ability Capsule', () => {
   });
 });
 
+describe('a passive reports each time it triggers', () => {
+  const watch = (trainer: string) => { const { g, p } = newGame(1, trainer); const seen = { n: 0 }; g.onPassive = x => { if (x === p) seen.n++; }; return { g, p, seen }; };
+  it('Flannery only once it is open, and Lana each turn', () => {
+    const f = watch('Flannery');
+    f.g.startTurn(); expect(f.seen.n).toBe(0);
+    f.p.counters.flameDealt = RULES.flameChargeDamage;
+    f.g.startTurn(); expect(f.seen.n).toBe(1);
+    const l = watch('Lana');
+    l.p.hand = []; l.g.startTurn(); expect(l.seen.n).toBe(1);
+  });
+  it('Gloria for the free Pokémon only, and Lusamine for each sale', () => {
+    const { g, p, seen } = watch('Gloria');
+    p.gold = 10; p.counters.championAttacks = RULES.championAttacks;
+    setShop(p, 'Charmander', 'Charmander');
+    g.buy(0, 0); g.buy(0, 1);
+    expect(seen.n).toBe(1);
+    const l = watch('Lusamine');
+    l.g.sell(0, put(l.g, l.p, 'Charmander').uid);
+    expect(l.seen.n).toBe(1);
+  });
+  it('Erika on the third Grass Pokémon, and Gardenia on the tenth card', () => {
+    const { g, p, seen } = watch('Erika');
+    for (const n of ['Bulbasaur', 'Capsakid']) { give(g, p, n); playNamed(g, p, n); }
+    expect(seen.n).toBe(0);
+    give(g, p, 'Sunkern'); playNamed(g, p, 'Sunkern');
+    expect(seen.n).toBe(1);
+    const s = watch('Gardenia');
+    s.p.gold = 10; s.p.counters.solarBought = RULES.solarPowerBuys - 2;
+    setShop(s.p, 'Charmander', 'Charmander');
+    s.g.buy(0, 0); expect(s.seen.n).toBe(0);
+    s.g.buy(0, 1); expect(s.seen.n).toBe(1);
+  });
+});
+
 describe('Lusamine', () => {
   it('each Pokémon she sells also gives ₽1 next turn', () => {
     const { g, p } = newGame(1, 'Lusamine');
