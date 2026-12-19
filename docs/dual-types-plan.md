@@ -56,7 +56,7 @@ Rules 1 and 2 say a replacement has one type, unless it's Steel.
 
 For each one: keep the Pokémon with one type, keep Dragon as an exception (for example, a line keeps its first stage's types), or replace it (question 1).
 
-### One type only (44, plus Litleo if question 2 goes that way)
+### One type only (43, plus Litleo if question 2 goes that way)
 
 - **Normal:** Chatot, Indeedee, Oranguru.
 - **Fire:** Numel, Camerupt, Pyroar, Charizard, Larvesta, Oricorio (Baile Style), Volcanion, Volcarona, Ho-Oh.
@@ -68,7 +68,7 @@ For each one: keep the Pokémon with one type, keep Dragon as an exception (for 
 
 Charizard, Ho-Oh, Bombirdier and Larvesta were borderline in the first draft. Their originals are in one tribe, so rule 3 doesn't apply, and neither does rule 2.
 
-16 stay dual-type, 4 bosses are replaced or removed, 44 become one type, and Litleo, Noivern, Altaria, Cyclizar and Drampa are open. 16 + 4 + 44 + 5 = 69: Yveltal is counted twice, since it stays dual-type and also takes Rayquaza's place.
+In all: 16 stay dual-type, 4 bosses are replaced or removed, 43 become one type, and 5 are open (Litleo, Noivern, Altaria, Cyclizar, Drampa). 16 + 4 + 43 + 5 = 68.
 
 ## Yveltal in two lists
 
