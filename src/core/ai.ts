@@ -2,10 +2,10 @@
  * Normal-difficulty heuristic AI (GDD §9). It scores shop options on tempo (stats for the badge),
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
-import { RULES, card, item } from './data';
+import { RULES, SHOP_CARDS, card, item } from './data';
 import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
-import type { HandCard, PType, Player, Unit } from './types';
+import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
 import { DEERLING, ECON_ENGINE, TYPE_HELPERS, buildStates, coreCards, earlier, openSlots, toCommit, type BuildState } from './ai-builds';
@@ -85,6 +85,7 @@ function cycleFodder(g: Game, p: Player, u: Unit): boolean {
   const pl = planOf(g, p);
   if (!pl || !(pl.done || pl.progress >= 0.5)) return false;
   if (pl.build.id === 'bucks') return DEERLING.includes(u.card);
+  if (pl.build.type === 'Electric') return ELECTRIC_RUNAWAYS.includes(u.card); // Pichu and Tadbulb: worth their Runaway, not their body.
   if (pl.build.id === 'suicune') return p.board.some(x => x.card === 'Suicune') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
   return false;
 }
@@ -174,8 +175,8 @@ function counterValue(g: Game, p: Player, name: string): number {
 /** Pokémon whose Aftermath or Retaliate summons more. */
 const SUMMONERS = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
 
-/** Lusamine gets ₽1 back for each sale, so she replaces a Pokémon for less. */
-const replaceMargin = (p: Player) => (p.skill === 'Lusamine' ? 0 : 3);
+/** Lusamine gets ₽1 back for each sale, so she replaces a Pokémon for less; so does Elesa, on the sale that completes her counter. */
+const replaceMargin = (g: Game, p: Player) => (p.skill === 'Lusamine' || highwayDue(g, p) ? 0 : 3);
 
 export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
@@ -189,6 +190,156 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   s += counterValue(g, p, u.card) + dancerValue(g, p, u.card);
   return s + buildValue(g, p, u.card, true);
+}
+
+// ───────────── Electric (docs/ai-plan.md, Electric) ─────────────
+
+/** Pokémon that read the hand in combat: Luxio and Pincurchin summon from it, Xurkitree and Luxray take its stats. */
+const HAND_READERS = ['Luxio', 'Pincurchin', 'Xurkitree', 'Luxray'];
+/** Runaways that fire when the Pokémon is sold, so the AI cycles them (a free Electric Pokémon; better Mart items). */
+const ELECTRIC_RUNAWAYS = ['Pichu', 'Tadbulb'];
+/** The most Pokémon the AI holds back in its hand for the readers. */
+const MAX_KEPT = 4;
+/** A Pokémon this big (Atk + HP) stays in the hand as a spare for the readers, rather than being cycled for ₽1. */
+const BIG = 14;
+/** A field this thin is filled from the hand first: kept Pokémon are played to reach it. */
+const THIN = 5;
+
+/** Whether a Pokémon that reads the hand is on the field. */
+const hasReader = (p: Player) => p.board.some(u => HAND_READERS.includes(u.card));
+/** Whether the AI plays the hand build: it leans toward it, or one of the Pokémon that read the hand is on the field. */
+function handBuild(g: Game, p: Player): boolean {
+  const top = planOf(g, p);
+  return (top?.build.id === 'handbuff' && (top.done || top.progress >= 0.5)) || hasReader(p);
+}
+
+const NOTHING_KEPT = { hard: new Set<Unit>(), soft: new Set<Unit>() };
+/**
+ * The hand Pokémon the hand build keeps: `hard` ones (Shinx, which summons itself, and Zeraora, which grows there) are not
+ * played at all, `soft` ones (big Pokémon the readers see) only aren't cycled or put in the slot. It never fills the hand:
+ * at most MAX_KEPT, none once the hand is within 2 cards of full, and a thin field is filled from the hand first.
+ */
+function keptInHand(g: Game, p: Player): { hard: Set<Unit>; soft: Set<Unit> } {
+  if (p.hand.length >= RULES.handSize - 2 || !handBuild(g, p)) return NOTHING_KEPT;
+  const hand = g.readyUnits(p), readers = hasReader(p);
+  // Shinx summons itself, so it earns its place in the hand alone; the rest are kept for a reader, and a 6/6 Zeraora is a better body on the field than in a hand nothing reads.
+  const hard = hand.filter(u => u.card === 'Shinx' || (readers && u.card === 'Zeraora')).sort((a, b) => Number(b.card === 'Zeraora') - Number(a.card === 'Zeraora'));
+  const soft = !readers ? [] : hand.filter(u => !hard.includes(u) && u.atk + u.hp >= BIG).sort((a, b) => b.atk + b.hp - (a.atk + a.hp));
+  const kept = [...hard, ...soft].slice(0, MAX_KEPT);
+  // The field comes first: with too few Pokémon on it and in the rest of the hand, the best kept ones are played.
+  const need = Math.max(0, THIN - p.board.length - (hand.length - kept.length));
+  if (need) kept.sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).splice(0, need);
+  return { hard: new Set(kept.filter(u => hard.includes(u))), soft: new Set(kept.filter(u => !hard.includes(u))) };
+}
+const spareKept = (g: Game, p: Player, u: Unit) => { const k = keptInHand(g, p); return k.hard.has(u) || k.soft.has(u); };
+
+/**
+ * Whether a field slot stays free in combat: a Shinx in the hand summons a copy of itself there, a Luxio the Electric Pokémon
+ * with the most Atk. One is kept (a second summon waits for a faint anyway), and only when that body is at least what the
+ * best other spare in the hand would add in the slot.
+ */
+function reserved(g: Game, p: Player): number {
+  if (!handBuild(g, p)) return 0;
+  const hand = g.readyUnits(p), shinx = hand.filter(u => u.card === 'Shinx');
+  const bodies = shinx.map(u => (u.atk + u.hp) * (u.shiny ? 2 : 1));
+  const luxio = p.board.filter(u => u.card === 'Luxio').length;
+  const top = hand.filter(u => isType(u.card, 'Electric')).sort((a, b) => b.atk - a.atk)[0];
+  if (luxio && top) bodies.push(top.atk + top.hp);
+  if (!bodies.length) return 0;
+  const kept = keptInHand(g, p);
+  const filler = hand.filter(u => u.card !== 'Shinx' && !kept.hard.has(u) && !kept.soft.has(u)).map(u => u.atk + u.hp);
+  return !filler.length || Math.max(...bodies) >= Math.max(...filler) ? 1 : 0;
+}
+
+/** Before combat: a slot a cycled card still holds is emptied (sold, ₽1) when a summon from the hand needs it. */
+function makeRoom(g: Game, p: Player) {
+  if (p.board.length < RULES.boardSize || !reserved(g, p)) return;
+  const s = slotUnit(g, p);
+  if (s && p.turn[`aiCycled${s.uid}`] && g.sell(p.id, s.uid).ok) resolvePending(g, p);
+}
+
+/** Elesa's counter is one sale short: the next sale gives a random Electric Pokémon (and needs room in the hand for it). */
+const highwayDue = (g: Game, p: Player) => p.skill === 'Elesa' && g.highway(p) === RULES.highwaySells - 1 && p.hand.length < RULES.handSize;
+
+/** What Electric adds to a cycle card's worth: Zeraora's growth, Ampharos's, Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
+function electricCycleValue(g: Game, p: Player, name: string, v: number): number {
+  let x = 0;
+  if (name === 'Pichu' && p.hand.length < RULES.handSize - 1) x += 4;
+  if (name === 'Tadbulb') x += 4;
+  // Each Electric Pokémon played gives a Zeraora in the hand +6/+6.
+  if (isType(name, 'Electric') && name !== 'Zeraora') x += 5 * g.readyUnits(p).filter(u => u.card === 'Zeraora').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  // Each card of Badge 3 or lower played gives every Electric Pokémon +4/+4 while an Ampharos is on the field.
+  const amp = p.board.filter(u => u.card === 'Ampharos').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  if (amp && card(name).badge <= 3) x += Math.min(14, 3 * amp * p.board.filter(u => isType(u.card, 'Electric')).length);
+  // Elesa: the sale that completes the counter pays well, so even a plain cheap card is worth a sale; any other sale counts a little.
+  if (p.skill === 'Elesa' && p.hand.length < RULES.handSize) {
+    if (highwayDue(g, p)) x += v + x > 0 || card(name).badge <= 2 ? 5 : 0;
+    else if (v + x > 0) x += 1.5;
+  }
+  return x;
+}
+
+/** Items are worth more to a Raikou waiting in the hand (each Mart item used adds +4/+4), or on a field with Audino or Electivire to trigger it again. */
+function raikouWorth(g: Game, p: Player): number {
+  if (g.readyUnits(p).some(u => u.card === 'Raikou')) return 5;
+  return p.board.some(u => u.card === 'Raikou') && p.board.some(u => u.card === 'Electivire' || u.card === 'Audino') ? 4 : 0;
+}
+/** An item used on Flaaffy gives the left-most Pokémon in the hand +9/+9. */
+const flaaffyWorth = (g: Game, p: Player) => (p.board.some(u => u.card === 'Flaaffy') && g.readyUnits(p).length ? 8 : 0);
+
+/**
+ * What a Debut is worth if it is triggered again (Electivire at Rest, Audino), in stats or their price. Only what the
+ * player can see: the field, the hand, this turn's items.
+ */
+function debutValue(g: Game, p: Player, u: Unit): number {
+  const m = u.shiny ? 2 : 1, room = p.hand.length < RULES.handSize;
+  const electric = p.board.filter(x => x !== u && isType(x.card, 'Electric')).length;
+  switch (u.card) {
+    case 'Raichu': return (p.board.length - 1) * 5 * (1 + new Set(p.board.flatMap(x => unitKeywords(x))).size) * m;
+    case 'Raikou': return g.readyUnits(p).length ? 2 * (6 + 4 * (p.turn.martUsed ?? 0)) * m : 0;
+    case 'Mareep': return 2 * electric * m;
+    case 'Boltund': return electric && room ? 12 * m : 0;
+    case 'Elekid': return 5 * m;
+    case 'Pikachu': return room ? 6 * m : 0;
+    case 'Morpeko': return room ? 5 * m : 0;
+    case 'Yamper': return room ? 4 * m : 0;
+    default: return CARD_FX[u.card]?.debut ? (1 + textValue(u.card)) * m : 0;
+  }
+}
+
+/** Electivire's two neighbours repeat their Debut at Rest: the two best go beside it, ahead of the plain Pokémon (never a Taunt one, which stays last). */
+function beside(g: Game, p: Player, want: Unit[]): Unit[] {
+  const e = want.find(u => u.card === 'Electivire');
+  if (!e) return want;
+  const best = want.filter(u => u !== e && arrangeRank(u) !== 5).map(u => ({ u, v: debutValue(g, p, u) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v).slice(0, 2).map(x => x.u);
+  if (!best.length) return want;
+  const rest = want.filter(u => u !== e && !best.includes(u));
+  const at = rest.filter(u => arrangeRank(u) < arrangeRank(e)).length;
+  return [...rest.slice(0, at), ...(best.length > 1 ? [best[0], e, best[1]] : [best[0], e]), ...rest.slice(at)];
+}
+
+/** Audino: Activate (₽0) triggers the Debut that is worth the most to repeat. Raikou's and Boltund's questions are answered like any other. */
+function audinos(g: Game, p: Player) {
+  for (let i = 0; i < 4; i++) {
+    const a = p.board.find(u => CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
+    if (!a) return;
+    const probe = g.ctx(p, a, 1);
+    const t = p.board.filter(x => CARD_FX[a.card].activateTarget!(probe, x)).map(x => ({ x, v: debutValue(g, p, x) })).sort((m, n) => n.v - m.v)[0];
+    if (!t || t.v <= 0 || !g.activate(p.id, a.uid, t.x.uid).ok) return;
+    resolvePending(g, p);
+  }
+}
+
+/**
+ * Iono's Electric Streamer (₽0, once a turn): the worst Pokémon in the Mart becomes an Electric one the AI picks from 3. Only when
+ * that worst card scores below what a typical Electric Pokémon of its badge does, so a card it wants isn't replaced.
+ */
+function streamer(g: Game, p: Player) {
+  if (!g.skillInfo(p).usable) return;
+  const slots = p.shop.filter((s): s is ShopSlot => !!s).map(s => ({ s, v: cardScore(g, p, s.card, [s.atk, s.hp]) })).sort((a, b) => a.v - b.v);
+  const typical = SHOP_CARDS.filter(c => c.types.includes('Electric') && c.badge <= p.badge).map(c => cardScore(g, p, c.name)).sort((a, b) => a - b);
+  if (!slots.length || !typical.length || slots[0].v >= typical[Math.floor(typical.length * 0.6)]) return;
+  if (g.useSkill(p.id, undefined, undefined, slots[0].s.id).ok) resolvePending(g, p);
 }
 
 // ───────────── The cycle slot (docs/ai-plan.md, Pass 3) ─────────────
@@ -225,12 +376,13 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
   if (name === 'Swablu') v += 3; // It sells for what it cost.
   if (name === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost') v += 5;
+  v += electricCycleValue(g, p, name, v);
   if (!v) return 0;
   return v + (p.skill === 'Lusamine' ? 2 : 1);
 }
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
 function cycles(g: Game, p: Player, u: Unit): boolean {
-  if (u.shiny || card(u.card).special || holdBack(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
+  if (u.shiny || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
   const build = cycleFodder(g, p, u) || u.card === 'Maractus';
   if (!build && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
   const top = planOf(g, p);
@@ -277,9 +429,9 @@ function playInSlot(g: Game, p: Player, u: Unit, cycled = true): boolean {
 
 /** Right before combat: the slot gets the best spare Pokémon for the fight (counters for the next opponent count). */
 function fillSlot(g: Game, p: Player) {
-  if (p.board.length < KEEP) return;
+  if (p.board.length < KEEP || reserved(g, p)) return; // A summon from the hand takes the slot, if that is worth more.
   resolvePending(g, p);
-  const best = g.readyUnits(p).filter(u => safeRecoil(p, recoilToPlay(p, u.card)) && !holdBack(g, p, u))
+  const best = g.readyUnits(p).filter(u => safeRecoil(p, recoilToPlay(p, u.card)) && !holdBack(g, p, u) && !spareKept(g, p, u))
     .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
   if (!best) return;
   const s = slotUnit(g, p);
@@ -333,8 +485,9 @@ function itemScore(g: Game, p: Player, name: string): number {
   const helps = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
+  const electric = fx.target ? flaaffyWorth(g, p) : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
-  return base + liked + danced + helps + solar - d.cost * 2.5;
+  return base + liked + danced + helps + solar + electric + raikouWorth(g, p) - d.cost * 2.5;
 }
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
@@ -364,7 +517,8 @@ function resolvePending(g: Game, p: Player) {
       // Raikou: the Pokémon in the hand that gains the most is the one worth the most.
       const hand = g.handUnits(p);
       let best = 0, bs = -Infinity;
-      pd.art.forEach((a, i) => { const u = hand.find(x => x.uid === a.uid); const sc = u ? unitScore(p, u, g) : -Infinity; if (sc > bs) { bs = sc; best = i; } });
+      const kept = keptInHand(g, p);
+      pd.art.forEach((a, i) => { const u = hand.find(x => x.uid === a.uid); const sc = u ? unitScore(p, u, g) + (kept.hard.has(u) ? 10 : kept.soft.has(u) ? 5 : 0) : -Infinity; if (sc > bs) { bs = sc; best = i; } });
       g.choose(p.id, best);
     } else g.choose(p.id, g.rng.int(pd.options.length));
   }
@@ -411,6 +565,11 @@ const ending = new WeakSet<Player>();
 /** A Pokémon the AI holds back: Altaria until the ₽ is spent, a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
 function holdBack(g: Game, p: Player, u: Unit): boolean {
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
+  if (keptInHand(g, p).hard.has(u)) return true;
+  // Raikou gives +4/+4 more for each Mart item used this turn, so it waits for the last of them.
+  if (u.card === 'Raikou' && !ending.has(p)) return p.gold > 0 || p.hand.some(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
+  // Zeraora grows in the hand with each Electric Pokémon played, so it is played after them.
+  if (u.card === 'Zeraora' && !ending.has(p)) return g.readyUnits(p).some(x => x !== u && x.card !== 'Zeraora' && isType(x.card, 'Electric'));
   if (u.prog.doomed === g.turn) return !comesBack(g, p, u, 1);
   if (!KNOCKS_OUT.includes(u.card)) return false;
   const c = g.ctx(p, u, 1);
@@ -446,8 +605,21 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
 /** Plays everything useful from the hand. Returns true if anything happened. */
 function playHand(g: Game, p: Player): boolean {
   let acted = false;
+  /** Uses the first item in the hand that has a use. */
+  const useItem = (): boolean => {
+    const ii = p.hand.findIndex(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
+    if (ii < 0) return false;
+    const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
+    const fx = ITEM_FX[h.item];
+    const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
+    // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
+    const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
+    return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
+  };
   for (let guard = 0; guard < 40; guard++) {
     resolvePending(g, p);
+    // Mart items first when a Raikou is waiting: each one raises it by +4/+4.
+    if (g.readyUnits(p).some(u => u.card === 'Raikou') && useItem()) { acted = true; continue; }
     // Presents: opened at once
     const pi = p.hand.findIndex(h => h.kind === 'present');
     if (pi >= 0 && g.play(p.id, pi).ok) { acted = true; continue; }
@@ -460,7 +632,7 @@ function playHand(g: Game, p: Player): boolean {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = worstKeeper(g, p);
-        if (worst && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(p), (f, fp) => trySwap(f, fp, top.i))) {
+        if (worst && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(g, p), (f, fp) => trySwap(f, fp, top.i))) {
           g.sell(p.id, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -473,7 +645,7 @@ function playHand(g: Game, p: Player): boolean {
       if (c && slotFree(g, p, c) && playInSlot(g, p, c)) { acted = true; continue; }
       // Nothing to cycle: the best spare takes the slot now, so it gets this turn's buffs too.
       const s = slotUnit(g, p);
-      if (!c && top && (!s || unitScore(p, top.h.unit, g) > unitScore(p, s, g)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
+      if (!c && top && !reserved(g, p) && !spareKept(g, p, top.h.unit) && (!s || unitScore(p, top.h.unit, g) > unitScore(p, s, g)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
     }
     // TMs: free, and gone at the end of the turn.
     const mi = p.hand.findIndex(h => h.kind === 'move');
@@ -489,16 +661,7 @@ function playHand(g: Game, p: Player): boolean {
       if (g.play(p.id, gi, { target: t.uid }).ok) { acted = true; continue; }
     }
     // Items
-    const ii = p.hand.findIndex(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
-    if (ii >= 0) {
-      const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
-      const fx = ITEM_FX[h.item];
-      const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
-      // Baton Pass sells its target: the weakest one.
-      const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? bestTarget(g, p, u => fx.target!(c, u));
-      if (g.play(p.id, ii, { target: t?.uid }).ok) { acted = true; continue; }
-      // Unusable now: drop it from consideration by leaving it in hand.
-    }
+    if (useItem()) { acted = true; continue; }
     break;
   }
   return acted;
@@ -531,7 +694,7 @@ export function arrangeRank(u: Unit): number {
 
 function arrange(g: Game, p: Player) {
   // A stable sort: within a rank, the field keeps its order.
-  const want = p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || a.i - b.i).map(x => x.u);
+  const want = beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || a.i - b.i).map(x => x.u));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
@@ -585,6 +748,7 @@ function skillsFirst(g: Game, p: Player) {
     const info = g.skillInfo(p);
     if (!info.usable) return;
     let r;
+    if (p.skill === 'Iono') { streamer(g, p); return; }
     switch (p.skill) {
       case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
       case 'Sada': case 'Nessa': r = g.useSkill(p.id); break;
@@ -813,7 +977,7 @@ export function aiTurn(g: Game, p: Player) {
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
     const replaces = (o: (typeof opts)[number]) => {
-      const base = o.score - worst - replaceMargin(p);
+      const base = o.score - worst - replaceMargin(g, p);
       if (Math.abs(base) > 12) return base > 0;
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
@@ -828,11 +992,11 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Briar' && briarBet(g, p)) continue;
     if (p.skill === 'Agatha' && g.skillInfo(p).usable) { const f = agathaFodder(g, p); if (f && g.useSkill(p.id, f.uid).ok) { if (!p.alive) return; continue; } }
     // Activate: Corvisquire's ₽1 now is ₽2 next turn.
-    const ready = p.board.find(u => g.activateInfo(p, u)?.usable);
+    const ready = p.board.find(u => !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
     if (ready && g.activate(p.id, ready.uid).ok) continue;
     const pw = g.skillInfo(p);
     const invest = ['Maylene', 'Bea'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
@@ -853,9 +1017,11 @@ export function aiTurn(g: Game, p: Player) {
   ending.add(p);
   playHand(g, p);
   resolvePending(g, p);
+  audinos(g, p);
   fillSlot(g, p);
   // What its Debut gave (items, Gems) is used too.
   if (playHand(g, p)) fillSlot(g, p);
+  makeRoom(g, p);
   arrange(g, p);
   if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);
   // Karen's Sturdy is free: last, once the field is in order.

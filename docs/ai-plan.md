@@ -155,6 +155,38 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 **Result:** the AI commits to Flying about 5 times as often and ends on it more, with no measurable change in its average placement. Committed fields place well partly because strong games are the ones that find the pieces.
 
+### Electric (2026-12-20)
+
+The user's three builds ([electric-plans.md](electric-plans.md), Builds). The AI commits to each at the slots listed; more cards are helpers.
+
+**Hand buffing and summoning** (`handbuff`)
+- **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Zeraora). It commits at the first two. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.
+- **How it plays:** the hand is part of the field. The AI keeps Shinx (it summons a copy of itself each combat) and Zeraora (it grows in the hand) there, and keeps big Pokémon (Atk + HP of 14 or more) as spares for the readers instead of cycling them or putting them in the slot. This starts when the build leans, or when a Luxio, Pincurchin, Xurkitree or Luxray is on the field.
+- **It never deadlocks:** at most 4 Pokémon are kept, nothing is kept once the hand is within 2 cards of full, and a field of fewer than 5 Pokémon is filled from the hand first (the best kept ones are played).
+- **A free slot:** a Shinx in the hand (or a Luxio with an Electric Pokémon to summon) leaves slot 7 empty in combat when its body is worth at least the best other spare in the hand. A cycled card still in the slot is sold before combat for it.
+- **Helpers:** Raikou, Flaaffy (the AI uses items on it while the hand holds a Pokémon), Electivire, Boltund, Pichu, Cell Battery, Electric Memory, Audino, cheap items.
+
+**End-of-turn Debuts** (`debuts`)
+- **Core:** Electivire, Raichu, and one more Debut that repeats well (Audino, Boltund, Raikou or Mareep). It commits at the first two.
+- **Field order:** Electivire's two neighbours are the two Debuts worth most to repeat (Raichu counts every other Pokémon and keyword on the field, Raikou the hand and the Mart items used, Boltund a Discover, then Elekid, Pikachu, Morpeko, Yamper, Mareep). They sit ahead of the plain Pokémon; Taunt stays last.
+- **Audino** is activated at the end of the turn, on the same ranking, and its Discover or hand choice is answered like any other.
+- **Helpers:** Elekid and Electabuzz (keywords for Raichu), Drampa, Castform, the other Debut Pokémon.
+
+**APM cycling** (`apm`)
+- **Core:** Bellibolt (an item for every 3 Pokémon played) and Ampharos (+4/+4 to every Electric Pokémon for each card of Badge 3 or lower played).
+- **How it plays:** the existing cycle slot. With an Ampharos on the field a cheap card (Badge 3 or lower) is worth cycling for the growth it gives each Electric Pokémon. Pichu (a free Electric Pokémon) and Tadbulb (better Mart items) are cycle cards, and sell fodder once played on any Electric board.
+- **Helpers:** Tadbulb, Pichu, Boltund, Mareep, Flaaffy, Elekid, Yamper, Morpeko, Pikachu, Drampa, the cheap items.
+
+**Timing** (all three)
+- **Raikou** waits for the end of the turn, and the Mart items in the hand are used before it: each one adds +4/+4. Items are worth a little more with a Raikou waiting.
+- **Zeraora** is played after the other Electric Pokémon (each one played gives it +6/+6), and played Electric cards that would be cycled are worth more while it is in the hand.
+
+**Trainers**
+- **Iono** uses *Electric Streamer* at the start of the turn (₽0) on the worst Pokémon in the Mart, when it scores below the 60th percentile of the Electric Pokémon of its badge; it picks the Discover by the usual score. A Mart it likes is left alone.
+- **Elesa:** the sale that completes her counter (the 5th) is worth a free Electric Pokémon. Cheap cards (Badge 2 or lower) are cycled to complete it, a Pokémon is replaced with no margin when it does, and each other sale counts a little more.
+
+**Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20): the new AI places 3.51 against the baseline's 5.49 (188 wins of 200), and every trainer places better, Elesa (−2.11) and Iono (−1.74) included. ₽ left on turns 11–14: 0.73; hand at the end of a turn: 1.0. At the end of the game the AI sat on `handbuff` committed in 74 games (3.27 average place) and leaning in 121 (4.92), `apm` 3 and 16, `debuts` 1 and 8. "Leaning" is any progress at all (one Shinx is enough), so those are mostly weak starts, not a measure of the build. A second run after Zeraora and big Pokémon stopped being held in a hand nothing reads: 3.51 against 5.49, the same.
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.

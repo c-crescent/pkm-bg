@@ -79,6 +79,16 @@ export const BUILDS: Build[] = [
   { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
     helpers: ['Drampa', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
+  // ── Electric ── (docs/electric-plans.md, Builds; the user's three)
+  // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Zeraora grow it. Shinx is both.
+  { id: 'handbuff', type: 'Electric', core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Zeraora']], many: ['Luxio', 'Pincurchin'], commit: 2,
+    helpers: ['Shinx', 'Zeraora', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Drampa', ...CHEAP_ITEMS] },
+  // End-of-turn Debuts: Electivire repeats the Debut on each side, Raichu is the best of them (keywords from Elekid and Electabuzz make it bigger).
+  { id: 'debuts', type: 'Electric', core: [['Electivire'], ['Raichu'], ['Audino', 'Boltund', 'Raikou', 'Mareep']], commit: 2,
+    helpers: ['Elekid', 'Electabuzz', 'Audino', 'Drampa', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
+  // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
+  { id: 'apm', type: 'Electric', core: [['Bellibolt'], ['Ampharos']],
+    helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Drampa', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -87,6 +97,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
     'Relicanth', 'Alomomola', 'Lapras', 'Delibird', 'Meowth', 'Oranguru'],
   Grass: ['Maractus', 'Tropius'],
   Flying: ['Skarmory', 'Doduo', 'Dodrio', 'Wingull', 'Drifloon'],
+  Electric: ['Pichu', 'Tadbulb', 'Elekid', 'Mareep'],
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
 };
 

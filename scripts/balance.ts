@@ -231,6 +231,10 @@ const PLANS: Record<string, Plan> = {
   attack: { field: ['Absol', 'Honchkrow', 'Houndoom', 'Hoopa', 'Honedge', 'Rotom'], cycle: ['Murkrow', 'Gastly'], items: ['X Attack'], on: 'Honchkrow' },
   eternal: { field: ['Alolan Rattata', 'Hoopa', 'Aegislash', 'Ditto', 'Haunter', 'Doublade'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Aegislash' },
   feathers: { field: ['Corviknight', 'Braviary', 'Noivern', 'Tornadus', 'Rufflet'], cycle: ['Doduo', 'Rookidee'], items: ['Potion', 'Pearl'], on: 'Noivern' },
+  // The hand isn't scripted (spare Pokémon are let go each turn), so these measure the field: Flaaffy is where items go, Raikou and Electivire's neighbours are played.
+  handbuff: { field: ['Luxio', 'Xurkitree', 'Luxray', 'Pincurchin', 'Flaaffy', 'Electabuzz'], cycle: ['Raikou', 'Elekid'], items: ['Potion', 'Pearl'], on: 'Flaaffy' },
+  debuts: { field: ['Raichu', 'Electivire', 'Mareep', 'Electabuzz', 'Pikachu'], cycle: ['Boltund', 'Elekid'], items: ['Potion'], on: 'Electivire' },
+  apm: { field: ['Bellibolt', 'Ampharos', 'Electabuzz', 'Flaaffy', 'Pikachu'], cycle: ['Pichu', 'Tadbulb', 'Elekid', 'Yamper'], items: ['Potion', 'Pearl'], on: 'Ampharos' },
 };
 
 /** The card in this script for each of the build's core slots. */
