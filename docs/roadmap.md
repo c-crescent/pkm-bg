@@ -35,7 +35,7 @@ Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First rel
 - [ ] **Balance:** rewrite sections 3 and 4 of `scripts/balance.ts`, then a balance report.
 
 - [x] **Show the lobby's types** (2026-12-19): over the trainers to choose from, then under the player list (on a phone, with the log).
-- [ ] **Endless mode** (user): carry on after the game ends. Its rules aren't designed yet.
+- [x] **Endless mode** (2026-12-19, user): the champion can keep going against #2 and #3 until their HP runs out ([GDD.md](GDD.md), section 9). The ending is now a popup over the table.
 - [x] **Two more cards for types already in** (2026-12-19, user), each in place of an old effect:
   - [x] *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): now Oricorio (Baile Style), in place of its old effect (user, 2026-12-19).
   - [x] *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): now Lapras at Badge 5, with the TM Rain Dance. Cloyster moved to Badge 4.

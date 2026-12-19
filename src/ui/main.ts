@@ -53,6 +53,8 @@ document.head.append(h('style', {}, backdropCss(CARDS.map(c => c.types)), statCs
 const app = document.getElementById('app')!;
 const ui = {
   view: 'title' as View,
+  /** The game ended in a fight, so its last moment stays behind the ending popup. Otherwise the Mart does. */
+  endedInFight: false,
   game: null as Game | null,
   seed: Math.floor(Math.random() * 1e9),
   flow: null as Flow | null,
@@ -122,7 +124,7 @@ function toast(msg: string) { ui.toast = msg; render(); setTimeout(() => { if (u
 function act(r: { ok: boolean; error?: string }) {
   if (!r.ok && r.error) toast(r.error);
   // Recoil knocks you out instantly, mid-recruit.
-  if (ui.game && (!me().alive || g().phase === 'over')) ui.view = 'over';
+  if (ui.game && (!me().alive || g().phase === 'over')) return showEnding();
   render();
 }
 
@@ -2392,7 +2394,7 @@ function lobby() {
       class: `lobby-row ${p.alive ? '' : 'dead'} ${p.human ? 'me' : ''} ${p.id === nextId ? 'next' : ''}`,
     },
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'next: ghost' : 'next') : null),
-    h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}`),
+    h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}${g().endlessGold(p) ? ` · +₽${g().endlessGold(p)}` : ''}`),
     h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
     last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
   );
@@ -2687,7 +2689,7 @@ function recruitScreen() {
   return h('div', { class: 'recruit' },
     ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youCol)
       : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, flowBanner() ?? skipBanner()),
-    ui.view === 'trainer' ? trainerModal() : pendingModal(p));
+    ui.view === 'trainer' ? trainerModal() : ui.view === 'over' ? null : pendingModal(p));
 }
 
 /** A trainer's picture, or their initial until there is one. */
@@ -3031,20 +3033,22 @@ function finishCombat() {
 function afterCombat() {
   stopCombat();
   const game = g();
-  if (!me().alive || game.phase === 'over') { ui.view = 'over'; render(); return; }
+  if (!me().alive || game.phase === 'over') return showEnding();
   openTurn();
 }
 
 /** A new recruit phase. The AI players make their moves at once, so the lobby shows what they have now. */
 function openTurn() {
   g().playAI(aiTurn);
-  ui.view = g().phase === 'over' ? 'over' : 'recruit';
+  if (g().phase === 'over') return showEnding();
+  ui.view = 'recruit';
   startTimer();
   lightDawn();
   openLead = still() ? 0 : AFTER_FIGHT; // A Discover lets the ribbon pass.
   render();
   openLead = 0;
-  if (ui.view === 'recruit') announce('Mart phase begins');
+  const e = g().endless;
+  announce(e?.since === g().turn ? `Your rivals are back${e.wave > 1 ? ' again' : ''}: +₽${e.rounds + 1} and rising` : 'Mart phase begins');
 }
 
 /** Whether this frame is a keyword coming or going that needs no ring: its own art shows it. Losing only Resilient shows nothing. */
@@ -3138,20 +3142,39 @@ function combatScreen() {
 }
 
 // ───────────────────────── game over ─────────────────────────
+function showEnding() {
+  ui.endedInFight = ui.view === 'combat';
+  ui.view = 'over'; ui.flow = null; ui.dex = false;
+  closePop();
+  hushRibbon();
+  render();
+}
+
+function keepGoing() {
+  if (g().keepGoing(0).ok) openTurn();
+}
+
+/** A popup with your result and your field, over the table as the game left it. */
 function overScreen() {
-  const game = g();
-  const p = me();
-  const finished = game.phase === 'over';
-  const standings = [...game.players].sort((a, b) => (a.placement || 99) - (b.placement || 99));
-  return h('div', { class: 'screen over' },
-    h('h1', {}, p.placement === 1 ? '🏆 You are the champion!' : `You finished #${p.placement}`),
-    h('p', { class: 'muted' }, `Trainer ${p.trainer} · Badge ${p.badge} · ${game.turn} turns · seed ${ui.seed}`),
-    h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))),
-    h('h3', {}, finished ? 'Final standings' : 'Standings so far'),
-    h('ol', { class: 'standings' }, standings.map(x => h('li', { class: x.human ? 'me' : '' }, `${fullName(x)}${x.alive && !finished ? ' — still playing' : ''}`))),
-    !finished ? h('button', { onclick: () => { for (let i = 0; i < 60 && game.phase === 'recruit'; i++) game.endTurn(aiTurn); render(); } }, 'Simulate the rest') : null,
-    h('button', { class: 'big', onclick: leaveGame }, 'New game'),
-  );
+  const game = g(), p = me(), e = game.endless;
+  const finished = game.phase === 'over', canGo = game.canKeepGoing(p);
+  const standings = [...game.players].sort((a, b) => a.placement - b.placement); // Those still playing have no place yet, and come first.
+  const simulate = () => { for (let i = 0; i < 60 && game.phase === 'recruit'; i++) game.endTurn(aiTurn); render(); };
+  const times = (e?.wave ?? 1) - 1;
+  return h('div', { class: 'ending' },
+    h('div', { inert: 'true' }, ui.endedInFight ? combatScreen() : recruitScreen()),
+    h('div', { class: 'modal-back' }, h('div', { class: 'modal ending-modal', role: 'dialog', 'aria-label': 'Game over' },
+      h('h3', { class: 'ribbon' }, e ? 'Your endless run is over' : p.placement === 1 ? '🏆 You are the champion!' : `You finished #${p.placement}`),
+      e ? h('div', { class: 'score' }, h('b', {}, e.rounds), h('span', {}, `round${e.rounds === 1 ? '' : 's'} survived`)) : null,
+      e ? h('div', { class: 'muted' }, times ? `You beat your rivals ${times === 1 ? 'once' : `${times} times`} more` : 'Your rivals got their revenge') : null,
+      h('div', { class: 'muted' }, `Trainer ${p.trainer} · Badge ${p.badge} · ${game.turn} turn${game.turn === 1 ? '' : 's'} · seed ${ui.seed}`),
+      p.board.length ? h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))) : null,
+      e ? null : h('ol', { class: 'standings' }, standings.map(x => h('li', { class: x.human ? 'me' : '' }, `${fullName(x)}${x.alive && !finished ? ' (still playing)' : ''}`))),
+      canGo ? h('div', { class: 'muted' }, 'Keep going until your HP runs out. #2 and #3 come back, with more extra ₽ every turn.') : null,
+      h('div', { class: 'ending-buttons' },
+        canGo ? h('button', { class: 'big', onclick: keepGoing }, 'Keep going') : null,
+        !finished ? h('button', { onclick: simulate }, 'Simulate the rest') : null,
+        h('button', { class: canGo ? '' : 'big', onclick: leaveGame }, 'New game')))));
 }
 
 // ───────────────────────── render loop ─────────────────────────

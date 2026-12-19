@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Endless mode: when you win, you can keep going. #2 and #3 come back at full HP, and again each time you beat them both. They get extra ₽ that grows every turn: +₽1, then +₽2, +₽3, and so on. It lasts until your HP runs out, and your score is the rounds you survived.
 - Flying, a new type with 21 Pokémon from Skarmory to Rayquaza. It makes extra ₽ and collects Feathers (5 Mart items that only appear when Flying is in the lobby), and its strongest Pokémon grow as you gain ₽, spend it, use Mart items or Discover cards.
 - Two Flying trainers. Skyla's Skyliner gives you ₽1 after you buy a Flying Pokémon. Kahili's On Target opens on turn 3 and gets you a random Feather for ₽2.
 - Each game now has 5 of the 6 types, drawn at random, plus Normal. You see which ones when you choose your trainer, and under the player list for the rest of the game (on a phone, tap Log).
@@ -30,6 +31,7 @@
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
+- The end of the game is now a popup, with the table still showing behind it.
 - Lapras is now a 3/8 at Badge 5, up from a 4/4 at Badge 4. Its TM is Rain Dance: your Mart items give an extra +1/+1 for the rest of the game. It used to be Helping Hand, which gave your Pokémon +4 Atk or +4 HP until your next turn.
 - Cloyster is now a Badge 4 Pokémon, down from Badge 5.
 - Oricorio (Baile Style) is now 4/8, and gives Mart Pokémon +1/+2 for the rest of the game whenever you use a card from your hand on it. Oranguru repeats this. It used to be 5/5, and gave +5/+5 when played and when knocked out.

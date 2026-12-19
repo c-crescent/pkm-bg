@@ -968,6 +968,65 @@ describe('the computer player', () => {
     aiTurn(g, p);
     expect(p.board.map(u => u.card)).toEqual(['Alolan Rattata']);
   });
+  it('endless mode: the champion keeps going, and #2 and #3 come back, with more ₽ every turn', () => {
+    const { g, p } = newGame();
+    const [, a, b, ...rest] = g.players;
+    const win = () => { for (const q of [a, b]) { q.board = []; q.hp = 1; q.armor = 0; } };
+    expect(g.keepGoing(0).ok).toBe(false); // Nobody has won yet.
+    p.board = [g.newUnit('Sunkern', { bonus: [500, 500] })];
+    p.hp = 17; p.armor = 0;
+    for (const q of rest) g.recoil(q, 99);
+    put(g, b, 'Sunkern');
+    for (let i = 0; i < 6 && g.phase !== 'over'; i++) { win(); g.endTurn(); }
+    expect([p.placement, g.phase]).toEqual([1, 'over']);
+    expect(g.endlessGold(a)).toBe(0);
+
+    const turn = g.turn;
+    expect(g.keepGoing(0).ok).toBe(true);
+    expect([g.phase, g.turn, p.hp, g.endless!.rounds]).toEqual(['recruit', turn + 1, 17, 0]);
+    expect(g.alive().map(q => q.id)).toEqual([0, 1, 2]);
+    expect([a.hp, b.hp]).toEqual([30, 30]);
+    expect([a.gold, b.gold]).toEqual([p.gold + 1, p.gold + 1]);
+    expect(a.shop.length).toBeGreaterThan(0);
+    // The champion meets a living rival, and both in turn.
+    const foe = () => { const f = g.nextPairs!.find(x => x.includes(p))!; return f[0] === p ? f[1] : f[0]; };
+    const first = foe();
+    expect(first).not.toBe('ghost');
+    g.ghost!.board = [];
+    for (const q of [a, b]) { q.board = []; q.hp = 30; }
+    p.board[0].atk = 1;
+    g.endTurn();
+    expect(g.endless!.rounds).toBe(1);
+    expect([a, b]).toContain(foe());
+    expect([a.gold, b.gold]).toEqual([p.gold + 2, p.gold + 2]);
+    expect(foe()).not.toBe(first);
+
+    // Beating both brings them back, and the extra money goes on from where it was.
+    for (let i = 0; i < 4 && g.endless!.wave === 1; i++) { win(); g.endTurn(); }
+    expect([g.endless!.wave, a.alive, b.alive, a.hp, g.phase]).toEqual([2, true, true, 30, 'recruit']);
+    const extra = g.endless!.rounds + 1;
+    expect(extra).toBeGreaterThan(2);
+    expect([a.gold, b.gold]).toEqual([p.gold + extra, p.gold + extra]);
+
+    // It ends with the champion, whoever else is left.
+    const rounds = g.endless!.rounds;
+    p.board = []; p.hp = 1;
+    for (const q of [a, b]) q.board = [g.newUnit('Sunkern', { bonus: [500, 500] })];
+    g.endTurn();
+    expect([g.phase, p.alive, g.endless!.rounds]).toEqual(['over', false, rounds]);
+    expect(g.keepGoing(0).ok).toBe(false);
+  });
+  it('endless mode keeps the pool right, with AI players', () => {
+    const g = playAiGame(new Game({ seed: 3, humans: 0 }));
+    const champ = g.players.find(p => p.placement === 1)!;
+    expect(g.keepGoing(champ.id).ok).toBe(true);
+    const held = () => g.players.flatMap(p => [...p.board, ...g.handUnits(p)]).reduce((n, u) => n + Object.values(u.copies).reduce((x, y) => x + y, 0), 0)
+      + g.players.flatMap(p => p.shop).filter(Boolean).length + Object.values(g.pool).reduce((x, y) => x + y, 0);
+    expect(held()).toBe(INITIAL);
+    for (let i = 0; i < 5 && g.phase === 'recruit'; i++) g.endTurn(aiTurn);
+    expect(held()).toBe(INITIAL);
+    expect(Math.min(...Object.values(g.pool))).toBeGreaterThanOrEqual(0);
+  });
   it('plays one whole game to a winner, conserving pool copies', () => {
     const g = playAiGame(new Game({ seed: 3, humans: 0 }));
     expect(g.phase).toBe('over');

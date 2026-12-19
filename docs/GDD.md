@@ -366,6 +366,14 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 - **Matchmaking:** a random opponent, avoiding the last 2 opponents faced where possible. With an odd number of trainers alive, one fights the **ghost** (final board) of the most recently eliminated trainer.
 - **Ghosts are BG-style:** a ghost **can deal damage** to the live player but can't be eliminated again. A newer elimination replaces the current ghost.
 
+### Endless mode (user, 2026-12-19)
+
+- The champion can **keep going** from the ending popup. #2 and #3 come back at 30 HP, with the field and bench they went out with, and get **extra ₽ that grows every turn**: +₽1 on the first turn, then +₽2, +₽3, and so on, with no limit.
+- Each time both are beaten they come back again. The extra ₽ keeps growing and doesn't start over.
+- The champion keeps their HP and never heals. The run ends when it reaches 0.
+- The champion always fights a living rival, and not the same one twice in a row while both are in. The other rival fights the ghost.
+- The **score** is the number of rounds survived. It shows in a second ending popup and isn't saved.
+
 ---
 
 ## 10. Technical Notes

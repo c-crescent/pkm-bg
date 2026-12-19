@@ -769,12 +769,17 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .dmg.recoil-hit.undone span { z-index: 1; opacity: .85; }
 .hp-now.undone { z-index: 3; }
 @keyframes struck { 0% { transform: none; } 20% { transform: translateX(-8px) scale(1.15); } 40% { transform: translateX(8px) scale(1.15); } 60% { transform: translateX(-5px); } 80% { transform: translateX(4px); } 100% { transform: none; } }
-.standings { text-align: left; display: inline-block; }
+/* ── The ending: a popup over the table ── */
+.ending, .ending > [inert] { display: contents; }
+.ending .modal-back { background: #0008; animation: fade-in .35s backwards; }
+.ending-modal { gap: min(12px, 2vh); padding: min(16px, 3vh) 24px min(20px, 3vh); }
+.ending-modal .row { flex-wrap: nowrap; gap: 8px; padding: min(14px, 2vh) 4px; }
+.ending-modal .row .card { --w: min(15vh, calc((96vw - 60px - 6 * 8px) / 7)); }
+.ending-modal .standings { margin: 0; text-align: left; display: grid; grid: repeat(4, auto) / auto-flow auto; gap: 2px 44px; padding-left: 24px; }
 .standings .me { color: #ffd76a; font-weight: 700; }
-.over { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.over { max-width: none; }
-.over .row { margin: 20px 0; flex-wrap: nowrap; }
-.over .row .card { --w: min(17vh, 11.5vw, calc((100vw - 40px - 6 * 8px) / 7)); }
+.ending-modal .score { display: flex; align-items: baseline; gap: 10px; font-size: 18px; }
+.ending-modal .score b { font-size: min(52px, 14vh); line-height: 1; color: #ffd76a; }
+.ending-buttons { display: flex; align-items: center; gap: 12px; }
 
 /* A Mart card that would complete an evolution glows softly. */
 .card.evo-ready { animation: evoGlow 1.8s ease-in-out infinite; }

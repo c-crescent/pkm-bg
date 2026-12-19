@@ -59,6 +59,8 @@ export class Game {
   offers: string[][] = [];
   lastPairings: Pairing[] = [];
   eliminatedOrder: number[] = [];
+  /** Endless mode, once the champion keeps going: who it is, how often the others have come back, the turn they last did, and the rounds survived. */
+  endless: { id: number; wave: number; since: number; rounds: number } | null = null;
   private uidSeq = 1;
   private idSeq = 1;
   private args: PlayArgs = {};
@@ -269,7 +271,7 @@ export class Game {
   // ───────────────────────── turn flow ─────────────────────────
   /** The money a player starts this turn with, not counting what was banked from last turn (`goldNext`). */
   moneyMax(p: Player): number {
-    return Math.min(RULES.goldCap, RULES.startGold + Math.max(1, this.turn) - 1) + p.maxGoldBonus;
+    return Math.min(RULES.goldCap, RULES.startGold + Math.max(1, this.turn) - 1) + p.maxGoldBonus + this.endlessGold(p);
   }
 
   startTurn() {
@@ -436,12 +438,58 @@ export class Game {
     this.lastPairings = pairings;
     if (!this.checkOver()) {
       if (this.opts.maxTurns && this.turn >= this.opts.maxTurns) this.finish();
-      else this.startTurn();
+      else {
+        if (this.endless) {
+          this.endless.rounds++;
+          if (this.alive().length === 1) this.nextWave();
+        }
+        this.startTurn();
+      }
     }
     return pairings;
   }
 
+  /** The champion can play on against the rest of the top 3. */
+  canKeepGoing(p: Player): boolean { return this.phase === 'over' && !this.endless && p.alive && p.placement === 1; }
+
+  /** Endless mode: the rest of the top 3 comes back, and again each time both are beaten. The champion never heals. */
+  keepGoing(pid: number): Result {
+    const p = this.players[pid];
+    if (!this.canKeepGoing(p)) return fail('Only the champion can keep going');
+    this.phase = 'recruit';
+    this.rested = false; // The game can end on Recoil, before the fights.
+    while (p.pending.length) this.choose(pid, null);
+    p.hand = p.hand.filter(h => h.kind !== 'move');
+    this.rivals = this.players.filter(q => q.placement === 2 || q.placement === 3);
+    this.endless = { id: pid, wave: 0, since: 0, rounds: 0 };
+    this.nextWave();
+    this.startTurn();
+    return ok;
+  }
+  private rivals: Player[] = [];
+
+  /** The extra money the champion's rivals get this turn: ₽1 on the first turn of endless mode, and 1 more every turn. */
+  endlessGold(p: Player): number { return this.endless && p.alive && p.id !== this.endless.id ? this.endless.rounds + 1 : 0; }
+
+  /** Everyone the champion beat comes back at full HP, with the field and hand they went out with. */
+  private nextWave() {
+    const e = this.endless!;
+    e.wave++;
+    e.since = this.turn + 1;
+    for (const p of this.rivals) {
+      Object.assign(p, { alive: true, placement: 0, hp: RULES.startHp, armor: 0, pending: [], prank: [] });
+      p.hand = p.hand.filter(h => h.kind !== 'move');
+      for (const u of [...p.board, ...this.handUnits(p)]) u.copies = this.takeCopy(u.card); // Theirs went back to the pool.
+      this.log(p, `Back for endless mode, with +₽${this.endlessGold(p)}, and 1 more each turn`);
+    }
+  }
+
   checkOver(): boolean {
+    if (this.endless) { // Only the champion's end matters; the others come back after the fights.
+      if (this.players[this.endless.id].alive) return false;
+      this.phase = 'over';
+      return true;
+    }
     if (this.alive().length <= 1) { this.finish(); return true; }
     return false;
   }
@@ -475,7 +523,11 @@ export class Game {
     const live = this.rng.shuffle(this.alive());
     const pairs: [Player, Player | 'ghost'][] = [];
     if (live.length % 2 === 1) {
-      const g = live.pop()!;
+      // In endless mode the champion fights a living player while there is one, and not the same one twice in a row.
+      const champ = this.endless && live.length > 1 ? this.players[this.endless.id] : null;
+      const last = champ?.lastOpponents[champ.lastOpponents.length - 1];
+      const i = !champ ? -1 : live.some(p => p.id === last) ? live.findIndex(p => p.id === last) : live.findIndex(p => p !== champ);
+      const g = live.splice(i, 1)[0];
       pairs.push([g, 'ghost']);
     }
     while (live.length) {
