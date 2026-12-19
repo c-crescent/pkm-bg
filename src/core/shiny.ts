@@ -34,7 +34,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Regigigas: 'Debut: get 2 random Badge 5 Pokémon.',
   // Fire
   Charmander: 'After you play another Fire Pokémon, Recoil 1 and gain +4/+4.',
-  Litleo: 'Debut: the next Mart item you buy costs 2 less.',
+  Litleo: 'Debut: Incinerate 2 random Mart Pokémon.',
   Vulpix: 'Whenever you take Recoil damage, undo it and gain +4 HP.',
   Numel: 'Debut: another friendly Fire Pokémon Incinerates 2 random Mart Pokémon.',
   Darumaka: 'Resilient.',

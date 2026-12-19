@@ -22,8 +22,8 @@ export interface Build {
 
 /** Cheap items that set off Charizard, Ho-Oh and Lilligant, and items that pay for themselves. */
 const CHEAP_ITEMS = ['Potion', 'X Attack', 'Poffin', 'Poké Doll', 'Poké Toy', 'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
-const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tauros', 'Mystery Gift', 'Meowth', 'Delibird', 'Litleo'];
-const WATER_ECONOMY = ['Drampa', 'Shellder', 'Snorlax', 'Litleo', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Relicanth', 'Delibird', 'Meowth',
+const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tauros', 'Mystery Gift', 'Meowth', 'Delibird'];
+const WATER_ECONOMY = ['Drampa', 'Shellder', 'Snorlax', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Relicanth', 'Delibird', 'Meowth',
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
 export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 
@@ -38,10 +38,10 @@ export const BUILDS: Build[] = [
   { id: 'blast', type: 'Fire', core: [['Volcarona'], ['Blacephalon'], ['Darmanitan']],
     helpers: ['Ditto', 'Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
       'Scope Lens', 'Cyclizar', 'Cloyster'] },
-  { id: 'selfburn', type: 'Fire', core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Charmeleon'], ['Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
+  { id: 'selfburn', type: 'Fire', core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Charmeleon'], ['Litleo', 'Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
     helpers: ['Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Lapras', "Farfetch'd", 'Rotom', 'Castform', 'Drampa', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   { id: 'martbuff', type: 'Fire', core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
-    helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Lapras', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Numel', 'Heatmor', 'Scovillain',
+    helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Lapras', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
       'Lava Cookie', 'Castform', 'Ditto', 'Drampa', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   // ── Water ──
   { id: 'tide', type: 'Water', core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],

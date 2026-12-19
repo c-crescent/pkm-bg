@@ -62,7 +62,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built): keep the 10 gold coins with a ₽ stamped on each, count "₽5 / 7", price chips "₽3", the card price badge stays a bare number, and "money" in UI text becomes ₽. Code names (`gold`, `moneyBar`) stay.
 8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token evolve into its line's next stage (Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Leftover keywords** (user, 2026-12-18): **Training** is in use (Normal, Zarude). **Spread** (Battlegrounds' Cleave) stays for later types, though nothing in the MVP uses it. **Moxie** ("after this attacks and knocks out an enemy, if it survives") stays, and Kartana uses it. **Magic Guard is removed.**
-10. **Dual types are rare** (user, 2026-12-19; [dual-types-plan.md](dual-types-plan.md)). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. Dragon is only where the original is a Dragon, so the bosses whose originals aren't were replaced: Palkia by Suicune, Koraidon by Buzzwole, Giratina by Pecharunt; Rayquaza left the game and Yveltal takes its place in Flying's list. Noivern and Altaria are Flying only, Cyclizar and Drampa Normal only, and Litleo (Fire only) is to be replaced later.
+10. **Dual types are rare** (user, 2026-12-19; [dual-types-plan.md](dual-types-plan.md)). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. Dragon is only where the original is a Dragon, so the bosses whose originals aren't were replaced: Palkia by Suicune, Koraidon by Buzzwole, Giratina by Pecharunt; Rayquaza left the game and Yveltal takes its place in Flying's list. Noivern and Altaria are Flying only, Cyclizar and Drampa Normal only, and Litleo is Fire only.
 11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing.
 
 ## Normal (draft)
@@ -126,7 +126,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
 | 1 | Charmander | 1/3 | After you play another Fire Pokémon, Recoil 1 and gain +2/+2. | Wrath Weaver (T1) |
-| 1 | Litleo | 2/1 | Debut: the next Mart item you buy costs 1 less. | Ominous Seer (T1) |
+| 1 | Litleo | 2/1 | Debut: Incinerate a random Mart Pokémon. | Picky Eater (T1) |
 | 2 | Vulpix | 4/2 | Whenever you take Recoil damage, undo it and gain +2 HP. | Soul Rewinder (T2) |
 | 2 | Numel | 3/2 | Debut: another friendly Fire Pokémon Incinerates a random Mart Pokémon. | Mind Muck (T2) |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
@@ -149,7 +149,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Charmander → Charmeleon → Charizard; Litleo → Pyroar; Numel → Camerupt; Vulpix → Ninetales; Darumaka → Darmanitan; Larvesta → Volcarona. Capsakid → Scovillain is a Grass line. The rest don't evolve. Reshiram is Fire's boss, and the only boss that keeps Dragon: its original, Felfire Conjurer, is a Demon/Dragon.
 
-**Types:** Scovillain Grass/Fire, Reshiram Fire/Dragon. The rest are Fire (Litleo too, until it is replaced). Blacephalon's Ghost type is left out: Ghost counts as Dark only for Dark's cards (see Dark).
+**Types:** Scovillain Grass/Fire, Reshiram Fire/Dragon. The rest are Fire. Blacephalon's Ghost type is left out: Ghost counts as Dark only for Dark's cards (see Dark).
 
 **Open:**
 1. ~~**Battlecry** needs a better name than Send Out.~~ Settled 2026-12-18: **Debut**.

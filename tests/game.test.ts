@@ -285,15 +285,15 @@ describe('Fire', () => {
     g.play(0, 0, { target: t.uid });
     expect(stats(t)).toEqual([9, 9]);
   });
-  it('Litleo makes the next Mart item cost ₽1 less', () => {
-    const { g, p } = newGame();
-    give(g, p, 'Litleo');
-    playNamed(g, p, 'Litleo');
-    p.itemShop = [{ item: 'Potion', frozen: false, id: 1 }, { item: 'Potion', frozen: false, id: 2 }];
-    p.gold = 10;
-    g.buyItem(0, 0);
-    expect(p.gold).toBe(10 - (ITEMS.find(i => i.name === 'Potion')!.cost - 1));
-    g.buyItem(0, 1);
+  it('Litleo Incinerates a random Mart Pokémon, and a Shiny one two', () => {
+    for (const [shiny, left] of [[false, 1], [true, 0]] as const) {
+      const { g, p } = newGame();
+      setShop(p, 'Sunkern', 'Sunkern');
+      p.hand = [{ kind: 'unit', unit: g.newUnit('Litleo', { shiny }) }];
+      playNamed(g, p, 'Litleo');
+      expect(p.shop.filter(Boolean).length).toBe(left);
+      expect(p.board[0].atk).toBeGreaterThan(card('Litleo').atk * (shiny ? 2 : 1));
+    }
   });
   it("a Pokémon's Discover never offers a copy of itself (Torkoal, Spiritomb, Celebi, Kecleon)", () => {
     const { g, p } = newGame();

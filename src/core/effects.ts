@@ -352,7 +352,7 @@ export const CARD_FX: Record<string, CardFx> = {
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────
   Charmander: { on: { play: onPlay(['Fire'], c => { c.recoil(1); c.buff(c.self, 2 * c.m, 2 * c.m); }) } },
-  Litleo: { debut: c => { c.counter('itemDiscount', c.m); } },
+  Litleo: { debut: c => times(c.m, () => c.incinerate(c.self, 'random')) },
   Vulpix: { negates: true, on: { recoil: gain(0, 2) } },
   Numel: {
     target: (c, u) => c.is(u, 'Fire') && u.uid !== c.self.uid,

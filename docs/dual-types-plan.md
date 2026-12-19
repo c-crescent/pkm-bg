@@ -25,7 +25,7 @@ Every card's original was checked (`docs/reference/`, current card first):
 | Dhelmise | Dark/Grass | Prosthetic Hand | Undead/Mech | **Dark/Steel** (it merges onto Steel and Dark) |
 | Yveltal | Dark/Flying | Dead Sea Ravager | Undead/Pirate | Dark/Flying, no change; it **replaces Rayquaza in Flying's list** |
 | Noibat | Flying/Dragon | Timecap'n Hooktail | Dragon/Pirate | Flying/Dragon, no change |
-| Litleo | Fire/Normal | Ominous Seer | Demon/Naga | Fire for now; to be replaced later |
+| Litleo | Fire/Normal | Picky Eater | Demon | Fire only (Normal is never a second type). Its effect was rebuilt on Picky Eater on 2026-12-19, so its original is no longer Ominous Seer |
 
 ## The result, card by card (68 dual types now)
 
@@ -66,9 +66,9 @@ Legendaries or Mythicals for Badge 6, none of them Dragons, and none already in 
 
 **Noivern, Altaria, Cyclizar and Drampa become their type that isn't Dragon** (user, 2026-12-19; subject to change later): Noivern and Altaria are Flying only, and Cyclizar and Drampa are Normal only. They stay in their lists and in the Mart as before. Noibat keeps Flying/Dragon (rule 2), so it differs in type from Noivern, its evolution.
 
-### To be replaced later (1)
+### Rebuilt on another original (1)
 
-**Litleo** (Fire, Badge 1; its original, Ominous Seer, is Demon/Naga) is marked to be replaced later (user, 2026-12-19). Until then it is **Fire only**, since Normal is never a second type.
+**Litleo** (Fire, Badge 1): its original is now Picky Eater (Demon), after the user rebuilt its effect on it (2026-12-19). It is **Fire only**, since Normal is never a second type.
 
 ### One type only (58)
 
@@ -143,6 +143,6 @@ No open questions.
 - Steel stays only on the two Magnet Pull cards whose originals are Mechs (Ferroseed, Dhelmise).
 - Dragon stays only where the original is a Dragon (Reshiram, Noibat). The other bosses are replaced: Palkia by **Suicune**, Koraidon by **Buzzwole**, Giratina by **Pecharunt**. Rayquaza leaves, and Yveltal takes its place in Flying's list.
 - Noivern, Altaria, Cyclizar and Drampa become their type that isn't Dragon (Flying, Normal), subject to change later.
-- Litleo is to be replaced later.
+- Litleo's effect is now Picky Eater's; it stays Fire only.
 - Farfetch'd and Squawkabilly become Normal only.
 - Nothing is hidden in the Pokédex.

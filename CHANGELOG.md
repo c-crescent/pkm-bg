@@ -9,6 +9,8 @@
 - Noivern and Altaria are now Flying only, and Cyclizar and Drampa are Normal only. Farfetch'd and Squawkabilly are Normal only too.
 - Yveltal now takes Rayquaza's place in Flying's list. It is the same card as in Dark.
 
+- Litleo's Debut is now Picky Eater's: Incinerate a random Mart Pokémon (twice when Shiny), where it used to make the next Mart item cheaper. Its original is no longer Ominous Seer. The AI now counts it as an Incinerate card for its Fire builds, and no longer as a Debut that pays.
+
 ### Fixed
 - Numel's Debut needs another friendly Fire Pokémon. It no longer picks itself as the one that Incinerates.
 

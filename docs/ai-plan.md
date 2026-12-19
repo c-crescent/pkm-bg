@@ -31,18 +31,17 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 - Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
 
 **Self-burn**
-- **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), Charmeleon, and at least one Incinerate card: Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
-- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Lapras, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Numel).
+- **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), Charmeleon, and at least one Incinerate card: Litleo, Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
+- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Lapras, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Litleo, Numel).
 
 **Mart buff**
 - **Core:** Ho-Oh, Oricorio (user, 2026-12-19; before that Larvesta, Pyroar and Ho-Oh).
-- **Helpers:** Larvesta, Pyroar (its Honeys). Cards to use on Oricorio; Oranguru, which repeats them, is only a bonus. Lasting Mart buffs: Honey, Reshiram and Lapras (their item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
+- **Helpers:** Larvesta, Pyroar (its Honeys). Cards to use on Oricorio; Oranguru, which repeats them, is only a bonus. Lasting Mart buffs: Honey, Reshiram and Lapras (their item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Litleo, Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
 
 **Cheap items** (for Charizard and Ho-Oh):
 - Low price: Potion, X Attack, Poffin, Poké Doll, Poké Toy.
 - Pay for themselves, so they count as cheap: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
 - Pokémon and cards that hand you items: Shellder (Pearl), Snorlax (2 Poké Dolls), Dire Hit (3 X Attacks), Pyroar (Honey), Darkrai (Spell Tag), Tauros, Mystery Gift, and the TMs of Meowth and Delibird.
-- Litleo makes the next item ₽1 cheaper.
 
 **Oricorio** (2026-12-19): while one is on the field, the AI uses its Mart items, TMs and Gems on it, a Shiny one first. Exceptions: Baton Pass and Rare Candy, which would take it off the field, and Gems when Lucario is there to pass them on. Items with a target are worth more to buy, and it values Oricorio more with cards to use on it, TMs that come every turn, and an Oranguru it already has.
 
@@ -62,7 +61,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - **Bodies:** Aqua Step from Quaquaval (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
-  - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Litleo, Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
+  - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
   - TMs that pay: Relicanth (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
   - Economy items: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
 - Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Suicune's gain.
@@ -262,7 +261,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 
 In order, each time the AI has the ₽ and the slot is free:
 
-- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Suicune's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Litleo, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Drampa and Castform make them worth more.
+- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Suicune's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Drampa and Castform make them worth more.
 - **Build plays that count a Pokémon played:** Suicune and Surge (Venusaur) grow on every Water or Grass Pokémon played; Erika's discount counts Grass plays; Lusamine gets ₽1 back for each sale.
 - **Dead hand cards:** Pokémon that won't make the 6 (a Discover or Flame Charge Pokémon that scores below the weakest field Pokémon) are played and sold, for ₽1, rather than left in the hand. This fixes Pass 2's **still lost** item.
 
