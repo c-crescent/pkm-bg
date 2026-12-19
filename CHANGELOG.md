@@ -42,6 +42,7 @@
 - Sturdy outside combat now works as it does in combat: the Pokémon comes back after its Aftermath, to the right of what it summoned, or not at all if your field is full by then.
 
 ### Fixed
+- Darmanitan now grows only when another friendly Fire Pokémon deals damage, not any Pokémon.
 - Volcarona skips the Fire Pokémon that dealt the damage, not itself, so it grows when another Fire Pokémon hits.
 - Blacephalon's Aftermath also hurts enemy Fire Pokémon. Only your own are spared.
 - Chatot's Training now also completes when a summoned Pokémon, or one that returned through Sturdy, fills your field, in a fight too. Only playing one counted before. Its +2/+1 is permanent, also when it comes during a fight.

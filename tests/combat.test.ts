@@ -167,12 +167,21 @@ describe('triggers', () => {
     expect(ev).toMatchObject({ t: 'destroy', by: uid('Bouffalant') }); // So the screen can link the two.
     expect(c.frames.slice(0, i).some(f => f.ev.t === 'faint' && f.ev.uid === uid('Bouffalant'))).toBe(true);
   });
-  it('Darmanitan grows when another friend deals damage, Volcarona when a Fire friend does', () => {
+  it('Darmanitan grows when another Fire friend deals damage, Volcarona when any Fire friend does', () => {
     const d = unit('Darmanitan', { atk: 0, hp: 500 });
     const c = run([unit('Charmander', { atk: 1, hp: 500 }), d, unit('Volcarona', { atk: 0, hp: 500 })], [punch(0, 2)], 1, { owner: owner() });
     c.run();
     expect(d.atk).toBeGreaterThanOrEqual(2);
     expect(count(c, 'Volcarona')).toBeGreaterThan(0);
+  });
+  it('Darmanitan ignores damage from friends that are not Fire, and its own', () => {
+    for (const [friendAtk, ownAtk] of [[1, 0], [0, 1]]) {
+      const d = unit('Darmanitan', { atk: ownAtk, hp: 500 });
+      const c = run([blank(friendAtk, 500), d], [punch(0, 2)], 1, { owner: owner() });
+      c.run();
+      expect(c.frames.some(f => f.ev.t === 'damage')).toBe(true);
+      expect(d.atk).toBe(ownAtk);
+    }
   });
   it('Volcarona buffs everyone but the Fire Pokémon that dealt the damage, itself included', () => {
     const fire = unit('Charmander', { atk: 1, hp: 500 }), normal = blank(0, 500), v = unit('Volcarona', { atk: 0, hp: 500 });

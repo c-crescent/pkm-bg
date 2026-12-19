@@ -686,7 +686,7 @@
   ],
   "atk": 4,
   "hp": 4,
-  "text": "After another friendly Pokémon deals damage, gain +2/+2 permanently.",
+  "text": "After another friendly Fire Pokémon deals damage, gain +2/+2 permanently.",
   "dex": 555,
   "legendary": false,
   "section": "Fire",

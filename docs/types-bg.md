@@ -129,7 +129,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 2 | Numel | 3/2 | Debut: a friendly Fire Pokémon Incinerates a random Mart Pokémon. | Mind Muck (T2) |
 | 2 | Darumaka | 2/4 | Resilient. | Hardy Felhound (T2) |
 | 3 | Charmeleon | 4/3 | Your first 2 rerolls each turn cost Recoil 1 instead of ₽. | Malchezaar (T3) |
-| 3 | Darmanitan | 4/4 | After another friendly Pokémon deals damage, gain +2/+2 permanently. | Devout Hellcaller (T3), which counts only Demons |
+| 3 | Darmanitan | 4/4 | After another friendly Fire Pokémon deals damage, gain +2/+2 permanently. | Devout Hellcaller (T3) |
 | 3 | Camerupt | 4/4 | Whenever you take damage on your turn, gain +2/+2. | Floating Watcher (T3) |
 | 3 | Heatmor | 1/1 | Rest: Incinerate a random Mart Pokémon. | False Implicator (T3) |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |

@@ -39,7 +39,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Numel: 'Debut: a friendly Fire Pokémon Incinerates 2 random Mart Pokémon.',
   Darumaka: 'Resilient.',
   Charmeleon: 'Your first 4 rerolls each turn cost Recoil 1 instead of ₽.',
-  Darmanitan: 'After another friendly Pokémon deals damage, gain +4/+4 permanently.',
+  Darmanitan: 'After another friendly Fire Pokémon deals damage, gain +4/+4 permanently.',
   Camerupt: 'Whenever you take damage on your turn, gain +4/+4.',
   Heatmor: 'Rest: Incinerate 2 random Mart Pokémon.',
   Ninetales: 'Whenever you take Recoil damage, undo it and give Mart Pokémon +2/+2 this turn.',

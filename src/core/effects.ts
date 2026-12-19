@@ -357,7 +357,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Darumaka: { kw: ['resilient'] },
   Charmeleon: { recoilRerolls: 2 },
-  Darmanitan: { on: { dealt: (c, ev) => { if (ev.unit.uid !== c.self.uid) c.buffPerm(c.self, 2 * c.m, 2 * c.m); } } },
+  Darmanitan: { on: { dealt: (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Fire')) c.buffPerm(c.self, 2 * c.m, 2 * c.m); } } },
   Camerupt: { on: { recoil: gain(2, 2) } },
   Heatmor: { rest: c => times(c.m, () => c.incinerate(c.self, 'random')) },
   Ninetales: { negates: true, on: { recoil: c => c.buffShop(null, c.m, c.m) } },
