@@ -44,9 +44,9 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 - [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
 
-## Before 0.4: dual types cut back (built; AI duel left)
+## Before 0.4: dual types cut back (built)
 
-Built 2026-12-19 ([dual-types-plan.md](dual-types-plan.md)); the `npm run ai-duel` check is the one thing left. Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
+Built 2026-12-19 ([dual-types-plan.md](dual-types-plan.md)); the `npm run ai-duel` check passed (new AI 3.44, baseline 5.56). Dragon comes off the other types (only Reshiram and Noibat keep it), most cards get one type, three bosses are replaced (Suicune, Buzzwole, Pecharunt) and Rayquaza leaves. A card is in the lobby when any of its types is.
 
 ## 0.4: Electric
 
