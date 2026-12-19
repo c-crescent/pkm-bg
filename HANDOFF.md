@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-20 · **0.4.0 is released: the dual-types cut back and a choice when you triple.** A triple of a Pokémon that can evolve asks for the next stage (or a form) or the Shiny self; ending the turn evolves; bots always evolve (GDD §8.5; `tripleResult` and `tripleStep` in `src/core/game.ts`). The evolution animation is 1.2 s, and a Discover glows for a Pokémon that would triple (`Game.wouldEvolve`). 326 tests pass, 2 skipped. Every milestone moved back one: **0.5 Electric** is next, then Steel, Bug and Psychic, with Ground the last type (0.9). The balance report and armor wait for **0.10** ([docs/roadmap.md](docs/roadmap.md)).
+> 2026-12-20 · **0.4.0 is released: the dual-types cut back and a choice when you triple.** A triple of a Pokémon that can evolve asks for the next stage (or a form) or the Shiny self; ending the turn evolves; bots always evolve (GDD §8.5; `tripleResult` and `tripleStep` in `src/core/game.ts`). The evolution animation is 1.2 s, and a Discover glows for a Pokémon that would triple (`Game.wouldEvolve`). 326 tests pass, 2 skipped. Every milestone moved back one: **0.5 Electric** is next, then Bug, Dragon, Steel and Psychic, with Ground the last type (0.10). The balance report and armor wait for **0.11** ([docs/roadmap.md](docs/roadmap.md)).
 >
 > 2026-12-19 · **The dual-types rework is built** ([docs/types-bg.md](docs/types-bg.md), rule 10): most cards are one type, Suicune, Buzzwole and Pecharunt replace Palkia, Koraidon and Giratina, Rayquaza is out (Yveltal is in Flying's list), a card is in the lobby when any of its types is, and there are 148 Mart cards. The `npm run ai-duel` run is done (new AI 3.44 against baseline 5.56, better for every trainer). Released in 0.4.0.
 >
@@ -18,7 +18,7 @@
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/trainers-todo.md](docs/trainers-todo.md). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
-- **Balance script (rewritten 2026-12-19):** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. There is no current balance report, and there won't be one until 0.10 (user, 2026-12-19). Armor copies the Battlegrounds heroes (user, 2026-12-19; GDD §4.1); the user set the custom ones (Gardenia, Kahili, Sonia).
+- **Balance script (rewritten 2026-12-19):** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. There is no current balance report, and there won't be one until 0.11 (user, 2026-12-19). Armor copies the Battlegrounds heroes (user, 2026-12-19; GDD §4.1); the user set the custom ones (Gardenia, Kahili, Sonia).
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests and reviews rules 31–45 in `docs/prototype.md` §3, which the rework added.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).
@@ -90,8 +90,8 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 1. ~~Open item questions~~ answered 2026-12-18: Itemfinder fills all current Mart slots, Rare Candy goes up exactly one badge (Badge 6 becomes another Badge 6), Ability Capsule offers any lobby skill that isn't start-of-game.
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
-4. ~~Run the balance report, and set armor~~: **no balance report until 0.10** (user, 2026-12-19), where armor is set too.
-5. **Smarter AI: built** ([docs/ai-plan.md](docs/ai-plan.md)). The next fights are now drawn at the start of every turn, and the player list marks your next opponent with a pulsing red border and a NEXT tag. Briar's fight is always random (user, 2026-12-18): only the winner is chosen. Spinda never knocks out an Alolan Rattata without Sturdy (user, 2026-12-18: too low value). The balance run waits for 0.10 (item 4).
+4. ~~Run the balance report, and set armor~~: **no balance report until 0.11** (user, 2026-12-19), where armor is set too.
+5. **Smarter AI: built** ([docs/ai-plan.md](docs/ai-plan.md)). The next fights are now drawn at the start of every turn, and the player list marks your next opponent with a pulsing red border and a NEXT tag. Briar's fight is always random (user, 2026-12-18): only the winner is chosen. Spinda never knocks out an Alolan Rattata without Sturdy (user, 2026-12-18: too low value). The balance run waits for 0.11 (item 4).
 6. Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 
 ## How the user works

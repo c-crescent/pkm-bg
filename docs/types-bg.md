@@ -1,13 +1,14 @@
-# Types rebased on Battlegrounds (0.2, draft)
+# Types, modeled on Battlegrounds
 
-> Started 2026-12-18. **Approach (decided):** build all 11 types from their Battlegrounds tribe's mechanics first, then sprinkle the Pokémon themes and specifics back in. Until then this file uses Battlegrounds terms.
-> Counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
+> **Current as of 0.4.0 (2026-12-20).** Built: Normal, Fire, Water, Grass, Fighting, Dark and Flying, 148 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
+> The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
 ## Terms
 
-The game's existing names for the same Battlegrounds mechanics, to use when the themes come back:
+The game's names for Battlegrounds mechanics:
 
-| Battlegrounds | In the game today |
+| Battlegrounds | In the game |
 |---|---|
 | Battlecry | Debut |
 | Choose One (its own keyword, not a Battlecry) | Choose One |
@@ -34,38 +35,41 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Types
 
-| Type | Tribe | Minions | What the tribe's cards do most (count) | Core in 0.2 (draft) |
-|---|---|---|---|---|
-| Fire | Demons | 25 | Tavern minions 7, hero damage 6, Deathrattle 5, Battlecry 5 | Damage your own hero for power, and eat Tavern minions |
-| Water | Naga | 2 in this patch | Spellcraft (classic Naga) | Spellcraft, and a game-long count of spells cast |
-| Grass | Elementals | 33 | Battlecry 7, sell 6, Tavern minions 4 | Buff Elementals in the Tavern, payoffs for playing and selling them |
-| Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power; the Deity is decided when we reach Psychic |
-| Fighting | Quilboar | 23 | Blood Gem 21, Rally 7 | Make Blood Gems and raise what they give |
-| Dark | Undead | 37 | Deathrattle 13, summon 10, Reborn 7, "this game" 5 | Reborn, Deathrattles, and Attack for the rest of the game |
-| Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon |
-| Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic |
-| Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending |
-| Ground | Murlocs | 27 | cards in hand 10, Battlecry 8 | Venomous, buff cards in your hand, Battlecry payoffs |
-| Electric | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells |
-| Normal | Neutral | 88 | Every mechanic, in small doses | Trigger doublers, generic payoffs, and cards that feed each tribe |
+| Type | Tribe | Minions | What the tribe's cards do most (count) | Core | Status |
+|---|---|---|---|---|---|
+| Fire | Demons | 25 | Tavern minions 7, hero damage 6, Deathrattle 5, Battlecry 5 | Damage your own hero for power, and eat Tavern minions | Built |
+| Water | Naga | 2 in this patch | Spellcraft (classic Naga) | Spellcraft, and a game-long count of spells cast | Built |
+| Grass | Elementals | 33 | Battlecry 7, sell 6, Tavern minions 4 | Buff Elementals in the Tavern, payoffs for playing and selling them | Built |
+| Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power; the Deity is decided when we reach Psychic | 0.9 |
+| Fighting | Quilboar | 23 | Blood Gem 21, Rally 7 | Make Blood Gems and raise what they give | Built |
+| Dark | Undead | 37 | Deathrattle 13, summon 10, Reborn 7, "this game" 5 | Reborn, Deathrattles, and Attack for the rest of the game | Built |
+| Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | 0.6 |
+| Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | 0.8 |
+| Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
+| Ground | None: only in this game | – | – | To be designed | 0.10 |
+| Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | 0.5 ([plan](electric-plans.md)) |
+| Dragon | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells | 0.7 |
+| Normal | Neutral | 88 | Every mechanic, in small doses | Trigger doublers, generic payoffs, and cards that feed each tribe | Built |
 
-**Dragon** is a second type only where the Battlegrounds original is a Dragon: Reshiram (Fire) and Noibat (Flying). It is never a lobby type, and cards can name it.
+**Dragon today** is only a second type, where the Battlegrounds original is a Dragon: Reshiram (Fire) and Noibat (Flying). Until it is a type of its own (0.7), it is never one of the lobby's types. Cards can name it.
 
-## Decided (2026-12-18)
+## Decided
 
-1. **Consume moves to Fire** (Demons eat Tavern minions). The theming changes later.
-2. **Psychic is out of the MVP.** The Deity question waits until we reach Psychic.
-3. **Murlocs are the Venomous tribe,** so Toxic belongs to Ground.
-4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that feed each tribe, all 11 of them.
-5. **One type at a time, starting with Normal.** For each type the user gives the draft card mapping first; no card suggestions before that.
-6. **Moved by the rebase:** the item synergy goes to Electric (Dragons) and the currency to Flying (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
-7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"), replacing "money" (user, 2026-12-18). The currency strip needs a UI update (planned, not built): keep the 10 gold coins with a ₽ stamped on each, count "₽5 / 7", price chips "₽3", the card price badge stays a bare number, and "money" in UI text becomes ₽. Code names (`gold`, `moneyBar`) stay.
-8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token evolve into its line's next stage (Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
-9. **Leftover keywords** (user, 2026-12-18): **Training** is in use (Normal, Zarude). **Spread** (Battlegrounds' Cleave) stays for later types, though nothing in the MVP uses it. **Moxie** ("after this attacks and knocks out an enemy, if it survives") stays, and Kartana uses it. **Magic Guard is removed.**
-10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. Dragon is only where the original is a Dragon, so the bosses whose originals aren't were replaced: Palkia by Suicune, Koraidon by Buzzwole, Giratina by Pecharunt; Rayquaza left the game and Yveltal takes its place in Flying's list. Noivern and Altaria are Flying only, Cyclizar and Drampa Normal only, and Litleo is Fire only.
-11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing.
+1. **Consume is Fire's** (Demons eat Tavern minions), as Incinerate.
+2. **Psychic comes later** (0.9). The Deity question waits until then.
+3. **Toxic has no type of its own.** It went to Ground when Ground was Murlocs. Murlocs are now Electric (rule 12), and none of Electric's planned cards has Toxic. Today only Zangoose (Normal) has it.
+4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that support each type.
+5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
+6. **The currency is Flying's** (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
+7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"; user, 2026-12-18). The strip shows one coin for each ₽. In the code it is still `gold`.
+8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
+9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
+10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel and Dragon follow the same rule: Ferroseed and Dhelmise are the only Steel Pokémon, Reshiram and Noibat the only Dragons, and no other boss is a Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
+11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Steel and Dragon don't count until they are lobby types.
+12. **Where the tribes go** (user, 2026-12-19 and 2026-12-20): Electric is Murlocs, Dragon becomes its own type modeled on Battlegrounds' Dragons, and Ground becomes a type that is only in this game.
+13. **Tripling is a choice** (user, 2026-12-20): 3 copies of a Pokémon that can evolve become its next stage (or one of its forms) or its Shiny self. A Pokémon that doesn't evolve becomes Shiny. Rules: [GDD.md](GDD.md) §8.5.
 
-## Normal (draft)
+## Normal (neutral minions)
 
 24 cards at 2-3-4-7-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
@@ -98,7 +102,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve.
 
-**Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type, and Chatot, Farfetch'd, Indeedee, Cyclizar, Drampa, Oranguru and Squawkabilly lose the types they had. Squawkabilly still appears only with Flying in the lobby.
+**Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type. Squawkabilly still appears only with Flying in the lobby.
 
 **Notes:**
 - **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Taunt"), so Snorlax gets Poké Dolls.
@@ -114,10 +118,9 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
-- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one; the post-MVP types' cards come later. Stats copy the originals from their own tiers.
-- **Normal cards have one type** (user, 2026-12-19). Drampa and Cyclizar (Dragon), Indeedee and Oranguru (Psychic), Farfetch'd, Chatot and Squawkabilly (Flying) are Normal only. Meloetta (Normal/Psychic) was rejected on its own merits.
+- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the six built types have theirs. Stats copy the originals from their own tiers.
 
-## Fire (Demons, draft)
+## Fire (Demons)
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms. Revised 2026-12-18 for the new evolution rule: each evolution has only its own effect. Revised again for the cycle rule (see Fighting): Pyroar and Torkoal swapped mechanics, and so did Camerupt (now Badge 3) and Oricorio (now Badge 5).
 
@@ -151,14 +154,13 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Types:** Scovillain Grass/Fire, Reshiram Fire/Dragon. The rest are Fire. Blacephalon's Ghost type is left out: Ghost counts as Dark only for Dark's cards (see Dark).
 
-**Open:**
-1. ~~**Battlecry** needs a better name than Send Out.~~ Settled 2026-12-18: **Debut**.
-2. ~~**Resilient** needs a rule.~~ Settled 2026-12-18: **Resilient** keeps its name. When this is attacked, it takes half the damage, rounded up. It doesn't apply to other damage.
-3. ~~**Staff of Enrichment** needs a name.~~ Settled 2026-12-18: **Honey**, a Mart item: "Mart Pokémon have +2/+2 for the rest of the game."
-4. **Undo:** Vulpix and Ninetales undo Recoil only, as the current rule says, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
-5. ~~**Volcanion's price**.~~ Settled 2026-12-18: **Recoil 3**, the same as its ₽3 price, as in Battlegrounds. Price changes change the Recoil too.
+**Rules:**
+1. **Resilient:** when this is attacked, it takes half the damage, rounded up. It doesn't apply to other damage.
+2. **Honey** (Staff of Enrichment) is a Mart item: "Mart Pokémon have +2/+2 for the rest of the game."
+3. **Undo:** Vulpix and Ninetales undo Recoil only, never combat damage. Charmeleon's rerolls and Volcanion's price are written as Recoil so negators work on them.
+4. **Volcanion's price** is Recoil 3, the same as its ₽3 price, as in Battlegrounds. Price changes change the Recoil too.
 
-## Water (Naga, draft)
+## Water (Naga)
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (all from the legacy file). Spellcraft is the game's **TM**: you get the TM card each turn, and what it gives lasts until your next turn. "Spells you've cast this game" is Water's count of items used.
 
@@ -188,7 +190,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Tapu Fini | 3/3 | Debut, Aftermath and Charge: use Muddy Water. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
 | 6 | Suicune | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 items you've used from your hand this game. | Groundbreaker (T6) |
 
-**Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Suicune is Water's boss. It replaced Palkia (user, 2026-12-19): Groundbreaker, its original, is a Naga, not a Dragon.
+**Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Suicune is Water's boss. Groundbreaker, its original, is a Naga.
 
 **TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. **Everything a TM gives a Pokémon lasts until your next turn**, stats and keywords alike, even where the Battlegrounds text leaves it open (Waverider, Weary Mage; user, 2026-12-19). It ends at the start of your next turn. Wailmer is the exception. Rain Dance gives a Pokémon nothing itself, and its bonus lasts for the rest of the game.
 
@@ -207,16 +209,16 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Aqua Step | Quaquaval | Get a random Badge 1 Water Pokémon (higher as Quaquaval improves). |
 | Protect | Cloyster | Give a Pokémon Stalwart until your next turn. |
 
-**Dual types:** none (user, 2026-12-19). Delibird's Flying, Quaquaval's Fighting and Greninja's Dark are dropped. Types the game doesn't have (Ice, Rock, Fairy) are left out.
+**Dual types:** none (user, 2026-12-19). Every card here is Water only.
 
-**Open:**
-1. ~~**Coin** needs a name.~~ Settled 2026-12-18: **Pearl**, a Mart item: "Gain ₽1."
-2. ~~**Deep Blues** (now Echoed Voice) improvement amount.~~ Settled 2026-12-18: each Echoed Voice improves future ones by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
-3. ~~**Natural Blessing** needs a name and a rule.~~ Settled 2026-12-18: **Nature Power**, a Mart item: "Choose a Pokémon. Give all Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
-4. ~~**"Improved by every 3 spells"** amount.~~ Settled 2026-12-18: each 3 items you use from your hand (Gems included) adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Suicune +1/+1).
-5. ~~**Feraligatr's "a card"**.~~ Settled 2026-12-18, revised the same day: like Critter Wrangler ("whenever **you cast** a spell on a minion"), it counts only Mart items, TMs and Gems that **you use from your hand** on a chosen Pokémon. Gems used by a Pokémon's effect, including all combat Gems, don't count, nor do untargeted items (Pearl, Honey) or Magnetic merges.
+**Rules:**
+1. **Pearl** (Tavern Coin) is a Mart item: "Gain ₽1."
+2. **Echoed Voice** (Deep Blues): each one improves future ones by **+2/+2** (+2/+2, then +4/+4, +6/+6…).
+3. **Nature Power** (Natural Blessing) is a Mart item: "Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2." Any shared type counts, so a dual type buffs both types, and Normal counts as a type.
+4. **"Improves for every 3 items":** each 3 items you use from your hand (Gems included) adds the card's own base amount again (Quaxly +1/+1, Wishiwashi +2/+1, Suicune +1/+1).
+5. **Feraligatr's "a card":** like Critter Wrangler ("whenever **you cast** a spell on a minion"), it counts only Mart items, TMs and Gems that **you use from your hand** on a chosen Pokémon. Gems used by a Pokémon's effect, including all combat Gems, don't count, nor do untargeted items (Pearl, Honey) or Magnetic merges.
 
-## Grass (Elementals, draft)
+## Grass (Elementals)
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card. Where a card has two versions in the data, the one at the user's tier is used (Sand Swirler T3, Glowing Cinder T4).
 
@@ -250,13 +252,12 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Types:** Ferroseed Grass/Steel, Scovillain Grass/Fire. The rest are Grass, Ferrothorn included. Ferroseed keeps Steel because Technical Element is a Mech. Comfey is really pure Fairy; the Bulbasaur line's Poison type is left out.
 
-**Open:**
-1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. Deerling and Sawsbuck are Normal/Grass.
+**Rules:**
+1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. They are Grass only.
 2. **Shaymin repeats** every 3 Grass Pokémon (user).
-3. **Magnet Pull (Magnetic) is in the MVP** through Ferroseed (user), though Steel isn't designed yet.
-4. ~~**Sunkern's other rules** wait for review.~~ Settled 2026-12-18 (see Decided 8).
+3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Until Steel is built (0.8), Dhelmise is the only other Steel Pokémon.
 
-## Fighting (Quilboar, draft)
+## Fighting (Quilboar)
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card (current version where there are two: Bloodsnout Warlord gives 3 Gems). Blood Gem is the game's **Gem**.
 
@@ -286,20 +287,19 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 6 | Toxicroak | 5/4 | Your Gems give twice their stats in combat. | Needling Crone (T6) |
 | 6 | Buzzwole | 9/4 | Debut and Aftermath: your Gems give an extra +1/+1 for the rest of the game. | Sanguine Champion (T6) |
 
-**Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak; Mienfoo (token) → Mienshao. The rest don't evolve. Buzzwole is Fighting's boss. It replaced Koraidon (user, 2026-12-19): Sanguine Champion, its original, is a Quilboar, not a Dragon.
+**Lines:** Machop → Machoke → Machamp; Timburr → Gurdurr → Conkeldurr; Mankey → Primeape → Annihilape; Riolu → Lucario; Croagunk → Toxicroak; Mienfoo (token) → Mienshao. The rest don't evolve. Buzzwole is Fighting's boss. Sanguine Champion, its original, is a Quilboar.
 
-**Dual types:** none (user, 2026-12-19); Buzzwole's Bug is dropped. Croagunk's, Toxicroak's and Okidogi's Poison and Annihilape's Ghost are left out.
+**Dual types:** none (user, 2026-12-19). Every card here is Fighting only.
 
 **Item:** Gem Day, a Badge 3 Mart item when Fighting is in the lobby (user, 2026-12-19), which Passimian also gives. Choose One: **Arm Day**, your Gems give an extra +1 Atk for the rest of the game; or **Leg Day**, +1 HP.
 
 **Token:** Mienfoo is a 1/1 Fighting token with Taunt. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 
-**Open:**
-1. ~~**Falinks' tokens** need a Pokémon.~~ Settled 2026-12-18: a two-stage line replaces Falinks. **Mienfoo** is a 1/1 token with Taunt (Battlegrounds' 1/1 Quilboar with Taunt); 3 Mienfoo evolve into Mienshao.
-2. ~~**"Choose One card"** needs a rule.~~ Settled 2026-12-18: **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh and Gem Day); Gurdurr gets a random one from the lobby's types and the Mart.
-3. ~~**Gem rules** need review.~~ Settled 2026-12-18: a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Suicune. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
+**Rules:**
+1. **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh, Quick Claw, Gem Day, Mystery Gift and Enigma Berry); Gurdurr gets a random one from the lobby's types and the Mart.
+2. **Gems:** a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Suicune. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
-## Dark (Undead, draft)
+## Dark (Undead)
 
 21 cards at 2-3-4-5-4-3, approved 2026-12-18. The user gave the mechanics and approved the Pokémon. Stats and text copy the Battlegrounds card. Cards marked (legacy) exist only in the old pool. **Ghost counts as Dark** (user, for theme), and Poison counts as Dark too.
 
@@ -333,15 +333,15 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Mart item:** Spell Tag (Battlegrounds' Tomb Turning): Discover a Dark Pokémon. It's knocked out if you play it this turn.
 
-**Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Pecharunt is Dark's boss. It replaced Giratina (user, 2026-12-19): Catacomb Crasher, its original, is Undead, not a Dragon. Yveltal is Dark/Flying (Undead/Pirate).
+**Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Pecharunt is Dark's boss. Catacomb Crasher, its original, is Undead. Yveltal is Dark/Flying (Undead/Pirate).
 
 **Types:** Dhelmise Dark/Steel, Yveltal Dark/Flying. The rest are Dark. Dhelmise keeps Steel because Prosthetic Hand is a Mech. Ghost and Poison are written as Dark.
 
 **The Eternal build** stays together: Alolan Rattata (Eternal Knight), Hoopa (Eternal Summoner) and Aegislash (Eternal Tycoon). Rattata and Zubat stay single cards; Raticate and Golbat aren't in the game.
 
-**Open:**
-1. **Dhelmise** uses Magnet Pull (Magnetic), which is in the MVP (see Grass).
-2. ~~**Marshadow's "plain copy"** needs a definition.~~ Settled 2026-12-18: the card as printed (base Atk/HP and text), with no buffs, Gems, Shiny or gained keywords. A Shiny becomes the normal version, a token stays the token, and a Magnetic merge gives only the base Pokémon. It goes to your hand; with a full hand you don't get it.
+**Rules:**
+1. **Dhelmise** has Magnet Pull (see Grass): it merges onto Steel and Dark Pokémon.
+2. **Marshadow's "plain copy":** the card as printed (base Atk/HP and text), with no buffs, Gems, Shiny or gained keywords. A Shiny becomes the normal version, a token stays the token, and a Magnetic merge gives only the base Pokémon. It goes to your hand; with a full hand you don't get it.
 
 ## Flying (Pirates)
 
@@ -367,13 +367,13 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 5 | Corviknight | 8/8 | Your Feathers trigger twice. | Proud Privateer (T5) |
 | 5 | Drifblim | 5/5 | After you gain ₽ 5 times, get a random Mart item. | Visionary Shipman (T5, legacy) |
 | 5 | Tornadus | 3/7 | After you gain ₽, give your Flying Pokémon +1/+1. | Cannon Corsair (T5, legacy) |
-| 6 | Yveltal | 4/5 | Charge: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy). Dark/Flying, in Dark's list too; takes Rayquaza's place |
+| 6 | Yveltal | 4/5 | Charge: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy). Dark/Flying, in Dark's list too |
 | 6 | Braviary | 6/10 | After you spend ₽10, get a random Feather. | Sky Admiral Rogers (T6) |
 | 6 | Noivern | 6/6 | Whenever you use a Mart item, give your Flying Pokémon +3/+2. | Wizened Captain (T6) |
 
 **Lines:** Doduo → Dodrio; Swablu → Altaria; Rookidee → Corvisquire → Corviknight; Wingull → Pelipper; Noibat → Noivern; Drifloon → Drifblim; Rufflet → Braviary. The rest don't evolve.
 
-**Types:** Yveltal Dark/Flying, Noibat Flying/Dragon. The rest are Flying (Noivern and Altaria too, which lose Dragon). Rayquaza is out of the game (user, 2026-12-19): Hooktusk, Master Marauder, its original, is a Pirate, not a Dragon.
+**Types:** Yveltal Dark/Flying, Noibat Flying/Dragon. The rest are Flying (Noivern and Altaria too).
 
 How they work:
 

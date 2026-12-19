@@ -235,7 +235,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Paradise Reserve",
-  "text": "After you sell a Pokémon, gain ₽1 next turn.",
+  "text": "After you sell a Pokémon (sales made by items count too), gain ₽1 next turn.",
   "armor": 5,
   "mvp": true
  },

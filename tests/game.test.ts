@@ -1518,6 +1518,13 @@ describe('Lusamine', () => {
     expect(g.sell(0, u.uid).ok).toBe(true);
     expect(p.goldNext).toBe(1);
   });
+  it('a sale made by an item counts too (Baton Pass)', () => {
+    const { g, p } = newGame(1, 'Lusamine');
+    const u = put(g, p, 'Charmander');
+    put(g, p, 'Machop');
+    use(g, p, 'Baton Pass', u);
+    expect(p.goldNext).toBe(1);
+  });
 });
 
 describe('Flying trainers', () => {

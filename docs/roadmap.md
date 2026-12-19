@@ -7,7 +7,7 @@
 - **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
 - **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
-- **No balance report until 0.10** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.10 balance pass.
+- **No balance report until 0.11** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.11 balance pass.
 - Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current.
 
 ### What a type release contains
@@ -18,7 +18,7 @@
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
-- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.10 run can use it. No balance report until 0.10 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
+- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
 ## Where we are (0.4.0)
 
@@ -57,23 +57,30 @@ Iono (benched since the GDD) and a second Electric trainer.
 
 Plan (draft, for the user to verify): [electric-plans.md](electric-plans.md).
 
-## 0.6: Steel
+## 0.6: Bug
 
-Split from Ground; two new trainers. It comes before Ground, so work out here what Steel takes from Ground's list.
+Modeled on Battlegrounds' Beasts; two new trainers.
 
-## 0.7: Bug
+## 0.7: Dragon
 
-Split from Grass; two new trainers.
+Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic).
 
-## 0.8: Psychic
+- Dragon stops being only a second type and joins the types a lobby draws from. Reshiram (Fire/Dragon) and Noibat (Flying/Dragon) then also appear in Dragon lobbies ([types-bg.md](types-bg.md), rules 10 and 11).
+- Its items include Dragonstorm, which leaves Electric ([electric-plans.md](electric-plans.md), Items).
+
+## 0.8: Steel
+
+Modeled on Battlegrounds' Mechs; two new trainers.
+
+## 0.9: Psychic
 
 Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
 
-## 0.9: Ground (the last type)
+## 0.10: Ground (the last type)
 
-Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Steel is already split from Ground by now, so Ground keeps what stays.
+Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
-## 0.10: Release candidate
+## 0.11: Release candidate
 
 No new types. The cross-cutting work that doesn't belong to any one type:
 
@@ -86,11 +93,12 @@ No new types. The cross-cutting work that doesn't belong to any one type:
 
 ## 1.0
 
-All 11 types plus Normal playable, with the balance report current and the docs describing the game as it is.
+All 12 types plus Normal playable, with the balance report current and the docs describing the game as it is.
 
 ## Questions for the user
 
-1. Electric is next and Ground is last (user, 2026-12-20). Is the order between them right? It is my guess: Electric first because its trainers are benched, then the two splits (Steel, Bug), then Psychic, and Ground last (user, 2026-12-20).
-2. Is every type in scope for 1.0, or should some wait until after it?
-3. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.10, or earlier in the run (for example between types)?
-4. Are sound and multiplayer wanted at all? Neither is in the GDD; the roadmap leaves out multiplayer.
+The order of the types is settled (user, 2026-12-20): Electric, Bug, Dragon, Steel, Psychic, Ground.
+
+1. Is every type in scope for 1.0, or should some wait until after it?
+2. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.11, or earlier in the run (for example between types)?
+3. Are sound and multiplayer wanted at all? Neither is in the GDD; the roadmap leaves out multiplayer.

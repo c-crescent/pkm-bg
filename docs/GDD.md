@@ -125,7 +125,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Sada** (Neutral, professor) | Active · 2g | *Paradox Rift* | Opens on turn 3: Discover a plain copy of one of your Pokémon that fainted last combat. | 8 |
 | **Gloria** (Neutral, champion) | Passive | *Champion Time* | After your Pokémon attack 14 times, the first Pokémon you buy each turn is free. | 16 |
 | **Zinnia** (Neutral) | Passive | *Dragon Ascent* | From turn 7: once your field has room in each combat, summon a copy of your Pokémon with the most HP. | 10 |
-| **Lusamine** (Neutral) | Passive | *Paradise Reserve* | After you sell a Pokémon, gain ₽1 next turn. | 5 |
+| **Lusamine** (Neutral) | Passive | *Paradise Reserve* | After you sell a Pokémon (sales made by items count too), gain ₽1 next turn. | 5 |
 | **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 15 |
 
 **Design notes:**
