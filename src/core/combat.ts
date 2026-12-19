@@ -201,13 +201,20 @@ export class Combat {
     u.atk = Math.max(0, u.atk + atk);
     u.hp += hp;
     if (hp > 0) u.maxHp += hp;
+    const more = this.hpForAtk(u, atk);
+    if (more) {
+      this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
+      this.buff(u, 0, more);
+    }
   }
+  /** Wingull: the HP it gains along with `atk`. */
+  private hpForAtk(u: CUnit, atk: number) { return atk > 0 && !this.mute.has(u.uid) ? (CARD_FX[u.card]?.gainAtk ?? 0) * (u.shiny ? 2 : 1) : 0; }
 
   /** "Permanently": the Pokémon on the owner's field keeps it too. */
   buffPerm(u: CUnit, atk: number, hp: number) {
     if (u.dead) return;
     this.buff(u, atk, hp);
-    if (u.src && this.sides[u.side].owner) { u.src.atk = Math.max(0, u.src.atk + atk); u.src.hp = Math.max(1, u.src.hp + hp); }
+    if (u.src && this.sides[u.side].owner) { u.src.atk = Math.max(0, u.src.atk + atk); u.src.hp = Math.max(1, u.src.hp + hp + this.hpForAtk(u, atk)); }
   }
 
   // ───── events ─────
@@ -527,6 +534,7 @@ export class Combat {
       shopBuff: () => {},
       martBuff: (a, h) => owner?.martBuff(a, h),
       buffShop: () => {},
+      raidMart: () => {},
       martMostHp: () => undefined,
       darkBuff: (a, h) => {
         owner?.darkBuff(a, h);
@@ -573,7 +581,7 @@ export class Combat {
 
 export const TRIGGER_NAMES: Record<TriggerKind, string> = {
   debut: 'Debut', chooseOne: 'Choose One', rest: 'Rest', anticipation: 'Start of turn', runaway: 'Runaway', teleport: 'Teleport',
-  prankster: 'Prankster', aftermath: 'Aftermath', strike: 'Charge', moxie: 'Moxie', retaliate: 'Retaliate',
+  prankster: 'Prankster', aftermath: 'Aftermath', strike: 'Charge', moxie: 'Moxie', retaliate: 'Retaliate', activate: 'Activate',
 };
 
 export function simulate(a: CombatSide, b: CombatSide, seed: number, opts: CombatOptions = {}): CombatResult {

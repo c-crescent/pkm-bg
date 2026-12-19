@@ -135,6 +135,25 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
 - **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Giratina when the field is full.
 
+### Flying (2026-12-19)
+
+**Feathers** (user: flexible, any 2 generators with any 2 payoffs, though higher-badge ones are often better)
+- **Core:** 2 different generators (Corviknight, Braviary, Drifblim, Bombirdier) and 2 different payoffs (Noibat, Rayquaza, Noivern, Pelipper, Tornadus). A second copy of the same card fills no slot.
+- **Commits at 2 generators and 1 payoff** (user, 2026-12-19). The second payoff stays worth finding after that.
+- **How it plays** (user): spend ₽ to make ₽. Cycling cards is extremely important. Tornadus and Altaria played at the end of the turn buff the field a lot; the AI does this only with Altaria so far. Bombirdier is a generator mostly with Drampa, which repeats its Debut.
+- **In the AI:** Swablu sells for what it cost, so it goes through the cycle slot. Corvisquire's Activate is used every turn. Altaria waits in the hand until the ₽ is spent, since its HP grows with it.
+- **Helpers:** Drampa (Bombirdier, Altaria), Altaria, Flamigo, Squawkabilly, Rufflet, Cramorant, Corvisquire, Rookidee, Swablu, the 5 Feathers and the cheap items. Corviknight makes each Feather worth double.
+- **Econ engine** (user): other builds very often run just 2 generators, usually from Corviknight, Braviary and Drifblim, to pay for better cards. The AI finds these three worth having in any other build too, and more once the AI has one of the others.
+
+**Measured** (`ai-duel`, 200 games a run, 2026-12-19, before Squawkabilly and Flamigo changed places):
+
+| | Average place, seeds 1–100 / 101–200 | Wins (of 200) | Ended committed to Flying (of 800) | Their average place | Ended on Flying, committed or leaning | Their average place |
+|---|---|---|---|---|---|---|
+| Commit at 2 generators + 2 payoffs | 3.57 / 3.51 | 181 / 183 | 5 / 4 | 1.80 / 2.25 | 104 / 108 | 3.31 / 3.19 |
+| Commit at 2 generators + 1 payoff (as built) | 3.58 / 3.53 | 176 / 177 | 24 / 18 | 1.96 / 2.44 | 130 / 142 | 3.21 / 3.20 |
+
+**Result:** the AI commits to Flying about 5 times as often and ends on it more, with no measurable change in its average placement. Committed fields place well partly because strong games are the ones that find the pieces.
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.

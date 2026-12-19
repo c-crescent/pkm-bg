@@ -74,5 +74,7 @@ export const RULES = {
 };
 
 export const NEUTRAL_TYPES: PType[] = ['Normal', 'Dragon'];
-/** The MVP lobby: 5 types plus Normal (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
-export const MVP_ROTATION: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
+/** The types a lobby draws from (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying'];
+/** How many of them each lobby has, next to Normal. */
+export const LOBBY_TYPES = 5;

@@ -3,6 +3,11 @@
 ## Unreleased
 
 ### Added
+- Flying, a new type with 21 Pokémon from Skarmory to Rayquaza. It makes extra ₽ and collects Feathers (5 Mart items that only appear when Flying is in the lobby), and its strongest Pokémon grow as you gain ₽, spend it, use Mart items or Discover cards.
+- Each game now has 5 of the 6 types, drawn at random, plus Normal.
+- Squawkabilly, a Normal Pokémon at Badge 4 that only appears with Flying: when you sell it, it refreshes the Mart with Flying Pokémon and takes a random one for you.
+- Activate, a new kind of ability: press the button on the Pokémon and pay its cost to use it, once per turn. Making the Pokémon Shiny lets you use it again. Corvisquire is the first to have one.
+- The other players can now build around Flying, and use its ₽ makers in other builds.
 - Pokémon in the Mart now show their stat changes, as the ones on your field do: from Honey, Ninetales, Jungle Healing and everything else that buffs the Mart.
 - An item, TM or Gem used on a Pokémon in the Mart now flies to it.
 - A card taken by Lure Ball or Mela's Starfire now flies from the Mart to your hand: in blue for Lure Ball, in burning red for Starfire.
@@ -24,6 +29,7 @@
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
+- A Pokémon is now in the game when its main type is in the lobby. Its second type no longer counts: Charizard, for example, needs Fire, not Flying.
 - Your trainer's skill now shows when it works: the tile beats when a passive triggers, such as Lana's TM or Lusamine's ₽1. A passive that isn't open yet is dimmed, and any locked skill bursts into color when it opens, such as Flannery's at 150 damage.
 - When a Resilient Pokémon is attacked, stone plates close around it to take the blow.
 - Keywords now visibly come and go, in the Mart phase and in fights: Taunt's shield slams on and breaks in two, Stalwart's bubble swells and bursts, Sturdy's flames flare up and go out, Double Hit's gusts blow in and away, and Toxic pops in and drops off. This also shows when one wears off at the start of your turn.

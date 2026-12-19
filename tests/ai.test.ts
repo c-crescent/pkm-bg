@@ -33,6 +33,22 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(planOf(g, p)?.done).toBe(true);
   });
 
+  it('commits to Flying at any 2 different generators and 1 payoff, and still wants a second payoff', () => {
+    const { g, p } = newGame(1);
+    const at = () => buildStates(p.board).find(s => s.build.id === 'feathers')!;
+    put(g, p, 'Corviknight'); put(g, p, 'Noivern');
+    const two = at().progress;
+    put(g, p, 'Corviknight'); put(g, p, 'Noivern');
+    expect([at().progress, at().done]).toEqual([two, false]); // Second copies fill no slot.
+    const pre = cardScore(g, p, 'Tornadus');
+    put(g, p, 'Braviary');
+    expect([at().done, planOf(g, p)?.build.id]).toEqual([true, 'feathers']);
+    expect(cardScore(g, p, 'Tornadus')).toBeGreaterThan(pre - 4); // Its slot is still open.
+    const open = cardScore(g, p, 'Tornadus');
+    put(g, p, 'Rayquaza');
+    expect(cardScore(g, p, 'Tornadus')).toBeLessThan(open); // Filled now.
+  });
+
   it('takes Bucks only with 3 Deerling', () => {
     const { g, p } = newGame(1);
     put(g, p, 'Deerling (Summer Form)'); put(g, p, 'Deerling (Winter Form)');

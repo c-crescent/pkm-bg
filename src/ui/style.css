@@ -745,6 +745,10 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .hp-now.struck { z-index: 3; animation: struck .5s var(--d) both; }
 /* Expert Belt: what a Pokémon has from Gems, and the Gems crossing over. */
 .gem-chip { position: absolute; top: calc(var(--w) * -.1); left: 50%; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: .2em; padding: .1em .5em .1em .25em; border-radius: 1em; border: 1px solid #ff9d8a; background: #35121bf2; color: #ffe3dc; font-size: calc(var(--w) * .15); font-weight: 800; white-space: nowrap; pointer-events: none; }
+.card > .activate { position: absolute; top: calc(var(--w) * -.12); left: 50%; transform: translateX(-50%); z-index: 4; display: flex; align-items: center; gap: .3em; padding: .15em .3em .15em .6em; border-radius: 1em; border: 1px solid #ffd76a; background: #2b2410f2; color: #fff0c2; font-size: calc(var(--w) * .13); font-weight: 800; white-space: nowrap; }
+.card > .activate .coin { font-size: .85em; }
+.card > .activate:not(:disabled):hover { background: #4a3c14; }
+.card > .activate:disabled { opacity: .55; filter: grayscale(.8); }
 .shop .gem-chip { top: calc(var(--w) * .2); } /* Clear of the badge and the prompt. */
 .gem-chip .sprite { position: static; width: 1.5em; height: 1.5em; object-fit: contain; }
 .gem-mote { position: fixed; z-index: 16; pointer-events: none; filter: drop-shadow(0 0 6px #ff9d8a); }

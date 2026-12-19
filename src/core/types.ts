@@ -186,6 +186,8 @@ export interface Player {
   gold: number;
   /** Gold to add at the start of next turn (Relic Coin, Purrloin…). */
   goldNext: number;
+  /** Each amount in `goldNext`, in order: every one counts as its own gain when it arrives. */
+  banked: number[];
   /** Permanent extra money each turn, above the usual cap (Erika). */
   maxGoldBonus: number;
   badge: number;

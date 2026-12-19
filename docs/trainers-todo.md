@@ -19,7 +19,7 @@ For each trainer: pick a direction, draft the text, lock it, then update `docs/G
 ## Benched
 - [ ] 10. Iono (Electric): *Volt Switch*
 - [ ] 11. Rika (Ground): *Sandstorm*
-- [ ] 12. Skyla (Flying): *Tailwind*
+- [ ] 12. Skyla (Flying): *Tailwind*. Flying is in the lobby since 2026-12-19, so she and a second Flying trainer are next.
 
 ## After all of them
 - [x] ~~Update the AI's trainer preference list~~: the AI always picks at random (user, 2026-12-18)

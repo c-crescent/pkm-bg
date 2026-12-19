@@ -1,12 +1,15 @@
 import type { CombatSide } from '../src/core/combat';
 import { aiPickTrainer } from '../src/core/ai';
 import { Game } from '../src/core/game';
-import type { Keyword, Player, Taught, Unit } from '../src/core/types';
+import type { Keyword, PType, Player, Taught, Unit } from '../src/core/types';
 import { baseStats } from '../src/core/units';
 
+/** The lobby most tests are written for: without Flying, whose Feathers and cards would join random pools. */
+export const OLD_FIVE: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
+
 /** A one-human game with every bot's trainer picked, and the human on `trainer`. */
-export function newGame(seed = 1, trainer = 'Cynthia'): { g: Game; p: Player } {
-  const g = new Game({ seed, humans: 1, trainers: [trainer] });
+export function newGame(seed = 1, trainer = 'Cynthia', rotation: PType[] = OLD_FIVE): { g: Game; p: Player } {
+  const g = new Game({ seed, humans: 1, trainers: [trainer], rotation });
   for (const pl of g.players) if (!pl.human) aiPickTrainer(g, pl.id);
   g.pickTrainer(0, trainer);
   return { g, p: g.players[0] };

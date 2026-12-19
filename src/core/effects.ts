@@ -21,6 +21,12 @@ export type GameEvent =
   | { type: 'buy'; what: 'pokemon' | 'item' }
   /** ₽ spent on anything. */
   | { type: 'spend'; amount: number }
+  /** ₽ gained: from an effect, a sale, or "₽ next turn" as it arrives (once per source). A turn's own ₽ isn't a gain. */
+  | { type: 'gain'; amount: number }
+  /** A card was Discovered, whatever offered it (a Pokémon, an item, a Present or a trainer skill). */
+  | { type: 'discover' }
+  /** A Pokémon reached the bench: bought, found, given or evolved. */
+  | { type: 'get'; unit: FxUnit }
   | { type: 'sell'; unit: FxUnit }
   /** A Mart item was used. Once per item, however often its effect triggers. Gems are not Mart items. */
   | { type: 'itemUsed' }
@@ -40,12 +46,12 @@ export type GameEvent =
   /** A friendly Pokémon dealt damage. */
   | { type: 'dealt'; unit: FxUnit };
 
-export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'runaway' | 'teleport' | 'prankster' | 'aftermath' | 'strike' | 'moxie' | 'retaliate';
+export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'runaway' | 'teleport' | 'prankster' | 'aftermath' | 'strike' | 'moxie' | 'retaliate' | 'activate';
 /**
  * What an "extra time" card can repeat. `use`: Mart items, TMs and Gems from the hand used on a friendly Pokémon.
- * `combatUse`: TMs, Gems and items (Tapu Fini's Muddy Water) used in combat.
+ * `combatUse`: TMs, Gems and items (Tapu Fini's Muddy Water) used in combat. `feather`: Feathers from the hand.
  */
-export type ExtraKind = TriggerKind | 'use' | 'combatUse';
+export type ExtraKind = TriggerKind | 'use' | 'combatUse' | 'feather';
 
 /** `not`: cards or items left out (a Discover never offers a copy of the card or item doing it). */
 export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; not?: string[]; bonus?: [number, number] }
@@ -90,6 +96,8 @@ export interface Ctx {
   martBuff(atk: number, hp: number): void;
   /** Pokémon of these types (all with null) in the current Mart only. */
   buffShop(types: PType[] | null, atk: number, hp: number): void;
+  /** Refreshes the Mart's Pokémon with ones of this type, then takes `n` random ones to the hand. */
+  raidMart(type: PType, n: number): void;
   /** The Atk and HP of the Mart Pokémon with the most HP. */
   martMostHp(): [number, number] | undefined;
   darkBuff(atk: number, hp: number): void;
@@ -153,6 +161,9 @@ export interface MoveFx {
   apply: (c: Ctx, t: FxUnit | undefined, n: number, lvl: number) => void;
 }
 
+/** Counts events on one Pokémon, over and over (Pelipper: every ₽5 spent). */
+export interface Tally { key: string; goal: number; count: (c: Ctx, ev: GameEvent) => number; fire: Fx }
+
 export interface CardFx {
   kw?: Keyword[];
   debut?: Fx;
@@ -170,6 +181,15 @@ export interface CardFx {
   /** Retaliate (n): after every n friendly Pokémon are knocked out in a combat. */
   retaliate?: Fx;
   retaliateN?: number;
+  /** Activate (₽n): the player uses it for `activateCost`, once a turn (Game.activate). */
+  activate?: Fx;
+  activateCost?: number;
+  /** "Whenever this gains Atk from another source": the HP it gains, as lasting as the Atk. Twice that for a Shiny. */
+  gainAtk?: number;
+  /** "Whenever you do this `goal` times": the engine counts (in `prog[key]`) and runs `fire` each time the goal is reached; what is left over counts on. */
+  tally?: Tally;
+  /** Shiny wherever it is, with its printed stats. It never evolves. */
+  alwaysShiny?: boolean;
   training?: Training;
   on?: Handlers;
   /** "Your X trigger an extra time." */
@@ -197,6 +217,12 @@ const times = (n: number, f: () => void) => { for (let i = 0; i < n; i++) f(); }
 const gain = (atk: number, hp: number): Fx => c => c.buff(c.self, atk * c.m, hp * c.m);
 const getCard = (name: string, n = 1): Fx => c => times(n * c.m, () => c.addCard(name));
 const getItem = (name: string, n = 1): Fx => c => times(n * c.m, () => c.addItem(name));
+/** Battlegrounds' Bounties: the Mart items gated to Flying. */
+export const FEATHERS = ['Clever Feather', 'Health Feather', 'Muscle Feather', 'Swift Feather', 'Pretty Feather'];
+const getFeather: Fx = c => times(c.m, () => c.addItem(c.random(FEATHERS)!));
+const spent = (_c: Ctx, ev: GameEvent) => (ev.type === 'spend' ? ev.amount : 0);
+/** Altaria: +2 HP, and 1 more for every ₽ spent this turn. Rayquaza: +2/+2, and +1/+1 for every Shiny played this game (user). */
+const grown = (n: number) => 2 + n;
 const gemPower = (atk: number, hp: number): Fx => c => c.gemBonus(atk * c.m, hp * c.m);
 const lastingDark = (atk: number, hp: number): Fx => c => c.darkBuff(atk * c.m, hp * c.m);
 const training = (key: string, goal: number, label: string, count: Training['count'], reward: Fx): Training => ({ key, goal, label, count, reward });
@@ -311,6 +337,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Indeedee: { on: { play: onPlay(['Grass'], c => c.shopBuff(3 * c.m, 3 * c.m)) } },
   Miltank: { kw: ['taunt'], on: { play: onPlay(['Fighting'], c => c.gems(c.m)) } },
   Cyclizar: { retaliateN: 4, retaliate: c => times(c.m, () => c.randomPokemon('Fire')) },
+  Squawkabilly: { runaway: c => c.raidMart('Flying', c.m) },
   Drampa: { extra: 'debut' },
   Castform: { extra: 'rest' },
   Ditto: { extra: 'aftermath' },
@@ -523,6 +550,48 @@ export const CARD_FX: Record<string, CardFx> = {
   Yveltal: { strike: c => { const a = c.self.atk * c.m; c.buff(c.rng.sample(c.others(), 4), a, 0); } },
   Zubat: {},
   Greavard: { kw: ['revive'] },
+
+  // ───────────── Flying: ₽, Feathers, and payoffs for spending ─────────────
+  Skarmory: { kw: ['shield'], alwaysShiny: true },
+  Doduo: { debut: c => c.goldNext(c.m) },
+  Swablu: {}, // Sells for ₽3 (₽6 Shiny): see Game.sellGold.
+  Rookidee: { debut: c => c.itemBonus(c.m, 0) },
+  Wingull: { gainAtk: 1 },
+  Corvisquire: { activateCost: 1, activate: c => c.goldNext(2 * c.m) },
+  Cramorant: { kw: ['taunt'], rest: getFeather },
+  Noibat: { on: { itemUsed: c => c.buff(c.friends(), c.m, 0) } },
+  Drifloon: { aftermath: getItem('Pearl') },
+  Dodrio: { kw: ['cleave'] },
+  Rufflet: { strike: getFeather },
+  Altaria: {
+    target: (c, u) => c.is(u, 'Flying') && u.uid !== c.self.uid,
+    debut: c => c.buff(c.target(u => c.is(u, 'Flying') && u.uid !== c.self.uid), 0, grown(c.counter('turn:spent')) * c.m),
+    now: (counter, _prog, m) => `Now +${grown(counter('turn:spent')) * m} HP.`,
+  },
+  Flamigo: {
+    tally: { key: 'got', goal: 4, count: (c, ev) => (ev.type === 'get' && c.is(ev.unit, 'Flying') ? 1 : 0), fire: c => c.maxGold(c.m) },
+    now: (_c, prog) => `${prog('got') % 4} of 4 Flying Pokémon.`,
+  },
+  Pelipper: {
+    tally: { key: 'spent', goal: 5, count: spent, fire: c => c.buff(ours(c, 'Flying'), 3 * c.m, c.m) },
+    now: (_c, prog) => `₽${prog('spent') % 5} of ₽5 spent.`,
+  },
+  Bombirdier: { debut: getFeather, aftermath: getFeather },
+  Corviknight: { extra: 'feather' },
+  Drifblim: {
+    tally: { key: 'gained', goal: 5, count: (_c, ev) => (ev.type === 'gain' ? 1 : 0), fire: c => c.randomItem(c.m) },
+    now: (_c, prog) => `Gained ₽ ${prog('gained') % 5} of 5 times.`,
+  },
+  Tornadus: { on: { gain: c => c.buff(ours(c, 'Flying'), c.m, c.m) } },
+  Rayquaza: {
+    on: { discover: c => { const k = grown(c.counter('shinyPlayed')) * c.m; c.buff(rest(c, 'Flying'), k, k); } },
+    now: (counter, _prog, m) => { const k = grown(counter('shinyPlayed')) * m; return `Now +${k}/+${k}.`; },
+  },
+  Braviary: {
+    tally: { key: 'spent', goal: 10, count: spent, fire: getFeather },
+    now: (_c, prog) => `₽${prog('spent') % 10} of ₽10 spent.`,
+  },
+  Noivern: { on: { itemUsed: c => c.buff(ours(c, 'Flying'), 3 * c.m, 2 * c.m) } },
 };
 
 /** A plain copy: the card as printed (types-bg.md, Dark). Tokens stay tokens. */

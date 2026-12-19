@@ -28,6 +28,12 @@
 
 Next up (user, 2026-12-19). Skyla (benched) and a second Flying trainer. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
 
+- [x] **Cards** (2026-12-19): 21 Mart cards with Activate and the Feathers ([types-bg.md](types-bg.md), Flying).
+- [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby, by a card's main type.
+- [x] **Bot build** (2026-12-19): any 2 generators and 2 payoffs ([ai-plan.md](ai-plan.md), Flying).
+- [ ] **Trainers:** Skyla's skill remade, and a second Flying trainer.
+- [ ] **Balance:** rewrite sections 3 and 4 of `scripts/balance.ts`, then a balance report.
+
 - [ ] **Show the lobby's types** (user): tell the player which types are in when a game is created, and keep the list in reach during the game.
 - [ ] **Endless mode** (user): carry on after the game ends. Its rules aren't designed yet.
 - [ ] **Two more cards for types already in** (user). Each still needs its Pokémon, picked by the user:

@@ -2,12 +2,12 @@
  * The game: lobby, shared pool, shop, recruit actions, evolution, trainers, turns and matchmaking.
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
-import { CARDS, ITEMS, MVP_ROTATION, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
-import { CARD_FX, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type TriggerKind } from './effects';
+import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
+import { CARD_FX, FEATHERS, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import type { CombatResult, HandCard, ItemSlot, Keyword, PType, Pending, Player, ShopSlot, Unit } from './types';
-import { addGems, baseStats, gemStats, hasTrigger, isType, unitKeywords } from './units';
+import { addGems, alwaysShiny, baseStats, gemStats, hasTrigger, isType, unitKeywords } from './units';
 
 export interface PlayArgs {
   /** Board position to place a Pokémon (default: right end). */
@@ -42,6 +42,8 @@ export interface GameOptions {
   maxTurns?: number;
   /** Force trainers (for balance runs), by player index. */
   trainers?: (string | undefined)[];
+  /** The lobby's types, next to Normal. Without it, 5 are drawn from the pool. */
+  rotation?: PType[];
 }
 
 
@@ -50,7 +52,8 @@ export class Game {
   turn = 0;
   players: Player[] = [];
   pool: Record<string, number> = {};
-  rotation: PType[] = MVP_ROTATION;
+  /** The types in this lobby, next to Normal. */
+  rotation: PType[];
   phase: 'trainer' | 'recruit' | 'over' = 'trainer';
   ghost: { board: Unit[]; badge: number; side: Omit<CombatSide, 'units' | 'owner' | 'badge' | 'name'>; name: string } | null = null;
   offers: string[][] = [];
@@ -64,13 +67,16 @@ export class Game {
   constructor(opts: GameOptions) {
     this.opts = opts;
     this.rng = new Rng(opts.seed);
+    // Drawn apart from the game's own dice, and listed in the pool's order.
+    const drawn = new Rng(opts.seed ^ 0x5f3759df).sample(LOBBY_POOL, LOBBY_TYPES);
+    this.rotation = opts.rotation ?? LOBBY_POOL.filter(t => drawn.includes(t));
     for (const c of SHOP_CARDS) if (this.inRotation(c.name)) this.pool[c.name] = RULES.copies[c.badge - 1];
     const humans = opts.humans ?? 1;
     for (let i = 0; i < RULES.players; i++) {
       const human = i < humans;
       this.players.push({
         id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
-        hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
+        hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], martBuff: [0, 0], grassFx: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
         lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], starter: null, fights: [], pending: [],
@@ -86,11 +92,11 @@ export class Game {
   }
 
   // ───────────────────────── helpers ─────────────────────────
-  /** In this lobby's pool: a type of the card is in the lobby or neutral, and a type-support card's type is in the lobby. */
+  /** In this lobby's pool: the card's main type (its section, not its second type) is in the lobby or neutral, and a type-support card's type is in the lobby. */
   inRotation(name: string): boolean {
     const c = card(name);
     if (c.lobby && !this.rotation.includes(c.lobby)) return false;
-    return c.types.some(t => this.rotation.includes(t) || NEUTRAL_TYPES.includes(t));
+    return [...this.rotation, ...NEUTRAL_TYPES].some(t => t === c.section);
   }
   player(pid: number): Player { return this.players[pid]; }
   get human(): Player | undefined { return this.players.find(p => p.human); }
@@ -99,9 +105,9 @@ export class Game {
   newId() { return this.idSeq++; }
 
   newUnit(name: string, opts: { shiny?: boolean; bonus?: [number, number]; copies?: Record<string, number> } = {}): Unit {
-    const [a, h] = baseStats(name, !!opts.shiny);
+    const shiny = !!opts.shiny || alwaysShiny(name), [a, h] = baseStats(name, shiny);
     return {
-      uid: this.newUid(), card: name, atk: a + (opts.bonus?.[0] ?? 0), hp: h + (opts.bonus?.[1] ?? 0), shiny: !!opts.shiny,
+      uid: this.newUid(), card: name, atk: a + (opts.bonus?.[0] ?? 0), hp: h + (opts.bonus?.[1] ?? 0), shiny,
       kw: [], taught: [], copies: opts.copies ?? {}, prog: {}, done: {}, temp: { atk: 0, hp: 0, kw: [] },
     };
   }
@@ -182,6 +188,7 @@ export class Game {
       return false;
     }
     p.hand.push(h);
+    if (h.kind === 'unit') this.emit(p, { type: 'get', unit: h.unit });
     return true;
   }
 
@@ -275,7 +282,9 @@ export class Game {
       this.resolveLater(p);
       p.skillUses = 0;
       p.gold = this.moneyMax(p) + p.goldNext;
+      const banked = p.banked;
       p.goldNext = 0;
+      p.banked = [];
       if (this.turn > 1 && p.badge < 6) p.badgeCost = Math.max(0, p.badgeCost - 1);
       for (const h of p.hand) {
         if (h.kind !== 'unit' || !h.boxed || h.boxed > this.turn) continue;
@@ -295,6 +304,7 @@ export class Game {
         for (const s of p.itemShop) if (s) s.frozen = false;
         this.fillShop(p);
       } else this.refreshShop(p);
+      for (const amount of banked) this.emit(p, { type: 'gain', amount });
       for (const u of [...p.board]) if (p.board.includes(u)) this.runTrigger(p, u, 'anticipation');
       for (const u of [...p.board]) this.giveMove(p, u);
       this.checkEvolutions(p);
@@ -619,7 +629,7 @@ export class Game {
     if (p.skill === 'Flannery') this.flameDamage(p, dealt);
     const keep: Player['later'] = [];
     for (const l of p.later) {
-      if (l.kind === 'payDay') { if (won) p.goldNext += 3; else if (won === null) p.goldNext += 1; }
+      if (l.kind === 'payDay') { if (won) this.bankGold(p, 3); else if (won === null) this.bankGold(p, 1); }
       else if (l.kind === 'mint') { if (won) keep.push({ ...l, kind: 'mintWon' }); }
       else keep.push(l);
     }
@@ -695,6 +705,29 @@ export class Game {
     for (let i = 0; i < isz; i++) if (!p.itemShop[i]) { const n = elig.shift(); p.itemShop[i] = n ? { item: n, frozen: false, id: this.newId() } : null; }
   }
 
+  /** New Pokémon of these types in every Mart slot; the items stay (Poké Flute, Squawkabilly). */
+  private refreshWith(p: Player, types: PType[]) {
+    for (const s of p.shop) if (s) this.pool[s.card]++;
+    const size = this.shopSize(p);
+    p.shop = [];
+    for (let i = 0; i < size; i++) {
+      const f = this.slotFilter(p, false);
+      p.shop.push(this.rollCard(p, n => f(n) && isType(n, ...types)));
+    }
+  }
+
+  /** Takes a random Mart Pokémon to the hand for free, if there is one and room for it. */
+  private takeRandom(p: Player, by: string): { s: ShopSlot; to: HandCard } | undefined {
+    const i = this.rng.pick(p.shop.flatMap((s, i) => (s ? [i] : [])));
+    if (i === undefined || p.hand.length >= RULES.handSize) return;
+    const s = p.shop[i]!;
+    p.shop[i] = null;
+    const to: HandCard = { kind: 'unit', unit: this.slotUnit(s) };
+    this.addToHand(p, to);
+    this.log(p, `${by} took ${s.card}`);
+    return { s, to };
+  }
+
   refreshShop(p: Player, exactBadge = false) {
     for (const s of p.shop) if (s) this.pool[s.card]++;
     p.shop = [];
@@ -731,11 +764,26 @@ export class Game {
   /** What the next Mart item costs (Litleo makes it cheaper). */
   itemCost(p: Player, name: string): number { return Math.max(0, item(name).cost - (p.counters.itemDiscount ?? 0)); }
 
-  /** ₽ spent, for Training that counts it (Zarude). */
+  /** ₽ spent, for what counts it (Zarude, Pelipper, Braviary, Altaria). */
   private spend(p: Player, n: number) {
     if (n <= 0) return;
     p.gold -= n;
+    p.turn.spent = (p.turn.spent ?? 0) + n;
     this.emit(p, { type: 'spend', amount: n });
+  }
+
+  /** ₽ gained now. */
+  private gainGold(p: Player, n: number) {
+    if (n <= 0) return;
+    p.gold += n;
+    this.emit(p, { type: 'gain', amount: n });
+  }
+
+  /** ₽ for next turn: it counts as gained when it arrives. */
+  private bankGold(p: Player, n: number) {
+    if (n <= 0) return;
+    p.goldNext += n;
+    p.banked.push(n);
   }
 
   buy(pid: number, i: number): Result {
@@ -749,7 +797,7 @@ export class Game {
     p.shop[i] = null;
     if (recoil) { this.recoil(p, cost); if (!p.alive) { this.pool[s.card]++; return ok; } } else this.spend(p, cost);
     // What was used on it in the Mart comes with it.
-    p.hand.push({ kind: 'unit', unit: this.slotUnit(s) });
+    this.addToHand(p, { kind: 'unit', unit: this.slotUnit(s) });
     p.stats.pokemonBought++;
     p.turn.boughtPokemon = (p.turn.boughtPokemon ?? 0) + 1;
     this.log(p, `Bought ${s.card}`);
@@ -786,8 +834,9 @@ export class Game {
     return ok;
   }
 
-  /** What selling a Pokémon gives. Komala (Tortollan Blue Shell) gives ₽5 (₽10 Shiny) if you lost your last combat. */
+  /** What selling a Pokémon gives. Swablu (Freedealing Gambler) gives ₽3; Komala (Tortollan Blue Shell) ₽5 if you lost your last combat. Twice that for a Shiny. */
   sellGold(p: Player, u: { card: string; shiny?: boolean }): number {
+    if (u.card === 'Swablu') return u.shiny ? 6 : 3;
     return u.card === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost' ? (u.shiny ? 10 : 5) : RULES.sellValue;
   }
 
@@ -796,13 +845,36 @@ export class Game {
     const idx = p.board.indexOf(u);
     if (idx < 0) return;
     p.board.splice(idx, 1);
-    p.gold += this.sellGold(p, u);
+    this.gainGold(p, this.sellGold(p, u));
     this.log(p, `Sold ${u.card}`);
     this.runTrigger(p, u, 'runaway');
     this.emit(p, { type: 'sell', unit: u });
     this.returnCopies(u);
     p.stats.sells++;
-    if (p.skill === 'Lusamine') { this.passive(p, 'Lusamine'); p.goldNext += 1; this.log(p, 'Paradise Reserve: ₽1 more next turn'); }
+    if (p.skill === 'Lusamine') { this.passive(p, 'Lusamine'); this.bankGold(p, 1); this.log(p, 'Paradise Reserve: ₽1 more next turn'); }
+  }
+
+  /** A Pokémon's Activate: what it costs, and why it can't be used now, if it can't. Null if it has none. */
+  activateInfo(p: Player, u: Unit): { cost: number; usable: boolean; reason?: string } | null {
+    const fx = CARD_FX[u.card];
+    if (!fx?.activate) return null;
+    const cost = fx.activateCost ?? 0;
+    const reason = !p.board.includes(u) ? 'Not on your field' : p.turn[`activated${u.uid}`] ? 'Already used this turn' : p.gold < cost ? 'Not enough ₽' : undefined;
+    return { cost, usable: !reason, reason };
+  }
+
+  /** Activate (₽n): the player uses a Pokémon's ability, once a turn. */
+  activate(pid: number, uid: number): Result {
+    const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
+    const u = this.findUnit(p, uid), info = u && this.activateInfo(p, u);
+    if (!u || !info) return fail('Nothing to Activate');
+    if (!info.usable) return fail(info.reason!);
+    p.turn[`activated${uid}`] = 1;
+    this.spend(p, info.cost);
+    this.log(p, `Activated ${u.card}`);
+    this.runTrigger(p, u, 'activate');
+    this.checkEvolutions(p);
+    return ok;
   }
 
   reroll(pid: number): Result {
@@ -922,10 +994,14 @@ export class Game {
     for (const k of unitKeywords(u)) if (!unitKeywords(onto).includes(k)) onto.kw.push(k);
     for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
     p.stats.plays++;
+    this.countShiny(p, u);
     this.log(p, `${u.card} merged onto ${onto.card} with Magnet Pull`);
     this.checkEvolutions(p);
     return ok;
   }
+
+  /** Rayquaza grows with every Shiny Pokémon played this game. */
+  private countShiny(p: Player, u: Unit) { if (u.shiny) p.counters.shinyPlayed = (p.counters.shinyPlayed ?? 0) + 1; }
 
   private playUnit(p: Player, handIdx: number, args: PlayArgs): Result {
     const h = p.hand[handIdx] as Extract<HandCard, { kind: 'unit' }>;
@@ -937,6 +1013,7 @@ export class Game {
     const pos = Math.max(0, Math.min(args.pos ?? p.board.length, p.board.length));
     p.board.splice(pos, 0, u);
     p.stats.plays++;
+    this.countShiny(p, u);
     this.log(p, `Played ${u.card}`);
     this.args = args;
     this.giveMove(p, u);
@@ -1163,7 +1240,8 @@ export class Game {
     p.hand.splice(handIdx, 1);
     this.log(p, `Used ${h.item}${target ? ` on ${target.card}${target === this.martProxy ? ' in the Mart' : ''}` : ''}`);
     this.args = { ...args, target: target?.uid };
-    const times = this.castTimes(p, target);
+    // Corviknight repeats Feathers, and each time counts as an item used.
+    const times = this.castTimes(p, target) + (FEATHERS.includes(h.item) ? this.extraTimes(p, 'feather') : 0);
     try {
       if (fx.discard1) this.discard(p, args.discard!);
       this.cast(p, times, () => { target = this.runItem(p, h.item, target); });
@@ -1194,16 +1272,8 @@ export class Game {
     const types = target ? card(target.card).types : [];
     switch (name) {
       case 'Lure Ball': {
-        const slots = p.shop.flatMap((s, i) => (s ? [i] : []));
-        const i = this.rng.pick(slots);
-        if (i !== undefined && p.hand.length < RULES.handSize) {
-          const s = p.shop[i]!;
-          p.shop[i] = null;
-          const to: HandCard = { kind: 'unit', unit: this.slotUnit(s) };
-          p.hand.push(to);
-          this.onTake?.(p, s, to, 'Lure Ball');
-          this.log(p, `Lure Ball took ${s.card}`);
-        }
+        const got = this.takeRandom(p, 'Lure Ball');
+        if (got) this.onTake?.(p, got.s, got.to, 'Lure Ball');
         break;
       }
       case 'Friend Ball': {
@@ -1378,6 +1448,7 @@ export class Game {
         if (u.shiny) break; // Cast twice: it already is.
         const [a, hp] = baseStats(u.card, false);
         u.shiny = true;
+        delete p.turn[`activated${u.uid}`]; // A Shiny can Activate again (user).
         this.onShiny?.(p, u);
         // Its card buff doubles too (Alolan Rattata).
         const c = p.cardBuff[u.card] ?? [0, 0];
@@ -1385,16 +1456,7 @@ export class Game {
         u.hp += hp + c[1];
         break;
       }
-      case 'Poké Flute': {
-        for (const s of p.shop) if (s) this.pool[s.card]++;
-        const size = this.shopSize(p);
-        p.shop = [];
-        for (let i = 0; i < size; i++) {
-          const f = this.slotFilter(p, false);
-          p.shop.push(this.rollCard(p, n => f(n) && isType(n, ...types)));
-        }
-        break;
-      }
+      case 'Poké Flute': this.refreshWith(p, types); break;
       default:
         fx.use(c, target);
     }
@@ -1601,9 +1663,11 @@ export class Game {
     this.log(p, `${into.card} incinerated ${s.card} (+${a}/+${h})`);
   }
 
-  buffUnit(_p: Player, u: Unit, atk: number, hp: number) {
+  buffUnit(p: Player, u: Unit, atk: number, hp: number) {
     u.atk = Math.max(0, u.atk + atk);
     u.hp = Math.max(1, u.hp + hp);
+    const more = atk > 0 && p.board.includes(u) ? CARD_FX[u.card]?.gainAtk : undefined;
+    if (more) { this.onReact?.(p, u); this.buffUnit(p, u, 0, more * (u.shiny ? 2 : 1)); }
   }
 
   /** Grass Pokémon in the Mart, now and for the rest of the game. */
@@ -1657,9 +1721,12 @@ export class Game {
       resolve: i => {
         const name = options[i] ?? options[0];
         this.log(p, `Discovered ${name}`);
-        if (then) return then(name);
-        this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, name, bonus) });
-        after?.(name);
+        if (then) then(name);
+        else {
+          this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, name, bonus) });
+          after?.(name);
+        }
+        this.emit(p, { type: 'discover' });
       },
     });
   }
@@ -1669,7 +1736,7 @@ export class Game {
       const options = this.rng.sample((f.names ?? this.martItems(p)).filter(n => !f.not?.includes(n)), 3);
       p.pending.push({
         kind: 'discover', what: 'item', title, options,
-        resolve: i => { this.addToHand(p, { kind: 'item', item: options[i] ?? options[0], id: this.newId() }); this.checkEvolutions(p); },
+        resolve: i => { this.addToHand(p, { kind: 'item', item: options[i] ?? options[0], id: this.newId() }); this.emit(p, { type: 'discover' }); this.checkEvolutions(p); },
       });
       return;
     }
@@ -1751,7 +1818,7 @@ export class Game {
   }
 
   private placeEvolved(p: Player, u: Unit) {
-    if (p.hand.length < RULES.handSize) p.hand.push({ kind: 'unit', unit: u });
+    if (p.hand.length < RULES.handSize) this.addToHand(p, { kind: 'unit', unit: u });
     else if (p.board.length < RULES.boardSize) p.board.push(u);
     else this.returnCopies(u);
   }
@@ -1897,7 +1964,7 @@ export class Game {
       p.itemShop[ii] = null;
       to = { kind: 'item', item: (s as ItemSlot).item, id: this.newId() };
     }
-    p.hand.push(to);
+    this.addToHand(p, to);
     this.onTake?.(p, s, to, 'Starfire');
     this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
   }
@@ -1985,6 +2052,16 @@ export class Game {
       const fx = CARD_FX[u.card];
       const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
       if (h) { this.onReact?.(p, u); h(this.ctx(p, u, u.shiny ? 2 : 1), ev); }
+      const tally = fx?.tally;
+      if (tally) {
+        const c = this.ctx(p, u, u.shiny ? 2 : 1), k = tally.count(c, ev), had = u.prog[tally.key] ?? 0;
+        if (k > 0) {
+          u.prog[tally.key] = had + k;
+          const fires = Math.floor((had + k) / tally.goal) - Math.floor(had / tally.goal);
+          if (fires) this.onReact?.(p, u); // The bolt lights when it pays off, not at every step.
+          for (let i = 0; i < fires; i++) tally.fire(c);
+        }
+      }
       for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as typeof h)?.(this.ctx(p, u, 1), ev);
       const tr = fx?.training;
       if (tr && !u.done[tr.key]) {
@@ -2042,12 +2119,13 @@ export class Game {
       adjacent: u => { const i = p.board.indexOf(u as Unit); return i < 0 ? [] : [p.board[i - 1], p.board[i + 1]].filter((x): x is Unit => !!x); },
       gems: n => { for (let i = 0; i < n; i++) g.addToHand(p, { kind: 'gem', id: g.newId() }); },
       useGem: (u, o) => { if (u) g.useGem(p, u as Unit, !!o?.fromLucario); },
-      goldNow: n => { p.gold += n; },
-      goldNext: n => { p.goldNext += n; },
+      goldNow: n => g.gainGold(p, n),
+      goldNext: n => g.bankGold(p, n),
       maxGold: n => { p.maxGoldBonus += n; },
       shopBuff: (a, h) => { const [x, y] = extraStats(a, h); g.shopBuff(p, x, y); },
       martBuff: (a, h) => g.martBuff(p, a, h),
       buffShop: (types, a, h) => g.buffShop(p, types, a, h),
+      raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, self.card); },
       martMostHp: () => { const i = g.mostHpSlot(p), s = p.shop[i]; return s ? [card(s.card).atk + s.atk, card(s.card).hp + s.hp] : undefined; },
       darkBuff: (a, h) => g.applyDarkBuff(p, a, h),
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },

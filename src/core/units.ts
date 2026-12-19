@@ -2,8 +2,12 @@ import { card } from './data';
 import { CARD_FX, TAUGHT_FX, type TriggerKind } from './effects';
 import type { Gems, Keyword, PType, Taught, Unit } from './types';
 
+/** Skarmory: every one is Shiny, the Mart's included. */
+export const alwaysShiny = (name: string): boolean => !!CARD_FX[name]?.alwaysShiny;
+
 export function baseStats(name: string, shiny: boolean): [number, number] {
   const c = card(name);
+  if (alwaysShiny(name)) return [c.atk, c.hp]; // Shiny as printed: nothing to double.
   return shiny ? [c.atk * 2, c.hp * 2] : [c.atk, c.hp];
 }
 

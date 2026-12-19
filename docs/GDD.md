@@ -20,7 +20,7 @@ A single-player, browser-based auto battler modeled on *Hearthstone Battleground
 - **Platform:** Web (desktop browser first). No backend.
 - **Mode:** 1 human + 7 AI opponents.
 - **Art:** Official sprites loaded from PokeAPI's sprite repository, shown in a custom card frame. Shiny sprites are used for Shiny forms.
-- **Roster:** 127 Mart Pokémon in the MVP (full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
+- **Roster:** 149 Mart Pokémon (127 in the MVP, then Flying's 21 and Squawkabilly; full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
 
 ---
 
@@ -74,9 +74,9 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby has **5 types, plus Normal**, which is always in. The MVP has exactly 5 (Fire, Water, Grass, Fighting, Dark), so nothing rotates yet.
-- Dragon is never one of the rolled types: a Dragon is in the pool when its other type is.
-- A Pokémon is in the pool if **either** of its types is active.
+- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark and Flying (2026-12-19).
+- Dragon is never one of the rolled types.
+- A Pokémon is in the pool if its **main type** is active: the type whose section lists it in [types-bg.md](types-bg.md). Its second type doesn't count (user, 2026-12-19), so Charizard needs Fire, not Flying.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
 
 ---
@@ -84,7 +84,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **MVP pool: 9 trainers.** Iono, Rika and Skyla are benched until Electric/Flying/Ground arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
+- **MVP pool: 9 trainers.** Iono, Rika and Skyla are benched (Skyla until Flying's trainers are designed, the others until their type arrives). With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
   - **9 type slots**, one per consolidated type (a Gym Leader or Elite Four member who fits)
   - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover skills
 - **Skill mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
@@ -291,7 +291,7 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 | Effect Immunity | — / Normal | **Magic Guard** | The Ability Magic Guard | Removed in 0.2 |
 | Cleave | Dragon / — | **Spread** | Spread moves (was Sweep) | ✅ Final |
 | Mission | Normal / Fighting | **Training** | Pokémon training | ✅ Final |
-| Activate | Electric / Ground | **Move** | Using a move | Unused since 0.2 |
+| Activate | Flying | **Activate (₽n)** | Battlegrounds' own name, kept (user, 2026-12-19; was Move) | ✅ Final |
 | Gems | Fighting / Grass | **Gems** | Type Gems (Fire Gem, Normal Gem…) | ✅ Final |
 | Shop Buff | Grass / Flying | *(no keyword)* | Written as plain text, e.g. "Give Pokémon in the shop +1/+1" | ✅ Final |
 | Consume | Fire | **Incinerate** | The move Incinerate (was Absorb) | ✅ Final |
@@ -386,11 +386,13 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 5. 20 trainers
 6. Normal-difficulty AI
 
+**Since the MVP:** Flying (21 cards and a Normal support card, 2026-12-19) and lobby rotation.
+
 Later: the full roster, Easy and Hard AI, stats screen and run history.
 
 ---
 
 ## 12. Open Questions (next round)
 
-1. **Card design:** all 127 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
+1. **Card design:** all 149 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
 2. **Damage cap and timer values:** to tune in playtesting.

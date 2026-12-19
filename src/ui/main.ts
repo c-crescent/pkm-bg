@@ -3,12 +3,12 @@ import './style.css';
 import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { trainerArt } from './trainerArt';
 import { aiPickTrainer, aiTurn } from '../core/ai';
-import { CARDS, ITEMS, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
+import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText } from '../core/shiny';
 import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { lastingEffects, type Lasting } from '../core/lasting';
-import { unitKeywords } from '../core/units';
+import { alwaysShiny, baseStats, unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
 import { KEYWORD_RE, keywordNotes } from './keywords';
@@ -89,7 +89,7 @@ const ui = {
 
 /** Before a game starts, the Pokédex reads cards through a stand-in: the default rotation and a fresh player. */
 let preview: Game | null = null;
-const g = () => ui.game ?? (preview ??= new Game({ seed: 0, humans: 1, humanName: 'You' }));
+const g = () => ui.game ?? (preview ??= new Game({ seed: 0, humans: 1, humanName: 'You', rotation: LOBBY_POOL }));
 const me = () => g().players[0];
 /** A bot is named after its trainer, so only yours needs adding. */
 const fullName = (p: Player) => (p.human ? `${p.name} (${p.trainer})` : p.name);
@@ -196,7 +196,7 @@ const LASTING_LIT = 900;
  * The bench stays as it is through a fight, so what the fight adds shows after it.
  */
 function lastingStrip(p: Player): HTMLElement | null {
-  const list = lastingEffects(p, countsUses(p)), now = Date.now();
+  const list = lastingEffects(p, countsUses(p), p.board.some(u => u.card === 'Rayquaza') || g().handUnits(p).some(u => u.card === 'Rayquaza')), now = Date.now();
   if (lastingSeen.game !== g()) lastingSeen = { game: g(), was: new Map(), lit: new Map() };
   const { was, lit } = lastingSeen;
   for (const l of list) if (was.get(l.key) !== l.value) { was.set(l.key, l.value); lit.set(l.key, now); }
@@ -237,7 +237,7 @@ const statBadges = (atk: number, hp: number, [baseAtk, baseHp]: number[], maxHp 
   h('span', { class: `atk ${statTone(atk, baseAtk)}`, 'data-v': atk, 'data-base': baseAtk }, crunch(atk)),
   h('span', { class: `hp ${statTone(hp, baseHp, maxHp)}`, 'data-v': hp, 'data-base': baseHp, 'data-max': maxHp }, crunch(hp)));
 /** The stats printed on a card. A Shiny's are doubled. */
-const printed = (name: string, shiny?: boolean) => { const c = card(name), m = shiny ? 2 : 1; return [c.atk * m, c.hp * m]; };
+const printed = (name: string, shiny?: boolean) => baseStats(name, !!shiny);
 /** Colors a badge for the number it shows now, which may be on its way to another. */
 function tint(badge: HTMLElement, value = Number(badge.dataset.v)) {
   const to = Number(badge.dataset.v), tone = statTone(value, Number(badge.dataset.base), badge.dataset.max && value === to ? Number(badge.dataset.max) : undefined, to);
@@ -249,14 +249,14 @@ const isWide = (atk: number, hp: number) => (Math.max(atk, hp) > 99 ? 'wide' : '
 
 /** Compact card for the field: art, tier, lasting effects on its edges and stats. Name, types and text are in the popup. */
 function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; /** Over the art but behind the stats and effects. */ cover?: Kid; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
-  const c = card(o.name);
+  const c = card(o.name), shiny = o.shiny || alwaysShiny(o.name);
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
-    class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(o.atk, o.hp)} ${o.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
+    class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(o.atk, o.hp)} ${shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
     'data-poke': o.name,
     ...o.props,
   },
-  sprite(c.dex, !!o.shiny, c.name),
+  sprite(c.dex, shiny, c.name),
   o.cover,
   edgeEffects(o.name, kws, o.taught),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
@@ -273,11 +273,14 @@ function boxDoors(boxed?: number) {
     h('b', { class: 'clasp' }, boxed ? boxed - g().turn : ''));
 }
 
-function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false) {
+function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknown> = {}, cls = '', actions?: Action[], boxed?: number, opening = false, activate?: HTMLElement) {
   const tr = CARD_FX[u.card]?.training;
-  const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`) : null;
+  const tally = CARD_FX[u.card]?.tally;
+  const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`)
+    : tally && where === 'board' ? h('div', { class: 'prog' }, `${(u.prog[tally.key] ?? 0) % tally.goal}/${tally.goal}`) : null;
   const el = pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog] });
   if (where === 'board') el.append(gemChip(u.gems) ?? '');
+  if (activate) el.append(activate);
   return el;
 }
 /** While Expert Belt is aimed, the field and the Mart show what there is to take. */
@@ -322,6 +325,7 @@ function presentCard(p: Extract<HandCard, { kind: 'present' }>, key: string, cls
 // ───────────────────────── full card ─────────────────────────
 function evoLines(name: string): string[] {
   const c = card(name);
+  if (alwaysShiny(name)) return ['Already Shiny: it doesn\'t evolve.'];
   const out: string[] = [];
   for (const e of c.evolutions) out.push(e.method === 'triple' ? `Triple → ${e.to}` : `Pair + ${e.method} → ${e.to}`);
   if (!c.evolutions.some(e => e.method === 'triple') && !c.special) {
@@ -337,7 +341,7 @@ function cardStats(d: Detail & { kind: 'unit' | 'card' }) {
   if (d.kind === 'unit') return { atk: d.unit.atk, hp: d.unit.hp, shiny: d.unit.shiny };
   if (d.now) return d.now;
   const c = card(d.name);
-  return { atk: c.atk + (d.bonus?.[0] ?? 0), hp: c.hp + (d.bonus?.[1] ?? 0), shiny: false };
+  return { atk: c.atk + (d.bonus?.[0] ?? 0), hp: c.hp + (d.bonus?.[1] ?? 0), shiny: alwaysShiny(d.name) };
 }
 
 const presentText = (badge: number) => `Discover a Badge ${badge} Pokémon.`;
@@ -408,7 +412,7 @@ function detailBody(d: Detail): HTMLElement {
 /** The Pokémon with this uid, wherever the player can see it, and the place it has there. */
 function whereIs(uid: number | undefined): { name: string; shiny: boolean; at: Landing } | null {
   const u = me().board.find(x => x.uid === uid), s = me().shop.find(x => x && x.uid !== undefined && x.uid === uid);
-  return uid === undefined ? null : u ? { name: u.card, shiny: u.shiny, at: u.uid } : s ? { name: s.card, shiny: false, at: `slot-${s.id}` } : null;
+  return uid === undefined ? null : u ? { name: u.card, shiny: u.shiny, at: u.uid } : s ? { name: s.card, shiny: alwaysShiny(s.card), at: `slot-${s.id}` } : null;
 }
 
 const RELOAD = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#10131c" stroke-width="12"/><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#7fd4ff" stroke-width="6.5"/></g></svg>';
@@ -2612,7 +2616,7 @@ function recruitScreen() {
           cls: `${step === 'shop' || step === 'mart' || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''}`,
           key: `shop-${i}-${s.card}`,
           info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp], gems: s.gems,
-            now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: false, kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
+            now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: alwaysShiny(s.card), kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
           extra: [gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
           props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart') flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
@@ -2637,7 +2641,12 @@ function recruitScreen() {
         if (step && valid) flowPick('target', u.uid);
       },
     };
-    boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`));
+    // Activate: a button on the card; on a touch screen, in its details.
+    const ability = game.activateInfo(p, u), canUse = !!ability?.usable && !locked && !step;
+    const use = () => act(game.activate(0, u.uid));
+    const button = ability ? h('button', { class: 'activate', disabled: !canUse, title: ability.reason, onpointerdown: (e: Event) => { if (!pointer.touch) e.stopPropagation(); }, onclick: use }, 'Activate', coin(ability.cost)) : undefined;
+    boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`,
+      canUse ? [{ label: 'Activate', run: use, main: true }] : undefined, undefined, false, button));
     boardSlots.push(slot());
   });
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.

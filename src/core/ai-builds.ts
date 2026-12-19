@@ -12,6 +12,10 @@ export interface Build {
   core: string[][];
   helpers: string[];
   many?: string[];
+  /** Slots that share a list (Flying: any 2 generators) each need a different card. */
+  distinct?: boolean;
+  /** The AI commits once the first this many slots are filled; the rest stay worth finding. Without it, all of them. */
+  commit?: number;
   /** Taken only when this holds (Bucks: at least 3 Deerling early). */
   gate?: (owned: Unit[]) => boolean;
 }
@@ -22,6 +26,12 @@ const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tau
 const WATER_ECONOMY = ['Drampa', 'Shellder', 'Snorlax', 'Litleo', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Relicanth', 'Delibird', 'Meowth',
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
 export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
+
+/** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
+const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
+const PAYOFFS = ['Noibat', 'Rayquaza', 'Noivern', 'Pelipper', 'Tornadus'];
+/** The "econ engine" (user): Flying cards worth having in any build, two together most. */
+export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 
 export const BUILDS: Build[] = [
   // ── Fire ──
@@ -65,6 +75,10 @@ export const BUILDS: Build[] = [
       'Spiritomb', 'Spinda'] },
   { id: 'eternal', type: 'Dark', core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
     helpers: ['Ditto', 'Haunter', 'Doublade', 'Giratina'] },
+  // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
+  { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
+    helpers: ['Drampa', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
+      'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -72,6 +86,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
   Water: ['Froakie', 'Frogadier', 'Totodile', 'Croconaw', 'Feraligatr', 'Quaxly', 'Quaxwell', 'Quaquaval', 'Wailmer', 'Wailord', 'Shellder', 'Cloyster',
     'Relicanth', 'Alomomola', 'Lapras', 'Delibird', 'Meowth', 'Oranguru'],
   Grass: ['Maractus', 'Tropius'],
+  Flying: ['Skarmory', 'Doduo', 'Dodrio', 'Wingull', 'Drifloon'],
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Koraidon', 'Passimian'],
 };
 
@@ -95,12 +110,34 @@ function slotFill(slot: string[], owned: Unit[]): number {
   return best;
 }
 
+/** The core slots nothing fills yet, each with the cards that would fill it. */
+export function openSlots(b: Build, owned: Unit[]): string[][] {
+  const has = (n: string) => owned.some(u => u.card === n);
+  if (!b.distinct) return b.core.filter(s => !s.some(has));
+  const used = new Set<string>();
+  return b.core.filter(s => { const n = s.find(x => has(x) && !used.has(x)); if (n) used.add(n); return !n; }).map(s => s.filter(n => !has(n)));
+}
+/** The build with only the slots it takes to commit. */
+export const toCommit = (b: Build): Build => (b.commit ? { ...b, core: b.core.slice(0, b.commit) } : b);
+/** How far each core slot is filled. */
+function slotFills(b: Build, owned: Unit[]): number[] {
+  if (!b.distinct) return b.core.map(s => slotFill(s, owned));
+  const open = openSlots(b, owned), used = new Set<string>();
+  // Each open slot takes the line that is furthest along and not taken by another.
+  const part = open.map(s => {
+    const best = s.filter(n => !used.has(n)).map(n => ({ n, v: slotFill([n], owned) })).sort((x, y) => y.v - x.v)[0];
+    if (best?.v) used.add(best.n);
+    return best?.v ?? 0;
+  });
+  return [...Array<number>(b.core.length - open.length).fill(1), ...part];
+}
+
 export interface BuildState { build: Build; progress: number; done: boolean }
 
 /** Every build's progress for this player, furthest first. */
 export function buildStates(owned: Unit[]): BuildState[] {
   return BUILDS.filter(b => !b.gate || b.gate(owned)).map(build => {
-    const fills = build.core.map(s => slotFill(s, owned));
+    const fills = slotFills(toCommit(build), owned);
     return { build, progress: fills.reduce((a, b) => a + b, 0) / fills.length, done: fills.every(f => f === 1) };
   }).sort((a, b) => Number(b.done) - Number(a.done) || b.progress - a.progress);
 }

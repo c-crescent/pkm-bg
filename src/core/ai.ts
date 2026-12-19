@@ -3,12 +3,12 @@
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
 import { RULES, card, item } from './data';
-import { CARD_FX, ITEM_FX, type CardFx } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, Unit } from './types';
-import { hasTrigger, isType, unitKeywords } from './units';
+import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { DEERLING, TYPE_HELPERS, buildStates, coreCards, earlier, type BuildState } from './ai-builds';
+import { DEERLING, ECON_ENGINE, TYPE_HELPERS, buildStates, coreCards, earlier, openSlots, toCommit, type BuildState } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -53,8 +53,8 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
     const core = coreCards(s.build);
     if (!core.has(name)) continue;
     // The slot this card fills, or leads to (an earlier stage): is it filled already?
-    const slot = s.build.core.find(sl => sl.includes(name) || sl.some(n => earlier(n).includes(name)))!;
-    const filled = slot.some(n => owned.some(u => u.card === n));
+    const leads = (sl: string[]) => sl.includes(name) || sl.some(n => earlier(n).includes(name));
+    const filled = s.build.distinct ? !openSlots(s.build, owned).some(leads) : s.build.core.find(leads)!.some(n => owned.some(u => u.card === n));
     const many = s.build.many?.some(n => n === name || earlier(n).includes(name));
     // A weak lean (one early piece of a big build) counts for little; it grows with progress.
     if (s === top) v += onField ? (s.done ? 10 : 8 * s.progress) : !filled ? (s.done ? 8 : 14 * s.progress) : many ? 8 : 0;
@@ -64,6 +64,8 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   const lean = top.done || top.progress >= 0.5;
   if (b.helpers.includes(name)) v += top.done ? 6 : lean ? 3 : 1;
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
+  // The econ engine pays for any build; a second piece makes it one (user).
+  if (b.type !== 'Flying' && ECON_ENGINE.includes(name)) v += owned.some(u => u.card !== name && ECON_ENGINE.includes(u.card)) ? 5 : 3;
   if (top.done && !v && !isType(name, b.type)) v -= onField ? 5 : 3;
   // How the build plays (docs/ai-plan.md): Surge and Palkia want bodies of their type; Dark wants Aftermath fodder.
   if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'palkia' && isType(name, 'Water')))) v += 3;
@@ -159,7 +161,7 @@ const replaceMargin = (p: Player) => (p.skill === 'Lusamine' ? 0 : 3);
 export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
   let s = u.atk + u.hp + textValue(u.card) * 0.8 + c.badge * 1.5;
-  if (u.shiny || c.special) s += 6;
+  if ((u.shiny && !alwaysShiny(u.card)) || c.special) s += 6;
   for (const t of c.types) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
   if (!g) return s;
   // Grass: Maractus has done its work once played; sell it and buy another.
@@ -202,6 +204,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
   if (lean && ((top.build.id === 'palkia' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
+  if (name === 'Swablu') v += 3; // It sells for what it cost.
   if (name === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost') v += 5;
   if (!v) return 0;
   return v + (p.skill === 'Lusamine' ? 2 : 1);
@@ -283,7 +286,8 @@ function itemScore(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
   const n = p.board.length;
   /** Pokémon that pay off whenever an item is used like any item. */
-  const times = fx.target ? 1 + g.extraTimes(p, 'use') : 1; // Oranguru repeats them too.
+  const feather = FEATHERS.includes(name) ? g.extraTimes(p, 'feather') : 0; // Corviknight
+  const times = (fx.target ? 1 + g.extraTimes(p, 'use') : 1) + feather; // Oranguru repeats them too.
   const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + p.board.filter(u => CARD_FX[u.card]?.on?.cast).length * 2) * times;
   const map: Record<string, number> = {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
@@ -307,7 +311,7 @@ function itemScore(g: Game, p: Player, name: string): number {
   const helps = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
-  const base = (map[name] ?? 2) * (gives === 'random' && full ? 0.5 : 1);
+  const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   return base + liked + helps + solar - d.cost * 2.5;
 }
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
@@ -372,8 +376,11 @@ function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
   const c = g.ctx(p, u, 1);
   return [...p.board].filter(x => x !== u && fx.target!(c, x) && comesBack(g, p, x, 1)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
 }
-/** A Pokémon the AI holds back: a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
+/** Players done buying for this turn. */
+const ending = new WeakSet<Player>();
+/** A Pokémon the AI holds back: Altaria until the ₽ is spent, a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
 function holdBack(g: Game, p: Player, u: Unit): boolean {
+  if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (u.prog.doomed === g.turn) return !comesBack(g, p, u, 1);
   if (!KNOCKS_OUT.includes(u.card)) return false;
   const c = g.ctx(p, u, 1);
@@ -594,7 +601,7 @@ function hunting(g: Game, p: Player): boolean {
   const top = planOf(g, p);
   if (!top || top.done || top.progress < 0.5) return false;
   const owned = ownedUnits(g, p);
-  const missing = top.build.core.filter(sl => !sl.some(n => owned.some(u => u.card === n)));
+  const missing = openSlots(toCommit(top.build), owned);
   return missing.length === 1 && missing[0].some(n => [n, ...earlier(n)].some(c => card(c).badge <= p.badge));
 }
 
@@ -710,7 +717,7 @@ export function freezeWorth(g: Game, p: Player): boolean {
   const owned = ownedUnits(g, p);
   const top = planOf(g, p);
   const missing = top && (top.done || top.progress >= FREEZE_LEAN)
-    ? top.build.core.filter(sl => !sl.some(n => owned.some(u => u.card === n))).flat().flatMap(n => [n, ...earlier(n)])
+    ? openSlots(top.build, owned).flat().flatMap(n => [n, ...earlier(n)])
     : [];
   const full = p.board.length >= RULES.boardSize;
   const worst = full ? Math.min(...p.board.map(u => unitScore(p, u, g))) : 0;
@@ -729,6 +736,7 @@ const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).l
 
 export function aiTurn(g: Game, p: Player) {
   recoilAtStart.set(p, p.stats.recoilTaken);
+  ending.delete(p);
   resolvePending(g, p);
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
   skillsFirst(g, p);
@@ -787,6 +795,9 @@ export function aiTurn(g: Game, p: Player) {
     // after turn 3, Sabrina) only with ₽ that can't buy anything.
     if (p.skill === 'Briar' && briarBet(g, p)) continue;
     if (p.skill === 'Agatha' && g.skillInfo(p).usable) { const f = agathaFodder(g, p); if (f && g.useSkill(p.id, f.uid).ok) { if (!p.alive) return; continue; } }
+    // Activate: Corvisquire's ₽1 now is ₽2 next turn.
+    const ready = p.board.find(u => g.activateInfo(p, u)?.usable);
+    if (ready && g.activate(p.id, ready.uid).ok) continue;
     const pw = g.skillInfo(p);
     const invest = ['Maylene', 'Bea'].includes(p.skill);
     if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
@@ -807,6 +818,7 @@ export function aiTurn(g: Game, p: Player) {
     if (p.gold - hold >= RULES.rerollCost + 1 && p.hand.length < RULES.handSize && spareRerolls++ < SPARE_REROLLS && g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     break;
   }
+  ending.add(p);
   playHand(g, p);
   resolvePending(g, p);
   fillSlot(g, p);

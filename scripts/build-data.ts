@@ -32,13 +32,16 @@ export const DEX: Record<string, number> = {
   Houndour: 228, Gastly: 92, Honedge: 679, Murkrow: 198, 'Alolan Rattata': 10091, Houndoom: 229, Haunter: 93,
   Houndstone: 972, Dhelmise: 781, Doublade: 680, Spiritomb: 442, Rotom: 479, Absol: 359, Marshadow: 802, Aegislash: 681,
   Honchkrow: 430, Darkrai: 491, Hoopa: 720, Gengar: 94, Giratina: 487, Yveltal: 717,
+  Skarmory: 227, Doduo: 84, Swablu: 333, Rookidee: 821, Wingull: 278, Corvisquire: 822, Cramorant: 845, Noibat: 714, Drifloon: 425,
+  Dodrio: 85, Rufflet: 627, Altaria: 334, Squawkabilly: 931, Flamigo: 973, Pelipper: 279, Bombirdier: 962, Corviknight: 823, Drifblim: 426,
+  Tornadus: 641, Rayquaza: 384, Braviary: 628, Noivern: 715,
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
 };
 
 /** Legendary, mythical and paradox Pokémon. */
 const LEGENDARY = new Set([
   'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Palkia', 'Kartana', 'Zarude', 'Celebi',
-  'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Koraidon', 'Marshadow', 'Darkrai', 'Hoopa', 'Giratina', 'Yveltal',
+  'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Koraidon', 'Marshadow', 'Darkrai', 'Hoopa', 'Giratina', 'Yveltal', 'Tornadus', 'Rayquaza',
 ]);
 
 /**
@@ -52,7 +55,7 @@ const TOKENS = [
   { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
 ];
 
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();

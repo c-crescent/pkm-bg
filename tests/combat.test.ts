@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Combat, simulate, type Owner } from '../src/core/combat';
+import { FEATHERS } from '../src/core/effects';
 import { Rng } from '../src/core/rng';
 import { side, unit } from './helpers';
 import type { HandCard } from '../src/core/types';
@@ -289,5 +290,32 @@ describe('cards added to the hand', () => {
     const got: string[] = [];
     run([unit('Marshadow', { atk: 1, hp: 100 })], [unit('Lapras', { atk: 0, hp: 900 })], 1, { owner: owner({ addCard: n => { got.push(n); } }) }).run();
     expect(got[0]).toBe('Lapras');
+  });
+});
+
+describe('Flying in combat', () => {
+  it('Rufflet gets a Feather each time it attacks (not when attacked), and Drifloon a Pearl when it faints', () => {
+    const got: string[] = [];
+    const o = owner({ addItem: n => { got.push(n); } });
+    const c = run([unit('Rufflet', { atk: 1, hp: 100 })], [blank(0, 9)], 1, { owner: o });
+    c.run();
+    const attacks = c.frames.filter(f => f.ev.t === 'attack' && f.ev.side === 0).length;
+    expect(attacks).toBeGreaterThan(1);
+    expect(got).toHaveLength(attacks);
+    for (const n of got) expect(FEATHERS).toContain(n);
+    got.length = 0;
+    run([unit('Drifloon', { hp: 1 })], [punch()], 1, { owner: o }).run();
+    expect(got).toEqual(['Pearl']);
+  });
+  it('Dodrio also hits the Pokémon beside its target', () => {
+    const c = run([unit('Dodrio', { atk: 3, hp: 100 })], [blank(0, 3), blank(0, 3, ['taunt']), blank(0, 3)]);
+    expect(c.run().winner).toBe(0);
+    expect(c.frames.filter(f => f.ev.t === 'attack' && f.ev.side === 0)).toHaveLength(1);
+  });
+  it('Wingull gains HP with the Atk it gets in combat', () => {
+    const w = unit('Wingull', { atk: 1, hp: 10 });
+    const c = run([w], [blank(0, 1)]), cu = c.boards[0][0];
+    c.buff(cu, 2, 0);
+    expect([cu.atk, cu.hp]).toEqual([3, 11]);
   });
 });

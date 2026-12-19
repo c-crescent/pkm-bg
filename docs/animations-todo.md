@@ -46,3 +46,4 @@ The user decides this for each card (2026-12-19). Whenever a Runaway effect is a
 | Sawsbuck | Your Pokémon get Atk and HP, future Deerling and Sawsbuck improve | Stat gains | Yes: a gust of both |
 | Sunflora | Get a Sunkern | The Sunkern arrives in the hand | No |
 | Celebi | Discover a Grass Pokémon with Celebi's stats | The Discover opens | No: the changed stats show in color on the options |
+| Squawkabilly | Refresh the Mart with Flying Pokémon, then take a random one | The Mart refreshes and the Pokémon arrives in the hand | No |

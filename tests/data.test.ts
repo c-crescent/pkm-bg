@@ -21,9 +21,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 127 Mart cards, 12/18/24/30/25/18 per badge', () => {
-    expect(roster.length).toBe(127);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([12, 18, 24, 30, 25, 18]);
+  it('has 149 Mart cards, 14/21/28/36/29/21 per badge', () => {
+    expect(roster.length).toBe(149);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([14, 21, 28, 36, 29, 21]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -35,14 +35,14 @@ describe('roster (docs/types-bg.md)', () => {
   it('gives each evolving Pokémon at most one triple branch', () => {
     for (const c of roster) expect(c.evolutions.filter(e => e.method === 'triple').length, c.name).toBeLessThanOrEqual(1);
   });
-  it('has 10 legendaries or mythicals among the 18 Badge 6 cards', () => {
+  it('has 11 legendaries or mythicals among the 21 Badge 6 cards', () => {
     const b6 = roster.filter(c => c.badge === 6);
-    expect(b6.length).toBe(18);
-    expect(b6.filter(c => c.legendary).length).toBe(10);
+    expect(b6.length).toBe(21);
+    expect(b6.filter(c => c.legendary).length).toBe(11);
   });
   it('gates the Normal type-support cards on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Cyclizar:Fire', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark']);
+    expect(gated).toEqual(['Cyclizar:Fire', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark', 'Squawkabilly:Flying']);
   });
   it('has no Psychic cards', () => {
     expect(CARDS.filter(c => c.types.includes('Psychic') && c.types[0] === 'Psychic')).toEqual([]);
@@ -60,13 +60,14 @@ describe('stats', () => {
   });
   it('has 4 tokens, none of them in the Mart', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(127);
+    expect(SHOP_CARDS.length).toBe(149);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
       const fx = CARD_FX[c.name];
       expect(!!fx.move, c.name).toBe(/(^|\. )TM( \([^)]+\))?: /.test(c.text));
       expect(!!fx.training, c.name).toBe(/Training \(/.test(c.text));
+      expect(fx.activate ? `Activate (₽${fx.activateCost}): ` : null, c.name).toBe(/(?:^|\. )(Activate \(₽\d\): )/.exec(c.text)?.[1] ?? null);
       expect(!!fx.chooseOne, `${c.name} Choose One`).toBe(/^Choose One: /.test(c.text));
       expect(!!fx.retaliate, `${c.name} Retaliate`).toBe(/Retaliate \(\d\)/.test(c.text));
       for (const [word, kind] of [['Rest', 'rest'], ['Aftermath', 'aftermath'], ['Debut', 'debut'], ['Runaway', 'runaway'], ['Charge', 'strike']] as const) {
@@ -90,6 +91,7 @@ describe('cards', () => {
       if (/(^|\. )Sturdy\./.test(text)) expect(kw(c.name), c.name).toContain('revive');
       if (/(^|\. )Toxic\./.test(text)) expect(kw(c.name), c.name).toContain('poisonous');
       if (/(^|\. )Stalwart\./.test(text)) expect(kw(c.name), c.name).toContain('shield');
+      expect(kw(c.name).includes('cleave'), c.name).toBe(/(^|\. )Spread\./.test(text));
       if (/(^|\. )Double Hit\./.test(text)) expect(kw(c.name), c.name).toContain('doubleAttack');
       expect(kw(c.name).includes('resilient'), c.name).toBe(/(^|\. )Resilient\./.test(text));
       expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Taunt\./.test(text));
@@ -103,7 +105,7 @@ describe('cards', () => {
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
     expect(same).toEqual(['Bouffalant', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
       'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Lapras', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Relicanth',
-      'Silvally', 'Totodile', 'Volcanion', 'Zangoose'].sort());
+      'Silvally', 'Dodrio', 'Skarmory', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {
     const mv = (n: string, k: number) => CARD_FX[n].move!.text(() => 0, 0, k);
@@ -120,7 +122,7 @@ describe('items (docs/items.md)', () => {
     expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(19);
     expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(48);
   });
-  it('has 56 Mart items in the MVP lobby: the neutral ones and 8 gated to its types', () => {
+  it('has 56 Mart items in a lobby without Flying: the neutral ones and 8 gated to its types', () => {
     const gated = ITEMS.filter(i => i.kind === 'Type' && (MVP_TYPES as readonly string[]).includes(i.type!)).map(i => i.name);
     expect(gated.sort()).toEqual(['Big Root', 'Expert Belt', 'Gem Day', 'Lava Cookie', 'Miracle Seed', 'Muddy Water', 'Spell Tag', 'Weather Ball']);
   });

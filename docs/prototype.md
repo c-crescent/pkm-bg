@@ -10,7 +10,7 @@
 |---|---|---|
 | Data build | `scripts/build-data.ts` | Reads the cards (badge, stats, text, lines, types) from `docs/types-bg.md`, items from `docs/items.md` and trainers from GDD §4.1. Writes `src/data/*.json`. A test fails if the JSON is out of date. |
 | Rules data | `src/core/data.ts` | Economy numbers (GDD §3), lookups. |
-| Card effects | `src/core/effects.ts` | One entry per card (145, with special forms and tokens) and per item (36 with effects). Each effect is written once against a context with a recruit and a combat version. |
+| Card effects | `src/core/effects.ts` | One entry per card (153, with tokens) and per item (36 with effects). Each effect is written once against a context with a recruit and a combat version. |
 | Combat | `src/core/combat.ts` | Deterministic, seeded. Records frames for the combat viewer. |
 | Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer skills, turn loop, matchmaking, ghosts. |
 | AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
@@ -23,16 +23,18 @@
 ## 2. Built and tested
 
 - **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, damage cap of 5, then 10 from turn 4 and 15 from turn 8 (none once 4 or fewer players are left), hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
-- **Shared pool:** 1,582 copies (18/15/13/11/9/6). Tests check that no copy is ever created or lost. The one that plays full AI games only runs with `AI_GAMES=1 npm test`.
-- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, all 7 keywords, all 9 triggers, tokens, ghosts, player damage = badge + surviving badges.
+- **Lobby types:** 5 of the 6 built types (Fire, Water, Grass, Fighting, Dark, Flying), drawn from the game's seed, plus Normal.
+- **Shared pool:** 1,461 or 1,472 copies, depending on the lobby's types (127 or 128 cards at 18/15/13/11/9/6). Tests check that no copy is ever created or lost. The one that plays full AI games only runs with `AI_GAMES=1 npm test`.
+- **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, all keywords and triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), Shiny for finals, buff carry-over, taught effects and keywords carried over.
-- **All 127 Mart cards, 4 tokens, 67 items and 20 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
+- **Activate (₽n):** a button on the Pokémon (in its details on a touch screen), once per turn.
+- **All 149 Mart cards, 4 tokens, 67 items and 20 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
 ## 3. Rule interpretations
 
-Where the docs didn't settle a detail, the code does this. The user approved 1–29 before the type rework. **31–45 come from the rework and haven't been reviewed.** Items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
+Where the docs didn't settle a detail, the code does this. The user approved 1–29 before the type rework. **31–45 come from the rework and haven't been reviewed.** 46–50 came with Flying. Items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
 
 **Shop and pool**
 1. A shop Pokémon leaves the pool **when it appears in the shop**, not when it's bought (BG's behavior). Rerolls and the next turn's refresh return unbought copies. The pool total is the same either way.
@@ -93,9 +95,17 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 44. **Tokens** appear where the Pokémon fainted. With 7 on the board they are lost. They attack in that place, so tokens of a Pokémon that fainted while attacking go next. If it comes back, it waits for the next round. Shiny makes a token Shiny. The same goes for a knock-out in the Mart phase (user, 2026-12-19), where the tokens stay on your field: they can evolve, and sell for ₽1.
 45. **Cards gained in a fight** go to your hand at once, but nothing evolves until it ends.
 
+**Flying (2026-12-19)**
+
+46. **(decided)** **Gaining ₽** is any ₽ from an effect or a sale, and "₽ next turn" when it arrives, once for each card that gave it. A turn's own ₽ isn't a gain.
+47. **(decided)** **Activate** works once per turn for each Pokémon, and turning it Shiny resets that. It can't be used in combat.
+48. **(decided)** A **Feather repeated by Corviknight** counts as that many Mart items used, everywhere.
+49. **(decided)** A card is in the lobby by its **main type** only.
+50. **"Whenever you spend ₽5"** and the like count on past the goal: ₽7 spent leaves ₽2 toward the next. Each Pokémon counts for itself, from when it reaches the field.
+
 ## 4. Not in this prototype
 
 - Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
-- Electric/Flying/Ground, Iono, Rika and Skyla (post-MVP). Lobby rotation is built but has nothing to rotate in the MVP.
+- Electric, Ground, Steel, Bug and Psychic, and the trainers Iono, Rika, Skyla and Sabrina.
 - Save and load, sound, phone layouts.
 - Keyword renames: the WIP names are still used on cards.

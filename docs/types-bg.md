@@ -28,6 +28,9 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | Avenge (after X friendly minions die) | Retaliate |
 | Magnetic (merge onto a friendly minion) | Magnet Pull |
 | Resilient (takes half damage when attacked, rounded up; Season 15) | Resilient |
+| Activate (n) | Activate (₽n) (name kept, user, 2026-12-19) |
+| Bounty | Feather |
+| Cleave ("also damages the enemies next to whomever this attacks") | Spread |
 
 ## Types
 
@@ -62,7 +65,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 ## Normal (draft)
 
-23 cards at 2-3-4-6-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+24 cards at 2-3-4-7-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -80,6 +83,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 | 4 | Indeedee | 6/6 | After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+3 for the rest of the game. | Nomi, Kitchen Nightmare (T5), at +3/+3 (user). Only when Grass is in the lobby |
 | 4 | Miltank | 3/4 | Taunt. After you play a Fighting Pokémon, get a Gem. | Prophet of the Boar (T2). Only when Fighting is in the lobby |
 | 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
+| 4 | Squawkabilly | 1/1 | Runaway: refresh the Mart with Flying Pokémon, then take a random one. | Coast Guard (T5 4/4, legacy), at 1/1 (user). Only when Flying is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -92,7 +96,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 
 **Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve.
 
-**Types:** Chatot Normal/Flying, Farfetch'd Normal/Flying, Indeedee Normal/Psychic, Cyclizar Normal/Dragon, Drampa Normal/Dragon, Oranguru Normal/Psychic. The rest are Normal.
+**Types:** Chatot Normal/Flying, Farfetch'd Normal/Flying, Indeedee Normal/Psychic, Cyclizar Normal/Dragon, Drampa Normal/Dragon, Oranguru Normal/Psychic, Squawkabilly Normal/Flying. The rest are Normal.
 
 **Notes:**
 - **Poké Doll** is Battlegrounds' Fortify word for word ("+3 HP and Taunt"), so Snorlax gets Poké Dolls.
@@ -104,6 +108,7 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 - **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, TMs, Gems, Poké Dolls and the rest.
 - **Oranguru repeats the reactions too** (user, 2026-12-19): whatever happens after you use the card, such as Charizard, Ho-Oh, Lilligant and Feraligatr, triggers as many times as the card does. Oranguru means "cast twice", so each time also counts for Water's count (Quaxly's TM, Wishiwashi and Palkia). Only on a friendly Pokémon: a card used on one in the Mart is cast once (user). No item is left out (user): Rare Candy's second cast is on the Pokémon it became, while Leftovers, Shiny Charm and Baton Pass have nothing left to do the second time but still count and set off reactions.
+- **Squawkabilly** refreshes the Mart's Pokémon and leaves its items, as Poké Flute does. The one it takes is random, and its slot stays empty. With a full hand it takes nothing. A Shiny takes 2.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
@@ -335,3 +340,46 @@ The game's existing names for the same Battlegrounds mechanics, to use when the 
 **Open:**
 1. **Dhelmise** uses Magnet Pull (Magnetic), which is in the MVP (see Grass).
 2. ~~**Marshadow's "plain copy"** needs a definition.~~ Settled 2026-12-18: the card as printed (base Atk/HP and text), with no buffs, Gems, Shiny or gained keywords. A Shiny becomes the normal version, a token stays the token, and a Magnetic merge gives only the base Pokémon. It goes to your hand; with a full hand you don't get it.
+
+## Flying (Pirates)
+
+21 cards at 2-3-4-5-4-3 (user, 2026-12-19): the user picked the Battlegrounds cards and approved the Pokémon. Feathers are Battlegrounds' Bounties: the 5 Mart items gated to Flying ([items.md](items.md)). Stats and text copy the Battlegrounds card, except Rookidee, which is Badge 2 with 4/2 (user).
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Skarmory | 2/2 | Stalwart. Always Shiny, but gives no Present. | Aureate Laureate (T1) |
+| 1 | Doduo | 3/1 | Debut: gain ₽1 next turn. | Southsea Busker (T1, legacy) |
+| 2 | Swablu | 3/3 | This sells for ₽3. | Freedealing Gambler (T2, legacy) |
+| 2 | Rookidee | 4/2 | Debut: your Mart items give an extra +1 Atk for the rest of the game. | Azsharan Cutlassier (T3 6/4, legacy) |
+| 2 | Wingull | 2/5 | Whenever this gains Atk from another source, gain +1 HP. | Defiant Shipwright (T2, legacy) |
+| 3 | Corvisquire | 5/6 | Activate (₽1): gain ₽2 next turn. | Private Investigator (T3, legacy) |
+| 3 | Cramorant | 1/1 | Taunt. Rest: get a random Feather. | Lost City Looter (T3, legacy) |
+| 3 | Noibat | 1/4 | Whenever you use a Mart item, give your Pokémon +1 Atk. | Timecap'n Hooktail (T3) |
+| 3 | Drifloon | 4/2 | Aftermath: get a Pearl. | Briny Bootlegger (T3, legacy) |
+| 4 | Dodrio | 3/2 | Spread. | Blade Collector (T4) |
+| 4 | Rufflet | 4/6 | Charge: get a random Feather. | Bigwig Bandit (T4) |
+| 4 | Altaria | 3/4 | Debut: give a friendly Flying Pokémon +2 HP. Improves by +1 HP for each ₽1 you've spent this turn. | Lovesick Balladist (T4) |
+| 4 | Flamigo | 6/6 | Whenever you get 4 Flying Pokémon, your maximum ₽ goes up by 1. | Doubloon Grifter (T4, legacy) |
+| 4 | Pelipper | 2/5 | Whenever you spend ₽5, give your Flying Pokémon +3/+1. | Gunpowder Courier (T4) |
+| 5 | Bombirdier | 5/4 | Debut and Aftermath: get a random Feather. | Shipwrecked Rascal (T5) |
+| 5 | Corviknight | 8/8 | Your Feathers trigger twice. | Proud Privateer (T5) |
+| 5 | Drifblim | 5/5 | After you gain ₽ 5 times, get a random Mart item. | Visionary Shipman (T5, legacy) |
+| 5 | Tornadus | 3/7 | After you gain ₽, give your Flying Pokémon +1/+1. | Cannon Corsair (T5, legacy) |
+| 6 | Rayquaza | 8/8 | After you Discover a card, give your other Flying Pokémon +2/+2. Improves by +1/+1 for each Shiny Pokémon you've played this game. | Hooktusk, Master Marauder (T6) |
+| 6 | Braviary | 6/10 | After you spend ₽10, get a random Feather. | Sky Admiral Rogers (T6) |
+| 6 | Noivern | 6/6 | Whenever you use a Mart item, give your Flying Pokémon +3/+2. | Wizened Captain (T6) |
+
+**Lines:** Doduo → Dodrio; Swablu → Altaria; Rookidee → Corvisquire → Corviknight; Wingull → Pelipper; Noibat → Noivern; Drifloon → Drifblim; Rufflet → Braviary. The rest don't evolve.
+
+**Types:** Skarmory Flying/Steel, Doduo Flying/Normal, Dodrio Flying/Normal, Swablu Flying/Normal, Altaria Flying/Dragon, Wingull Flying/Water, Pelipper Flying/Water, Cramorant Flying/Water, Noibat Flying/Dragon, Noivern Flying/Dragon, Rufflet Flying/Normal, Braviary Flying/Normal, Flamigo Flying/Fighting, Bombirdier Flying/Dark, Corviknight Flying/Steel, Rayquaza Flying/Dragon. The rest are Flying.
+
+How they work:
+
+- **Activate (₽n)** is an ability you use yourself, once per turn, by paying ₽n. Making the Pokémon Shiny lets you use it again (user).
+- **Gaining ₽** (Tornadus, Drifblim) is any ₽ from an effect or a sale, and "₽ next turn" when it arrives, once for each card that gave it. A turn's own ₽ isn't a gain (user).
+- **Braviary** copies the current Sky Admiral Rogers (6/10, every ₽10 spent), not an older version (user).
+- **Corviknight:** a Feather it repeats counts as that many items used, everywhere (user).
+- **Skarmory** is Shiny everywhere, the Mart included, with the stats printed here: they aren't doubled, as in Battlegrounds. It never evolves, and playing it counts for Rayquaza.
+- **Flamigo** counts every Flying Pokémon that reaches your bench while it is on your field: bought, found, given, or evolved.
+- **"Improves"**: Altaria's +2 HP grows by 1 for each ₽1 spent this turn, and Rayquaza's +2/+2 by +1/+1 for each Shiny played this game (user). The Battlegrounds cards don't print the step. Shiny doubles the whole amount.
+- **Wingull's** HP is permanent even when the Atk is only for a turn. In a fight, the HP lasts as long as the Atk does.
