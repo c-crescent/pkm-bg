@@ -45,7 +45,7 @@ describe('setup and economy (GDD §3)', () => {
     expect(p.shop.length).toBe(3);
     expect(p.itemShop.length).toBe(1);
     expect(p.hp).toBe(30);
-    expect(p.armor).toBe(6); // Cynthia
+    expect(p.armor).toBe(17); // Cynthia
   });
   it('raises gold by 1 per turn to a cap of 12, and drops the badge cost by 1', () => {
     const { g, p } = newGame();
@@ -956,7 +956,7 @@ describe('Maylene', () => {
 });
 
 describe('Bea', () => {
-  it('Crossroads opens at Badge 4 and Discovers a Fighting Pokémon at your badge or lower for ₽3', () => {
+  it('Crossroads opens at Badge 4 and Discovers a Fighting Pokémon at your badge or lower for ₽1', () => {
     const { g, p } = newGame(1, 'Bea');
     p.gold = 10;
     p.badge = 3;
@@ -967,7 +967,7 @@ describe('Bea', () => {
     expect(pd.kind).toBe('discover');
     expect(pd.options.length).toBe(3);
     for (const n of pd.options) { expect(card(n).types, n).toContain('Fighting'); expect(card(n).badge).toBeLessThanOrEqual(4); }
-    expect(p.gold).toBe(7);
+    expect(p.gold).toBe(9);
     expect(g.choose(0, 0).ok).toBe(true);
     expect(poolTotal(g)).toBe(INITIAL);
   });
@@ -1375,6 +1375,47 @@ describe('Lusamine', () => {
     const u = put(g, p, 'Charmander');
     expect(g.sell(0, u.uid).ok).toBe(true);
     expect(p.goldNext).toBe(1);
+  });
+});
+
+describe('Flying trainers', () => {
+  const start = (t: string) => newGame(1, t, ['Fire', 'Water', 'Grass', 'Dark', 'Flying']);
+  it('are only offered when Flying is in the lobby', () => {
+    for (const t of ['Skyla', 'Kahili']) {
+      expect(new Game({ seed: 1, humans: 1, rotation: ['Fire', 'Water', 'Grass', 'Dark', 'Flying'] }).freeTrainers()).toContain(t);
+      expect(newGame().g.freeTrainers()).not.toContain(t);
+    }
+  });
+  it('Skyla gains ₽1 for each Flying Pokémon she buys, second types included, and it counts as a gain', () => {
+    const { g, p } = start('Skyla');
+    let beats = 0;
+    g.onPassive = x => { if (x === p) beats++; };
+    const t = put(g, p, 'Tornadus');
+    p.gold = 10;
+    setShop(p, 'Doduo', 'Murkrow', 'Charmander');
+    g.buy(0, 0); expect(p.gold).toBe(8);
+    g.buy(0, 1); expect(p.gold).toBe(6);
+    g.buy(0, 2); expect(p.gold).toBe(3);
+    expect([beats, t.atk, t.hp]).toEqual([2, 3 + 2, 7 + 2]);
+    g.addCard(p, 'Doduo');
+    expect(p.gold).toBe(3); // Given, not bought.
+  });
+  it('Kahili gets a random Feather for ₽2, once a turn, from turn 3', () => {
+    const { g, p } = start('Kahili');
+    p.gold = 10;
+    expect(g.skillInfo(p).reason).toBe('Opens on turn 3');
+    while (g.turn < 3) g.startTurn();
+    p.hand = []; p.gold = 10;
+    expect(g.skillInfo(p).needsTarget).toBe(false);
+    expect(g.useSkill(0).ok).toBe(true);
+    expect(p.gold).toBe(8);
+    expect(p.hand.map(h => h.kind === 'item' && FEATHERS.includes(h.item))).toEqual([true]);
+    expect(g.useSkill(0).ok).toBe(false);
+    g.startTurn();
+    p.gold = 10;
+    p.hand = Array.from({ length: RULES.handSize }, (_, i) => ({ kind: 'gem' as const, id: 8000 + i }));
+    expect(g.useSkill(0).ok).toBe(false);
+    expect(p.gold).toBe(10);
   });
 });
 

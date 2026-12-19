@@ -1,6 +1,6 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-19 · **Flying is in** (Pirates, the first part of 0.3): 21 cards and a Normal support card (Squawkabilly), Activate (₽n), Feathers, an AI build, and lobbies that draw 5 of the 6 types. That makes 149 Mart cards and 4 tokens. Cards, rules and their Battlegrounds originals: `docs/types-bg.md`, Flying; how the AI plays it: [docs/ai-plan.md](docs/ai-plan.md). 305 tests pass, 2 skipped. Still open for 0.3: see [docs/roadmap.md](docs/roadmap.md).
+> 2026-12-19 · **Flying is in** (Pirates, the first part of 0.3): 21 cards and a Normal support card (Squawkabilly), 2 trainers (Skyla, Kahili), Activate (₽n), Feathers, an AI build, and lobbies that draw 5 of the 6 types. That makes 149 Mart cards and 4 tokens. Cards, rules and their Battlegrounds originals: `docs/types-bg.md`, Flying; how the AI plays it: [docs/ai-plan.md](docs/ai-plan.md). 305 tests pass, 2 skipped. Still open for 0.3: see [docs/roadmap.md](docs/roadmap.md).
 >
 > 2026-12-18 · **The 0.2 rebase is built and playable**: no type chart, the 6 MVP types from `docs/types-bg.md` (127 Mart cards + 4 tokens), the new keywords and the ₽ strip. **0.3 items are built:** 66 Mart items mapped from Battlegrounds' Tavern spells (`docs/spells-bg.md`, `docs/items.md`), with Mart targeting for "a Pokémon". 190 tests pass, 2 skipped (one plays a whole AI game); 2 more play 20 AI games and only run with `AI_GAMES=1 npm test`. The smarter AI (docs/ai-plan.md) is built. Nothing has been playtested by a person yet.
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
@@ -12,7 +12,7 @@
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/trainers-todo.md](docs/trainers-todo.md). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
-- **Stale:** the combos scripted in `scripts/balance.ts` (sections 3 and 4) predate the new skills and cards, so rewrite them before the next run. There is no current balance report. Armor values are unchanged until then.
+- **Stale:** the combos scripted in `scripts/balance.ts` (sections 3 and 4) predate the new skills and cards, so rewrite them before the next run. There is no current balance report. Armor copies the Battlegrounds heroes (user, 2026-12-19; GDD §4.1); the user set the custom ones (Gardenia, Kahili, Sonia).
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **After that:** the user playtests and reviews rules 31–45 in `docs/prototype.md` §3, which the rework added.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).

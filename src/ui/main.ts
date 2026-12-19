@@ -1012,6 +1012,7 @@ function skillLock(p: Player): string | null {
     case 'Nessa': return game.ambitionOpen(p) ? null : `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk`;
     case 'Bea': return p.badge >= RULES.crossroadsBadge ? null : `Badge ${RULES.crossroadsBadge}`;
     case 'Agatha': return p.badge >= RULES.unnaturalBadge ? null : `Badge ${RULES.unnaturalBadge}`;
+    case 'Kahili': return game.turn >= RULES.onTargetTurn ? null : `Turn ${RULES.onTargetTurn}`;
     case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
     default: return null;
   }

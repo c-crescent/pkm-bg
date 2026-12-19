@@ -22,16 +22,16 @@
 ## Where we are (0.2.0)
 
 - Built: 6 lobby types (Fire, Water, Grass, Fighting, Dark, Normal), 127 Mart cards and 4 tokens, 67 Mart items, 20 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
-- Carried into 0.3: `scripts/balance.ts` sections 3 and 4 are stale, so 0.3 rewrites them and runs a new balance report as part of its balance step (the old report is removed). Armor values are fine as they are and stay until every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
+- Carried into 0.3: `scripts/balance.ts` sections 3 and 4 are stale, so 0.3 rewrites them and runs a new balance report as part of its balance step (the old report is removed). Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates)
 
-Next up (user, 2026-12-19). Skyla (benched) and a second Flying trainer. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
+Next up (user, 2026-12-19). Skyla and a second Flying trainer, Kahili. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
 
 - [x] **Cards** (2026-12-19): 21 Mart cards with Activate and the Feathers ([types-bg.md](types-bg.md), Flying).
 - [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby, by a card's main type.
 - [x] **Bot build** (2026-12-19): any 2 generators and 2 payoffs ([ai-plan.md](ai-plan.md), Flying).
-- [ ] **Trainers:** Skyla's skill remade, and a second Flying trainer.
+- [x] **Trainers** (2026-12-19): Skyla's *Skyliner* and Kahili's *On Target*.
 - [ ] **Balance:** rewrite sections 3 and 4 of `scripts/balance.ts`, then a balance report.
 
 - [ ] **Show the lobby's types** (user): tell the player which types are in when a game is created, and keep the list in reach during the game.

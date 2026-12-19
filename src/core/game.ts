@@ -801,6 +801,7 @@ export class Game {
     p.stats.pokemonBought++;
     p.turn.boughtPokemon = (p.turn.boughtPokemon ?? 0) + 1;
     this.log(p, `Bought ${s.card}`);
+    if (p.skill === 'Skyla' && isType(s.card, 'Flying')) { this.passive(p, 'Skyla'); this.gainGold(p, 1); this.log(p, 'Skyliner: gained ₽1'); }
     this.emit(p, { type: 'buy', what: 'pokemon' });
     this.solarBuy(p);
     this.checkEvolutions(p);
@@ -1903,10 +1904,11 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = p.skill === 'Mela';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili'].includes(p.skill);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
+    else if (p.skill === 'Kahili' && this.turn < RULES.onTargetTurn) reason = `Opens on turn ${RULES.onTargetTurn}`;
     else if (p.skill === 'Sada' && !this.paradoxOptions(p).length) reason = 'No Pokémon fainted last combat';
     else if (p.skill === 'Briar' && !this.wagerFights(p).length) reason = 'No other fight to bet on';
     else if (p.skill === 'Briar' && p.wager) reason = 'Already bet this turn';
@@ -1915,7 +1917,7 @@ export class Game {
     else if (p.skill === 'Bea' && p.badge < RULES.crossroadsBadge) reason = `Opens at Badge ${RULES.crossroadsBadge}`;
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (needsSlot && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : 'No Pokémon on your field';
@@ -1986,6 +1988,7 @@ export class Game {
       }
       case 'Nemona': this.copycat(p); break;
       case 'Mela': this.starfire(p, slotId); break;
+      case 'Kahili': this.addToHand(p, { kind: 'item', item: this.rng.pick(FEATHERS)!, id: this.newId() }); break;
       case 'Sada': {
         const options = this.rng.sample(this.paradoxOptions(p), 3);
         this.pushDiscover(p, options, 'Paradox Rift: Discover a plain copy of a Pokémon that fainted last combat', undefined,

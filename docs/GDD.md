@@ -84,7 +84,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **MVP pool: 9 trainers.** Iono, Rika and Skyla are benched (Skyla until Flying's trainers are designed, the others until their type arrives). With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
+- **MVP pool: 9 trainers.** Iono and Rika are benched until their type arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
   - **9 type slots**, one per consolidated type (a Gym Leader or Elite Four member who fits)
   - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover skills
 - **Skill mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
@@ -102,22 +102,23 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 | Slot | Kind | Skill | Effect | Armor |
 |---|---|---|---|---|
-| **Flannery** (Fire) | Passive | *Flame Charge* | After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower). | 8 |
-| **Mela** (Fire) | Active · 2g | *Starfire* | Take a card from the Mart. Recoil 2. | 8 |
-| **Nessa** (Water) | Active · 1g | *Nessa's Ambitions* | Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon. | 8 |
-| **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random TM (from a Pokémon at your badge or lower). | 8 |
-| **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 8 |
-| **Gardenia** (Grass) | Passive | *Solar Power* | Every time you buy 10 cards (Pokémon and items), get an Ogerpon. | 8 |
+| **Flannery** (Fire) | Passive | *Flame Charge* | After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower). | 15 |
+| **Mela** (Fire) | Active · 2g | *Starfire* | Take a card from the Mart. Recoil 2. | 20 |
+| **Nessa** (Water) | Active · 1g | *Nessa's Ambitions* | Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon. | 12 |
+| **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random TM (from a Pokémon at your badge or lower). | 16 |
+| **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 15 |
+| **Gardenia** (Grass) | Passive | *Solar Power* | Every time you buy 10 cards (Pokémon and items), get an Ogerpon. | 13 |
 | **Iono** (Electric, post-MVP) | Active · 1g | *Volt Switch* | Reroll the Mart. The new Mart always has an Electric Pokémon, and it costs 1 less. | 9 |
-| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 9 |
-| **Maylene** (Fighting) | Active · 1g | *Bulk Up* | Get 2 Gems. Twice per turn. | 8 |
-| **Bea** (Fighting) | Active · 3g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower). | 8 |
-| **Karen** (Dark) | Active · 0g | *Revival Blessing* | Give a friendly Pokémon Sturdy until your next turn. | 9 |
-| **Agatha** (Dark) | Active · 1g | *Unnatural Selection* | Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower). | 8 |
+| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 10 |
+| **Maylene** (Fighting) | Active · 1g | *Bulk Up* | Get 2 Gems. Twice per turn. | 18 |
+| **Bea** (Fighting) | Active · 1g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower). | 10 |
+| **Karen** (Dark) | Active · 0g | *Revival Blessing* | Give a friendly Pokémon Sturdy until your next turn. | 14 |
+| **Agatha** (Dark) | Active · 1g | *Unnatural Selection* | Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower). | 10 |
 | **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 8 |
-| **Skyla** (Flying, post-MVP) | Active · 1g | *Tailwind* | Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1. | 9 |
-| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 8 |
-| **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 6 |
+| **Skyla** (Flying) | Passive | *Skyliner* | After you buy a Flying Pokémon, gain ₽1. | 14 |
+| **Kahili** (Flying) | Active · 2g | *On Target* | Opens on turn 3: get a random Feather. | 11 |
+| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 17 |
+| **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 17 |
 | **Dawn** (Neutral) | Start-of-game | *Grand Festival* | Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge. | 14 |
 | **Taunie** (Neutral) | Start-of-game | *Fashionably Late* | Skip your first two turns, then Discover a Badge 3 and a Badge 4 Pokémon. | 13 |
 | **Briar** (Neutral) | Active · 1g | *Educated Guess* | Guess who wins one of the coming fights between two other players. If you're right, get 3 Pearls. | 14 |
@@ -125,24 +126,24 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Gloria** (Neutral, champion) | Passive | *Champion Time* | After your Pokémon attack 14 times, the first Pokémon you buy each turn is free. | 16 |
 | **Zinnia** (Neutral) | Passive | *Dragon Ascent* | From turn 7: once your field has room in each combat, summon a copy of your Pokémon with the most HP. | 10 |
 | **Lusamine** (Neutral) | Passive | *Paradise Reserve* | After you sell a Pokémon, gain ₽1 next turn. | 5 |
-| **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 7 |
+| **Sonia** (Neutral, professor) | Start-of-game | *Lucky Egg* | At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn. | 15 |
 
 **Design notes:**
-- **Mix:** 11 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Skyla, Nemona, Cynthia), 5 passive (Flannery, Lana, Erika, Gardenia, Rika), 1 start-of-game (Sonia).
+- **Mix:** 13 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Nemona, Cynthia, Briar, Sada), 9 passive (Flannery, Lana, Erika, Gardenia, Rika, Skyla, Gloria, Zinnia, Lusamine), 3 start-of-game (Dawn, Taunie, Sonia).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
 - **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, for every 10 cards bought, with no limit per game (user, 2026-12-18); Mart buys count, cards gained any other way don't.
-- **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: first a Choose One Discover (only 4 such Pokémon exist), then **(user, 2026-12-18) Discover a Fighting Pokémon, opening at Badge 4**.
+- **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: first a Choose One Discover (only 4 such Pokémon exist), then **(user, 2026-12-18) Discover a Fighting Pokémon, opening at Badge 4**. Since it costs ₽1 (user, 2026-12-19; it was ₽3), it matches Alexstrasza's Queen of Dragons.
 - **Dark (done):** Karen's Revival Blessing copies The Lich King's Reborn Rites. Agatha's Unnatural Selection copies The Jailer's Rune of Damnation; the knock-out is outside combat, so Aftermath triggers and Absol gives its +6. **Sturdy works in the Mart phase too** (user, 2026-12-18; Battlegrounds' Reborn does, since minions can be destroyed in the shop phase): a Pokémon with Sturdy knocked out on your turn comes back after its Aftermath, as in combat, with its Atk and 1 HP and without Sturdy. If what it summoned filled the field, it doesn't come back (user, 2026-12-19).
-- **Neutral (user, 2026-12-18):** Dawn copies Ambassador Faelin (Expedition Plans), Taunie A. F. Kay (Procrastinate), Briar Lord Barov (Friendly Wager; the Pearl is the Tavern Coin), Sada Sylvanas Windrunner (Reclaimed Souls), Gloria Aranna Starseeker (Demon Hunter Training), Zinnia Vanndar Stormpike (Stormpike Strength) and Lusamine Trade Prince Gallywix (Smart Savings). Their armor is the Battlegrounds hero's. **Skipping a turn** means no buying or anything else: straight to combat. Sonia's Lucky Egg and Cynthia's Amulet Coin are kept.
+- **Flying (done; user, 2026-12-19):** Skyla's Skyliner copies Cap'n Hoggarr (I'm the Cap'n Now). Any Pokémon with Flying as one of its types counts, and only buying it: one you are given, or that an effect takes from the Mart, doesn't. The ₽1 is a gain, so it sets off Tornadus and Drifblim. Kahili's On Target is the user's: a Feather is Battlegrounds' Bounty.
+- **Neutral (user, 2026-12-18):** Dawn copies Ambassador Faelin (Expedition Plans), Taunie A. F. Kay (Procrastinate), Briar Lord Barov (Friendly Wager; the Pearl is the Tavern Coin), Sada Sylvanas Windrunner (Reclaimed Souls), Gloria Aranna Starseeker (Demon Hunter Training), Zinnia Vanndar Stormpike (Stormpike Strength) and Lusamine Trade Prince Gallywix (Smart Savings). **Skipping a turn** means no buying or anything else: straight to combat. Sonia's Lucky Egg and Cynthia's Amulet Coin are kept.
+- **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; the benched Iono and Rika are still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.
-  - Tailwind against the "more Pokémon attacks first" rule: the Tailwind unit attacks before either side's normal first attacker. If both players have a Tailwind unit, the larger board's goes first.
   - Copycat after a ghost fight: copies from the ghost's board. Its copies come from the shared pool like any shop slot, so a card the pool has run out of is skipped. The copies can be above your badge.
   - Overgrowth counts Grass Pokémon bought from the shop (dual types count), not ones you are given. It stacks with Grassy Seed.
-  - Cynthia has the lowest armor, a leftover from her old Ace.
   - Favorites' extra slot takes copies from the shared pool like any other slot.
 
 ---
@@ -386,7 +387,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 5. 20 trainers
 6. Normal-difficulty AI
 
-**Since the MVP:** Flying (21 cards and a Normal support card, 2026-12-19) and lobby rotation.
+**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19) and lobby rotation.
 
 Later: the full roster, Easy and Hard AI, stats screen and run history.
 

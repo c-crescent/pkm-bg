@@ -4,6 +4,7 @@
 
 ### Added
 - Flying, a new type with 21 Pokémon from Skarmory to Rayquaza. It makes extra ₽ and collects Feathers (5 Mart items that only appear when Flying is in the lobby), and its strongest Pokémon grow as you gain ₽, spend it, use Mart items or Discover cards.
+- Two Flying trainers. Skyla's Skyliner gives you ₽1 after you buy a Flying Pokémon. Kahili's On Target opens on turn 3 and gets you a random Feather for ₽2.
 - Each game now has 5 of the 6 types, drawn at random, plus Normal.
 - Squawkabilly, a Normal Pokémon at Badge 4 that only appears with Flying: when you sell it, it refreshes the Mart with Flying Pokémon and takes a random one for you.
 - Activate, a new kind of ability: press the button on the Pokémon and pay its cost to use it, once per turn. Making the Pokémon Shiny lets you use it again. Corvisquire is the first to have one.
@@ -29,6 +30,8 @@
 - Expert Belt now shows the Gems crossing from the neighbours to the target. The neighbours lose the stats as the Gems leave, and the target gains them as they arrive.
 
 ### Changed
+- Bea's Crossroads now costs ₽1, down from ₽3.
+- Trainers now start with the armor of the Battlegrounds hero their skill comes from. Most have more than before: Mela has 20, up from 8, and Cynthia 17, up from 6. Gardenia (13) and Sonia (15) also have more.
 - A Pokémon is now in the game when its main type is in the lobby. Its second type no longer counts: Charizard, for example, needs Fire, not Flying.
 - Your trainer's skill now shows when it works: the tile beats when a passive triggers, such as Lana's TM or Lusamine's ₽1. A passive that isn't open yet is dimmed, and any locked skill bursts into color when it opens, such as Flannery's at 150 damage.
 - When a Resilient Pokémon is attacked, stone plates close around it to take the blow.

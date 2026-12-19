@@ -181,6 +181,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
   - Lusamine is happier to sell and replace Pokémon, since each sale refunds ₽1.
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
+  - Skyla prefers Flying Pokémon, since each one bought refunds ₽1 (2026-12-19). Kahili buys her Feather with ₽ left after buying.
   - Flannery and Lana follow from the builds in step 2. Gloria and Zinnia need nothing.
 - [x] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and Silvally by the next opponent's build.
 - [x] **5. A level curve that reacts.** Level faster when the AI is healthy and rich. Hold back to buy stats when HP is low or the field is weak. Never level if it leaves no ₽ to fill an empty field.

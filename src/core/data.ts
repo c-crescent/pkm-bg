@@ -54,6 +54,8 @@ export const RULES = {
   unnaturalBadge: 2,
   /** Professor Sada: the turn Paradox Rift opens (BG Reclaimed Souls: turn 3). */
   paradoxTurn: 3,
+  /** Kahili: the turn On Target opens (user). */
+  onTargetTurn: 3,
   /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */
   championAttacks: 14,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */

@@ -121,6 +121,8 @@ function passiveValue(g: Game, p: Player, name: string): number {
   switch (p.skill) {
     // Erika: every 3rd Grass Pokémon played makes the next badge ₽3 cheaper; the one that lands it counts most.
     case 'Erika': return isType(name, 'Grass') ? (g.overgrowth(p) === RULES.overgrowthGrass - 1 ? 6 : 3) : 0;
+    // Skyla gets ₽1 back for each Flying Pokémon she buys.
+    case 'Skyla': return isType(name, 'Flying') ? 3 : 0;
     // Sonia holds the copies of her line for the triple.
     case 'Sonia': return soniaLine(p).includes(name) ? 6 : 0;
     default: return 0;

@@ -6,7 +6,7 @@
   "cost": 0,
   "skill": "Flame Charge",
   "text": "After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower).",
-  "armor": 8,
+  "armor": 15,
   "mvp": true
  },
  {
@@ -16,7 +16,7 @@
   "cost": 2,
   "skill": "Starfire",
   "text": "Take a card from the Mart. Recoil 2.",
-  "armor": 8,
+  "armor": 20,
   "mvp": true
  },
  {
@@ -26,7 +26,7 @@
   "cost": 1,
   "skill": "Nessa's Ambitions",
   "text": "Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon.",
-  "armor": 8,
+  "armor": 12,
   "mvp": true
  },
  {
@@ -36,7 +36,7 @@
   "cost": 0,
   "skill": "Lana's Aid",
   "text": "At the start of each turn, get a random TM (from a Pokémon at your badge or lower).",
-  "armor": 8,
+  "armor": 16,
   "mvp": true
  },
  {
@@ -46,7 +46,7 @@
   "cost": 0,
   "skill": "Overgrowth",
   "text": "After every 3 Grass Pokémon you play, your next badge costs ₽3 less.",
-  "armor": 8,
+  "armor": 15,
   "mvp": true
  },
  {
@@ -56,7 +56,7 @@
   "cost": 0,
   "skill": "Solar Power",
   "text": "Every time you buy 10 cards (Pokémon and items), get an Ogerpon.",
-  "armor": 8,
+  "armor": 13,
   "mvp": true
  },
  {
@@ -76,7 +76,7 @@
   "cost": 1,
   "skill": "Future Sight",
   "text": "Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower).",
-  "armor": 9,
+  "armor": 10,
   "mvp": true
  },
  {
@@ -86,17 +86,17 @@
   "cost": 1,
   "skill": "Bulk Up",
   "text": "Get 2 Gems. Twice per turn.",
-  "armor": 8,
+  "armor": 18,
   "mvp": true
  },
  {
   "name": "Bea",
   "type": "Fighting",
   "kind": "active",
-  "cost": 3,
+  "cost": 1,
   "skill": "Crossroads",
   "text": "Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower).",
-  "armor": 8,
+  "armor": 10,
   "mvp": true
  },
  {
@@ -106,7 +106,7 @@
   "cost": 0,
   "skill": "Revival Blessing",
   "text": "Give a friendly Pokémon Sturdy until your next turn.",
-  "armor": 9,
+  "armor": 14,
   "mvp": true
  },
  {
@@ -116,7 +116,7 @@
   "cost": 1,
   "skill": "Unnatural Selection",
   "text": "Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower).",
-  "armor": 8,
+  "armor": 10,
   "mvp": true
  },
  {
@@ -132,12 +132,22 @@
  {
   "name": "Skyla",
   "type": "Flying",
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Skyliner",
+  "text": "After you buy a Flying Pokémon, gain ₽1.",
+  "armor": 14,
+  "mvp": true
+ },
+ {
+  "name": "Kahili",
+  "type": "Flying",
   "kind": "active",
-  "cost": 1,
-  "skill": "Tailwind",
-  "text": "Choose a friendly Pokémon: next combat it attacks first, before the normal order. If it's Flying, it also gets +1/+1.",
-  "armor": 9,
-  "mvp": false
+  "cost": 2,
+  "skill": "On Target",
+  "text": "Opens on turn 3: get a random Feather.",
+  "armor": 11,
+  "mvp": true
  },
  {
   "name": "Nemona",
@@ -146,7 +156,7 @@
   "cost": 1,
   "skill": "Copycat",
   "text": "Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone.",
-  "armor": 8,
+  "armor": 17,
   "mvp": true
  },
  {
@@ -156,7 +166,7 @@
   "cost": 3,
   "skill": "Amulet Coin",
   "text": "Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn.",
-  "armor": 6,
+  "armor": 17,
   "mvp": true
  },
  {
@@ -236,7 +246,7 @@
   "cost": 0,
   "skill": "Lucky Egg",
   "text": "At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn.",
-  "armor": 7,
+  "armor": 15,
   "mvp": true
  }
 ]

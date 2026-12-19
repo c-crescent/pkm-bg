@@ -28,7 +28,7 @@
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, all keywords and triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), Shiny for finals, buff carry-over, taught effects and keywords carried over.
 - **Activate (₽n):** a button on the Pokémon (in its details on a touch screen), once per turn.
-- **All 149 Mart cards, 4 tokens, 67 items and 20 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
+- **All 149 Mart cards, 4 tokens, 67 items and 22 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
@@ -106,6 +106,6 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 ## 4. Not in this prototype
 
 - Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
-- Electric, Ground, Steel, Bug and Psychic, and the trainers Iono, Rika, Skyla and Sabrina.
+- Electric, Ground, Steel, Bug and Psychic, and the trainers Iono, Rika and Sabrina.
 - Save and load, sound, phone layouts.
 - Keyword renames: the WIP names are still used on cards.
