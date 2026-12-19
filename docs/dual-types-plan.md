@@ -1,6 +1,6 @@
-# Plan: Dragon decoupled, and dual types cut back (before 0.4)
+# Plan (deprecated): Dragon decoupled, and dual types cut back (before 0.4)
 
-> **Status (2026-12-19): built, except the AI duel in step 4.** Steps 2, 3 and 5 are done. The AI no longer looks for Rayquaza; one `npm run ai-duel` run is left. Yveltal takes Rayquaza's place in Flying's list but is the same card as Dark's, so the game has 148 Mart cards, not 149 (20 at Badge 6, 10 of them legendaries).
+> **Deprecated (2026-12-19).** The rework is built and the AI duel passed (new AI 3.44, baseline 5.56). The rules now live in [types-bg.md](types-bg.md) (rule 10, and each type's **Types:** line); this file is history, and nothing in it is updated any more. It stays for the reasons behind each choice. Yveltal takes Rayquaza's place in Flying's list but is the same card as Dark's, so the game has 148 Mart cards (20 at Badge 6, 10 of them legendaries).
 >
 > **Revised 2026-12-19 with the user's answers.** 0.4 stays **Electric**, but first **Dragon is decoupled from the other types**. That takes a second rework: **dual types are severely limited. Most cards are one type, unless their mechanics actually help both types** (user).
 > Later, Dragon becomes its own type modeled on Battlegrounds' Dragons, Electric becomes Murlocs, and Ground becomes a type that is only in this game. Those changes are not in this plan.
