@@ -9,3 +9,9 @@
 ## Git
 
 - Work and commit directly on `main` unless the user says otherwise. Don't create a branch first.
+
+## Runaway effects
+
+- Whenever a Runaway effect is added (a new card, or Runaway given to an existing one), ask the user whether it gets its own trigger animation. Never decide it for them: some have one, some don't need one.
+- The sold card does not stay on the field to show it. An animation is subtle and made for that card.
+- Record each decision in the Runaway table in `docs/animations-todo.md`.

@@ -235,6 +235,9 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .kws { position: absolute; left: calc(var(--w) * .04); top: calc(var(--w) * .22); font-size: calc(var(--w) * .13); line-height: 1.15; text-shadow: 0 0 3px #000; }
 .stats { --s: calc(var(--w) * .38); position: absolute; bottom: calc(var(--w) * -.08); left: calc(var(--w) * -.08); right: calc(var(--w) * -.08); display: flex; justify-content: space-between; pointer-events: none; }
 .stats span { position: relative; isolation: isolate; width: var(--s); height: var(--s); display: grid; place-items: center; font-weight: 900; font-size: calc(var(--s) * .52); letter-spacing: -.02em; line-height: 1; color: #fff; -webkit-text-stroke: .22em #10131c; paint-order: stroke fill; }
+/* Against the printed stat: above is green, below or damaged is red. */
+.stats .above { color: #6dff7c; }
+.stats .below { color: #ff8278; -webkit-text-stroke: .3em #24060a; } /* Lighter than the heart behind it, on a thicker dark edge. */
 .wide .stats span { width: calc(var(--s) * 1.18); font-size: calc(var(--s) * .44); }
 /* The shapes (stats.ts). The full heart lies over an empty one, cut off from the top: --full of it is left. */
 .stats span::before, .stats .hp::after { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--burst) 0 0 / 100% 100%; }
@@ -332,6 +335,11 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .burn .fire-line { position: absolute; inset: calc(var(--w) * -.16) 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 240' preserveAspectRatio='none'%3E%3Cg fill='none' stroke-linejoin='round'%3E%3Cpath d='M0 112L5 121 11 109 19 118 27 107 35 120 42 111 50 122 58 106 66 119 73 110 81 121 88 108 94 118 100 112' stroke='%23ff3d1f' stroke-opacity='.45' stroke-width='14'/%3E%3Cpath d='M0 112L5 121 11 109 19 118 27 107 35 120 42 111 50 122 58 106 66 119 73 110 81 121 88 108 94 118 100 112' stroke='%23ff8a1f' stroke-width='7'/%3E%3Cpath d='M0 112L5 121 11 109 19 118 27 107 35 120 42 111 50 122 58 106 66 119 73 110 81 121 88 108 94 118 100 112' stroke='%23fff0a8' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 100% 240% no-repeat; filter: drop-shadow(0 0 6px #ff6a1f); }
 .ember { position: fixed; z-index: 16; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #fff6c4 25%, #ffb52e 55%, #f0441e); box-shadow: 0 0 8px 2px #ff6a1faa; }
 .flare { position: fixed; z-index: 14; pointer-events: none; border-radius: 50%; background: radial-gradient(circle, #ffe9a0cc, #ff8a1f99 35%, #ff3d1f44 55%, transparent 70%); }
+/* Runaway of the Deerling and Sawsbuck: leaves and snow blown across your field. The script moves them. */
+.gust { position: fixed; z-index: 14; overflow: hidden; pointer-events: none; }
+.gust > i { position: absolute; left: 0; }
+.gust .leaf { border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #c9f07a, #58b84a 55%, #2f7d3a); box-shadow: 0 1px 2px #0006; }
+.gust .snow { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 1.5v17M2.6 5.8l14.8 8.4M2.6 14.2l14.8-8.4M7.5 3l2.5 2.4L12.5 3M7.5 17l2.5-2.4 2.5 2.4' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 3px #8fd0ff); }
 /* Choose One: the card parts in two lights, its options split out of it, and the picked one goes back into it. */
 .fork { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .fork > i { position: absolute; left: 50%; top: 44%; border-radius: 50%; }

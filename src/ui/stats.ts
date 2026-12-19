@@ -43,3 +43,13 @@ function cut(pts: Pt[], color: string): string {
 
 export const statCss = () => `:root{--burst:${cut(BURST, '#e07a08')};--heart:${cut(HEART, '#d81f3a')};--heart-empty:${cut(HEART, '#4a1f2b')};--shield:${cut(SHIELD, '#3f78d0')};`
   + `--heart-ring:${image(`<polygon points="${points(HEART)}" fill="none" stroke="#6df0a0" stroke-width="5"/>`)}}`;
+
+/**
+ * How a stat compares with the printed one, for the color of its number: 'above' is green, 'below' red. HP under
+ * its maximum (damage in a fight) is red too. While a number counts up to `to`, it is only red if it ends up red.
+ */
+export function statTone(value: number, printed: number, max = value, to = value): 'above' | 'below' | '' {
+  const low = (v: number) => v < printed || v < max;
+  if (low(value)) return low(to) ? 'below' : '';
+  return value > printed ? 'above' : '';
+}

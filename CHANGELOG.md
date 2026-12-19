@@ -11,6 +11,8 @@
 - Recoil now hits your HP and armor with a crimson burst that shows the damage, once the card that caused it lands. When Vulpix or Ninetales undoes it, the number shows in gray with a blue "no" sign instead.
 - A Pokémon's details now show what it has from Gems, and how many were used on it. While you aim Expert Belt, every Pokémon with Gems shows it on the card, on your field and in the Mart.
 - A "This game" strip on your bench's label shows everything that lasts for the rest of the game: what your Gems give, extra stats on your Mart items, buffs to the Mart or to a type, extra maximum ₽ and so on. A number lights up when it changes, and hovering or tapping the strip explains each one. "Items used" moved there from the field.
+- A stat that differs from the printed one now has its own color: green when higher, red when lower. In combat, the HP of a damaged Pokémon is red.
+- Selling a Deerling or Sawsbuck now sends a gust across your field before the stats go up: leaves for the Summer Form, snow for the Winter Form, both for Sawsbuck.
 - After End Turn, the fight now waits until everything your Rest effects caused has finished showing.
 - Incinerate now shows: the Mart Pokémon burns up, and its embers fly to the one that Incinerated it before its stats go up. Several burn one after another.
 - Shiny Charm now shows the Pokémon turning Shiny: it flashes white, comes out in its Shiny colors in a ring of stars, and its stats follow.

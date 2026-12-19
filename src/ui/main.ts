@@ -15,7 +15,7 @@ import { KEYWORD_RE, keywordNotes } from './keywords';
 import { edgeEffects, edgeIcon } from './edges';
 import { presentArt } from './present';
 import { backdropCss, sceneClass, spellClass } from './backdrops';
-import { crunch, fullness, statCss } from './stats';
+import { crunch, fullness, statCss, statTone } from './stats';
 
 type View = 'title' | 'trainer' | 'recruit' | 'combat' | 'over';
 /** `mart`: any Mart card, Pokémon or item (Mela's Starfire). */
@@ -233,8 +233,18 @@ const coin = (n: number | string) => h('span', { class: 'coin' }, rub(), `${n}`)
 const costCoin = (cost: number) => (cost === RULES.buyCost ? null : h('div', { class: 'cost' }, cost));
 
 /** Atk and HP. `maxHp` is only given in combat, where the heart shows how much is left. */
-const statBadges = (atk: number, hp: number, maxHp = hp) => h('div', { class: 'stats', style: `--full:${fullness(hp, maxHp)}` },
-  h('span', { class: 'atk', 'data-v': atk }, crunch(atk)), h('span', { class: 'hp', 'data-v': hp, 'data-max': maxHp }, crunch(hp)));
+const statBadges = (atk: number, hp: number, [baseAtk, baseHp]: number[], maxHp = hp) => h('div', { class: 'stats', style: `--full:${fullness(hp, maxHp)}` },
+  h('span', { class: `atk ${statTone(atk, baseAtk)}`, 'data-v': atk, 'data-base': baseAtk }, crunch(atk)),
+  h('span', { class: `hp ${statTone(hp, baseHp, maxHp)}`, 'data-v': hp, 'data-base': baseHp, 'data-max': maxHp }, crunch(hp)));
+/** The stats printed on a card. A Shiny's are doubled. */
+const printed = (name: string, shiny?: boolean) => { const c = card(name), m = shiny ? 2 : 1; return [c.atk * m, c.hp * m]; };
+/** Colors a badge for the number it shows now, which may be on its way to another. */
+function tint(badge: HTMLElement, value = Number(badge.dataset.v)) {
+  const to = Number(badge.dataset.v), tone = statTone(value, Number(badge.dataset.base), badge.dataset.max && value === to ? Number(badge.dataset.max) : undefined, to);
+  const hurt = Number(badge.dataset.max ?? to) > to;
+  badge.classList.toggle('below', hurt || tone === 'below');
+  badge.classList.toggle('above', !hurt && tone === 'above');
+}
 const isWide = (atk: number, hp: number) => (Math.max(atk, hp) > 99 ? 'wide' : '');
 
 /** Compact card for the field: art, tier, lasting effects on its edges and stats. Name, types and text are in the popup. */
@@ -249,7 +259,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
   o.cover,
   edgeEffects(o.name, kws, o.taught),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
-  statBadges(o.atk, o.hp, o.maxHp),
+  statBadges(o.atk, o.hp, printed(o.name, o.shiny), o.maxHp),
   o.extra);
   return inspectable(el, o.key, o.info);
 }
@@ -373,7 +383,7 @@ function detailBody(d: Detail): HTMLElement {
   const u = d.kind === 'unit' ? d.unit : null;
   const gems = d.kind === 'unit' ? d.unit.gems : d.gems;
   const { atk, hp, shiny } = cardStats(d);
-  const base = shiny ? [c.atk * 2, c.hp * 2] : [c.atk, c.hp];
+  const base = printed(name, shiny);
   const tr = CARD_FX[name]?.training;
   const extraKw = u || (d.kind === 'card' && d.now) ? (u ? u.kw : (d as { now: { kw: Keyword[] } }).now.kw).filter(k => !(CARD_FX[name]?.kw ?? []).includes(k)) : [];
   return h('div', {},
@@ -436,7 +446,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
       tierGem(c.badge, c.special),
       h('div', { class: 'full-art' }, sprite(c.dex, st.shiny, c.name)),
       body,
-      statBadges(st.atk, st.hp, d.kind === 'card' ? d.now?.maxHp : undefined));
+      statBadges(st.atk, st.hp, printed(c.name, st.shiny), d.kind === 'card' ? d.now?.maxHp : undefined));
   }
   if (d.kind === 'option' && d.art) {
     const c = isCard(d.from) ? card(d.from) : null, i = c ? null : ITEMS.find(x => x.name === d.from);
@@ -686,7 +696,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); holdGusts(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -838,7 +848,7 @@ function noticeStats() {
   // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
   const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
-  const lead = combat ? 0 : Math.max(fallLead(), trainLead(), shineLead()); // What a knock-out gives shows once the Pokémon is down, a Training's reward once it is complete, and a new Shiny's stats after its flash.
+  const lead = combat ? 0 : Math.max(fallLead(), trainLead(), shineLead(), gustLead()); // What a knock-out gives shows once the Pokémon is down, a Training's reward once it is complete, and a new Shiny's stats after its flash.
   const sending = !lead && [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
     const was = lastStats.get(id);
@@ -868,6 +878,7 @@ function clearBumps(el: HTMLElement) {
   for (const b of el.querySelectorAll<HTMLElement>('.bumped')) {
     b.classList.remove('bumped', 'up', 'down');
     b.textContent = crunch(Number(b.dataset.v));
+    if (b.dataset.base) tint(b);
   }
 }
 
@@ -897,8 +908,9 @@ function count() {
   let more = false;
   for (const { el, id } of statCards()) for (const b of bumps.get(id) ?? []) {
     const t = Math.max(0, Math.min(1, (now - b.at) / (b.ms * COUNT)));
-    const text = crunch(Math.round(b.from + (b.to - b.from) * t));
+    const value = Math.round(b.from + (b.to - b.from) * t), text = crunch(value);
     const badge = badgeOf(el, b.stat);
+    tint(badge, value);
     if (badge.textContent !== text) badge.textContent = text;
     if (t < 1) more = true;
   }
@@ -1071,6 +1083,47 @@ function endBurns() {
   document.querySelectorAll('.burn, .ember, .flare').forEach(x => x.remove());
   burns = []; closing = null;
 }
+
+// ───────────────────────── Runaway ─────────────────────────
+// Only some cards have an effect of their own here (docs/animations-todo.md, section 4). The Deerling and Sawsbuck:
+// as one is sold, a light gust crosses your field with the leaves of its Summer Form or the snow of its Winter Form.
+const GUSTS: Record<string, string[]> = { 'Deerling (Summer Form)': ['leaf'], 'Deerling (Winter Form)': ['snow'], Sawsbuck: ['leaf', 'snow'] };
+const GUST = 900, GUST_LEAD = 240, FLECKS = 16;
+let gusts: { at: number; made: number; fresh: boolean; box: HTMLElement; anims: Animation[] }[] = [];
+/** How long the stats wait for a gust that just started, in ms. The stats run along the field from the left, as it does. */
+const gustLead = () => Math.max(0, ...gusts.filter(x => x.fresh).map(x => x.at + GUST_LEAD - Date.now()));
+
+function noteRunaway(u: Unit) {
+  const kinds = GUSTS[u.card], row = app.querySelector('.field > .board')?.getBoundingClientRect();
+  if (!kinds || !row || still() || ui.view !== 'recruit') return;
+  const now = Date.now();
+  const box = h('div', { class: 'gust', 'aria-hidden': 'true', style: `left:${row.left}px;top:${row.top}px;width:${row.width}px;height:${row.height}px` });
+  const anims: Animation[] = [];
+  document.body.append(box);
+  for (let i = 0; i < FLECKS; i++) {
+    const size = 10 + (i * 7) % 9, y = row.height * (.12 + ((i * 5) % FLECKS) / FLECKS * .72), turn = i % 2 ? 1 : -1, rise = row.height * .1 * turn;
+    const el = h('i', { class: kinds[i % kinds.length], style: `top:${y}px;width:${size}px;height:${size}px` });
+    box.append(el);
+    const at = (x: number, dy: number, deg: number) => `translate(${row.width * x}px, ${dy}px) rotate(${deg * turn}deg)`;
+    anims.push(el.animate([
+      { transform: at(-.02, 0, 0), opacity: 0 },
+      { transform: at(.25, -rise, 130), opacity: .9, offset: .25 },
+      { transform: at(.7, rise, 300), opacity: .9, offset: .7 },
+      { transform: at(1, -rise * .5, 430), opacity: 0 },
+    ], { duration: GUST * .72, delay: i * GUST * .28 / FLECKS, easing: 'ease-in-out', fill: 'both' }));
+  }
+  Promise.allSettled(anims.map(a => a.finished)).then(() => box.remove());
+  gusts = gusts.filter(x => now < x.at + GUST);
+  gusts.push({ at: now, made: now, fresh: true, box, anims });
+}
+/** Puts off the ones the latest action started. */
+function holdGusts(ms: number) {
+  for (const x of gusts) if (Date.now() - x.made < 100) {
+    x.at += ms; x.made = 0;
+    for (const a of x.anims) a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
+  }
+}
+function endGusts() { gusts.forEach(x => x.box.remove()); gusts = []; }
 
 // ───────────────────────── Shiny Charm ─────────────────────────
 // A Pokémon turning Shiny on the field: its old colors go white, the Shiny ones come out of the flash, and stars
@@ -2187,7 +2240,7 @@ function howToModal() {
 function newGame() {
   menuLineup = null;
   ui.game = new Game({ seed: ui.seed, humans: 1, humanName: ui.name || 'You', record: 'human' });
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; endBurns();
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; endBurns(); endGusts();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -2198,6 +2251,7 @@ function newGame() {
     if (fell) { fell.ghost.classList.add('lit-aftermath'); return; } // It has left the field, so its copy shows it.
     if (kind === 'chooseOne') { if (!still()) forks.set(u.uid, { at: Date.now(), made: Date.now() }); return; }
     if (kind === 'rest') restShown = true;
+    if (kind === 'runaway') return noteRunaway(u);
     if (kind === 'anticipation') dawn.add(u.uid);
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
@@ -2955,7 +3009,7 @@ function render() {
     case 'combat': view = combatScreen(); break;
     default: view = overScreen();
   }
-  if (ui.view !== 'recruit') { letGo(); endCombos(); endBurns(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
+  if (ui.view !== 'recruit') { letGo(); endCombos(); endBurns(); endGusts(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
   const swapped = planTransition(view, old);
   app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
   dealIn();
@@ -2973,7 +3027,7 @@ function render() {
   paintShines();
   splitOptions();
   if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
-  for (const f of falls) f.fresh = false;
+  for (const x of [...falls, ...gusts]) x.fresh = false;
   flyTaken();
   applyHeld();
   drawArrow();
