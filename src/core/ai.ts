@@ -564,6 +564,11 @@ function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
 const ending = new WeakSet<Player>();
 /** A Pokémon the AI holds back: Altaria until the ₽ is spent, a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
 function holdBack(g: Game, p: Player, u: Unit): boolean {
+  // Rosa copies the leftmost card at the end of this turn: with a field already set up, that Pokémon waits a turn.
+  if (p.skill === 'Rosa' && g.encourageLeft(p) === 1 && p.board.length >= THIN && p.hand.length < RULES.handSize) {
+    const left = p.hand.find(h => !g.isBoxed(h) && h.kind !== 'move');
+    if (left?.kind === 'unit' && left.unit === u) return true;
+  }
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou gives +4/+4 more for each Mart item used this turn, so it waits for the last of them.
@@ -739,6 +744,12 @@ function karenTarget(g: Game, p: Player): Unit | undefined {
 const agathaFodder = (g: Game, p: Player) =>
   [...p.board].filter(u => g.canTarget(p, u) && comesBack(g, p, u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0];
 
+/** Ariana takes the Mart once the cards that fit on her bench would cost more than the skill. */
+function rouseWorth(g: Game, p: Player): boolean {
+  const prices = [...p.shop.map(s => s && g.buyCost(p, s)), ...p.itemShop.map(s => s && g.itemCost(p, s.item))].filter((c): c is number => c !== null);
+  return prices.slice(0, RULES.handSize - p.hand.length).reduce((a, b) => a + b, 0) > g.skillCost(p);
+}
+
 /**
  * Skills used before buying (Sada, Nessa, Nemona; Cynthia early). Measured in ai-duel: Maylene's Gems, Bea's
  * Discover and Agatha's knock-out do better with the ₽ left after buying, and Briar bets with leftover ₽ (she holds ₽1 for it later on).
@@ -751,6 +762,7 @@ function skillsFirst(g: Game, p: Player) {
     if (p.skill === 'Iono') { streamer(g, p); return; }
     switch (p.skill) {
       case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
+      case 'Ariana': if (!rouseWorth(g, p)) return; r = g.useSkill(p.id); break;
       case 'Sada': case 'Nessa': r = g.useSkill(p.id); break;
       case 'Nemona': if (!copycatWorth(g, p)) return; r = g.useSkill(p.id); break;
       default: return;
@@ -994,9 +1006,11 @@ export function aiTurn(g: Game, p: Player) {
     // Activate: Corvisquire's ₽1 now is ₽2 next turn.
     const ready = p.board.find(u => !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
     if (ready && g.activate(p.id, ready.uid).ok) continue;
+    // Gwynn trades a Mart with nothing left to buy for items, while there is ₽ to spend on them.
+    if (p.skill === 'Gwynn' && p.gold > 0 && g.skillInfo(p).usable && g.useSkill(p.id).ok) continue;
     const pw = g.skillInfo(p);
     const invest = ['Maylene', 'Bea'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

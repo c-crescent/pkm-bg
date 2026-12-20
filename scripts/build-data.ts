@@ -113,7 +113,7 @@ export function parseItems() {
 
 export function parseTrainers() {
   const txt = read('docs/GDD.md');
-  const re = /^\| \*\*(\w+)\*\* \(([^)]+)\) \| (Active · (\d)g|Passive|Start-of-game) \| \*([^*]+)\* \| (.+) \| (\d+) \|$/gm;
+  const re = /^\| \*\*(\w+)\*\* \(([^)]+)\) \| (Active · (\d+)g|Passive|Start-of-game) \| \*([^*]+)\* \| (.+) \| (\d+) \|$/gm;
   return [...txt.matchAll(re)].map(m => {
     const tag = m[2];
     const postMvp = tag.includes('post-MVP');

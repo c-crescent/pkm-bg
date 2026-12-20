@@ -6,6 +6,7 @@
 
 - **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
 - **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
+- **Every release adds 3 new neutral trainers** (user, 2026-12-20), on top of the type's own two.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
 - **No balance report until 0.11** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.11 balance pass.
 - Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current.
@@ -15,6 +16,7 @@
 - [ ] 21 Mart cards on the 2-3-4-5-4-3 layout, full evolution lines, modeled on a Battlegrounds tribe (docs/types-bg.md), with the type's Debut, keywords and tokens.
 - [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
 - [ ] Trainers: the benched one for the type, plus a second (the target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
+- [ ] 3 new neutral trainers (user, 2026-12-20).
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
@@ -23,7 +25,7 @@
 ## Where we are (0.4.0 released, 0.5 built)
 
 - Released (0.4.0): 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 148 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
-- Built, not released (0.5): Electric, with 170 Mart cards (Audino included), 66 Mart items and 24 trainers (see 0.5 below).
+- Built, not released (0.5): Electric, with 170 Mart cards (Audino included), 66 Mart items and 27 trainers (see 0.5 below).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -56,6 +58,7 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 Iono (benched since the GDD) and a second Electric trainer, Elesa. The plan: [electric-plans.md](electric-plans.md). The release itself (version bump, playtest, CHANGELOG date) is not done.
 
+- [x] **3 neutral trainers** (2026-12-20, user): Ariana, Rosa and Gwynn ([GDD.md](GDD.md) §4.1).
 - [x] **Cards** (2026-12-20): 21 Mart cards and Audino, Normal's support card ([types-bg.md](types-bg.md), Electric). The engine reads the hand in combat, triggers a neighbour's Debut, and gives random combat keywords.
 - [x] **Items** (2026-12-20): Cell Battery and Electric Memory are Electric's (they were Earth Plate and Soft Sand, Ground items); the old Badge 6 Cell Battery is out and Dragonstorm is parked for Dragon.
 - [x] **Trainers** (2026-12-20): Elesa's *Highway Star* and Iono's *Electric Streamer*.

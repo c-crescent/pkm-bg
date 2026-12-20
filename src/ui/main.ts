@@ -387,14 +387,19 @@ const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : 
 const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, lvl, n);
 
 /**
- * A trainer skill's text. Elesa's "(5 left!)" counts down for the player who has her, in a game. With no player (the
+ * A trainer skill's text. Elesa's "(5 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
  * Pokédex, choosing a trainer) the count has no meaning, so it is left off.
  */
 function skillText(name: string, p?: Player) {
-  const t = trainer(name).text, left = /\s*\(\d+ left!\)/;
+  const t = trainer(name).text, left = /\s*\(\d+ (turns )?left!\)/;
   if (!left.test(t)) return t;
-  return t.replace(left, p && p.skill === name && ui.game ? ` (${RULES.highwaySells - ui.game.highway(p)} left!)` : '');
+  if (!p || p.skill !== name || !ui.game) return t.replace(left, '');
+  const n = name === 'Rosa' ? ui.game.encourageLeft(p) : RULES.highwaySells - ui.game.highway(p);
+  return t.replace(left, ` (${n}${name === 'Rosa' ? ` turn${n === 1 ? '' : 's'}` : ''} left!)`);
 }
+
+/** What a skill costs this player now, if it is still theirs (Ability Capsule swaps it). */
+const priceNow = (p: Player, name: string) => (ui.game && p.skill === name ? ui.game.skillCost(p) : undefined);
 
 function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'present') {
@@ -404,7 +409,7 @@ function detailBody(d: Detail): HTMLElement {
   }
   if (d.kind === 'trainer') {
     const t = trainer(d.name);
-    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
+    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${(d.player && priceNow(d.player, d.name)) ?? t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
       h('p', { html: `<b>${esc(t.skill)}:</b> ${richText(skillText(t.name, d.player))}` }));
   }
   if (d.kind === 'gem') {
@@ -629,7 +634,7 @@ function openPop(el: HTMLElement, pinned: boolean) {
   const shown = info.kwOnly ? null : fullCard(info.detail);
   if (info.player && shown && info.detail.kind === 'trainer') {
     const { title, badge, health } = info.player;
-    addTrainerHead(shown, info.detail.name, [tierGem(badge), h('span', {}, title)], health);
+    addTrainerHead(shown, info.detail.name, [tierGem(badge), h('span', {}, title)], health, info.detail.player && priceNow(info.detail.player, info.detail.name));
   }
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
@@ -766,7 +771,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
 let taken: { from: NonNullable<ReturnType<typeof liftCard>>; to: HandCard; tint: string }[] = [];
 const TAKE = 620;
 /** Called while the page still shows the card in the Mart. */
-function noteTaken(slotId: number, to: HandCard, by: 'Lure Ball' | 'Starfire') {
+function noteTaken(slotId: number, to: HandCard, by: 'Lure Ball' | 'Starfire' | 'Rocket Rouse') {
   const from = liftCard(app.querySelector(`.field > .shop [data-deal="slot-${slotId}"]`), null);
   if (!from) return;
   ui.seen.add(to); // It flies in, so it needs no arrival of its own.
@@ -2498,7 +2503,7 @@ function setUp(j: Journal) {
   g().onEnter = (p, u, by) => { if (p.human) noteEnter(u, by); };
   g().onTake = (p, s, to, by) => { if (p.human) noteTaken(s.id, to, by); };
   g().onHealing = (p, s) => { if (p.human) lastStats.set(`slot-${s.id}`, { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp }); };
-  g().onPassive = p => { if (p.human) passiveFired = true; };
+  g().onPassive = p => { if (p.human) passiveFired = restShown = true; };
   g().onReact = (p, u) => { if (p.human) light(u.uid, 'react'); };
 }
 
@@ -2745,9 +2750,10 @@ function recruitScreen() {
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
     : p.skill === 'Elesa' ? `${game.highway(p)}/${RULES.highwaySells}`
+    : p.skill === 'Rosa' ? `${RULES.encourageTurns - game.encourageLeft(p)}/${RULES.encourageTurns}`
     : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
-    skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth, locked: skillLock(p) !== null }),
+    skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth, cost: pinfo?.cost, locked: skillLock(p) !== null }),
       'skill', { detail: { kind: 'trainer', name: p.skill, player: p }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
       : h('button', { class: 'skill off', disabled: true }, h('span', { class: 'skill-label' }, 'Trainer skill')));
   const youCol = youColumn(youPanel, moneyBar(p));
@@ -2847,24 +2853,24 @@ const trainerCard = (cls: string, name: string | null, title: Kid, health: Kid, 
     h('div', { class: 'portrait' }, portrait(name, missing)), h('div', { class: 'trainer-name' }, title), health, skill);
 
 /** Tops a trainer's full card with their portrait and name, and ends it with their armor, health and skill, so the portrait stays clear. */
-function addTrainerHead(el: HTMLElement, name: string, title: Kid, health: Vitals) {
+function addTrainerHead(el: HTMLElement, name: string, title: Kid, health: Vitals, cost?: number) {
   const t = trainer(name);
   el.querySelector('h3')!.remove();
   el.querySelector('.muted')!.textContent = `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? 'Active' : t.kind === 'passive' ? 'Passive' : 'Start of game'}`;
   el.prepend(h('div', { class: 'trainer-card trainer-head' },
     h('div', { class: 'portrait' }, portrait(name)), h('div', { class: 'trainer-name' }, title)));
-  el.append(h('div', { class: 'trainer-card trainer-foot' }, vitals(health), skillTile(name, { show: true })));
+  el.append(h('div', { class: 'trainer-card trainer-foot' }, vitals(health), skillTile(name, { show: true, cost })));
   return el;
 }
 
 /** The skill as a tile: its price on the corner, or a bolt (or progress) when it works by itself. */
-function skillTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; /** Not open yet, so a passive is dimmed too. */ locked?: boolean; /** Only shows the skill: it isn't yours to use here. */ show?: boolean } = {}) {
-  const t = trainer(name), src = trainerArt('skills', name), active = t.kind === 'active';
+function skillTile(name: string, o: { usable?: boolean; onclick?: () => void; tag?: string | null; /** Not open yet, so a passive is dimmed too. */ locked?: boolean; /** Its price now, when that changes (Ariana). */ cost?: number; /** Only shows the skill: it isn't yours to use here. */ show?: boolean } = {}) {
+  const t = trainer(name), src = trainerArt('skills', name), active = t.kind === 'active', cost = o.cost ?? t.cost;
   const state = !active ? `passive ${o.locked ? 'off' : ''}` : o.usable ? 'ready' : o.show ? '' : 'off';
-  return h(o.show ? 'div' : 'button', { class: `skill ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.skill}, ${active ? `costs ${t.cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
+  return h(o.show ? 'div' : 'button', { class: `skill ${state}`, role: o.show ? 'img' : null, 'aria-label': `${t.skill}, ${active ? `costs ${cost}` : 'passive'}${o.tag ? `, ${o.tag}` : ''}`, 'aria-disabled': !o.show && active && !o.usable ? 'true' : null, onclick: o.onclick },
     src ? h('img', { src, alt: '', draggable: 'false' }) : h('span', { class: 'skill-label' }, t.skill),
     // A locked active skill (Nessa's Ambitions) shows its progress where its cost goes.
-    active && !o.tag ? coin(t.cost) : h('span', { class: `skill-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
+    active && !o.tag ? coin(cost) : h('span', { class: `skill-tag ${o.tag ? '' : 'bolt'}` }, o.tag || '⚡'));
 }
 
 /** HP and armor. With `damage`, the hit from a lost fight: armor soaks it first, and a burst shows the number. */
@@ -2890,7 +2896,7 @@ function endTurn() {
   render();
   if (restShown) setTimeout(startFight, Math.max(REST_PAUSE, showLeft() + REST_BEAT)); else startFight();
 }
-/** Whether a Rest effect of yours triggered as the Mart phase ended. The fight waits until all it caused has played, and a beat more. */
+/** Whether a Rest effect of yours, or a passive skill (Rosa's), triggered as the Mart phase ended. The fight waits until all it caused has played, and a beat more. */
 let restShown = false;
 const REST_PAUSE = 900, REST_BEAT = 250;
 /** How long until everything now playing on the page is over, in ms. What loops forever doesn't count. */
@@ -3296,7 +3302,7 @@ function combatScreen() {
     // The ghost has no health to lose, but a win against it still shows what it was worth.
     theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` },
       hit(won) ? h('div', { class: 'dmg', style: `animation-delay:${ui.blow - Date.now()}ms` }, h('span', {}, `-${pr.damage}`)) : null),
-    foe ? inspectable(skillTile(foe.trainer, { show: true }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer, player: foe } }) : null, '☠');
+    foe ? inspectable(skillTile(foe.trainer, { show: true, cost: priceNow(foe, foe.trainer) }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer, player: foe } }) : null, '☠');
 
   const playback = h('div', { class: 'ctrl' },
     h('div', { class: 'speeds' }, [1, 2, 4].map((s, i) => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, 'aria-label': `Speed ×${s}`, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } },

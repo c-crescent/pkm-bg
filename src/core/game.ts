@@ -156,7 +156,7 @@ export class Game {
   onHealing?: (p: Player, s: ShopSlot) => void;
 
   /** An effect (Lure Ball, Mela's Starfire) just took this Mart card to the hand, where it is now `to`. */
-  onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire') => void;
+  onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire' | 'Rocket Rouse') => void;
 
   /** Expert Belt is about to move `n` Gems from one Pokémon to another, both on the field or both in the Mart. */
   onGemsMoved?: (p: Player, from: Unit | ShopSlot, to: Unit | ShopSlot, n: number) => void;
@@ -327,6 +327,28 @@ export class Game {
     this.log(p, `Lucky Egg: got ${p.starter}`);
   }
 
+  /** Turns since the skill's count began: turn 1, the turn Ability Capsule gave it, or Ariana's last Rocket Rouse. */
+  private skillAge(p: Player): number { return Math.max(0, this.turn - (p.counters.skillSince ?? 1)); }
+
+  /** What the trainer skill costs now. Ariana's Rocket Rouse is ₽1 less each turn since she last used it. */
+  skillCost(p: Player): number {
+    const { cost } = trainer(p.skill);
+    return p.skill === 'Ariana' ? Math.max(0, cost - this.skillAge(p)) : cost;
+  }
+
+  /** Rosa's Encouragement: turns left until it works, this one included, so 1 means at the end of this turn. */
+  encourageLeft(p: Player): number { return RULES.encourageTurns - this.skillAge(p) % RULES.encourageTurns; }
+
+  /** Encouragement: a plain copy of the leftmost card on the bench. A Boxed Pokémon doesn't count as being there. */
+  private encourage(p: Player) {
+    const h = p.hand.find(x => !this.isBoxed(x));
+    if (!h || p.hand.length >= RULES.handSize) return;
+    this.passive(p, 'Rosa');
+    if (h.kind === 'unit') this.addCard(p, plainCopy(h.unit.card));
+    else this.addToHand(p, { ...h, id: this.newId() });
+    this.log(p, `Encouragement: got a copy of ${h.kind === 'unit' ? plainCopy(h.unit.card) : h.kind === 'item' ? h.item : h.kind === 'gem' ? 'a Gem' : 'a Present'}`);
+  }
+
   /** Flannery's Flame Charge: damage her Pokémon have dealt this game, toward RULES.flameChargeDamage. */
   flameDealt(p: Player): number { return p.counters.flameDealt ?? 0; }
   flameOpen(p: Player): boolean { return this.flameDealt(p) >= RULES.flameChargeDamage; }
@@ -415,6 +437,7 @@ export class Game {
     for (const p of this.alive()) p.hand = p.hand.filter(h => h.kind !== 'move');
     // End of Turn (Rest)
     for (const p of this.alive()) {
+      if (p.skill === 'Rosa' && this.encourageLeft(p) === 1) this.encourage(p);
       for (const u of [...p.board]) {
         if (!p.board.includes(u)) continue;
         const damp = p.turn.dampRock && isType(u.card, 'Water') ? p.turn.dampRock : 0;
@@ -1490,11 +1513,7 @@ export class Game {
       }
       case 'Rare Candy': target = this.rareCandy(p, target!); break;
       case 'Itemfinder': {
-        for (const s of p.shop) if (s) this.pool[s.card]++;
-        const n = this.shopSize(p) + RULES.itemSlots[p.badge - 1];
-        const names = this.martItems(p).filter(x => x !== 'Itemfinder'); // Never itself.
-        p.shop = [];
-        p.itemShop = Array.from({ length: n }, () => ({ item: this.rng.pick(names)!, frozen: false, id: this.newId() }));
+        this.itemMart(p, 'Itemfinder'); // Never itself.
         break;
       }
       case 'Ability Capsule': {
@@ -1503,7 +1522,7 @@ export class Game {
         p.pending.push({
           kind: 'option', title: 'Ability Capsule: pick a new trainer skill', card: '',
           options: options.map(t => `${t.skill} (${t.name}): ${t.text}`),
-          resolve: i => { const t = options[i] ?? options[0]; p.skill = t.name; this.log(p, `Ability Capsule: now uses ${t.skill}`); },
+          resolve: i => { const t = options[i] ?? options[0]; p.skill = t.name; p.counters.skillSince = this.turn; this.log(p, `Ability Capsule: now uses ${t.skill}`); },
         });
         break;
       }
@@ -1971,7 +1990,8 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = p.skill === 'Mela' || p.skill === 'Iono';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn'].includes(p.skill);
+    const cost = this.skillCost(p);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
@@ -1986,13 +2006,13 @@ export class Game {
     else if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
     else if (p.skill === 'Bea' && p.badge < RULES.crossroadsBadge) reason = `Opens at Badge ${RULES.crossroadsBadge}`;
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
-    else if (p.gold < t.cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
-    else if (needsSlot && p.skill === 'Mela' && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
+    else if (p.gold < cost) reason = 'Not enough ₽';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
-    return { usable: !reason, cost: t.cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono', reason };
+    return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono', reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
@@ -2023,10 +2043,28 @@ export class Game {
     p.shop = chosen.sort((a, b) => a - b).map(i => this.shopSlot(p, names[i]));
   }
 
+  /** Itemfinder and Gwynn's Unveil Secrets: every Mart slot becomes a random Mart item (never `not`). */
+  private itemMart(p: Player, not?: string) {
+    for (const s of p.shop) if (s) this.pool[s.card]++;
+    const n = this.shopSize(p) + RULES.itemSlots[p.badge - 1];
+    const names = this.martItems(p).filter(x => x !== not);
+    p.shop = [];
+    p.itemShop = Array.from({ length: n }, () => ({ item: this.rng.pick(names)!, frozen: false, id: this.newId() }));
+  }
+
   /** Mela's Starfire: takes a Mart card (by slot id, else a random one) to the hand, not as a buy. */
   private starfire(p: Player, slotId?: number) {
     const slots = [...p.shop, ...p.itemShop].filter((s): s is ShopSlot | ItemSlot => !!s);
-    const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots)!;
+    this.takeSlot(p, slots.find(x => x.id === slotId) ?? this.rng.pick(slots)!, 'Starfire');
+  }
+
+  /** Ariana's Rocket Rouse: takes the Mart's cards, left to right, while the bench has room. Not a buy. */
+  private rocketRouse(p: Player) {
+    for (const s of [...p.shop, ...p.itemShop]) if (s && p.hand.length < RULES.handSize) this.takeSlot(p, s, 'Rocket Rouse');
+  }
+
+  /** A Mart card goes to the hand, a Pokémon with what was used on it. */
+  private takeSlot(p: Player, s: ShopSlot | ItemSlot, by: 'Starfire' | 'Rocket Rouse') {
     const pi = p.shop.indexOf(s as ShopSlot), ii = p.itemShop.indexOf(s as ItemSlot);
     let to: HandCard;
     if (pi >= 0) {
@@ -2037,8 +2075,8 @@ export class Game {
       to = { kind: 'item', item: (s as ItemSlot).item, id: this.newId() };
     }
     this.addToHand(p, to);
-    this.onTake?.(p, s, to, 'Starfire');
-    this.log(p, `Starfire took ${'card' in s ? s.card : s.item}`);
+    this.onTake?.(p, s, to, by);
+    this.log(p, `${by} took ${'card' in s ? s.card : s.item}`);
   }
 
   /**
@@ -2077,6 +2115,8 @@ export class Game {
       }
       case 'Nemona': this.copycat(p); break;
       case 'Mela': this.starfire(p, slotId); break;
+      case 'Ariana': this.rocketRouse(p); p.counters.skillSince = this.turn; break;
+      case 'Gwynn': this.itemMart(p); break;
       case 'Kahili': this.addToHand(p, { kind: 'item', item: this.rng.pick(FEATHERS)!, id: this.newId() }); break;
       case 'Iono': this.streamer(p, slotId); break;
       case 'Sada': {
@@ -2115,7 +2155,7 @@ export class Game {
       }
       default: return fail('Not an active skill');
     }
-    this.spend(p, t.cost);
+    this.spend(p, info.cost);
     p.skillUses++;
     this.log(p, `Used ${t.skill}`);
     if (p.skill === 'Mela') this.recoil(p, 2);

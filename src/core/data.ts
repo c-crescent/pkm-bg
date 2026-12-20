@@ -60,6 +60,8 @@ export const RULES = {
   highwaySells: 5,
   /** Iono: the turn Electric Streamer opens (user). */
   streamerTurn: 4,
+  /** Rosa: Encouragement works at the end of every this many turns (BG Upbeat Harmony: 3). */
+  encourageTurns: 3,
   /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */
   championAttacks: 14,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */

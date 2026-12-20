@@ -187,6 +187,8 @@ The user's three builds ([electric-plans.md](electric-plans.md), Builds). The AI
 
 **Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20): the new AI places 3.51 against the baseline's 5.49 (188 wins of 200), and every trainer places better, Elesa (−2.11) and Iono (−1.74) included. ₽ left on turns 11–14: 0.73; hand at the end of a turn: 1.0. At the end of the game the AI sat on `handbuff` committed in 74 games (3.27 average place) and leaning in 121 (4.92), `apm` 3 and 16, `debuts` 1 and 8. "Leaning" is any progress at all (one Shinx is enough), so those are mostly weak starts, not a measure of the build. A second run after Zeraora and big Pokémon stopped being held in a hand nothing reads: 3.51 against 5.49, the same.
 
+**With the 0.5 neutral trainers** (`npm run ai-duel -- 100 1`, 200 games, 2026-12-20, after the Minior, Psyduck and Golduck swap): 3.49 against 5.51 (172 wins of 200). Ariana takes the Mart once the cards that fit on her bench would cost more than the skill (3.63), Gwynn refreshes when nothing is left to buy and she still has ₽ (3.08), and Rosa holds her leftmost Pokémon on the turn it will be copied, once she has 5 on the field (3.86).
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.

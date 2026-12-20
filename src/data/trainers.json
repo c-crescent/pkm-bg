@@ -258,5 +258,35 @@
   "text": "At game start, Discover a Badge 1 Pokémon from your rotation that starts a three-stage line (a stage 1 with a stage 3). On turn 1 and every odd turn, get a copy of it, Boxed until the next turn.",
   "armor": 15,
   "mvp": true
+ },
+ {
+  "name": "Ariana",
+  "type": null,
+  "kind": "active",
+  "cost": 11,
+  "skill": "Rocket Rouse",
+  "text": "Take every card from the Mart. Each turn, your next Rocket Rouse costs ₽1 less.",
+  "armor": 16,
+  "mvp": true
+ },
+ {
+  "name": "Rosa",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Encouragement",
+  "text": "At the end of every 3 turns, get a plain copy of the leftmost card on your bench. (3 turns left!)",
+  "armor": 15,
+  "mvp": true
+ },
+ {
+  "name": "Gwynn",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Unveil Secrets",
+  "text": "Refresh the Mart with Mart items.",
+  "armor": 14,
+  "mvp": true
  }
 ]

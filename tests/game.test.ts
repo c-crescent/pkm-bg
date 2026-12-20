@@ -751,7 +751,7 @@ describe('Fighting', () => {
   it("Primeape's Gems from combat count as Gems used on it", () => {
     const { g, p } = newGame();
     const u = put(g, p, 'Primeape'), foe = g.newUnit('Snorlax');
-    u.hp = 50; foe.atk = 0; foe.hp = 1;
+    u.hp = 50; foe.atk = 0; foe.hp = 5; // It lives through attacking first, so Primeape always attacks.
     const [a, h] = stats(u);
     const side = (g as unknown as { side(p: Player): ReturnType<Game['trialSide']> }).side(p);
     new Combat([side, { ...side, units: [foe], owner: null }], g.rng.fork(), { record: false }).run();

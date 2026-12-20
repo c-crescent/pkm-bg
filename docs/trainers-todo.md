@@ -4,6 +4,8 @@
 
 Target: 2 trainers for each MVP type and about 10 neutral ones (which also cover Normal), about 20 in all. The user is giving the neutral list. Skills are remade from Battlegrounds hero powers, one type at a time.
 
+**Every release adds 3 new neutral trainers** (user, 2026-12-20), on top of the type's own two.
+
 - [x] Fire: Flannery's *Flame Charge* copies Lord Jaraxxus (after her Pokémon deal 150 damage, 2 random Fire Pokémon each turn); new trainer Mela, *Starfire* (Lich Baz'hial's Graveyard Shift: ₽2, take a Mart card, Recoil 2).
 - [x] Water: Nessa's *Nessa's Ambitions* copies Queen Azshara (opens at 30 Atk on the field, then ₽1: Discover a Water Pokémon); new trainer Lana, *Lana's Aid* (Lady Vashj's Relics of the Deep: a random TM each turn).
 - [x] Grass: Erika's *Overgrowth* copies Chenvaala's Avalanche (every 3 Grass Pokémon played, the next badge costs ₽3 less); new trainer Gardenia, *Solar Power* (an Ogerpon for every 10 cards bought).
@@ -13,6 +15,7 @@ Target: 2 trainers for each MVP type and about 10 neutral ones (which also cover
 - [x] Neutral (10): Sonia's *Lucky Egg* and Cynthia's *Amulet Coin* are kept (user, 2026-12-18); Nemona keeps *Copycat* (the item of that name is now Escape Rope). New: Dawn *Grand Festival*, Taunie *Fashionably Late*, Briar *Educated Guess*, Sada *Paradox Rift*, Gloria *Champion Time*, Zinnia *Dragon Ascent*, Lusamine *Paradise Reserve*. Armor copies the BG heroes, to balance later. Ability Capsule never offers start-of-game skills.
 - Sabrina (Psychic) stays benched with Rika until her type joins the lobby.
 - [x] Electric (2026-12-20): Elesa's *Highway Star* (Fungalmancer Flurgl's Gone Fishing: every 5th Pokémon you sell, a random Electric Pokémon) and Iono's *Electric Streamer* (₽0, opens on turn 4: replace a Mart Pokémon with a Discovered Electric one; replaces *Volt Switch*).
+- [x] Neutral, 0.5 (2026-12-20; the user's list): Ariana's *Rocket Rouse* (Heistbaron Togwaggle's The Perfect Crime: ₽11, ₽1 less each turn, take the whole Mart), Rosa's *Encouragement* (Rock Master Voone's Upbeat Harmony: a plain copy of the leftmost bench card at the end of every 3 turns) and Gwynn's *Unveil Secrets* (Time Twister Chromie's Mana Per Minute: ₽0, refresh the Mart with Mart items).
 
 ## How to remake one
 

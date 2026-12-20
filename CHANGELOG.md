@@ -7,6 +7,10 @@
 - Shinx, Pincurchin and Luxio summon from your bench in a fight. The copy leaves its card, which stays on the bench; the other player's copy drops in from their edge of the field. A Boxed Pokémon is never summoned and never counts.
 - Audino, a Normal Pokémon at Badge 4 that only appears with Electric. Its Activate (₽0) triggers the Debut of a friendly Electric Pokémon. You pick the Pokémon, and then anything its Debut asks for.
 - Two Electric trainers. Elesa's Highway Star gets you a random Electric Pokémon after every 5 Pokémon you sell (items that sell a Pokémon count), and her text counts down ("3 left!") for you and for the players you look at. Iono's Electric Streamer opens on turn 4 for ₽0: you pick a Pokémon in the Mart, then Discover an Electric Pokémon to replace it.
+- Three neutral trainers.
+  - Ariana's Rocket Rouse takes every card from the Mart. It costs ₽11 on turn 1 and ₽1 less each turn, and the price starts over when she uses it.
+  - Rosa's Encouragement gets her a plain copy of the leftmost card on her bench at the end of every 3 turns. Her text counts down the turns.
+  - Gwynn's Unveil Secrets fills the Mart with Mart items, for ₽0, once a turn.
 - When Tadbulb is sold, it pops like a bubble and a small spark runs to each item in the Mart.
 - The other players can now build around Electric: a hand build, a Debut build and a cycling build, and Elesa and Iono play their skills.
 
