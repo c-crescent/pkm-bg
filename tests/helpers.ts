@@ -1,11 +1,14 @@
 import type { CombatSide } from '../src/core/combat';
 import { aiPickTrainer } from '../src/core/ai';
+import { LOBBY_POOL, RULES, SHOP_CARDS } from '../src/core/data';
 import { Game } from '../src/core/game';
 import type { Keyword, PType, Player, Taught, Unit } from '../src/core/types';
 import { baseStats } from '../src/core/units';
 
 /** The lobby most tests are written for: without Flying, whose Feathers and cards would join random pools. */
 export const OLD_FIVE: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
+/** A lobby with Electric. */
+export const ELEC: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Electric'];
 
 /** A one-human game with every bot's trainer picked, and the human on `trainer`. */
 export function newGame(seed = 1, trainer = 'Cynthia', rotation: PType[] = OLD_FIVE): { g: Game; p: Player } {
@@ -23,6 +26,31 @@ export function put(g: Game, p: Player, name: string, opts: { shiny?: boolean } 
 }
 
 export const stats = (u: Unit) => [u.atk, u.hp];
+
+/** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
+export function give(g: Game, p: Player, name: string, o: { boxed?: number; shiny?: boolean } = {}): Unit {
+  g.pool[name]--;
+  const u = g.newUnit(name, { copies: { [name]: 1 }, shiny: o.shiny });
+  p.hand.push({ kind: 'unit', unit: u, ...(o.boxed ? { boxed: o.boxed } : {}) });
+  return u;
+}
+
+/** Every copy of every card, wherever it is: the pool, the Marts, the fields and the hands. */
+export function poolTotal(g: Game): number {
+  let n = Object.values(g.pool).reduce((a, b) => a + b, 0);
+  for (const p of g.players) {
+    for (const s of p.shop) if (s) n++;
+    if (!p.alive) continue;
+    for (const u of [...p.board, ...g.handUnits(p)]) n += Object.values(u.copies).reduce((a, b) => a + b, 0);
+  }
+  return n;
+}
+
+/** The pool of the tests' lobby, which has no Flying or Electric. */
+const OUT = ['Flying', 'Electric'];
+export const LOBBY_CARDS = SHOP_CARDS.filter(c => !OUT.includes(c.lobby ?? '') && (c.types as string[]).some(t => t === 'Normal' || (!OUT.includes(t) && (LOBBY_POOL as string[]).includes(t))));
+/** The copies a game in that lobby starts with. */
+export const INITIAL = LOBBY_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);
 
 /** Gives and uses a Mart item. */
 export function use(g: Game, p: Player, item: string, target?: Unit, args = {}) {

@@ -1,5 +1,5 @@
 /**
- * The one saved game, in localStorage (docs/save-plan.md). There is only ever one, under one key: each
+ * The one saved game, in localStorage (docs/prototype.md §1, Saving). There is only ever one, under one key: each
  * step overwrites it, and it is removed when the game ends, on New game, and when it goes stale.
  */
 import type { Step } from '../core/journal';

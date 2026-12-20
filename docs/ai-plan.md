@@ -157,7 +157,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 
 ### Electric (2026-12-20)
 
-The user's three builds ([electric-plans.md](electric-plans.md), Builds). The AI commits to each at the slots listed; more cards are helpers.
+The user's three builds. The AI commits to each at the slots listed; more cards are helpers.
 
 **Hand buffing and summoning** (`handbuff`)
 - **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Zeraora). It commits at the first two. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.

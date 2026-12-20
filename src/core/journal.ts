@@ -1,6 +1,6 @@
 /**
  * The saved game: a seed and every step the human took, in order. The engine draws every die from the
- * seed, the AI included, so playing the steps again gives back the same game (docs/save-plan.md).
+ * seed, the AI included, so playing the steps again gives back the same game (docs/prototype.md §1, Saving).
  * That also brings back what a snapshot couldn't store, such as the callbacks of a choice still open.
  */
 import { aiPickTrainer, aiTurn } from './ai';

@@ -79,7 +79,7 @@ export const BUILDS: Build[] = [
   { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
     helpers: ['Drampa', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
-  // ── Electric ── (docs/electric-plans.md, Builds; the user's three)
+  // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
   // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Zeraora grow it. Shinx is both.
   { id: 'handbuff', type: 'Electric', core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Zeraora']], many: ['Luxio', 'Pincurchin'], commit: 2,
     helpers: ['Shinx', 'Zeraora', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Drampa', ...CHEAP_ITEMS] },

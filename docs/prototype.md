@@ -20,6 +20,16 @@
 
 **Determinism.** Every random choice goes through a seeded RNG. A game seed replays the whole game, AI included. Each combat gets its own forked seed.
 
+**Saving (0.3.1; user, 2026-12-19).** A refresh doesn't lose the game. The save is the **seed and every step you took**, not the state: Continue makes a new game from the seed and plays the steps again (`src/core/journal.ts`, `src/ui/save.ts`).
+
+- **Why not a snapshot:** an open question holds a callback (`Pending.resolve`), which JSON can't store, and the state shares objects (`nextPairs`, `ghost.board`). Replaying makes both again.
+- **Every change the UI makes goes through `take(...)`** in `src/ui/main.ts` (or `fightStep`), or the replay drifts. A new action needs a `Step`. Failed steps are kept too, so the dice stay in step.
+- **A checksum** of the game after the last step is saved. A replay that doesn't reach it is dropped, with a message.
+- **One save only**, under `pkm-save`. It is dropped quietly when another build wrote it, after 7 days unplayed, or when storage refuses it, and removed when the game ends, on New game and on Leave game. The champion's save stays while Keep going is possible.
+- **A refresh during a fight** skips to its result. The turn timer goes on from the time that was left.
+- **Cost:** a 16-turn game is 91 steps, about 1 KB, and replays in about 1 s (Node, on a Mac). If that is slow on phones, add a checkpoint at the start of each turn.
+- "Simulate the rest", after you are out, isn't recorded: there is no save by then.
+
 ## 2. Built and tested
 
 - **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, damage cap of 5, then 10 from turn 4 and 15 from turn 8 (none once 4 or fewer players are left), hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
@@ -29,7 +39,7 @@
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), Shiny for finals, buff carry-over, taught effects and keywords carried over.
 - **Activate (₽n):** a button on the Pokémon (in its details on a touch screen), once per turn.
 - **Electric (0.5, built, not released):** combat reads the hand (a Pokémon in it can summon a copy of itself or another, for that fight only, and Boxed cards are left out); Debuts can be triggered without playing the card (Audino, Electivire); the rules are in [types-bg.md](types-bg.md), Electric. In the browser a summon from the hand flies from your card, which stays and lights, or drops in from the rival's edge.
-- **All 148 Mart cards, 4 tokens, 67 items and 22 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
+- **All 170 Mart cards, 4 tokens, 66 items and 27 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice, combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters, game over with standings.
 
@@ -108,5 +118,5 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 
 - Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
 - Ground, Steel, Bug and Psychic (Electric is built for 0.5, not yet released), and the trainers Rika and Sabrina.
-- Save and load, sound, phone layouts.
+- Sound.
 - Keyword renames: the WIP names are still used on cards.

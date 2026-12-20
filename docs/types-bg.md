@@ -390,7 +390,7 @@ How they work:
 
 ## Electric (Murlocs)
 
-21 cards at 2-3-4-5-4-3 (user, 2026-12-20): the user picked the Battlegrounds cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Ambitious Recruit takes Captain Cookie's slot, so Flying's list doesn't change. The plan, builds and mapping are in [electric-plans.md](electric-plans.md).
+21 cards at 2-3-4-5-4-3 (user, 2026-12-20): the user picked the Battlegrounds cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Ambitious Recruit takes Captain Cookie's slot, so Flying's list doesn't change. The builds are in [ai-plan.md](ai-plan.md), Electric.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -417,6 +417,8 @@ How they work:
 | 6 | Ampharos | 3/7 | After you play a card of Badge 3 or lower, give your Electric Pokémon +4/+4. | Primitive Painter (T6) |
 
 **Lines:** Elekid → Electabuzz → Electivire; Shinx → Luxio → Luxray; Pichu → Pikachu → Raichu; Mareep → Flaaffy → Ampharos; Tadbulb → Bellibolt; Yamper → Boltund. The rest don't evolve. Xurkitree is Electric's boss, and Raikou and Zeraora are legendary and mythical too.
+
+**Why these Pokémon** (approved, user, 2026-12-20): Electivire has two tails, one for each neighbour whose Debut it triggers; Luxray sees through things, so it reads your hand; Ampharos is a beacon; Bellibolt is Iono's partner; Zeraora can't make electricity and stores it from outside; Xurkitree drains power from everything around it. The Magnemite line is left free for Steel.
 
 **Types:** All are Electric only. Morpeko's Dark half is left out because its original is only a Murloc (rule 10 above).
 

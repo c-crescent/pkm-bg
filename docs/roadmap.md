@@ -45,7 +45,7 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 ## 0.3.1: Auto-save, released 2026-12-19
 
-- [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([save-plan.md](save-plan.md)).
+- [x] **Auto-save** (user: "now"): a refresh no longer loses the game ([prototype.md](prototype.md) §1, Saving).
 
 ## 0.4.0: Dual types cut back and the tripling choice, released 2026-12-20
 
@@ -56,7 +56,7 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 
 ## 0.5: Electric (Murlocs), built, not released
 
-Iono (benched since the GDD) and a second Electric trainer, Elesa. The plan: [electric-plans.md](electric-plans.md). The release itself (version bump, playtest, CHANGELOG date) is not done.
+Iono (benched since the GDD) and a second Electric trainer, Elesa. The cards and rules: [types-bg.md](types-bg.md), Electric. The release itself (version bump, playtest, CHANGELOG date) is not done.
 
 - [x] **3 neutral trainers** (2026-12-20, user): Ariana, Rosa and Gwynn ([GDD.md](GDD.md) §4.1).
 - [x] **Cards** (2026-12-20): 21 Mart cards and Audino, Normal's support card ([types-bg.md](types-bg.md), Electric). The engine reads the hand in combat, triggers a neighbour's Debut, and gives random combat keywords.
@@ -76,7 +76,7 @@ Modeled on Battlegrounds' Beasts; two new trainers.
 Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic).
 
 - Dragon stops being only a second type and joins the types a lobby draws from. Reshiram (Fire/Dragon) and Noibat (Flying/Dragon) then also appear in Dragon lobbies ([types-bg.md](types-bg.md), rules 10 and 11).
-- Its items include Dragonstorm, which leaves Electric ([electric-plans.md](electric-plans.md), Items).
+- Its items include Dragonstorm, which left Electric in 0.5 ([items.md](items.md) §5).
 
 ## 0.8: Steel
 

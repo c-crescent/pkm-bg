@@ -6,10 +6,9 @@ import { Game } from '../src/core/game';
 import { checksum } from '../src/core/journal';
 import { RULES, card } from '../src/core/data';
 import { isType } from '../src/core/units';
-import type { Player, PType } from '../src/core/types';
-import { newGame, put } from './helpers';
+import type { Player } from '../src/core/types';
+import { ELEC, newGame, put } from './helpers';
 
-const ELEC: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Electric'];
 /** The AI player with this field and hand (taken from the pool), at Badge 4 with no ₽ and an empty Mart. */
 function setup(field: string[], hand: string[] = [], o: { trainer?: string; gold?: number; badge?: number } = {}) {
   const { g, p } = newGame(1, o.trainer ?? 'Cynthia', ELEC);

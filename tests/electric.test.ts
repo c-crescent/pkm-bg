@@ -6,20 +6,12 @@ import { CARD_FX, TAUGHT_FX } from '../src/core/effects';
 import { Game } from '../src/core/game';
 import { Journal, apply, checksum, gameOptions, type Step } from '../src/core/journal';
 import { Rng } from '../src/core/rng';
-import type { HandCard, Keyword, PType, Player, Unit } from '../src/core/types';
+import type { HandCard, Keyword, Player, Unit } from '../src/core/types';
 import { isType, unitKeywords } from '../src/core/units';
-import { newGame, put, side, stats, unit, use } from './helpers';
+import { ELEC, give, newGame, put, side, stats, unit, use } from './helpers';
 
-const ELEC: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Electric'];
 const electric = (trainer = 'Cynthia') => { const x = newGame(1, trainer, ELEC); x.p.badge = 6; x.p.gold = 30; return x; };
 
-/** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
-function give(g: Game, p: Player, name: string, o: { boxed?: number; shiny?: boolean } = {}): Unit {
-  g.pool[name]--;
-  const u = g.newUnit(name, { copies: { [name]: 1 }, shiny: o.shiny });
-  p.hand.push({ kind: 'unit', unit: u, ...(o.boxed ? { boxed: o.boxed } : {}) });
-  return u;
-}
 const playNamed = (g: Game, p: Player, name: string, args = {}) => g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === name), args);
 const handCards = (p: Player) => p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []));
 const items = (p: Player) => p.hand.flatMap(h => (h.kind === 'item' ? [h.item] : []));

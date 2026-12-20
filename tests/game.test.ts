@@ -1,37 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
-import { aiPickTrainer, aiTurn, playAiGame } from '../src/core/ai';
+import { aiPickTrainer, aiTurn } from '../src/core/ai';
 import { Combat } from '../src/core/combat';
-import { CARDS, ITEMS, LOBBY_POOL, RULES, SHOP_CARDS, card, isCard } from '../src/core/data';
+import { CARDS, ITEMS, RULES, SHOP_CARDS, card, isCard } from '../src/core/data';
 import { CARD_FX, CHOOSE_ONE_ITEMS, FEATHERS, ITEM_FX, teaPicks } from '../src/core/effects';
 import type { Player, Unit } from '../src/core/types';
 import { alwaysShiny, isType, unitKeywords } from '../src/core/units';
 import { lastingEffects } from '../src/core/lasting';
 import { GEM, itemRemote } from '../src/ui/sprites';
-import { newGame, put, settle, stats, use } from './helpers';
-
-/** Puts a specific card into the human's hand (taking a pool copy, like a buy). */
-function give(g: Game, p: Player, name: string): Unit {
-  g.pool[name]--;
-  const u = g.newUnit(name, { copies: { [name]: 1 } });
-  p.hand.push({ kind: 'unit', unit: u });
-  return u;
-}
-
-function poolTotal(g: Game): number {
-  let n = Object.values(g.pool).reduce((a, b) => a + b, 0);
-  for (const p of g.players) {
-    for (const s of p.shop) if (s) n++;
-    if (!p.alive) continue;
-    for (const u of [...p.board, ...g.handUnits(p)]) n += Object.values(u.copies).reduce((a, b) => a + b, 0);
-  }
-  return n;
-}
-
-/** The pool of the tests' lobby, which has no Flying or Electric. */
-const OUT = ['Flying', 'Electric'];
-const LOBBY_CARDS = SHOP_CARDS.filter(c => !OUT.includes(c.lobby ?? '') && (c.types as string[]).some(t => t === 'Normal' || (!OUT.includes(t) && (LOBBY_POOL as string[]).includes(t))));
-const INITIAL = LOBBY_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);
+import { INITIAL, LOBBY_CARDS, give, newGame, poolTotal, put, settle, stats, use } from './helpers';
 
 describe('setup and economy (GDD §3)', () => {
   it('fills the pool from every Mart card, and keeps every copy', () => {
@@ -1068,23 +1045,6 @@ describe('the computer player', () => {
     expect([g.phase, p.alive, g.endless!.rounds]).toEqual(['over', false, rounds]);
     expect(g.keepGoing(0).ok).toBe(false);
   });
-  it('endless mode keeps the pool right, with AI players', () => {
-    const g = playAiGame(new Game({ seed: 3, humans: 0 }));
-    const champ = g.players.find(p => p.placement === 1)!;
-    expect(g.keepGoing(champ.id).ok).toBe(true);
-    const held = () => g.players.flatMap(p => [...p.board, ...g.handUnits(p)]).reduce((n, u) => n + Object.values(u.copies).reduce((x, y) => x + y, 0), 0)
-      + g.players.flatMap(p => p.shop).filter(Boolean).length + Object.values(g.pool).reduce((x, y) => x + y, 0);
-    expect(held()).toBe(INITIAL);
-    for (let i = 0; i < 5 && g.phase === 'recruit'; i++) g.endTurn(aiTurn);
-    expect(held()).toBe(INITIAL);
-    expect(Math.min(...Object.values(g.pool))).toBeGreaterThanOrEqual(0);
-  });
-  it('plays one whole game to a winner, conserving pool copies', () => {
-    const g = playAiGame(new Game({ seed: 3, humans: 0 }));
-    expect(g.phase).toBe('over');
-    expect(g.players.filter(p => p.placement === 1).length).toBe(1);
-    expect(poolTotal(g)).toBe(INITIAL);
-  });
 });
 
 describe('Maylene', () => {
@@ -1645,25 +1605,6 @@ describe('Sonia', () => {
     g.startTurn(); // turn 6: it opens, and the three triple into the next stage
     settle(g);
     expect([...g.handUnits(p), ...p.board].some(u => u.card === SHOP_CARDS.find(x => x.name === name)!.evolutions[0].to)).toBe(true);
-  });
-});
-
-// These play whole games between computer players, so they only run when asked to: AI_GAMES=1 npm test
-describe.runIf(process.env.AI_GAMES)('full games', () => {
-  it('replays exactly from a seed', () => {
-    const a = playAiGame(new Game({ seed: 77, humans: 0 }));
-    const b = playAiGame(new Game({ seed: 77, humans: 0 }));
-    expect(a.players.map(p => [p.placement, p.hp, p.board.map(u => u.card + u.atk)])).toEqual(b.players.map(p => [p.placement, p.hp, p.board.map(u => u.card + u.atk)]));
-  });
-  it('runs 20 AI games to a winner, conserving pool copies', () => {
-    for (let s = 1; s <= 20; s++) {
-      const g = playAiGame(new Game({ seed: s, humans: 0 }));
-      expect(g.phase).toBe('over');
-      expect(g.players.filter(p => p.placement === 1).length).toBe(1);
-      expect(new Set(g.players.map(p => p.placement)).size).toBe(8);
-      expect(poolTotal(g)).toBe(INITIAL);
-      expect(g.turn).toBeGreaterThan(8);
-    }
   });
 });
 

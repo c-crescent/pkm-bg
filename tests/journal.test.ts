@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Journal, checksum, type Step } from '../src/core/journal';
 
-/** Plays the human seat through the journal for a few turns: buy what it can, play it, answer every question. */
-function play(seed: number, turns: number, at?: (j: Journal) => void) {
+/** Plays the human seat through the journal for a few turns: buy what it can, play it, answer every question. `at` sees each step, and ends the game by returning true. */
+function play(seed: number, turns: number, at?: (j: Journal) => boolean) {
   const j = Journal.start(seed, 'You');
   const g = j.game, p = g.players[0];
   j.act(['trainer', g.offers[0][0]]);
@@ -11,9 +11,9 @@ function play(seed: number, turns: number, at?: (j: Journal) => void) {
     for (let k = 0; k < 6; k++) {
       const i = p.shop.findIndex(s => s !== null);
       if (i < 0 || p.hand.length >= 10 || !j.act(['buy', i]).ok) break;
-      at?.(j);
+      if (at?.(j)) return j;
       if (p.board.length < 7) j.act(['play', 0, {}]);
-      while (p.pending.length) { at?.(j); j.act(['choose', 0]); }
+      while (p.pending.length) { if (at?.(j)) return j; j.act(['choose', 0]); }
     }
     j.act(['reroll']);
     if (p.board.length > 1) j.act(['move', 0, 1]);
@@ -39,14 +39,15 @@ describe('journal', () => {
 
   it('replays to a question still open, with the same options', () => {
     let checked = 0;
-    for (let seed = 1; seed <= 30 && !checked; seed++) play(seed, 8, j => {
+    // Seed 2 asks early: two form choices on turn 6 and a Discover on turn 7. If the cards change, a later seed steps in.
+    for (let seed = 2; seed <= 30 && !checked; seed++) play(seed, 8, j => {
       const pd = j.game.players[0].pending[0];
-      if (!pd || checked > 3) return;
+      if (!pd) return false;
       const r = Journal.replay(j.seed, j.name, stored(j));
       expect(checksum(r.game)).toBe(checksum(j.game));
       expect(r.game.players[0].pending[0]).toMatchObject({ kind: pd.kind, title: pd.title, ...('options' in pd ? { options: pd.options } : {}) });
       r.act(['choose', 0]); // Its callback was made again, so it can be answered.
-      checked++;
+      return ++checked === 3; // Enough: no need to play the rest of the game.
     });
     expect(checked).toBeGreaterThan(0);
   });

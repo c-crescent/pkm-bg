@@ -108,5 +108,5 @@
 ## 5. Out of 0.3 (kept for later)
 
 - **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
-- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate, and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name; it is parked until Dragon is built in 0.7 ([electric-plans.md](electric-plans.md), Items).
+- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate, and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name; it is parked until Dragon is built in 0.7.
 - **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.
