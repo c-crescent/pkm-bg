@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.5 (2026-12-20), which is built but not released; the last release is 0.4.0.
+> **Status:** current as of 0.5.0, released 2026-12-20.
 > **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
@@ -74,7 +74,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying and Electric, so a lobby has 5 of those 7 (Electric since 0.5, built but not released).
+- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying and Electric, so a lobby has 5 of those 7 (Electric since 0.5).
 - Dragon is never one of the rolled types. Only Reshiram and Noibat have it, as a second type, so they appear because of Fire and Flying.
 - A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying, Audino with Electric) still needs it.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
@@ -403,7 +403,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 5. 20 trainers
 6. Normal-difficulty AI
 
-**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19), lobby rotation, auto-save, the choice when you triple, Endless mode, and Electric (21 cards, Audino, 2 trainers and 3 neutral ones, built 2026-12-20, not yet released).
+**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19), lobby rotation, auto-save, the choice when you triple, Endless mode, and Electric (21 cards, Audino, 2 trainers and 3 neutral ones, 0.5, 2026-12-20).
 
 Later ([roadmap.md](roadmap.md)): the other types, Easy and Hard AI, stats screen and run history.
 

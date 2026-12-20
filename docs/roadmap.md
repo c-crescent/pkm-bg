@@ -22,10 +22,10 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.4.0 released, 0.5 built)
+## Where we are (0.5.0 released)
 
-- Released (0.4.0): 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 148 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
-- Built, not released (0.5): Electric, with 170 Mart cards (Audino included), 66 Mart items and 27 trainers (see 0.5 below).
+- Released (0.5.0): 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Electric) plus Normal, 170 Mart cards and 4 tokens, 66 Mart items, 27 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Next: Bug (0.6).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -54,9 +54,9 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 - [x] **Shorter evolution animation** (2026-12-20, user): 1.2 s, down from 2.4 s.
 - [x] **Triple glow on a Discover** (2026-12-20, user): a Pokémon that would complete a triple glows, as in the Mart.
 
-## 0.5: Electric (Murlocs), built, not released
+## 0.5: Electric (Murlocs), released 2026-12-20
 
-Iono (benched since the GDD) and a second Electric trainer, Elesa. The cards and rules: [types-bg.md](types-bg.md), Electric. The release itself (version bump, playtest, CHANGELOG date) is not done.
+Iono (benched since the GDD) and a second Electric trainer, Elesa. The cards and rules: [types-bg.md](types-bg.md), Electric.
 
 - [x] **3 neutral trainers** (2026-12-20, user): Ariana, Rosa and Gwynn ([GDD.md](GDD.md) §4.1).
 - [x] **Cards** (2026-12-20): 21 Mart cards and Audino, Normal's support card ([types-bg.md](types-bg.md), Electric). The engine reads the hand in combat, triggers a neighbour's Debut, and gives random combat keywords.
@@ -65,7 +65,7 @@ Iono (benched since the GDD) and a second Electric trainer, Elesa. The cards and
 - [x] **Lobby** (2026-12-20): Electric joins the pool; a lobby draws 5 of the 7 types.
 - [x] **Bot builds** (2026-12-20): hand buffing, Debuts and cycling ([ai-plan.md](ai-plan.md), Electric).
 - [x] **UI and animations** (2026-12-20): a summon from the hand in combat, Tadbulb's Runaway (Pichu has none, user), Elesa's live counter, the Pokédex filter ([animations-todo.md](animations-todo.md)).
-- [ ] Playtest, then release 0.5.0.
+- [x] **Released 0.5.0** (2026-12-20, user).
 
 ## 0.6: Bug
 

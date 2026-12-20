@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.5.0 (unreleased)
+## 0.5.0 (2026-12-20)
 
 ### Added
 - Electric, a new type with 21 Pokémon from Elekid to Ampharos. It plays with the cards in your hand: some summon a copy of a Pokémon from your bench when a fight starts, some grow while they wait there, some buff the Pokémon waiting there, and some trigger the Debut of the Pokémon next to them. It also finds random combat keywords, makes your Mart items better and gets you Mart items as you play Pokémon.
