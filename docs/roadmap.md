@@ -22,11 +22,11 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.5.1 released, 0.6 in progress)
+## Where we are (0.6.0 released)
 
-- Built, not released (0.6, Bug): 8 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug) plus Normal, 192 Mart cards and 8 tokens, 66 Mart items, 32 trainers in play, the combat simulator, the browser UI and a smarter AI.
-- Released before it (0.5.1): the Build Planner, a "View board" switch over choices, an endless mode that grows the rivals by 1.5x a turn, and Maractus and Tropius remade.
-- Next: release 0.6.0, then Dragon (0.7).
+- Released (0.6.0, Bug): 8 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug) plus Normal, 192 Mart cards and 8 tokens, 66 Mart items, 32 trainers in play, the combat simulator, the browser UI and a smarter AI.
+- Before it (0.5.1): the Build Planner, a "View board" switch over choices, an endless mode that grows the rivals by 1.5x a turn, and Maractus and Tropius remade.
+- Next: Dragon (0.7).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -70,7 +70,7 @@ Iono (benched since the GDD) and a second Electric trainer, Elesa. The cards and
 
 ## 0.6: Bug
 
-Modeled on Battlegrounds' Beasts; two new trainers. **Built and playtested 2026-12-20.**
+Modeled on Battlegrounds' Beasts; two new trainers. **Released 2026-12-20.**
 
 - [x] **Cards** (2026-12-20): 21 Mart cards and 4 tokens, plus Dunsparce for Normal ([types-bg.md](types-bg.md), Bug).
 - [x] **Lobby** (2026-12-20): 5 of the 8 types.
@@ -80,7 +80,7 @@ Modeled on Battlegrounds' Beasts; two new trainers. **Built and playtested 2026-
 - [x] **Trainer art** (2026-12-20): portraits and skill art for Viola, Katy, Emma, Roxie and Canari.
 - [x] **AI** (2026-12-20): items aimed at Genesect; Roxie's ₽2 and Canari's counter valued ([ai-plan.md](ai-plan.md), Bug).
 - [x] **Playtest** by the user (2026-12-20).
-- [ ] **Release 0.6.0.**
+- [x] **Released 0.6.0** (2026-12-20).
 - [x] **Build Planner** (user, built 2026-12-20): mark up to 7 Pokémon in the Pokédex, save up to 20 builds in localStorage, export and import them, and make a selected build's cards glow in the Mart. Spec in [build-planner.md](build-planner.md).
 
 ## 0.7: Dragon

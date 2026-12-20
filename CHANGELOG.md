@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (0.6, Bug)
+## 0.6.0 (2026-12-20)
 
 ### Added
 - Bug, a new type with 21 Pokémon from Kricketune to Accelgor. It summons small Pokémon when its own faint, grows the Bugs it summons in a fight, triggers its Aftermaths again, and gives every Bug lasting stats wherever it is: on the field, on your bench and in the Mart.
@@ -17,6 +17,7 @@
 
 ### Changed
 - The bots use items on Genesect, level a badge sooner with Roxie, and count Canari's purchases toward her Present.
+
 ## 0.5.1 (2026-12-20)
 
 ### Added
