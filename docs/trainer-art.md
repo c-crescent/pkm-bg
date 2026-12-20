@@ -35,4 +35,5 @@ All commands are `npm run trainer-art -- <command>` (`scripts/trainer-art.ts`). 
 
 - **Rika** (benched): no portrait or skill art. Her cards are sv04-172, sv04-241 and sv04-258.
 - **Taunie:** there is no TCG card of her. Her skill art is a picture the user supplied (2026-12-20): her brushing her hair, cut square from x 0, y 50, 380 px wide of the 380×496 original. It is not in `CROPS`. Her portrait looks like fan art (it has an "NG" watermark). Ask the user before replacing it.
+- **Elesa:** her portrait is cut from a picture of the card Elesa's Sparkle (Crown Zenith 147/159) that the user supplied (2026-12-20), from x 88, y 213, 560×350 px of the 736×1024 original. Her skill art is cut from another printing the user supplied, Fusion Strike 260/264, from x 122, y 145, 350 px square. Neither is in `CROPS`.
 - Art made before 2026-12-19 was cut by hand and is not in `CROPS`.

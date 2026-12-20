@@ -35,7 +35,7 @@ export const CROPS: Crop[] = [
   ['skills', 'mela', 'sv08.5-140', 40, 110, 420, 490], // Starfire
   ['skills', 'lana', 'sv06-219', 110, 160, 440, 490], // Lana's Aid: the card of the same name
   ['skills', 'gardenia', 'svp-123', 140, 100, 440, 400], // Solar Power: Teal Mask Ogerpon
-  ['skills', 'iono', 'sv09-163', 170, 100, 510, 440], // Volt Switch: Iono's Kilowattrel
+  ['skills', 'iono', 'sv09-183', 65, 158, 348, 441], // Electric Streamer: Iono's Bellibolt ex, whose Ability has that name (user)
   ['skills', 'bea', 'swsh4-147', 140, 117, 450, 427], // Crossroads
   ['skills', 'agatha', 'swsh6-129', 120, 117, 430, 427], // Unnatural Selection
   ['skills', 'dawn', 'me02-129', 70, 110, 480, 520], // Grand Festival
