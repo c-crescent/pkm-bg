@@ -1683,8 +1683,8 @@
    "Grass"
   ],
   "atk": 3,
-  "hp": 2,
-  "text": "Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game.",
+  "hp": 4,
+  "text": "Rest: every 2 turns, get a random Grass Pokémon.",
   "dex": 556,
   "legendary": false,
   "section": "Grass",
@@ -1746,8 +1746,8 @@
    "Grass"
   ],
   "atk": 4,
-  "hp": 1,
-  "text": "Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game.",
+  "hp": 5,
+  "text": "Activate (₽1): gain the stats of the next Pokémon you buy this turn.",
   "dex": 357,
   "legendary": false,
   "section": "Grass",

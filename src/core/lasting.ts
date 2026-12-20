@@ -27,7 +27,6 @@ export function lastingEffects(p: Player, uses = false): Lasting[] {
   for (const [k, { types, b }] of blocks) stat(`block-${k}`, `${types.join('/')} in Mart`, b, v => `${types.join(' and ')} Pokémon in the Mart have ${v} (Pokéblock).`, types);
   stat('type-Dark', 'Dark', p.darkBuff, v => `Your Dark Pokémon have ${v}, wherever they are.`, ['Dark']);
   for (const [t, b] of Object.entries(p.typeBuff) as [PType, [number, number]][]) stat(`type-${t}`, t, b, v => `Your ${t} Pokémon have ${v}, wherever they are.`, [t]);
-  stat('grassFx', 'Grass effects', p.grassFx, v => `Your Grass Pokémon's effects that give stats give an extra ${v}.`, ['Grass']);
   for (const [name, b] of Object.entries(p.cardBuff)) stat(`card-${name}`, name, b, v => `Your ${name} have ${v}, wherever they are.`);
   const { ballers = 0, deepBlues = 0, skillMoney = 0, used = 0 } = p.counters;
   if (ballers) out.push({ key: 'ballers', name: 'Deerling, Sawsbuck', value: `+${ballers}`, text: `The Runaway of your Deerling and Sawsbuck gives ${ballers} more of each stat it gives.` });

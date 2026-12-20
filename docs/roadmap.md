@@ -22,9 +22,10 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.5.0 released)
+## Where we are (0.5.1 released)
 
-- Released (0.5.0): 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Electric) plus Normal, 170 Mart cards and 4 tokens, 66 Mart items, 27 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Released (0.5.1, on top of 0.5.0's Electric): 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Electric) plus Normal, 170 Mart cards and 4 tokens, 66 Mart items, 27 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Also in 0.5.1: the Build Planner, a "View board" switch over choices, an endless mode that grows the rivals by 1.5x a turn, and Maractus and Tropius remade.
 - Next: Bug (0.6).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 

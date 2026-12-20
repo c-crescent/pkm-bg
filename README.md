@@ -1,6 +1,6 @@
 # Pokémon Auto Battler (fan-made prototype)
 
-A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.5.0, which adds Electric: 7 types plus Normal, 170 Pokémon, 66 items and 27 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.5.1 (0.5.0 added Electric): 7 types plus Normal, 170 Pokémon, 66 items and 27 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
 
 ## Run it
 

@@ -38,6 +38,8 @@ export const RULES = {
   boardSize: 7,
   handSize: 10,
   goldCap: 12,
+  /** Endless mode: what the stats of a rival's field are multiplied by at the end of every turn (rounded down). */
+  endlessScale: 1.5,
   /** Grass Pokémon Erika buys for each Sunkern. */
   /** Erika: Grass Pokémon played per badge discount, and the discount (BG Avalanche: 3 Elementals, 3 Gold). */
   overgrowthGrass: 3,

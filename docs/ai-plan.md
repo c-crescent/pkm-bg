@@ -81,7 +81,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 ### Grass (2026-12-18)
 
-On every Grass board, the AI plays Maractus for its Debut, sells it and buys another: each one adds +2 Atk to every Grass stat effect for the rest of the game. Tropius's Aftermath adds +2 HP the same way (Ditto doubles it, Drampa doubles Maractus). Both count for any stat effect from a Grass Pokémon, Mart buffs from Grass cards included, and not for items or non-Grass cards.
+Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turns), like any body. Tropius's Activate (₽1) is used before a buy that leaves ₽1 spare, so it gains the stats of that Pokémon; it is never used after the buying is done.
 
 **Bucks**
 - **Take it only when the AI finds at least 3 Deerling in the early game.** It probably isn't viable until Flying and Steel bring early Stalwart; in the MVP the only early Stalwart is Type: Null.

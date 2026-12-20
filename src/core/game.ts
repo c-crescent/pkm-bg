@@ -80,7 +80,7 @@ export class Game {
         id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
-        shopBuff: [0, 0], martBuff: [0, 0], grassFx: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
+        shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
         lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
@@ -462,7 +462,7 @@ export class Game {
     if (!this.checkOver()) {
       if (this.opts.maxTurns && this.turn >= this.opts.maxTurns) this.finish();
       else {
-        if (this.endless) this.endless.rounds++;
+        if (this.endless) { this.endless.rounds++; this.endlessGrow(); }
         this.startTurn();
       }
     }
@@ -488,6 +488,17 @@ export class Game {
 
   /** The extra money the champion's rivals get this turn: ₽1 on the first turn of endless mode, and 1 more every turn. */
   endlessGold(p: Player): number { return this.endless && p.rival ? this.endless.rounds + 1 : 0; }
+
+  /** End of every endless turn: the Pokémon on the field of each rival grow by `RULES.endlessScale`, rounded down. */
+  private endlessGrow() {
+    for (const p of this.players.filter(x => x.rival && x.alive)) {
+      for (const u of p.board) {
+        this.endTemp(u); // The turn is over, so this turn's stats don't get multiplied.
+        u.atk = Math.floor(u.atk * RULES.endlessScale);
+        u.hp = Math.floor(u.hp * RULES.endlessScale);
+      }
+    }
+  }
 
   /** Back with the field and bench they went out with. */
   private revive(p: Player) {
@@ -624,7 +635,7 @@ export class Game {
   side(p: Player): CombatSide {
     return {
       units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus],
-      darkBuff: [...p.darkBuff], grassFx: [...p.grassFx], cardBuff: { ...p.cardBuff }, counters: p.counters, turn: p.turn, name: p.name,
+      darkBuff: [...p.darkBuff], cardBuff: { ...p.cardBuff }, counters: p.counters, turn: p.turn, name: p.name,
       prank: p.prank.map(x => ({ ...x })),
       ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
     };
@@ -637,7 +648,6 @@ export class Game {
       darkBuff: (a, h) => this.applyDarkBuff(p, a, h),
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },
       itemBonus: (a, h) => { p.itemBonus = [p.itemBonus[0] + a, p.itemBonus[1] + h]; },
-      grassFx: (a, h) => { p.grassFx = [p.grassFx[0] + a, p.grassFx[1] + h]; },
       martBuff: (a, h) => this.martBuff(p, a, h),
       cardBuff: (n, a, h) => this.applyCardBuff(p, n, a, h),
       addItem: n => { this.addToHand(p, { kind: 'item', item: n, id: this.newId() }); },
@@ -865,12 +875,13 @@ export class Game {
     p.shop[i] = null;
     if (recoil) { this.recoil(p, cost); if (!p.alive) { this.pool[s.card]++; return ok; } } else this.spend(p, cost);
     // What was used on it in the Mart comes with it.
-    this.addToHand(p, { kind: 'unit', unit: this.slotUnit(s) });
+    const bought = this.slotUnit(s);
+    this.addToHand(p, { kind: 'unit', unit: bought });
     p.stats.pokemonBought++;
     p.turn.boughtPokemon = (p.turn.boughtPokemon ?? 0) + 1;
     this.log(p, `Bought ${s.card}`);
     if (p.skill === 'Skyla' && isType(s.card, 'Flying')) { this.passive(p, 'Skyla'); this.gainGold(p, 1); this.log(p, 'Skyliner: gained ₽1'); }
-    this.emit(p, { type: 'buy', what: 'pokemon' });
+    this.emit(p, { type: 'buy', what: 'pokemon', atk: bought.atk, hp: bought.hp });
     this.solarBuy(p);
     this.checkEvolutions(p);
     return ok;
@@ -2242,9 +2253,6 @@ export class Game {
   ctx(p: Player, self: Unit, m: number): Ctx {
     const g = this;
     const list = (u: FxUnit | FxUnit[] | undefined) => (u === undefined ? [] : Array.isArray(u) ? u : [u]) as Unit[];
-    // Maractus and Tropius: a Grass Pokémon's stat effects give extra stats.
-    const grass = !!self.card && isType(self.card, 'Grass');
-    const extraStats = (atk: number, hp: number): [number, number] => (grass && (atk > 0 || hp > 0) ? [atk + p.grassFx[0], hp + p.grassFx[1]] : [atk, hp]);
     const c: Ctx = {
       mode: 'recruit', self, m, rng: g.rng,
       friends: f => p.board.filter(u => !f || f(u)),
@@ -2252,7 +2260,7 @@ export class Game {
       enemies: () => [],
       is: (u, ...types) => isType(u.card, ...types),
       has: (u, kw) => !!(u as Unit).kw && unitKeywords(u as Unit).includes(kw),
-      buff: (u, a, h) => { const [x, y] = extraStats(a, h); for (const t of list(u)) g.buffUnit(p, t, x, y); },
+      buff: (u, a, h) => { for (const t of list(u)) g.buffUnit(p, t, a, h); },
       buffPerm: (u, a, h) => { for (const t of list(u)) g.buffUnit(p, t, a, h); },
       tempBuff: (u, a, h, kw = []) => {
         for (const t of list(u)) {
@@ -2281,7 +2289,7 @@ export class Game {
       goldNow: n => g.gainGold(p, n),
       goldNext: n => g.bankGold(p, n),
       maxGold: n => { p.maxGoldBonus += n; },
-      shopBuff: (a, h) => { const [x, y] = extraStats(a, h); g.shopBuff(p, x, y); },
+      shopBuff: (a, h) => g.shopBuff(p, a, h),
       martBuff: (a, h) => g.martBuff(p, a, h),
       buffShop: (types, a, h) => g.buffShop(p, types, a, h),
       raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, self.card); },
@@ -2289,7 +2297,6 @@ export class Game {
       darkBuff: (a, h) => g.applyDarkBuff(p, a, h),
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },
       itemBonus: (a, h) => { p.itemBonus = [p.itemBonus[0] + a, p.itemBonus[1] + h]; },
-      grassFx: (a, h) => { p.grassFx = [p.grassFx[0] + a, p.grassFx[1] + h]; },
       armor: n => { p.armor += n; },
       counter: (key, d = 0) => {
         if (key.startsWith('turn:')) { const k = key.slice(5); p.turn[k] = (p.turn[k] ?? 0) + d; return p.turn[k]; }

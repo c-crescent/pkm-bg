@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.5.0, released 2026-12-20.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying and Electric, 170 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.5.1, released 2026-12-20.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying and Electric, 170 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -233,10 +233,10 @@ The game's names for Battlegrounds mechanics:
 | 2 | Sunflora | 3/3 | Runaway: get a Sunkern. | Sellemental (T2) |
 | 3 | Ivysaur | 4/4 | After you sell a Grass Pokémon, gain +4/+4. | Meteorite Crasher (T3) |
 | 3 | Ferroseed | 5/6 | Magnet Pull. Can merge onto Steel and Grass Pokémon. | Technical Element (T3) |
-| 3 | Maractus | 3/2 | Debut: your Grass Pokémon's effects that give stats give an extra +2 Atk for the rest of the game. | Sand Swirler (T3) |
+| 3 | Maractus | 3/4 | Rest: every 2 turns, get a random Grass Pokémon. | Bountiful Bedrock (T3, legacy), user 2026-12-20 |
 | 3 | Kartana | 6/3 | Moxie: deal the excess damage to an adjacent enemy. | Wildfire Elemental (T3) |
 | 4 | Sawsbuck | 6/6 | Runaway: give your Pokémon +2/+2. Improve your future Deerling and Sawsbuck. | Air Baller (T4) |
-| 4 | Tropius | 4/1 | Aftermath: your Grass Pokémon's effects that give stats give an extra +2 HP for the rest of the game. | Glowing Cinder (T4) |
+| 4 | Tropius | 4/5 | Activate (₽1): gain the stats of the next Pokémon you buy this turn. | Living Prison (T4, legacy), user 2026-12-20 |
 | 4 | Petilil | 4/5 | Debut: your next 2 rerolls are free. | Refreshing Anomaly (T4) |
 | 4 | Comfey | 2/2 | Debut: get a random Grass Pokémon. | Tavern Tempest (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Fire's list too |

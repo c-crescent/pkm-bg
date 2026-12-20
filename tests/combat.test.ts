@@ -14,7 +14,7 @@ const punch = (atk = 50, hp = 100) => blank(atk, hp);
 const texts = (c: Combat) => c.frames.map(f => f.text);
 const count = (c: Combat, t: string) => texts(c).filter(x => x.includes(t)).length;
 const owner = (o: Partial<Owner> = {}): Owner => ({
-  hand: () => [], gems() {}, darkBuff() {}, gemBonus() {}, itemBonus() {}, grassFx() {}, martBuff() {}, cardBuff() {},
+  hand: () => [], gems() {}, darkBuff() {}, gemBonus() {}, itemBonus() {}, martBuff() {}, cardBuff() {},
   addItem() {}, addCard() {}, addMove() {}, randomItem() {}, randomPokemon: () => undefined, lobby: () => [], ...o,
 });
 

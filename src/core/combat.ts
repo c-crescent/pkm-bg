@@ -17,7 +17,6 @@ export interface Owner {
   darkBuff(atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
   itemBonus(atk: number, hp: number): void;
-  grassFx(atk: number, hp: number): void;
   martBuff(atk: number, hp: number): void;
   cardBuff(name: string, atk: number, hp: number): void;
   addItem(name: string): void;
@@ -37,8 +36,6 @@ export interface CombatSide {
   name: string;
   /** What Dark tokens summoned in this fight start with. */
   darkBuff?: [number, number];
-  /** Extra stats from Grass stat effects (Maractus, Tropius). */
-  grassFx?: [number, number];
   /** What summoned Pokémon of one card start with (Alolan Rattata). */
   cardBuff?: Record<string, [number, number]>;
   /** The player's game-long and this turn's counters, only read here. */
@@ -547,7 +544,6 @@ export class Combat {
     const side = self.side;
     const owner = this.sides[side].owner;
     const list = (u: FxUnit | FxUnit[] | undefined) => (u === undefined ? [] : Array.isArray(u) ? u : [u]) as CUnit[];
-    const grass = isType(self.card, 'Grass');
     const c: Ctx = {
       mode: 'combat', self, m, rng: cb.rng,
       friends: f => cb.living(side).filter(u => !f || f(u)),
@@ -555,10 +551,7 @@ export class Combat {
       enemies: f => cb.living((1 - side) as 0 | 1).filter(u => !f || f(u)),
       is: (u, ...types: PType[]) => isType(u.card, ...types),
       has: (u, kw) => (u as CUnit).kw.has(kw) || (kw === 'revive' && (u as CUnit).revived),
-      buff: (u, atk, hp) => {
-        const g = grass && (atk > 0 || hp > 0) ? cb.sides[side].grassFx ?? [0, 0] : [0, 0];
-        for (const x of list(u)) cb.buff(x, atk + g[0], hp + g[1]);
-      },
+      buff: (u, atk, hp) => { for (const x of list(u)) cb.buff(x, atk, hp); },
       buffPerm: (u, atk, hp) => { for (const x of list(u)) cb.buffPerm(x, atk, hp); },
       tempBuff: (u, atk, hp, kw = []) => { for (const x of list(u)) { cb.buff(x, atk, hp); for (const k of kw) c.give(x, k); } },
       give: (u, kw) => {
@@ -604,7 +597,6 @@ export class Combat {
       },
       gemBonus: (a, h) => { owner?.gemBonus(a, h); cb.sides[side].gemBonus = [cb.sides[side].gemBonus[0] + a, cb.sides[side].gemBonus[1] + h]; },
       itemBonus: (a, h) => owner?.itemBonus(a, h),
-      grassFx: (a, h) => { owner?.grassFx(a, h); const g = cb.sides[side].grassFx ?? [0, 0]; cb.sides[side].grassFx = [g[0] + a, g[1] + h]; },
       armor: () => {},
       counter: (key, d = 0) => {
         const turn = key.startsWith('turn:'), store = turn ? cb.sides[side].turn : cb.sides[side].counters, k = turn ? key.slice(5) : key;

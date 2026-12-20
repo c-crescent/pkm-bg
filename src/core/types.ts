@@ -204,8 +204,6 @@ export interface Player {
   shopBuff: [number, number];
   /** What every Pokémon in the Mart has for the rest of the game (Honey, Oricorio). */
   martBuff: [number, number];
-  /** Extra stats your Grass Pokémon's stat effects give (Maractus, Tropius). */
-  grassFx: [number, number];
   /** Pokémon of one card that have +X/+Y wherever they are (Alolan Rattata). */
   cardBuff: Record<string, [number, number]>;
   /** Dark Pokémon have +X/+Y wherever they are: board, hand, shop and combat tokens. */

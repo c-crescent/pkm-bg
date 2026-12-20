@@ -1,11 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.5.1 (2026-12-20)
 
 ### Added
 - A Build Planner in the Pokédex, on the title screen and in a game. Click a Pokémon to mark it (on a touch screen, tap it and press "Mark for build"), up to 7, and save up to 20 builds in your browser. You can duplicate and delete builds, and export or import one at a time as a code or a file.
 - The cards of the build you select glow in the Mart and wear a gold ribbon. A chip next to the Mart's name says how many are there, and switches to another build.
 - A "View board" switch over every Discover, Choose One and triple choice. Turned on, it puts the choice aside so you can read your field, your bench, the Mart and the Pokédex before you decide. Nothing can be bought, played or sold meanwhile, and the turn timer keeps running. Turning it off, or Esc, brings the choice back.
+
+### Changed
+- Endless mode: at the end of every turn, the stats of every Pokémon on the field of the two rivals are multiplied by 1.5 (rounded down). Stats that last only for the turn are left out, and so are their bench and your own field.
+- Maractus is now Bountiful Bedrock (3/4): at the end of every 2nd turn, get a random Grass Pokémon (2 when Shiny). Its card says how many turns are left.
+- Tropius is now Living Prison (4/5): Activate (₽1) to gain the stats of the next Pokémon you buy this turn (double when Shiny). The other players Activate it before a buy they can still afford.
+- Grass has no more effects that make other Grass effects give extra stats; Maractus and Tropius were the only two.
 
 ### Fixed
 - The R and F keys no longer reroll or freeze the Mart while a choice is open.

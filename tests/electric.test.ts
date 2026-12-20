@@ -123,7 +123,7 @@ describe('Electric in combat: the hand', () => {
   });
   it('Pikachu, Morpeko and Yamper give their items from combat, to the owner', () => {
     const got: string[] = [], items: [number, boolean | undefined, number | undefined][] = [];
-    const owner = { hand: () => [], gems() {}, darkBuff() {}, gemBonus() {}, itemBonus() {}, grassFx() {}, martBuff() {}, cardBuff() {}, addItem: (n: string) => { got.push(n); }, addCard() {}, addMove() {}, randomItem: (n: number, s?: boolean, b?: number) => { items.push([n, s, b]); }, randomPokemon: () => undefined, lobby: () => [] };
+    const owner = { hand: () => [], gems() {}, darkBuff() {}, gemBonus() {}, itemBonus() {}, martBuff() {}, cardBuff() {}, addItem: (n: string) => { got.push(n); }, addCard() {}, addMove() {}, randomItem: (n: number, s?: boolean, b?: number) => { items.push([n, s, b]); }, randomPokemon: () => undefined, lobby: () => [] };
     const c = fight([unit('Pikachu', { hp: 1 }), unit('Morpeko', { hp: 1 }), unit('Yamper', { hp: 1 })], [blank(50, 500)], { owner });
     c.run();
     expect(got.sort()).toEqual(['Big Malasada', 'Cell Battery']);

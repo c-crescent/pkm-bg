@@ -1,6 +1,6 @@
-# Build Planner (0.6)
+# Build Planner (0.5.1)
 
-> Designed with the user and **built on 2026-12-20**, for 0.6. Rules and storage: `src/ui/builds.ts` (tests: `tests/builds.test.ts`). UI: the "build planner" section of `src/ui/main.ts` and of `src/ui/style.css`. No save compatibility between versions is needed (user), so the storage format can change freely.
+> Designed with the user and **built on 2026-12-20**, for 0.5.1. Rules and storage: `src/ui/builds.ts` (tests: `tests/builds.test.ts`). UI: the "build planner" section of `src/ui/main.ts` and of `src/ui/style.css`. No save compatibility between versions is needed (user), so the storage format can change freely.
 
 ## What it is
 

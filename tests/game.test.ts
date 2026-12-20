@@ -549,12 +549,46 @@ describe('Grass', () => {
     expect(p.shop.map(s => s && [s.atk, s.hp])).toEqual([[1, 1], [0, 0]]);
     expect(p.shopBuff).toEqual([1, 1]);
   });
-  it('Maractus gives Grass stat effects +2 Atk', () => {
+  it('Maractus (Bountiful Bedrock) gets a random Grass Pokémon at the end of every 2nd turn, 2 when Shiny', () => {
     const { g, p } = newGame();
-    give(g, p, 'Maractus'); playNamed(g, p, 'Maractus');
-    const b = put(g, p, 'Bulbasaur');
-    give(g, p, 'Sunkern'); playNamed(g, p, 'Sunkern');
-    expect(stats(b)).toEqual([3 + 2, 3 + 1]);
+    const m = put(g, p, 'Maractus');
+    expect(stats(m)).toEqual([3, 4]);
+    // Cards taken from the pool (three of one would evolve, so the hand can't be counted).
+    const taken = (() => { const n0 = () => Object.values(g.pool).reduce((a, b) => a + b, 0); const start = n0(); return () => start - n0(); })();
+    g.runTrigger(p, m, 'rest');
+    expect(taken()).toBe(0);
+    g.runTrigger(p, m, 'rest');
+    expect(taken()).toBe(1);
+    g.runTrigger(p, m, 'rest');
+    expect(taken()).toBe(1);
+    use(g, p, 'Shiny Charm', m);
+    g.runTrigger(p, p.board[0], 'rest');
+    expect(taken()).toBe(3);
+  });
+  it('Tropius (Living Prison) Activates for ₽1 and gains the stats of the next Pokémon bought this turn, double when Shiny', () => {
+    const { g, p } = newGame();
+    const t = put(g, p, 'Tropius');
+    expect(stats(t)).toEqual([4, 5]);
+    p.gold = 30; p.hand = [];
+    p.shop = [{ card: 'Bulbasaur', atk: 1, hp: 2, frozen: false, id: 7000 }, { card: 'Bulbasaur', atk: 0, hp: 0, frozen: false, id: 7001 }];
+    expect(g.buy(0, 0).ok).toBe(true); // Not armed yet: nothing.
+    expect(stats(t)).toEqual([4, 5]);
+    p.shop = [{ card: 'Bulbasaur', atk: 1, hp: 2, frozen: false, id: 7002 }, { card: 'Bulbasaur', atk: 0, hp: 0, frozen: false, id: 7003 }];
+    const gold = p.gold;
+    expect(g.activate(0, t.uid).ok).toBe(true);
+    expect(g.activate(0, t.uid).ok).toBe(false);
+    expect(p.gold).toBe(gold - 1);
+    expect(g.buy(0, 0).ok).toBe(true);
+    expect(stats(t)).toEqual([4 + 3 + 1, 5 + 3 + 2]); // Bulbasaur 3/3, with the Mart's +1/+2.
+    expect(g.buy(0, 1).ok).toBe(true); // Only the next one.
+    expect(stats(t)).toEqual([8, 10]);
+    // Shiny: it Activates again, and doubles.
+    use(g, p, 'Shiny Charm', t);
+    const [a, h] = stats(t);
+    p.shop = [{ card: 'Bulbasaur', atk: 0, hp: 0, frozen: false, id: 7004 }];
+    expect(g.activate(0, t.uid).ok).toBe(true);
+    expect(g.buy(0, 0).ok).toBe(true);
+    expect(stats(t)).toEqual([a + 6, h + 6]);
   });
   it('the Ballers improve each time one is sold', () => {
     const { g, p } = newGame();
@@ -997,6 +1031,25 @@ describe('the computer player', () => {
     p.skill = 'Agatha'; p.badge = 6; p.gold = 1;
     aiTurn(g, p);
     expect(p.board.map(u => u.card)).toEqual(['Alolan Rattata']);
+  });
+  it('endless mode: at the end of every turn the rivals\' fields grow by 1.5x, rounded down', () => {
+    const { g, p } = newGame();
+    const [, a, b, ...rest] = g.players;
+    p.board = [g.newUnit('Sunkern', { bonus: [500, 500] })];
+    p.hp = 17; p.armor = 0;
+    for (const q of rest) g.recoil(q, 99);
+    for (const q of [a, b]) { q.board = []; q.hp = 1; q.armor = 0; }
+    for (let i = 0; i < 6 && g.phase !== 'over'; i++) g.endTurn();
+    expect(g.keepGoing(0).ok).toBe(true);
+    const mine = p.board[0], theirs = a.board[0] ?? g.newUnit('Sunkern');
+    a.board = [theirs]; b.board = [];
+    theirs.atk = 200; theirs.hp = 200;
+    const [pa, ph] = [mine.atk, mine.hp];
+    const seen: number[] = [];
+    for (let i = 0; i < 4; i++) { g.endTurn(); seen.push(theirs.atk); expect(theirs.hp).toBe(theirs.atk); }
+    expect(seen.slice(0, 3)).toEqual([300, 450, 675]);
+    expect(seen[3]).toBe(1012);
+    expect([mine.atk, mine.hp]).toEqual([pa, ph]); // The champion's own field stays as it is.
   });
   it('endless mode: the champion keeps going, and #2 and #3 come back, with more ₽ every turn', () => {
     const { g, p } = newGame();

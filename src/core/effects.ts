@@ -19,8 +19,8 @@ export type GameEvent =
   | { type: 'play'; unit: FxUnit }
   /** A card left the hand for its effect: a Pokémon (`uid`), a Mart item, a Gem, a TM or a Present. `badge` is its own (Gems and TMs have 0). */
   | { type: 'played'; badge: number; uid?: number }
-  /** A Pokémon or an item was bought. */
-  | { type: 'buy'; what: 'pokemon' | 'item' }
+  /** A Pokémon or an item was bought. A Pokémon comes with the Atk and HP it had in the Mart. */
+  | { type: 'buy'; what: 'pokemon' | 'item'; atk?: number; hp?: number }
   /** ₽ spent on anything. */
   | { type: 'spend'; amount: number }
   /** ₽ gained: from an effect, a sale, or "₽ next turn" as it arrives (once per source). A turn's own ₽ isn't a gain. */
@@ -105,8 +105,6 @@ export interface Ctx {
   darkBuff(atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
   itemBonus(atk: number, hp: number): void;
-  /** Extra stats from your Grass Pokémon's stat effects. */
-  grassFx(atk: number, hp: number): void;
   armor(n: number): void;
   /** Reads or raises a counter; `turn:` ones reset each turn. */
   counter(key: string, delta?: number): number;
@@ -481,10 +479,25 @@ export const CARD_FX: Record<string, CardFx> = {
   Sunflora: { runaway: getCard('Sunkern') },
   Ivysaur: { on: { sell: (c, ev) => { if (c.is(ev.unit, 'Grass')) c.buff(c.self, 4 * c.m, 4 * c.m); } } },
   Ferroseed: { magnet: ['Steel', 'Grass'] },
-  Maractus: { debut: c => c.grassFx(2 * c.m, 0) },
+  Maractus: {
+    rest: c => { if (c.progress(c.self, 'turns', 1) % 2 === 0) times(c.m, () => c.randomPokemon('Grass')); },
+    now: (_c, prog) => `${2 - (prog('turns') % 2)} turn${prog('turns') % 2 ? '' : 's'} left!`,
+  },
   Kartana: { moxie: c => { const { n, near } = c.excess(); if (n > 0) c.hurt(c.random(near), n); } },
   Sawsbuck: baller(2, 2),
-  Tropius: { aftermath: c => c.grassFx(0, 2 * c.m) },
+  Tropius: {
+    activateCost: 1,
+    // Arms it for this turn (again on a Shiny's second Activate, but never twice over); the next Pokémon bought sets it off.
+    activate: c => { const k = `turn:prison${c.self.uid}`; c.counter(k, 1 - c.counter(k)); },
+    on: {
+      buy: (c, ev) => {
+        const k = `turn:prison${c.self.uid}`;
+        if (ev.what !== 'pokemon' || !c.counter(k)) return;
+        c.counter(k, -1);
+        c.buff(c.self, (ev.atk ?? 0) * c.m, (ev.hp ?? 0) * c.m);
+      },
+    },
+  },
   Petilil: { debut: c => { c.counter('freeRerolls', 2 * c.m); } },
   Comfey: { debut: c => times(c.m, () => c.randomPokemon('Grass')) },
   Lilligant: { on: { itemUsed: c => c.shopBuff(3 * c.m, 3 * c.m) } },

@@ -1,6 +1,8 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
-> 2026-12-20 · **The Build Planner is built** (0.6, unreleased; [docs/build-planner.md](docs/build-planner.md)): mark up to 7 Pokémon in the Pokédex, 20 saved builds, export and import one at a time, and the selected build's cards glow in the Mart, with a chip there to switch builds. `src/ui/builds.ts` has the rules and storage; the UI is a section of `src/ui/main.ts`. Checked in headless Chromium with a mouse and as a landscape phone; not yet playtested by the user. **Next: the Bug type** ([docs/roadmap.md](docs/roadmap.md)).
+> 2026-12-20 · **0.5.1 is released.** Endless mode multiplies the rivals' fields by 1.5 at the end of every turn (`Game.endlessGrow`, `RULES.endlessScale`, rounded down). Maractus is Bountiful Bedrock (Rest every 2 turns, a random Grass Pokémon) and Tropius is Living Prison (Activate ₽1, the next Pokémon bought lends its stats; the `buy` event now carries `atk` and `hp`). The `grassFx` mechanic is gone. 429 tests pass, 2 skipped. **Next: 0.6, Bug.**
+>
+> 2026-12-20 · **The Build Planner is built** (0.5.1; [docs/build-planner.md](docs/build-planner.md)): mark up to 7 Pokémon in the Pokédex, 20 saved builds, export and import one at a time, and the selected build's cards glow in the Mart, with a chip there to switch builds. `src/ui/builds.ts` has the rules and storage; the UI is a section of `src/ui/main.ts`. Checked in headless Chromium with a mouse and as a landscape phone; not yet playtested by the user. **Next: the Bug type** ([docs/roadmap.md](docs/roadmap.md)).
 >
 > 2026-12-20 · **Since 0.5.0 (unreleased):** a "View board" switch over every Discover, Choose One and triple choice, and R and F do nothing while a choice is open (`eb4dd0f`, CHANGELOG). With the planner's, 427 tests pass, 2 skipped.
 >
@@ -94,7 +96,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
-0. **0.6: the Bug type** ([docs/roadmap.md](docs/roadmap.md)). The Build Planner, also 0.6, is built.
+0. **0.6: the Bug type** ([docs/roadmap.md](docs/roadmap.md)). The Build Planner is built (0.5.1).
 1. ~~Open item questions~~ answered 2026-12-18: Itemfinder fills all current Mart slots, Rare Candy goes up exactly one badge (Badge 6 becomes another Badge 6), Ability Capsule offers any lobby skill that isn't start-of-game.
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.

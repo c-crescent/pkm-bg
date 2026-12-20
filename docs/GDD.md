@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.5.0, released 2026-12-20.
+> **Status:** current as of 0.5.1, released 2026-12-20.
 > **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
@@ -377,6 +377,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 ### Endless mode (user, 2026-12-19)
 
 - The champion can **keep going** from the ending popup. #2 and #3 come back **at 1 HP and take no more damage**, from fights or Recoil, so they never go out again. They return with the field and bench they went out with, and get **extra ₽ that grows every turn**: +₽1 on the first turn, then +₽2, +₽3, and so on, with no limit.
+- **The rivals' fields grow:** at the end of every endless turn, the stats of every Pokémon on a rival's field are multiplied by **1.5**, rounded down (user, 2026-12-20). Stats that only last the turn don't count. The bench and the champion's own field don't grow.
 - The champion keeps their HP and never heals. The run ends when it reaches 0.
 - The champion always fights a rival, taking turns between the two. The other rival fights the ghost.
 - The **score** is the number of rounds survived. It shows in a second ending popup and isn't saved.

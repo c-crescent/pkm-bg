@@ -184,8 +184,6 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if ((u.shiny && !alwaysShiny(u.card)) || c.special) s += 6;
   for (const t of c.types) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
   if (!g) return s;
-  // Grass: Maractus has done its work once played; sell it and buy another.
-  if (u.card === 'Maractus' && p.board.includes(u) && planOf(g, p)?.build.type === 'Grass') return s - 12;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   s += counterValue(g, p, u.card) + dancerValue(g, p, u.card);
@@ -370,7 +368,6 @@ function cycleValue(g: Game, p: Player, name: string): number {
   const lean = !!top && (top.done || top.progress >= 0.5);
   let v = 0;
   if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Drampa') ? 1.6 : 1);
-  if (name === 'Maractus' && top?.build.type === 'Grass') v += 6;
   if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
   if (lean && ((top.build.id === 'suicune' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
@@ -383,7 +380,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
 function cycles(g: Game, p: Player, u: Unit): boolean {
   if (u.shiny || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
-  const build = cycleFodder(g, p, u) || u.card === 'Maractus';
+  const build = cycleFodder(g, p, u);
   if (!build && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
   const top = planOf(g, p);
   if (!build && top && coreCards(top.build).has(u.card)) return false;
@@ -995,6 +992,11 @@ export function aiTurn(g: Game, p: Player) {
     };
     // Cycle cards aren't bought for the slot: that measured worse (3.59 against 3.47, ai-duel seeds 1–100).
     const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
+    if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
+      const prison = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);
+      if (prison && g.activate(p.id, prison.uid).ok) continue;
+    }
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
@@ -1004,7 +1006,7 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Briar' && briarBet(g, p)) continue;
     if (p.skill === 'Agatha' && g.skillInfo(p).usable) { const f = agathaFodder(g, p); if (f && g.useSkill(p.id, f.uid).ok) { if (!p.alive) return; continue; } }
     // Activate: Corvisquire's ₽1 now is ₽2 next turn.
-    const ready = p.board.find(u => !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
+    const ready = p.board.find(u => u.card !== 'Tropius' && !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
     if (ready && g.activate(p.id, ready.uid).ok) continue;
     // Gwynn trades a Mart with nothing left to buy for items, while there is ₽ to spend on them.
     if (p.skill === 'Gwynn' && p.gold > 0 && g.skillInfo(p).usable && g.useSkill(p.id).ok) continue;
