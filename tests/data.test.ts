@@ -21,30 +21,32 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 170 Mart cards, 16/24/32/42/33/23 per badge', () => {
-    expect(roster.length).toBe(170);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([16, 24, 32, 42, 33, 23]);
+  it('has 192 Mart cards, 18/27/36/48/37/26 per badge', () => {
+    expect(roster.length).toBe(192);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([18, 27, 36, 48, 37, 26]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
       if (!c.from) continue;
-      expect(card(c.from).badge, `${c.name} above ${c.from}`).toBeLessThan(c.badge);
+      // A token (Badge 1) may triple into a Badge 1 card: Kricketot into Kricketune, Combee into Vespiquen.
+      if (card(c.from).token) expect(card(c.from).badge, `${c.name} from ${c.from}`).toBeLessThanOrEqual(c.badge);
+      else expect(card(c.from).badge, `${c.name} above ${c.from}`).toBeLessThan(c.badge);
       expect(c.method, c.name).toBe('triple');
     }
   });
   it('gives each evolving Pokémon at most one triple branch', () => {
     for (const c of roster) expect(c.evolutions.filter(e => e.method === 'triple').length, c.name).toBeLessThanOrEqual(1);
   });
-  it('has 11 legendaries or mythicals among the 23 Badge 6 cards', () => {
+  it('has 12 legendaries or mythicals among the 26 Badge 6 cards', () => {
     const b6 = roster.filter(c => c.badge === 6);
-    expect(b6.length).toBe(23);
-    expect(b6.filter(c => c.legendary).length).toBe(11);
+    expect(b6.length).toBe(26);
+    expect(b6.filter(c => c.legendary).length).toBe(12);
     // Raikou and Zeraora are legendary and mythical too, at Badge 4.
     expect(roster.filter(c => c.legendary && c.badge === 4).map(c => c.name).sort()).toContain('Raikou');
   });
   it('gates the Normal type-support cards on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark', 'Squawkabilly:Flying']);
+    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark', 'Squawkabilly:Flying']);
   });
   it('has no Psychic cards', () => {
     expect(CARDS.filter(c => c.types.includes('Psychic') && c.types[0] === 'Psychic')).toEqual([]);
@@ -60,9 +62,9 @@ describe('stats', () => {
       expect(c.hp, c.name).toBeGreaterThanOrEqual(prev.hp);
     }
   });
-  it('has 4 tokens, none of them in the Mart', () => {
-    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Greavard', 'Mienfoo', 'Sunkern', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(170);
+  it('has 8 tokens, none of them in the Mart', () => {
+    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Combee', 'Greavard', 'Kricketot', 'Mienfoo', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
+    expect(SHOP_CARDS.length).toBe(192);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
@@ -105,7 +107,7 @@ describe('cards', () => {
     expect(Object.keys(SHINY_TEXT).sort()).toEqual([...withText].sort());
     // Keywords only, TM cards (the TM has its own Shiny text), and effects with nothing that doubles.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
-    expect(same).toEqual(['Bouffalant', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
+    expect(same).toEqual(['Bouffalant', 'Combee', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
       'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Golduck', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
       'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });
@@ -137,11 +139,11 @@ describe('items (docs/items.md)', () => {
 });
 
 describe('trainers', () => {
-  it('has 28 trainers: 15 active, 10 passive, 3 start-of-game', () => {
+  it('has 33 trainers: 16 active, 14 passive, 3 start-of-game', () => {
     expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Mela', 'Nessa', 'Lana', 'Erika', 'Gardenia', 'Sabrina', 'Maylene', 'Bea', 'Karen', 'Agatha', 'Skyla', 'Kahili', 'Elesa', 'Iono',
-      'Nemona', 'Cynthia', 'Dawn', 'Taunie', 'Briar', 'Sada', 'Gloria', 'Zinnia', 'Lusamine', 'Sonia', 'Ariana', 'Rosa', 'Gwynn']);
-    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(15);
-    expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(10);
+      'Viola', 'Katy', 'Nemona', 'Cynthia', 'Dawn', 'Taunie', 'Briar', 'Sada', 'Gloria', 'Zinnia', 'Lusamine', 'Sonia', 'Ariana', 'Rosa', 'Gwynn', 'Emma', 'Roxie', 'Canari']);
+    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(16);
+    expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(14);
     expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(3);
   });
 });

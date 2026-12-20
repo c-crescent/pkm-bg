@@ -235,6 +235,9 @@ const PLANS: Record<string, Plan> = {
   handbuff: { field: ['Luxio', 'Xurkitree', 'Luxray', 'Pincurchin', 'Flaaffy', 'Electabuzz'], cycle: ['Raikou', 'Elekid'], items: ['Potion', 'Pearl'], on: 'Flaaffy' },
   debuts: { field: ['Raichu', 'Electivire', 'Mareep', 'Electabuzz', 'Pikachu'], cycle: ['Boltund', 'Elekid'], items: ['Potion'], on: 'Electivire' },
   apm: { field: ['Bellibolt', 'Ampharos', 'Electabuzz', 'Flaaffy', 'Pikachu'], cycle: ['Pichu', 'Tadbulb', 'Elekid', 'Yamper'], items: ['Potion', 'Pearl'], on: 'Ampharos' },
+  aftermath: { field: ['Vikavolt', 'Ninjask', 'Accelgor', 'Beedrill', 'Rabsca', 'Ditto'], cycle: ['Kricketune', 'Kakuna'], items: ['Potion'], on: 'Vikavolt' },
+  genesect: { field: ['Genesect', 'Rabsca', 'Golisopod', 'Heracross', 'Pheromosa'], cycle: ['Kricketune', 'Shelmet'], items: ['Potion', 'Potion', 'Pearl'], on: 'Genesect' },
+  swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Kricketune', 'Nincada'], items: ['Potion'], on: 'Golisopod' },
 };
 
 /** The card in this script for each of the build's core slots. */

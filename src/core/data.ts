@@ -62,6 +62,10 @@ export const RULES = {
   highwaySells: 5,
   /** Iono: the turn Electric Streamer opens (user). */
   streamerTurn: 4,
+  /** Roxie: ₽ gained for each badge earned (BG Everbloom: 2). */
+  rampingGold: 2,
+  /** Canari: badges' worth bought for each Present (BG Natural Balance: 20 Tiers). */
+  followerBadges: 20,
   /** Rosa: Encouragement works at the end of every this many turns (BG Upbeat Harmony: 3). */
   encourageTurns: 3,
   /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */
@@ -85,6 +89,6 @@ export const RULES = {
 
 export const NEUTRAL_TYPES: PType[] = ['Normal', 'Dragon'];
 /** The types a lobby draws from (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
-export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric'];
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug'];
 /** How many of them each lobby has, next to Normal. */
 export const LOBBY_TYPES = 5;

@@ -3,7 +3,7 @@
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
 import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
-import { CARD_FX, FEATHERS, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type TriggerKind } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import type { CombatResult, HandCard, ItemSlot, Keyword, PType, Pending, Player, ShopSlot, Unit } from './types';
@@ -219,6 +219,21 @@ export class Game {
     if (p.hand.length < RULES.handSize) this.passive(p, 'Gardenia');
     this.addCard(p, 'Ogerpon');
     this.log(p, 'Solar Power: got an Ogerpon');
+  }
+
+  /** Canari's Follower Reward: badges' worth bought toward the next Present. */
+  followerLeft(p: Player): number { return RULES.followerBadges - (p.counters.follower ?? 0) % RULES.followerBadges; }
+
+  /** Canari: the badges of what she buys add up; every RULES.followerBadges get her a Present. What goes past counts on. */
+  private followerBuy(p: Player, badge: number) {
+    if (p.skill !== 'Canari') return;
+    const had = p.counters.follower ?? 0;
+    p.counters.follower = had + badge;
+    const n = Math.floor(p.counters.follower / RULES.followerBadges) - Math.floor(had / RULES.followerBadges);
+    for (let i = 0; i < n; i++) {
+      this.passive(p, 'Canari');
+      if (this.givePresent(p, 'Canari')) this.log(p, 'Follower Reward: got a Present');
+    }
   }
 
   extraTimes(p: Player, kind: ExtraKind): number {
@@ -635,9 +650,10 @@ export class Game {
   side(p: Player): CombatSide {
     return {
       units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus],
-      darkBuff: [...p.darkBuff], cardBuff: { ...p.cardBuff }, counters: p.counters, turn: p.turn, name: p.name,
+      darkBuff: [...p.darkBuff], cardBuff: { ...p.cardBuff }, typeBuff: { ...p.typeBuff }, counters: p.counters, turn: p.turn, name: p.name,
       prank: p.prank.map(x => ({ ...x })),
       ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
+      viola: p.skill === 'Viola', katy: p.skill === 'Katy',
     };
   }
 
@@ -646,6 +662,7 @@ export class Game {
       hand: () => p.hand,
       gems: n => { for (let i = 0; i < n; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); },
       darkBuff: (a, h) => this.applyDarkBuff(p, a, h),
+      typeBuff: (t, a, h) => this.applyTypeBuff(p, t, a, h),
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },
       itemBonus: (a, h) => { p.itemBonus = [p.itemBonus[0] + a, p.itemBonus[1] + h]; },
       martBuff: (a, h) => this.martBuff(p, a, h),
@@ -883,6 +900,7 @@ export class Game {
     if (p.skill === 'Skyla' && isType(s.card, 'Flying')) { this.passive(p, 'Skyla'); this.gainGold(p, 1); this.log(p, 'Skyliner: gained ₽1'); }
     this.emit(p, { type: 'buy', what: 'pokemon', atk: bought.atk, hp: bought.hp });
     this.solarBuy(p);
+    this.followerBuy(p, card(s.card).badge);
     this.checkEvolutions(p);
     return ok;
   }
@@ -901,6 +919,7 @@ export class Game {
     this.log(p, `Bought ${s.item}`);
     this.emit(p, { type: 'buy', what: 'item' });
     this.solarBuy(p);
+    this.followerBuy(p, item(s.item).badge);
     this.checkEvolutions(p);
     return ok;
   }
@@ -1020,6 +1039,7 @@ export class Game {
     p.badge++;
     p.badgeCost = p.badge < 6 ? RULES.badgeCosts[p.badge] : 0;
     this.log(p, `Earned Badge ${p.badge}`);
+    if (p.skill === 'Roxie') { this.passive(p, 'Roxie'); this.gainGold(p, RULES.rampingGold); this.log(p, `Ramping Up: gained ₽${RULES.rampingGold}`); }
     for (const f of p.festival.filter(x => x.badge === p.badge)) {
       p.festival.splice(p.festival.indexOf(f), 1);
       this.passive(p, 'Dawn');
@@ -1214,6 +1234,7 @@ export class Game {
   private noteItem(p: Player, target?: Unit, times = 1) {
     p.turn.items = (p.turn.items ?? 0) + 1;
     p.turn.martUsed = (p.turn.martUsed ?? 0) + times; // Raikou counts every use, Corviknight's repeats too.
+    p.counters.martUsed = (p.counters.martUsed ?? 0) + times; // Rabsca: this game.
     this.castOn(p, target, times);
     for (let i = 0; i < times && p.alive; i++) this.emit(p, { type: 'itemUsed' });
   }
@@ -1537,24 +1558,25 @@ export class Game {
         });
         break;
       }
-      case 'Shiny Charm': {
-        const u = target!;
-        if (u.shiny) break; // Cast twice: it already is.
-        const [a, hp] = baseStats(u.card, false);
-        u.shiny = true;
-        delete p.turn[`activated${u.uid}`]; // A Shiny can Activate again (user).
-        this.onShiny?.(p, u);
-        // Its card buff doubles too (Alolan Rattata).
-        const c = p.cardBuff[u.card] ?? [0, 0];
-        u.atk += a + c[0];
-        u.hp += hp + c[1];
-        break;
-      }
+      case 'Shiny Charm': this.makeShiny(p, target!); break;
       case 'Poké Flute': this.refreshWith(p, types); break;
       default:
         fx.use(c, target);
     }
     return target;
+  }
+
+  /** Shiny Charm and Emma's Solve the Case: the Pokémon turns Shiny where it stands, with no Present. */
+  private makeShiny(p: Player, u: Unit) {
+    if (u.shiny) return; // Cast twice: it already is.
+    const [a, hp] = baseStats(u.card, false);
+    u.shiny = true;
+    delete p.turn[`activated${u.uid}`]; // A Shiny can Activate again (user).
+    this.onShiny?.(p, u);
+    // Its card buff doubles too (Alolan Rattata).
+    const c = p.cardBuff[u.card] ?? [0, 0];
+    u.atk += a + c[0];
+    u.hp += hp + c[1];
   }
 
   /** A Unit for a Mart slot, with what was used on it. */
@@ -1713,11 +1735,12 @@ export class Game {
     return j < 0 ? p.board.length : j;
   }
 
-  /** A summon outside combat: it stays on the field. A Shiny's are Shiny, with its bonus doubled. */
-  private summon(p: Player, by: Unit, name: string, o: { atk?: number; hp?: number; kw?: Keyword[] } = {}): Unit | undefined {
+  /** A summon outside combat: it stays on the field. A Shiny's are Shiny, with its bonus doubled, unless `plain`; `set` fixes its stats. */
+  private summon(p: Player, by: Unit, name: string, o: SummonOpts = {}): Unit | undefined {
     if (p.board.length >= RULES.boardSize) { this.emit(p, { type: 'summonFull' }); return undefined; }
-    const k = by.shiny ? 2 : 1, [a, h] = this.darkFor(p, name, by.shiny);
-    const u = this.newUnit(name, { shiny: by.shiny, copies: this.takeCopy(name), bonus: [a + (o.atk ?? 0) * k, h + (o.hp ?? 0) * k] });
+    const shiny = by.shiny && !o.plain, k = shiny ? 2 : 1, [a, h] = this.darkFor(p, name, shiny);
+    const u = this.newUnit(name, { shiny, copies: this.takeCopy(name), bonus: [a + (o.atk ?? 0) * k, h + (o.hp ?? 0) * k] });
+    if (o.set) [u.atk, u.hp] = o.set;
     u.kw.push(...(o.kw ?? []));
     p.board.splice(this.spotBy(p, by), 0, u);
     this.log(p, `${by.card} summoned ${name}`);
@@ -2016,12 +2039,13 @@ export class Game {
     else if (p.skill === 'Agatha' && p.badge < RULES.unnaturalBadge) reason = `Opens at Badge ${RULES.unnaturalBadge}`;
     else if (p.skill === 'Nessa' && !this.ambitionOpen(p)) reason = `Opens at ${RULES.ambitionAtk} Atk on your field`;
     else if (p.skill === 'Bea' && p.badge < RULES.crossroadsBadge) reason = `Opens at Badge ${RULES.crossroadsBadge}`;
+    else if (p.skill === 'Emma' && p.counters.solved) reason = 'Already used this game';
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < cost) reason = 'Not enough ₽';
     else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : 'No Pokémon on your field';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
     return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono', reason };
   }
@@ -2030,6 +2054,7 @@ export class Game {
   canTarget(p: Player, u: Unit): boolean {
     if (p.skill === 'Karen') return !unitKeywords(u).includes('revive');
     if (p.skill === 'Agatha') return isType(u.card, 'Dark');
+    if (p.skill === 'Emma') return !u.shiny;
     return true;
   }
 
@@ -2143,6 +2168,13 @@ export class Game {
           kind: 'option', title: `Educated Guess: who wins, ${a.name} or ${b.name}?`, card: 'Briar', options: [`${a.name} wins`, `${b.name} wins`], players: [a.id, b.id],
           resolve: i => { p.wager = { a: a.id, b: b.id, pick: i ? b.id : a.id }; this.log(p, `Educated Guess: bet on ${(i ? b : a).name}`); },
         });
+        break;
+      }
+      case 'Emma': {
+        const u = pick();
+        this.makeShiny(p, u);
+        p.counters.solved = 1;
+        this.log(p, `Solve the Case: ${u.card} is Shiny`);
         break;
       }
       case 'Karen': {
@@ -2295,6 +2327,8 @@ export class Game {
       raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, self.card); },
       martMostHp: () => { const i = g.mostHpSlot(p), s = p.shop[i]; return s ? [card(s.card).atk + s.atk, card(s.card).hp + s.hp] : undefined; },
       darkBuff: (a, h) => g.applyDarkBuff(p, a, h),
+      typeBuff: (t, a, h) => g.applyTypeBuff(p, t, a, h),
+      aura: () => {},
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },
       itemBonus: (a, h) => { p.itemBonus = [p.itemBonus[0] + a, p.itemBonus[1] + h]; },
       armor: n => { p.armor += n; },

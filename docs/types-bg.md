@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.5.1, released 2026-12-20.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying and Electric, 170 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.6.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug, 192 Mart cards and 8 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -43,7 +43,7 @@ The game's names for Battlegrounds mechanics:
 | Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power; the Deity is decided when we reach Psychic | 0.9 |
 | Fighting | Quilboar | 23 | Blood Gem 21, Rally 7 | Make Blood Gems and raise what they give | Built |
 | Dark | Undead | 37 | Deathrattle 13, summon 10, Reborn 7, "this game" 5 | Reborn, Deathrattles, and Attack for the rest of the game | Built |
-| Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | 0.6 |
+| Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | Built |
 | Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | 0.8 |
 | Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
 | Ground | None: only in this game | – | – | To be designed | 0.10 |
@@ -62,7 +62,7 @@ The game's names for Battlegrounds mechanics:
 5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
 6. **The currency is Flying's** (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"; user, 2026-12-18). The strip shows one coin for each ₽. In the code it is still `gold`.
-8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
+8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, and Bug's Kricketot, Combee, Weedle and Rellor) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
 10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel and Dragon follow the same rule: Ferroseed and Dhelmise are the only Steel Pokémon, Reshiram and Noibat the only Dragons, and no other boss is a Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
 11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Steel and Dragon don't count until they are lobby types.
@@ -71,7 +71,7 @@ The game's names for Battlegrounds mechanics:
 
 ## Normal (neutral minions)
 
-25 cards at 2-3-4-8-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino at Badge 4, user, 2026-12-20). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+26 cards at 2-3-4-9-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -91,6 +91,7 @@ The game's names for Battlegrounds mechanics:
 | 4 | Cyclizar | 2/6 | Retaliate (4): get a random Fire Pokémon. | Impatient Doomsayer (T4). Only when Fire is in the lobby |
 | 4 | Squawkabilly | 1/1 | Runaway: refresh the Mart with Flying Pokémon, then take a random one. | Coast Guard (T5 4/4, legacy), at 1/1 (user). Only when Flying is in the lobby |
 | 4 | Audino | 5/5 | Activate (₽0): trigger a friendly Electric Pokémon's Debut. | Kelp Keeper (T4, 5/5, legacy), at ₽0 and for Electric Debuts only (user). Only when Electric is in the lobby |
+| 4 | Dunsparce | 2/6 | Retaliate (3): your Mart items give an extra +2/+1 for the rest of the game. | Ribbiting Magician (T5, 3/9), at 2/6 (user). Only when Bug is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
 | 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -101,7 +102,7 @@ The game's names for Battlegrounds mechanics:
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | Archaedas (T6) |
 
-**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino included).
+**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out).
 
 **Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type. Squawkabilly still appears only with Flying in the lobby.
 
@@ -117,10 +118,11 @@ The game's names for Battlegrounds mechanics:
 - **Oranguru repeats the reactions too** (user, 2026-12-19): whatever happens after you use the card, such as Charizard, Ho-Oh, Lilligant and Feraligatr, triggers as many times as the card does. Oranguru means "cast twice", so each time also counts for Water's count (Quaxly's TM, Wishiwashi and Suicune). Only on a friendly Pokémon: a card used on one in the Mart is cast once (user). No item is left out (user): Rare Candy's second cast is on the Pokémon it became, while Leftovers, Shiny Charm and Baton Pass have nothing left to do the second time but still count and set off reactions.
 - **Squawkabilly** refreshes the Mart's Pokémon and leaves its items, as Poké Flute does. The one it takes is random, and its slot stays empty. With a full hand it takes nothing. A Shiny takes 2.
 - **Audino** is Electric's support card. Its Activate is ₽0 and works once per turn, and again when Audino becomes Shiny (as in Flying). The player picks the Electric Pokémon on their field and answers its Debut as if it had just been played; only an Electric Pokémon with a Debut can be picked, and with none there is nothing to Activate. A Shiny Audino triggers that Debut twice. Drampa doubles it like any Debut.
+- **Dunsparce** is Bug's support card (user, 2026-12-20): Bug's targeted-items build wants stronger Mart items. Like Kangaskhan, it counts friendly Pokémon knocked out in combat, and each 3 raise what your Mart items give for the rest of the game. A Shiny gives +4/+2.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
-- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the seven built types have theirs. Stats copy the originals from their own tiers.
+- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the eight built types have theirs. Stats copy the originals from their own tiers.
 
 ## Fire (Demons)
 
@@ -441,3 +443,53 @@ How they work:
     - A Debut that needs a target picks a random valid one (Raikou: a random Pokémon in your hand, Boxed ones left out). A Debut that Discovers takes a random one of the options it would have offered (Boltund). Both use the game's seeded dice, so a replay matches. Rest never pauses for a choice.
     - Choose One isn't a Debut. A neighbour with no Debut does nothing. Drampa doubles these Debuts, and Castform repeats Electivire's Rest. A Shiny Electivire triggers each Debut twice.
 14. **Audino** (Normal, Badge 4) works during your turn, so you choose, as you do when you play the card: the Electric Pokémon on your field whose Debut it triggers, and any target or Discover that Debut asks for (Raikou's Pokémon in hand, Boltund's Discover). The engine picks a random valid target when none is given.
+
+## Bug (Beasts)
+
+21 cards at 2-3-4-5-4-3 (user, 2026-12-20): the user picked the Battlegrounds cards and the Pokémon ([bug-plan.md](bug-plan.md)). Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Treasure Parrot is out, so Flying keeps its 21 cards. The builds are in [ai-plan.md](ai-plan.md), Bug.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Kricketune | 1/1 | Debut: summon a 1/1 Kricketot. | Alleycat (T1) |
+| 1 | Vespiquen | 4/1 | Aftermath: summon two 0/1 Combee with Taunt. | Manasaber (T1) |
+| 2 | Nincada | 1/3 | Prankster: for the rest of this combat, your Pokémon have +1 Atk. | Humming Bird (T2) |
+| 2 | Grubbin | 3/4 | Prankster: deal 1 damage to adjacent Pokémon and give them +4 Atk. | Irate Rooster (T2, legacy) |
+| 2 | Kakuna | 3/3 | Aftermath: summon a 2/2 Weedle with Taunt. | Sewer Rat (T2, 3/2 with a 2/3 Turtle), at 3/3 with a 2/2 Weedle (user) |
+| 3 | Shelmet | 3/1 | Choose One: give a Bug +1/+1 and Sturdy, or +4 Atk and Double Hit. | Sprightly Scarab (T3) |
+| 3 | Sizzlipede | 4/4 | Aftermath: get 2 Potions. | Flying Monkey (T3) |
+| 3 | Wimpod | 1/3 | Aftermath: summon a random Bug and set its stats to 6/6. | Sly Raptor (T3, legacy) |
+| 3 | Charjabug | 3/6 | Charge: give your other Pokémon +4/+1. | Wolf Pup (T3, legacy) |
+| 4 | Heracross | 3/6 | After you summon a Bug in combat, double its Atk. | Banana Slamma (T4) |
+| 4 | Volbeat | 3/5 | Debut: Discover a Bug. | Hunting Tiger Shark (T4, legacy) |
+| 4 | Pinsir | 3/5 | Charge: get a random Bug. | Headhunter Gryphon (T4) |
+| 4 | Ninjask | 4/3 | Charge: trigger your left-most Aftermath (except this one's). | Monstrous Macaw (T4) |
+| 4 | Rabsca | 4/4 | Aftermath: summon a 2/2 Rellor. It has +2/+2 for each Mart item you've used this game. | U'cha the Mighty (T4), at +2/+2 (user) |
+| 5 | Centiskorch | 7/7 | Aftermath: summon 2 random Pokémon with an Aftermath. | Ghastcoiler (T5) |
+| 5 | Golisopod | 3/9 | Whenever you summon a Bug, give it +3 Atk. Improves by +1 Atk each time, permanently. | Lurking Leviathan (T5) |
+| 5 | Beedrill | 4/6 | Aftermath: summon two Kakuna. | Sewer Lord (T5) |
+| 5 | Pheromosa | 8/1 | Aftermath: get a random Mart item. | Mystic Sporebat (T5, legacy) |
+| 6 | Genesect | 12/8 | Whenever you use an item on this, your Bug Pokémon have +3/+3 for the rest of the game, wherever they are. | Elder Moonbeast (T6) |
+| 6 | Vikavolt | 6/6 | Aftermath: your Bug Pokémon have +6/+6 for the rest of the game, wherever they are. | Goldrinn, the Great Wolf (T6) |
+| 6 | Accelgor | 6/2 | Prankster: trigger your two left-most Aftermaths. | Hawkstrider Herald (T6, legacy) |
+
+**Lines:** Kricketot (token) → Kricketune; Combee (token) → Vespiquen; Weedle (token) → Kakuna → Beedrill; Rellor (token) → Rabsca; Nincada → Ninjask; Grubbin → Charjabug → Vikavolt; Shelmet → Accelgor; Wimpod → Golisopod; Sizzlipede → Centiskorch. Heracross, Volbeat, Pinsir, Pheromosa and Genesect don't evolve, and Shedinja is out. Genesect is Bug's boss, and Pheromosa is an Ultra Beast.
+
+**Types:** All are Bug only, tokens included (rule 10 above): every original is only a Beast. The Pokémon's second types (Poison, Flying, Electric, Steel, Fire, Water, Fighting, Psychic and Grass) are left out.
+
+**Tokens** (rule 8 above; all Bug, never in the Mart): **Kricketot** 1/1 (Alleycat's Cat), **Combee** 0/1 with Taunt (Manasaber's Cubling), **Weedle** 2/2 with Taunt (Sewer Rat's Turtle, 2/3 in Battlegrounds) and **Rellor** 2/2 (U'cha's Monkey). Each triples into the card that makes it (user, 2026-12-20). Kricketot is the one you can triple in a real game, since Kricketune's Debut summons it during your turn; it is a cycle card, meant to be sold, so Kricketot → Kricketune is cycle into cycle, as Munchlax → Snorlax.
+
+**Rules** (user, 2026-12-20, and the engine's readings):
+1. **Summon triggers** (Heracross, Golisopod) apply left to right, by their place on the field. **Viola's skill applies first**, so Heracross doubles her +1 Atk too, and so does Nincada's Atk. Golisopod reacts to Bugs you summon during your turn as well (Kricketune's Kricketot); Heracross only in combat. Neither reacts to itself being summoned. A summon from the hand (Shinx, Pincurchin) and Dragon Ascent's copy are summons too.
+2. **A Pokémon never summons or Discovers itself, and only cards in the lobby are summoned or Discovered** (Wimpod, Centiskorch, Volbeat, Pinsir). Tokens are never picked. A Pokémon summoned at random (Wimpod, Centiskorch) is never Shiny, even from a Shiny.
+3. **Wimpod** sets the summoned Bug's stats to 6/6 (12/12 from a Shiny) before anything else adds to them: Viola, Nincada, Golisopod and Heracross all apply after.
+4. **Centiskorch** summons 2 (4 from a Shiny) random lobby Pokémon whose card has an Aftermath, Bug or not.
+5. **Kakuna** and its Weedle: a Shiny Kakuna summons a Shiny Weedle, as every Shiny's tokens are Shiny. **Beedrill** summons two Kakuna, Shiny from a Shiny Beedrill.
+6. **Rabsca** counts every Mart item you've used from your hand this game, Potions included; Gems and TMs aren't Mart items. A Shiny summons a Shiny Rellor, its bonus doubled too.
+7. **Golisopod** gives +3 Atk (+6 on a Shiny), plus 1 for each time it has reacted before, permanently: the count stays with the card. Battlegrounds doesn't print the step; the engine uses +1 Atk until the user sets one.
+8. **Nincada:** the +1 Atk (+2 on a Shiny) reaches your Pokémon summoned later in that combat too.
+9. **Grubbin's** damage is 1 even on a Shiny, which gives +8 Atk. A neighbour it knocks out faints at once, and its Aftermath triggers.
+10. **Ninjask and Accelgor** trigger Aftermaths of living Pokémon: the left-most one with an Aftermath, never Ninjask's or Accelgor's own (Katy's skill can give them one). Accelgor triggers two Pokémon's, one after the other. A Shiny triggers each twice. Ditto adds a time to each, as for any Aftermath. With none, nothing happens.
+11. **Shelmet** gives a friendly Bug other than itself +1/+1 and Sturdy, or +4 Atk and Double Hit, permanently (+2/+2 or +8 Atk on a Shiny). With no other Bug, nothing happens.
+12. **Genesect** counts the items you use on it from your hand, as Flaaffy does: Mart items, TMs and Gems. **Genesect and Vikavolt** give the lasting Bug buff of Silver Powder: Bugs on the field, in the hand, in the Mart and those you get later have it, and so do the Bugs summoned in the rest of that combat.
+13. **Pinsir** gets a random Bug at your badge or lower, as Pichu does; **Volbeat** Discovers one at your badge or lower. **Pheromosa** gets a random Mart item among the lobby's, at your badge or lower. A Shiny gets or Discovers 2.
+14. **Kricketune** summons its Kricketot during your turn, where it stays (with a full field, nothing).

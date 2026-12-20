@@ -3,10 +3,10 @@
  * also write to the source units, and owner effects (Gems, lasting Dark buffs, items) go through the Owner interface.
  */
 import { RULES, SHOP_CARDS } from './data';
-import { CARD_FX, TAUGHT_FX, type Ctx, type FxUnit, type ExtraKind, type GameEvent, type TriggerKind } from './effects';
+import { CARD_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Rng } from './rng';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PrankItem, PType, Taught, Unit } from './types';
-import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, unitKeywords } from './units';
+import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, typesOf, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
 
 /** What combat can change outside the fight, for a live player. Ghosts have no owner. */
@@ -15,6 +15,8 @@ export interface Owner {
   hand(): readonly HandCard[];
   gems(n: number): void;
   darkBuff(atk: number, hp: number): void;
+  /** Pokémon of a type have +X/+Y for the rest of the game, wherever they are (Vikavolt). */
+  typeBuff?(type: PType, atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
   itemBonus(atk: number, hp: number): void;
   martBuff(atk: number, hp: number): void;
@@ -38,6 +40,12 @@ export interface CombatSide {
   darkBuff?: [number, number];
   /** What summoned Pokémon of one card start with (Alolan Rattata). */
   cardBuff?: Record<string, [number, number]>;
+  /** What summoned Pokémon of a type start with (Silver Powder, Vikavolt, Genesect). Dark's is `darkBuff`. */
+  typeBuff?: Partial<Record<PType, [number, number]>>;
+  /** Viola's Capture the Moment: Pokémon summoned in this fight get +1/+2 and Taunt. */
+  viola?: boolean;
+  /** Katy's Secret Ingredient: before every other Prankster, the Pokémon with the lowest Atk gets an Aftermath. */
+  katy?: boolean;
   /** The player's game-long and this turn's counters, only read here. */
   counters?: Record<string, number>;
   turn?: Record<string, number>;
@@ -73,6 +81,8 @@ export interface CUnit extends FxUnit {
   uses: Record<string, number>;
   /** What its last attack dealt past the target's HP, and the target's neighbours (Kartana). */
   excess?: { n: number; near: CUnit[] };
+  /** Aftermaths it was given for this fight (Katy's Secret Ingredient). Lost if it comes back with Sturdy. */
+  granted?: Fx[];
 }
 
 export interface CombatOptions {
@@ -102,6 +112,8 @@ export class Combat {
   private attacker?: CUnit;
   private mute: Set<number>;
   turnSide: 0 | 1 = 0;
+  /** What every Pokémon of each side has for the rest of this fight, the ones summoned later too (Nincada). */
+  private aura: [[number, number], [number, number]] = [[0, 0], [0, 0]];
 
   constructor(readonly sides: [CombatSide, CombatSide], readonly rng: Rng, opts: CombatOptions = {}) {
     this.record = opts.record ?? false;
@@ -167,6 +179,7 @@ export class Combat {
     c.maxHp = c.hp;
     this.put(c, this.boards[side].length);
     this.frame({ t: 'summon', uid: c.uid, by: u.uid, hand: true }, `${this.sides[side].name} summons ${this.name(c)} from the hand`);
+    this.arrive(c);
     this.emit(side, { type: 'summon', unit: c });
     return c;
   }
@@ -199,26 +212,56 @@ export class Combat {
       };
       this.put(u, this.spot(top));
       this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
+      this.arrive(u);
       this.emit(s, { type: 'summon', unit: u });
     }
   }
 
-  /** Puts a token next to `by`, if there is room. A Shiny's tokens are Shiny, with its bonus doubled. */
-  summon(by: CUnit, name: string, o: { atk?: number; hp?: number; kw?: Keyword[] } = {}): CUnit | undefined {
-    const side = by.side;
+  /**
+   * Puts a token next to `by`, if there is room. A Shiny's tokens are Shiny, with its bonus doubled, unless `plain`.
+   * It has the side's lasting buffs for its card and types, unless `set` fixes its stats.
+   */
+  summon(by: CUnit, name: string, o: SummonOpts = {}): CUnit | undefined {
+    const side = by.side, shiny = by.shiny && !o.plain;
     if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
-    const k = by.shiny ? 2 : 1, [a, h] = baseStats(name, by.shiny), dark = isType(name, 'Dark') ? this.sides[side].darkBuff ?? [0, 0] : [0, 0];
+    const k = shiny ? 2 : 1, [a, h] = baseStats(name, shiny), dark = isType(name, 'Dark') ? this.sides[side].darkBuff ?? [0, 0] : [0, 0];
     const own = (this.sides[side].cardBuff?.[name] ?? [0, 0]).map(x => x * k);
+    const typed = [0, 0];
+    for (const t of new Set(typesOf(name))) { const b = this.sides[side].typeBuff?.[t]; if (b) { typed[0] += b[0]; typed[1] += b[1]; } }
     const kw = new Set([...(CARD_FX[name]?.kw ?? []), ...(o.kw ?? [])]);
-    const hp = h + dark[1] + own[1] + (o.hp ?? 0) * k;
+    const hp = o.set ? o.set[1] : h + dark[1] + own[1] + typed[1] + (o.hp ?? 0) * k;
     const u: CUnit = {
-      uid: -(side * 1000 + ++this.tokens), card: name, atk: a + dark[0] + own[0] + (o.atk ?? 0) * k, hp, maxHp: hp, shiny: by.shiny, side,
+      uid: -(side * 1000 + ++this.tokens), card: name, atk: o.set ? o.set[0] : a + dark[0] + own[0] + typed[0] + (o.atk ?? 0) * k, hp, maxHp: hp, shiny, side,
       kw, startKw: new Set(kw), taught: [], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
+    this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
     return u;
+  }
+
+  /** What a summoned Pokémon gets as it arrives, before the field's summon triggers: Nincada's Atk, then Viola's +1/+2 and Taunt. */
+  private arrive(u: CUnit) {
+    const [a, h] = this.aura[u.side];
+    if (a || h) this.buff(u, a, h);
+    if (!this.sides[u.side].viola) return;
+    this.buff(u, 1, 2);
+    u.kw.add('taunt');
+    this.frame({ t: 'trigger', uid: u.uid, what: 'taunt' }, `Capture the Moment: ${this.name(u)} gets +1/+2 and Taunt`);
+  }
+
+  /** Katy's Secret Ingredient: the Pokémon with the lowest Atk (the left-most on a tie) gets her Aftermath for this fight. */
+  private secretIngredient(side: 0 | 1) {
+    const live = this.living(side);
+    if (!live.length) return;
+    const u = live.reduce((a, b) => (b.atk < a.atk ? b : a));
+    (u.granted ??= []).push(c => {
+      // Read as it triggers: knocked out, its HP is 0; alive (Ninjask, Accelgor), its HP counts.
+      const me = c.self as CUnit, hp = me.dead ? 0 : Math.max(0, me.hp);
+      c.buff(c.others(), me.atk, hp);
+    });
+    this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
   }
 
   // ───── views and log ─────
@@ -295,6 +338,7 @@ export class Combat {
       const f = TAUGHT_FX[t][kind as 'strike' | 'moxie' | 'rest'];
       if (f) fns.push(f);
     }
+    if (kind === 'aftermath' && u.granted) fns.push(...u.granted);
     if (!own && !fns.length) return;
     const reps = 1 + this.extraTimes(u.side, kind);
     const m = u.shiny ? 2 : 1;
@@ -370,6 +414,7 @@ export class Combat {
         if (u.kw.has('revive') && !u.revived) {
           u.revived = true;
           u.kw.delete('revive');
+          u.granted = undefined; // Katy's Aftermath doesn't come back with it.
           for (const k of ['poisonous', 'shield'] as const) if (u.startKw.has(k)) u.kw.add(k);
           this.comeBack(u, 1, 'hangs on with Sturdy!');
           if (!u.dead) this.emit(u.side, { type: 'revived', unit: u });
@@ -469,6 +514,8 @@ export class Combat {
     this.room();
     const [a, b] = [this.boards[0].length, this.boards[1].length];
     let first: 0 | 1 = a > b ? 0 : b > a ? 1 : (this.rng.int(2) as 0 | 1);
+    // Trainer skills with a Prankster go before every other Prankster, the first attacker's first (prototype.md, rule 7).
+    for (const s of [first, (1 - first) as 0 | 1]) if (this.sides[s].katy) this.secretIngredient(s);
     // Prankster (Start of Combat): the first attacker's side resolves first: its items, then its Pokémon left to right.
     for (const s of [first, (1 - first) as 0 | 1]) {
       this.turnSide = s;
@@ -595,6 +642,18 @@ export class Combat {
         cb.sides[side].darkBuff = [d[0] + a, d[1] + h];
         for (const u of cb.living(side)) if (isType(u.card, 'Dark')) cb.buff(u, a, h);
       },
+      typeBuff: (type, a, h) => {
+        if (type === 'Dark') return c.darkBuff(a, h);
+        owner?.typeBuff?.(type, a, h);
+        const s = cb.sides[side], had = s.typeBuff?.[type] ?? [0, 0];
+        s.typeBuff = { ...s.typeBuff, [type]: [had[0] + a, had[1] + h] };
+        for (const u of cb.living(side)) if (isType(u.card, type)) cb.buff(u, a, h);
+      },
+      aura: (a, h) => {
+        const x = cb.aura[side];
+        cb.aura[side] = [x[0] + a, x[1] + h];
+        for (const u of cb.living(side)) cb.buff(u, a, h);
+      },
       gemBonus: (a, h) => { owner?.gemBonus(a, h); cb.sides[side].gemBonus = [cb.sides[side].gemBonus[0] + a, cb.sides[side].gemBonus[1] + h]; },
       itemBonus: (a, h) => owner?.itemBonus(a, h),
       armor: () => {},
@@ -626,9 +685,16 @@ export class Combat {
       hand: unused => cb.handUnits(side).filter(u => !unused || !cb.fromHand[side].has(u.uid)),
       buffHand: () => {},
       summonFromHand: (u, o) => cb.summonFromHand(side, cb.handUnits(side).find(x => x.uid === u?.uid), o?.once ?? true, o?.times),
-      hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind),
+      hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind) || (kind === 'aftermath' && !!(u as CUnit).granted?.length),
       extra: kind => cb.extraTimes(side, kind),
-      progress: (u, key, d) => { const s = (u as CUnit).src; if (!s || !owner) return 0; s.prog[key] = (s.prog[key] ?? 0) + d; return s.prog[key]; },
+      progress: (u, key, d) => {
+        const cu = u as CUnit, s = cu.src;
+        if (s && owner) { s.prog[key] = (s.prog[key] ?? 0) + d; return s.prog[key]; }
+        // No player to keep it (a ghost, a summoned copy): it counts on for this fight only, from what it had (Golisopod).
+        const k = `prog:${key}`;
+        cu.uses[k] = (cu.uses[k] ?? s?.prog[key] ?? 0) + d;
+        return cu.uses[k];
+      },
       teach: () => {},
     };
     return c;

@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.5.1, released 2026-12-20.
+> **Status:** current as of 0.6.0, built 2026-12-20.
 > **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
@@ -84,8 +84,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **27 trainers are in play (0.5):** 2 for each of the 7 types built so far, and 13 neutral. Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
-- **Skill mix:** 14 active, 10 passive and 3 start-of-game. Type trainers buff or find their type.
+- **32 trainers are in play (0.6):** 2 for each of the 8 types built so far, and 16 neutral. Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- **Skill mix:** 15 active, 14 passive and 3 start-of-game. Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Skyla — Skyliner*).
@@ -116,6 +116,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Kahili** (Flying) | Active · 2g | *On Target* | Opens on turn 3: get a random Feather. | 11 |
 | **Elesa** (Electric) | Passive | *Highway Star* | After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current badge or lower). (5 left!) | 12 |
 | **Iono** (Electric) | Active · 0g | *Electric Streamer* | Opens on turn 4: choose a Pokémon in the Mart, then Discover an Electric Pokémon to replace it. | 15 |
+| **Viola** (Bug) | Passive | *Capture the Moment* | Pokémon you summon in combat get +1/+2 and Taunt. | 18 |
+| **Katy** (Bug) | Passive | *Secret Ingredient* | Prankster: your Pokémon with the lowest Atk gets "Aftermath: give your other Pokémon this Pokémon's Atk and HP." | 15 |
 | **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 17 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 17 |
 | **Dawn** (Neutral) | Start-of-game | *Grand Festival* | Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge. | 14 |
@@ -129,9 +131,12 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Ariana** (Neutral) | Active · 11g | *Rocket Rouse* | Take every card from the Mart. Each turn, your next Rocket Rouse costs ₽1 less. | 16 |
 | **Rosa** (Neutral) | Passive | *Encouragement* | At the end of every 3 turns, get a plain copy of the leftmost card on your bench. (3 turns left!) | 15 |
 | **Gwynn** (Neutral) | Active · 0g | *Unveil Secrets* | Refresh the Mart with Mart items. | 14 |
+| **Emma** (Neutral) | Active · 0g | *Solve the Case* | Once per game, make a friendly Pokémon Shiny. | 10 |
+| **Roxie** (Neutral) | Passive | *Ramping Up* | After you earn a badge, gain ₽2. | 6 |
+| **Canari** (Neutral) | Passive | *Follower Reward* | After you buy 20 badges' worth of cards (Pokémon and items), get a Present. (20 left!) | 12 |
 
 **Design notes:**
-- **Mix:** 15 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn), 11 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Skyla, Gloria, Zinnia, Lusamine, Rosa), 3 start-of-game (Dawn, Taunie, Sonia).
+- **Mix:** 16 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma), 15 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari), 3 start-of-game (Dawn, Taunie, Sonia).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
@@ -139,6 +144,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: first a Choose One Discover (only 4 such Pokémon exist), then **(user, 2026-12-18) Discover a Fighting Pokémon, opening at Badge 4**. Since it costs ₽1 (user, 2026-12-19; it was ₽3), it matches Alexstrasza's Queen of Dragons.
 - **Dark (done):** Karen's Revival Blessing copies The Lich King's Reborn Rites. Agatha's Unnatural Selection copies The Jailer's Rune of Damnation; the knock-out is outside combat, so Aftermath triggers and Absol gives its +6. **Sturdy works in the Mart phase too** (user, 2026-12-18; Battlegrounds' Reborn does, since minions can be destroyed in the shop phase): a Pokémon with Sturdy knocked out on your turn comes back after its Aftermath, as in combat, with its Atk and 1 HP and without Sturdy. If what it summoned filled the field, it doesn't come back (user, 2026-12-19).
 - **Electric (done; user, 2026-12-20):** Elesa's Highway Star copies Fungalmancer Flurgl's Gone Fishing: every 5th Pokémon you sell (sold from the field, by Baton Pass and other item sales too, as for Lusamine) gets you a random Electric Pokémon at your badge or lower. Iono's Electric Streamer is the user's: opens on turn 4, ₽0, once per turn; you choose a Pokémon in the Mart, then Discover an Electric Pokémon, which takes its slot (the Pokémon it replaces goes back to the pool). It replaces *Volt Switch*. Both need Electric in the lobby. Elesa's "(5 left!)" is the Battlegrounds wording: in a game it counts down the sales left (for you, and for a player you look at), and with no game (the trainer choice, the Pokédex) it is left off.
+- **Bug (done; user, 2026-12-20):** both need Bug in the lobby. Viola's Capture the Moment copies Greybough (Sprout It Out!): every Pokémon summoned in combat, of any type, tokens and summons from the hand alike, gets +1/+2 and Taunt as it arrives, before the field's summon triggers (Heracross, Golisopod), so Heracross doubles her +1 Atk too. A Pokémon coming back with Sturdy isn't summoned. Katy's Secret Ingredient copies Tamsin Roame (Fragrant Phylactery): it triggers before every other Prankster (docs/prototype.md, rule 7) and picks the Pokémon with the lowest Atk, of any type, the left-most on a tie. The Aftermath lasts that combat. What it gives is read when it triggers: the Pokémon's current Atk and HP, its HP never below 0, so a knocked-out one gives only its Atk, and one Ninjask or Accelgor triggers while it lives gives its HP too. It gives the stats for that combat, to the living Pokémon other than itself. Ditto repeats it. A Pokémon that comes back with Sturdy loses it.
 - **Flying (done; user, 2026-12-19):** Skyla's Skyliner copies Cap'n Hoggarr (I'm the Cap'n Now). Any Pokémon with Flying as one of its types counts, and only buying it: one you are given, or that an effect takes from the Mart, doesn't. The ₽1 is a gain, so it sets off Tornadus and Drifblim. Kahili's On Target is the user's: a Feather is Battlegrounds' Bounty.
 - **Neutral (user, 2026-12-18):** Dawn copies Ambassador Faelin (Expedition Plans), Taunie A. F. Kay (Procrastinate), Briar Lord Barov (Friendly Wager; the Pearl is the Tavern Coin), Sada Sylvanas Windrunner (Reclaimed Souls), Gloria Aranna Starseeker (Demon Hunter Training), Zinnia Vanndar Stormpike (Stormpike Strength) and Lusamine Trade Prince Gallywix (Smart Savings). **Skipping a turn** means no buying or anything else: straight to combat. Sonia's Lucky Egg and Cynthia's Amulet Coin are kept.
 - **Neutral, 0.5 (user, 2026-12-20; every release adds 3):** each copies a Battlegrounds hero power and has that hero's armor.
@@ -146,6 +152,10 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **Rosa** copies Rock Master Voone (Upbeat Harmony): at the end of turns 3, 6, 9 and so on, before Rest. Any card counts: a Pokémon (its copy is plain, never Shiny), an item, a Gem or a Present. A Boxed Pokémon is passed over, and TMs are already gone by then. With an empty or full bench nothing comes, and the count starts again.
   - **Gwynn** copies Time Twister Chromie (Mana Per Minute): once a turn, every Mart slot becomes a random Mart item of your badge or lower, as with Itemfinder. Like Itemfinder, it isn't a reroll.
   - With Ability Capsule, Ariana's price and Rosa's count start on the turn you get the skill.
+- **Neutral, 0.6 (user, 2026-12-20):** each copies a Battlegrounds hero power and has that hero's armor.
+  - **Emma** copies Reno Jackson (Gonna Be Rich!): ₽0, once per game. The Pokémon turns Shiny where it stands, as with Shiny Charm, but at any badge; it gives no Present. A Pokémon that is already Shiny can't be picked.
+  - **Roxie** copies Forest Warden Omu (Everbloom): the ₽2 comes each time you earn a badge, and it is a gain, so it sets off Tornadus and Drifblim.
+  - **Canari** copies Guff Runetotem (Natural Balance): the badges of the Pokémon and Mart items you buy add up, and every 20 get you a Present of one badge above yours, as a triple's does. Cards you are given, or that an effect takes from the Mart, don't count. What goes past 20 counts toward the next.
 - **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**

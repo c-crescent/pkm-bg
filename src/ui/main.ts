@@ -390,14 +390,14 @@ const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : 
 const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, lvl, n);
 
 /**
- * A trainer skill's text. Elesa's "(5 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
+ * A trainer skill's text. Elesa's "(5 left!)", Canari's "(20 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
  * Pokédex, choosing a trainer) the count has no meaning, so it is left off.
  */
 function skillText(name: string, p?: Player) {
   const t = trainer(name).text, left = /\s*\(\d+ (turns )?left!\)/;
   if (!left.test(t)) return t;
   if (!p || p.skill !== name || !ui.game) return t.replace(left, '');
-  const n = name === 'Rosa' ? ui.game.encourageLeft(p) : RULES.highwaySells - ui.game.highway(p);
+  const n = name === 'Rosa' ? ui.game.encourageLeft(p) : name === 'Canari' ? ui.game.followerLeft(p) : RULES.highwaySells - ui.game.highway(p);
   return t.replace(left, ` (${n}${name === 'Rosa' ? ` turn${n === 1 ? '' : 's'}` : ''} left!)`);
 }
 
@@ -525,7 +525,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
-const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel'];
+const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel', 'Bug'];
 
 function showDex(on: boolean) {
   ui.dex = on;

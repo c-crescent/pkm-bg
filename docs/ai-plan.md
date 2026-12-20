@@ -189,6 +189,30 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 
 **With the 0.5 neutral trainers** (`npm run ai-duel -- 100 1`, 200 games, 2026-12-20, after the Minior, Psyduck and Golduck swap): 3.49 against 5.51 (172 wins of 200). Ariana takes the Mart once the cards that fit on her bench would cost more than the skill (3.63), Gwynn refreshes when nothing is left to buy and she still has ₽ (3.08), and Rosa holds her leftmost Pokémon on the turn it will be copied, once she has 5 on the field (3.86).
 
+### Bug (2026-12-20, first pass)
+
+Three builds written with the cards (0.6). Not measured yet: no `ai-duel` or balance run has been made with Bug in the lobby.
+
+**Aftermaths** (`aftermath`)
+- **Core:** Vikavolt (+6/+6 to every Bug for the rest of the game) and something that triggers it again (Ninjask, Accelgor or Ditto). It commits at both.
+- **Helpers:** Beedrill, Kakuna, Vespiquen, Rabsca, Centiskorch, Wimpod, Sizzlipede, Pheromosa, Charjabug.
+
+**Items on Genesect** (`genesect`)
+- **Core:** Genesect (each item used on it: +3/+3 to every Bug for the rest of the game) and Rabsca, Shelmet or Dunsparce. It commits at both.
+- **How it plays:** for now, the usual item targeting. Aiming every item at Genesect is not written yet.
+- **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
+
+**Swarm** (`swarm`)
+- **Core:** Golisopod or Heracross, and a token maker (Beedrill, Vespiquen, Kakuna or Centiskorch). It commits at both.
+- **Helpers:** Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
+
+**Every Bug board** values Kricketune, Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
+
+**Trainers**
+- **Viola** and **Katy** are passive: nothing to decide.
+- **Emma** (0.6, neutral) keeps her one Shiny for Badge 4, then uses it on the best Pokémon on the field.
+- **Roxie** and **Canari** are passive: their gains are not valued yet (Roxie's ₽2 doesn't make a badge look cheaper; Canari's counter doesn't change a buy).
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.

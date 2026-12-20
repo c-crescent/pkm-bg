@@ -56,6 +56,12 @@ export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'run
 export type ExtraKind = TriggerKind | 'use' | 'combatUse' | 'feather';
 
 /** `not`: cards or items left out (a Discover never offers a copy of the card or item doing it). */
+/**
+ * How a summon is made. `atk`/`hp`: a bonus, doubled from a Shiny. `plain`: never Shiny, even from a Shiny (a random Pokémon:
+ * Wimpod, Centiskorch). `set`: its stats are set to these, before what is added on arrival (Wimpod).
+ */
+export interface SummonOpts { atk?: number; hp?: number; kw?: Keyword[]; plain?: boolean; set?: [number, number] }
+
 export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; not?: string[]; bonus?: [number, number] }
 
 export interface Ctx {
@@ -103,6 +109,10 @@ export interface Ctx {
   /** The Atk and HP of the Mart Pokémon with the most HP. */
   martMostHp(): [number, number] | undefined;
   darkBuff(atk: number, hp: number): void;
+  /** Pokémon of this type have +X/+Y for the rest of the game, wherever they are (Silver Powder, Vikavolt). In combat, so do the ones summoned later. */
+  typeBuff(type: PType, atk: number, hp: number): void;
+  /** Combat: your Pokémon have +X/+Y for the rest of this combat, the ones summoned later too (Nincada). Nothing in the recruit phase. */
+  aura(atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
   itemBonus(atk: number, hp: number): void;
   armor(n: number): void;
@@ -135,7 +145,7 @@ export interface Ctx {
   /** Combat: makes the Pokémon that knocked this one out faint. */
   destroyKiller(): void;
   /** Combat: a token next to this one, if there is room. */
-  summon(name: string, o?: { atk?: number; hp?: number; kw?: Keyword[] }): FxUnit | undefined;
+  summon(name: string, o?: SummonOpts): FxUnit | undefined;
   trigger(u: FxUnit | undefined, kind: TriggerKind): void;
   /** Recruit: like `trigger`, but every choice the card asks for is made at random (Electivire's Rest: the turn is over). */
   triggerAtRandom(u: FxUnit | undefined, kind: TriggerKind): void;
@@ -379,6 +389,7 @@ export const CARD_FX: Record<string, CardFx> = {
       if (u) times(c.m, () => c.trigger(u, 'debut'));
     },
   },
+  Dunsparce: { retaliateN: 3, retaliate: c => c.itemBonus(2 * c.m, c.m) },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────
   Charmander: { on: { play: onPlay(['Fire'], c => { c.recoil(1); c.buff(c.self, 2 * c.m, 2 * c.m); }) } },
@@ -672,6 +683,76 @@ export const CARD_FX: Record<string, CardFx> = {
   Xurkitree: { prankster: c => { const h = c.hand(); c.buff(c.self, h.reduce((n, u) => n + u.atk, 0) * c.m, h.reduce((n, u) => n + u.hp, 0) * c.m); } },
   Electivire: { rest: c => { for (const u of c.adjacent(c.self)) times(c.m, () => c.triggerAtRandom(u, 'debut')); } },
   Ampharos: { on: { played: (c, ev) => { if (ev.badge <= 3 && ev.uid !== c.self.uid) c.buff(ours(c, 'Electric'), 4 * c.m, 4 * c.m); } } },
+
+  // ───────────── Bug: Aftermath tokens, and buffs for what you summon ─────────────
+  Kricketune: { debut: c => { c.summon('Kricketot'); } },
+  Vespiquen: { aftermath: c => times(2, () => c.summon('Combee')) },
+  Nincada: { prankster: c => c.aura(c.m, 0) },
+  Grubbin: { prankster: c => { const near = c.adjacent(c.self); c.hurt(near, 1); c.buff(near, 4 * c.m, 0); } },
+  Kakuna: { aftermath: c => { c.summon('Weedle'); } },
+  Shelmet: {
+    target: (c, u) => c.is(u, 'Bug') && u.uid !== c.self.uid,
+    chooseOne: c => {
+      const u = c.target(x => c.is(x, 'Bug') && x.uid !== c.self.uid);
+      if (!u) return;
+      c.choose(`Shelmet: give ${u.card}`, [
+        { text: `+${c.m}/+${c.m} and Sturdy`, art: { of: 'target', uid: u.uid, stats: [c.m, c.m] } },
+        { text: `+${4 * c.m} Atk and Double Hit`, art: { of: 'target', uid: u.uid, stats: [4 * c.m, 0] } },
+      ], i => {
+        if (i) { c.buff(u, 4 * c.m, 0); c.give(u, 'doubleAttack'); } else { c.buff(u, c.m, c.m); c.give(u, 'revive'); }
+      });
+    },
+  },
+  Sizzlipede: { aftermath: getItem('Potion', 2) },
+  Wimpod: {
+    aftermath: c => {
+      const name = c.random(c.lobbyCards().filter(n => n !== c.self.card && card(n).types.includes('Bug')));
+      if (name) c.summon(name, { plain: true, set: [6 * c.m, 6 * c.m] });
+    },
+  },
+  Charjabug: { strike: c => c.buff(c.others(), 4 * c.m, c.m) },
+  Heracross: { on: { summon: (c, ev) => { if (c.mode === 'combat' && ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Bug')) c.buff(ev.unit, ev.unit.atk * c.m, 0); } } },
+  Volbeat: { debut: c => times(c.m, () => c.discover('pokemon', { types: ['Bug'], not: [c.self.card] }, 'Volbeat: Discover a Bug')) },
+  Pinsir: { strike: c => times(c.m, () => c.randomPokemon({ types: ['Bug'], not: [c.self.card] })) },
+  Ninjask: {
+    strike: c => {
+      const u = c.friends(x => x.uid !== c.self.uid && c.hasTrigger(x, 'aftermath'))[0];
+      if (u) times(c.m, () => c.trigger(u, 'aftermath'));
+    },
+  },
+  Rabsca: {
+    aftermath: c => { const n = c.counter('martUsed'); c.summon('Rellor', { atk: 2 * n, hp: 2 * n }); },
+    now: (counter, _prog, m) => `Now a ${(2 + 2 * counter('martUsed')) * m}/${(2 + 2 * counter('martUsed')) * m}.`,
+  },
+  Centiskorch: {
+    aftermath: c => {
+      const names = c.lobbyCards().filter(n => n !== c.self.card && !!CARD_FX[n]?.aftermath);
+      times(2 * c.m, () => { const n = c.random(names); if (n) c.summon(n, { plain: true }); });
+    },
+  },
+  Golisopod: {
+    on: {
+      summon: (c, ev) => {
+        if (ev.unit.uid === c.self.uid || !c.is(ev.unit, 'Bug')) return;
+        c.buff(ev.unit, (3 + c.progress(c.self, 'lurk', 0)) * c.m, 0);
+        c.progress(c.self, 'lurk', 1);
+      },
+    },
+    now: (_c, prog, m) => `Now +${(3 + prog('lurk')) * m} Atk.`,
+  },
+  Beedrill: { aftermath: c => times(2, () => c.summon('Kakuna')) },
+  Pheromosa: { aftermath: c => c.randomItem(c.m) },
+  Genesect: { onSelf: true, on: { cast: c => c.typeBuff('Bug', 3 * c.m, 3 * c.m) } },
+  Vikavolt: { aftermath: c => c.typeBuff('Bug', 6 * c.m, 6 * c.m) },
+  Accelgor: {
+    prankster: c => {
+      for (const u of c.friends(x => x.uid !== c.self.uid && c.hasTrigger(x, 'aftermath')).slice(0, 2)) times(c.m, () => c.trigger(u, 'aftermath'));
+    },
+  },
+  Kricketot: {},
+  Combee: { kw: ['taunt'] },
+  Weedle: { kw: ['taunt'] },
+  Rellor: {},
 };
 
 /** A plain copy: the card as printed (types-bg.md, Dark). Tokens stay tokens. */

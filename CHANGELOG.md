@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0 (2026-12-20)
+
+### Added
+- Bug, a new type with 21 Pokémon from Kricketune to Accelgor. It summons small Pokémon when its own faint, grows the Bugs it summons in a fight, triggers its Aftermaths again, and gives every Bug lasting stats wherever it is: on the field, on your bench and in the Mart.
+- Four Bug tokens that only appear in a fight or from a Debut: Kricketot, Combee, Weedle and Rellor. Three of a token evolve like any card: Kricketot into Kricketune, Combee into Vespiquen, Weedle into Kakuna and Rellor into Rabsca.
+- Dunsparce, a Normal Pokémon at Badge 4 that only appears with Bug. Retaliate (3): your Mart items give an extra +2/+1 for the rest of the game.
+- Two Bug trainers.
+  - Viola's Capture the Moment gives every Pokémon she summons in a fight +1/+2 and Taunt.
+  - Katy's Secret Ingredient goes before every other Prankster: her Pokémon with the lowest Atk gets "Aftermath: give your other Pokémon this Pokémon's Atk and HP". It gives what the Pokémon has when the Aftermath triggers, so a Pokémon knocked out gives only its Atk.
+- Three neutral trainers.
+  - Emma's Solve the Case makes a Pokémon on your field Shiny, for ₽0, once per game.
+  - Roxie's Ramping Up gains ₽2 each time she earns a badge.
+  - Canari's Follower Reward adds up the badges of the cards and items she buys and gets a Present for every 20. Her text counts down.
+- A lobby now draws 5 of 8 types.
 ## 0.5.1 (2026-12-20)
 
 ### Added

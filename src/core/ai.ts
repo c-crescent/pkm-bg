@@ -1010,9 +1010,11 @@ export function aiTurn(g: Game, p: Player) {
     if (ready && g.activate(p.id, ready.uid).ok) continue;
     // Gwynn trades a Mart with nothing left to buy for items, while there is ₽ to spend on them.
     if (p.skill === 'Gwynn' && p.gold > 0 && g.skillInfo(p).usable && g.useSkill(p.id).ok) continue;
+    // Emma's one Shiny waits for a Pokémon worth doubling: from Badge 4, the best one on the field.
+    if (p.skill === 'Emma' && p.badge >= 4 && g.skillInfo(p).usable) { const t = bestTarget(g, p, u => g.canTarget(p, u)); if (t && g.useSkill(p.id, t.uid).ok) continue; }
     const pw = g.skillInfo(p);
     const invest = ['Maylene', 'Bea'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

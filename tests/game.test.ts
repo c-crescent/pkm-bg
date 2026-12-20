@@ -1828,7 +1828,7 @@ describe('Choose One pictures', () => {
   it.each(cards)('%s has a different picture on each option', name => {
     const { g, p } = newGame();
     p.badge = 6; p.gold = 9;
-    const t = put(g, p, 'Riolu');
+    const t = put(g, p, name === 'Shelmet' ? 'Nincada' : 'Riolu'); // Shelmet's choice is for a Bug.
     p.hand = [isCard(name) ? { kind: 'unit', unit: g.newUnit(name) } : { kind: 'item', item: name, id: g.newId() }];
     expect(g.play(0, 0, ITEM_FX[name]?.target ? { target: t.uid } : {}).ok).toBe(true);
     const pd = p.pending[0];
@@ -1871,10 +1871,10 @@ describe('for Flying', () => {
     expect(seen).toEqual([1, 1, 2, 2]);
   }));
   const flying = () => { const x = newGame(1, 'Cynthia', ['Fire', 'Water', 'Grass', 'Dark', 'Flying']); x.p.gold = 30; return x; };
-  it('a lobby draws 5 of the 7 types', () => {
+  it('a lobby draws 5 of the 8 types', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 30; seed++) { const r = new Game({ seed, humans: 1 }).rotation; expect(new Set(r).size).toBe(5); r.forEach(t => seen.add(t)); }
-    expect(seen.size).toBe(7);
+    expect(seen.size).toBe(8);
   });
   it('Minior is always Shiny at 2/2, and three of them do not evolve', () => {
     const { g, p } = flying();

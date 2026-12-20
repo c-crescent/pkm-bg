@@ -160,6 +160,26 @@
   "mvp": true
  },
  {
+  "name": "Viola",
+  "type": "Bug",
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Capture the Moment",
+  "text": "Pokémon you summon in combat get +1/+2 and Taunt.",
+  "armor": 18,
+  "mvp": true
+ },
+ {
+  "name": "Katy",
+  "type": "Bug",
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Secret Ingredient",
+  "text": "Prankster: your Pokémon with the lowest Atk gets \"Aftermath: give your other Pokémon this Pokémon's Atk and HP.\"",
+  "armor": 15,
+  "mvp": true
+ },
+ {
   "name": "Nemona",
   "type": null,
   "kind": "active",
@@ -287,6 +307,36 @@
   "skill": "Unveil Secrets",
   "text": "Refresh the Mart with Mart items.",
   "armor": 14,
+  "mvp": true
+ },
+ {
+  "name": "Emma",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Solve the Case",
+  "text": "Once per game, make a friendly Pokémon Shiny.",
+  "armor": 10,
+  "mvp": true
+ },
+ {
+  "name": "Roxie",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Ramping Up",
+  "text": "After you earn a badge, gain ₽2.",
+  "armor": 6,
+  "mvp": true
+ },
+ {
+  "name": "Canari",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Follower Reward",
+  "text": "After you buy 20 badges' worth of cards (Pokémon and items), get a Present. (20 left!)",
+  "armor": 12,
   "mvp": true
  }
 ]

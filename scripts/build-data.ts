@@ -38,6 +38,10 @@ export const DEX: Record<string, number> = {
   Elekid: 239, Electabuzz: 125, Electivire: 466, Shinx: 403, Luxio: 404, Luxray: 405, Pichu: 172, Pikachu: 25, Raichu: 26,
   Mareep: 179, Flaaffy: 180, Ampharos: 181, Tadbulb: 938, Bellibolt: 939, Yamper: 835, Boltund: 836, Pincurchin: 871, Morpeko: 877,
   Zeraora: 807, Raikou: 243, Xurkitree: 796, Audino: 531,
+  Dunsparce: 206,
+  Kricketot: 401, Kricketune: 402, Combee: 415, Vespiquen: 416, Nincada: 290, Ninjask: 291, Grubbin: 736, Charjabug: 737, Vikavolt: 738,
+  Weedle: 13, Kakuna: 14, Beedrill: 15, Shelmet: 616, Accelgor: 617, Sizzlipede: 850, Centiskorch: 851, Wimpod: 767, Golisopod: 768,
+  Heracross: 214, Volbeat: 313, Pinsir: 127, Rellor: 953, Rabsca: 954, Pheromosa: 795, Genesect: 649,
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
 };
 
@@ -45,7 +49,7 @@ export const DEX: Record<string, number> = {
 const LEGENDARY = new Set([
   'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Suicune', 'Kartana', 'Zarude', 'Celebi',
   'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Pecharunt', 'Yveltal', 'Tornadus',
-  'Raikou', 'Zeraora', 'Xurkitree',
+  'Raikou', 'Zeraora', 'Xurkitree', 'Pheromosa', 'Genesect',
 ]);
 
 /**
@@ -57,9 +61,13 @@ const TOKENS = [
   { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Taunt.', triple: 'Mienshao' },
   { name: 'Zubat', section: 'Dark', atk: 1, hp: 1, text: '', triple: null },
   { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
+  { name: 'Kricketot', section: 'Bug', atk: 1, hp: 1, text: '', triple: 'Kricketune' },
+  { name: 'Combee', section: 'Bug', atk: 0, hp: 1, text: 'Taunt.', triple: 'Vespiquen' },
+  { name: 'Weedle', section: 'Bug', atk: 2, hp: 2, text: 'Taunt.', triple: 'Kakuna' },
+  { name: 'Rellor', section: 'Bug', atk: 2, hp: 2, text: '', triple: 'Rabsca' },
 ];
 
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();

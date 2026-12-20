@@ -89,6 +89,16 @@ export const BUILDS: Build[] = [
   // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
   { id: 'apm', type: 'Electric', core: [['Bellibolt'], ['Ampharos']],
     helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Drampa', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
+  // ── Bug ── (docs/ai-plan.md, Bug)
+  // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
+  { id: 'aftermath', type: 'Bug', core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
+    helpers: ['Ninjask', 'Accelgor', 'Ditto', 'Beedrill', 'Kakuna', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Wimpod', 'Sizzlipede', 'Pheromosa', 'Charjabug'] },
+  // Items on one Pokémon: Genesect turns each into a lasting Bug buff, Rabsca's Rellor counts them.
+  { id: 'genesect', type: 'Bug', core: [['Genesect'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
+    helpers: ['Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
+  // Tokens: Golisopod and Heracross grow every Bug summoned in combat.
+  { id: 'swarm', type: 'Bug', core: [['Golisopod', 'Heracross'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], commit: 2,
+    helpers: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -98,6 +108,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
   Grass: ['Maractus', 'Tropius'],
   Flying: ['Minior', 'Doduo', 'Dodrio', 'Wingull', 'Drifloon'],
   Electric: ['Pichu', 'Tadbulb', 'Elekid', 'Mareep'],
+  Bug: ['Kricketune', 'Nincada', 'Grubbin', 'Charjabug', 'Volbeat', 'Pinsir'],
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
 };
 
