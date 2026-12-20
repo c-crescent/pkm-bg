@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 (unreleased)
+
+### Added
+- Electric, a new type with 21 Pokémon from Elekid to Ampharos. It plays with the cards in your hand: some summon a copy of a Pokémon from your bench when a fight starts, some grow while they wait there, some buff the Pokémon waiting there, and some trigger the Debut of the Pokémon next to them. It also finds random combat keywords, makes your Mart items better and gets you Mart items as you play Pokémon.
+- Shinx, Pincurchin and Luxio summon from your bench in a fight. The copy leaves its card, which stays on the bench; the other player's copy drops in from their edge of the field. A Boxed Pokémon is never summoned and never counts.
+- Audino, a Normal Pokémon at Badge 4 that only appears with Electric. Its Activate (₽0) triggers the Debut of a friendly Electric Pokémon. You pick the Pokémon, and then anything its Debut asks for.
+- Two Electric trainers. Elesa's Highway Star gets you a random Electric Pokémon after every 5 Pokémon you sell (items that sell a Pokémon count), and her text counts down ("3 left!") for you and for the players you look at. Iono's Electric Streamer opens on turn 4 for ₽0: you pick a Pokémon in the Mart, then Discover an Electric Pokémon to replace it.
+- When Tadbulb is sold, it pops like a bubble and a small spark runs to each item in the Mart.
+- The other players can now build around Electric: a hand build, a Debut build and a cycling build, and Elesa and Iono play their skills.
+
+### Changed
+- Each game now has 5 of the 7 types, drawn at random, plus Normal.
+- Cell Battery is now an Electric item at Badge 4 (₽2): give a Pokémon +2/+2, and your Electric Pokémon +2/+2. It takes the place of Earth Plate, which isn't in the game any more.
+- Electric Memory is new at Badge 4 (₽4): get a random Electric Pokémon and a copy of it. It takes the place of Soft Sand, which isn't in the game any more.
+- The Pokédex can be filtered to Electric.
+
+### Removed
+- The old Cell Battery (Badge 6, ₽3: your Electric Pokémon gain "Rest: gain +2/+2"). The game has 66 Mart items, down from 67.
+
 ## 0.4.0 (2026-12-20)
 
 ### Changed

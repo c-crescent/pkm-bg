@@ -47,7 +47,7 @@ type Detail =
   | { kind: 'move'; from: string; m: number; lvl?: number }
   | { kind: 'option'; from: string; text: string; art?: OptionArt }
   | { kind: 'present'; badge: number; from: string }
-  | { kind: 'trainer'; name: string }
+  | { kind: 'trainer'; name: string; /** Whose skill it is, in this game: a count in its text then reads live. */ player?: Player }
   | { kind: 'lasting'; list: Lasting[] };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
@@ -386,6 +386,16 @@ const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : 
 /** A TM's text; `n` is 2 for one from a Shiny. */
 const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, lvl, n);
 
+/**
+ * A trainer skill's text. Elesa's "(5 left!)" counts down for the player who has her, in a game. With no player (the
+ * Pokédex, choosing a trainer) the count has no meaning, so it is left off.
+ */
+function skillText(name: string, p?: Player) {
+  const t = trainer(name).text, left = /\s*\(\d+ left!\)/;
+  if (!left.test(t)) return t;
+  return t.replace(left, p && p.skill === name && ui.game ? ` (${RULES.highwaySells - ui.game.highway(p)} left!)` : '');
+}
+
 function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'present') {
     return h('div', {}, h('h3', {}, 'Present'), h('div', { class: 'muted' }, `From evolving ${d.from}`),
@@ -395,7 +405,7 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'trainer') {
     const t = trainer(d.name);
     return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
-      h('p', { html: `<b>${esc(t.skill)}:</b> ${richText(t.text)}` }));
+      h('p', { html: `<b>${esc(t.skill)}:</b> ${richText(skillText(t.name, d.player))}` }));
   }
   if (d.kind === 'gem') {
     const p = me();
@@ -507,7 +517,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
-const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Steel'];
+const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel'];
 
 function showDex(on: boolean) {
   ui.dex = on;
@@ -592,7 +602,7 @@ function fightList(fights: Fight[]) {
 function notesFor(d: Detail) {
   if (d.kind === 'gem' || d.kind === 'lasting') return [];
   const p = me();
-  const text = d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? trainer(d.name).text : d.kind === 'item' ? item(d.name).text : [
+  const text = d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? skillText(d.name, d.player) : d.kind === 'item' ? item(d.name).text : [
     cardText(d.kind === 'unit' ? d.unit.card : d.name, cardStats(d).shiny),
     CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0, cardStats(d).shiny ? 2 : 1) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
@@ -1051,6 +1061,7 @@ function skillLock(p: Player): string | null {
     case 'Agatha': return p.badge >= RULES.unnaturalBadge ? null : `Badge ${RULES.unnaturalBadge}`;
     case 'Kahili': return game.turn >= RULES.onTargetTurn ? null : `Turn ${RULES.onTargetTurn}`;
     case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
+    case 'Iono': return game.turn >= RULES.streamerTurn ? null : `Turn ${RULES.streamerTurn}`;
     default: return null;
   }
 }
@@ -1239,6 +1250,46 @@ function noteRunaway(u: Unit) {
       { transform: at(1, -rise * .5, 430), opacity: 0 },
     ], { duration: GUST * .72, delay: i * GUST * .28 / FLECKS, easing: 'ease-in-out', fill: 'both' }));
   }
+  Promise.allSettled(anims.map(a => a.finished)).then(() => box.remove());
+  gusts = gusts.filter(x => now < x.at + GUST);
+  gusts.push({ at: now, made: now, fresh: true, box, anims });
+}
+
+// Tadbulb: it pops like a bubble where it stood, and a small spark runs to each item in the Mart, which its Runaway makes better.
+// Nothing runs if the Mart has no items, and with reduced motion the effect only shows in the text.
+const POP = 340, ZAP = 420, ZAP_GAP = 110;
+function noteBubble(u: Unit) {
+  if (still() || ui.view !== 'recruit') return;
+  const from = spotOf(landingEl(u.uid)) ?? (dropAt ? { x: dropAt.x, y: dropAt.y, w: 90 } : spotOf(app.querySelector('.field > .board')));
+  if (!from) return;
+  const size = Math.round(from.w * .9), now = Date.now(), anims: Animation[] = [];
+  const box = h('div', { class: 'gust bubble-fx', 'aria-hidden': 'true', style: 'left:0;top:0;width:100vw;height:100vh;overflow:visible' });
+  const at = (x: number, y: number, s: number) => `translate(${x - size / 2}px, ${y - size / 2}px) scale(${s})`;
+  const bubble = h('i', { class: 'bubble', style: `width:${size}px;height:${size}px` });
+  box.append(bubble);
+  anims.push(bubble.animate([
+    { transform: at(from.x, from.y, .35), opacity: 0 },
+    { transform: at(from.x, from.y, .95), opacity: 1, offset: .55 },
+    { transform: at(from.x, from.y, 1.3), opacity: 0 },
+  ], { duration: POP, easing: 'ease-out', fill: 'both' }));
+  const items = [...app.querySelectorAll<HTMLElement>('.field > .shop .card.item')].map(el => spotOf(el)).filter((x): x is Spot => !!x);
+  items.forEach((to, k) => {
+    const delay = POP * .6 + k * ZAP_GAP, spark = h('i', { class: 'spark' }), flash = h('i', { class: 'spark-ring', style: `width:${to.w}px;height:${Math.round(to.w / .74)}px` });
+    box.append(spark, flash);
+    const dot = (x: number, y: number, s: number) => `translate(${x - 7}px, ${y - 7}px) scale(${s})`;
+    anims.push(spark.animate([
+      { transform: dot(from.x, from.y, .4), opacity: 0 },
+      { transform: dot(from.x, from.y, 1), opacity: 1, offset: .15 },
+      { transform: dot(to.x, to.y, 1), opacity: 1, offset: .85 },
+      { transform: dot(to.x, to.y, .3), opacity: 0 },
+    ], { duration: ZAP, delay, easing: 'ease-in-out', fill: 'both' }));
+    anims.push(flash.animate([
+      { transform: `translate(${to.x - to.w / 2}px, ${to.y - to.w / .74 / 2}px) scale(.5)`, opacity: 0 },
+      { transform: `translate(${to.x - to.w / 2}px, ${to.y - to.w / .74 / 2}px) scale(.7)`, opacity: 1, offset: .3 },
+      { transform: `translate(${to.x - to.w / 2}px, ${to.y - to.w / .74 / 2}px) scale(1.15)`, opacity: 0 },
+    ], { duration: 360, delay: delay + ZAP * .85, easing: 'ease-out', fill: 'both' }));
+  });
+  document.body.append(box);
   Promise.allSettled(anims.map(a => a.finished)).then(() => box.remove());
   gusts = gusts.filter(x => now < x.at + GUST);
   gusts.push({ at: now, made: now, fresh: true, box, anims });
@@ -2433,7 +2484,7 @@ function setUp(j: Journal) {
     if (fell) { fell.ghost.classList.add('lit-aftermath'); return; } // It has left the field, so its copy shows it.
     if (kind === 'chooseOne') { if (!still()) forks.set(u.uid, { at: Date.now(), made: Date.now() }); return; }
     if (kind === 'rest') restShown = true;
-    if (kind === 'runaway') return noteRunaway(u);
+    if (kind === 'runaway') return u.card === 'Tadbulb' ? noteBubble(u) : noteRunaway(u);
     if (kind === 'anticipation') dawn.add(u.uid);
     else if (kind === 'debut' && !still()) sendOuts.set(u.uid, { at: Date.now(), times, fresh: true });
     else light(u.uid, kind);
@@ -2483,7 +2534,7 @@ function lobby() {
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'next: ghost' : 'next') : null),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}${g().endlessGold(p) ? ` · +₽${g().endlessGold(p)}` : ''}`),
     h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer, player: p }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
   );
   markLog(el);
   return el;
@@ -2697,7 +2748,7 @@ function recruitScreen() {
     : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
     skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth, locked: skillLock(p) !== null }),
-      'skill', { detail: { kind: 'trainer', name: p.skill }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
+      'skill', { detail: { kind: 'trainer', name: p.skill, player: p }, actions: usable ? [{ label: 'Use', run: useSkill, main: true }] : [] })
       : h('button', { class: 'skill off', disabled: true }, h('span', { class: 'skill-label' }, 'Trainer skill')));
   const youCol = youColumn(youPanel, moneyBar(p));
 
@@ -2998,7 +3049,9 @@ function playNext() {
     later(520, playNext);
   } else if (ev.t === 'summon' || ev.t === 'revive') {
     const by = ev.t === 'summon' ? ev.by : ev.uid;
-    if (!still()) births.set(ev.uid, { at: Date.now(), ms: BIRTH / ui.speed, from: spotOf(fighter(0, by) ?? fighter(1, by)) ?? stood.get(by) ?? null, rise: ev.t === 'revive' });
+    // From the hand, `by` is a card there: yours is lit as the copy leaves it, and a rival's hand is out of sight, so theirs comes in from their edge.
+    const handFrom = ev.t === 'summon' && ev.hand ? fromHand(by, frames[i].boards[ui.mine!.a === 0 ? 0 : 1].some(u => u.uid === ev.uid)) : null;
+    if (!still()) births.set(ev.uid, { at: Date.now(), ms: BIRTH / ui.speed, from: ev.t === 'summon' && ev.hand ? handFrom : spotOf(fighter(0, by) ?? fighter(1, by)) ?? stood.get(by) ?? null, rise: ev.t === 'revive' });
     ui.frame = i;
     parting = 0;
     render();
@@ -3032,9 +3085,34 @@ function playNext() {
     later(TRAIN_LEAD + 150, playNext);
   } else {
     ui.frame = i;
+    // A Prankster from the hand (Shinx): no Pokémon on the field fired it, so its card in your hand lights.
+    if (ev.t === 'trigger' && !frames[i].boards.flat().some(u => u.uid === ev.uid)) litHand(ev.uid);
     render();
     later(ev.t === 'end' ? 0 : turnsKeyword(i) ? 480 : 320, playNext);
   }
+}
+
+/** Your card in the hand, which stays on the page through the fight. */
+const handEl = (uid: number) => kept[1]?.querySelector<HTMLElement>(`[data-key="hand-${uid}"]`) ?? null;
+/** The card glows for a moment: it is doing something from the hand. */
+function litHand(uid: number) {
+  const el = handEl(uid);
+  if (!el || still()) return;
+  el.animate([
+    { boxShadow: '0 0 0 0 #ffe45a00', filter: 'none' },
+    { boxShadow: '0 0 0 3px #ffe45a, 0 0 20px 4px #ffe45acc', filter: 'brightness(1.35)', offset: .3 },
+    { boxShadow: '0 0 0 0 #ffe45a00', filter: 'none' },
+  ], { duration: 480 / ui.speed, easing: 'ease-out' });
+}
+/**
+ * Where a copy summoned from a hand comes out of. Yours leaves the card in your hand, which stays there and lights.
+ * A rival's hand isn't shown, so the copy drops in from the edge of the field on their side.
+ */
+function fromHand(by: number, mine: boolean): { x: number; y: number } | null {
+  const at = mine ? spotOf(handEl(by)) : null;
+  if (at) { litHand(by); return at; }
+  const field = app.querySelector('.field')?.getBoundingClientRect();
+  return field ? { x: field.left + field.width / 2, y: mine ? field.bottom : field.top } : null;
 }
 
 const fighter = (side: number, uid: number) => app.querySelector<HTMLElement>(`[data-key="fight-${side}-${uid}"]`);
@@ -3218,7 +3296,7 @@ function combatScreen() {
     // The ghost has no health to lose, but a win against it still shows what it was worth.
     theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` },
       hit(won) ? h('div', { class: 'dmg', style: `animation-delay:${ui.blow - Date.now()}ms` }, h('span', {}, `-${pr.damage}`)) : null),
-    foe ? inspectable(skillTile(foe.trainer, { show: true }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer } }) : null, '☠');
+    foe ? inspectable(skillTile(foe.trainer, { show: true }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer, player: foe } }) : null, '☠');
 
   const playback = h('div', { class: 'ctrl' },
     h('div', { class: 'speeds' }, [1, 2, 4].map((s, i) => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, 'aria-label': `Speed ×${s}`, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } },

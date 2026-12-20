@@ -17,6 +17,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 - [x] **Item, TM or Gem used on a Mart Pokémon**: no flight to the target. `finishFlow` only flies to a field target.
 - [x] **Lure Ball, Starfire**: the card should fly from the Mart to the hand, as a bought one does. *Lure Ball, Mela*
 - [x] **Summons** (combat): tokens just appear. *Houndour, Houndoom, Houndstone, Mienshao, Hoopa, Aegislash, Zinnia*
+- [x] **Summon from the hand** (combat, 2026-12-20): the copy leaves your card in the hand, which stays and lights; a rival's hand isn't shown, so theirs drops in from the top edge of the field. Shinx's Prankster from the hand lights its card too (`fromHand`, `litHand` in `main.ts`). Seen in the browser for Shinx on both sides; Pincurchin and Luxio send the same event, so they share the code but were not watched one by one. *Shinx, Pincurchin, Luxio*
 - [x] **Recoil**: HP or armor just changes. Reuse the hit from a lost fight, plus a cue when it is negated. *Charmander, Charizard, Torkoal, Charmeleon rerolls, Volcanion, Explorer Kit, Mela; negated by Vulpix, Ninetales*
 - [x] **₽ and armor gained**: coins only animate when spent. *Pearl, Relic Coin, Iron Hands, Cynthia, Max Repel*
 - [x] **Training completed**: the counter disappears. Needs a hook in `Game.emit`; in combat only the purple ring shows. *Munchlax, Chatot, Smeargle, Zarude*
@@ -47,5 +48,5 @@ The user decides this for each card (2026-12-19). Whenever a Runaway effect is a
 | Sunflora | Get a Sunkern | The Sunkern arrives in the hand | No |
 | Celebi | Discover a Grass Pokémon with Celebi's stats | The Discover opens | No: the changed stats show in color on the options |
 | Squawkabilly | Refresh the Mart with Flying Pokémon, then take a random one | The Mart refreshes and the Pokémon arrives in the hand | No |
-| Tadbulb (planned for 0.5; Shoalfin Mystic) | Your Mart items give an extra +1/+1 for the rest of the game | Nothing yet | Yes, short: it pops like a bubble, and a small spark runs to the items in the Mart |
-| Pichu (planned for 0.5; Tad) | Get a random Electric Pokémon | The Pokémon arrives in the hand | No |
+| Tadbulb (0.5; Shoalfin Mystic) | Your Mart items give an extra +1/+1 for the rest of the game | Nothing else | Yes, short (user, 2026-12-20): it pops like a bubble where it was sold, and a small spark runs to each item in the Mart (`noteBubble`). With no item in the Mart it only pops; with reduced motion nothing plays |
+| Pichu (0.5; Tad) | Get a random Electric Pokémon | The Pokémon arrives in the hand | No (user, 2026-12-20) |

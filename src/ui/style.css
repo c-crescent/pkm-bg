@@ -359,6 +359,11 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .gust > i { position: absolute; left: 0; }
 .gust .leaf { border-radius: 0 100% 0 100%; background: linear-gradient(135deg, #c9f07a, #58b84a 55%, #2f7d3a); box-shadow: 0 1px 2px #0006; }
 .gust .snow { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M10 1.5v17M2.6 5.8l14.8 8.4M2.6 14.2l14.8-8.4M7.5 3l2.5 2.4L12.5 3M7.5 17l2.5-2.4 2.5 2.4' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; filter: drop-shadow(0 0 3px #8fd0ff); }
+/* Runaway of Tadbulb: it pops like a bubble, and a small spark runs to the items in the Mart. The script moves them. */
+.bubble-fx > i { position: absolute; left: 0; top: 0; }
+.bubble-fx .bubble { border-radius: 50%; border: 2px solid #d8f4ffcc; background: radial-gradient(circle at 32% 28%, #fff 0 8%, #ffffff55 14%, #8fdcff33 55%, #5fb8ff55 100%); box-shadow: 0 0 10px #8fdcff99, inset 0 0 12px #ffffff88; }
+.bubble-fx .spark { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #fff 25%, #ffe45a 55%, #f8d03000 100%); box-shadow: 0 0 10px 3px #ffe45acc; }
+.bubble-fx .spark-ring { border-radius: 14px; border: 3px solid #ffe45a; box-shadow: 0 0 14px #ffe45a, inset 0 0 10px #ffe45a88; }
 /* Choose One: the card parts in two lights, its options split out of it, and the picked one goes back into it. */
 .fork { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 .fork > i { position: absolute; left: 50%; top: 44%; border-radius: 50%; }

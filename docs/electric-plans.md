@@ -1,6 +1,6 @@
-# Electric (Murlocs, 0.5, draft)
+# Electric (Murlocs, 0.5, built, not released)
 
-> Electric copies Battlegrounds' Murlocs (user). The cards, builds and trainers are the user's picks; stats and text copy the Battlegrounds card (`docs/reference/`), in the game's terms. The Pokémon mapping is approved (user, 2026-12-20). When Electric is built, the card table moves to [types-bg.md](types-bg.md).
+> Electric copies Battlegrounds' Murlocs (user). The cards, builds and trainers are the user's picks; stats and text copy the Battlegrounds card (`docs/reference/`), in the game's terms. The Pokémon mapping is approved (user, 2026-12-20). Electric is built (2026-12-20) but not released: the card table now lives in [types-bg.md](types-bg.md), and this file keeps the plan and the reasons.
 
 ## Builds
 
@@ -73,7 +73,7 @@ Morpeko is really Electric/Dark, but it is Electric only here, because its origi
 
 - **Deepwater Clan** is already built as **Earth Plate** (Badge 4, ₽2: give a Pokémon +2/+2, and your Ground Pokémon +2/+2). It becomes Electric's **Cell Battery** (user, 2026-12-20): give a Pokémon +2/+2, and your Electric Pokémon +2/+2.
 - **Cloning Conch** is already built as **Soft Sand** (Badge 4, ₽4: a random Ground Pokémon and a copy of it). It becomes Electric's **Electric Memory** (user, 2026-12-20): get a random Electric Pokémon and a copy of it.
-- **Dragonstorm** is built as today's Cell Battery (Badge 6, ₽3: give your Electric Pokémon "Rest: gain +2/+2"). Battlegrounds' Dragons are now our Dragons (user, 2026-12-20), so it stops being an Electric item, and the name goes to the Badge 4 item. This changes when it's implemented (user); until then the game keeps it as it is.
+- **Dragonstorm** is built as today's Cell Battery (Badge 6, ₽3: give your Electric Pokémon "Rest: gain +2/+2"). Battlegrounds' Dragons are now our Dragons (user, 2026-12-20), so it stops being an Electric item, and the name goes to the Badge 4 item. It is out of the game now (0.5), parked for Dragon (0.7).
 - Seafood Stew (**Big Malasada**) is in the Mart already.
 
 ## Trainers
@@ -85,16 +85,16 @@ Morpeko is really Electric/Dark, but it is Electric only here, because its origi
 
 Iono's skill replaces *Volt Switch*, which the GDD and trainers-todo still list.
 
-## New for the engine
+## New for the engine (built)
 
-- **Summoning from the hand in combat** (Flighty Scout, Bassgill, Diremuck Forager), and reading the hand at the start of combat (Choral Mrrrglr, Costume Enthusiast). Today combat looks at the hand only to show cards gained. Ghosts have no owner, so they have no hand either.
+- **Summoning from the hand in combat** (Flighty Scout, Bassgill, Diremuck Forager), and reading the hand at the start of combat (Choral Mrrrglr, Costume Enthusiast). Combat used to look at the hand only to show cards gained. Ghosts have no owner, so they have no hand either.
 - **Buffing and growing Pokémon in the hand** (Bream Counter, Twilight Tidehunter, Ambitious Recruit).
 - **Triggering a neighbour's Debut** without playing it (Young Murk-Eye), including Debuts that Discover or need a target.
 - **Gaining a random combat keyword** (Bubble Gunner, Apprentice of Sefin).
 
 ## Runaway animations
 
-Tadbulb (Shoalfin Mystic) gets its own; Pichu (Tad) doesn't (user, 2026-12-20). It is short: Tadbulb pops like a bubble, and a small spark runs to the items in the Mart. Recorded in [animations-todo.md](animations-todo.md).
+Tadbulb (Shoalfin Mystic) gets its own; Pichu (Tad) doesn't (user, 2026-12-20). It is short: Tadbulb pops like a bubble, and a small spark runs to the items in the Mart. Built and recorded in [animations-todo.md](animations-todo.md), along with the summon from the hand.
 
 ## Rules (user, 2026-12-20)
 

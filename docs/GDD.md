@@ -74,9 +74,9 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark and Flying (2026-12-19).
+- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying and Electric, so a lobby has 5 of those 7 (Electric since 0.5, built but not released).
 - Dragon is never one of the rolled types. Only Reshiram and Noibat have it, as a second type, so they appear because of Fire and Flying.
-- A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying) still needs it.
+- A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying, Audino with Electric) still needs it.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
 
 ---
@@ -137,7 +137,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, for every 10 cards bought, with no limit per game (user, 2026-12-18); Mart buys count, cards gained any other way don't.
 - **Fighting (done):** Maylene's Bulk Up copies Death Speaker Blackthorn's Bloodbound (Gems for Blood Gems). Bea's Crossroads is the user's: first a Choose One Discover (only 4 such Pokémon exist), then **(user, 2026-12-18) Discover a Fighting Pokémon, opening at Badge 4**. Since it costs ₽1 (user, 2026-12-19; it was ₽3), it matches Alexstrasza's Queen of Dragons.
 - **Dark (done):** Karen's Revival Blessing copies The Lich King's Reborn Rites. Agatha's Unnatural Selection copies The Jailer's Rune of Damnation; the knock-out is outside combat, so Aftermath triggers and Absol gives its +6. **Sturdy works in the Mart phase too** (user, 2026-12-18; Battlegrounds' Reborn does, since minions can be destroyed in the shop phase): a Pokémon with Sturdy knocked out on your turn comes back after its Aftermath, as in combat, with its Atk and 1 HP and without Sturdy. If what it summoned filled the field, it doesn't come back (user, 2026-12-19).
-- **Electric (done; user, 2026-12-20):** Elesa's Highway Star copies Fungalmancer Flurgl's Gone Fishing: every 5th Pokémon you sell (sold from the field, by Baton Pass and other item sales too, as for Lusamine) gets you a random Electric Pokémon at your badge or lower. Iono's Electric Streamer is the user's: opens on turn 4, ₽0, once per turn; you choose a Pokémon in the Mart, then Discover an Electric Pokémon, which takes its slot (the Pokémon it replaces goes back to the pool). It replaces *Volt Switch*. Both need Electric in the lobby.
+- **Electric (done; user, 2026-12-20):** Elesa's Highway Star copies Fungalmancer Flurgl's Gone Fishing: every 5th Pokémon you sell (sold from the field, by Baton Pass and other item sales too, as for Lusamine) gets you a random Electric Pokémon at your badge or lower. Iono's Electric Streamer is the user's: opens on turn 4, ₽0, once per turn; you choose a Pokémon in the Mart, then Discover an Electric Pokémon, which takes its slot (the Pokémon it replaces goes back to the pool). It replaces *Volt Switch*. Both need Electric in the lobby. Elesa's "(5 left!)" is the Battlegrounds wording: in a game it counts down the sales left (for you, and for a player you look at), and with no game (the trainer choice, the Pokédex) it is left off.
 - **Flying (done; user, 2026-12-19):** Skyla's Skyliner copies Cap'n Hoggarr (I'm the Cap'n Now). Any Pokémon with Flying as one of its types counts, and only buying it: one you are given, or that an effect takes from the Mart, doesn't. The ₽1 is a gain, so it sets off Tornadus and Drifblim. Kahili's On Target is the user's: a Feather is Battlegrounds' Bounty.
 - **Neutral (user, 2026-12-18):** Dawn copies Ambassador Faelin (Expedition Plans), Taunie A. F. Kay (Procrastinate), Briar Lord Barov (Friendly Wager; the Pearl is the Tavern Coin), Sada Sylvanas Windrunner (Reclaimed Souls), Gloria Aranna Starseeker (Demon Hunter Training), Zinnia Vanndar Stormpike (Stormpike Strength) and Lusamine Trade Prince Gallywix (Smart Savings). **Skipping a turn** means no buying or anything else: straight to combat. Sonia's Lucky Egg and Cynthia's Amulet Coin are kept.
 - **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
@@ -396,7 +396,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 5. 20 trainers
 6. Normal-difficulty AI
 
-**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19) and lobby rotation.
+**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19), lobby rotation, and Electric (21 cards, Audino and 2 trainers, built 2026-12-20, not yet released).
 
 Later: the full roster, Easy and Hard AI, stats screen and run history.
 
@@ -404,5 +404,5 @@ Later: the full roster, Easy and Hard AI, stats screen and run history.
 
 ## 12. Open Questions (next round)
 
-1. **Card design:** all 148 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
+1. **Card design:** all 170 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
 2. **Damage cap and timer values:** to tune in playtesting.

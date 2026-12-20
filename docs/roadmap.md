@@ -20,16 +20,17 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.4.0)
+## Where we are (0.4.0 released, 0.5 built)
 
-- Built: 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 148 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Released (0.4.0): 7 types (Fire, Water, Grass, Fighting, Dark, Flying and Normal), 148 Mart cards and 4 tokens, 67 Mart items, 22 trainers with remade skills, the combat simulator, the browser UI and a smarter AI.
+- Built, not released (0.5): Electric, with 170 Mart cards (Audino included), 66 Mart items and 24 trainers (see 0.5 below).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
 Skyla and a second Flying trainer, Kahili. First release with a pool bigger than the lobby, so **lobby rotation goes live** (5 types per lobby from the pool). Includes the balance script rewrite.
 
 - [x] **Cards** (2026-12-19): 21 Mart cards with Activate and the Feathers ([types-bg.md](types-bg.md), Flying).
-- [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby. A card is in when any of its types is (changed 2026-12-19).
+- [x] **Lobby rotation** (2026-12-19): 5 of the 6 types per lobby (7 since 0.5). A card is in when any of its types is (changed 2026-12-19).
 - [x] **Bot build** (2026-12-19): any 2 generators and 2 payoffs ([ai-plan.md](ai-plan.md), Flying).
 - [x] **Trainers** (2026-12-19): Skyla's *Skyliner* and Kahili's *On Target*.
 - [x] **Balance script** (2026-12-19): sections 3 and 4 of `scripts/balance.ts` now follow the AI's builds. No card tuning in 0.3 (user, 2026-12-19). A report hasn't been run.
@@ -51,11 +52,17 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 - [x] **Shorter evolution animation** (2026-12-20, user): 1.2 s, down from 2.4 s.
 - [x] **Triple glow on a Discover** (2026-12-20, user): a Pokémon that would complete a triple glows, as in the Mart.
 
-## 0.5: Electric
+## 0.5: Electric (Murlocs), built, not released
 
-Iono (benched since the GDD) and a second Electric trainer.
+Iono (benched since the GDD) and a second Electric trainer, Elesa. The plan: [electric-plans.md](electric-plans.md). The release itself (version bump, playtest, CHANGELOG date) is not done.
 
-Plan (draft, for the user to verify): [electric-plans.md](electric-plans.md).
+- [x] **Cards** (2026-12-20): 21 Mart cards and Audino, Normal's support card ([types-bg.md](types-bg.md), Electric). The engine reads the hand in combat, triggers a neighbour's Debut, and gives random combat keywords.
+- [x] **Items** (2026-12-20): Cell Battery and Electric Memory are Electric's (they were Earth Plate and Soft Sand, Ground items); the old Badge 6 Cell Battery is out and Dragonstorm is parked for Dragon.
+- [x] **Trainers** (2026-12-20): Elesa's *Highway Star* and Iono's *Electric Streamer*.
+- [x] **Lobby** (2026-12-20): Electric joins the pool; a lobby draws 5 of the 7 types.
+- [x] **Bot builds** (2026-12-20): hand buffing, Debuts and cycling ([ai-plan.md](ai-plan.md), Electric).
+- [x] **UI and animations** (2026-12-20): a summon from the hand in combat, Tadbulb's Runaway (Pichu has none, user), Elesa's live counter, the Pokédex filter ([animations-todo.md](animations-todo.md)).
+- [ ] Playtest, then release 0.5.0.
 
 ## 0.6: Bug
 

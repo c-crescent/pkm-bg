@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.5 (2026-12-20).** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying and Electric, 170 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.5 (2026-12-20). 0.5 is built but not released yet; the last release is 0.4.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying and Electric, 170 Mart cards and 4 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -57,7 +57,7 @@ The game's names for Battlegrounds mechanics:
 
 1. **Consume is Fire's** (Demons eat Tavern minions), as Incinerate.
 2. **Psychic comes later** (0.9). The Deity question waits until then.
-3. **Toxic has no type of its own.** It went to Ground when Ground was Murlocs. Murlocs are now Electric (rule 12), and none of Electric's planned cards has Toxic. Today only Zangoose (Normal) has it.
+3. **Toxic has no type of its own.** It went to Ground when Ground was Murlocs. Murlocs are now Electric (rule 12), and none of Electric's cards has Toxic. Today only Zangoose (Normal) has it.
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that support each type.
 5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
 6. **The currency is Flying's** (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).

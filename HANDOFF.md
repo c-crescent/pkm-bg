@@ -1,5 +1,7 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
+> 2026-12-20 · **0.5 Electric is built but not released** (Murlocs; [docs/types-bg.md](docs/types-bg.md), Electric; plan: [docs/electric-plans.md](docs/electric-plans.md)): 21 cards, Audino (Normal support, Activate ₽0), the trainers Elesa and Iono, Electric's Cell Battery and Electric Memory (the old Badge 6 Cell Battery is out), 5-of-7 lobbies, three AI builds ([docs/ai-plan.md](docs/ai-plan.md)), and the UI: a summon from the hand in combat (`fromHand`, `litHand`), Tadbulb's bubble and spark (`noteBubble`), Elesa's live "(N left!)" (`skillText`). 401 tests pass, 2 skipped. **Left for the release:** the version bump, a playtest, and the 0.5.0 CHANGELOG entry going from "unreleased" to a date. 170 Mart cards and 4 tokens, 66 Mart items, 24 trainers in play.
+>
 > 2026-12-20 · **0.4.0 is released: the dual-types cut back and a choice when you triple.** A triple of a Pokémon that can evolve asks for the next stage (or a form) or the Shiny self; ending the turn evolves; bots always evolve (GDD §8.5; `tripleResult` and `tripleStep` in `src/core/game.ts`). The evolution animation is 1.2 s, and a Discover glows for a Pokémon that would triple (`Game.wouldEvolve`). 326 tests pass, 2 skipped. Every milestone moved back one: **0.5 Electric** is next, then Bug, Dragon, Steel and Psychic, with Ground the last type (0.10). The balance report and armor wait for **0.11** ([docs/roadmap.md](docs/roadmap.md)).
 >
 > 2026-12-19 · **The dual-types rework is built** ([docs/types-bg.md](docs/types-bg.md), rule 10): most cards are one type, Suicune, Buzzwole and Pecharunt replace Palkia, Koraidon and Giratina, Rayquaza is out (Yveltal is in Flying's list), a card is in the lobby when any of its types is, and there are 148 Mart cards. The `npm run ai-duel` run is done (new AI 3.44 against baseline 5.56, better for every trainer). Released in 0.4.0.
@@ -13,7 +15,7 @@
 
 ## Where we are
 
-- **Designed:** all cards of the 7 types built so far, Normal included (148 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
+- **Designed:** all cards of the 8 types built so far, Normal included (170 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
 - **Smarter AI built (2026-12-18):** all 5 steps of [docs/ai-plan.md](docs/ai-plan.md). `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`): about 4.3 against 4.7 average placement. Per-trainer results need more games than one duel runs (see the plan).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
 - **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/trainers-todo.md](docs/trainers-todo.md). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.

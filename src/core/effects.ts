@@ -641,7 +641,7 @@ export const CARD_FX: Record<string, CardFx> = {
       if (mine.length === 1) return c.buffHand(mine[0], n, n);
       c.choose(`Raikou: give a Pokémon in your hand +${n}/+${n}`, mine.map(u => ({ text: `${u.card} (${u.atk}/${u.hp})`, art: { of: 'target', uid: u.uid, stats: [n, n] } })), i => c.buffHand(mine[i], n, n));
     },
-    now: (counter, _prog, m) => `Now +${(6 + 4 * counter('turn:martUsed')) * m}/+${(6 + 4 * counter('turn:martUsed')) * m}. ${counter('turn:martUsed')} Mart items used this turn.`,
+    now: (counter, _prog, m) => `Now +${(6 + 4 * counter('turn:martUsed')) * m}/+${(6 + 4 * counter('turn:martUsed')) * m}. ${counter('turn:martUsed')} Mart item${counter('turn:martUsed') === 1 ? '' : 's'} used this turn.`,
   },
   Flaaffy: { onSelf: true, on: { cast: c => { const u = c.hand()[0]; if (u) c.buffHand(u, 9 * c.m, 9 * c.m); } } },
   Bellibolt: {
