@@ -29,7 +29,7 @@ All commands are `npm run trainer-art -- <command>` (`scripts/trainer-art.ts`). 
 5. **Add it to `CROPS`** in `scripts/trainer-art.ts`, with a comment saying what the picture stands for. That table is the record of where each picture came from.
 6. **Cut it.** Run `crop <trainer>` (or `crop` alone for every entry). It writes the webp into `src/ui/trainers/`.
 7. **Check it.** Run `sheet <trainer> ...` and read `.art/sheet.png`. Fix boxes that cut the face, show a border or are too small, then cut again. Then show the user the sheet before committing. Which picture stands for a skill is the user's call, so propose it and let them swap any.
-8. **Update the todo.** Remove any "needs portrait and skill art" note from `docs/trainers-todo.md`.
+8. **Update the list.** Remove the trainer from "What's left" below.
 
 ## What's left (2026-12-19)
 

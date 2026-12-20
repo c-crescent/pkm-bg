@@ -1,6 +1,6 @@
 # Roadmap: 0.2.0 to 1.0
 
-> **DRAFT (2026-12-18), for the user to verify.** The milestones and their order are proposals. Release numbers are package versions; the "0.2 / 0.3 / 0.4" in the GDD, HANDOFF and trainers-todo are older design-pass labels and don't map one to one.
+> **DRAFT (2026-12-18), for the user to verify.** The milestones and their order are proposals. Release numbers are package versions; the "0.2 / 0.3 / 0.4" in the GDD and HANDOFF are older design-pass labels and don't map one to one.
 
 ## How releases work
 
@@ -15,7 +15,7 @@
 
 - [ ] 21 Mart cards on the 2-3-4-5-4-3 layout, full evolution lines, modeled on a Battlegrounds tribe (docs/types-bg.md), with the type's Debut, keywords and tokens.
 - [ ] The type's Mart items (gated to the type, mapped from the Tavern spells in docs/spells-bg.md), TMs and Gems where it uses them.
-- [ ] Trainers: the benched one for the type, plus a second (the target is 2 per type), each with a remade skill from a Battlegrounds hero power; docs/trainers-todo.md updated.
+- [ ] Trainers: the benched one for the type, plus a second (the target is 2 per type), each with a remade skill from a Battlegrounds hero power. For each skill: pick a direction, draft the text, lock it, then update [GDD.md](GDD.md) §4.1, run `npm run data`, update the code (`game.ts`, `ai.ts` and `effects.ts` in `src/core/`, as needed) and run `npm test`.
 - [ ] 3 new neutral trainers (user, 2026-12-20).
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
@@ -90,6 +90,8 @@ Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its M
 
 Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
+- [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
+
 ## 0.11: Release candidate
 
 No new types. The cross-cutting work that doesn't belong to any one type:
@@ -99,7 +101,7 @@ No new types. The cross-cutting work that doesn't belong to any one type:
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.
 - [ ] Accessibility: a colour-blind cue on types (a shape or letter beside the colour) and a text-size option. Keyboard play is out of scope (user, 2026-12-18); so are screen readers.
-- [ ] Content freeze, a full balance pass over every lobby mix, **where armor is finally set** (docs/trainers-todo.md), docs and legal text.
+- [ ] Content freeze, a full balance pass over every lobby mix, **where armor is finally set** from the results of `npm run balance`, docs and legal text.
 
 ## 1.0
 
