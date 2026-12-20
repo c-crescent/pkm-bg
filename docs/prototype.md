@@ -16,7 +16,7 @@
 | AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
 | UI | `src/ui/` | Plain TypeScript and DOM, built with Vite. No framework. |
 
-**Card names are code names.** Card text in the UI uses the §6.3a names (Debut, Rest, Charge…). Keywords use the §6.3 working terms in code (`shield` is Stalwart, `revive` is Sturdy, `poisonous` is Toxic, `cleave` is Spread, `doubleAttack` is Double Hit, `effectImmune` is Magic Guard). To rename one, change the docs and `KEYWORD_NAMES` in `src/core/types.ts`, then run `npm run data`.
+**Card names are code names.** Card text in the UI uses the §6.3a names (Debut, Rest, Charge…). Keywords use the §6.3 working terms in code (`shield` is Stalwart, `revive` is Sturdy, `poisonous` is Toxic, `cleave` is Spread, `doubleAttack` is Double Hit). To rename one, change the docs and `KEYWORD_NAMES` in `src/core/types.ts`, then run `npm run data`.
 
 **Determinism.** Every random choice goes through a seeded RNG. A game seed replays the whole game, AI included. Each combat gets its own forked seed.
 
