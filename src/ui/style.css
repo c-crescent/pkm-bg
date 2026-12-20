@@ -703,6 +703,23 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
 .modal.pick { background: none; border: 0; padding: 12px 24px 28px; }
 .ribbon { margin: 0; padding: 8px 56px; background: linear-gradient(#3d63a6, #2f4f86); border-block: 2px solid #6d9ef0; color: #fff; font-size: 20px; letter-spacing: .05em; text-shadow: 0 1px 2px #0008; clip-path: polygon(0 0, 100% 0, calc(100% - 18px) 50%, 100% 100%, 0 100%, 18px 50%); }
 .pick .hold-hint { color: #e8ecf8; }
+/* View board: a switch over a choice and over the table behind it, in the same place. It covers End turn,
+   which can't be used meanwhile, and shows its timer. The script puts it there. */
+.peek { position: fixed; z-index: 21; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 6px; white-space: nowrap; border: 2px solid #6d9ef0; border-radius: 14px; font-size: 18px; background: var(--panel); font-weight: 700; box-shadow: 0 4px 16px #000a; animation: fade-in .4s var(--d) backwards; }
+.peek .switch { position: relative; width: 60px; height: 34px; border-radius: 17px; background: var(--line); }
+.peek .switch::after { content: ''; position: absolute; left: 4px; top: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left .15s; }
+.peek.on, .peek.on:hover { background: #2f4f86; border-color: #ffd76a; box-shadow: 0 0 0 3px #ffd76a55, 0 4px 16px #000a; animation: none; }
+.peek.on .switch { background: var(--good); }
+.peek.on .switch::after { left: 30px; }
+.peek-time { font-size: 26px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.peek-time.low { color: #ff9dab; }
+/* Where the choices would reach under it, they move over, and three of them (17em each) shrink to fit beside it. */
+@media (max-width: 1250px) {
+  .modal-back:has(> .pick):not(:has(.trainers)) { --room: 212px; padding-right: var(--room); }
+  .modal-back:has(> .pick):not(:has(.trainers)) .modal { padding-inline: 4px; }
+  .modal-back:has(> .pick):not(:has(.trainers)) .row { gap: 14px; }
+  .modal-back:has(> .pick):not(:has(.trainers)) .full { font-size: min(clamp(11px, 2vh, 17px), (100vw - var(--room) - 60px) / 51); }
+}
 /* Four trainers stay side by side, even on a landscape phone. */
 .modal .row.trainers { flex-wrap: nowrap; gap: min(22px, 1.6vw); }
 .trainers .full { width: 14em; font-size: clamp(9px, min(2vh, 1.45vw), 17px); }
@@ -906,6 +923,12 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .flow-banner { padding: 4px 10px; font-size: 12px; }
   .modal { padding: 8px 14px 10px; gap: 6px; }
   .modal.pick { padding: 4px 14px 12px; }
+  .peek { gap: 7px; padding: 0 2px; font-size: 13px; border-radius: 10px; }
+  .peek .switch { width: 42px; height: 24px; }
+  .peek .switch::after { left: 3px; top: 3px; width: 18px; height: 18px; }
+  .peek.on .switch::after { left: 21px; }
+  .peek-time { font-size: 18px; }
+  .modal-back:has(> .pick):not(:has(.trainers)) { --room: 140px; }
   /* The types sit beside the ribbon, so the trainers keep their height. */
   .modal.pick:has(.game-types) { flex-flow: row wrap; justify-content: center; }
   .pick:has(.game-types) > .row, .pick:has(.game-types) > .hold-hint { flex-basis: 100%; text-align: center; }
@@ -918,6 +941,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   body::after { content: 'Turn your phone sideways to play'; position: fixed; inset: 0; z-index: 99; display: grid; place-items: center; background: var(--bg); font-size: 20px; font-weight: 700; }
 }
 @media (max-height: 560px) and (max-width: 740px) {
+  .modal-back:has(> .pick):not(:has(.trainers)) { --room: 116px; }
   .pick .game-types-label { display: none; }
   .center { --side: 112px; }
   .hp-now { --s: 23px; }

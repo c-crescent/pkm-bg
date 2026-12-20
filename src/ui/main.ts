@@ -87,6 +87,8 @@ const ui = {
   seen: new Set<HandCard>(),
   /** The Discover on screen, and when it starts to open. `over`: it follows another, so the table is already dimmed. */
   opening: { of: null as object | null, at: 0, over: false },
+  /** The choice put aside to look at the table. Nothing can be done there but reading cards. */
+  peek: null as object | null,
   /** Boxed cards seen in the hand: 0 while shut, then the time they opened. */
   boxes: new Map<HandCard, number>(),
   money: { turn: 0, now: 0, from: 0, at: 0 },
@@ -2644,6 +2646,32 @@ function option(d: Detail, i: number, key: string, cls = '') {
   if (ui.picked) return ui.picked.i === i ? fullCard(d, 'picked', { style: since(ui.picked.at) }) : fullCard(d, 'passed');
   return pickCard(d, key, () => pickOption(i), cls);
 }
+/** Whether the choice being asked is put aside. The next choice is a new object, so it always shows. */
+const peeking = () => ui.view === 'recruit' && !!ui.peek && me().pending[0] === ui.peek;
+/** Puts the choice aside to look at the table, or with null brings it back. */
+function peekAt(of: object | null) {
+  if (ui.picked) return;
+  ui.peek = of;
+  ui.dex = false;
+  closePop();
+  render();
+}
+/** Over a choice: on while it is put aside. It stays in one place, so the same spot turns it on and off. */
+function peekToggle(): HTMLElement | null {
+  const pd = ui.view === 'recruit' ? me().pending[0] : undefined;
+  if (!pd || pd.kind === 'incinerate' || ui.picked) return null;
+  const on = peeking(), wait = still() || on ? 0 : ui.opening.at - Date.now();
+  return h('button', { class: `peek ${on ? 'on' : ''}`, 'aria-pressed': String(on), style: `--d:${wait}ms`, onclick: () => peekAt(on ? null : pd) }, h('i', { class: 'switch' }), 'View board',
+    ui.timerOn ? h('span', { class: 'peek-time' }) : null); // The End turn button's timer is under it.
+}
+
+/** Lays the toggle over the End turn button, which can't be used until the choice is made, whatever the size of the screen. */
+function placePeek() {
+  const el = app.querySelector<HTMLElement>('.peek'), spot = app.querySelector('.end')?.getBoundingClientRect();
+  if (el && spot) Object.assign(el.style, { left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px`, height: `${spot.height}px` });
+}
+addEventListener('resize', placePeek);
+
 /** A pick-one has no window: just the choices over the dimmed table, under a ribbon. */
 function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '', intro: Kid = null) {
   noteOpening(of);
@@ -2668,7 +2696,7 @@ function trainerModal() {
 
 function pendingModal(p: Player) {
   const pd = p.pending[0];
-  if (!pd || pd.kind === 'incinerate') return null; // A Pokémon to Incinerate is picked from the shop itself.
+  if (!pd || pd.kind === 'incinerate' || peeking()) return null; // A Pokémon to Incinerate is picked from the shop itself.
   return pickModal(pd, pd.kind === 'option' || pd.kind === 'form' ? pd.title : 'Choose one', pd.options.map((n, i) => {
     const d: Detail = pd.kind === 'option' ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined, shiny: pd.kind === 'form' && pd.shinies[i] };
@@ -2723,7 +2751,8 @@ function recruitScreen() {
   const step = f?.steps[0];
   // With the Pokédex open the shop and board are out of sight, and a Pokémon's question comes first.
   const skipped = game.phase === 'recruit' && game.skipping(p);
-  const locked = ui.dex || f?.kind === 'pending' || skipped;
+  const peeks = peeking();
+  const locked = ui.dex || f?.kind === 'pending' || skipped || peeks;
   // Before the trainer pick there is no skill and nothing in the shop yet.
   const skill = p.skill ? trainer(p.skill) : null;
   const pinfo = skill ? game.skillInfo(p) : null;
@@ -2773,11 +2802,11 @@ function recruitScreen() {
           info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp], gems: s.gems,
             now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: alwaysShiny(s.card), kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
           extra: [gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
-          props: { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart') flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
+          props: { 'data-deal': `slot-${s.id}`, ...(step || peeks ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart') flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
       items.map((s, i) => s
-        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${step === 'mart' && !f?.pokemonOnly ? 'pickable' : step ? 'dim' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step ? {} : draggable({ from: 'itemShop', idx: i })), onclick: () => { if (step === 'mart' && !f?.pokemonOnly) flowPick('mart', s.id); } }, undefined, game.itemBuysWithRecoil(s.item) ? -item(s.item).cost : game.itemCost(p, s.item))
+        ? itemCard(s.item, `item-${i}-${s.item}`, `${s.frozen ? 'iced' : ''} ${step === 'mart' && !f?.pokemonOnly ? 'pickable' : step ? 'dim' : ''} ${game.completesEvolution(p, 'itemShop', i) ? 'evo-ready' : ''}`, { 'data-deal': `slot-${s.id}`, ...(step || peeks ? {} : draggable({ from: 'itemShop', idx: i })), onclick: () => { if (step === 'mart' && !f?.pokemonOnly) flowPick('mart', s.id); } }, undefined, game.itemBuysWithRecoil(s.item) ? -item(s.item).cost : game.itemCost(p, s.item))
         : unfilled ? h('div', { class: 'card empty item' }) : null),
     ));
 
@@ -2791,7 +2820,7 @@ function recruitScreen() {
     const source = u.uid === f?.source;
     const valid = step === 'target' && !source && f!.valid(u);
     const props = {
-      ...(step ? {} : draggable({ from: 'board', idx: i })),
+      ...(step || peeks ? {} : draggable({ from: 'board', idx: i })),
       onclick: () => {
         if (step && valid) flowPick('target', u.uid);
       },
@@ -2828,7 +2857,7 @@ function recruitScreen() {
       const isNew = ui.arrived.get(hc);
       return handCardEl(hc, i, {
         style: opening ? since(openedAt) : isNew ? since(isNew.at) : null,
-        ...(step || boxed ? {} : draggable({ from: 'hand', idx: i })),
+        ...(step || boxed || peeks ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
       }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
     })));
@@ -2837,8 +2866,9 @@ function recruitScreen() {
 
   return h('div', { class: 'recruit' },
     ui.dex ? table(side, dexPanel(), shopPanel, endPanel, youCol)
-      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, flowBanner() ?? skipBanner()),
-    ui.view === 'trainer' ? trainerModal() : ui.view === 'over' ? null : pendingModal(p));
+      : table(side, playField(shop, board, h('i', { class: 'ball' })), shopPanel, endPanel, hand, youCol, peeks ? null : flowBanner() ?? skipBanner()),
+    ui.view === 'trainer' ? trainerModal() : ui.view === 'over' ? null : pendingModal(p),
+    peekToggle()); // After the modal, which works out when the choice opens.
 }
 
 /** A trainer's picture, or their initial until there is one. */
@@ -3395,6 +3425,7 @@ function render() {
   const list = app.querySelector('.dex-list');
   if (list) list.scrollTop = ui.dexScroll;
   if (swapped) app.querySelector('.field > .shop > .zone-label')?.classList.add('swapped');
+  placePeek();
   refreshPop();
   updateTimer();
 }
@@ -3404,6 +3435,8 @@ function updateTimer() {
   if (!el || ui.view !== 'recruit') return;
   const left = Math.max(0, Math.ceil((ui.timerEnd - Date.now()) / 1000));
   el.textContent = `${left}`;
+  const over = app.querySelector('.peek-time');
+  if (over) { over.textContent = `${left}`; over.classList.toggle('low', left <= 10); }
   // The ring around the count drains with the time left.
   const end = el.parentElement!;
   end.style.setProperty('--left', String(Math.max(0, Math.min(1, (ui.timerEnd - Date.now()) / (RULES.timer(g().turn) * 1000)))));
@@ -3428,7 +3461,8 @@ document.addEventListener('keydown', e => {
   if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
   if (ui.view === 'title' && (ui.howTo || ui.dex)) { if (e.key === 'Escape') { closePop(); ui.howTo = ui.dex = false; render(); } return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
-    const asked = currentFlow()?.kind === 'pending';
+    if (e.key === 'Escape' && peeking()) return peekAt(null);
+    const asked = me().pending.length > 0;
     if (e.key === 'r' && !asked) act(take(['reroll']));
     if (e.key === 'f' && !asked) act(take(['freeze']));
     if (e.key === 'Escape') { ui.flow = null; ui.log = false; render(); }
