@@ -106,14 +106,14 @@ describe('cards', () => {
     // Keywords only, TM cards (the TM has its own Shiny text), and effects with nothing that doubles.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
     expect(same).toEqual(['Bouffalant', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
-      'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Lapras', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Relicanth',
-      'Silvally', 'Dodrio', 'Skarmory', 'Totodile', 'Volcanion', 'Zangoose'].sort());
+      'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Golduck', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
+      'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {
     const mv = (n: string, k: number) => CARD_FX[n].move!.text(() => 0, 0, k);
     expect(mv('Totodile', 2)).toBe('Give a Pokémon +4 Atk until your next turn.');
     expect(mv('Froakie', 2)).toBe('Give a Pokémon +2/+4 and Taunt until your next turn.');
-    expect(mv('Relicanth', 2)).toBe('Gain ₽2.');
+    expect(mv('Psyduck', 2)).toBe('Gain ₽2.');
     expect(mv('Cloyster', 2)).toBe(mv('Cloyster', 1));
   });
 });

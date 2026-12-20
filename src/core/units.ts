@@ -2,7 +2,7 @@ import { card } from './data';
 import { CARD_FX, TAUGHT_FX, type TriggerKind } from './effects';
 import type { Gems, Keyword, PType, Taught, Unit } from './types';
 
-/** Skarmory: every one is Shiny, the Mart's included. */
+/** Minior: every one is Shiny, the Mart's included. */
 export const alwaysShiny = (name: string): boolean => !!CARD_FX[name]?.alwaysShiny;
 
 export function baseStats(name: string, shiny: boolean): [number, number] {

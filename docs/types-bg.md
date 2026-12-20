@@ -177,22 +177,22 @@ The game's names for Battlegrounds mechanics:
 | 2 | Wailmer | 2/5 | The first TM used on this each turn is permanent. | Lava Lurker (T2) |
 | 3 | Frogadier | 2/2 | TM: Echoed Voice. | Deep Blue Crooner (T3) |
 | 3 | Croconaw | 2/6 | TM: Brine. | Waverider (T3) |
-| 3 | Quaxwell | 2/3 | Charge: get a random TM. This uses a copy of it, on itself if it can. | Profound Thinker (T3). In combat a TM works only when it's aimed, so the copy does nothing for an unaimed TM (Meowth, Relicanth, Delibird, Lapras, Quaquaval); no Choose One ever happens in combat |
-| 3 | Relicanth | 2/2 | TM: Make It Rain. | Warden of Old (T3) |
+| 3 | Quaxwell | 2/3 | Charge: get a random TM. This uses a copy of it, on itself if it can. | Profound Thinker (T3). In combat a TM works only when it's aimed, so the copy does nothing for an unaimed TM (Meowth, Psyduck, Delibird, Golduck, Quaquaval); no Choose One ever happens in combat |
+| 3 | Psyduck | 2/2 | TM: Make It Rain. | Warden of Old (T3) (was Relicanth; replaced by the user, 2026-12-20) |
 | 4 | Feraligatr | 4/6 | Whenever you use a card from your hand on a friendly Pokémon, give it +2/+2. | Critter Wrangler (T4) |
 | 4 | Wailord | 6/7 | Once per turn, when a TM is used on this, get a new copy of it. | Zesty Shaker (T4) |
 | 4 | Delibird | 3/3 | TM: Bestow. | Rimescale Priestess (T4) |
-| 4 | Cloyster | 4/6 | Taunt. TM: Protect. | Glowscale (T5), moved to Badge 4 to make room for Lapras (user, 2026-12-19) |
+| 4 | Cloyster | 4/6 | Taunt. TM: Protect. | Glowscale (T5), moved to Badge 4 to make room for Tranquil Meditative (user, 2026-12-19) |
 | 4 | Alomomola | 5/1 | TM: Aqua Ring. | Weary Mage (T4) |
 | 5 | Quaquaval | 4/5 | TM: Aqua Step. Aqua Step improves by 1 badge at the start of each turn this is on your board (up to Badge 6). | Darkcrest Strategist (T5) |
-| 5 | Lapras | 3/8 | TM: Rain Dance. | Tranquil Meditative (T5) (was Volcanic Visitor at Badge 4; replaced by the user, 2026-12-19) |
+| 5 | Golduck | 3/8 | TM: Rain Dance. | Tranquil Meditative (T5) (replaced Volcanic Visitor at Badge 4, user, 2026-12-19; the Pokémon was Lapras until 2026-12-20, user) |
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
 | 6 | Greninja | 8/8 | Whenever a friendly Water Pokémon attacks, this uses Echoed Voice on it (3 times per combat). | Bluesy Siren (T6) |
 | 6 | Tapu Fini | 3/3 | Debut, Aftermath and Charge: use Muddy Water. | Ruthless Queensguard (T6), replaced Fauna Whisperer (user, 2026-12-18) |
 | 6 | Suicune | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 items you've used from your hand this game. | Groundbreaker (T6) |
 
-**Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord. The rest don't evolve. Suicune is Water's boss. Groundbreaker, its original, is a Naga.
+**Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord; Psyduck → Golduck. The rest don't evolve. Suicune is Water's boss. Groundbreaker, its original, is a Naga.
 
 **TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. **Everything a TM gives a Pokémon lasts until your next turn**, stats and keywords alike, even where the Battlegrounds text leaves it open (Waverider, Weary Mage; user, 2026-12-19). It ends at the start of your next turn. Wailmer is the exception. Rain Dance gives a Pokémon nothing itself, and its bonus lasts for the rest of the game.
 
@@ -204,9 +204,9 @@ The game's names for Battlegrounds mechanics:
 | Work Up | Quaxly | Give a Pokémon +1/+1 until your next turn. Improves by +1/+1 for every 3 items you've used from your hand this game. |
 | Echoed Voice | Frogadier | Give a Pokémon +2/+2 until your next turn. Improve your future Echoed Voices. |
 | Brine | Croconaw | Give a Pokémon +2/+2 until your next turn. If it's a Water Pokémon, also give it Double Hit. |
-| Make It Rain | Relicanth | Gain ₽1. |
+| Make It Rain | Psyduck | Gain ₽1. |
 | Bestow | Delibird | Get a random Mart item that gives stats. |
-| Rain Dance | Lapras | Your Mart items give an extra +1/+1 for the rest of the game. |
+| Rain Dance | Golduck | Your Mart items give an extra +1/+1 for the rest of the game. |
 | Aqua Ring | Alomomola | Give a Pokémon +2/+2 until your next turn. If it's a Water Pokémon, also give it Sturdy. |
 | Aqua Step | Quaquaval | Get a random Badge 1 Water Pokémon (higher as Quaquaval improves). |
 | Protect | Cloyster | Give a Pokémon Stalwart until your next turn. |
@@ -351,7 +351,7 @@ The game's names for Battlegrounds mechanics:
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
-| 1 | Skarmory | 2/2 | Stalwart. Always Shiny, but gives no Present. | Aureate Laureate (T1) |
+| 1 | Minior | 2/2 | Stalwart. Always Shiny, but gives no Present. | Aureate Laureate (T1) (was Skarmory; replaced by the user, 2026-12-20) |
 | 1 | Doduo | 3/1 | Debut: gain ₽1 next turn. | Southsea Busker (T1, legacy) |
 | 2 | Swablu | 3/3 | This sells for ₽3. | Freedealing Gambler (T2, legacy) |
 | 2 | Rookidee | 4/2 | Debut: your Mart items give an extra +1 Atk for the rest of the game. | Azsharan Cutlassier (T3 6/4, legacy) |
@@ -383,7 +383,7 @@ How they work:
 - **Gaining ₽** (Tornadus, Drifblim) is any ₽ from an effect or a sale, and "₽ next turn" when it arrives, once for each card that gave it. A turn's own ₽ isn't a gain (user).
 - **Braviary** copies the current Sky Admiral Rogers (6/10, every ₽10 spent), not an older version (user).
 - **Corviknight:** a Feather it repeats counts as that many items used, everywhere (user).
-- **Skarmory** is Shiny everywhere, the Mart included, with the stats printed here: they aren't doubled, as in Battlegrounds. It never evolves.
+- **Minior** is drawn as its core, whose Shiny form is black (in its shell, Shiny looks the same). It is Shiny everywhere, the Mart included, with the stats printed here: they aren't doubled, as in Battlegrounds. It never evolves.
 - **Flamigo** counts every Flying Pokémon that reaches your bench while it is on your field: bought, found, given, or evolved.
 - **"Improves"**: Altaria's +2 HP grows by 1 for each ₽1 spent this turn. The Battlegrounds cards don't print the step. Shiny doubles the whole amount.
 - **Wingull's** HP is permanent even when the Atk is only for a turn. In a fight, the HP lasts as long as the Atk does.

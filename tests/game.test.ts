@@ -268,16 +268,16 @@ describe('Fire', () => {
       expect(p.shop.every(s => !s || (s.atk >= 3 * per && s.hp >= 6 * per))).toBe(true);
     }
   });
-  it('Lapras gives Rain Dance each turn: Mart items give an extra +1/+1 for the rest of the game, and it adds up', () => {
+  it('Golduck gives Rain Dance each turn: Mart items give an extra +1/+1 for the rest of the game, and it adds up', () => {
     const { g, p } = newGame();
     const t = put(g, p, 'Sunkern');
     put(g, p, 'Oranguru'); // Rain Dance isn't used on a Pokémon, so it isn't repeated.
-    give(g, p, 'Lapras');
-    playNamed(g, p, 'Lapras');
-    const rain = p.hand.findIndex(h => h.kind === 'move' && h.from === 'Lapras');
+    give(g, p, 'Golduck');
+    playNamed(g, p, 'Golduck');
+    const rain = p.hand.findIndex(h => h.kind === 'move' && h.from === 'Golduck');
     expect(g.play(0, rain).ok).toBe(true);
     expect(p.itemBonus).toEqual([1, 1]);
-    p.hand = [{ kind: 'move', from: 'Lapras', m: 2, id: 1 }]; // From a Shiny.
+    p.hand = [{ kind: 'move', from: 'Golduck', m: 2, id: 1 }]; // From a Shiny.
     g.play(0, 0);
     expect(p.itemBonus).toEqual([3, 3]);
     p.board = [t];
@@ -1882,10 +1882,10 @@ describe('for Flying', () => {
     for (let seed = 1; seed <= 30; seed++) { const r = new Game({ seed, humans: 1 }).rotation; expect(new Set(r).size).toBe(5); r.forEach(t => seen.add(t)); }
     expect(seen.size).toBe(7);
   });
-  it('Skarmory is always Shiny at 2/2, and three of them do not evolve', () => {
+  it('Minior is always Shiny at 2/2, and three of them do not evolve', () => {
     const { g, p } = flying();
-    for (let i = 0; i < 3; i++) g.addCard(p, 'Skarmory');
-    expect(g.handUnits(p).map(u => [u.card, u.shiny, u.atk, u.hp])).toEqual(Array(3).fill(['Skarmory', true, 2, 2]));
+    for (let i = 0; i < 3; i++) g.addCard(p, 'Minior');
+    expect(g.handUnits(p).map(u => [u.card, u.shiny, u.atk, u.hp])).toEqual(Array(3).fill(['Minior', true, 2, 2]));
   });
   it('Corvisquire activates once a turn for ₽1, and again once Shiny', () => {
     const { g, p } = flying();

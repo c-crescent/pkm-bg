@@ -445,11 +445,11 @@ export const CARD_FX: Record<string, CardFx> = {
       if (CARD_FX[from].move!.aimed) useMoveFx(c, from, c.self, 1); // In combat a TM works only when it's aimed.
     }),
   },
-  Relicanth: { move: unaimed('Make It Rain', n => `Gain ₽${n}.`, (c, _t, n) => c.goldNow(n)) },
+  Psyduck: { move: unaimed('Make It Rain', n => `Gain ₽${n}.`, (c, _t, n) => c.goldNow(n)) },
   Feraligatr: { on: { cast: (c, ev) => c.buff(ev.target, 2 * c.m, 2 * c.m) } },
   Wailord: { engine: 'Once per turn (twice on a Shiny), a TM used on it comes back to your hand (Game.useMove).' },
   Delibird: { move: unaimed('Bestow', n => (n > 1 ? 'Get 2 random Mart items that give stats.' : 'Get a random Mart item that gives stats.'), (c, _t, n) => c.randomItem(n, true)) },
-  Lapras: { move: unaimed('Rain Dance', n => `Your Mart items give an extra +${n}/+${n} for the rest of the game.`, (c, _t, n) => c.itemBonus(n, n)) },
+  Golduck: { move: unaimed('Rain Dance', n => `Your Mart items give an extra +${n}/+${n} for the rest of the game.`, (c, _t, n) => c.itemBonus(n, n)) },
   Alomomola: {
     move: aimed('Aqua Ring', n => `Give a Pokémon +${2 * n}/+${2 * n} until your next turn. If it's a Water Pokémon, also give it Sturdy.`,
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['revive'] : []); }),
@@ -584,7 +584,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Greavard: { kw: ['revive'] },
 
   // ───────────── Flying: ₽, Feathers, and payoffs for spending ─────────────
-  Skarmory: { kw: ['shield'], alwaysShiny: true },
+  Minior: { kw: ['shield'], alwaysShiny: true },
   Doduo: { debut: c => c.goldNext(c.m) },
   Swablu: {}, // Sells for ₽3 (₽6 Shiny): see Game.sellGold.
   Rookidee: { debut: c => c.itemBonus(c.m, 0) },

@@ -32,11 +32,11 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 
 **Self-burn**
 - **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), Charmeleon, and at least one Incinerate card: Litleo, Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
-- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Lapras, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Litleo, Numel).
+- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Golduck, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Litleo, Numel).
 
 **Mart buff**
 - **Core:** Ho-Oh, Oricorio (user, 2026-12-19; before that Larvesta, Pyroar and Ho-Oh).
-- **Helpers:** Larvesta, Pyroar (its Honeys). Cards to use on Oricorio; Oranguru, which repeats them, is only a bonus. Lasting Mart buffs: Honey, Reshiram and Lapras (their item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Litleo, Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
+- **Helpers:** Larvesta, Pyroar (its Honeys). Cards to use on Oricorio; Oranguru, which repeats them, is only a bonus. Lasting Mart buffs: Honey, Reshiram and Golduck (their item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Litleo, Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
 
 **Cheap items** (for Charizard and Ho-Oh):
 - Low price: Potion, X Attack, Poffin, Poké Doll, Poké Toy.
@@ -62,7 +62,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
   - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
-  - TMs that pay: Relicanth (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
+  - TMs that pay: Psyduck (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
   - Economy items: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
 - Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Suicune's gain.
 
@@ -77,7 +77,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - Quaxly → Quaxwell → Quaquaval: Work Up (Quaxly) grows with the "used" count, Quaxwell gets a random TM in combat, Quaquaval gets Water Pokémon.
 - Wailmer → Wailord: keep, or copy, a TM used on it. Only TMs with a target: Make It Rain, Bestow, Rain Dance and Thief can't be copied.
 - Shellder → Cloyster: Pearl, then Stalwart.
-- Single cards: Relicanth, Alomomola, Lapras, Delibird. Off-type: Meowth, Oranguru (cards used on a friendly Pokémon trigger twice).
+- Single cards: Psyduck, Alomomola, Golduck, Delibird. Off-type: Meowth, Oranguru (cards used on a friendly Pokémon trigger twice).
 
 ### Grass (2026-12-18)
 

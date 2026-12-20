@@ -39,7 +39,7 @@ Skyla and a second Flying trainer, Kahili. First release with a pool bigger than
 - [x] **Endless mode** (2026-12-19, user): the champion can keep going against #2 and #3 until their HP runs out ([GDD.md](GDD.md), section 9). The ending is now a popup over the table.
 - [x] **Two more cards for types already in** (2026-12-19, user), each in place of an old effect:
   - [x] *Devilish Distractor* (Demon, so Fire; Tier 5, 4/8): now Oricorio (Baile Style), in place of its old effect (user, 2026-12-19).
-  - [x] *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): now Lapras at Badge 5, with the TM Rain Dance. Cloyster moved to Badge 4.
+  - [x] *Tranquil Meditative* (Naga, so Water; Tier 5, 3/8, legacy pool): now Golduck (Lapras until 0.5) at Badge 5, with the TM Rain Dance. Cloyster moved to Badge 4.
 
 ## 0.3.1: Auto-save, released 2026-12-19
 

@@ -14,6 +14,8 @@
 - Each game now has 5 of the 7 types, drawn at random, plus Normal.
 - Cell Battery is now an Electric item at Badge 4 (₽2): give a Pokémon +2/+2, and your Electric Pokémon +2/+2. It takes the place of Earth Plate, which isn't in the game any more.
 - Electric Memory is new at Badge 4 (₽4): get a random Electric Pokémon and a copy of it. It takes the place of Soft Sand, which isn't in the game any more.
+- Minior replaces Skarmory. It is the same card: a Badge 1 2/2 with Stalwart that is always Shiny.
+- Psyduck replaces Relicanth, and Golduck replaces Lapras. They are the same cards, at the same badges with the same TMs (Make It Rain and Rain Dance), but three Psyduck can now evolve into Golduck.
 - The Pokédex can be filtered to Electric.
 
 ### Removed

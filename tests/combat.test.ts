@@ -48,7 +48,7 @@ describe('combat core (GDD §6.1)', () => {
   });
   it('is deterministic for a seed', () => {
     const mk = () => [unit('Houndoom'), unit('Machamp'), unit('Charizard'), unit('Volcarona')];
-    const mk2 = () => [unit('Gengar'), unit('Kangaskhan'), unit('Lapras'), unit('Ferrothorn')];
+    const mk2 = () => [unit('Gengar'), unit('Kangaskhan'), unit('Golduck'), unit('Ferrothorn')];
     const a = simulate(side(mk()), side(mk2()), 42, { record: true });
     const b = simulate(side(mk()), side(mk2()), 42, { record: true });
     expect(a.frames.map(f => f.text)).toEqual(b.frames.map(f => f.text));
@@ -297,8 +297,8 @@ describe('cards added to the hand', () => {
   });
   it('Marshadow gets a plain copy of a random enemy', () => {
     const got: string[] = [];
-    run([unit('Marshadow', { atk: 1, hp: 100 })], [unit('Lapras', { atk: 0, hp: 900 })], 1, { owner: owner({ addCard: n => { got.push(n); } }) }).run();
-    expect(got[0]).toBe('Lapras');
+    run([unit('Marshadow', { atk: 1, hp: 100 })], [unit('Golduck', { atk: 0, hp: 900 })], 1, { owner: owner({ addCard: n => { got.push(n); } }) }).run();
+    expect(got[0]).toBe('Golduck');
   });
 });
 
