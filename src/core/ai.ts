@@ -103,7 +103,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + (owned ? 0 : dancerValue(g, p, name));
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name));
   return s + buildValue(g, p, name, false);
 }
 
@@ -146,6 +146,15 @@ function passiveValue(g: Game, p: Player, name: string): number {
     default: return 0;
   }
 }
+
+/** Canari: what is bought counts toward the next Present by its badge; the buy that lands it counts most (about a Discover's worth). */
+function followerValue(g: Game, p: Player, badge: number): number {
+  if (p.skill !== 'Canari') return 0;
+  return badge >= g.followerLeft(p) ? 7 + 0.4 * badge : 0.4 * badge;
+}
+
+/** Genesect on the field: each item used on it gives +3/+3 to every Bug (doubled when it's Shiny), for the rest of the game. */
+const genesect = (p: Player) => p.board.find(u => u.card === 'Genesect');
 
 // ───────────── Counters against the next opponent (docs/ai-plan.md, step 4b) ─────────────
 
@@ -483,8 +492,11 @@ function itemScore(g: Game, p: Player, name: string): number {
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
   const electric = fx.target ? flaaffyWorth(g, p) : 0;
+  // Genesect: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth (up to +15).
+  const gen = genesect(p);
+  const buffs = fx.target && gen && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? Math.min(15, 3 * of('Bug') * (gen.shiny ? 2 : 1)) * times : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
-  return base + liked + danced + helps + solar + electric + raikouWorth(g, p) - d.cost * 2.5;
+  return base + liked + danced + helps + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
 }
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
@@ -615,7 +627,8 @@ function playHand(g: Game, p: Player): boolean {
     const fx = ITEM_FX[h.item];
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
-    const t = !fx.target ? undefined : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
+    const gen = genesect(p);
+    const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fx.target(c, gen) ? gen : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -784,6 +797,8 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   if (p.skill === 'Dawn' && p.festival.some(f => f.badge === p.badge + 1)) t = Math.max(t, p.badge + 1);
   // Erika buys her badge when the ₽3 discount lands.
   if (p.skill === 'Erika' && landed) t = Math.max(t, p.badge + 1);
+  // Roxie gets ₽2 back for every badge, so each one costs her ₽2 less: she levels a badge sooner.
+  if (p.skill === 'Roxie') t += 1;
   // A curve that reacts (docs/ai-plan.md, step 5): faster when healthy and rich, slower when hurt or behind.
   const life = p.rival ? RULES.startHp : p.hp + p.armor;
   const power = (q: Player) => q.board.reduce((s, u) => s + u.atk + u.hp, 0);
@@ -937,7 +952,7 @@ const FREEZE_LEAN = 0.5;
 const FREEZE_BEATS = 12;
 
 /** Never level if it leaves no ₽ to fill an empty field. */
-const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost >= RULES.buyCost;
+const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost + (p.skill === 'Roxie' ? RULES.rampingGold : 0) >= RULES.buyCost;
 
 export function aiTurn(g: Game, p: Player) {
   recoilAtStart.set(p, p.stats.recoilTaken);

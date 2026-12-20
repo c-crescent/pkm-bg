@@ -199,7 +199,7 @@ Three builds written with the cards (0.6). No balance run yet.
 
 **Items on Genesect** (`genesect`)
 - **Core:** Genesect (each item used on it: +3/+3 to every Bug for the rest of the game) and Rabsca, Shelmet or Dunsparce. It commits at both.
-- **How it plays:** for now, the usual item targeting. Aiming every item at Genesect is not written yet.
+- **How it plays** (2026-12-20): it uses every item it can on Genesect, except Baton Pass and Rare Candy, which sell or evolve their target. An item that can go on Genesect is worth up to +15 more: 3 for each Bug on the field (doubled for a Shiny Genesect), times the uses it gets.
 - **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
 
 **Swarm** (`swarm`)
@@ -211,9 +211,11 @@ Three builds written with the cards (0.6). No balance run yet.
 **Trainers**
 - **Viola** and **Katy** are passive: nothing to decide.
 - **Emma** (0.6, neutral) keeps her one Shiny for Badge 4, then uses it on the best Pokémon on the field.
-- **Roxie** and **Canari** are passive: their gains are not valued yet (Roxie's ₽2 doesn't make a badge look cheaper; Canari's counter doesn't change a buy).
+- **Roxie** and **Canari** are passive, and the AI values their gains (2026-12-20). Roxie gets ₽2 back for every badge, so she levels a badge sooner on the curve and counts the ₽2 when deciding whether she can level with nothing else to play. Canari's counter adds 0.4 per badge of a card or item to what it is worth, and 7 more for the buy that gets her the Present.
 
 **Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20, any lobby): the new AI places 3.64 against the baseline's 5.36 (167 wins of 200), down from 3.49 in 0.5. ₽ left on turns 11–14: 0.75; hand at the end of a turn: 0.9. At the end of the game the AI sat on `swarm` committed in 64 games (3.72 average place) and leaning in 43 (4.93), `aftermath` 23 (1.91) and 24 (4.54), `genesect` 14 (2.57) and 9 (4.22). Every trainer places better with the new AI. The smallest gains are Maylene (−0.39), Emma (−0.69), Roxie (−0.84) and Katy (−1.27); Viola gains −2.50 and Canari −2.28.
+
+**Measured again with Genesect's items, Roxie's ₽2 and Canari's counter valued** (same run, 2026-12-20): 3.64 against 5.36 again (172 wins of 200). Roxie −1.24, Canari −2.45, Katy −1.40, Viola −1.88; `genesect` committed in 12 games (2.33 average place) and leaning in 9 (4.44).
 
 ### Normal (2026-12-18)
 

@@ -14,6 +14,9 @@
   - Roxie's Ramping Up gains ₽2 each time she earns a badge.
   - Canari's Follower Reward adds up the badges of the cards and items she buys and gets a Present for every 20. Her text counts down.
 - A lobby now draws 5 of 8 types.
+
+### Changed
+- The bots use items on Genesect, level a badge sooner with Roxie, and count Canari's purchases toward her Present.
 ## 0.5.1 (2026-12-20)
 
 ### Added

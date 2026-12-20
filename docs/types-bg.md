@@ -446,7 +446,7 @@ How they work:
 
 ## Bug (Beasts)
 
-21 cards at 2-3-4-5-4-3 (user, 2026-12-20): the user picked the Battlegrounds cards and the Pokémon ([bug-plan.md](bug-plan.md)). Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Treasure Parrot is out, so Flying keeps its 21 cards. The builds are in [ai-plan.md](ai-plan.md), Bug.
+21 cards at 2-3-4-5-4-3 (user, 2026-12-20): the user picked the Battlegrounds cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Treasure Parrot is out, so Flying keeps its 21 cards. The builds are in [ai-plan.md](ai-plan.md), Bug.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -487,7 +487,7 @@ How they work:
 6. **Rabsca** counts every Mart item you've used from your hand this game, Potions included; Gems and TMs aren't Mart items. A Shiny summons a Shiny Rellor, its bonus doubled too.
 7. **Golisopod** gives +3 Atk, plus 3 for each time it has reacted before (+6, plus 6, on a Shiny), permanently: the count stays with the card. Battlegrounds doesn't print the step; it is +3 (user, 2026-12-20).
 8. **Nincada:** the +1 Atk (+2 on a Shiny) reaches your Pokémon summoned later in that combat too.
-9. **Grubbin's** damage is 1 even on a Shiny, which gives +8 Atk. A neighbour it knocks out faints at once, and its Aftermath triggers.
+9. **Grubbin's** damage is 1 even on a Shiny, which gives +8 Atk (user, 2026-12-20: fine as it is). A neighbour it knocks out faints at once, and its Aftermath triggers.
 10. **Ninjask and Accelgor** trigger Aftermaths of living Pokémon: the left-most one with an Aftermath, never Ninjask's or Accelgor's own (Katy's skill can give them one). Accelgor triggers two Pokémon's, one after the other. A Shiny triggers each twice. Ditto adds a time to each, as for any Aftermath. With none, nothing happens.
 11. **Shelmet** gives a friendly Bug other than itself +1/+1 and Sturdy, or +4 Atk and Double Hit, permanently (+2/+2 or +8 Atk on a Shiny). With no other Bug, nothing happens.
 12. **Genesect** counts the items you use on it from your hand, as Flaaffy does: Mart items, TMs and Gems. **Genesect and Vikavolt** give the lasting Bug buff of Silver Powder: Bugs on the field, in the hand, in the Mart and those you get later have it, and so do the Bugs summoned in the rest of that combat.
