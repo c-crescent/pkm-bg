@@ -81,7 +81,7 @@
 | Metronome | Tumultuous Growth | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
 | Dire Hit | Weapons Forge | 2 | Get 3 X Attacks. |
 
-### Badge 5 (approved; Itemfinder fills every Mart slot with items until the next refresh, pending the user)
+### Badge 5 (approved; Itemfinder fills every Mart slot with items until the next refresh)
 
 | Item | Battlegrounds | Cost | Text |
 |---|---|---|---|
@@ -120,11 +120,13 @@
 | 6 | 3 | 3 | 0 |
 | **All** | **66** | **48** | **18** |
 
-In the MVP lobby: **56** (48 neutral, plus Gem Day, Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water).
+In a lobby of the five MVP types: **56** (48 neutral, plus Gem Day, Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water).
 
 **Removed (user):** Golden Touch (Rare Candy takes its place) and Wave of Gold. **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) went to Badge 6, then to Badge 5 (user).
 
 ## Tally
+
+From the mapping round (2026-12-18), by Battlegrounds tier and before items moved. The current numbers are in "Final count" above.
 
 | Tier | Base | Removed | Added | Total | Neutral | Gated |
 |---|---|---|---|---|---|---|

@@ -983,7 +983,7 @@ export class Game {
     return p.counters.freeRerolls ? 'free' : this.recoilReroll(p) ? 'recoil' : 'gold';
   }
 
-  /** Whether the next reroll costs Recoil 1 instead of money. Several Monferno don't add up. */
+  /** Whether the next reroll costs Recoil 1 instead of money. Several Charmeleon don't add up. */
   recoilReroll(p: Player): boolean {
     return (p.turn.recoilRerolls ?? 0) < Math.max(0, ...p.board.map(u => (CARD_FX[u.card]?.recoilRerolls ?? 0) * (u.shiny ? 2 : 1)));
   }

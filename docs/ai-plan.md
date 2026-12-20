@@ -1,6 +1,6 @@
 # Plan: a smarter Normal AI
 
-Started 2026-12-18. The balance run waits on this: today the AI plays every trainer the same way, so trainer placements mostly measure how well the AI happens to fit each one.
+Started 2026-12-18. **Built, and current as of 0.5** (2026-12-20): 19 builds, Electric's three included, against a baseline frozen on 2026-12-18. The latest `ai-duel`: 3.49 against 5.51 (Electric, below). It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
 
 ## Decisions (user, 2026-12-18)
 
@@ -12,7 +12,7 @@ Started 2026-12-18. The balance run waits on this: today the AI plays every trai
 3. **Measuring:** running AI games for `ai-duel` is allowed (about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
-## What the AI gets wrong today
+## What the AI got wrong (before this plan)
 
 - **No build plan.** A Pokémon gets at most a small bonus for sharing a type with the board.
 - **Active skills:** most are used only with spare ₽ after buying, and a fixed list always uses the rest. Nemona's Copycat fires when the AI can't afford anything, so it replaces the Mart and then buys nothing from it. Briar bets at random.
@@ -261,7 +261,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 - [x] **Spend every ₽** (2026-12-18). ₽ doesn't carry over, so what's left at the end of a turn is lost: about ₽1.07 a turn, ₽3–4 on turns 13–14.
   - With ₽ that can't buy a Pokémon, the AI buys any item worth having whatever its price, else rerolls (up to 3 more times) to find one.
   - **The big leak:** on a full field the AI bought any Pokémon scoring above 25, which late in the game is nearly all of them, then found the swap not worth it. The card sat in the hand, and the hand filled with 10 Pokémon. Now a buy on a full field must beat the weakest Pokémon there (clear calls by score, close ones by trial fights).
-  - Items that hand you a Pokémon are worth nothing with a full hand; Poké Ball, Lure Ball and Odd Egg nothing on a full field, and the random ones (Friend Ball, Clever Feather, Escape Rope, Soft Sand) half.
+  - Items that hand you a Pokémon are worth nothing with a full hand; Poké Ball, Lure Ball and Odd Egg nothing on a full field, and the random ones (Friend Ball, Clever Feather, Escape Rope, Electric Memory) half.
   - Raising the reroll caps (2 early, 4 late) changed nothing measurable.
   - ai-duel: 3.86 vs 5.14 on both seed sets (before: 4.13 and 4.16). Every trainer places better than the baseline. ₽ lost a turn: 0.60.
   - **Still lost:** a hand full of Pokémon the AI was given and can't use (Flannery's Flame Charge, Discovers). The only way out is playing and selling them, which costs a field Pokémon; not done.
@@ -330,5 +330,5 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 ## Open
 
-- **Builds and their core cards:** all six types are done (2026-12-18); the plan is ready to build, starting with step 1.
+- **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
 - **Spinda on an Alolan Rattata without Sturdy** (Eternal): no, too low value (user, 2026-12-18). The AI holds Spinda back, as with any Pokémon without Sturdy. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).

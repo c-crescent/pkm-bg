@@ -23,7 +23,7 @@
 - The Pokédex can be filtered to Electric.
 
 ### Removed
-- The old Cell Battery (Badge 6, ₽3: your Electric Pokémon gain "Rest: gain +2/+2"). The game has 66 Mart items, down from 67.
+- The old Cell Battery (Badge 6, ₽3: your Electric Pokémon gain "Rest: gain +2/+2"). The game has 66 Mart items, down from 67, and 170 Mart cards, up from 148.
 
 ## 0.4.0 (2026-12-20)
 

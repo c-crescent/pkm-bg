@@ -1,7 +1,7 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** Draft v0.16 (6 badges) · 2026-12-16
-> **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The MVP lobby is Fire, Water, Grass, Fighting and Dark plus Normal; the cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
+> **Status:** current as of 0.5 (2026-12-20), which is built but not released; the last release is 0.4.0.
+> **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
 ---
@@ -17,10 +17,10 @@ A single-player, browser-based auto battler modeled on *Hearthstone Battleground
 | **Readable chaos** | Combat is automatic but always explainable: triggers and keyword Abilities are shown clearly. |
 
 ### 1.1 Platform & scope
-- **Platform:** Web (desktop browser first). No backend.
+- **Platform:** Web (desktop, and phones in landscape). No backend.
 - **Mode:** 1 human + 7 AI opponents.
 - **Art:** Official sprites loaded from PokeAPI's sprite repository, shown in a custom card frame. Shiny sprites are used for Shiny forms.
-- **Roster:** 148 Mart Pokémon (127 in the MVP, then Flying's 21 and Squawkabilly, less Rayquaza and the repeat of Yveltal; full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
+- **Roster:** 170 Mart Pokémon and 4 tokens (127 in the MVP, then Flying's and Electric's cards with their support cards, Squawkabilly and Audino; full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
 
 ---
 
@@ -66,7 +66,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | 6 | 10 | 6 | 6 |
 
 - The shop also shows **1 item slot**, which becomes **2 item slots from Badge 5** (see §7).
-- **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Dragonite and Hydreigon. Legendary Shinies can happen but should be rare (6 copies each).
+- **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Electivire and Ampharos. Legendary Shinies can happen but should be rare (6 copies each).
 - **Badges 4–5:** where most final stages sit.
 
 ### 3.2 The shared pool
@@ -84,13 +84,11 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **MVP pool: 9 trainers.** Rika is benched until her type arrives. With 8 players choosing from 4 each, offers overlap between players. Full 12-trainer slot plan:
-  - **9 type slots**, one per consolidated type (a Gym Leader or Elite Four member who fits)
-  - **3 neutral slots** (e.g. rival, professor, champion) for economy, reroll or Discover skills
-- **Skill mix:** about **6 active, 4 passive and 2 start-of-game**. Type trainers buff or find their type.
+- **27 trainers are in play (0.5):** 2 for each of the 7 types built so far, and 13 neutral. Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- **Skill mix:** 14 active, 10 passive and 3 start-of-game. Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
-  - **Passive:** always on (e.g. *Nessa — Rain Dance*).
+  - **Passive:** always on (e.g. *Skyla — Skyliner*).
   - **Start-of-game:** an effect that starts with the game and may carry on after it (e.g. *Sonia — Lucky Egg*).
 - Gym Leaders, Elite Four members and Champions tend to lean into their signature type. Rivals and others are type-neutral.
 - Trainers have different starting **armor** as a balance lever (stronger skill, less armor).
@@ -162,19 +160,18 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 5.1 Card anatomy
 - **Name, sprite, badge tier**
-- **Type(s):** one, or two for a few cards (6 now, user, 2026-12-19). A dual-type counts as **both** types for every effect ("friendly Water Pokémon" includes Gyarados).
+- **Type(s):** one, or two for a few cards (6 now, user, 2026-12-19). A dual-type counts as **both** types for every effect ("friendly Dark Pokémon" includes Yveltal).
 - **Attack / HP**
 - **Keyword Abilities** (§6.3) and/or **unique card text**
 - **Evolution info:** the next stage
 
 ### 5.2 Evolution stages in the shop
 **Every stage of an evolution line is its own shop card** at the right badge tier.
-- **Guideline: +1 or +2 badges per stage.** A basic sits at B1–3 and most finals at B4–5 (e.g. 1/3/5, 2/4/5, 1/3/4). Each line is **tuned by hand**.
-- Pseudo-legendaries run **3/5/6** (Dratini B3 → Dragonite B6) or **3/4/5** (Garchomp).
+- **Guideline: +1 to +3 badges per stage** (e.g. 1/3/5, 2/4/5, 2/4/6, 1/4/6). Each line is **tuned by hand**.
 - Example: Charmander (B1), Charmeleon (B3), Charizard (B5).
 
 ### 5.3 Baby Pokémon
-- Babies (Pichu, Cleffa, Igglybuff, Riolu, Munchlax…) are **weak Badge 1 cards with a Send Out utility effect**.
+- Babies (Pichu, Riolu, Munchlax, Elekid) are **cheap Badge 1–2 cards with a small utility effect**.
 - They triple into the next stage like any other Pokémon (3 Pichu → Pikachu).
 
 ### 5.5 Stat budget & type identities
@@ -266,7 +263,7 @@ This is the complete vocabulary that card text can use. **Working terms are func
 | D16 | **Boxed** | The card is in your hand and takes up a slot, but can't be played, discarded or evolved until it opens at the start of the stated turn. |
 
 #### E. BG mechanics presumed left out (not on your list)
-Avenge, Magnetic, Spellcraft, Stealth, Tavern spells as minion-generated cards. Two are kept in our own form: **On Kill** (≈ Overkill) and **On First Damage** (≈ Frenzy).
+Stealth. **On Kill** (≈ Overkill) is kept in our own form. Avenge, Magnetic, Spellcraft and Tavern spells came in with 0.2 and 0.3, as Retaliate, Magnet Pull, TMs and Mart items (§6.3a).
 
 **Cut:** Intimidate as a keyword. "Enemies get −X Atk" is written as plain Start of Combat text instead.
 
@@ -329,15 +326,16 @@ Which type owns which mechanic is in [types-bg.md](types-bg.md), "Types".
 ## 7. Items (Shop Spells)
 
 - **Consumables only.** There is no held-item slot. Every item is spent when used.
-- Items have their **own badge tiers** and cost **1–3 money**.
-- **Unlimited supply:** items are not a shared limited pool. The item slot rolls from items at your badge or lower: neutral items always, and type items when that type is in the lobby (0.3, [items.md](items.md) §1). The MVP has no evolution items. They show up in the shop's dedicated item slot and go to the hand when bought.
+- Items have their **own badge tiers** and cost **₽1 to ₽5**.
+- **Unlimited supply:** items are not a shared limited pool. The item slot rolls from items at your badge or lower: neutral items always, and type items when that type is in the lobby (0.3, [items.md](items.md) §1). There are no evolution items. They show up in the shop's dedicated item slot and go to the hand when bought.
 - **Discovers** (from evolutions, Poké Balls, etc.) draw only from **in-rotation** Pokémon at the target badge, and take copies from the shared pool. Out-of-rotation Pokémon come only from specific card or trainer effects that say so.
-- **Type items (0.3):** 19 of the 67 Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
+- **Type items:** 18 of the 66 Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
 - Example item families:
   - **Potions / Berries:** stat buffs.
-  - **TMs:** permanently teach a keyword Ability to a Pokémon.
+  - **TMs:** given by Pokémon (mostly Water), never sold in the Mart. Unused ones are lost at the end of your turn, and what they give lasts until your next turn.
+  - **Taught effects:** an item such as Leftovers teaches a Pokémon an effect for good.
   - **Rare Candy:** turns one Pokémon into a random one of the next badge (§8.4).
-  - **Utility:** e.g. a Poké Ball (Discover a Pokémon), or an Escape Rope (refresh the shop for free).
+  - **Utility:** e.g. a Poké Ball (Discover a Pokémon), or an Escape Rope (a plain copy of a random Pokémon from your last opponent's field).
 
 ---
 
@@ -360,19 +358,19 @@ Not an evolution: it turns a Pokémon into a random one of the next badge with t
 Tripling a Pokémon that can evolve asks you to choose: its next stage (or a form, for a branching one), or its **Shiny** self. Tripling one with no further evolution makes it Shiny with no question. Shiny means double base stats, doubled card text, shiny sprite. Either choice gives a Present. A Shiny is the end of the line; extra copies just stack on the field. Skipping the choice (ending the turn) evolves.
 
 ### 8.6 Buff carry-over
-The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught Abilities (from TMs) carry over too.
+The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught effects (such as Leftovers) carry over too.
 
 ---
 
 ## 9. AI Opponents
 
-- Heuristic, rule-based bots with **Easy, Normal and Hard** difficulties.
+- Heuristic, rule-based bots. **Normal is built**: it plays 19 builds, Electric's three included, tries close choices in trial fights, and uses each trainer's skill its own way ([ai-plan.md](ai-plan.md)). **Easy and Hard** come in 0.11.
 - Each shop option is scored by:
   - Type synergy with the current board
   - Tempo (raw stats for the current badge)
   - Evolution progress (owned copies)
   - Economy (when to earn a badge or reroll)
-- Difficulty controls scoring accuracy, how much rerolling they do, positioning skill and how sensibly they use their trainer skill.
+- Difficulty will control scoring accuracy, how much rerolling they do, positioning skill and how sensibly they use their trainer skill.
 - **Matchmaking:** a random opponent, avoiding the last 2 opponents faced where possible. With an odd number of trainers alive, one fights the **ghost** (final board) of the most recently eliminated trainer.
 - **Ghosts are BG-style:** a ghost **can deal damage** to the live player but can't be eliminated again. A newer elimination replaces the current ghost.
 
@@ -387,11 +385,12 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 
 ## 10. Technical Notes
 
-- **Stack (proposed):** TypeScript and a web framework of choice. All game logic lives in a pure, framework-independent core.
+- **Stack:** TypeScript, plain DOM and Vite, with no framework. All game logic lives in a pure, framework-independent core.
 - **Deterministic combat sim:** seeded RNG, so combats can be replayed and tested.
 - **Data-driven cards:** Pokémon, items and trainers are defined in JSON/TS data files.
 - **Sprites:** fetched from the PokeAPI sprites repo and cached locally. Includes shiny sprites.
-- **Built:** the MVP prototype implements this document. See [prototype.md](prototype.md) for the architecture and the rule interpretations the code made.
+- **Saved games:** a seed and the steps taken, replayed ([prototype.md](prototype.md) §1, Saving).
+- **Built:** the prototype implements this document. See [prototype.md](prototype.md) for the architecture and the rule interpretations the code made.
 
 ---
 
@@ -404,9 +403,9 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 5. 20 trainers
 6. Normal-difficulty AI
 
-**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19), lobby rotation, and Electric (21 cards, Audino and 2 trainers, built 2026-12-20, not yet released).
+**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19), lobby rotation, auto-save, the choice when you triple, Endless mode, and Electric (21 cards, Audino, 2 trainers and 3 neutral ones, built 2026-12-20, not yet released).
 
-Later: the full roster, Easy and Hard AI, stats screen and run history.
+Later ([roadmap.md](roadmap.md)): the other types, Easy and Hard AI, stats screen and run history.
 
 ---
 

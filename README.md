@@ -1,6 +1,6 @@
 # Pokémon Auto Battler (fan-made prototype)
 
-A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Megas and trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.4.0; 0.5, which adds Electric, is built: 7 types plus Normal, 170 Pokémon, 66 items and 27 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 ```
 
 ```bash
-npm run sprites   # optional: caches the 331 images as webp in public/sprites (otherwise larger PNGs load from GitHub)
+npm run sprites   # optional: caches the 415 images as webp in public/sprites (otherwise larger PNGs load from GitHub)
 ```
 
 ```bash
@@ -23,7 +23,7 @@ npm run dev       # then open the printed localhost URL
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the game in the browser |
-| `npm test` | Runs the test suite: data checks, combat rules, game rules, full AI games |
+| `npm test` | Runs the test suite: data checks, combat rules, game rules, the AI, saved games and one full AI game (`AI_GAMES=1 npm test` plays 22 more) |
 | `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item or trainer in `docs/` |
 | `npm run sim -- 10 1` | Plays 10 all-AI games from seed 1 and prints the results |
 | `npm run ai-duel -- 100 1` | The AI against its frozen baseline: 100 seeds, each played twice with the seats swapped; average placement overall and per trainer (`--builds` adds the builds reached) |

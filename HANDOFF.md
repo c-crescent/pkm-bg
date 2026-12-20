@@ -16,9 +16,9 @@
 ## Where we are
 
 - **Designed:** all cards of the 8 types built so far, Normal included (170 Mart cards + 4 tokens), the items, the trainers and the economy (all first-pass numbers).
-- **Smarter AI built (2026-12-18):** all 5 steps of [docs/ai-plan.md](docs/ai-plan.md). `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`): about 4.3 against 4.7 average placement. Per-trainer results need more games than one duel runs (see the plan).
+- **Smarter AI built (2026-12-18):** all 5 steps of [docs/ai-plan.md](docs/ai-plan.md). `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`): 3.49 against 5.51 average placement in 0.5 (2026-12-20). Per-trainer results need more games than one duel runs (see the plan).
 - **Built:** the full prototype plan. That covers card data from the docs, a seeded combat simulator, balance runs, shop and turns with a Normal AI, and the browser UI. See `docs/prototype.md`.
-- **Trainer remake, 0.4 pass (done 2026-12-18):** 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/GDD.md](docs/GDD.md) §4.1; what is left is in [docs/roadmap.md](docs/roadmap.md) (Rika in 0.10, armor in 0.11). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
+- **Trainers:** 27 in play. Flying added Skyla and Kahili, and 0.5 added Elesa, Iono, Ariana, Rosa and Gwynn. The 0.4 design pass (done 2026-12-18): 2 trainers for each MVP type (Flannery, Mela, Nessa, Lana, Erika, Gardenia, Maylene, Bea, Karen, Agatha) plus 10 neutral (Nemona, Cynthia, Sonia, Dawn, Taunie, Briar, Sada, Gloria, Zinnia, Lusamine), all built and tested. See [docs/GDD.md](docs/GDD.md) §4.1; what is left is in [docs/roadmap.md](docs/roadmap.md) (Rika in 0.10, armor in 0.11). The AI always picks its trainer at random (user, 2026-12-18). Left: armor, set after the balance run.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
 - **Balance script (rewritten 2026-12-19):** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. There is no current balance report, and there won't be one until 0.11 (user, 2026-12-19). Armor copies the Battlegrounds heroes (user, 2026-12-19; GDD §4.1); the user set the custom ones (Gardenia, Kahili, Sonia).
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
@@ -48,7 +48,7 @@ npm run dev
 | `src/core/` | Engine: `data.ts`, `effects.ts` (every card and item), `combat.ts`, `game.ts`, `ai.ts` |
 | `src/ui/` | Browser UI (plain TypeScript + DOM, Vite) |
 | `scripts/` | `build-data.ts`, `sim.ts`, `balance.ts`, `fetch-sprites.ts` |
-| `tests/` | Data checks (the Python checks ported), combat rules, game rules, every card and item, full games (off by default) |
+| `tests/` | Data checks (the Python checks ported), combat rules, game rules, every card and item, full games (one by default, more with `AI_GAMES=1`) |
 | `tools/` | `bg_search.py`, which searches the Battlegrounds card reference. `docs/types-bg.md` is the source of truth for cards, badges and types |
 
 ## Changing cards
@@ -59,7 +59,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 22 at 2-3-4-5-5-3 since Silvally, user, 2026-12-18; Dragon is no longer a type's boss: only Reshiram and Noibat have it, 2026-12-19); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 9 MVP trainers. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 25 at 2-3-4-8-5-3, with a support card for each type; Dragon is no longer a type's boss: only Reshiram and Noibat have it, 2026-12-19); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 2 trainers per type and 3 new neutral ones per release. Full detail is in the GDD.
 
 ## Names (user, 2026-12-18)
 
@@ -77,7 +77,7 @@ None right now.
 
 Everything measured so far was before the 0.2 rebase, so none of it applies to the current cards. `npm run balance` writes a new `docs/balance-report.md`.
 
-## Goal for 0.2
+## Goal for 0.2 (history)
 
 Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Normal (Steel splits from Ground, Bug from Grass); Dragon is never a rolled type (since the 2026-12-19 dual-types rework it is only on Reshiram and Noibat); 5 types per lobby + Normal; MVP is 5 types + Normal; an evolution never has less Atk or HP than its previous stage, and its effect may differ; tripling a final always gives Shiny (no Megas, G-Max or regional forms, no Rare Candy on finals); trainer skills later. Each type is modeled on a Battlegrounds tribe, with stats and text copied from the Battlegrounds cards. A type's cards should read as that type with the name hidden, and Normal has cards that feed all 11 types' mechanics. (Older designs, from before the rebase, are in git history: commit 02c9eb9 is the last with them.)
 

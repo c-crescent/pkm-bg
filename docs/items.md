@@ -1,4 +1,4 @@
-# Items — Draft v0.3
+# Items
 
 > Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
 >
