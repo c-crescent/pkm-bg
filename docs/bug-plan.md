@@ -64,3 +64,9 @@ Decisions (user, 2026-12-20):
 * Normal's Bug support card (Badge 4, Normal, only when Bug is in the lobby): Ribbiting Magician (T5 3/9) as a 2/6, "Retaliate (3): your Mart items give an extra +2/+1 for the rest of the game." The Pokémon is Dunsparce, which doesn't evolve: Dudunsparce stays out.
 * Items (suggested, not decided): Bug keeps Silver Powder as its only item, as Fire, Water and Dark have one each. The 23 neutral items used on a Pokémon, and Flying Monkey's Potions, feed the targeted-items build.
 * Emma's Shiny gives no Present, as Shiny Charm does.
+* Viola's skill gives +1/+2 and Taunt to every Pokémon you summon in combat, of any type.
+* Katy's skill picks the lowest-Atk Pokémon of any type. A Pokémon that comes back with Sturdy loses her Aftermath (rule 12).
+* Viola and Katy can only be picked when Bug is in the lobby, as Elesa and Iono need Electric.
+* Canari counts the badges of the cards you buy, Pokémon and Mart items alike; cards you are given don't count.
+* Emma's skill is Active, ₽0, once per game (as Reno Jackson's Gonna Be Rich!).
+* Armor copies the heroes: Viola 18 (Greybough), Katy 15 (Tamsin Roame), Emma 10 (Reno Jackson), Roxie 6 (Forest Warden Omu), Canari 12 (Guff Runetotem).
