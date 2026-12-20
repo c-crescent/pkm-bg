@@ -86,14 +86,14 @@ describe('Bug: buffs in combat', () => {
     c.run();
     expect(firstAttack(c).boards[0].map(u => [u.atk, u.hp])).toEqual([[5, 4], [3, 4], [6, 4]]);
   });
-  it('Heracross doubles the Atk of a Bug you summon in combat, and Golisopod adds +3, +4 and on', () => {
+  it('Heracross doubles the Atk of a Bug you summon in combat, and Golisopod adds +3, +6 and on', () => {
     const c = fight([unit('Heracross', { hp: 900 }), unit('Beedrill', { hp: 1 })], [blank(50, 900)]);
     c.run();
     expect(summoned(c, 'Kakuna')!.atk).toBe(6);
     const d = fight([unit('Golisopod', { hp: 900 }), unit('Vespiquen', { hp: 1 })], [blank(50, 900)]);
     d.run();
     const attack = d.frames.find(f => f.ev.t === 'attack' && f.boards[0].some(u => u.card === 'Combee'))!;
-    expect(attack.boards[0].filter(u => u.card === 'Combee').map(u => u.atk).sort()).toEqual([3, 4]);
+    expect(attack.boards[0].filter(u => u.card === 'Combee').map(u => u.atk).sort()).toEqual([3, 6]);
   });
   it('Charjabug gives your other Pokémon +4/+1 when it attacks', () => {
     const c = fight([unit('Charjabug', { hp: 90 }), blank(1, 5)], [blank(0, 500)]);

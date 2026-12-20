@@ -734,11 +734,11 @@ export const CARD_FX: Record<string, CardFx> = {
     on: {
       summon: (c, ev) => {
         if (ev.unit.uid === c.self.uid || !c.is(ev.unit, 'Bug')) return;
-        c.buff(ev.unit, (3 + c.progress(c.self, 'lurk', 0)) * c.m, 0);
+        c.buff(ev.unit, 3 * (1 + c.progress(c.self, 'lurk', 0)) * c.m, 0);
         c.progress(c.self, 'lurk', 1);
       },
     },
-    now: (_c, prog, m) => `Now +${(3 + prog('lurk')) * m} Atk.`,
+    now: (_c, prog, m) => `Now +${3 * (1 + prog('lurk')) * m} Atk.`,
   },
   Beedrill: { aftermath: c => times(2, () => c.summon('Kakuna')) },
   Pheromosa: { aftermath: c => c.randomItem(c.m) },

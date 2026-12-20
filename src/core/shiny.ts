@@ -201,7 +201,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Ninjask: 'Charge: trigger your left-most Aftermath (except this one\'s) twice.',
   Rabsca: 'Aftermath: summon a 4/4 Shiny Rellor. It has +4/+4 for each Mart item you\'ve used this game.',
   Centiskorch: 'Aftermath: summon 4 random Pokémon with an Aftermath.',
-  Golisopod: 'Whenever you summon a Bug, give it +6 Atk. Improves by +2 Atk each time, permanently.',
+  Golisopod: 'Whenever you summon a Bug, give it +6 Atk. Improves by +6 Atk each time, permanently.',
   Beedrill: 'Aftermath: summon two Shiny Kakuna.',
   Pheromosa: 'Aftermath: get 2 random Mart items.',
   Genesect: 'Whenever you use an item on this, your Bug Pokémon have +6/+6 for the rest of the game, wherever they are.',

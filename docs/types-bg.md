@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.6.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug, 192 Mart cards and 8 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.6 (in progress, not released).** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug, 192 Mart cards and 8 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -465,7 +465,7 @@ How they work:
 | 4 | Ninjask | 4/3 | Charge: trigger your left-most Aftermath (except this one's). | Monstrous Macaw (T4) |
 | 4 | Rabsca | 4/4 | Aftermath: summon a 2/2 Rellor. It has +2/+2 for each Mart item you've used this game. | U'cha the Mighty (T4), at +2/+2 (user) |
 | 5 | Centiskorch | 7/7 | Aftermath: summon 2 random Pokémon with an Aftermath. | Ghastcoiler (T5) |
-| 5 | Golisopod | 3/9 | Whenever you summon a Bug, give it +3 Atk. Improves by +1 Atk each time, permanently. | Lurking Leviathan (T5) |
+| 5 | Golisopod | 3/9 | Whenever you summon a Bug, give it +3 Atk. Improves by +3 Atk each time, permanently. | Lurking Leviathan (T5) |
 | 5 | Beedrill | 4/6 | Aftermath: summon two Kakuna. | Sewer Lord (T5) |
 | 5 | Pheromosa | 8/1 | Aftermath: get a random Mart item. | Mystic Sporebat (T5, legacy) |
 | 6 | Genesect | 12/8 | Whenever you use an item on this, your Bug Pokémon have +3/+3 for the rest of the game, wherever they are. | Elder Moonbeast (T6) |
@@ -485,7 +485,7 @@ How they work:
 4. **Centiskorch** summons 2 (4 from a Shiny) random lobby Pokémon whose card has an Aftermath, Bug or not.
 5. **Kakuna** and its Weedle: a Shiny Kakuna summons a Shiny Weedle, as every Shiny's tokens are Shiny. **Beedrill** summons two Kakuna, Shiny from a Shiny Beedrill.
 6. **Rabsca** counts every Mart item you've used from your hand this game, Potions included; Gems and TMs aren't Mart items. A Shiny summons a Shiny Rellor, its bonus doubled too.
-7. **Golisopod** gives +3 Atk (+6 on a Shiny), plus 1 for each time it has reacted before, permanently: the count stays with the card. Battlegrounds doesn't print the step; the engine uses +1 Atk until the user sets one.
+7. **Golisopod** gives +3 Atk, plus 3 for each time it has reacted before (+6, plus 6, on a Shiny), permanently: the count stays with the card. Battlegrounds doesn't print the step; it is +3 (user, 2026-12-20).
 8. **Nincada:** the +1 Atk (+2 on a Shiny) reaches your Pokémon summoned later in that combat too.
 9. **Grubbin's** damage is 1 even on a Shiny, which gives +8 Atk. A neighbour it knocks out faints at once, and its Aftermath triggers.
 10. **Ninjask and Accelgor** trigger Aftermaths of living Pokémon: the left-most one with an Aftermath, never Ninjask's or Accelgor's own (Katy's skill can give them one). Accelgor triggers two Pokémon's, one after the other. A Shiny triggers each twice. Ditto adds a time to each, as for any Aftermath. With none, nothing happens.

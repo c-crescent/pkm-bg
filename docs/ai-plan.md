@@ -191,7 +191,7 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 
 ### Bug (2026-12-20, first pass)
 
-Three builds written with the cards (0.6). Not measured yet: no `ai-duel` or balance run has been made with Bug in the lobby.
+Three builds written with the cards (0.6). No balance run yet.
 
 **Aftermaths** (`aftermath`)
 - **Core:** Vikavolt (+6/+6 to every Bug for the rest of the game) and something that triggers it again (Ninjask, Accelgor or Ditto). It commits at both.
@@ -212,6 +212,8 @@ Three builds written with the cards (0.6). Not measured yet: no `ai-duel` or bal
 - **Viola** and **Katy** are passive: nothing to decide.
 - **Emma** (0.6, neutral) keeps her one Shiny for Badge 4, then uses it on the best Pokémon on the field.
 - **Roxie** and **Canari** are passive: their gains are not valued yet (Roxie's ₽2 doesn't make a badge look cheaper; Canari's counter doesn't change a buy).
+
+**Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20, any lobby): the new AI places 3.64 against the baseline's 5.36 (167 wins of 200), down from 3.49 in 0.5. ₽ left on turns 11–14: 0.75; hand at the end of a turn: 0.9. At the end of the game the AI sat on `swarm` committed in 64 games (3.72 average place) and leaning in 43 (4.93), `aftermath` 23 (1.91) and 24 (4.54), `genesect` 14 (2.57) and 9 (4.22). Every trainer places better with the new AI. The smallest gains are Maylene (−0.39), Emma (−0.69), Roxie (−0.84) and Katy (−1.27); Viola gains −2.50 and Canari −2.28.
 
 ### Normal (2026-12-18)
 

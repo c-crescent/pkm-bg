@@ -1,7 +1,7 @@
 {
   "name": "pkm-bg",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.5.1",
   "description": "Fan-made, non-commercial Pokémon auto battler prototype modeled on Hearthstone Battlegrounds.",
   "type": "module",
   "scripts": {

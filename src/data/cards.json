@@ -4239,7 +4239,7 @@
   ],
   "atk": 3,
   "hp": 9,
-  "text": "Whenever you summon a Bug, give it +3 Atk. Improves by +1 Atk each time, permanently.",
+  "text": "Whenever you summon a Bug, give it +3 Atk. Improves by +3 Atk each time, permanently.",
   "dex": 768,
   "legendary": false,
   "section": "Bug",
