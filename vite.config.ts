@@ -1,6 +1,6 @@
 import { execSync } from 'node:child_process';
 import { defineConfig } from 'vitest/config';
-import pkg from './package.json';
+import pkg from './package.json' with { type: 'json' };
 
 /** Which build wrote a saved game: another build's saves are dropped (src/ui/save.ts). */
 function build() {
