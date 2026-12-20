@@ -186,7 +186,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 6. Combat
 
 ### 6.1 Resolution (BG-faithful core)
-1. **Prankster** (Start of Combat) effects trigger.
+1. **Prankster** (Start of Combat) effects trigger: trainer skills first, then items and Pokémon (docs/prototype.md, rule 7).
 2. The side with **more Pokémon attacks first** (a coin flip if tied).
 3. Attackers take turns from **left to right**. Each attacking Pokémon hits a **random** enemy target, unless something forces the target (e.g. Taunt).
 4. Attacker and defender **deal damage to each other at the same time**.

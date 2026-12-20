@@ -14,7 +14,7 @@ Banana Slamma + token generators (Sewer Lord / Gasthcoiler / Manasaber) can supp
 
 Trainers:
 * Viola: Capture the Moment - Greybough
-* Katy: Secret Ingredient - Tamsin Roame (make sure trainer skill's prankster activates after field's prankster)
+* Katy: Secret Ingredient - Tamsin Roame (triggers before the field's Pranksters, as hero powers do; the stats are read when the Aftermath triggers, so buffs from Pranksters and combat count. It gives current Atk and current HP: knocked out, HP is 0, so only Atk; triggered by Macaw or Herald while alive, current HP too)
 
 New Neuetral Trainers:
 - Emma: Solve the Case - Reno Jackson

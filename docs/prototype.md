@@ -60,7 +60,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 
 **Combat**
 
-7. **Prankster order:** the side that attacks first resolves all its Prankster effects first, left to right, then the other side.
+7. **Prankster order:** trainer skills with a Prankster resolve before every Prankster item and Pokémon, as hero powers do in Battlegrounds (user, 2026-12-20): the side that attacks first, then the other. After that, the side that attacks first resolves its other Prankster effects, left to right, then the other side. **Katy's *Secret Ingredient*** (0.6) follows this order too, as Tamsin Roame's Fragrant Phylactery does: it picks the lowest-Atk Pokémon before any other Prankster, but the stats that Pokémon's Aftermath gives are read only when the Aftermath triggers, so every Prankster and combat buff it got in between counts (user, 2026-12-20). It gives the Pokémon's current Atk and current HP, never less than 0: knocked out, its HP is 0, so it gives only its Atk. Monstrous Macaw and Hawkstrider Herald can trigger the Aftermath while the Pokémon is alive, and then it gives its current HP too (user, 2026-12-20). Each repeat (Ditto, Macaw, Herald) reads them again. No built trainer skill has a Prankster yet; Rika's Sandstorm will be the first.
 8. *(Rage was removed in the type rework.)*
 9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
 10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
