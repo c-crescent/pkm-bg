@@ -1,5 +1,9 @@
 # Handoff: Pokémon Auto Battler (fan-made)
 
+> 2026-12-20 · **The Build Planner is built** (0.6, unreleased; [docs/build-planner.md](docs/build-planner.md)): mark up to 7 Pokémon in the Pokédex, 20 saved builds, export and import one at a time, and the selected build's cards glow in the Mart, with a chip there to switch builds. `src/ui/builds.ts` has the rules and storage; the UI is a section of `src/ui/main.ts`. Checked in headless Chromium with a mouse and as a landscape phone; not yet playtested by the user. **Next: the Bug type** ([docs/roadmap.md](docs/roadmap.md)).
+>
+> 2026-12-20 · **Since 0.5.0 (unreleased):** a "View board" switch over every Discover, Choose One and triple choice, and R and F do nothing while a choice is open (`eb4dd0f`, CHANGELOG). With the planner's, 427 tests pass, 2 skipped.
+>
 > 2026-12-20 · **0.5.0 is released: Electric is in** (Murlocs; [docs/types-bg.md](docs/types-bg.md), Electric): 21 cards, Audino (Normal support, Activate ₽0), the trainers Elesa and Iono, the neutral trainers Ariana, Rosa and Gwynn, Electric's Cell Battery and Electric Memory (the old Badge 6 Cell Battery is out), 5-of-7 lobbies, three AI builds ([docs/ai-plan.md](docs/ai-plan.md)), and the UI: a summon from the hand in combat (`fromHand`, `litHand`), Tadbulb's bubble and spark (`noteBubble`), Elesa's live "(N left!)" (`skillText`). 410 tests pass, 2 skipped. **Next: 0.6, Bug** ([docs/roadmap.md](docs/roadmap.md)). 170 Mart cards and 4 tokens, 66 Mart items, 27 trainers in play.
 >
 > 2026-12-20 · **0.4.0 is released: the dual-types cut back and a choice when you triple.** A triple of a Pokémon that can evolve asks for the next stage (or a form) or the Shiny self; ending the turn evolves; bots always evolve (GDD §8.5; `tripleResult` and `tripleStep` in `src/core/game.ts`). The evolution animation is 1.2 s, and a Discover glows for a Pokémon that would triple (`Game.wouldEvolve`). 326 tests pass, 2 skipped. Every milestone moved back one: **0.5 Electric** is next, then Bug, Dragon, Steel and Psychic, with Ground the last type (0.10). The balance report and armor wait for **0.11** ([docs/roadmap.md](docs/roadmap.md)).
@@ -49,6 +53,7 @@ npm run dev
 | `src/ui/` | Browser UI (plain TypeScript + DOM, Vite) |
 | `scripts/` | `build-data.ts`, `sim.ts`, `balance.ts`, `fetch-sprites.ts` |
 | `tests/` | Data checks (the Python checks ported), combat rules, game rules, every card and item, full games (one by default, more with `AI_GAMES=1`) |
+| `docs/build-planner.md`, `docs/build-planner/` | The Build Planner: what was decided and how it is built, and its looks-only prototype (not game code) |
 | `tools/` | `bg_search.py`, which searches the Battlegrounds card reference. `docs/types-bg.md` is the source of truth for cards, badges and types |
 
 ## Changing cards
@@ -89,6 +94,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
+0. **0.6: the Bug type** ([docs/roadmap.md](docs/roadmap.md)). The Build Planner, also 0.6, is built.
 1. ~~Open item questions~~ answered 2026-12-18: Itemfinder fills all current Mart slots, Rare Candy goes up exactly one badge (Badge 6 becomes another Badge 6), Ability Capsule offers any lobby skill that isn't start-of-game.
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.

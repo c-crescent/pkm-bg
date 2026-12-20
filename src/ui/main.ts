@@ -4,6 +4,7 @@ import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { trainerArt } from './trainerArt';
 import { aiTurn } from '../core/ai';
 import { Journal, checksum, type Step as GameStep } from '../core/journal';
+import { Builds, MAX_BUILDS, MAX_CARDS, MAX_NAME, canMark, encode, fileName, type Build } from './builds';
 import { clearSave, loadSave, writeSave, type Save } from './save';
 import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
@@ -545,20 +546,285 @@ function dexPanel() {
   lazyArt = true;
   const sections = [1, 2, 3, 4, 5, 6].filter(n => !tier || n === tier).map(n => {
     const cards = [
-      ...pokemon.filter(c => c.badge === n).map(c => pokemonCard({ name: c.name, atk: c.atk, hp: c.hp, key: `dex-${c.name}`, info: { detail: { kind: 'card', name: c.name } } })),
+      ...pokemon.filter(c => c.badge === n).map(c => dexCard(c.name)),
       ...items.filter(i => i.badge === n).map(i => itemCard(i.name, `dex-item-${i.name}`, '', {}, undefined, true)),
     ];
     return cards.length ? h('section', {}, h('h4', {}, `Tier ${n}`), h('div', { class: 'row' }, cards)) : null;
   }).filter(Boolean);
   lazyArt = false;
 
-  return h('div', { class: 'dex' },
+  return h('div', { class: 'dex' }, plannerPanel(),
     h('div', { class: 'dex-filters' },
       h('div', { role: 'group', 'aria-label': 'Type' }, ['All', ...DEX_TYPES, 'Items'].map(x => filter(x, t === x, () => { ui.dexType = x; }))),
       h('div', { role: 'group', 'aria-label': 'Tier' }, [0, 1, 2, 3, 4, 5, 6].map(n => filter(n ? `Tier ${n}` : 'All tiers', tier === n, () => { ui.dexTier = n; })))),
     h('div', { class: 'dex-list', onscroll: (e: Event) => { ui.dexScroll = (e.target as HTMLElement).scrollTop; if (pop?.pinned) closePop(); } },
-      sections.length ? sections : h('p', { class: 'muted' }, 'No cards match these filters.')));
+      sections.length ? sections : h('p', { class: 'muted' }, 'No cards match these filters.')),
+    planDialog());
 }
+
+// ───────────────────────── build planner ─────────────────────────
+// docs/build-planner.md. It only reads the game, so nothing here needs `take`. What it changes in the Pokédex is
+// swapped in place, not rendered: the card list keeps its place and its pictures.
+const builds = new Builds(localStorage);
+const SHORT = 560; // The same height as the phone layout in style.css.
+const plan = {
+  open: true, list: innerHeight > SHORT,
+  /** Where the menu to switch builds is open. */
+  menu: null as 'dex' | 'mart' | null,
+  dialog: null as { kind: 'export'; title: string; code: string; file: string } | { kind: 'import'; text: string; msg?: { ok: boolean; text: string } } | null,
+};
+/** The selected build's cards glow in the Mart, as last saved. */
+const wanted = (name: string) => !!builds.selected?.cards.includes(name);
+/** Its type isn't in this game. Before a game, the Pokédex has every card. */
+const away = (name: string) => !!ui.game && !g().inRotation(name);
+const ribbon = () => h('i', { class: 'bp-flag', role: 'img', 'aria-label': 'In the build' });
+const planSprite = (name: string) => sprite(card(name).dex, alwaysShiny(name), name);
+
+let noteTimer = 0;
+/** Good news from the planner. It lives outside the app, so it needs no render. */
+function note(msg: string, cls = 'good') {
+  document.querySelector('.toast.of-plan')?.remove();
+  clearTimeout(noteTimer);
+  const el = document.body.appendChild(h('div', { class: `toast of-plan ${cls}`, role: 'status' }, msg));
+  noteTimer = window.setTimeout(() => el.remove(), 2200);
+}
+
+/** Runs a change to the builds, shows it, and says so when the browser won't keep it. */
+function planned(change: () => void, msg = '') {
+  const kept = builds.stored;
+  change();
+  showPlan();
+  if (kept && !builds.stored) note('This browser isn’t keeping your builds: they last until you close the page.', 'bad');
+  else if (msg) note(msg);
+}
+
+/** Runs a redraw, then gives the planner's lists their place back and the focus to the control that had it. */
+const PLAN_LISTS = ['.bp-drawer ul', '.bp-menu'];
+let planShown = { active: null as number | null, list: false, menu: false };
+function keepPlan(redraw: () => void) {
+  const tops = PLAN_LISTS.map(q => app.querySelector(q)?.scrollTop ?? 0);
+  const was = document.activeElement, focus = was instanceof HTMLElement ? was.dataset.focus : undefined;
+  const range = was instanceof HTMLInputElement && focus ? [was.selectionStart, was.selectionEnd] as const : null;
+  redraw();
+  placeMenu();
+  PLAN_LISTS.forEach((q, i) => { const l = app.querySelector(q); if (l) l.scrollTop = tops[i]; });
+  const now = { active: builds.active, list: !!app.querySelector('.bp-drawer'), menu: !!app.querySelector('.bp-menu') };
+  if (now.list && (!planShown.list || now.active !== planShown.active)) reveal('.bp-drawer ul', '.bp-row.active');
+  if (now.menu && !planShown.menu) {
+    reveal('.bp-menu', '.bp-pick.active');
+    (app.querySelector<HTMLElement>('.bp-pick.active') ?? app.querySelector<HTMLElement>('.bp-pick'))?.focus({ preventScroll: true });
+  } else if (focus && was !== document.activeElement) {
+    const el = app.querySelector<HTMLElement>(`[data-focus="${focus}"]`);
+    el?.focus({ preventScroll: true });
+    if (range && el instanceof HTMLInputElement) el.setSelectionRange(...range);
+  }
+  planShown = now;
+}
+/** The menu opens under its chip, kept inside its panel. On a phone the Mart's chip stands on its side, so style.css places it. */
+function placeMenu() {
+  const menu = app.querySelector<HTMLElement>('.bp-menu'), box = menu?.parentElement;
+  if (!menu || !box || innerHeight <= SHORT) return;
+  const left = box.querySelector('.bp-chip')!.getBoundingClientRect().left - box.getBoundingClientRect().left;
+  menu.style.left = `${Math.max(12, Math.min(left, box.clientWidth - menu.offsetWidth - 12))}px`;
+}
+/** Scrolls only the list itself, and only as far as needed. */
+function reveal(list: string, row: string) {
+  const l = app.querySelector(list), r = l?.querySelector(row);
+  if (!l || !r) return;
+  const a = l.getBoundingClientRect(), b = r.getBoundingClientRect();
+  if (b.top < a.top) l.scrollTop -= a.top - b.top + 4;
+  else if (b.bottom > a.bottom) l.scrollTop += b.bottom - a.bottom + 4;
+}
+
+/** Shows the planner as it is now: in place in the Pokédex, and with a render in the Mart. */
+function showPlan() {
+  const dex = app.querySelector<HTMLElement>('.dex');
+  if (!dex) return render();
+  keepPlan(() => {
+    dex.querySelector('.planner')!.replaceWith(plannerPanel());
+    dex.querySelector('.bp-dialog-back')?.remove();
+    const d = planDialog();
+    if (d) dex.append(d);
+    dex.querySelectorAll<HTMLElement>('.dex-list [data-mark]').forEach(dressDexCard);
+  });
+}
+
+function mark(name: string) {
+  if (!builds.draft.cards.includes(name) && builds.full) return note(`The build is full: ${MAX_CARDS} Pokémon at most.`, 'bad');
+  planned(() => builds.toggle(name));
+}
+/** A Pokémon in the Pokédex. A click marks it; on a touch screen, where a tap opens its details, a button there does. */
+function dexCard(name: string) {
+  const c = card(name), info: Info = { detail: { kind: 'card', name } };
+  if (!canMark(name)) return pokemonCard({ name, atk: c.atk, hp: c.hp, key: `dex-${name}`, info });
+  const el = pokemonCard({ name, atk: c.atk, hp: c.hp, key: `dex-${name}`, info, props: { 'data-mark': name, onclick: () => mark(name) } });
+  dressDexCard(el);
+  return el;
+}
+function dressDexCard(el: HTMLElement) {
+  const name = el.dataset.mark!, on = builds.draft.cards.includes(name);
+  el.classList.toggle('bp-marked', on);
+  el.classList.toggle('bp-locked', !on && builds.full);
+  const flag = el.querySelector('.bp-flag');
+  if (on && !flag) el.append(ribbon()); else if (!on) flag?.remove();
+  infos.set(el, { detail: { kind: 'card', name }, actions: [{ label: on ? 'Unmark' : 'Mark for build', run: () => mark(name), main: !on }] });
+}
+
+const minis = (cards: string[]) => h('span', { class: 'bp-minis' }, Array.from({ length: MAX_CARDS }, (_, i) =>
+  (cards[i] ? h('span', { class: `bp-mini tb-${card(cards[i]).types[0]} ${away(cards[i]) ? 'away' : ''}`, title: cards[i] }, planSprite(cards[i])) : h('span', { class: 'bp-mini empty' }))));
+
+/** How many cards in the Mart now belong to a build. */
+const hereNow = (b: Build) => me().shop.filter(s => s && b.cards.includes(s.card)).length;
+
+function toggleMenu(where: 'dex' | 'mart') {
+  plan.menu = plan.menu === where ? null : where;
+  closePop();
+  showPlan();
+}
+/** Takes the menu away without a redraw, so whatever is under the pointer stays. */
+function shutMenu(refocus = false) {
+  plan.menu = null;
+  planShown.menu = false;
+  app.querySelector('.bp-menu')?.remove();
+  const open = app.querySelector<HTMLElement>('.bp-open');
+  open?.setAttribute('aria-expanded', 'false');
+  if (refocus) open?.focus({ preventScroll: true });
+}
+/** The gold chip: names the selected build, and opens the menu to switch to another. */
+function buildChip(where: 'dex' | 'mart') {
+  const on = builds.selected;
+  return h('span', { class: `bp-chip ${on ? '' : 'none'}` },
+    h('button', { class: 'bp-open', 'data-focus': 'chip', 'aria-haspopup': 'menu', 'aria-expanded': String(plan.menu === where), title: on ? `${on.name}: press to switch builds` : 'Choose a build', onclick: () => toggleMenu(where) },
+      on ? [h('i'), h('span', { class: 'bp-chip-name' }, on.name), where === 'mart' ? h('span', { class: 'bp-here-n' }, `${hereNow(on)} here`) : builds.dirty ? h('span', {}, '· edited') : null] : 'Choose a build',
+      h('span', { class: 'bp-caret', 'aria-hidden': 'true' }, '▾')),
+    on ? h('button', { class: 'bp-unselect', 'aria-label': 'Unselect the build', title: 'Unselect', onclick: () => planned(() => builds.unselect()) }, '✕') : null);
+}
+function buildMenu(where: 'dex' | 'mart') {
+  if (plan.menu !== where) return null;
+  return h('ul', { class: 'bp-menu', role: 'menu', 'aria-label': 'Switch build' }, builds.builds.map(b => {
+    const n = where === 'mart' ? hereNow(b) : 0, on = b.id === builds.active;
+    return h('li', { role: 'none' }, h('button', { class: `bp-pick ${on ? 'active' : ''}`, role: 'menuitemradio', 'aria-checked': String(on), onclick: () => { shutMenu(true); planned(() => builds.select(b.id)); } },
+      h('span', { class: 'bp-pick-name' }, b.name), where === 'mart' ? h('span', { class: `bp-here ${n ? '' : 'none'}` }, `${n} here`) : null, minis(b.cards)));
+  }));
+}
+
+function plannerHead() {
+  const on = builds.selected, n = builds.draft.cards.length;
+  return h('header', { class: 'bp-head' },
+    h('button', { class: 'bp-toggle', 'data-focus': 'toggle', 'aria-expanded': String(plan.open), onclick: () => { plan.open = !plan.open; plan.menu = null; showPlan(); } }, h('i', {}, plan.open ? '▾' : '▸'), ' Build planner'),
+    h('span', { class: `bp-count ${builds.full ? 'at-max' : ''}` }, `${n} / ${MAX_CARDS}`),
+    builds.builds.length ? buildChip('dex') : null,
+    on ? null : h('span', { class: 'muted bp-hint' }, `${builds.builds.length ? 'or mark' : 'Mark'} up to ${MAX_CARDS} Pokémon below`),
+    h('button', { class: `small bp-saved ${plan.open && plan.list ? 'on' : ''}`, 'data-focus': 'list', 'aria-pressed': String(plan.open && plan.list), onclick: () => { plan.list = !(plan.open && plan.list); plan.open = true; plan.menu = null; showPlan(); } },
+      'Saved builds ', h('b', {}, `${builds.builds.length} / ${MAX_BUILDS}`)),
+    buildMenu('dex'));
+}
+function plannerPanel() {
+  const { name, cards } = builds.draft;
+  const save = h('button', { class: 'small bp-save', 'data-focus': 'save', disabled: !builds.canSave, onclick: () => { const fresh = !builds.selected; planned(() => builds.save(), fresh ? 'Saved, and selected.' : 'Saved.'); } }, 'Save');
+  // Typing only touches the header and Save, so the field itself is never replaced.
+  const typed = (e: Event) => { builds.rename((e.target as HTMLInputElement).value); save.toggleAttribute('disabled', !builds.canSave); app.querySelector('.bp-head')?.replaceWith(plannerHead()); };
+  const small = (label: string, focus: string, off: boolean, run: () => void, cls = '') => h('button', { class: `small ${cls}`, 'data-focus': focus, disabled: off, onclick: run }, label);
+  return h('section', { class: 'planner', 'aria-label': 'Build planner' }, plannerHead(),
+    plan.open ? h('div', { class: 'bp-body' },
+      h('div', { class: 'bp-slots' }, Array.from({ length: MAX_CARDS }, (_, i) => {
+        const n = cards[i];
+        if (!n) return h('div', { class: 'bp-slot empty' });
+        return h('button', { class: `bp-slot tb-${card(n).types[0]} ${away(n) ? 'away' : ''}`, 'aria-label': `Unmark ${n}`, title: `${n}${away(n) ? ' (not in this game)' : ''}: press to unmark`, onclick: () => mark(n) }, planSprite(n), h('b', { class: 'bp-x' }, '✕'));
+      })),
+      h('div', { class: 'bp-form' },
+        h('label', { class: 'bp-name' }, h('span', {}, 'Name'), h('input', { 'data-focus': 'name', placeholder: 'Name this build', maxlength: MAX_NAME, value: name, oninput: typed, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.isComposing) save.click(); } })),
+        save,
+        small('Duplicate', 'duplicate', !builds.selected || !builds.roomForBuild, () => planned(() => builds.duplicate(), 'Duplicated, and selected.')),
+        small('Export', 'export', !cards.length, () => exportBuild({ name: name.trim() || 'Untitled', cards }), 'ghost'),
+        small('Clear', 'clear', !cards.length, () => planned(() => builds.clear()), 'ghost'))) : null,
+    plan.open && plan.list ? buildList() : null);
+}
+
+function buildList() {
+  return h('div', { class: 'bp-drawer' },
+    h('ul', { 'aria-label': 'Saved builds' }, builds.builds.length ? builds.builds.map(b => {
+      const on = b.id === builds.active;
+      let armed = 0;
+      const del = h('button', { class: 'small ghost bp-del', onclick: () => {
+        if (armed) { clearTimeout(armed); return planned(() => builds.remove(b.id), 'Deleted.'); }
+        del.textContent = 'Delete it?'; del.classList.add('armed');
+        armed = window.setTimeout(() => { armed = 0; del.textContent = 'Delete'; del.classList.remove('armed'); }, 3000);
+      } }, 'Delete');
+      return h('li', { class: `bp-row ${on ? 'active' : ''}` },
+        h('button', { class: 'bp-select', 'data-focus': `row-${b.id}`, 'aria-pressed': String(on), title: on ? undefined : 'Select this build', onclick: () => planned(() => builds.select(b.id)) },
+          h('span', { class: 'bp-meta' }, h('b', {}, b.name), h('span', { class: 'muted' }, `${b.cards.length} / ${MAX_CARDS} cards`, on ? h('em', {}, ' · Selected, glows in the Mart') : null)), minis(b.cards)),
+        h('span', { class: 'bp-acts' },
+          h('button', { class: 'small ghost', disabled: !builds.roomForBuild, onclick: () => planned(() => builds.duplicate(b.id), 'Duplicated, and selected.') }, 'Duplicate'),
+          h('button', { class: 'small ghost', onclick: () => exportBuild(b) }, 'Export'), del));
+    }) : h('li', { class: 'muted bp-none' }, `No builds saved yet. Mark up to ${MAX_CARDS} Pokémon and press Save.`)),
+    h('div', { class: 'bp-foot' }, h('button', { class: 'small ghost', 'data-focus': 'import', disabled: !builds.roomForBuild, onclick: () => openDialog({ kind: 'import', text: '' }) }, 'Import…')));
+}
+
+function openDialog(d: typeof plan.dialog) {
+  plan.dialog = d;
+  plan.menu = null;
+  closePop();
+  showPlan();
+  app.querySelector<HTMLElement>('.bp-dialog textarea')?.focus();
+}
+const exportBuild = (b: { name: string; cards: string[] }) => openDialog({ kind: 'export', title: `Export “${b.name}”`, code: encode(b), file: fileName(b.name) });
+
+/** Export and import: a small sheet over the Pokédex. */
+function planDialog() {
+  const d = plan.dialog;
+  if (!d) return null;
+  const close = () => openDialog(null);
+  const sheet = (title: string, ...kids: Kid[]) => h('div', { class: 'bp-dialog-back', onclick: (e: Event) => { if (e.target === e.currentTarget) close(); } },
+    h('div', { class: 'bp-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('h4', {}, title), kids));
+  if (d.kind === 'export') {
+    const code = h('textarea', { readonly: true, rows: 4, 'aria-label': 'Build code', onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() }, d.code) as HTMLTextAreaElement;
+    const byHand = () => { code.focus(); code.select(); note('Copy the selected code.', 'bad'); };
+    const copy = () => { if (navigator.clipboard) navigator.clipboard.writeText(d.code).then(() => note('Code copied.'), byHand); else byHand(); };
+    const download = () => {
+      const url = URL.createObjectURL(new Blob([d.code], { type: 'text/plain' }));
+      h('a', { href: url, download: d.file }).click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    return sheet(d.title, h('p', { class: 'muted' }, 'Paste this code into Import in another browser, or keep it as a file.'), code,
+      h('div', { class: 'bp-dialog-acts' }, h('button', { class: 'small bp-save', onclick: copy }, 'Copy code'), h('button', { class: 'small', onclick: download }, 'Save as file'), h('button', { class: 'small ghost bp-close', onclick: close }, 'Close')));
+  }
+  const run = () => {
+    const r = builds.import(d.text);
+    d.msg = r.ok ? { ok: true, text: `Added “${r.name}”${r.skipped ? `, without ${r.skipped} card${r.skipped === 1 ? '' : 's'} this version doesn’t have` : ''}.` } : { ok: false, text: r.error };
+    if (r.ok) d.text = '';
+    planned(() => {});
+  };
+  const pick = h('input', { type: 'file', accept: '.txt,text/plain', hidden: true, onchange: async () => { const f = (pick as HTMLInputElement).files?.[0]; if (f) { d.text = await f.text(); if (plan.dialog === d) run(); } } });
+  const text = h('textarea', { rows: 4, placeholder: 'PKB1.…', 'aria-label': 'Build code', 'data-focus': 'code', oninput: (e: Event) => { d.text = (e.target as HTMLTextAreaElement).value; } }) as HTMLTextAreaElement;
+  text.value = d.text;
+  return sheet('Import a build', h('p', { class: 'muted' }, `Paste a code from Export, or open its file. The build is added to your list (${builds.builds.length} / ${MAX_BUILDS} used).`), text,
+    d.msg ? h('p', { class: `bp-msg ${d.msg.ok ? 'ok' : 'bad'}`, role: 'status' }, d.msg.text) : null,
+    h('div', { class: 'bp-dialog-acts' }, h('button', { class: 'small bp-save', onclick: run }, 'Import'), h('button', { class: 'small', onclick: () => pick.click() }, 'Open a file…'), pick, h('button', { class: 'small ghost bp-close', onclick: close }, 'Close')));
+}
+
+/** The planner's keys come before the game's. True when it took the key. */
+function planKey(e: KeyboardEvent): boolean {
+  if (plan.menu) {
+    if (e.key === 'Escape') { shutMenu(true); return true; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      const all = [...app.querySelectorAll<HTMLElement>('.bp-pick')], i = all.indexOf(document.activeElement as HTMLElement);
+      all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length]?.focus();
+      return true;
+    }
+  }
+  if (plan.dialog && e.key === 'Escape') { openDialog(null); return true; }
+  return false;
+}
+// A press outside the menu only closes it: the click that follows does nothing.
+let eatClick = false;
+document.addEventListener('pointerdown', e => {
+  eatClick = !!plan.menu && !(e.target as Element).closest('.bp-menu, .bp-chip');
+  if (eatClick) { shutMenu(); e.stopImmediatePropagation(); }
+}, true);
+document.addEventListener('keydown', () => { eatClick = false; }, true);
+document.addEventListener('click', e => { if (eatClick) { eatClick = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 
 // ───────────────────────── card popup ─────────────────────────
 // Mouse: shows while hovering. Touch: a tap opens it with action buttons; a tap elsewhere closes it.
@@ -2791,17 +3057,19 @@ function recruitScreen() {
   const unfilled = game.phase === 'trainer';
   const goods = unfilled ? [...Array<null>(game.shopSize(p)).fill(null)] : p.shop;
   const items = unfilled ? [...Array<null>(RULES.itemSlots[p.badge - 1]).fill(null)] : p.itemShop;
+  const switcher = ui.view === 'recruit' && builds.builds.length > 0;
   const shop = h('div', { class: `shop ${frozen ? 'frozen' : ''}`, ...shopZone },
-    h('div', { class: 'zone-label' }, 'Mart', h('span', { class: 'muted' }, ' · drag a Pokémon here to sell it')),
+    h('div', { class: 'zone-label' }, 'Mart', h('span', { class: 'muted' }, ' · drag a Pokémon here to sell it'), switcher ? buildChip('mart') : null),
+    switcher ? buildMenu('mart') : null,
     h('div', { class: 'row fit', style: `--n:${goods.length + items.length}` },
       goods.map((s, i) => s
         ? pokemonCard({
           name: s.card, atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp,
-          cls: `${step === 'shop' || step === 'mart' || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''}`,
+          cls: `${step === 'shop' || step === 'mart' || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''} ${wanted(s.card) ? 'bp-want' : ''}`,
           key: `shop-${i}-${s.card}`,
           info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp], gems: s.gems,
             now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: alwaysShiny(s.card), kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
-          extra: [gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
+          extra: [wanted(s.card) ? [h('i', { class: 'bp-glow' }), ribbon()] : null, gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
           props: { 'data-deal': `slot-${s.id}`, ...(step || peeks ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart') flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
@@ -3387,6 +3655,9 @@ function overScreen() {
 /** An evolution from the end or start of a turn lets the shop come back and the ribbon pass. */
 const AFTER_FIGHT = 1600;
 function render() {
+  if (!ui.dex) plan.dialog = null;
+  // The menu goes with its screen, and gives way to a choice.
+  if (plan.menu && (plan.menu === 'dex' ? !ui.dex : ui.dex || ui.view !== 'recruit' || (me().pending.length > 0 && !peeking()))) plan.menu = null;
   const old = measureFar();
   const part = parting ?? closing, spots = part === null ? null : rowSpots(); // Before the next screen is built, like the far cards.
   if (parting === null) for (const k of spots?.keys() ?? []) if (!k.startsWith('slot-')) spots!.delete(k); // Only the Mart's row closes up after a burn.
@@ -3401,7 +3672,7 @@ function render() {
   }
   if (ui.view !== 'recruit') { letGo(); endCombos(); endBurns(); endGusts(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
   const swapped = planTransition(view, old);
-  app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : '');
+  keepPlan(() => app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : ''));
   dealIn();
   paintBirths();
   if (spots && !swapped) slideFrom(spots, part!);
@@ -3458,6 +3729,7 @@ setInterval(() => {
 document.addEventListener('keydown', e => {
   // Nothing may change the rows under a held card.
   if (holding()) { if (e.key === 'Escape') letGo(); return; }
+  if (planKey(e)) return;
   if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
   if (ui.view === 'title' && (ui.howTo || ui.dex)) { if (e.key === 'Escape') { closePop(); ui.howTo = ui.dex = false; render(); } return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {

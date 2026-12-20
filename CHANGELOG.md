@@ -3,6 +3,8 @@
 ## Unreleased
 
 ### Added
+- A Build Planner in the Pokédex, on the title screen and in a game. Click a Pokémon to mark it (on a touch screen, tap it and press "Mark for build"), up to 7, and save up to 20 builds in your browser. You can duplicate and delete builds, and export or import one at a time as a code or a file.
+- The cards of the build you select glow in the Mart and wear a gold ribbon. A chip next to the Mart's name says how many are there, and switches to another build.
 - A "View board" switch over every Discover, Choose One and triple choice. Turned on, it puts the choice aside so you can read your field, your bench, the Mart and the Pokédex before you decide. Nothing can be bought, played or sold meanwhile, and the turn timer keeps running. Turning it off, or Esc, brings the choice back.
 
 ### Fixed

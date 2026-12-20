@@ -71,6 +71,8 @@ Iono (benched since the GDD) and a second Electric trainer, Elesa. The cards and
 
 Modeled on Battlegrounds' Beasts; two new trainers.
 
+- [x] **Build Planner** (user, built 2026-12-20): mark up to 7 Pokémon in the Pokédex, save up to 20 builds in localStorage, export and import them, and make a selected build's cards glow in the Mart. Spec in [build-planner.md](build-planner.md).
+
 ## 0.7: Dragon
 
 Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic).
