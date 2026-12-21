@@ -783,10 +783,32 @@ function karenTarget(g: Game, p: Player): Unit | undefined {
 const agathaFodder = (g: Game, p: Player) =>
   [...p.board].filter(u => g.canTarget(p, u) && comesBack(g, p, u)).sort((x, y) => unitScore(p, x, g) - unitScore(p, y, g))[0];
 
-/** Ariana takes the Mart once the cards that fit on her bench would cost more than the skill. */
+/** A Mart Pokémon scoring this much is a build piece or a triple's third copy (the same bar as `aiTurn`'s hunt). */
+const KEY_SCORE = 24;
+/** What a build piece in the Mart counts for in a Rocket Rouse, times its price (2 and 3 measured the same, 1 worse). */
+const ROUSE_KEY = 2;
+/**
+ * Ariana's Rocket Rouse is worth it when what she would keep is worth at least the skill. A Pokémon counts at its
+ * price when it fills a free slot or beats the field's weakest, twice that when it's a build piece or a triple's third
+ * copy, and at ₽1 otherwise (played and sold). Items count when worth buying. Otherwise she waits: it costs ₽1 less
+ * each turn, and the Mart grows with her badge. Also asking for ₽3 or ₽6 more below Badge 4 measured worse.
+ */
 function rouseWorth(g: Game, p: Player): boolean {
-  const prices = [...p.shop.map(s => s && g.buyCost(p, s)), ...p.itemShop.map(s => s && g.itemCost(p, s.item))].filter((c): c is number => c !== null);
-  return prices.slice(0, RULES.handSize - p.hand.length).reduce((a, b) => a + b, 0) > g.skillCost(p);
+  const cost = g.skillCost(p);
+  if (cost === 0) return true;
+  let room = RULES.handSize - p.hand.length;
+  let free = RULES.boardSize - p.board.length - g.readyUnits(p).length;
+  const worst = p.board.length >= RULES.boardSize ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
+  let value = 0;
+  for (const s of p.shop) {
+    if (!s || room-- <= 0) continue;
+    const score = cardScore(g, p, s.card, [s.atk, s.hp]);
+    if (score >= KEY_SCORE) value += ROUSE_KEY * g.buyCost(p, s);
+    else if (free-- > 0 || score > worst) value += g.buyCost(p, s);
+    else value += 1;
+  }
+  for (const s of p.itemShop) if (s && room-- > 0 && itemScore(g, p, s.item) + 6 > 4) value += g.itemCost(p, s.item);
+  return value >= cost;
 }
 
 /**
@@ -1010,7 +1032,7 @@ export function aiTurn(g: Game, p: Player) {
     playHand(g, p);
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;
-    // Level up on the curve, or when it is free; on turns 3–7, trial turns decide instead (once a turn).
+    // Level up on the curve, or when it is free; trial turns decide instead, on every turn (once a turn; turns 3–7 only measured worse).
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
     const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost;
     if (affords && p.badgeCost > 0 && trialLevel === null && levelTrials(g, p)) trialLevel = levelByTrial(g, p);

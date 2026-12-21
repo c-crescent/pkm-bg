@@ -559,6 +559,16 @@ describe('the AI with them', () => {
     expect(run('Ariana', 8)).toBe(true);
     expect(run('Gwynn', 3)).toBe(true);
   });
+
+  it('Ariana waits while the Mart holds nothing her field would keep', () => {
+    const { g, p } = newGame(3, 'Ariana');
+    g.turn = 4; p.gold = 10; p.badge = 2; // Rouse costs ₽8; the four Pokémon would sell for ₽4.
+    for (const n of ['Machop', 'Riolu', 'Timburr', 'Totodile', 'Wingull', 'Rookidee', 'Gastly']) { const u = put(g, p, n); u.atk = u.hp = 60; }
+    setShop(p, 'Sunkern', 'Chatot', 'Minior', 'Doduo');
+    p.itemShop = [];
+    aiTurn(g, p);
+    expect(p.log.some(l => l.includes('Used Rocket Rouse'))).toBe(false);
+  });
 });
 
 describe('Emma', () => {
