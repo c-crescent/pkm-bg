@@ -427,6 +427,7 @@ function detailBody(d: Detail): HTMLElement {
   }
   if (d.kind === 'lasting') return h('div', {}, h('h3', {}, 'This game'), h('div', { class: 'muted' }, 'Lasts for the rest of the game'), h('div', { class: 'lasting-list' }, d.list.map(l => h('p', {}, h('b', {}, `${l.name}: `), l.text))));
   if (d.kind === 'option' && d.art) return h('div', {}, d.art.name ? h('h3', {}, d.art.name) : null, h('p', { html: richText(d.text) })); // The ribbon names the card, and the picture is the option's own.
+  if (d.kind === 'option' && skillArt(d.from)) return h('div', {}, h('p', { html: richText(d.text) })); // The skill's portrait names it.
   if (d.kind === 'option') return h('div', {}, h('h3', {}, d.from), h('p', { html: richText(d.text) }));
   if (d.kind === 'move') {
     const mv = moveOf(d.from);
@@ -501,6 +502,9 @@ function optionArt(a: OptionArt): HTMLElement {
     a.type ? typeChips([a.type]) : null);
 }
 
+/** A trainer's skill portrait, when `name` is a trainer with one. */
+const skillArt = (name: string) => (TRAINERS.some(t => t.name === name) ? trainerArt('skills', name) : undefined);
+
 /** The full detail view: used in the popup and wherever the player picks a card. */
 function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   const body = detailBody(d);
@@ -518,6 +522,13 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
     const c = isCard(d.from) ? card(d.from) : null, i = c ? null : ITEMS.find(x => x.name === d.from);
     const look = d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${c.types[0]} ${sceneClass(c.types)}` : i ? itemClass(i) : '';
     return h('div', { class: `full opt ${look} ${cls}`, ...props }, optionArt(d.art), body);
+  }
+  const skillSrc = d.kind === 'option' ? skillArt(d.from) : undefined;
+  if (skillSrc) {
+    // A trainer skill's choice (Briar's Educated Guess): its portrait is the art.
+    const type = trainer((d as { from: string }).from).type;
+    return h('div', { class: `full opt ${type ? `tb-${type}` : ''} ${cls}`, ...props },
+      h('div', { class: 'full-art small opt-art opt-skill', 'aria-hidden': 'true' }, h('img', { src: skillSrc, alt: '', draggable: 'false' })), body);
   }
   if (d.kind === 'move' || (d.kind === 'option' && isCard(d.from))) {
     const c = card(d.from);

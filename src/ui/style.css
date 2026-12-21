@@ -378,6 +378,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .full.opt .full-body p { font-size: 1.1em; }
 .opt-art { height: 8em; }
 .opt-art.opt-art .sprite { width: 6.2em; height: 6.2em; }
+.opt-skill img { width: 6.6em; height: 6.6em; object-fit: cover; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 3px 10px #000a; }
 .opt-group { display: flex; justify-content: center; align-items: center; }
 .opt-art .opt-group .sprite { width: 4.6em; height: 4.6em; margin-inline: -.55em; }
 .opt-art .opt-group .item-sprite { width: 3.9em; height: 3.9em; margin-inline: -.35em; }
