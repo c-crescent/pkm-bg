@@ -24,7 +24,7 @@
 - **The user's rules for build choice:** no build is weak; a poor place means its key pieces came late. Don't force a build that is hard to finish. If someone else is buying its pieces, go for another. `swarm` is Golisopod first, and early, then one summoner. `selfburn` doesn't need Charmeleon.
 - **Next, to choose from:**
   1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
-  2. `swarm` fell to 24 of 800 players in the last run on seeds 1–100. Check that it isn't avoided too much now.
+  2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
   4. Step 5: trial fights a few turns ahead. The slowest, so last.
 - **Not run:** `npm run balance -- --games 0` since the `swarm` and `selfburn` cores changed.
@@ -92,8 +92,7 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 ## Open decisions (ask the user)
 
-1. `swarm`: the bot gives up when Golisopod hasn't come by turn 10 (`LEAD_TURN`). Is that too late?
-2. `swarm`: Wimpod and Rabsca count as summoners too, by their card text. OK?
+None right now.
 
 ## Balance
 

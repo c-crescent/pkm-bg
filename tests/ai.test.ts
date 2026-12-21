@@ -366,6 +366,6 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
       return states(g, p).find(s => s.build.id === 'swarm')!;
     };
     expect(swarm(8).chance).toBeGreaterThan(0);
-    expect(swarm(11).chance).toBe(0);
+    expect(swarm(9).chance).toBe(0);
   });
 });

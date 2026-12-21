@@ -109,8 +109,8 @@ export const BUILDS: Build[] = [
   { id: 'slitherwing', type: 'Bug', core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
     helpers: ['Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
   // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
-  { id: 'swarm', type: 'Bug', core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Wimpod', 'Rabsca']], lead: true,
-    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Rabsca', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
+  { id: 'swarm', type: 'Bug', core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], lead: true,
+    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */

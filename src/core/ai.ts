@@ -48,8 +48,8 @@ function fieldLeans(g: Game, q: Player): Map<string, number> {
 const RIVAL_SHARE = 1;
 /** The turn a build should be up by to matter, and the least it always looks ahead. */
 const LAST_TURN = 14, LOOK_AHEAD = 3;
-/** The last turn worth finding a card that has to come early (Golisopod): two turns past Badge 5 on the curve. */
-const LEAD_TURN = 10;
+/** The last turn worth finding a card that has to come early (Golisopod; user, 2026-12-22). The curve reaches Badge 5 on this turn. */
+const LEAD_TURN = 8;
 /** The odds of finding each build's pieces: the Marts still to come, at the badge the AI should have, against the copies left and the rivals after them. */
 function oddsFor(g: Game, p: Player): (b: Build) => Odds {
   const turns = Math.max(LOOK_AHEAD, LAST_TURN - g.turn + 1);

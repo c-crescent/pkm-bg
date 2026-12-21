@@ -205,7 +205,7 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
 
 **Swarm** (`swarm`)
-- **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna, Centiskorch, Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
+- **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
 - **Helpers:** Heracross, the summoners, Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
 
 **Every Bug board** values Kricketune, Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
@@ -430,7 +430,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 - Below a 25% chance (`FORCE_CHANCE`) a build's pieces are neither forced in nor protected.
 - **Hunting:** one or two missing slots, when a refresh has at least a 6% chance to show a piece.
 - **Levelling:** a badge is worth 2 more in the trial turns while a missing piece waits on a higher badge.
-- **Swarm** is given up when Golisopod hasn't come by turn 10 (`LEAD_TURN`, a guess, to be confirmed by the user).
+- **Swarm** is given up when Golisopod hasn't come by turn 8 (`LEAD_TURN`, user, 2026-12-22; it was 10 in the runs below).
 
 **Measured** against the bot before step 4, not the frozen baseline: that one is now so far behind that small gains hardly show. 200 games a run:
 
@@ -440,6 +440,8 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 | Seeds 101–200 | 4.36 / 4.64 | 97 / 103 | 28.3% / 31.9% |
 
 **Result:** a better average place on both seed sets, about as many first places, and no more finished builds (slightly fewer on seeds 101–200, and about half a turn later). Kept for the placement, though it misses this pass's own rule that more builds must be finished. These shares can't be compared with the table above: 8 strong bots share the pool here, and `swarm` and `selfburn` changed. A game takes longer to simulate. Slots most often still open: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence.
+
+**Swarm by turn 8, without Wimpod and Rabsca as summoners** (user, 2026-12-22): against the bot before it, 4.52 against 4.48 (seeds 1–100, within noise). 23 players finished `swarm` (3.87 average place) and 8 were leaning; in the step 4 run it was 15 (4.33) and 9. The curve reaches Badge 5, Golisopod's badge, only on turn 8.
 
 **`selfburn` without Charmeleon in its core** (user, 2026-12-22): it was one line with Charizard, and is a helper now. Seeds 1–100: finished by 48 players (2.40 average place) against 34 (2.29), 63 still leaning (62 before), the average place level (3.54 against 3.52). Charizard is still the slot most often open (57).
 
