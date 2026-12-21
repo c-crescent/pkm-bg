@@ -1143,11 +1143,21 @@ const FREEZE_BEATS = 12;
 /** Never level if it leaves no ₽ to fill an empty field. */
 const canLevel = (g: Game, p: Player) => p.board.length > 0 || g.readyUnits(p).length > 0 || p.gold - p.badgeCost + (p.skill === 'Roxie' ? RULES.rampingGold : 0) >= RULES.buyCost;
 
+/**
+ * The opening (user, 2026-12-22): Badge 2 on turn 2, before any skill or buy. The trial turns see only this turn's fight, so
+ * they put it off. Not for Cynthia, whose Amulet Coin comes first on turns 1–3 (user), nor with nothing to field, unless the badge brings Dawn's Pokémon.
+ */
+function openingLevel(g: Game, p: Player) {
+  if (g.turn !== 2 || p.badge !== 1 || p.skill === 'Cynthia' || p.gold < p.badgeCost) return;
+  if (canLevel(g, p) || (p.skill === 'Dawn' && p.festival.some(f => f.badge === 2))) g.buyBadge(p.id);
+}
+
 export function aiTurn(g: Game, p: Player) {
   recoilAtStart.set(p, p.stats.recoilTaken);
   ending.delete(p);
   resolvePending(g, p);
   if (g.skipping(p)) return; // Dawn and Taunie: straight to combat.
+  openingLevel(g, p);
   skillsFirst(g, p);
   if (!p.alive) return;
   const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);

@@ -369,3 +369,20 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     expect(swarm(9).chance).toBe(0);
   });
 });
+
+describe('AI opening', () => {
+  const turn2 = (trainer: string, ...field: string[]) => {
+    const { g, p } = newGame(1, trainer);
+    g.turn = 2; p.gold = 4; p.badgeCost = 4; p.hand = [];
+    for (const n of field) put(g, p, n);
+    aiTurn(g, p);
+    return p;
+  };
+  it('goes to Badge 2 on turn 2, before any skill or buy', () => {
+    for (const t of ['Gloria', 'Serena', 'Lusamine']) expect(turn2(t, 'Machop').badge, t).toBe(2);
+  });
+  it('fields a Pokémon first when it has none, and leaves Cynthia her Amulet Coin', () => {
+    expect(turn2('Gloria').badge).toBe(1);
+    expect(turn2('Cynthia', 'Machop').badge).toBe(1);
+  });
+});

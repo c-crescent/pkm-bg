@@ -443,6 +443,8 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 **Swarm by turn 8, without Wimpod and Rabsca as summoners** (user, 2026-12-22): against the bot before it, 4.52 against 4.48 (seeds 1–100, within noise). 23 players finished `swarm` (3.87 average place) and 8 were leaning; in the step 4 run it was 15 (4.33) and 9. The curve reaches Badge 5, Golisopod's badge, only on turn 8.
 
+**Badge 2 on turn 2** (user, 2026-12-22): a fixed opening (`openingLevel`), before any skill or buy. The trial turns compare only that turn's fight, so they put it off: 61.9% of players had Badge 2 by the end of turn 2 (300 games), 93.2% now. The rest are Taunie, who skips the turn, and Cynthia, who keeps Amulet Coin first on turns 1–3 (user, confirmed 2026-12-22). Dawn levels with an empty field, since Badge 2 brings her first Pokémon. Its effect on placement isn't measured: the match was stopped.
+
 **`selfburn` without Charmeleon in its core** (user, 2026-12-22): it was one line with Charizard, and is a helper now. Seeds 1–100: finished by 48 players (2.40 average place) against 34 (2.29), 63 still leaning (62 before), the average place level (3.54 against 3.52). Charizard is still the slot most often open (57).
 
 ## Open

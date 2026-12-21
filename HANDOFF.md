@@ -27,7 +27,7 @@
   2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
   4. Step 5: trial fights a few turns ahead. The slowest, so last.
-- **Not run:** `npm run balance -- --games 0` since the `swarm` and `selfburn` cores changed.
+- **Not run:** a direct match for the Badge 2 opening on turn 2 (`7f4d5d6` is the commit to beat), and `npm run balance -- --games 0` since the `swarm` and `selfburn` cores changed.
 
 **Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`; one run at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 5 minutes for 200 games). From the repo, with `REF` the commit to beat:
 
