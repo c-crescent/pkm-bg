@@ -205,8 +205,8 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
 
 **Swarm** (`swarm`)
-- **Core:** Golisopod or Heracross, and a token maker (Beedrill, Vespiquen, Kakuna or Centiskorch). It commits at both.
-- **Helpers:** Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
+- **Core:** Golisopod, alone (user, 2026-12-22). Before, Heracross filled its slot too, and a token maker was a second one, so a Badge 1 Vespiquen made it look half built.
+- **Helpers:** Heracross, the token makers (Beedrill, Vespiquen, Kakuna, Centiskorch), Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
 
 **Every Bug board** values Kricketune, Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 
@@ -422,7 +422,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 | Step 2 | 3.59 / 3.56 | 49.5% / 51.4% | 35.8% / 35.4% | 29.8% / 30.3% |
 | Steps 2 and 3 | 3.52 / 3.60 | 60.4% / 57.6% | 47.9% / 42.9% | 45.5% / 40.6% |
 
-**Result:** the AI fields a finished build of 2 or more slots nearly twice as often, with no measurable change in its average place. Finishing more builds has not made it stronger yet. `swarm` is finished more often than before (164 players against 103, both seed sets) but places only 3.88 when finished, so it may not be worth forcing. Slots most often still open: Charizard (`selfburn`), Xurkitree or Luxray (`handbuff`), Venusaur (`surge`).
+**Result:** the AI fields a finished build of 2 or more slots nearly twice as often, with no measurable change in its average place. Finishing more builds has not made it stronger yet. `swarm` is finished more often than before (164 players against 103, both seed sets) but places only 3.88 when finished: its key piece comes too late to scale (user: there are no weak builds, only late ones). Slots most often still open: Charizard (`selfburn`), Xurkitree or Luxray (`handbuff`), Venusaur (`surge`).
 
 **`selfburn` without Charmeleon in its core** (user, 2026-12-22): it was one line with Charizard, and is a helper now. Seeds 1–100: finished by 48 players (2.40 average place) against 34 (2.29), 63 still leaning (62 before), the average place level (3.54 against 3.52). Charizard is still the slot most often open (57).
 

@@ -106,9 +106,9 @@ export const BUILDS: Build[] = [
   // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff, Rabsca's Rellor counts them.
   { id: 'slitherwing', type: 'Bug', core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
     helpers: ['Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
-  // Tokens: Golisopod and Heracross grow every Bug summoned in combat.
-  { id: 'swarm', type: 'Bug', core: [['Golisopod', 'Heracross'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], commit: 2,
-    helpers: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
+  // Tokens: Golisopod grows every Bug summoned in combat. The token makers and Heracross help it (user, 2026-12-22).
+  { id: 'swarm', type: 'Bug', core: [['Golisopod']],
+    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
