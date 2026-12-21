@@ -62,6 +62,23 @@ export function use(g: Game, p: Player, item: string, target?: Unit, args = {}) 
   return g.play(0, p.hand.length - 1, { target: target?.uid, ...args });
 }
 
+/** Plays the first card of this name from the human's hand. */
+export const playNamed = (g: Game, p: Player, name: string, args = {}) => g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === name), args);
+/** Sets the human's Mart to these cards, without taking them from the pool. */
+export function setShop(p: Player, ...names: string[]) { p.shop = names.map((n, i) => ({ card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i })); }
+
+/** A computer player on `trainer` in a Bug lobby, with this field, at Badge 3 (or `badge`) with no ₽ (or `gold`) and an empty Mart. */
+export function bugAiGame(trainer: string, field: string[], o: { gold?: number; badge?: number } = {}) {
+  const { g, p } = newGame(1, trainer, BUG);
+  p.human = false;
+  p.badge = o.badge ?? 3;
+  p.badgeCost = RULES.badgeCosts[p.badge] ?? 0;
+  p.gold = o.gold ?? 0;
+  p.shop = []; p.itemShop = [];
+  for (const n of field) put(g, p, n);
+  return { g, p };
+}
+
 /** Answers every pending question of the human with "nothing". */
 export const settle = (g: Game) => { for (let i = 0; i < 20 && g.players[0].pending.length; i++) g.choose(0, null); };
 

@@ -1,12 +1,12 @@
-/** Dragon (docs/types-bg.md, Dragon; docs/dragon-plan.md): kept gains, Bagon, Dragon Fang, the Chromadrakes, Clair and Iris. */
+/** Dragon (docs/types-bg.md, Dragon): kept gains, Bagon, Dragon Fang, the Chromadrakes, Clair and Iris. */
 import { describe, expect, it } from 'vitest';
-import { Combat } from '../src/core/combat';
-import { CARDS, card } from '../src/core/data';
-import { CARD_FX, CHROMADRAKES } from '../src/core/effects';
-import { Rng } from '../src/core/rng';
-import type { Player } from '../src/core/types';
-import { isType, unitKeywords } from '../src/core/units';
-import { DRAGON, OLD_FIVE, give, newGame, put, side, stats, unit, use } from './helpers';
+import { Combat } from '../../src/core/combat';
+import { CARDS, card } from '../../src/core/data';
+import { CARD_FX, CHROMADRAKES } from '../../src/core/effects';
+import { Rng } from '../../src/core/rng';
+import type { Player } from '../../src/core/types';
+import { isType, unitKeywords } from '../../src/core/units';
+import { DRAGON, OLD_FIVE, give, newGame, put, side, stats, unit, use } from '../helpers';
 
 const dragon = (trainer = 'Cynthia') => { const x = newGame(1, trainer, DRAGON); x.p.badge = 6; x.p.gold = 30; return x; };
 const items = (p: Player) => p.hand.flatMap(h => (h.kind === 'item' ? [h.item] : []));

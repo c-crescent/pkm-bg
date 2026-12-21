@@ -1,10 +1,11 @@
-/** Bug (docs/types-bg.md, Bug): Aftermath tokens, buffs for what you summon, lasting Bug buffs, Dunsparce and the two Bug trainers. */
+/** Bug (docs/types-bg.md, Bug): Aftermath tokens, buffs for what you summon, lasting Bug buffs, Dunsparce the two Bug trainers, and the AI's items on Genesect (docs/ai-plan.md, Bug). */
 import { describe, expect, it } from 'vitest';
-import { Combat, type CombatSide } from '../src/core/combat';
-import { Rng } from '../src/core/rng';
-import type { Unit } from '../src/core/types';
-import { isType } from '../src/core/units';
-import { BUG, newGame, put, side, stats, unit, use } from './helpers';
+import { aiTurn } from '../../src/core/ai';
+import { Combat, type CombatSide } from '../../src/core/combat';
+import { Rng } from '../../src/core/rng';
+import type { HandCard, Unit } from '../../src/core/types';
+import { isType } from '../../src/core/units';
+import { BUG, bugAiGame, newGame, put, side, stats, unit, use } from '../helpers';
 
 const bug = (trainer = 'Cynthia') => { const x = newGame(1, trainer, BUG); x.p.badge = 6; x.p.gold = 30; return x; };
 const blank = (atk: number, hp: number) => unit('Sunkern', { atk, hp });
@@ -20,6 +21,7 @@ const summoned = (c: Combat, name: string) => {
   return (at.boards[0].find(u => u.uid === uid) ?? f.boards[0].find(u => u.uid === uid))!;
 };
 const pair = (u: { atk: number; hp: number }) => [u.atk, u.hp];
+const item = (name: string): HandCard => ({ kind: 'item', item: name } as HandCard);
 const firstAttack = (c: Combat) => c.frames.find(f => f.ev.t === 'attack')!;
 
 describe('Bug tokens and Aftermaths', () => {
@@ -184,5 +186,20 @@ describe('Katy', () => {
   it('is on the combat side of a Katy player', () => {
     const { g, p } = newGame(1, 'Katy', BUG);
     expect(g.side(p).katy).toBe(true);
+  });
+});
+
+describe('AI: items on Genesect', () => {
+  it('uses an item on Genesect, not on the strongest Pokémon', () => {
+    const { g, p } = bugAiGame('Cynthia', ['Pinsir', 'Volbeat', 'Genesect']);
+    p.hand.push(item('X Attack'));
+    const bugs = () => g.players[0].board.map(u => u.atk + u.hp);
+    const before = bugs();
+    aiTurn(g, p);
+    // Genesect's cast gave every Bug +3/+3 (the item's own buff goes to Genesect).
+    expect(p.hand.some(h => h.kind === 'item')).toBe(false);
+    const after = p.board.map(u => u.atk + u.hp);
+    expect(after[0] - before[0]).toBeGreaterThanOrEqual(6);
+    expect(after[2] - before[2]).toBeGreaterThan(after[0] - before[0]);
   });
 });
