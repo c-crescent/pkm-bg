@@ -5,7 +5,7 @@
 ## What the user set (2026-12-21)
 
 - Badge 7 is the highest tier of power.
-- **Badge 7 Pokémon are Mythicals.**
+- **Badge 7 Pokémon are Mythicals.** Where a type has no free Mythical, one moves up from the Mart, and a new Pokémon takes its Mart slot. **A Legendary is used only where no Mythical can be** (Flying and Dragon).
 - **One card per type, Normal included.** With every type in, that makes 13: one for each of the 12 types and one for Normal.
 - **They are never in the Mart.** A player gets one only through certain trainer skills, or by copying one that is already in a game (Escape Rope, the Battlegrounds Cry Foul).
 
@@ -17,19 +17,19 @@ Battlegrounds has 28 Tier 7 minions (13 current, 15 legacy), with at least one f
 
 ## Proposed cards
 
-Each type copies its tribe's Tier 7 card, current pool first. The Mythical column is filled where a free Mythical has the type (see "Are there enough Mythicals?" below). A dash marks a gap.
+Each type copies its tribe's Tier 7 card, current pool first. The Pokémon column follows the user's choice (see "Are there enough Mythicals?" below): a free Mythical where one has the type, a Mart Mythical moved up where none does, and a Legendary for Flying and Dragon. A moved-up Pokémon loses its Mart text and takes the Badge 7 effect.
 
-| Type | Tribe | Battlegrounds original | Its effect, in the game's terms | Stats | Mythical |
+| Type | Tribe | Battlegrounds original | Its effect, in the game's terms | Stats | Pokémon |
 |---|---|---|---|---|---|
 | Fire | Demons | Champion of Sargeras | Debut and Aftermath: Mart Pokémon have +12/+12 for the rest of the game. Feeds Incinerate. | 12/12 | Victini |
 | Water | Naga | Sea Witch Zar'jira (legacy) | TM: choose a Pokémon in the Mart and get a copy of it. | 4/5 | Manaphy (Heart Swap) |
-| Grass | Elementals | Stone Age Slab | Activate (₽0): the next Pokémon you buy this turn gets +30/+30, then doubles its stats. | 10/10 | – |
+| Grass | Elementals | Stone Age Slab | Activate (₽0): the next Pokémon you buy this turn gets +30/+30, then doubles its stats. | 10/10 | Shaymin (moved up) |
 | Fighting | Quilboar | Jailbird Juggernaut | Charge: summon a Golem with this Pokémon's stats, which attacks the target first. | 13/17 | Keldeo |
-| Dark | Undead | Stitched Salvager | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it. | 16/4 | – (Hoopa Unbound?) |
-| Flying | Pirates | Captain Sanders | Debut: make a friendly Pokémon of Badge 6 or lower Shiny. | 9/9 | – (Shaymin Sky Forme?) |
-| Electric | Murlocs | Futurefin | Rest: give this Pokémon's stats to the left-most Pokémon on your bench. | 17/23 | – |
-| Bug | Beasts | Stalwart Kodo | After you summon another Pokémon in combat, give it double this one's maximum stats (3 times per combat). | 15/30 | – |
-| Dragon | Dragons | Obsidian Ravager | Charge: deal damage equal to its Atk to the target and a Pokémon next to it. | 11/11 | – |
+| Dark | Undead | Stitched Salvager | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it. | 16/4 | Pecharunt (moved up) |
+| Flying | Pirates | Captain Sanders | Debut: make a friendly Pokémon of Badge 6 or lower Shiny. | 9/9 | Lugia (Legendary) |
+| Electric | Murlocs | Futurefin | Rest: give this Pokémon's stats to the left-most Pokémon on your bench. | 17/23 | Zeraora (moved up) |
+| Bug | Beasts | Stalwart Kodo | After you summon another Pokémon in combat, give it double this one's maximum stats (3 times per combat). | 15/30 | Genesect (moved up) |
+| Dragon | Dragons | Obsidian Ravager | Charge: deal damage equal to its Atk to the target and a Pokémon next to it. | 11/11 | Rayquaza (Legendary) |
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
 | Steel (0.8) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
 | Psychic (0.9) | Aberrations | Sha of Fear | Whenever you use a Mart item, give your Pokémon +3/+3. Waits on the Deity question. | 10/13 | Mew |
@@ -66,21 +66,27 @@ That leaves 12 free, which fill **7 of the 13 slots** by their real types:
 
 **Six slots have no free Mythical:** Grass, Dark, Flying, Electric, Bug and Dragon. Flying and Dragon have no Mythical at all.
 
-Ways to fill them (the user picks):
+**Filled (user, 2026-12-21): move up and replace, and a Legendary only where there's no choice.** Second forms and theme picks aren't used.
 
-1. **A second form of a Mart Mythical.** The game already names forms, as with Oricorio (Baile Style). The Mart card keeps its form, and Badge 7 gets the other:
-   - **Shaymin Sky Forme** (Grass/Flying) for Flying.
-   - **Hoopa Unbound** (Psychic/Dark) for Dark.
-   - Nothing like this exists for Grass, Electric, Bug or Dragon.
-2. **Move a Mart Mythical up to Badge 7.** A new Mart Pokémon of the same type and badge would replace it, keeping the type's 21 cards. The candidates are:
-   - Grass: Zarude or Celebi.
-   - Electric: Zeraora.
-   - Bug: Genesect.
-   - Dark: Darkrai, if Hoopa Unbound isn't used.
-3. **Assign a spare by theme**, as Comfey (pure Fairy) is Grass. Mew, Deoxys, Jirachi, Meltan, Melmetal and Phione are spare, but none has an obvious tie to Grass, Electric, Bug or Dragon.
-4. **Allow a Legendary where there's no Mythical.** Dragon needs this, or option 3, since no Mythical is a Dragon.
+| Type | Moves up to Badge 7 | Why this one | Takes its Mart slot (proposal) |
+|---|---|---|---|
+| Grass | Shaymin (Badge 6) | Already Grass's top card; Zarude and Celebi would open a Badge 5 slot instead. | Tapu Bulu (Grass/Fairy, Legendary), with Shaymin's text |
+| Dark | Pecharunt (Badge 6) | Poison/Ghost suits Stitched Salvager's Undead. | Spectrier (Ghost, Legendary), with Pecharunt's text |
+| Electric | Zeraora (Badge 4) | Electric's only Mythical. | Tapu Koko (Electric/Fairy, Legendary), with Zeraora's text |
+| Bug | Genesect (Badge 6) | Bug's only Mythical. | Slither Wing (Bug/Fighting, Paradox), with Genesect's text |
 
-With options 1 and 2 (Shaymin Sky Forme, Hoopa Unbound, Zarude, Zeraora, Genesect), only **Dragon** is still open.
+| Type | Legendary | Why |
+|---|---|---|
+| Flying | Lugia (Psychic/Flying) | No Mythical is Flying. Written as Flying only, since Captain Sanders is only a Pirate. |
+| Dragon | Rayquaza (Dragon/Flying) | No Mythical is a Dragon. Written as Dragon only, since Obsidian Ravager is only a Dragon. |
+
+**The Mart replacements keep their slot's text, badge, stats and Battlegrounds original**, so each type still has 21 cards and only the Pokémon changes. Each one needs a new sprite and art, and its old name changes in the code, tests and docs:
+- **Shaymin:** AI builds, effects, Shiny text, types-bg.md and ai-plan.md.
+- **Pecharunt:** the same, plus the AI and 4 test files.
+- **Zeraora:** the same, plus `game.ts` and 2 test files.
+- **Genesect:** the same, plus `combat.ts`, the AI and the Bug tests.
+
+The replacements' second types are left out, as the game does elsewhere (Fairy, Fighting).
 
 ## How a player gets one
 
@@ -88,7 +94,7 @@ With options 1 and 2 (Shaymin Sky Forme, Hoopa Unbound, Zarude, Zeraora, Genesec
 
 **Copies of one already in the game** work as they do today:
 - Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, and Zinnia's summon copy.
-- Copycat fills Mart slots from the pool, so a Badge 7 card isn't offered there unless the user wants an exception (question 3).
+- Copycat fills Mart slots from the pool, so a Badge 7 card isn't offered there unless the user wants an exception (question 4).
 
 **New ways in** (the user picks which):
 - **A new neutral trainer in 0.8** copying Choose Your Champion: "At the start of the game, Discover a Badge 7 Pokémon. You get it after you spend ₽60."
@@ -111,7 +117,7 @@ With options 1 and 2 (Shaymin Sky Forme, Hoopa Unbound, Zarude, Zeraora, Genesec
 ## Questions for the user
 
 1. Are the proposed Battlegrounds originals right for each type, or should any use an alternative?
-2. How should the six gaps be filled: second forms, moving Mart Mythicals up, theme picks, or a Legendary? Dragon has no Mythical at all.
+2. Are the four Mythicals to move up, their Mart replacements, and Lugia and Rayquaza right?
 3. Does Rock count as Ground, so Diancie can be Ground's?
 4. Which ways in: the new neutral trainer, Dawn, a Hallowed Ritual item, or others? Should Nemona's Copycat be able to offer a Badge 7?
 5. Should Badge 7 be shown in the Pokédex from 0.8, or hidden until a player has seen one?
