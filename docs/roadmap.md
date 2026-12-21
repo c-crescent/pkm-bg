@@ -103,7 +103,7 @@ The plan (locked 2026-12-21) was deleted on release; it is in git history at 8ad
 
 Modeled on Battlegrounds' Mechs; two new trainers.
 
-- [ ] **Badge 7 Pokémon cards** (user, 2026-12-21). This reopens the locked 6 badges (HANDOFF, Locked decisions), so it needs its own decisions first.
+- [ ] **Badge 7 Pokémon cards** (user, 2026-12-21). This reopens the locked 6 badges (HANDOFF, Locked decisions), so it needs its own decisions first. Drafted in [badge7-plan.md](badge7-plan.md).
 
 ## 0.9: Psychic
 
