@@ -42,7 +42,9 @@ Like Audino (Electric) and Dunsparce (Bug), it's a Normal card that's only in th
 
 | Badge | Battlegrounds card | Stats | Text, in the game's terms | Pokémon |
 |---|---|---|---|---|
-| 4 | Nadina the Red (T6, legacy, neutral) | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. At Badge 4, and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby. | Furfrou |
+| 4 | Nadina the Red (T6, legacy, neutral) | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. At Badge 4, and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby. | Drampa (user, 2026-12-21) |
+
+**Drampa's old card goes to Terapagos** (user, 2026-12-21): Terapagos (Normal, legendary) becomes Brann Bronzebeard at Badge 5, 2/4, "Your Debut effects trigger twice." Drampa moves from Badge 5 to Badge 4, so Normal's layout becomes 2-3-4-10-5-3, with 27 cards. Everything that names Drampa as the Debut doubler moves to Terapagos: `effects.ts`, `shiny.ts` (the Shiny's text), `ai.ts` (the ×1.6), `ai-builds.ts` and `scripts/balance.ts`, `build-data.ts` (the dex number: Terapagos is 1024), the tests, and the notes in [types-bg.md](types-bg.md), [ai-plan.md](ai-plan.md) and [prototype.md](prototype.md) §3, rule 6.
 
 ### Tokens: Chromadrakes (for Draconic Warden and Hired Mount)
 
@@ -63,7 +65,7 @@ All five are legacy Tier 3 Dragons, and all five are the apple family. Never in 
 
 ## Builds
 
-- **Debut:** Kalecgos + Drampa (Brann) + Debut cycling.
+- **Debut:** Kalecgos + Terapagos (Brann) + Debut cycling.
 - **Prankster:** Fire-Forged Evoker + Flying (Pirates) + Mart-item scaling. Persistent Poet makes the stats permanent. Tarecgosa early.
 - **Charge in combat:** Crimson Vindicator + Mart-item scaling. Persistent Poet makes the stats permanent. Tarecgosa early.
 
