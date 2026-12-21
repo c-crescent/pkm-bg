@@ -26,7 +26,7 @@
 
 - Released (0.7.0, Dragon): 9 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal, 212 Mart cards and 13 tokens, 66 Mart items, 37 trainers in play, the combat simulator, the browser UI and a smarter AI.
 - Before it (0.6.0): Bug.
-- Next: playtest Dragon, then Steel (0.8).
+- Next: Steel (0.8).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -96,7 +96,7 @@ Plan: [dragon-plan.md](dragon-plan.md) (locked 2026-12-21).
 - [x] **Lobby** (built 2026-12-21): Dragon joins the pool; a lobby draws 5 of 9 types.
 - [x] **Art** (2026-12-21): all five new trainers ([trainer-art.md](trainer-art.md)).
 - [x] **Bot builds** (first pass, 2026-12-21): `salamence`, `dragonite` and `garchomp` ([ai-plan.md](ai-plan.md), Dragon), with their `PLANS` in `scripts/balance.ts`.
-- [ ] Playtest.
+- [x] **Playtest** (user, 2026-12-21).
 
 ## 0.8: Steel
 
