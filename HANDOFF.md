@@ -15,6 +15,31 @@
 - **To review:** rules 31–45 in `docs/prototype.md` §3, which the rework added, after playtesting.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).
 
+## In progress: bots finishing builds (paused 2026-12-22)
+
+**Goal (user):** the bot assembles full builds more often. Everything is committed on `main`; nothing is running or half done. Details, numbers and rejected ideas: [docs/ai-plan.md](docs/ai-plan.md), Pass 4.
+
+- **Done:** steps 1–4. Bots only plan builds they can still finish, protect and force in core pieces, and pick the build most likely to come together early, away from contested ones.
+- **Where it stands:** steps 2–3 raised full builds of 2+ slots on the field from 26.5% / 22.6% to 45.5% / 40.6% (seeds 1–100 / 101–200), with placement level. Step 4 then placed better against the step 3 bot (4.33 and 4.36, where 4.5 is even), but finished no more builds: 32.1% against 31.3%, then 28.3% against 31.9%. These last shares come from lobbies of 8 strong bots, so they don't compare with the first ones.
+- **The user's rules for build choice:** no build is weak; a poor place means its key pieces came late. Don't force a build that is hard to finish. If someone else is buying its pieces, go for another. `swarm` is Golisopod first, and early, then one summoner. `selfburn` doesn't need Charmeleon.
+- **Next, to choose from:**
+  1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
+  2. `swarm` fell to 24 of 800 players in the last run on seeds 1–100. Check that it isn't avoided too much now.
+  3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
+  4. Step 5: trial fights a few turns ahead. The slowest, so last.
+- **Not run:** `npm run balance -- --games 0` since the `swarm` and `selfburn` cores changed.
+
+**Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`; one run at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 5 minutes for 200 games). From the repo, with `REF` the commit to beat:
+
+```bash
+REF=f5d9eb8; H=$(mktemp -d); cp -r src scripts package.json tsconfig.json $H/
+git show $REF:src/core/ai.ts | sed "s#'./ai-builds'#'./ai-builds-prev'#" > $H/src/core/ai-baseline.ts
+git show $REF:src/core/ai-builds.ts > $H/src/core/ai-builds-prev.ts
+npx esbuild $H/scripts/ai-duel.ts --bundle --platform=node --format=esm --outfile=$H/h2h.mjs --log-level=warning && node $H/h2h.mjs 100 1 --builds
+```
+
+"Baseline" in its output is then the bot at `REF`.
+
 ## Rules for the code
 
 - **Every change the UI makes to the game must go through `take(...)` in `src/ui/main.ts`** (or `fightStep`), or saves stop replaying. A new engine action the player can take needs a `Step` in `src/core/journal.ts`.
@@ -67,7 +92,8 @@ Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for
 
 ## Open decisions (ask the user)
 
-None right now.
+1. `swarm`: the bot gives up when Golisopod hasn't come by turn 10 (`LEAD_TURN`). Is that too late?
+2. `swarm`: Wimpod and Rabsca count as summoners too, by their card text. OK?
 
 ## Balance
 
@@ -81,6 +107,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 
 ## Next work (suggested)
 
+0. Bots finishing builds, if the user wants to go on with it (above).
 1. **0.8: Steel**, with Badge 7 Pokémon cards ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/steel-plan.md`; delete the plan once Steel is released (roadmap, "What a type release contains").
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
