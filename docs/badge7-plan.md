@@ -1,6 +1,6 @@
 # Badge 7 Pokémon: plan
 
-> **DRAFT (2026-12-21), for the user to verify.** Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
+> **Approved (user, 2026-12-21).** The Badge 7 trainer is still to be designed. Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
 
 ## What the user set (2026-12-21)
 
@@ -61,7 +61,7 @@ That leaves 12 free, which fill **7 of the 13 slots** by their real types:
 
 **Filled (user, 2026-12-21): move up and replace, and a Legendary only where there's no choice.** Second forms and theme picks aren't used.
 
-| Type | Moves up to Badge 7 | Why this one | Takes its Mart slot (proposal) |
+| Type | Moves up to Badge 7 | Why this one | Takes its Mart slot |
 |---|---|---|---|
 | Grass | Shaymin (Badge 6) | Already Grass's top card; Zarude and Celebi would open a Badge 5 slot instead. | Tapu Bulu (Grass/Fairy, Legendary), with Shaymin's text |
 | Dark | Pecharunt (Badge 6) | Poison/Ghost suits Stitched Salvager's Undead. | Spectrier (Ghost, Legendary), with Pecharunt's text |
@@ -87,7 +87,7 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 **Copies of one already in the game** work as they do today:
 - Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, and Zinnia's summon copy.
-- Copycat fills Mart slots from the pool, so a Badge 7 card isn't offered there unless the user wants an exception (question 3).
+- **Copycat offers a Badge 7 Pokémon too** (user, 2026-12-21). Badge 7 cards have no copies in the pool, so a Badge 7 copy is the exception. It is made fresh, as Lyra's copy is: it takes no card from the pool, and selling it returns none.
 
 **New ways in (user, 2026-12-21): a trainer, added later in 0.8.** Its skill is designed then. Battlegrounds' Choose Your Champion ("At the start of the game, Discover a Tier 7 minion to get after you spend 60 Gold") is one model. Until that trainer exists, only copies of a Badge 7 card already in a game can bring one in.
 
@@ -106,7 +106,10 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 ## Questions for the user
 
-1. Are the four Mythicals to move up, their Mart replacements, and Lugia and Rayquaza right?
-2. Should Nemona's Copycat be able to offer a Badge 7 copied from the last opponent's field?
-
-**Answered (user, 2026-12-21):** Every Badge 7 original is chosen, for the 0.7 types and Steel; later types choose theirs when they're added. Rock counts as Ground. The way in is a trainer, added later in 0.8. The Pokédex shows Badge 7, but those cards can't be marked in builds.
+None open. **Answered (user, 2026-12-21):**
+- Every Badge 7 original is chosen, for the 0.7 types and Steel. Later types choose theirs when they're added.
+- Rock counts as Ground.
+- The four Mythicals move up, and their Mart replacements, Lugia and Rayquaza are approved.
+- Nemona's Copycat can offer a Badge 7.
+- The way in is a trainer, added later in 0.8.
+- The Pokédex shows Badge 7, but those cards can't be marked in builds.
