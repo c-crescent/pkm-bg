@@ -51,9 +51,12 @@ Alternatives, if a pick doesn't suit its type:
 
 **New ways in** (the user picks which):
 - **A new neutral trainer in 0.8** copying Choose Your Champion: "At the start of the game, Discover a Badge 7 Pokémon. You get it after you spend ₽60."
-- **Serena's Upgrades, People!** could Discover a Badge 7 for a Badge 6 Pokémon. Today a Badge 6 Pokémon gets another Badge 6 (user, 2026-12-21), so this would reverse that decision.
 - **Dawn's Grand Festival** could have a Badge 7 among her three, arriving at Badge 6.
 - **A Mart item** copying Hallowed Ritual ("Discover a Badge 7 Pokémon"), which is itself never in the Mart and comes only from a skill.
+
+## Out of scope for now (user, 2026-12-21)
+
+- **Lobby modifiers** could later put Badge 7 cards in the game like a normal badge, as Battlegrounds' anomalies unlock Tier 7. One could also let Serena Discover a Badge 7. Until then, Serena's Badge 6 Pokémon still Discovers another Badge 6.
 
 ## Rules to settle
 
@@ -68,6 +71,6 @@ Alternatives, if a pick doesn't suit its type:
 
 1. Are the proposed Battlegrounds originals right for each type, or should any use an alternative?
 2. Are the Pokémon names right? Any Legendary already planned for Steel, Psychic or Ground's Mart cards should be kept free.
-3. Which ways in: the new neutral trainer, Serena, Dawn, a Hallowed Ritual item, or others? Should Nemona's Copycat be able to offer a Badge 7?
+3. Which ways in: the new neutral trainer, Dawn, a Hallowed Ritual item, or others? Should Nemona's Copycat be able to offer a Badge 7?
 4. Should Badge 7 be shown in the Pokédex from 0.8, or hidden until a player has seen one?
 5. Do the three cards whose types aren't built yet (Steel, Psychic, Ground) arrive with their types, or are they drafted now?
