@@ -71,10 +71,20 @@ All five are legacy Tier 3 Dragons, and all five are the apple family. Never in 
 
 ## Trainers
 
-| Trainer | Skill | Battlegrounds hero | Hero power |
-|---|---|---|---|
-| Iris (Dragon) | Fighting Spirit | Alexstrasza | Queen of Dragons (1): Discover a Dragon. Unlocks at Tier 4. |
-| Clair (Dragon) | Rising Current | Ysera | Dream Portal (0): the Tavern offers an extra Dragon whenever it is Refreshed. |
-| Lyra (neutral) | How It's Done | Zerek, Master Cloner | Cloning Gallery (0): once per game, summon an exact copy of a friendly minion. |
-| Serena (neutral) | Upgrades, People! | Galakrond | Galakrond's Greed (1): choose a Tavern minion, then choose a higher-Tier minion to replace it. |
-| Drasna (neutral) | At That Age | Shudderwock | Snicker-snack (0): trigger a friendly minion's Battlecry. Unlocks on Turn 3. |
+Each skill is its hero power, adapted to the game (user, 2026-12-21). Armor is the hero's.
+
+| Trainer | Skill | Kind | Cost | Armor | Text | Battlegrounds |
+|---|---|---|---|---|---|---|
+| Iris (Dragon) | Fighting Spirit | active | ₽1 | 10 | Opens at Badge 4: Discover a Dragon (at your badge or lower). | Alexstrasza, Queen of Dragons. Worded like Bea's *Crossroads* |
+| Clair (Dragon) | Rising Current | passive | 0 | 17 | Whenever the Mart is refreshed, it offers an extra Dragon. | Ysera, Dream Portal |
+| Lyra (neutral) | How It's Done | active | ₽0 | 12 | Once per game, summon an exact copy of a friendly Pokémon. | Zerek, Master Cloner, Cloning Gallery |
+| Serena (neutral) | Upgrades, People! | active | ₽1 | 16 | Choose a Pokémon in the Mart, then choose a Pokémon of a higher badge to replace it. | Galakrond, Galakrond's Greed |
+| Drasna (neutral) | At That Age | active | ₽0 | 10 | Opens on turn 3: trigger a friendly Pokémon's Debut. | Shudderwock, Snicker-snack |
+
+## Rules (user, 2026-12-21)
+
+1. **Dragon Fang is Dragon's only item.** Leftovers leaves the game, so the lobbies without Dragon have one Badge 3 item fewer.
+2. **Keeping combat gains** (Tyrunt, and Dragonair's neighbours) keeps everything gained in combat, Prankster buffs and Dragon Ascent's copy included. A Shiny keeps twice as much. What it keeps carries through evolving, as taught effects do.
+3. **Bagon's Training** counts every Atk. If it reaches 6 Atk in combat, it has Stalwart for the rest of that combat and loses it after. If it reaches 6 Atk out of combat, it keeps Stalwart.
+4. **Garchomp's Dragon Fang** is a Mart item, so Reshiram's extra +1/+1 (and any other "your Mart items give an extra" effect) applies to it. It doesn't count for Water, because the card uses it, not the player.
+5. **"Get a random Dragon"** (Zweilous, Tatsugiri) draws from the Dragons in the lobby, Reshiram, Noibat and Dracovish included. Never a token, never itself (Bug's rule 2).
