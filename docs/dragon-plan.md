@@ -36,6 +36,14 @@ Battlegrounds names: Mission is Training (user, 2026-12-21); Exp. Share is Shiny
 
 **Lines:** Gible → Gabite → Garchomp (Badges 1, 3, 6: all Charge); Bagon → Shelgon → Salamence (1, 3, 5); Dratini → Dragonair → Dragonite (2, 4, 6: the Prankster build); Deino → Zweilous → Hydreigon (2, 4, 5); Tyrunt → Tyrantrum (2, 4). Noibat → Noivern is built (Noivern is Flying). The rest don't evolve.
 
+### Normal's support card
+
+Like Audino (Electric) and Dunsparce (Bug), it's a Normal card that's only in the lobby when Dragon is.
+
+| Badge | Battlegrounds card | Stats | Text, in the game's terms | Pokémon |
+|---|---|---|---|---|
+| 4 | Nadina the Red (T6, legacy, neutral) | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. At Badge 4, and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby. | Furfrou |
+
 ### Tokens: Chromadrakes (for Draconic Warden and Hired Mount)
 
 All five are legacy Tier 3 Dragons, and all five are the apple family. Never in the Mart. **3 of a token make its Shiny** (user, 2026-12-21), as 3 Zubat do.
