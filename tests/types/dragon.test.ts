@@ -1,8 +1,8 @@
-/** Dragon (docs/types-bg.md, Dragon): kept gains, Bagon, Dragon Fang, the Chromadrakes, Clair and Iris. */
+/** Dragon (docs/types-bg.md, Dragon): kept gains, Bagon, Dragon Fang, the Apple Dragons, Clair and Iris. */
 import { describe, expect, it } from 'vitest';
 import { Combat } from '../../src/core/combat';
 import { CARDS, card } from '../../src/core/data';
-import { CARD_FX, CHROMADRAKES } from '../../src/core/effects';
+import { CARD_FX, APPLE_DRAGONS } from '../../src/core/effects';
 import { Rng } from '../../src/core/rng';
 import type { Player } from '../../src/core/types';
 import { isType, unitKeywords } from '../../src/core/units';
@@ -14,11 +14,11 @@ const handCards = (p: Player) => p.hand.flatMap(h => (h.kind === 'unit' ? [h.uni
 const punch = (atk: number, hp: number) => unit('Sunkern', { atk, hp });
 
 describe('Dragon cards', () => {
-  it('has 19 Dragons in the Mart and 5 Chromadrake tokens, which triple into their Shinies', () => {
+  it('has 19 Dragons in the Mart and 5 Apple Dragon tokens, which triple into their Shinies', () => {
     const dragons = CARDS.filter(c => !c.token && !c.special && isType(c.name, 'Dragon')).map(c => c.name);
     for (const n of ['Garchomp', 'Dragonite', 'Hydreigon', 'Salamence', 'Tyrantrum', 'Dracovish', 'Reshiram', 'Noibat']) expect(dragons, n).toContain(n);
-    expect(CHROMADRAKES.length).toBe(5);
-    for (const n of CHROMADRAKES) { expect(card(n).token, n).toBe(true); expect(isType(n, 'Dragon'), n).toBe(true); }
+    expect(APPLE_DRAGONS.length).toBe(5);
+    for (const n of APPLE_DRAGONS) { expect(card(n).token, n).toBe(true); expect(isType(n, 'Dragon'), n).toBe(true); }
   });
   it('Drampa is Normal, not a Dragon', () => expect(isType('Drampa', 'Dragon')).toBe(false));
   it('Drampa and the Dragons are only in a lobby with Dragon', () => {
@@ -48,19 +48,19 @@ describe('Dragon cards', () => {
     expect(stats(s)).toEqual([sa + 3, sh + 3]);
     expect(stats(o)).toEqual([oa, oh]);
   });
-  it('Zygarde\'s Debut gets a Chromadrake', () => {
+  it('Zygarde\'s Debut gets an Apple Dragon', () => {
     const { g, p } = dragon();
     give(g, p, 'Zygarde');
     g.play(0, 0);
-    expect(CHROMADRAKES).toContain(handCards(p)[0]?.card);
+    expect(APPLE_DRAGONS).toContain(handCards(p)[0]?.card);
   });
-  it('Druddigon\'s Activate (₽2) gets a Chromadrake', () => {
+  it('Druddigon\'s Activate (₽2) gets an Apple Dragon', () => {
     const { g, p } = dragon();
     const d = put(g, p, 'Druddigon');
     const gold = p.gold;
     expect(g.activate(0, d.uid).ok).toBe(true);
     expect(p.gold).toBe(gold - 2);
-    expect(CHROMADRAKES).toContain(handCards(p)[0]?.card);
+    expect(APPLE_DRAGONS).toContain(handCards(p)[0]?.card);
   });
   it('Tyrantrum can only aim at a Pokémon with a Charge', () => {
     const { g, p } = dragon();

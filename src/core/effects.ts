@@ -281,9 +281,9 @@ const grown = (n: number) => 2 + n;
 const gemPower = (atk: number, hp: number): Fx => c => c.gemBonus(atk * c.m, hp * c.m);
 const lastingDark = (atk: number, hp: number): Fx => c => c.darkBuff(atk * c.m, hp * c.m);
 const training = (key: string, goal: number, label: string, count: Training['count'], reward: Fx): Training => ({ key, goal, label, count, reward });
-/** The Chromadrakes (Dragon tokens), which Zygarde and Druddigon get at random. */
-export const CHROMADRAKES = ['Hydrapple', 'Dipplin', 'Flapple', 'Appletun', 'Applin'];
-const getChromadrake: Fx = c => times(c.m, () => c.addCard(c.random(CHROMADRAKES)!));
+/** The Apple Dragons (Dragon tokens), which Zygarde and Druddigon get at random. */
+export const APPLE_DRAGONS = ['Hydrapple', 'Dipplin', 'Flapple', 'Appletun', 'Applin'];
+const getAppleDragon: Fx = c => times(c.m, () => c.addCard(c.random(APPLE_DRAGONS)!));
 /** "Get a random Dragon": a lobby Dragon at your badge or lower, never itself (dragon rule 5). */
 const getDragon: Fx = c => times(c.m, () => c.randomPokemon({ types: ['Dragon'], not: [c.self.card] }));
 /** Dragonite: +2/+2, and 2 more of each for every Mart item used while it was on the field. */
@@ -792,7 +792,7 @@ export const CARD_FX: Record<string, CardFx> = {
     kw: ['taunt'],
     prankster: c => { for (const u of c.rng.sample(rest(c, 'Dragon'), c.m)) { c.buff(u, 2, 2); c.give(u, 'shield'); } }, // A Shiny: two other Dragons (golden).
   },
-  Druddigon: { activateCost: 2, activate: getChromadrake },
+  Druddigon: { activateCost: 2, activate: getAppleDragon },
   Dragonair: { kw: ['shield'], keeps: 'near' },
   Dracozolt: { prankster: c => times(2 * c.m, () => c.useItem('Exp. Share')) },
   Zweilous: { strike: getDragon },
@@ -805,7 +805,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Salamence: { on: { debut: c => c.buff(ours(c, 'Dragon'), 3 * c.m, 3 * c.m) } },
   Hydreigon: { rest: c => c.randomItem(2 * c.m) },
-  Zygarde: { debut: getChromadrake, aftermath: getChromadrake },
+  Zygarde: { debut: getAppleDragon, aftermath: getAppleDragon },
   Dracovish: { debut: getItem('Exp. Share'), aftermath: getItem('Exp. Share') },
   Garchomp: { kw: ['shield', 'doubleAttack'], strike: c => times(c.m, () => c.useItem('Dragon Fang')) },
   Dragonite: {

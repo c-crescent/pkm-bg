@@ -8,6 +8,7 @@
 ### Changed
 - Muddy Water and Jungle Healing are no longer explained as keywords: their item cards show instead.
 - Briar's Educated Guess choices show her skill portrait instead of her name.
+- Zygarde and Druddigon get a random Apple Dragon: their texts no longer say Chromadrake.
 - A Shiny now does what its Battlegrounds original's golden card does. For 31 cards that changes what it does:
   - The whole effect happens twice, Recoil included: Charizard, Charmander, Blacephalon, Grubbin, Yveltal and Wingull's triggers from Noibat, Pelipper, Tornadus and Noivern.
   - Incinerate is one Mart Pokémon for double its stats: Litleo, Numel, Heatmor, Scovillain, Larvesta and Ho-Oh.

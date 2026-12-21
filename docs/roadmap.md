@@ -90,7 +90,7 @@ Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon go
 
 The plan (locked 2026-12-21) was deleted on release; it is in git history at 8ad91e7.
 
-- [x] **Cards** (built 2026-12-21): 19 Mart Dragons and 5 Chromadrake tokens ([types-bg.md](types-bg.md), Dragon). Reshiram, Noibat and Dracovish count as Dragons too. Kept combat gains (Tyrunt, Dragonair), Bagon's Training to 6 Atk, Tyrantrum's and Druddigon's Activates.
+- [x] **Cards** (built 2026-12-21): 19 Mart Dragons and 5 Apple Dragon tokens ([types-bg.md](types-bg.md), Dragon). Reshiram, Noibat and Dracovish count as Dragons too. Kept combat gains (Tyrunt, Dragonair), Bagon's Training to 6 Atk, Tyrantrum's and Druddigon's Activates.
 - [x] **Normal** (built 2026-12-21): Drampa is Nadina the Red at Badge 4, only with Dragon; its old Debut doubling went to Terapagos (Badge 5).
 - [x] **Item** (built 2026-12-21): Dragon Fang (Badge 4, ₽2) took Leftovers' place. Dragonstorm stays parked.
 - [x] **Trainers** (built 2026-12-21): Iris (*Fighting Spirit*) and Clair (*Rising Current*); neutral Lyra, Serena and Drasna.

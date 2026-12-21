@@ -237,7 +237,7 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 
 **Every Dragon board** values Bagon, Dratini, Druddigon and Dragon Fang. Dragon Fang is worth 2 for each Pokémon on the field, 2 more for each Dragon and 2 more for each Pokémon with Stalwart.
 
-**Activate:** Druddigon (₽2, a Chromadrake) is used with spare ₽ like Corvisquire. Tyrantrum aims at the Pokémon whose Charge is worth the most (its text's value, doubled for a Shiny).
+**Activate:** Druddigon (₽2, an Apple Dragon) is used with spare ₽ like Corvisquire. Tyrantrum aims at the Pokémon whose Charge is worth the most (its text's value, doubled for a Shiny).
 
 **Trainers**
 - **Iris** Discovers a Dragon with ₽ she can't spend on a good buy, like Bea. **Clair** is passive.
