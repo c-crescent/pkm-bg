@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, openSlots, toCommit, type BuildState } from './ai-builds';
+import { BUILDS, DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, openSlots, toCommit, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -34,28 +34,79 @@ const ownedUnits = (g: Game, p: Player) => [...p.board, ...g.handUnits(p)];
 const copiesLeft = (g: Game, name: string): number =>
   (g.pool[name] ?? 0) + g.players.reduce((n, q) => n + (q.alive ? q.shop.filter(s => s?.card === name).length : 0), 0);
 
-/** The builds this lobby and the copies left still allow, furthest first, those not started included. Cached for the turn's current holdings. */
-const planCache = new WeakMap<Player, { key: string; all: BuildState[]; started: BuildState[] }>();
-function plans(g: Game, p: Player): { all: BuildState[]; started: BuildState[] } {
+/** How far each build is on a player's field, as anyone can see it (Normal cards alone say nothing). Read once a turn. */
+const leanCache = new WeakMap<Player, { turn: number; ids: Map<string, number> }>();
+function fieldLeans(g: Game, q: Player): Map<string, number> {
+  const hit = leanCache.get(q);
+  if (hit?.turn === g.turn) return hit.ids;
+  const typed = q.board.filter(u => card(u.card).types.some(t => t !== 'Normal'));
+  const ids = new Map(BUILDS.filter(b => !b.gate || b.gate(q.board)).map(b => [b.id, buildState(b, typed).progress]));
+  leanCache.set(q, { turn: g.turn, ids });
+  return ids;
+}
+/** How much of a build's copies a rival with all of it is expected to take, next to the AI's one share; less by how far along it is. */
+const RIVAL_SHARE = 1;
+/** The turn a build should be up by to matter, and the least it always looks ahead. */
+const LAST_TURN = 14, LOOK_AHEAD = 3;
+/** The last turn worth finding a card that has to come early (Golisopod): two turns past Badge 5 on the curve. */
+const LEAD_TURN = 10;
+/** The odds of finding each build's pieces: the Marts still to come, at the badge the AI should have, against the copies left and the rivals after them. */
+function oddsFor(g: Game, p: Player): (b: Build) => Odds {
+  const turns = Math.max(LOOK_AHEAD, LAST_TURN - g.turn + 1);
+  const upTo = [0, 0, 0, 0, 0, 0, 0];
+  for (const [n, k] of Object.entries(g.pool)) for (let b = card(n).badge; b <= 6; b++) upTo[b] += k;
+  /** By badge of the card, the Mart slots seen by each turn, each over the pool it draws from. */
+  const draws = upTo.map((_, b) => {
+    let sum = 0;
+    return Array.from({ length: turns }, (_, i) => {
+      const t = g.turn + i, at = Math.max(p.badge, BADGE_CURVE[Math.min(t, BADGE_CURVE.length) - 1] ?? 6);
+      return sum += b <= at ? RULES.shopSlots[at - 1] * (t >= 6 ? 3 : 2) / Math.max(1, upTo[at]) : 0;
+    });
+  });
+  const left = new Map<string, number>();
+  return b => {
+    const rivals = g.players.reduce((n, q) => n + (q !== p && q.alive ? fieldLeans(g, q).get(b.id) ?? 0 : 0), 0);
+    return { turns, leadTurns: LEAD_TURN - g.turn + 1, seen: (n, t) => {
+      if (!left.has(n)) left.set(n, copiesLeft(g, n));
+      return left.get(n)! / (1 + RIVAL_SHARE * rivals) * (draws[card(n).badge]?.[t] ?? 0);
+    } };
+  };
+}
+
+interface Plans { all: BuildState[]; started: BuildState[]; first: Map<string, number> }
+/** A player's plans this turn, by badge and holdings. The game's `rotation` is shared with its forks, so trial turns reuse them. */
+const planCache = new WeakMap<object, Map<number, { turn: number; odds: Map<number, (b: Build) => Odds>; plans: Map<string, Plans> }>>();
+/** The builds this lobby and the copies left still allow, best outlook first, those not started included. The odds are read once a turn and badge. */
+function plans(g: Game, p: Player): Plans {
+  let game = planCache.get(g.rotation);
+  if (!game) planCache.set(g.rotation, game = new Map());
+  let mine = game.get(p.id);
+  if (mine?.turn !== g.turn) game.set(p.id, mine = { turn: g.turn, odds: new Map(), plans: new Map() });
   const owned = ownedUnits(g, p);
-  const key = `${g.turn}|${owned.map(u => u.card).sort().join(',')}`;
-  const hit = planCache.get(p);
-  if (hit?.key === key) return hit;
-  const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)));
-  const now = { key, all, started: all.filter(s => s.progress > 0) };
-  planCache.set(p, now);
+  const key = `${p.badge}|${owned.map(u => (u.shiny ? '*' : '') + u.card).sort().join(',')}`;
+  let now = mine.plans.get(key);
+  if (now) return now;
+  let odds = mine.odds.get(p.badge);
+  if (!odds) mine.odds.set(p.badge, odds = oddsFor(g, p));
+  const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)), odds);
+  now = { all, started: all.filter(s => s.progress > 0), first: new Map() };
+  mine.plans.set(key, now);
   return now;
 }
-/** The builds the AI has started on and could reach, furthest first (docs/ai-plan.md, step 2). */
+/** The builds the AI has started on and could reach, best outlook first (docs/ai-plan.md, Pass 4). */
 export const states = (g: Game, p: Player): BuildState[] => plans(g, p).started;
 /** What the first core piece of a build not started yet is worth: how far it alone gets the best of those builds, less the more the AI leans elsewhere. */
 function firstPiece(g: Game, p: Player, name: string): number {
-  const { all, started } = plans(g, p);
+  const { all, started, first } = plans(g, p);
+  const hit = first.get(name);
+  if (hit !== undefined) return hit;
   const probe = [{ card: name } as Unit]; // Only the name is read.
   const far = Math.max(0, ...all.filter(s => s.progress === 0 && coreCards(s.build).has(name)).map(s => buildState(s.build, probe).progress));
-  return far * (started[0]?.done ? 0 : 8 - 4 * (started[0]?.progress ?? 0));
+  const v = far * (started[0]?.done ? 0 : 8 - 4 * (started[0]?.progress ?? 0));
+  first.set(name, v);
+  return v;
 }
-/** The build the AI has committed to (all core cards), or leans toward (the furthest). Null before any core piece. */
+/** The build the AI has committed to (all core cards), or leans toward (the best outlook). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
@@ -111,8 +162,10 @@ function cycleFodder(g: Game, p: Player, u: Unit): boolean {
 /** The build whose pieces are protected: the top one, once the AI leans at least half way. */
 function pieceBuild(g: Game, p: Player): BuildState | null {
   const top = planOf(g, p);
-  return top && (top.done || top.progress >= 0.5) ? top : null;
+  return top && (top.done || (top.progress >= 0.5 && top.chance >= FORCE_CHANCE)) ? top : null;
 }
+/** Below this chance of finishing, a build isn't forced. */
+const FORCE_CHANCE = 0.25;
 /** The Pokémon on the field that fill the build's core slots: the best one for each slot. Never sold for a filler. */
 function pieces(g: Game, p: Player): Set<Unit> {
   const out = new Set<Unit>(), top = pieceBuild(g, p);
@@ -935,16 +988,22 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   return Math.min(6, t);
 }
 
+/** Hunting: the least chance that one refresh shows a missing piece. */
+const HUNT_CHANCE = 0.06;
 /**
- * Hunting the last piece: the top build lacks one core slot, and the Mart can offer it now (the card, or an
- * earlier stage, at the AI's badge or lower). The AI then rerolls more to find it.
+ * Hunting the last pieces: the top build lacks one or two core slots, and a refresh has a fair chance to show one at the
+ * AI's badge (the card, or the third copy of the stage before it). The AI then rerolls more to find it.
  */
 function hunting(g: Game, p: Player): boolean {
   const top = planOf(g, p);
   if (!top || top.done || top.progress < 0.5) return false;
   const owned = ownedUnits(g, p);
   const missing = openSlots(toCommit(top.build), owned);
-  return missing.length === 1 && missing[0].some(n => [n, ...earlier(n)].some(c => card(c).badge <= p.badge));
+  if (!missing.length || missing.length > 2) return false;
+  const finds = new Set(missing.flat().flatMap(n => { const pre = card(n).from; return pre && owned.filter(u => u.card === pre && !u.shiny).length === 2 ? [n, pre] : [n]; }));
+  let pool = 0, hits = 0;
+  for (const [n, k] of Object.entries(g.pool)) if (card(n).badge <= p.badge) { pool += k; if (finds.has(n)) hits += k; }
+  return pool > 0 && 1 - (1 - hits / pool) ** g.shopSize(p) >= HUNT_CHANCE;
 }
 
 // ───────────── Trying a swap: the field it gives, fought ─────────────
@@ -998,6 +1057,14 @@ const noLevel = new WeakSet<Player>();
  */
 const LEVEL_WORTH = [0, 0, 2, 2, 0, 2, 2];
 
+/** What a level is worth on top when a missing piece of the build waits on a higher badge. */
+const PIECE_LEVEL = 2;
+/** Whether a core slot the AI's build still needs has no card at its badge yet. */
+function needsBadge(g: Game, p: Player): boolean {
+  const top = pieceBuild(g, p);
+  return !!top && !top.done && openSlots(toCommit(top.build), ownedUnits(g, p)).some(slot => slot.every(n => card(n).badge > p.badge));
+}
+
 /** Whether trial turns decide the level, unless a trainer or build sets its own (Dawn, Erika, Bucks). */
 function levelTrials(g: Game, p: Player): boolean {
   if (forks > 0 || LEVEL_WORTH[p.badge + 1] < 0) return false;
@@ -1022,7 +1089,7 @@ function levelByTrial(g: Game, p: Player): boolean | null {
     if (!a.p.alive || !b.p.alive) return null;
     const loss = fieldPower(b.g, b.p, foes) - fieldPower(a.g, a.p, foes);
     const life = p.rival ? RULES.startHp : p.hp + p.armor;
-    return loss <= LEVEL_WORTH[p.badge + 1] * Math.max(0, life - 8) / (RULES.startHp - 8);
+    return loss <= (LEVEL_WORTH[p.badge + 1] + (needsBadge(g, p) ? PIECE_LEVEL : 0)) * Math.max(0, life - 8) / (RULES.startHp - 8);
   } finally { forks--; }
 }
 

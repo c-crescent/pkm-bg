@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier } from '../src/core/ai-builds';
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, isCard } from '../src/core/data';
-import { DRAGON, OLD_FIVE, newGame, put } from './helpers';
+import { BUG, DRAGON, OLD_FIVE, newGame, put } from './helpers';
 import type { Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
@@ -333,5 +333,39 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     aiTurn(g, p);
     expect(p.shop.some(s => s?.card === 'Honchkrow')).toBe(true);
     expect(g.isFrozen(p)).toBe(true);
+  });
+
+  it('prefers the build it can finish, not the one with the most slots filled', () => {
+    const { g, p } = newGame(1);
+    g.turn = 9; p.badge = 5;
+    for (const q of g.players) if (q !== p) q.board = [];
+    put(g, p, 'Absol'); put(g, p, 'Wishiwashi');
+    const at = (id: string) => states(g, p).findIndex(s => s.build.id === id);
+    g.pool['Honchkrow'] = 1; g.pool['Murkrow'] = 0; g.turn++;
+    expect(at('wishiwashi')).toBeLessThan(at('attack'));
+    g.pool['Honchkrow'] = 9; g.pool['Ditto'] = 1; g.turn++;
+    expect(at('attack')).toBeLessThan(at('wishiwashi'));
+  });
+  it('thinks less of a build other players are already on, and of one that comes late', () => {
+    const outlook = (rivals: number, turn: number) => {
+      const { g, p } = newGame(1);
+      g.turn = turn; p.badge = 5;
+      put(g, p, 'Absol');
+      g.players.forEach((q, i) => { if (q !== p) { q.board = []; if (i <= rivals) put(g, q, 'Absol'); } });
+      return states(g, p).find(s => s.build.id === 'attack')!;
+    };
+    expect(outlook(3, 9).outlook).toBeLessThan(outlook(0, 9).outlook);
+    expect(outlook(0, 13).chance).toBeLessThan(outlook(0, 9).chance);
+  });
+
+  it('gives up on Swarm when Golisopod has not come early', () => {
+    const swarm = (turn: number) => {
+      const { g, p } = newGame(1, 'Cynthia', BUG);
+      g.turn = turn; p.badge = 5;
+      put(g, p, 'Wimpod'); put(g, p, 'Vespiquen');
+      return states(g, p).find(s => s.build.id === 'swarm')!;
+    };
+    expect(swarm(8).chance).toBeGreaterThan(0);
+    expect(swarm(11).chance).toBe(0);
   });
 });

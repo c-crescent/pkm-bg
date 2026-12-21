@@ -73,7 +73,7 @@ export class Game {
     this.rng = new Rng(opts.seed);
     // Drawn apart from the game's own dice, and listed in the pool's order.
     const drawn = new Rng(opts.seed ^ 0x5f3759df).sample(LOBBY_POOL, LOBBY_TYPES);
-    this.rotation = opts.rotation ?? LOBBY_POOL.filter(t => drawn.includes(t));
+    this.rotation = opts.rotation ? [...opts.rotation] : LOBBY_POOL.filter(t => drawn.includes(t)); // Its own list: the AI keeps its plans by it.
     for (const c of SHOP_CARDS) if (this.inRotation(c.name)) this.pool[c.name] = RULES.copies[c.badge - 1];
     const humans = opts.humans ?? 1;
     for (let i = 0; i < RULES.players; i++) {

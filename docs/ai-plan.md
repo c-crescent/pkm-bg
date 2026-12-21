@@ -406,7 +406,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 - [x] **1. Measure completion** in `ai-duel`: builds finished, the turn, and the slot still missing.
 - [x] **2. Only builds it can reach:** lobby and copies left; credit for the first core piece.
 - [x] **3. Protect the pieces:** a missing core piece replaces the weakest other Pokémon whatever its stats, unless the bot is about to die; pieces on the field aren't sold for filler.
-- [ ] **4. Choose by odds:** rank builds by the chance of finishing them (copies left, badge, ₽, turns left), and let that drive levelling, rerolls and freezing.
+- [x] **4. Choose by odds:** rank builds by the chance of finishing them (copies left, badge, ₽, turns left), and let that drive levelling, rerolls and freezing.
 - [ ] **5. Judge by future strength:** trial fights a few turns ahead. The slowest, so only if 2–4 fall short.
 
 **Built (2026-12-22).** `canFinish` and `firstPiece` (step 2); `pieces`, `byLeastKept` and `fillsCore` (step 3).
@@ -423,6 +423,23 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 | Steps 2 and 3 | 3.52 / 3.60 | 60.4% / 57.6% | 47.9% / 42.9% | 45.5% / 40.6% |
 
 **Result:** the AI fields a finished build of 2 or more slots nearly twice as often, with no measurable change in its average place. Finishing more builds has not made it stronger yet. `swarm` is finished more often than before (164 players against 103, both seed sets) but places only 3.88 when finished: its key piece comes too late to scale (user: there are no weak builds, only late ones). Slots most often still open: Charizard (`selfburn`), Xurkitree or Luxray (`handbuff`), Venusaur (`surge`).
+
+**Step 4, built (2026-12-22).** User: no build is weak. One that places badly got its key pieces too late to scale; forcing a build that is hard to finish is how you lose; and when someone else is already buying a build's pieces, go for another one.
+- `forecast`: for each turn up to 14, the chance that every slot needed to commit is found by then, in the Mart or by a triple. It uses the copies left, the badge the AI should have and about 2–3 Marts a turn. `outlook` is the average over those turns, so a build that comes together early beats a late one. The plan is the build with the best outlook, not the one with the most slots filled.
+- **Contested builds:** each rival shrinks the AI's share of the copies by how far along that build their field is.
+- Below a 25% chance (`FORCE_CHANCE`) a build's pieces are neither forced in nor protected.
+- **Hunting:** one or two missing slots, when a refresh has at least a 6% chance to show a piece.
+- **Levelling:** a badge is worth 2 more in the trial turns while a missing piece waits on a higher badge.
+- **Swarm** is given up when Golisopod hasn't come by turn 10 (`LEAD_TURN`, a guess, to be confirmed by the user).
+
+**Measured** against the bot before step 4, not the frozen baseline: that one is now so far behind that small gains hardly show. 200 games a run:
+
+| | Average place, new / before | Wins, new / before | Builds of 2+ slots all on the field, new / before |
+|---|---|---|---|
+| Seeds 1–100 | 4.33 / 4.67 | 109 / 91 | 32.1% / 31.3% |
+| Seeds 101–200 | 4.36 / 4.64 | 97 / 103 | 28.3% / 31.9% |
+
+**Result:** a better average place on both seed sets, about as many first places, and no more finished builds (slightly fewer on seeds 101–200, and about half a turn later). Kept for the placement, though it misses this pass's own rule that more builds must be finished. These shares can't be compared with the table above: 8 strong bots share the pool here, and `swarm` and `selfburn` changed. A game takes longer to simulate. Slots most often still open: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence.
 
 **`selfburn` without Charmeleon in its core** (user, 2026-12-22): it was one line with Charizard, and is a helper now. Seeds 1–100: finished by 48 players (2.40 average place) against 34 (2.29), 63 still leaning (62 before), the average place level (3.54 against 3.52). Charizard is still the slot most often open (57).
 

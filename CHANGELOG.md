@@ -22,6 +22,7 @@
   - Limits and improvements stay the same: Wailord once per turn (for 2 copies), Greninja 3 times per combat (2 Echoed Voices each), and Deerling, Sawsbuck and Echoed Voice improve once.
 - After a lost combat, the bots sell their Komala for ₽5 (₽10 Shiny), and buy one from the Mart to sell it at a profit.
 - The bots finish their builds more often: they only go for builds the lobby and the copies left allow, put a missing core card in over a bigger Pokémon, and don't sell the ones they have for filler.
+- The bots pick the build they are most likely to finish early, and move to another when other players are already on it.
 
 ## 0.7.0 (2026-12-21)
 

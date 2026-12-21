@@ -170,17 +170,47 @@ function slotFills(b: Build, owned: Unit[]): number[] {
   return [...Array<number>(b.core.length - open.length).fill(1), ...part];
 }
 
-export interface BuildState { build: Build; progress: number; done: boolean }
+/** `chance`: finishing it in time at all; `outlook`: the share of the game left it would be finished for, so an early finish counts for more. */
+export interface BuildState { build: Build; progress: number; done: boolean; chance: number; outlook: number }
 
-/** One build's progress with these Pokémon. */
-export function buildState(build: Build, owned: Unit[]): BuildState {
-  const fills = slotFills(toCommit(build), owned);
-  return { build, progress: fills.reduce((a, b) => a + b, 0) / fills.length, done: fills.every(f => f === 1) };
+/** What finding a build's pieces takes: how many copies of a card a player should see by each coming turn. */
+export interface Odds { turns: number; /** Turns left to find a `lead` card that has to come early. */ leadTurns: number; seen: (name: string, turn: number) => number }
+/** The chance of at least `need` finds when `mean` are expected. */
+function atLeast(need: number, mean: number): number {
+  if (need <= 0) return 1;
+  let term = Math.exp(-mean), less = term;
+  for (let i = 1; i < need; i++) less += term *= mean / i;
+  return Math.max(0, 1 - less);
 }
-/** Every build's progress for this player, furthest first. `reachable` leaves out the builds that can't be finished. */
-export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true): BuildState[] {
-  return BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned))
-    .sort((a, b) => Number(b.done) - Number(a.done) || b.progress - a.progress);
+/** The chance and outlook of a build: each open slot needs one of its cards from the Mart, or a triple of the stage before. */
+function forecast(b: Build, owned: Unit[], odds: Odds): { chance: number; outlook: number } {
+  const open = openSlots(toCommit(b), owned);
+  let sum = 0, last = 0;
+  for (let t = 0; t < odds.turns; t++) {
+    last = open.reduce((all, slot) => {
+      const by = b.lead && slot === b.core[0] ? Math.min(t, odds.leadTurns - 1) : t;
+      if (by < 0) return 0; // Too late for it.
+      return all * (1 - slot.reduce((none, n) => {
+        const pre = card(n).from;
+        const triple = pre ? atLeast(3 - owned.filter(u => u.card === pre && !u.shiny).length, odds.seen(pre, by)) : 0;
+        return none * (1 - atLeast(1, odds.seen(n, by))) * (1 - triple);
+      }, 1));
+    }, 1);
+    sum += last;
+  }
+  return { chance: last, outlook: sum / odds.turns };
+}
+
+/** One build's progress with these Pokémon. Without `odds`, its progress stands in for its chance. */
+export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState {
+  const fills = slotFills(toCommit(build), owned);
+  const progress = fills.reduce((a, b) => a + b, 0) / fills.length, done = fills.every(f => f === 1);
+  return { build, progress, done, ...(odds && !done ? forecast(build, owned, odds) : { chance: progress, outlook: progress }) };
+}
+/** Every build's progress for this player: finished ones, then the best outlook. `reachable` leaves out the builds that can't be finished. */
+export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true, odds?: (b: Build) => Odds): BuildState[] {
+  return BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
+    .sort((a, b) => Number(b.done) - Number(a.done) || b.outlook - a.outlook || b.progress - a.progress);
 }
 
 /**
