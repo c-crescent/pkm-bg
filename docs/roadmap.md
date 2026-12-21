@@ -22,11 +22,10 @@
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.6.0 released)
+## Where we are (0.7.0 released)
 
-- Released (0.6.0, Bug): 8 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug) plus Normal, 192 Mart cards and 8 tokens, 66 Mart items, 32 trainers in play, the combat simulator, the browser UI and a smarter AI.
-- Before it (0.5.1): the Build Planner, a "View board" switch over choices, an endless mode that grows the rivals by 1.5x a turn, and Maractus and Tropius remade.
-- Built, not yet released (0.7.0, Dragon): 9 types plus Normal, 212 Mart cards and 13 tokens, 66 Mart items, 37 trainers in play.
+- Released (0.7.0, Dragon): 9 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal, 212 Mart cards and 13 tokens, 66 Mart items, 37 trainers in play, the combat simulator, the browser UI and a smarter AI.
+- Before it (0.6.0): Bug.
 - Next: playtest Dragon, then Steel (0.8).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
@@ -86,7 +85,7 @@ Modeled on Battlegrounds' Beasts; two new trainers. **Released 2026-12-20.**
 
 ## 0.7: Dragon
 
-Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic).
+Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic). **Released 2026-12-21.**
 
 Plan: [dragon-plan.md](dragon-plan.md) (locked 2026-12-21).
 
@@ -95,6 +94,7 @@ Plan: [dragon-plan.md](dragon-plan.md) (locked 2026-12-21).
 - [x] **Item** (built 2026-12-21): Dragon Fang (Badge 4, ₽2) took Leftovers' place. Dragonstorm stays parked.
 - [x] **Trainers** (built 2026-12-21): Iris (*Fighting Spirit*) and Clair (*Rising Current*); neutral Lyra, Serena and Drasna.
 - [x] **Lobby** (built 2026-12-21): Dragon joins the pool; a lobby draws 5 of 9 types.
+- [x] **Art** (2026-12-21): all five new trainers ([trainer-art.md](trainer-art.md)).
 - [x] **Bot builds** (first pass, 2026-12-21): `salamence`, `dragonite` and `garchomp` ([ai-plan.md](ai-plan.md), Dragon), with their `PLANS` in `scripts/balance.ts`.
 - [ ] Playtest.
 

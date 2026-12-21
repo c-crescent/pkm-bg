@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 (unreleased)
+## 0.7.0 (2026-12-21)
 
 ### Added
 - Dragon, a new type with 19 Pokémon from Bagon to Garchomp. Reshiram, Noibat and Dracovish count as Dragons too. Dragons grow on Debuts (Salamence), Charges (Gible, Garchomp) and items (Dragonite), and Tyrunt and Dragonair keep what they gain in a fight for good.
@@ -17,6 +17,7 @@
   - Serena's Upgrades, People! replaces a Mart Pokémon with a Discovered one of the next badge (Badge 6 stays Badge 6), for ₽1.
   - Drasna's At That Age triggers a friendly Pokémon's Debut, for ₽0, from turn 3.
 - A lobby now draws 5 of 9 types.
+- Art for the five new trainers. Clair has no card of her own, so her pictures come from Kingdra cards.
 
 ### Changed
 - Drampa's Debut doubling moved to Terapagos.
