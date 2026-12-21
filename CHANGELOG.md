@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- A card that names other cards shows them in its popup, small, after its keywords: the Pokémon it summons or gets (Houndoom's Zubat, Gardenia's Ogerpon) and the items it uses or gets (Garchomp's Dragon Fang). Their keywords are explained too, and the names are bold in the card's text.
+
+### Changed
+- Muddy Water and Jungle Healing are no longer explained as keywords: their item cards show instead.
+
 ## 0.7.0 (2026-12-21)
 
 ### Added

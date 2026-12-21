@@ -1076,3 +1076,10 @@ button.bp-save:hover:not(:disabled) { background: #378557; border-color: #7be0a1
   .row.board-row { gap: 1px; }
   .board-row .card { --w: min(92cqh * .74, (100cqw - 12px) / var(--n) - 8px); }
 }
+/* A card the text names, shown small beside the keywords. */
+.ref-note { margin-top: .8em; }
+.ref-note > .full { width: auto; font-size: .82em; padding: 1.1em .8em .7em; }
+.ref-note > .full .full-art .sprite { width: 4.6em; height: 4.6em; }
+.ref-note > .full.bd { --art: 5.8em; --up: -8em; }
+.ref-note > .full .evo { display: none; }
+.ref-note > .full:has(> .stats) { padding-bottom: 2.2em; }

@@ -14,7 +14,8 @@ import { lastingEffects, type Lasting } from '../core/lasting';
 import { alwaysShiny, baseStats, unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
-import { KEYWORD_RE, keywordNotes } from './keywords';
+import { KEYWORD_RE, keywordNotes, type KeywordNote } from './keywords';
+import { REF_RE, cardRefs, type CardRef } from './refs';
 import { clearGoing, drawGoing, edgeEffects, edgeIcon, isDrawn, shownEdges, stoneGuard, type Edge, type Emblem } from './edges';
 import { presentArt } from './present';
 import { backdropCss, sceneClass, spellClass } from './backdrops';
@@ -155,7 +156,10 @@ function h(tag: string, props: Record<string, unknown> = {}, ...kids: Kid[]): HT
 }
 
 function esc(s: string) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!)); }
-function richText(s: string) { return esc(s).replace(KEYWORD_RE, '<b>$&</b>'); }
+/** Keywords and the cards it names are bold: the popup explains them. */
+/** Card names first, so "Gem Day" is bold as one item, not as the keyword Gem. */
+const BOLD_RE = new RegExp(`${REF_RE.source}|${KEYWORD_RE.source}`, 'g');
+function richText(s: string) { return esc(s).replace(BOLD_RE, '<b>$&</b>'); }
 
 function toast(msg: string) { ui.toast = msg; render(); setTimeout(() => { if (ui.toast === msg) { ui.toast = ''; render(); } }, 2200); }
 function act(r: { ok: boolean; error?: string }) {
@@ -873,11 +877,20 @@ function fightList(fights: Fight[]) {
       : h('div', { class: 'muted' }, 'None yet'));
 }
 
-/** Everything on the card that can hold a keyword: its text, plus what it gained or was taught. */
-function notesFor(d: Detail) {
-  if (d.kind === 'gem' || d.kind === 'lasting') return [];
+/** The cards this card's text names, and the keywords in its text and theirs. */
+function notesFor(d: Detail): { keywords: KeywordNote[]; refs: CardRef[] } {
+  if (d.kind === 'gem' || d.kind === 'lasting') return { keywords: [], refs: [] };
+  const text = noteText(d);
+  const self = d.kind === 'unit' ? d.unit.card : d.kind === 'move' || d.kind === 'option' ? d.from : d.kind === 'present' ? '' : d.name;
+  const refs = cardRefs(text, [self]);
+  const theirs = refs.map(r => (r.kind === 'card' ? cardText(r.name) : item(r.name).text));
   const p = me();
-  const text = d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? skillText(d.name, d.player) : d.kind === 'item' ? item(d.name).text : [
+  return { keywords: keywordNotes([text, ...theirs].join('. '), `+${1 + p.gemBonus[0]}/+${1 + p.gemBonus[1]}`), refs };
+}
+
+/** Everything on the card that can hold a keyword: its text, plus what it gained or was taught. */
+function noteText(d: Exclude<Detail, { kind: 'gem' | 'lasting' }>): string {
+  return d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? skillText(d.name, d.player) : d.kind === 'item' ? item(d.name).text : [
     cardText(d.kind === 'unit' ? d.unit.card : d.name, cardStats(d).shiny),
     CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0, cardStats(d).shiny ? 2 : 1) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
@@ -885,7 +898,6 @@ function notesFor(d: Detail) {
     cardStats(d).shiny ? 'Shiny' : '',
     d.kind === 'unit' && d.boxed ? 'Boxed' : '',
   ].join('. ');
-  return keywordNotes(text, `+${1 + p.gemBonus[0]}/+${1 + p.gemBonus[1]}`);
 }
 
 const EDGE = 6, GAP = 12;
@@ -897,7 +909,12 @@ function moveTo(el: HTMLElement, x: number, y: number) {
 
 function openPop(el: HTMLElement, pinned: boolean) {
   const info = infos.get(el)!;
-  const boxes = notesFor(info.detail).map(n => h('div', { class: 'kw-note' }, h('b', {}, edgeIcon(n.name), n.name), h('div', {}, n.text)));
+  const { keywords, refs } = notesFor(info.detail);
+  const boxes = [
+    ...keywords.map(n => h('div', { class: 'kw-note' }, h('b', {}, edgeIcon(n.name), n.name), h('div', {}, n.text))),
+    // The cards it names, small, after the keywords.
+    ...refs.map(r => h('div', { class: 'ref-note' }, fullCard(r.kind === 'card' ? { kind: 'card', name: r.name } : { kind: 'item', name: r.name }))),
+  ];
   if (info.kwOnly && !boxes.length) return closePop();
   pop = { key: el.dataset.key!, pinned };
   popEl.className = `open ${pinned ? 'pinned' : ''}`;
