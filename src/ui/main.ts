@@ -551,7 +551,7 @@ function showDex(on: boolean) {
   render();
 }
 
-/** Every card in this game's rotation, by tier: Pokémon first, then items. */
+/** Every card in this game's rotation, by badge: Pokémon first, then items. */
 function dexPanel() {
   const t = ui.dexType, tier = ui.dexTier;
   const inPlay = (type: PType) => g().rotation.includes(type) || NEUTRAL_TYPES.includes(type);
@@ -566,14 +566,14 @@ function dexPanel() {
       ...pokemon.filter(c => c.badge === n).map(c => dexCard(c.name)),
       ...items.filter(i => i.badge === n).map(i => itemCard(i.name, `dex-item-${i.name}`, '', {}, undefined, true)),
     ];
-    return cards.length ? h('section', {}, h('h4', {}, `Tier ${n}`), h('div', { class: 'row' }, cards)) : null;
+    return cards.length ? h('section', {}, h('h4', {}, `Badge ${n}`), h('div', { class: 'row' }, cards)) : null;
   }).filter(Boolean);
   lazyArt = false;
 
   return h('div', { class: 'dex' }, plannerPanel(),
     h('div', { class: 'dex-filters' },
       h('div', { role: 'group', 'aria-label': 'Type' }, ['All', ...DEX_TYPES, 'Items'].map(x => filter(x, t === x, () => { ui.dexType = x; }))),
-      h('div', { role: 'group', 'aria-label': 'Tier' }, [0, 1, 2, 3, 4, 5, 6].map(n => filter(n ? `Tier ${n}` : 'All tiers', tier === n, () => { ui.dexTier = n; })))),
+      h('div', { role: 'group', 'aria-label': 'Badge' }, [0, 1, 2, 3, 4, 5, 6].map(n => filter(n ? `Badge ${n}` : 'All badges', tier === n, () => { ui.dexTier = n; })))),
     h('div', { class: 'dex-list', onscroll: (e: Event) => { ui.dexScroll = (e.target as HTMLElement).scrollTop; if (pop?.pinned) closePop(); } },
       sections.length ? sections : h('p', { class: 'muted' }, 'No cards match these filters.')),
     planDialog());
