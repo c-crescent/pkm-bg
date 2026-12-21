@@ -15,32 +15,27 @@ Battlegrounds has 28 Tier 7 minions (13 current, 15 legacy), with at least one f
 
 **Stats:** the game's Badge 6 averages 6.4/6.4, close to Battlegrounds' Tier 6 (6.0/6.6), so Tier 7 stats carry over as they are (about 10/10 to 15/30).
 
-## Proposed cards
+## Cards
 
-Each type copies its tribe's Tier 7 card, current pool first. The Pokémon column follows the user's choice (see "Are there enough Mythicals?" below): a free Mythical where one has the type, a Mart Mythical moved up where none does, and a Legendary for Flying and Dragon. A moved-up Pokémon loses its Mart text and takes the Badge 7 effect.
+Each type copies one of its tribe's Tier 7 cards. **The user chose the originals (2026-12-21)** for every type but Water and Dark, which are still proposals. **A type added later gets its Badge 7 original when it's added** (user, 2026-12-21). The Pokémon column follows the user's choice (see "Are there enough Mythicals?" below): a free Mythical where one has the type, a Mart Mythical moved up where none does, and a Legendary for Flying and Dragon. A moved-up Pokémon loses its Mart text and takes the Badge 7 effect.
 
 | Type | Tribe | Battlegrounds original | Its effect, in the game's terms | Stats | Pokémon |
 |---|---|---|---|---|---|
 | Fire | Demons | Champion of Sargeras | Debut and Aftermath: Mart Pokémon have +12/+12 for the rest of the game. Feeds Incinerate. | 12/12 | Victini |
-| Water | Naga | Sea Witch Zar'jira (legacy) | TM: choose a Pokémon in the Mart and get a copy of it. | 4/5 | Manaphy (Heart Swap) |
-| Grass | Elementals | Stone Age Slab | Activate (₽0): the next Pokémon you buy this turn gets +30/+30, then doubles its stats. | 10/10 | Shaymin (moved up) |
+| Water | Naga | *Proposal:* Sea Witch Zar'jira (legacy), Battlegrounds' only Naga at Tier 7 | TM: choose a Pokémon in the Mart and get a copy of it. | 4/5 | Manaphy (Heart Swap) |
+| Grass | Elementals | Arcane Behemoth (legacy) | Taunt. After you sell a Grass Pokémon, gain its Atk and HP. | 4/8 | Shaymin (moved up) |
 | Fighting | Quilboar | Jailbird Juggernaut | Charge: summon a Golem with this Pokémon's stats, which attacks the target first. | 13/17 | Keldeo |
-| Dark | Undead | Stitched Salvager | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it. | 16/4 | Pecharunt (moved up) |
+| Dark | Undead | *Proposal:* Stitched Salvager | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it. | 16/4 | Pecharunt (moved up) |
 | Flying | Pirates | Captain Sanders | Debut: make a friendly Pokémon of Badge 6 or lower Shiny. | 9/9 | Lugia (Legendary) |
 | Electric | Murlocs | Futurefin | Rest: give this Pokémon's stats to the left-most Pokémon on your bench. | 17/23 | Zeraora (moved up) |
 | Bug | Beasts | Stalwart Kodo | After you summon another Pokémon in combat, give it double this one's maximum stats (3 times per combat). | 15/30 | Genesect (moved up) |
 | Dragon | Dragons | Obsidian Ravager | Charge: deal damage equal to its Atk to the target and a Pokémon next to it. | 11/11 | Rayquaza (Legendary) |
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
 | Steel (0.8) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
-| Psychic (0.9) | Aberrations | Sha of Fear | Whenever you use a Mart item, give your Pokémon +3/+3. Waits on the Deity question. | 10/13 | Mew |
-| Ground (0.10) | None | Designed with Ground | Ground's own mechanics aren't designed yet. | – | Diancie |
+| Psychic (0.9) | Aberrations | Decided when Psychic is added | – | – | Mew |
+| Ground (0.10) | None | Decided when Ground is added | – | – | Diancie |
 
-Alternatives, if a pick doesn't suit its type:
-- **Grass:** Arcane Behemoth (Taunt; after you sell a Grass Pokémon, gain its stats) or Granite Guardian.
-- **Dark:** Devourer of Souls (after a friendly Pokémon faints, gain its Aftermath).
-- **Electric:** Tide Oracle Morgl.
-- **Bug:** Papa Bear (whenever you summon a Bug, give it +8/+8).
-- **Normal:** King Varian (when you sell it, Discover two Badge 6 Pokémon). Moira Bronzebeard (Debuts and Aftermaths trigger twice) would repeat Terapagos.
+Other options for Dark: Devourer of Souls (after a friendly Pokémon faints, gain its Aftermath) or Recurring Nightmare (both legacy).
 
 ## Are there enough Mythicals?
 
@@ -113,9 +108,8 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 ## Questions for the user
 
-1. Are the proposed Battlegrounds originals right for each type, or should any use an alternative?
+1. Which Battlegrounds originals for Water (Sea Witch Zar'jira is the only Naga) and Dark (Stitched Salvager, Devourer of Souls or Recurring Nightmare)?
 2. Are the four Mythicals to move up, their Mart replacements, and Lugia and Rayquaza right?
 3. Should Nemona's Copycat be able to offer a Badge 7 copied from the last opponent's field?
-4. Do the three cards whose types aren't built yet (Steel, Psychic, Ground) arrive with their types, or are they drafted now?
 
-**Answered (user, 2026-12-21):** Rock counts as Ground. The way in is a trainer, added later in 0.8. The Pokédex shows Badge 7, but those cards can't be marked in builds.
+**Answered (user, 2026-12-21):** The originals for Fire, Grass, Fighting, Flying, Electric, Bug, Dragon, Normal and Steel are chosen; later types choose theirs when they're added. Rock counts as Ground. The way in is a trainer, added later in 0.8. The Pokédex shows Badge 7, but those cards can't be marked in builds.
