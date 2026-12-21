@@ -234,7 +234,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Victini: 'Debut and Aftermath: Mart Pokémon have +24/+24 for the rest of the game.',
   Manaphy: 'TM: Heart Swap.',
   Shaymin: 'Taunt. After you sell a Grass Pokémon, gain double its Atk and HP.',
-  Keldeo: 'Charge: summon a Golem with double this Pokémon\'s Atk and HP. It attacks the target first.',
+  Keldeo: 'Charge: summon a Pancham with double this Pokémon\'s Atk and HP. It attacks the target first.',
   Pecharunt: 'Prankster: knock out the Pokémon next to it. Aftermath: summon exact copies of them (not of a Pecharunt).',
   Lugia: 'Debut: make two friendly Pokémon of Badge 6 or lower Shiny.',
   Zeraora: 'Rest: give double this Pokémon\'s Atk and HP to the left-most Pokémon in your hand.',

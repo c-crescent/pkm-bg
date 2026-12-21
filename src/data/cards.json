@@ -4894,7 +4894,7 @@
   ],
   "atk": 13,
   "hp": 17,
-  "text": "Charge: summon a Golem with this Pokémon's Atk and HP. It attacks the target first.",
+  "text": "Charge: summon a Pancham with this Pokémon's Atk and HP. It attacks the target first.",
   "dex": 647,
   "legendary": true,
   "section": "Fighting",
@@ -5107,7 +5107,7 @@
   "lobby": null
  },
  {
-  "name": "Golem",
+  "name": "Pancham",
   "badge": 1,
   "types": [
    "Fighting"
@@ -5115,7 +5115,7 @@
   "atk": 13,
   "hp": 17,
   "text": "",
-  "dex": 76,
+  "dex": 674,
   "legendary": false,
   "section": "Fighting",
   "line": 1092,

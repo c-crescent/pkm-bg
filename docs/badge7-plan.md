@@ -24,7 +24,7 @@ Each type copies one of its tribe's Tier 7 cards. **The user chose every origina
 | Fire | Demons | Champion of Sargeras | Debut and Aftermath: Mart Pokémon have +12/+12 for the rest of the game. Feeds Incinerate. | 12/12 | Victini |
 | Water | Naga | Sea Witch Zar'jira (legacy) | TM: choose a Pokémon in the Mart and get a copy of it. | 4/5 | Manaphy (Heart Swap) |
 | Grass | Elementals | Arcane Behemoth (legacy) | Taunt. After you sell a Grass Pokémon, gain its Atk and HP. | 4/8 | Shaymin (moved up) |
-| Fighting | Quilboar | Jailbird Juggernaut | Charge: summon a Golem with this Pokémon's stats, which attacks the target first. | 13/17 | Keldeo |
+| Fighting | Quilboar | Jailbird Juggernaut | Charge: summon a Pancham with this Pokémon's stats, which attacks the target first. | 13/17 | Keldeo |
 | Dark | Undead | Stitched Salvager | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it. | 16/4 | Pecharunt (moved up) |
 | Flying | Pirates | Captain Sanders | Debut: make a friendly Pokémon of Badge 6 or lower Shiny. | 9/9 | Lugia (Legendary) |
 | Electric | Murlocs | Futurefin | Rest: give this Pokémon's stats to the left-most Pokémon on your bench. | 17/23 | Zeraora (moved up) |

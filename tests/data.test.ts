@@ -63,7 +63,7 @@ describe('stats', () => {
     }
   });
   it('has 14 tokens, none of them in the Mart', () => {
-    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Appletun', 'Applin', 'Combee', 'Dipplin', 'Flapple', 'Golem', 'Greavard', 'Hydrapple', 'Kricketot', 'Mienfoo', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
+    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Appletun', 'Applin', 'Combee', 'Dipplin', 'Flapple', 'Greavard', 'Hydrapple', 'Kricketot', 'Mienfoo', 'Pancham', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
     expect(SHOP_CARDS.length).toBe(212);
   });
   it('marks every TM, Training and triggered card as one', () => {

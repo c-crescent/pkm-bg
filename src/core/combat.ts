@@ -524,7 +524,7 @@ export class Combat {
   /** One attack: the target is picked, then Charge, damage both ways, Spread, deaths, Moxie. */
   hit(att: CUnit, forced?: CUnit) {
     if (att.dead || att.hp <= 0) return;
-    // A forced target (Keldeo's Golem) that has fainted means no attack.
+    // A forced target (Keldeo's Pancham) that has fainted means no attack.
     const def = forced ? (forced.dead || forced.hp <= 0 ? undefined : forced) : this.pickTarget(att.side);
     if (!def) return;
     att.target = def;

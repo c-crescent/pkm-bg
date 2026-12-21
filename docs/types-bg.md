@@ -561,7 +561,7 @@ How they work:
 | 7 | Victini | 12/12 | Debut and Aftermath: Mart Pokémon have +12/+12 for the rest of the game. | Champion of Sargeras (T7) |
 | 7 | Manaphy | 4/5 | TM: Heart Swap. | Sea Witch Zar'jira (T7, legacy) |
 | 7 | Shaymin | 4/8 | Taunt. After you sell a Grass Pokémon, gain its Atk and HP. | Arcane Behemoth (T7, legacy) |
-| 7 | Keldeo | 13/17 | Charge: summon a Golem with this Pokémon's Atk and HP. It attacks the target first. | Jailbird Juggernaut (T7) |
+| 7 | Keldeo | 13/17 | Charge: summon a Pancham with this Pokémon's Atk and HP. It attacks the target first. | Jailbird Juggernaut (T7) |
 | 7 | Pecharunt | 16/4 | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it (not of a Pecharunt). | Stitched Salvager (T7) |
 | 7 | Lugia | 9/9 | Debut: make a friendly Pokémon of Badge 6 or lower Shiny. | Captain Sanders (T7) |
 | 7 | Zeraora | 17/23 | Rest: give this Pokémon's Atk and HP to the left-most Pokémon in your hand. | Futurefin (T7) |
@@ -576,15 +576,15 @@ How they work:
 
 **Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
 
-**Token:** the **Golem** Keldeo summons is a Fighting token, never in the Mart. Its stats are set by Keldeo's.
+**Token:** the **Pancham** Keldeo summons is a plain Fighting token, as Mienfoo is (user, 2026-12-21; Battlegrounds calls it a Golem), never in the Mart. Its stats are set by Keldeo's.
 
 **Rules** (user, 2026-12-21, and the engine's readings):
 1. **No pool copies.** A copy of a Badge 7 card is made fresh: it takes no card from the pool, and selling it returns none. Nemona's Copycat offers them too.
-2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Golem double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice.
+2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Pancham double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice.
 3. **Rare Candy** and Serena's Upgrades, People! don't work on a Badge 7 Pokémon (they would make it Badge 6). Shiny Charm stays at Badge 4 or lower.
 4. **Lugia** picks a friendly Pokémon of Badge 6 or lower that isn't Shiny yet, so never a Badge 7. With none, nothing happens.
 5. **Heart Swap** is used on a Mart Pokémon only. The copy is the card as printed, from the pool if it has one. It does nothing on a Manaphy.
-6. **Keldeo's Golem** attacks the target Keldeo picked, before Keldeo does. If that target has already fainted, the Golem doesn't attack.
+6. **Keldeo's Pancham** attacks the target Keldeo picked, before Keldeo does. If that target has already fainted, the Pancham doesn't attack.
 7. **Pecharunt** knocks out the Pokémon to its left whatever protects it (Stalwart, Sturdy still brings it back), and its Aftermath triggers. The copy is exact: the stats and keywords it had then.
 8. **Genesect** counts summons in combat only, the Pokémon summoned from the hand too, and not itself. "Maximum" is its Atk and its full HP.
 9. **Magearna** gains the merged card's Atk, HP and keywords, not its Gems. A card merged onto Magearna itself doesn't count.
