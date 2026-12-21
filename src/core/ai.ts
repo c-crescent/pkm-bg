@@ -265,6 +265,32 @@ function makeRoom(g: Game, p: Player) {
   if (s && p.turn[`aiCycled${s.uid}`] && g.sell(p.id, s.uid).ok) resolvePending(g, p);
 }
 
+/** Komala (Tortollan Blue Shell) sells for ₽5 (₽10 Shiny) after a lost combat. */
+const lostLast = (p: Player) => p.fights[p.fights.length - 1]?.result === 'lost';
+/**
+ * After a lost combat, Komala is recycled for ₽: every Komala on the field is sold, one in the hand is played and sold
+ * (through the cycle slot on a full field), and one in the Mart is bought when it costs less than it sells for.
+ * One step a call; true when it did something.
+ */
+function recycleKomala(g: Game, p: Player): boolean {
+  if (!lostLast(p)) return false;
+  const k = p.board.find(u => u.card === 'Komala');
+  if (k) {
+    if (!g.sell(p.id, k.uid).ok) return false;
+    resolvePending(g, p);
+    return true;
+  }
+  const hi = p.hand.findIndex(h => h.kind === 'unit' && !h.boxed && h.unit.card === 'Komala');
+  if (hi >= 0) {
+    const u = (p.hand[hi] as Extract<HandCard, { kind: 'unit' }>).unit;
+    if (p.board.length < RULES.boardSize) return g.play(p.id, hi, playArgsFor(g, p, u)).ok;
+    return slotFree(g, p, u) && playInSlot(g, p, u);
+  }
+  if (p.hand.length >= RULES.handSize) return false;
+  const mi = p.shop.findIndex(s => s?.card === 'Komala' && !g.buysWithRecoil(s) && g.buyCost(p, s) <= p.gold && g.buyCost(p, s) < g.sellGold(p, s));
+  return mi >= 0 && g.buy(p.id, mi).ok;
+}
+
 /** Elesa's counter is one sale short: the next sale gives a random Electric Pokémon (and needs room in the hand for it). */
 const highwayDue = (g: Game, p: Player) => p.skill === 'Elesa' && g.highway(p) === RULES.highwaySells - 1 && p.hand.length < RULES.handSize;
 
@@ -383,7 +409,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (lean && ((top.build.id === 'suicune' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
   if (name === 'Swablu') v += 3; // It sells for what it cost.
-  if (name === 'Komala' && p.fights[p.fights.length - 1]?.result === 'lost') v += 5;
+  if (name === 'Komala' && lostLast(p)) v += 5;
   v += electricCycleValue(g, p, name, v);
   if (!v) return 0;
   return v + (p.skill === 'Lusamine' ? 2 : 1);
@@ -983,6 +1009,7 @@ export function aiTurn(g: Game, p: Player) {
   for (let guard = 0; guard < 60; guard++) {
     playHand(g, p);
     if (!p.alive) return;
+    if (recycleKomala(g, p)) continue;
     // Level up on the curve, or when it is free; on turns 3–7, trial turns decide instead (once a turn).
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
     const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost;

@@ -8,6 +8,7 @@
 ### Changed
 - Muddy Water and Jungle Healing are no longer explained as keywords: their item cards show instead.
 - Briar's Educated Guess choices show her skill portrait instead of her name.
+- After a lost combat, the bots sell their Komala for ₽5 (₽10 Shiny), and buy one from the Mart to sell it at a profit.
 
 ## 0.7.0 (2026-12-21)
 

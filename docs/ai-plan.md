@@ -363,6 +363,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 - `slotUnit`: the Pokémon in the slot, tracked as `counters.aiCycle` (the one played there last), else the weakest of the 7.
 - `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Terapagos), Maractus on Grass, Deerling for Bucks, Water for Suicune and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
 - `playHand` cycles after the ordinary plays: the best cycle card, else a dead card past the 2 best spares (`SPARE_HAND`).
+- `recycleKomala` (user, 2026-12-21): after a lost combat, every Komala is sold for ₽5 (₽10 Shiny), one in the hand is played and sold (through the slot on a full field), and one in the Mart is bought when it costs less than it sells for. It runs before each buy in `aiTurn`. Not measured with `ai-duel` yet.
 - `fillSlot` at the end of the turn, then the hand is played once more for what a Debut gave.
 - **Not built:** buying cycle cards from the Mart for the slot. It measured worse (seeds 1–100: 3.59 against 3.47 without it).
 - Counters (step 4b) are part of `unitScore`, so a Zangoose against big Pokémon is the spare that fills the slot.

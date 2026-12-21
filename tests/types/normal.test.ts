@@ -1,5 +1,6 @@
 /** Normal (docs/types-bg.md, Normal): its cards, Komala's sale and Chatot's Training. */
 import { describe, expect, it } from 'vitest';
+import { aiTurn } from '../../src/core/ai';
 import { Combat } from '../../src/core/combat';
 import { ITEMS, RULES, SHOP_CARDS } from '../../src/core/data';
 import { teaPicks } from '../../src/core/effects';
@@ -98,6 +99,50 @@ describe('Komala', () => {
     const gold = p.gold;
     g.sell(0, k.uid);
     expect(p.gold - gold).toBe(5);
+  });
+  describe('the AI recycles it for ₽ after a lost combat', () => {
+    const FIELD = ['Charmander', 'Froakie', 'Bulbasaur', 'Machop', 'Houndour', 'Totodile', 'Litleo'];
+    const bot = (field: number, result: 'won' | 'lost') => {
+      const { g, p } = newGame(1);
+      p.human = false;
+      g.turn = 6;
+      for (const c of FIELD.slice(0, field)) put(g, p, c);
+      p.fights.push({ turn: 5, opponent: 'X', result, damage: 3 });
+      p.gold = 0;
+      p.shop = [];
+      p.itemShop = [];
+      return { g, p };
+    };
+    const held = (p: Player) => [...p.board, ...p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []))].filter(u => u.card === 'Komala').length;
+
+    it('sells every Komala on the field, Shiny included', () => {
+      const { g, p } = bot(3, 'lost');
+      put(g, p, 'Komala'); put(g, p, 'Komala', { shiny: true });
+      aiTurn(g, p);
+      expect(held(p)).toBe(0);
+    });
+    it('keeps it after a win', () => {
+      const { g, p } = bot(3, 'won');
+      put(g, p, 'Komala');
+      aiTurn(g, p);
+      expect(held(p)).toBe(1);
+    });
+    it('plays one from the hand and sells it, through the cycle slot on a full field', () => {
+      const { g, p } = bot(7, 'lost');
+      give(g, p, 'Komala');
+      aiTurn(g, p);
+      expect(held(p)).toBe(0);
+    });
+    it('buys one from the Mart for ₽3 and sells it for ₽5', () => {
+      const { g, p } = bot(3, 'lost');
+      setShop(p, 'Komala');
+      p.gold = 3;
+      const pool = g.pool.Komala;
+      aiTurn(g, p);
+      expect(p.shop[0]?.card).not.toBe('Komala');
+      expect(held(p)).toBe(0);
+      expect(g.pool.Komala).toBe(pool + 1); // The Mart's copy was bought, and the sale put it back in the pool.
+    });
   });
   it('a Shiny one sells for ₽10', () => {
     const { g, p } = newGame(1);
