@@ -76,9 +76,9 @@ Each skill is its hero power, adapted to the game (user, 2026-12-21). Armor is t
 | Trainer | Skill | Kind | Cost | Armor | Text | Battlegrounds |
 |---|---|---|---|---|---|---|
 | Iris (Dragon) | Fighting Spirit | active | ₽1 | 10 | Opens at Badge 4: Discover a Dragon (at your badge or lower). | Alexstrasza, Queen of Dragons. Worded like Bea's *Crossroads* |
-| Clair (Dragon) | Rising Current | passive | 0 | 17 | Whenever the Mart is refreshed, it offers an extra Dragon. | Ysera, Dream Portal |
-| Lyra (neutral) | How It's Done | active | ₽0 | 12 | Once per game, summon an exact copy of a friendly Pokémon. | Zerek, Master Cloner, Cloning Gallery |
-| Serena (neutral) | Upgrades, People! | active | ₽1 | 16 | Choose a Pokémon in the Mart, then choose a Pokémon of a higher badge to replace it. | Galakrond, Galakrond's Greed |
+| Clair (Dragon) | Rising Current | passive | 0 | 17 | Whenever the Mart is refreshed, the free refresh at the start of your turn included, it offers an extra Dragon. | Ysera, Dream Portal |
+| Lyra (neutral) | How It's Done | active | ₽0 | 12 | Once per game, summon an exact copy of a friendly Pokémon (a Shiny's copy is Shiny). | Zerek, Master Cloner, Cloning Gallery |
+| Serena (neutral) | Upgrades, People! | active | ₽1 | 16 | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it, even above your badge. | Galakrond, Galakrond's Greed |
 | Drasna (neutral) | At That Age | active | ₽0 | 10 | Opens on turn 3: trigger a friendly Pokémon's Debut. | Shudderwock, Snicker-snack |
 
 ## Rules (user, 2026-12-21)
