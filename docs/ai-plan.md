@@ -205,8 +205,8 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
 
 **Swarm** (`swarm`)
-- **Core:** Golisopod, alone (user, 2026-12-22). Before, Heracross filled its slot too, and a token maker was a second one, so a Badge 1 Vespiquen made it look half built.
-- **Helpers:** Heracross, the token makers (Beedrill, Vespiquen, Kakuna, Centiskorch), Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
+- **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna, Centiskorch, Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
+- **Helpers:** Heracross, the summoners, Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
 
 **Every Bug board** values Kricketune, Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 

@@ -16,6 +16,8 @@ export interface Build {
   distinct?: boolean;
   /** The AI commits once the first this many slots are filled; the rest stay worth finding. Without it, all of them. */
   commit?: number;
+  /** The first slot leads: the others count for nothing until its card, or a stage of it, is there. */
+  lead?: boolean;
   /** Taken only when this holds (Bucks: at least 3 Deerling early). */
   gate?: (owned: Unit[]) => boolean;
 }
@@ -106,9 +108,9 @@ export const BUILDS: Build[] = [
   // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff, Rabsca's Rellor counts them.
   { id: 'slitherwing', type: 'Bug', core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
     helpers: ['Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
-  // Tokens: Golisopod grows every Bug summoned in combat. The token makers and Heracross help it (user, 2026-12-22).
-  { id: 'swarm', type: 'Bug', core: [['Golisopod']],
-    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
+  // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
+  { id: 'swarm', type: 'Bug', core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Wimpod', 'Rabsca']], lead: true,
+    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Rabsca', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -154,7 +156,10 @@ export function openSlots(b: Build, owned: Unit[]): string[][] {
 export const toCommit = (b: Build): Build => (b.commit ? { ...b, core: b.core.slice(0, b.commit) } : b);
 /** How far each core slot is filled. */
 function slotFills(b: Build, owned: Unit[]): number[] {
-  if (!b.distinct) return b.core.map(s => slotFill(s, owned));
+  if (!b.distinct) {
+    const fills = b.core.map(s => slotFill(s, owned));
+    return b.lead && !fills[0] ? fills.map(() => 0) : fills;
+  }
   const open = openSlots(b, owned), used = new Set<string>();
   // Each open slot takes the line that is furthest along and not taken by another.
   const part = open.map(s => {

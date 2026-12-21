@@ -49,6 +49,18 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(cardScore(g, p, 'Tornadus')).toBeLessThan(open); // Filled now.
   });
 
+  it('counts a summoner toward Swarm only once Golisopod, or its Wimpod, is there', () => {
+    const { g, p } = newGame(1);
+    const at = () => buildStates(p.board).find(s => s.build.id === 'swarm')!;
+    put(g, p, 'Vespiquen');
+    expect(at().progress).toBe(0);
+    put(g, p, 'Wimpod');
+    expect(at().progress).toBeGreaterThan(0.5);
+    expect(at().done).toBe(false);
+    put(g, p, 'Golisopod');
+    expect(at().done).toBe(true);
+  });
+
   it('takes Bucks only with 3 Deerling', () => {
     const { g, p } = newGame(1);
     put(g, p, 'Deerling (Summer Form)'); put(g, p, 'Deerling (Winter Form)');
