@@ -414,9 +414,13 @@ describe('Summons in the Mart phase', () => {
   it("a Shiny's summons are Shiny, and three of a token evolve", () => {
     const { g, p } = newGame(1, 'Agatha');
     p.badge = 2; p.gold = 5;
-    const s = put(g, p, 'Houndour'); s.shiny = true;
+    const s = put(g, p, 'Kakuna'); s.shiny = true;
     g.knockOut(p, s);
-    expect(p.board.map(u => u.shiny)).toEqual([true, true]);
+    expect(p.board.map(u => [u.card, u.shiny])).toEqual([['Weedle', true]]);
+    p.board = [];
+    const d = put(g, p, 'Houndour'); d.shiny = true;
+    g.knockOut(p, d); // Golden: twice as many plain tokens, not Shiny ones.
+    expect(p.board.map(u => [u.card, u.shiny])).toEqual([['Zubat', false], ['Zubat', false], ['Zubat', false], ['Zubat', false]]);
     p.board = [];
     const h = put(g, p, 'Houndoom');
     expect(g.useSkill(0, h.uid).ok).toBe(true);

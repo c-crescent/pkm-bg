@@ -292,7 +292,7 @@ Stealth. **On Kill** (≈ Overkill) is kept in our own form. Avenge, Magnetic, S
 
 **Timing words for card text:** see the themed names in §6.3a (Send Out, Anticipation, Rest, Prankster, Aftermath, and so on).
 
-A **Shiny** Pokémon's effects are twice as strong: the numbers on its card text are doubled, and so are implicit counts ("a Gem" becomes 2 Gems). Its effects don't trigger twice. Recoil amounts and Training goals are not doubled.
+A **Shiny** Pokémon's effect is what its Battlegrounds original's golden card does. Usually the numbers on its text double, and so do implicit counts ("a Gem" becomes 2 Gems). Where the golden card does something else, so does the Shiny: it can repeat the whole effect, Recoil included (Charizard), get twice as many plain tokens (Houndour), or hit two targets (Shelgon). Training goals, improvements and per-turn limits stay the same. Each Shiny's text is in the game (`src/core/shiny.ts`); `docs/prototype.md` §3 rule 5 has the details.
 
 ### 6.3a Themed names (partly final)
 

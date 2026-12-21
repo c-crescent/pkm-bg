@@ -52,13 +52,14 @@ describe('Water', () => {
     for (let i = 0; i < 3; i++) g.play(0, 0, { target: w.uid });
     expect(w.temp.atk).toBe(2);
   });
-  it('a Shiny Wailord gets a new copy of a TM used on it, twice per turn', () => {
+  it('a Shiny Wailord gets 2 new copies of a TM used on it, once per turn', () => {
     const { g, p } = newGame();
     const w = put(g, p, 'Wailord', { shiny: true });
     p.hand = [{ kind: 'move', from: 'Totodile', m: 1, id: 1 }];
-    for (let i = 0; i < 3; i++) g.play(0, 0, { target: w.uid });
-    expect(p.hand.length).toBe(0);
-    expect(p.turn[`wailord${w.uid}`]).toBe(2);
+    g.play(0, 0, { target: w.uid });
+    expect(p.hand.map(h => h.kind === 'move' && h.from)).toEqual(['Totodile', 'Totodile']);
+    g.play(0, 0, { target: w.uid });
+    expect(p.hand.length).toBe(1);
   });
   it('Echoed Voice improves each time', () => {
     const { g, p } = newGame();

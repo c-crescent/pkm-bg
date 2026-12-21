@@ -63,7 +63,7 @@ All keyword names are final (GDD §6.3a). Strike is now **Charge**, Sweep is now
 
 ## Rule interpretations
 
-Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer skills). The user changed 5 (Shiny is twice as strong, Recoil/goals excluded), 6 (extra time stacks), 11 (Spread uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
+Those in `docs/prototype.md` §3 are approved (28 and 30 were since reworded for the new trainer skills). The user changed 5 (a Shiny does what its golden BG card does; reworded 2026-12-21), 6 (extra time stacks), 11 (Spread uses the target's multiplier) and 23 (Recoil elimination is instant) and accepted the rest. The user may revise any of them after playtesting, so keep each one easy to change.
 
 ## Open decisions (ask the user)
 

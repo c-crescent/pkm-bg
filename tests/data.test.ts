@@ -102,13 +102,13 @@ describe('cards', () => {
       expect(!!CARD_FX[c.name].magnet, c.name).toBe(/Magnet Pull/.test(text));
     }
   });
-  it('has a Shiny text for every card with text, and it changes only where the effect doubles', () => {
+  it('has a Shiny text for every card with text, and it changes only where the golden card does', () => {
     const withText = CARDS.filter(c => c.text).map(c => c.name);
     expect(Object.keys(SHINY_TEXT).sort()).toEqual([...withText].sort());
-    // Keywords only, TM cards (the TM has its own Shiny text), and effects with nothing that doubles.
+    // Keywords only, TM cards (the TM has its own Shiny text), and effects whose golden card reads the same.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
     expect(same).toEqual(['Bagon', 'Bouffalant', 'Combee', 'Dratini', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
-      'Frogadier', 'Gastly', 'Greavard', 'Kartana', 'Golduck', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
+      'Frogadier', 'Gastly', 'Greavard', 'Golduck', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
       'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {

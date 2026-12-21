@@ -1217,10 +1217,10 @@ export class Game {
     } finally {
       this.keepMove = false;
     }
-    // Wailord: once per turn (twice on a Shiny), a TM used on it comes back.
-    if (t?.card === 'Wailord' && (p.turn[`wailord${t.uid}`] ?? 0) < (t.shiny ? 2 : 1)) {
-      p.turn[`wailord${t.uid}`] = (p.turn[`wailord${t.uid}`] ?? 0) + 1;
-      this.addToHand(p, { kind: 'move', from: h.from, m: h.m, lvl: h.lvl, id: this.newId() });
+    // Wailord: once per turn, a TM used on it comes back (2 copies on a Shiny, as golden).
+    if (t?.card === 'Wailord' && !p.turn[`wailord${t.uid}`]) {
+      p.turn[`wailord${t.uid}`] = 1;
+      for (let i = 0; i < (t.shiny ? 2 : 1); i++) this.addToHand(p, { kind: 'move', from: h.from, m: h.m, lvl: h.lvl, id: this.newId() });
     }
     p.turn.moves = (p.turn.moves ?? 0) + 1;
     this.castOn(p, t, times);
@@ -1695,16 +1695,16 @@ export class Game {
   }
 
   /** Incinerates the Mart Pokémon with the most HP, without asking. */
-  incinerateMostHp(p: Player, into: Unit) {
+  incinerateMostHp(p: Player, into: Unit, mult = 1) {
     const i = this.mostHpSlot(p);
-    if (i >= 0) this.incinerate(p, into, i);
+    if (i >= 0) this.incinerate(p, into, i, mult);
   }
 
   /** Incinerates a random Mart Pokémon. */
-  incinerateRandom(p: Player, into: Unit) {
+  incinerateRandom(p: Player, into: Unit, mult = 1) {
     const full = p.shop.map((s, i) => (s ? i : -1)).filter(i => i >= 0);
     const i = this.rng.pick(full);
-    if (i !== undefined) this.incinerate(p, into, i);
+    if (i !== undefined) this.incinerate(p, into, i, mult);
   }
 
   /**
@@ -1771,18 +1771,19 @@ export class Game {
   }
 
   /** Asks for a shop Pokémon to incinerate. `null` takes the one with the most stats. */
-  askIncinerate(p: Player, into: Unit) {
+  askIncinerate(p: Player, into: Unit, mult = 1) {
     if (!p.shop.some(Boolean)) return;
-    p.pending.push({ kind: 'incinerate', title: `${into.card}: choose a Pokémon in the Mart to Incinerate.`, uid: into.uid, resolve: i => this.incinerate(p, into, i) });
+    p.pending.push({ kind: 'incinerate', title: `${into.card}: choose a Pokémon in the Mart to Incinerate.`, uid: into.uid, resolve: i => this.incinerate(p, into, i, mult) });
   }
 
-  private incinerate(p: Player, into: Unit, slot: number | null) {
+  /** `mult`: a Shiny Incinerates for double the stats (golden Consume). */
+  private incinerate(p: Player, into: Unit, slot: number | null, mult = 1) {
     const stat = (s: ShopSlot) => { const c = card(s.card); return [c.atk + s.atk, c.hp + s.hp] as [number, number]; };
     const total = (s: ShopSlot | null) => (s ? stat(s)[0] + stat(s)[1] : -1);
     const i = slot !== null && p.shop[slot] ? slot : p.shop.reduce((best, s, j) => (total(s) > total(p.shop[best]) ? j : best), 0);
     const s = p.shop[i];
     if (!s || !p.board.includes(into)) return;
-    const [a, h] = stat(s);
+    const [a, h] = stat(s).map(x => x * mult);
     this.onIncinerate?.(p, s, into);
     p.shop[i] = null;
     this.pool[s.card]++;
@@ -2418,7 +2419,7 @@ export class Game {
       },
       limit: (key, max) => { const k = `${key}${self.uid}`, n = p.turn[k] ?? 0; if (n >= max) return false; p.turn[k] = n + 1; return true; },
       recoil: n => g.recoil(p, n),
-      incinerate: (into, how = 'ask') => (how === 'mostHp' ? g.incinerateMostHp(p, into as Unit) : how === 'random' ? g.incinerateRandom(p, into as Unit) : g.askIncinerate(p, into as Unit)),
+      incinerate: (into, how = 'ask', mult = 1) => (how === 'mostHp' ? g.incinerateMostHp(p, into as Unit, mult) : how === 'random' ? g.incinerateRandom(p, into as Unit, mult) : g.askIncinerate(p, into as Unit, mult)),
       knockOut: u => { if (u) g.knockOut(p, u as Unit); },
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
       choose: g.asker(p, self.card, self.uid),

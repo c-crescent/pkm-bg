@@ -69,7 +69,7 @@ export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; na
 export interface Ctx {
   mode: 'recruit' | 'combat';
   self: FxUnit;
-  /** 2 on a Shiny (doubled text numbers), else 1. */
+  /** 2 on a Shiny, else 1. A Shiny does what its golden BG card does: usually doubled numbers, sometimes `times(c.m, …)` (src/core/shiny.ts). */
   m: number;
   rng: Rng;
   friends(f?: (u: FxUnit) => boolean): FxUnit[];
@@ -124,7 +124,8 @@ export interface Ctx {
   limit(key: string, max: number): boolean;
   recoil(n: number): void;
   /** `into` Incinerates a Mart Pokémon: the player picks one (`ask`), the one with the most HP, or a random one. */
-  incinerate(into: FxUnit, how?: 'ask' | 'mostHp' | 'random'): void;
+  /** `mult` multiplies the stats gained (a Shiny's double, as golden Consume). */
+  incinerate(into: FxUnit, how?: 'ask' | 'mostHp' | 'random', mult?: number): void;
   /** Recruit: knocks out a friendly Pokémon for good. Its Aftermath triggers. */
   knockOut(u: FxUnit | undefined): void;
   discover(kind: 'pokemon' | 'item', filter: Filter, title: string, then?: (name: string) => void): void;
@@ -338,7 +339,7 @@ const baller = (atk: number, hp: number): CardFx => ({
   runaway: c => {
     const b = c.counter('ballers');
     c.buff(c.friends(), atk ? (atk + b) * c.m : 0, hp ? (hp + b) * c.m : 0);
-    c.counter('ballers', c.m);
+    c.counter('ballers', 1); // A Shiny doubles the buff, but improves the future ones once (golden).
   },
   now: (counter, _prog, m) => {
     const b = counter('ballers'), a = (atk + b) * m, h = (hp + b) * m;
@@ -351,7 +352,7 @@ const castDeepBlues = (c: Ctx, u: FxUnit | undefined, n: number) => {
   if (!u) return;
   const k = deepBlues(c.counter) * n;
   c.tempBuff(u, k, k);
-  c.counter('deepBlues', n);
+  c.counter('deepBlues', 1); // A Shiny's doubles the buff, but improves the future ones once (golden).
 };
 /** Uses a TM from a Pokémon on `t` (or with no target), the extra times Kyogre adds in combat included. */
 export function useMoveFx(c: Ctx, from: string, t: FxUnit | undefined, n: number, lvl = 0) {
@@ -418,33 +419,33 @@ export const CARD_FX: Record<string, CardFx> = {
   Dunsparce: { retaliateN: 3, retaliate: c => c.itemBonus(2 * c.m, c.m) },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────
-  Charmander: { on: { play: onPlay(['Fire'], c => { c.recoil(1); c.buff(c.self, 2 * c.m, 2 * c.m); }) } },
-  Litleo: { debut: c => times(c.m, () => c.incinerate(c.self, 'random')) },
+  Charmander: { on: { play: onPlay(['Fire'], c => times(c.m, () => { c.recoil(1); c.buff(c.self, 2, 2); })) } },
+  Litleo: { debut: c => c.incinerate(c.self, 'random', c.m) },
   Vulpix: { negates: true, on: { recoil: gain(0, 2) } },
   Numel: {
     target: (c, u) => c.is(u, 'Fire') && u.uid !== c.self.uid,
-    debut: c => { const u = c.target(x => c.is(x, 'Fire') && x.uid !== c.self.uid); if (u) times(c.m, () => c.incinerate(u, 'random')); },
+    debut: c => { const u = c.target(x => c.is(x, 'Fire') && x.uid !== c.self.uid); if (u) c.incinerate(u, 'random', c.m); },
   },
   Darumaka: { kw: ['resilient'] },
   Charmeleon: { recoilRerolls: 2 },
   Darmanitan: { on: { dealt: (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Fire')) c.buffPerm(c.self, 2 * c.m, 2 * c.m); } } },
   Camerupt: { on: { recoil: gain(2, 2) } },
-  Heatmor: { rest: c => times(c.m, () => c.incinerate(c.self, 'random')) },
+  Heatmor: { rest: c => c.incinerate(c.self, 'random', c.m) },
   Ninetales: { negates: true, on: { recoil: c => c.buffShop(null, c.m, c.m) } },
   Pyroar: { kw: ['taunt'], aftermath: getItem('Honey') },
   Torkoal: { debut: c => times(c.m, () => c.discover('pokemon', { types: ['Fire'], not: [c.self.card] }, 'Torkoal: Discover a Fire Pokémon', n => c.recoil(badgeOf(n)))) },
-  Scovillain: { rest: c => times(c.m, () => c.incinerate(c.self, 'mostHp')) },
+  Scovillain: { rest: c => c.incinerate(c.self, 'mostHp', c.m) },
   Blacephalon: {
     kw: ['taunt'],
-    aftermath: c => c.hurt([...c.others(u => !c.is(u, 'Fire')), ...c.enemies()], 2 * c.m),
+    aftermath: c => times(c.m, () => c.hurt([...c.others(u => !c.is(u, 'Fire')), ...c.enemies()], 2)),
   },
-  Charizard: { on: { itemUsed: c => { c.recoil(1); c.buff(ours(c, 'Fire'), c.m, c.m); } } },
-  Larvesta: { kw: ['taunt'], on: { play: onPlay(['Fire'], c => times(c.m, () => c.incinerate(c.self, 'random'))) } },
+  Charizard: { on: { itemUsed: c => times(c.m, () => { c.recoil(1); c.buff(ours(c, 'Fire'), 1, 1); }) } },
+  Larvesta: { kw: ['taunt'], on: { play: onPlay(['Fire'], c => c.incinerate(c.self, 'random', c.m)) } },
   'Oricorio (Baile Style)': { onSelf: true, on: { cast: c => c.martBuff(c.m, 2 * c.m) } },
   Volcanion: { engine: 'Game.buy takes Recoil instead of ₽ for it.' },
   // Everyone but the one that dealt the damage, so Volcarona too when it was another.
   Volcarona: { on: { dealt: (c, ev) => { if (c.is(ev.unit, 'Fire')) c.buff(c.friends(u => u.uid !== ev.unit.uid), 2 * c.m, c.m); } } },
-  'Ho-Oh': { on: { itemUsed: c => times(c.m, () => { const u = c.random(rest(c, 'Fire')); if (u) c.incinerate(u, 'random'); }) } },
+  'Ho-Oh': { on: { itemUsed: c => { const u = c.random(rest(c, 'Fire')); if (u) c.incinerate(u, 'random', c.m); } } },
   Reshiram: { rest: c => c.itemBonus(c.m, c.m) },
 
   // ───────────── Water: TMs, and the count of what you used ─────────────
@@ -463,7 +464,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Frogadier: {
     move: {
       name: 'Echoed Voice', aimed: true,
-      text: (counter, _l, n) => `Give a Pokémon +${deepBlues(counter) * n}/+${deepBlues(counter) * n} until your next turn. Improve your future Echoed Voices${n > 1 ? ' twice' : ''}.`,
+      text: (counter, _l, n) => `Give a Pokémon +${deepBlues(counter) * n}/+${deepBlues(counter) * n} until your next turn. Improve your future Echoed Voices.`,
       apply: (c, t, n) => castDeepBlues(c, t, n),
     },
     now: counter => `Echoed Voice now gives +${deepBlues(counter)}/+${deepBlues(counter)}.`,
@@ -482,7 +483,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Psyduck: { move: unaimed('Make It Rain', n => `Gain ₽${n}.`, (c, _t, n) => c.goldNow(n)) },
   Feraligatr: { on: { cast: (c, ev) => c.buff(ev.target, 2 * c.m, 2 * c.m) } },
-  Wailord: { engine: 'Once per turn (twice on a Shiny), a TM used on it comes back to your hand (Game.useMove).' },
+  Wailord: { engine: 'Once per turn, a TM used on it comes back to your hand, 2 copies on a Shiny (Game.useMove).' },
   Delibird: { move: unaimed('Bestow', n => (n > 1 ? 'Get 2 random Mart items that give stats.' : 'Get a random Mart item that gives stats.'), (c, _t, n) => c.randomItem(n, true)) },
   Golduck: { move: unaimed('Rain Dance', n => `Your Mart items give an extra +${n}/+${n} for the rest of the game.`, (c, _t, n) => c.itemBonus(n, n)) },
   Alomomola: {
@@ -502,7 +503,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Wishiwashi: { aftermath: c => { const k = tide(c.counter) * c.m; c.buff(rest(c, 'Water'), 2 * k, k); }, now: tideNow(2, 1) },
   Kyogre: { extra: 'combatUse' },
   Greninja: {
-    on: { attack: (c, ev) => { if (c.is(ev.unit, 'Water') && c.limit('greninja', 3 * c.m)) useMoveFx(c, 'Frogadier', ev.unit, 1); } },
+    on: { attack: (c, ev) => { if (c.is(ev.unit, 'Water') && c.limit('greninja', 3)) times(c.m, () => useMoveFx(c, 'Frogadier', ev.unit, c.m)); } }, // A Shiny: 2 Shiny Echoed Voices (golden +4/+6 twice).
     now: counter => `Echoed Voice now gives +${deepBlues(counter)}/+${deepBlues(counter)}.`,
   },
   'Tapu Fini': { debut: c => muddyWater(c), aftermath: c => muddyWater(c), strike: c => muddyWater(c) },
@@ -520,7 +521,7 @@ export const CARD_FX: Record<string, CardFx> = {
     rest: c => { if (c.progress(c.self, 'turns', 1) % 2 === 0) times(c.m, () => c.randomPokemon('Grass')); },
     now: (_c, prog) => `${2 - (prog('turns') % 2)} turn${prog('turns') % 2 ? '' : 's'} left!`,
   },
-  Kartana: { moxie: c => { const { n, near } = c.excess(); if (n > 0) c.hurt(c.random(near), n); } },
+  Kartana: { moxie: c => { const { n, near } = c.excess(); if (n > 0) c.hurt(c.m > 1 ? near : c.random(near), n); } }, // A Shiny hits both neighbours (golden).
   Sawsbuck: baller(2, 2),
   Tropius: {
     activateCost: 1,
@@ -563,7 +564,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Riolu: { debut: c => c.gems(2 * c.m) },
   Machoke: { strike: c => c.gems(c.m) },
   Timburr: { debut: gemPower(0, 1) },
-  Mienshao: { aftermath: c => times(2, () => { const u = c.summon('Mienfoo'); if (u) c.useGem(u); }) },
+  Mienshao: { aftermath: c => times(2, () => { const u = c.summon('Mienfoo'); if (u) times(c.m, () => c.useGem(u)); }) },
   Mankey: { chooseOne: c => c.choose('Mankey: choose one', [{ text: `Your Gems give an extra +${c.m}/+${c.m}`, art: { of: 'gem', stats: [c.m, c.m] } }, { text: `Get ${4 * c.m} Gems`, art: { of: 'gem', times: 4 * c.m } }], i => (i ? c.gems(4 * c.m) : c.gemBonus(c.m, c.m))) },
   Croagunk: { aftermath: gemPower(1, 0) },
   Passimian: { rest: getItem('Gem Day') },
@@ -579,7 +580,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Lucario: {
     kw: ['shield'],
-    on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && !ev.fromLucario) times(c.m, () => c.useGem(c.random(c.others()), { fromLucario: true })); } },
+    on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && !ev.fromLucario) { const u = c.random(c.others()); times(c.m, () => c.useGem(u, { fromLucario: true })); } } },
   },
   Throh: { chooseOne: c => c.choose('Throh: choose one', [{ text: c.m > 1 ? `Get ${c.m} random Fighting Pokémon` : 'Get a random Fighting Pokémon', art: { of: 'pokemon', type: 'Fighting', times: c.m } }, { text: `Your maximum ₽ goes up by ${c.m}`, art: { of: 'money', plus: c.m } }], i => (i ? c.maxGold(c.m) : times(c.m, () => c.randomPokemon('Fighting')))) },
   'Iron Hands': { on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && c.mode === 'recruit' && c.limit('ironHands', 1)) c.goldNow(2 * c.m); } } },
@@ -593,14 +594,14 @@ export const CARD_FX: Record<string, CardFx> = {
   Mienfoo: { kw: ['taunt'] },
 
   // ───────────── Dark: Aftermath, tokens, Sturdy, Atk for the rest of the game ─────────────
-  Houndour: { aftermath: c => times(2, () => c.summon('Zubat')) },
+  Houndour: { aftermath: c => times(2 * c.m, () => c.summon('Zubat', { plain: true })) }, // A Shiny: twice as many plain tokens (golden).
   Gastly: { kw: ['taunt', 'revive'] },
   Honedge: { kw: ['revive'], aftermath: c => c.buff(c.random(rest(c, 'Dark')), c.m, 2 * c.m) },
   Murkrow: { debut: lastingDark(1, 0) },
   'Alolan Rattata': { koBuff: [4, 2] },
-  Houndoom: { aftermath: c => times(3, () => c.summon('Zubat')) },
+  Houndoom: { aftermath: c => times(3 * c.m, () => c.summon('Zubat', { plain: true })) },
   Haunter: { aftermath: c => times(c.m, () => c.give(c.random(c.others(u => c.is(u, 'Dark') && !c.has(u, 'revive'))), 'revive')) },
-  Houndstone: { aftermath: c => { c.summon('Greavard'); } },
+  Houndstone: { aftermath: c => times(c.m, () => c.summon('Greavard', { plain: true })) },
   Dhelmise: { kw: ['revive'], magnet: ['Steel', 'Dark'] },
   Doublade: { on: { summonFull: c => { const u = [...c.friends()].sort((a, b) => b.hp - a.hp)[0]; c.buff(u, 12 * c.m, 12 * c.m); } } },
   Spiritomb: {
@@ -614,8 +615,8 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Rotom: { aftermath: c => c.itemBonus(c.m, 0) },
   Absol: { aftermath: c => c.darkBuff((c.mode === 'recruit' ? 6 : 3) * c.m, 0) },
-  Marshadow: { strike: c => times(c.m, () => { const u = c.random(c.enemies()); if (u) c.addCard(plainCopy(u.card)); }) },
-  Aegislash: { retaliateN: 5, retaliate: c => times(c.m, () => { const u = c.summon('Alolan Rattata'); if (u) c.attackNow(u); }) },
+  Marshadow: { strike: c => { const u = c.random(c.enemies()); if (u) times(c.m, () => c.addCard(plainCopy(u.card))); } },
+  Aegislash: { retaliateN: 5, retaliate: c => { const u = c.summon('Alolan Rattata'); if (u) c.attackNow(u); } }, // A Shiny's is one Shiny Rattata (golden).
   Honchkrow: { on: { faint: (c, ev) => { if (c.hasTrigger(ev.unit, 'aftermath')) c.darkBuff(3 * c.m, 0); } } },
   Darkrai: { aftermath: getItem('Spell Tag') },
   Hoopa: { kw: ['revive'], aftermath: c => { c.summon('Alolan Rattata'); } },
@@ -629,7 +630,7 @@ export const CARD_FX: Record<string, CardFx> = {
     },
   },
   Pecharunt: { on: { summonFull: c => c.buffPerm(c.friends(), 3 * c.m, 2 * c.m) } },
-  Yveltal: { strike: c => { const a = c.self.atk * c.m; c.buff(c.rng.sample(c.others(), 4), a, 0); } },
+  Yveltal: { strike: c => times(c.m, () => c.buff(c.rng.sample(c.others(), 4), c.self.atk, 0)) }, // A Shiny: the whole effect twice (golden).
   Zubat: {},
   Greavard: { kw: ['revive'] },
 
@@ -641,7 +642,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Wingull: { gainAtk: 1 },
   Corvisquire: { activateCost: 1, activate: c => c.goldNext(2 * c.m) },
   Cramorant: { kw: ['taunt'], rest: getFeather },
-  Noibat: { on: { itemUsed: c => c.buff(c.friends(), c.m, 0) } },
+  Noibat: { on: { itemUsed: c => times(c.m, () => c.buff(c.friends(), 1, 0)) } }, // A Shiny: +1 Atk twice (golden), so Wingull reacts twice.
   Drifloon: { aftermath: getItem('Pearl') },
   Dodrio: { kw: ['cleave'] },
   Rufflet: { strike: getFeather },
@@ -655,7 +656,7 @@ export const CARD_FX: Record<string, CardFx> = {
     now: (_c, prog) => `${prog('got') % 4} of 4 Flying Pokémon.`,
   },
   Pelipper: {
-    tally: { key: 'spent', goal: 5, count: spent, fire: c => c.buff(ours(c, 'Flying'), 3 * c.m, c.m) },
+    tally: { key: 'spent', goal: 5, count: spent, fire: c => times(c.m, () => c.buff(ours(c, 'Flying'), 3, 1)) },
     now: (_c, prog) => `₽${prog('spent') % 5} of ₽5 spent.`,
   },
   Bombirdier: { debut: getFeather, aftermath: getFeather },
@@ -664,12 +665,12 @@ export const CARD_FX: Record<string, CardFx> = {
     tally: { key: 'gained', goal: 5, count: (_c, ev) => (ev.type === 'gain' ? 1 : 0), fire: c => c.randomItem(c.m) },
     now: (_c, prog) => `Gained ₽ ${prog('gained') % 5} of 5 times.`,
   },
-  Tornadus: { on: { gain: c => c.buff(ours(c, 'Flying'), c.m, c.m) } },
+  Tornadus: { on: { gain: c => times(c.m, () => c.buff(ours(c, 'Flying'), 1, 1)) } },
   Braviary: {
     tally: { key: 'spent', goal: 10, count: spent, fire: getFeather },
     now: (_c, prog) => `₽${prog('spent') % 10} of ₽10 spent.`,
   },
-  Noivern: { on: { itemUsed: c => c.buff(ours(c, 'Flying'), 3 * c.m, 2 * c.m) } },
+  Noivern: { on: { itemUsed: c => times(c.m, () => c.buff(ours(c, 'Flying'), 3, 2)) } },
 
   // ───────────── Electric: the hand, Murlocs, and the Debuts ─────────────
   Elekid: { debut: c => randomKeywords(c, c.self, c.m) },
@@ -712,9 +713,9 @@ export const CARD_FX: Record<string, CardFx> = {
 
   // ───────────── Bug: Aftermath tokens, and buffs for what you summon ─────────────
   Kricketune: { debut: c => { c.summon('Kricketot'); } },
-  Vespiquen: { aftermath: c => times(2, () => c.summon('Combee')) },
+  Vespiquen: { aftermath: c => times(2 * c.m, () => c.summon('Combee', { plain: true })) }, // A Shiny: four plain Combee (golden).
   Nincada: { prankster: c => c.aura(c.m, 0) },
-  Grubbin: { prankster: c => { const near = c.adjacent(c.self); c.hurt(near, 1); c.buff(near, 4 * c.m, 0); } },
+  Grubbin: { prankster: c => times(c.m, () => { const near = c.adjacent(c.self); c.hurt(near, 1); c.buff(near, 4, 0); }) }, // A Shiny: the whole effect twice (golden).
   Kakuna: { aftermath: c => { c.summon('Weedle'); } },
   Shelmet: {
     target: (c, u) => c.is(u, 'Bug') && u.uid !== c.self.uid,
@@ -789,7 +790,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Gabite: { strike: c => c.itemBonus(0, c.m) },
   Shelgon: {
     kw: ['taunt'],
-    prankster: c => { const u = c.random(rest(c, 'Dragon')); if (u) { c.buff(u, 2 * c.m, 2 * c.m); c.give(u, 'shield'); } },
+    prankster: c => { for (const u of c.rng.sample(rest(c, 'Dragon'), c.m)) { c.buff(u, 2, 2); c.give(u, 'shield'); } }, // A Shiny: two other Dragons (golden).
   },
   Druddigon: { activateCost: 2, activate: getChromadrake },
   Dragonair: { kw: ['shield'], keeps: 'near' },

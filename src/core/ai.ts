@@ -574,22 +574,22 @@ export function safeRecoil(p: Player, n: number): boolean {
 }
 /** Recoil taken before this turn's AI moves, for the budget. */
 const recoilAtStart = new WeakMap<Player, number>();
-/** Charizard takes Recoil 1 whenever you use an item. */
-const charizards = (p: Player) => p.board.filter(u => u.card === 'Charizard').length;
+/** Charizard takes Recoil 1 whenever you use an item, twice on a Shiny. */
+const charizards = (p: Player) => p.board.filter(u => u.card === 'Charizard').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
 
 /** The most Recoil that playing this Pokémon can cost: Torkoal's find, plus each Charmander's. */
 function recoilToPlay(p: Player, name: string): number {
   const own = name === 'Torkoal' ? p.badge : 0;
-  return own + (isType(name, 'Fire') ? p.board.filter(u => u.card === 'Charmander').length : 0);
+  return own + (isType(name, 'Fire') ? p.board.filter(u => u.card === 'Charmander').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) : 0);
 }
 
 /** Sturdy brings a Pokémon back from a knock-out outside combat; without it, it's gone for good. */
 const sturdy = (u: Unit) => unitKeywords(u).includes('revive');
-/** How many Pokémon an Aftermath summons. They enter before Sturdy brings the Pokémon back. */
+/** How many Pokémon an Aftermath summons (twice as many for a Shiny Houndour line: golden). They enter before Sturdy brings the Pokémon back. */
 const AFTERMATH_SUMMONS: Record<string, number> = { Houndour: 2, Houndoom: 3, Houndstone: 1, Hoopa: 1, Mienshao: 2 };
 /** Whether it would come back from a knock-out: it has Sturdy, and its own summons leave it room. `joining`: Pokémon about to be played first. */
 const comesBack = (g: Game, p: Player, u: Unit, joining = 0) =>
-  sturdy(u) && p.board.length + joining - 1 + (AFTERMATH_SUMMONS[u.card] ?? 0) * (1 + g.extraTimes(p, 'aftermath')) < RULES.boardSize;
+  sturdy(u) && p.board.length + joining - 1 + (AFTERMATH_SUMMONS[u.card] ?? 0) * (u.shiny && u.card.startsWith('Hound') ? 2 : 1) * (1 + g.extraTimes(p, 'aftermath')) < RULES.boardSize;
 /** Cards whose Debut knocks out a friendly Dark Pokémon. */
 const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
 /** What a knock-out card would hit: only a Sturdy Pokémon, the cheapest one. */

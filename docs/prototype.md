@@ -57,7 +57,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 
 **Shiny**
 
-5. **(decided)** A Shiny's effects are **twice as strong**; nothing triggers twice. Numbers in its text double, and so do implicit counts ("a Gem" → 2 Gems, "give another friendly Pokémon Sturdy" → 2 of them, "Discover" → Discover twice). Recoil amounts and Training goals are **not** doubled. A Shiny "extra time" card counts as 2 extra times. "Attack immediately" stays one attack.
+5. **(decided, changed 2026-12-21)** A Shiny does **what its Battlegrounds original's golden card does** (user), in the game's terms; `src/core/shiny.ts` has every Shiny's text. Most golden cards double their numbers, but where golden says otherwise, so does the Shiny: "…, twice" repeats the whole effect, Recoil included (Charizard, Charmander, Grubbin, Blacephalon's two waves); Consume is one Incinerate for double the stats (Litleo, Ho-Oh); token summoners get twice as many plain tokens (Houndour, Vespiquen) or one Shiny token (Aegislash, Kakuna); "another" becomes two targets (Shelgon, Kartana); improvements, Training goals and per-turn or per-combat limits stay as they are (Deerling, Echoed Voice, Wailord's once per turn, Greninja's 3 per combat). "Attack immediately" stays one attack. Before 2026-12-21 the rule was "twice as strong", which 31 cards didn't follow.
 6. **(decided)** "Extra time" cards **stack**: two Dittos make Aftermath effects trigger 3 times, and so do two Terapagos or Castforms, although their text says "twice".
 
 **Combat**
@@ -92,7 +92,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 
 **Type rework (not reviewed yet)**
 
-31. **Recoil undone** by Vulpix or Ninetales still counts as Recoil taken, so every payoff triggers. Each of them gains, if you have several. A Shiny payer takes the same Recoil for double stats.
+31. **Recoil undone** by Vulpix or Ninetales still counts as Recoil taken, so every payoff triggers. Each of them gains, if you have several. A Shiny payer takes the same Recoil for double stats, unless its golden card repeats the whole effect: a Shiny Charizard or Charmander takes Recoil 1 twice.
 32. **Torkoal** Discovers from the pool at your badge or lower.
 33. **TMs** are lost at the end of your turn, before Rest effects. Stats and keywords from one last until the start of your next turn, so they count in the fight between. Playing a Pokémon gives its TM straight away.
 34. **Items used:** every item from the hand counts once, whatever its type (Mart, TM or Gem), and once more for each time Oranguru or Corviknight repeats it. Presents don't count.
