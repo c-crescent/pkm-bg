@@ -388,6 +388,44 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 **Settled (user, 2026-12-18):** 7 in combat, the slot filled right before the fight; Overflow needs no exception; the slot starts as soon as the field reaches 6.
 
+## Pass 4: finishing builds (started 2026-12-22)
+
+**Asked (user, 2026-12-22):** the bot should assemble full builds more often.
+
+**Before** (`npm run ai-duel -- 100 1 --builds`, 800 new-AI players): 353 (44%) ended committed to a build (2.58 average place) and 447 leaning (4.19). Judged by every core slot, 31.9% held a finished build of 2 or more slots at the end (26.5% with all of it on the field). Strong games also find more pieces, so the gap in place is partly luck.
+
+**Causes found:**
+1. The builds never check the lobby: with no Water, Dark or Bug in it, a lone Ditto leans `wishiwashi`, `aftermath` and `overflow`.
+2. They ignore the pool: a build whose missing piece has no copies left still counts.
+3. The first core piece of a build gets no bonus (Venusaur with no Bulbasaur or Ivysaur).
+4. The last piece is found, then refused: a fresh core card scores about 28–33, while field Pokémon keep growing, so on a full field it loses to the weakest one without a trial fight.
+5. Levelling ignores the build: 16 of 25 builds need a Badge 6 card, but the trial turns compare only this turn's fights.
+6. Hunting needs exactly one missing slot, must be on when the turn starts, and stops below ₽4.
+
+**Steps.** One is kept only if more builds are finished and the average place is no worse, on seeds 1–100 and 101–200.
+- [x] **1. Measure completion** in `ai-duel`: builds finished, the turn, and the slot still missing.
+- [x] **2. Only builds it can reach:** lobby and copies left; credit for the first core piece.
+- [x] **3. Protect the pieces:** a missing core piece replaces the weakest other Pokémon whatever its stats, unless the bot is about to die; pieces on the field aren't sold for filler.
+- [ ] **4. Choose by odds:** rank builds by the chance of finishing them (copies left, badge, ₽, turns left), and let that drive levelling, rerolls and freezing.
+- [ ] **5. Judge by future strength:** trial fights a few turns ahead. The slowest, so only if 2–4 fall short.
+
+**Built (2026-12-22).** `canFinish` and `firstPiece` (step 2); `pieces`, `byLeastKept` and `fillsCore` (step 3).
+- A build counts only while each slot it needs has a card with copies in the pool or a Mart, or 3 copies of the stage before it.
+- A build's first piece is worth up to +8 by how far it gets the build, less the more the AI leans elsewhere.
+- From half way, the best Pokémon for each core slot is a piece: it's the last to be sold, swapped or passed on. A missing piece is bought before a badge or anything else, goes in over the weakest other Pokémon, and is frozen when the AI can't pay for it. At 8 life or less (armor included) a missing piece is no longer forced in; the pieces on the field are still kept.
+
+**Measured** (`ai-duel`, 200 games a run; seeds 1–100 / 101–200):
+
+| | Average place | Enough to commit, at the end | Every slot, builds of 2+ slots | … all on the field |
+|---|---|---|---|---|
+| Before | 3.48 / 3.60 | 44.1% / 42.8% | 31.9% / 27.1% | 26.5% / 22.6% |
+| Step 2 | 3.59 / 3.56 | 49.5% / 51.4% | 35.8% / 35.4% | 29.8% / 30.3% |
+| Steps 2 and 3 | 3.52 / 3.60 | 60.4% / 57.6% | 47.9% / 42.9% | 45.5% / 40.6% |
+
+**Result:** the AI fields a finished build of 2 or more slots nearly twice as often, with no measurable change in its average place. Finishing more builds has not made it stronger yet. `swarm` is finished more often than before (164 players against 103, both seed sets) but places only 3.88 when finished, so it may not be worth forcing. Slots most often still open: Charizard (`selfburn`), Xurkitree or Luxray (`handbuff`), Venusaur (`surge`).
+
+**Open (user):** `selfburn` needs both Charizard and Charmeleon, which are one line. Making Charmeleon a helper would probably finish many more. Left as it is for now.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.

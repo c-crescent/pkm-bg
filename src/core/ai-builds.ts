@@ -167,15 +167,34 @@ function slotFills(b: Build, owned: Unit[]): number[] {
 
 export interface BuildState { build: Build; progress: number; done: boolean }
 
-/** Every build's progress for this player, furthest first. */
-export function buildStates(owned: Unit[]): BuildState[] {
-  return BUILDS.filter(b => !b.gate || b.gate(owned)).map(build => {
-    const fills = slotFills(toCommit(build), owned);
-    return { build, progress: fills.reduce((a, b) => a + b, 0) / fills.length, done: fills.every(f => f === 1) };
-  }).sort((a, b) => Number(b.done) - Number(a.done) || b.progress - a.progress);
+/** One build's progress with these Pokémon. */
+export function buildState(build: Build, owned: Unit[]): BuildState {
+  const fills = slotFills(toCommit(build), owned);
+  return { build, progress: fills.reduce((a, b) => a + b, 0) / fills.length, done: fills.every(f => f === 1) };
+}
+/** Every build's progress for this player, furthest first. `reachable` leaves out the builds that can't be finished. */
+export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true): BuildState[] {
+  return BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned))
+    .sort((a, b) => Number(b.done) - Number(a.done) || b.progress - a.progress);
 }
 
+/**
+ * Whether a build can still be finished: every slot it needs to commit is filled, or has a card left to find.
+ * `left`: the copies of a card still to be had (0 outside this lobby). A card with none left can still come from a triple.
+ */
+export function canFinish(b: Build, owned: Unit[], left: (name: string) => number): boolean {
+  const get = (n: string): boolean => {
+    if (left(n) > 0) return true;
+    const pre = card(n).from;
+    return !!pre && left(pre) + owned.filter(u => u.card === pre).length >= 3;
+  };
+  return openSlots(toCommit(b), owned).every(s => s.some(get));
+}
+
+const coreOf = new Map<string, Set<string>>();
 /** Every card that fills a core slot of this build, earlier stages included. */
 export function coreCards(b: Build): Set<string> {
-  return new Set(b.core.flat().flatMap(n => [n, ...earlier(n)]));
+  let s = coreOf.get(b.id);
+  if (!s) coreOf.set(b.id, s = new Set(b.core.flat().flatMap(n => [n, ...earlier(n)])));
+  return s;
 }

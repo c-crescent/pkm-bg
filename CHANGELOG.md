@@ -21,6 +21,7 @@
   - Two targets for Kartana and Shelgon. Marshadow's two copies are of one enemy, and Lucario's two Gems go on one Pokémon. Mienshao's Shiny Mienfoo get 2 Gems each.
   - Limits and improvements stay the same: Wailord once per turn (for 2 copies), Greninja 3 times per combat (2 Echoed Voices each), and Deerling, Sawsbuck and Echoed Voice improve once.
 - After a lost combat, the bots sell their Komala for ₽5 (₽10 Shiny), and buy one from the Mart to sell it at a profit.
+- The bots finish their builds more often: they only go for builds the lobby and the copies left allow, put a missing core card in over a bigger Pokémon, and don't sell the ones they have for filler.
 
 ## 0.7.0 (2026-12-21)
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier } from '../src/core/ai-builds';
-import { aiTurn, cardScore, nextFoe, planOf, unitScore } from '../src/core/ai';
+import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, isCard } from '../src/core/data';
-import { newGame, put } from './helpers';
+import { DRAGON, OLD_FIVE, newGame, put } from './helpers';
 import type { Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
@@ -28,7 +28,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(planOf(g, p)?.build.id).toBe('blast');
     expect(planOf(g, p)?.done).toBe(false);
     const ref = newGame(1);
-    expect(cardScore(g, p, 'Darmanitan')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Darmanitan') + 10);
+    expect(cardScore(g, p, 'Darmanitan')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Darmanitan') + 8); // Which counts it as a first piece.
     put(g, p, 'Darmanitan');
     expect(planOf(g, p)?.done).toBe(true);
   });
@@ -259,5 +259,67 @@ describe('AI counters and fights', () => {
     aiTurn(g, me);
     expect(fights.some(([a, b]) => a.id === me.wager?.a && b.id === me.wager?.b)).toBe(true);
     expect(me.wager?.pick).toBe(me.wager?.a);
+  });
+});
+
+describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
+  it('leans only toward builds this lobby has', () => {
+    const at = (rotation: typeof OLD_FIVE) => {
+      const { g, p } = newGame(1, 'Cynthia', rotation);
+      put(g, p, 'Ditto');
+      return states(g, p).map(s => s.build.id).sort();
+    };
+    expect(at(OLD_FIVE)).toEqual(['overflow', 'wishiwashi']);
+    expect(at(['Fire', 'Grass', 'Fighting', 'Flying', 'Electric'])).toEqual([]);
+  });
+
+  it('drops a build whose missing piece has no copies left, unless a triple still gives it', () => {
+    const { g, p } = newGame(1);
+    put(g, p, 'Absol');
+    const leans = () => { g.turn++; return states(g, p).some(s => s.build.id === 'attack'); };
+    expect(leans()).toBe(true);
+    for (const q of g.players) q.shop = [];
+    g.pool['Honchkrow'] = 0;
+    expect(leans()).toBe(true); // Three Murkrow.
+    g.pool['Murkrow'] = 2;
+    expect(leans()).toBe(false);
+  });
+
+  it('values the first core piece of a build', () => {
+    const { g, p } = newGame(1, 'Cynthia', DRAGON);
+    const none = newGame(1, 'Cynthia', OLD_FIVE);
+    expect(cardScore(g, p, 'Salamence')).toBe(cardScore(none.g, none.p, 'Salamence') + 8);
+  });
+
+  /** A full field of big Pokémon with half of Attack scaling, and Honchkrow in the Mart. */
+  const grown = () => {
+    const { g, p } = newGame(1, 'Gloria');
+    p.badge = 6; p.hand = []; p.itemShop = []; p.gold = 3;
+    put(g, p, 'Absol');
+    for (let i = 0; i < 6; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
+    p.shop = [{ card: 'Honchkrow', atk: 0, hp: 0, frozen: false, id: 1 }];
+    return { g, p };
+  };
+  it('buys the missing piece and plays it over a much bigger Pokémon, and keeps the pieces it has', () => {
+    const { g, p } = grown();
+    aiTurn(g, p);
+    const field = p.board.map(u => u.card);
+    expect(field).toContain('Honchkrow');
+    expect(field).toContain('Absol');
+    expect(field.length).toBe(7);
+    expect(Math.min(...p.board.filter(u => u.card === 'Regigigas').map(u => u.atk))).toBeGreaterThan(60); // The weakest left.
+  });
+  it('puts the fight first when it is about to die', () => {
+    const { g, p } = grown();
+    p.hp = 4; p.armor = 0;
+    aiTurn(g, p);
+    expect(p.board.filter(u => u.card === 'Regigigas').length).toBe(6);
+  });
+  it('freezes a missing piece it cannot pay for, rather than rerolling it away', () => {
+    const { g, p } = grown();
+    p.gold = 2;
+    aiTurn(g, p);
+    expect(p.shop.some(s => s?.card === 'Honchkrow')).toBe(true);
+    expect(g.isFrozen(p)).toBe(true);
   });
 });

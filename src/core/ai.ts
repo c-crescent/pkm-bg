@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { DEERLING, ECON_ENGINE, TYPE_HELPERS, buildStates, coreCards, earlier, openSlots, toCommit, type BuildState } from './ai-builds';
+import { DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, openSlots, toCommit, type BuildState } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -30,16 +30,30 @@ function textValue(name: string): number {
 /** Everything the player owns: field and hand, Boxed ones included. */
 const ownedUnits = (g: Game, p: Player) => [...p.board, ...g.handUnits(p)];
 
-/** The builds the AI could reach, furthest first (docs/ai-plan.md, step 2). Cached for the turn's current holdings. */
-const planCache = new WeakMap<Player, { key: string; states: BuildState[] }>();
-export function states(g: Game, p: Player): BuildState[] {
+/** Copies of a card still to be had: in the pool or in a Mart. None for a card outside this lobby. */
+const copiesLeft = (g: Game, name: string): number =>
+  (g.pool[name] ?? 0) + g.players.reduce((n, q) => n + (q.alive ? q.shop.filter(s => s?.card === name).length : 0), 0);
+
+/** The builds this lobby and the copies left still allow, furthest first, those not started included. Cached for the turn's current holdings. */
+const planCache = new WeakMap<Player, { key: string; all: BuildState[]; started: BuildState[] }>();
+function plans(g: Game, p: Player): { all: BuildState[]; started: BuildState[] } {
   const owned = ownedUnits(g, p);
   const key = `${g.turn}|${owned.map(u => u.card).sort().join(',')}`;
   const hit = planCache.get(p);
-  if (hit?.key === key) return hit.states;
-  const st = buildStates(owned).filter(s => s.progress > 0);
-  planCache.set(p, { key, states: st });
-  return st;
+  if (hit?.key === key) return hit;
+  const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)));
+  const now = { key, all, started: all.filter(s => s.progress > 0) };
+  planCache.set(p, now);
+  return now;
+}
+/** The builds the AI has started on and could reach, furthest first (docs/ai-plan.md, step 2). */
+export const states = (g: Game, p: Player): BuildState[] => plans(g, p).started;
+/** What the first core piece of a build not started yet is worth: how far it alone gets the best of those builds, less the more the AI leans elsewhere. */
+function firstPiece(g: Game, p: Player, name: string): number {
+  const { all, started } = plans(g, p);
+  const probe = [{ card: name } as Unit]; // Only the name is read.
+  const far = Math.max(0, ...all.filter(s => s.progress === 0 && coreCards(s.build).has(name)).map(s => buildState(s.build, probe).progress));
+  return far * (started[0]?.done ? 0 : 8 - 4 * (started[0]?.progress ?? 0));
 }
 /** The build the AI has committed to (all core cards), or leans toward (the furthest). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
@@ -48,9 +62,9 @@ export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0]
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
   const st = states(g, p);
   const top = st[0];
-  if (!top) return 0;
+  let v = onField ? 0 : firstPiece(g, p, name);
+  if (!top) return v;
   const owned = ownedUnits(g, p);
-  let v = 0;
   for (const s of st) {
     const core = coreCards(s.build);
     if (!core.has(name)) continue;
@@ -90,6 +104,39 @@ function cycleFodder(g: Game, p: Player, u: Unit): boolean {
   if (pl.build.type === 'Electric') return ELECTRIC_RUNAWAYS.includes(u.card); // Pichu and Tadbulb: worth their Runaway, not their body.
   if (pl.build.id === 'suicune') return p.board.some(x => x.card === 'Suicune') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
   return false;
+}
+
+// ───────────── Protecting the build's pieces (docs/ai-plan.md, Pass 4) ─────────────
+
+/** The build whose pieces are protected: the top one, once the AI leans at least half way. */
+function pieceBuild(g: Game, p: Player): BuildState | null {
+  const top = planOf(g, p);
+  return top && (top.done || top.progress >= 0.5) ? top : null;
+}
+/** The Pokémon on the field that fill the build's core slots: the best one for each slot. Never sold for a filler. */
+function pieces(g: Game, p: Player): Set<Unit> {
+  const out = new Set<Unit>(), top = pieceBuild(g, p);
+  if (!top) return out;
+  const cards = new Set<string>();
+  for (const slot of top.build.core) {
+    const u = p.board.filter(x => slot.includes(x.card) && !out.has(x) && !(top.build.distinct && cards.has(x.card)) && !cycleFodder(g, p, x))
+      .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
+    if (u) { out.add(u); cards.add(u.card); }
+  }
+  return out;
+}
+/** Weakest first, the build's pieces after all the others: the order Pokémon are given up in. */
+function byLeastKept(g: Game, p: Player, units: Unit[]): Unit[] {
+  const keep = pieces(g, p);
+  return [...units].sort((a, b) => Number(keep.has(a)) - Number(keep.has(b)) || unitScore(p, a, g) - unitScore(p, b, g));
+}
+/** Below this much life, the fight at hand comes before the build. */
+const DESPERATE = 8;
+/** Whether this card fills a core slot nothing in `owned` fills yet, so it goes in over any Pokémon that isn't a piece itself. */
+function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
+  const top = pieceBuild(g, p);
+  if (!top || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
+  return openSlots(top.build, owned).some(s => s.includes(name));
 }
 
 /** How much a Pokémon card is worth to this player right now. */
@@ -386,14 +433,15 @@ const KEEP = RULES.boardSize - 1;
 /** The Pokémon in the cycle slot, while the field holds 7: the one played there last, else the weakest. */
 function slotUnit(g: Game, p: Player): Unit | undefined {
   if (p.board.length < RULES.boardSize) return undefined;
-  return p.board.find(u => u.uid === p.counters.aiCycle) ?? [...p.board].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+  const last = p.board.find(u => u.uid === p.counters.aiCycle);
+  return last && !pieces(g, p).has(last) ? last : byLeastKept(g, p, p.board)[0];
 }
 /** The Pokémon kept for combat: the field without the cycle slot. */
 function keepers(g: Game, p: Player): Unit[] {
   const s = slotUnit(g, p);
   return p.board.filter(u => u !== s);
 }
-const worstKeeper = (g: Game, p: Player) => [...keepers(g, p)].sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+const worstKeeper = (g: Game, p: Player): Unit | undefined => byLeastKept(g, p, keepers(g, p))[0];
 const keepersFull = (g: Game, p: Player) => keepers(g, p).length >= KEEP;
 
 /** Cards whose worth is what they do when played or sold, not their body. */
@@ -471,7 +519,7 @@ function fillSlot(g: Game, p: Player) {
     .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
   if (!best) return;
   const s = slotUnit(g, p);
-  if (s && unitScore(p, s, g) >= unitScore(p, best, g)) return;
+  if (s && (pieces(g, p).has(s) || unitScore(p, s, g) >= unitScore(p, best, g))) return;
   playInSlot(g, p, best, false);
   resolvePending(g, p);
 }
@@ -659,7 +707,7 @@ function playHand(g: Game, p: Player): boolean {
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
     const gen = slitherWing(p);
-    const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fx.target(c, gen) ? gen : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
+    const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fx.target(c, gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fx.target!(c, u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -672,13 +720,24 @@ function playHand(g: Game, p: Player): boolean {
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit, g) - unitScore(p, a.h.unit, g));
-    const top = units.find(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
+    const ready = units.filter(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
+    // A core piece the field lacks goes in first, over the weakest Pokémon that isn't one (slot 7 when it's free).
+    const piece = ready.find(x => fillsCore(g, p, x.h.unit.card, p.board));
+    if (piece) {
+      const out = p.board.length >= RULES.boardSize ? slotUnit(g, p) : undefined;
+      if (!out || (!pieces(g, p).has(out) && g.sell(p.id, out.uid).ok)) {
+        if (out) resolvePending(g, p);
+        const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === piece.h.unit);
+        if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, piece.h.unit)).ok) { acted = true; continue; }
+      }
+    }
+    const top = ready[0];
     if (top) {
       if (!keepersFull(g, p) || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = worstKeeper(g, p);
-        if (worst && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(g, p), (f, fp) => trySwap(f, fp, top.i))) {
+        if (worst && !pieces(g, p).has(worst) && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(g, p), (f, fp) => trySwap(f, fp, top.i))) {
           g.sell(p.id, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
@@ -982,7 +1041,7 @@ function currentPower(g: Game, p: Player, foes: Player[]): number {
 function trySwap(f: Game, fp: Player, hand: number, any = false): boolean {
   const h = fp.hand[hand];
   if (h?.kind !== 'unit') return false;
-  const worst = any ? [...fp.board].sort((a, b) => unitScore(fp, a, f) - unitScore(fp, b, f))[0] : worstKeeper(f, fp);
+  const worst = any ? byLeastKept(f, fp, fp.board)[0] : worstKeeper(f, fp);
   if (!worst || !f.sell(fp.id, worst.uid).ok) return false;
   const i = fp.hand.indexOf(h);
   return f.play(fp.id, i, playArgsFor(f, fp, h.unit)).ok;
@@ -1034,6 +1093,12 @@ export function aiTurn(g: Game, p: Player) {
     playHand(g, p);
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;
+    // A core piece in the Mart is bought before anything else, a badge included.
+    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && fillsCore(g, p, s.card, ownedUnits(g, p));
+    if (p.hand.length < RULES.handSize) {
+      const at = p.shop.findIndex(s => wants(s) && g.buyCost(p, s) <= p.gold);
+      if (at >= 0 && g.buy(p.id, at).ok) continue;
+    }
     // Level up on the curve, or when it is free; trial turns decide instead, on every turn (once a turn; turns 3–7 only measured worse).
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
     const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost;
@@ -1058,7 +1123,7 @@ export function aiTurn(g: Game, p: Player) {
     if (starfire(g, p, opts)) { if (!p.alive) return; continue; }
     // Buying counts slot 7 as an ordinary slot: a Pokémon that beats the weakest of all 7 goes into it before combat.
     const boardFull = p.board.length >= RULES.boardSize;
-    const worst = boardFull ? Math.min(...p.board.map(u => unitScore(p, u, g))) : -Infinity;
+    const worst = boardFull ? unitScore(p, byLeastKept(g, p, p.board)[0], g) : -Infinity;
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     let tried = 0;
@@ -1105,17 +1170,19 @@ export function aiTurn(g: Game, p: Player) {
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
     }
+    // A core piece it can't pay for yet stays in the Mart, frozen for next turn.
+    const waiting = p.shop.some(wants);
     const price = g.rerollPrice(p);
     const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
     if (price === 'recoil' && !burns) break;
-    if (p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow ? 10 : maxRerolls) && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
+    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow ? 10 : maxRerolls) && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }
     // ₽ left now is lost at the end of the turn: any item worth having is worth its price, else reroll for one.
     const spare = affordable.find(o => o.kind === 'item' && o.score - 6 + 2.5 * o.cost > SPARE_ITEM);
     if (spare && g.buyItem(p.id, spare.i).ok) continue;
-    if (p.gold - hold >= RULES.rerollCost + 1 && p.hand.length < RULES.handSize && spareRerolls++ < SPARE_REROLLS && g.reroll(p.id).ok) { if (!p.alive) return; continue; }
+    if (!waiting && p.gold - hold >= RULES.rerollCost + 1 && p.hand.length < RULES.handSize && spareRerolls++ < SPARE_REROLLS && g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     break;
   }
   ending.add(p);
