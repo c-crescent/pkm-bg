@@ -33,7 +33,7 @@ Each type copies its tribe's Tier 7 card, current pool first. The Pokémon colum
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
 | Steel (0.8) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
 | Psychic (0.9) | Aberrations | Sha of Fear | Whenever you use a Mart item, give your Pokémon +3/+3. Waits on the Deity question. | 10/13 | Mew |
-| Ground (0.10) | None | Designed with Ground | Ground's own mechanics aren't designed yet. | – | Diancie? |
+| Ground (0.10) | None | Designed with Ground | Ground's own mechanics aren't designed yet. | – | Diancie |
 
 Alternatives, if a pick doesn't suit its type:
 - **Grass:** Arcane Behemoth (Taunt; after you sell a Grass Pokémon, gain its stats) or Granite Guardian.
@@ -62,7 +62,7 @@ That leaves 12 free, which fill **7 of the 13 slots** by their real types:
 | Steel | Magearna, Melmetal, Meltan, Jirachi | Three are spare. |
 | Psychic | Mew, Deoxys, Jirachi | Two are spare. |
 | Normal | Meloetta (Normal/Psychic) | |
-| Ground | Diancie (Rock/Fairy) | Only if Rock counts as Ground, as Ghost and Poison count as Dark. Ground isn't designed yet. |
+| Ground | Diancie (Rock/Fairy) | Rock counts as Ground (user, 2026-12-21), as Ghost and Poison count as Dark. |
 
 **Six slots have no free Mythical:** Grass, Dark, Flying, Electric, Bug and Dragon. Flying and Dragon have no Mythical at all.
 
@@ -94,12 +94,9 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 **Copies of one already in the game** work as they do today:
 - Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, and Zinnia's summon copy.
-- Copycat fills Mart slots from the pool, so a Badge 7 card isn't offered there unless the user wants an exception (question 4).
+- Copycat fills Mart slots from the pool, so a Badge 7 card isn't offered there unless the user wants an exception (question 3).
 
-**New ways in** (the user picks which):
-- **A new neutral trainer in 0.8** copying Choose Your Champion: "At the start of the game, Discover a Badge 7 Pokémon. You get it after you spend ₽60."
-- **Dawn's Grand Festival** could have a Badge 7 among her three, arriving at Badge 6.
-- **A Mart item** copying Hallowed Ritual ("Discover a Badge 7 Pokémon"), which is itself never in the Mart and comes only from a skill.
+**New ways in (user, 2026-12-21): a trainer, added later in 0.8.** Its skill is designed then. Battlegrounds' Choose Your Champion ("At the start of the game, Discover a Tier 7 minion to get after you spend 60 Gold") is one model. Until that trainer exists, only copies of a Badge 7 card already in a game can bring one in.
 
 ## Out of scope for now (user, 2026-12-21)
 
@@ -109,7 +106,7 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 1. **Pool:** Badge 7 cards have no copies in the shared pool. They are marked `special`. The card data already has that flag, but no card uses it yet, and `SHOP_CARDS` already leaves those cards out. Selling one returns nothing to the pool.
 2. **Shiny:** 3 copies triple into a Shiny like any other card. Its Present is Badge 6, because the cap stays. Emma can make one Shiny. The Flying card can't, as in Battlegrounds.
-3. **Badge gem:** the tier gem gets a 7-pointed shape and its own colour. The Pokédex gets a "Badge 7" filter and section.
+3. **Badge gem and Pokédex:** the tier gem gets a 7-pointed shape and its own colour. The Pokédex shows Badge 7 from 0.8, with a "Badge 7" filter and section (user, 2026-12-21). **Badge 7 cards can't be marked in the build planner** (user, 2026-12-21).
 4. **Bots:** value a Badge 7 card highly, and use the skills that get one. Builds don't count on one.
 5. **Runaway:** none of the proposed cards has Runaway. If one gets it, ask about its animation (CLAUDE.md).
 6. **Animations:** each card's own trigger gets the usual check in docs/animations-todo.md.
@@ -118,7 +115,7 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 1. Are the proposed Battlegrounds originals right for each type, or should any use an alternative?
 2. Are the four Mythicals to move up, their Mart replacements, and Lugia and Rayquaza right?
-3. Does Rock count as Ground, so Diancie can be Ground's?
-4. Which ways in: the new neutral trainer, Dawn, a Hallowed Ritual item, or others? Should Nemona's Copycat be able to offer a Badge 7?
-5. Should Badge 7 be shown in the Pokédex from 0.8, or hidden until a player has seen one?
-6. Do the three cards whose types aren't built yet (Steel, Psychic, Ground) arrive with their types, or are they drafted now?
+3. Should Nemona's Copycat be able to offer a Badge 7 copied from the last opponent's field?
+4. Do the three cards whose types aren't built yet (Steel, Psychic, Ground) arrive with their types, or are they drafted now?
+
+**Answered (user, 2026-12-21):** Rock counts as Ground. The way in is a trainer, added later in 0.8. The Pokédex shows Badge 7, but those cards can't be marked in builds.
