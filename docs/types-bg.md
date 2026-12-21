@@ -523,7 +523,7 @@ How they work:
 | 5 | Zygarde | 7/4 | Debut and Aftermath: get a random Chromadrake. | Draconic Warden (T5) |
 | 5 | Dracovish | 5/5 | Debut and Aftermath: get an Exp. Share. | Firescale Hoarder (T5, Naga/Dragon) |
 | 6 | Garchomp | 9/7 | Stalwart. Double Hit. Charge: use Dragon Fang. | Crimson Vindicator (T6, legacy) |
-| 6 | Dragonite | 8/6 | Prankster: give your Dragons +2/+2. Improves by +1/+1 for good after you use a Mart item. | Fire-forged Evoker (T6) |
+| 6 | Dragonite | 8/6 | Prankster: give your Dragons +2/+2. Improves by +2/+2 for good after you use a Mart item. | Fire-forged Evoker (T6) |
 
 **Lines:** Gible → Gabite → Garchomp; Bagon → Shelgon → Salamence; Dratini → Dragonair → Dragonite; Deino → Zweilous → Hydreigon; Tyrunt → Tyrantrum. Noibat → Noivern is Flying's. The rest don't evolve. Zygarde is Dragon's legendary; there are no legendaries below Badge 5 (user).
 
@@ -541,13 +541,13 @@ How they work:
 
 **Rules** (user, 2026-12-21, and the engine's readings):
 1. **Dragon Fang** is Dragon's only Mart item (Badge 4, ₽2): "Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart." Leftovers left the game for it.
-2. **Keeping combat gains** (Tyrunt, and Dragonair's neighbours): every stat and keyword it gains in combat stays for good, Prankster buffs included. Damage taken is not a loss of stats. A Shiny Tyrunt, or a Shiny Dragonair beside it, keeps twice what was gained; several sources don't add up, the largest counts. A Dragon gains from Dragonair while it is beside a living Dragonair. What Dragon Ascent's copy of it gains goes to the original. What it keeps carries through evolving. Lasting buffs that already reach the field for good (Silver Powder, Dark's, Alolan Rattata's, "permanently" effects) aren't kept twice.
+2. **Keeping combat gains** (Tyrunt, and Dragonair's neighbours): every stat and keyword it gains in combat stays for good, Prankster buffs included. Damage taken is not a loss of stats. A Shiny Tyrunt, or a Shiny Dragonair beside it, keeps twice what was gained; several sources don't add up, the largest counts. A Dragon gains from Dragonair while it is beside a living Dragonair. Dragon Ascent's copy keeps nothing: it is gone after combat and gives the original nothing (user). What it keeps carries through evolving. Lasting buffs that already reach the field for good (Silver Powder, Dark's, Alolan Rattata's, "permanently" effects) aren't kept twice.
 3. **Bagon's Training** counts its Atk, however it got it. Reaching 6 Atk in combat gives Stalwart for the rest of that combat only, and the Training isn't done. Reaching 6 Atk out of combat completes it: Stalwart for good.
 4. **Garchomp's Dragon Fang** is a Mart item used by the card: "your Mart items give an extra" (Reshiram, Gabite, Farfetch'd, Dunsparce, the Chromadrakes) applies to it, but it doesn't count as an item you used (Water's count, Noibat, Rabsca, Dragonite). **Dracozolt's Exp. Share** is the same: the extra applies, and it doesn't count.
 5. **"Get a random Dragon"** (Zweilous, Tatsugiri) draws from the lobby's Dragons at your badge or lower, Reshiram, Noibat and Dracovish included. Never a token, never itself (Bug's rule 2). A Shiny gets 2.
 6. **Chromadrakes** are random among the five. A Shiny Zygarde or Druddigon gets 2.
 7. **Salamence** reacts to every Debut that triggers on your field, each repeat of Terapagos too: +3/+3 to your Dragons (+6/+6 on a Shiny). In the recruit phase, so for good.
-8. **Dragonite** gives +2/+2, plus 1/+1 for each Mart item you've used from your hand while it was on your field (doubled on a Shiny). The count stays with the card.
+8. **Dragonite** gives +2/+2, plus +2/+2 for each Mart item you've used from your hand while it was on your field (doubled on a Shiny). The count stays with the card.
 9. **Tyrantrum** asks for a friendly Pokémon with a Charge and triggers it in the recruit phase, where what needs an enemy does nothing. **Druddigon's** Activate is ₽2, Tyrantrum's ₽1, each once a turn, again once it becomes Shiny.
 10. **Deino** gives +1/+1 to your other Dragons when played (for good) and at the start of combat (that combat). **Shelgon** picks another friendly Dragon at random.
 11. **Hydreigon** gets 2 random Mart items of the lobby at your badge or lower (4 on a Shiny).

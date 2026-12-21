@@ -791,7 +791,7 @@ function upgradeSlot(g: Game, p: Player): ShopSlot | undefined {
   const slots = g.upgradeSlots(p).map(s => ({ s, v: cardScore(g, p, s.card, [s.atk, s.hp]) })).sort((a, b) => a.v - b.v);
   const s = slots[0];
   if (!s) return undefined;
-  const typical = SHOP_CARDS.filter(c => c.badge === card(s.s.card).badge + 1 && (g.pool[c.name] ?? 0) > 0).map(c => cardScore(g, p, c.name)).sort((a, b) => a - b);
+  const typical = SHOP_CARDS.filter(c => c.badge === g.upgradeBadge(s.s.card) && (g.pool[c.name] ?? 0) > 0).map(c => cardScore(g, p, c.name)).sort((a, b) => a - b);
   return typical.length && s.v < typical[Math.floor(typical.length / 2)] ? s.s : undefined;
 }
 

@@ -285,8 +285,8 @@ export const CHROMADRAKES = ['Hydrapple', 'Dipplin', 'Flapple', 'Appletun', 'App
 const getChromadrake: Fx = c => times(c.m, () => c.addCard(c.random(CHROMADRAKES)!));
 /** "Get a random Dragon": a lobby Dragon at your badge or lower, never itself (dragon rule 5). */
 const getDragon: Fx = c => times(c.m, () => c.randomPokemon({ types: ['Dragon'], not: [c.self.card] }));
-/** Dragonite: +2/+2, and 1 more of each for every Mart item used while it was on the field. */
-const evoke = (n: number) => 2 + n;
+/** Dragonite: +2/+2, and 2 more of each for every Mart item used while it was on the field. */
+const evoke = (n: number) => 2 + 2 * n;
 const bought: Training['count'] = (_c, ev) => (ev.type === 'buy' ? 1 : 0);
 const gemsOn = (n: number, who: (c: Ctx) => FxUnit[]): Fx => c => { for (const u of who(c)) times(n * c.m, () => c.useGem(u)); };
 /** "After you play another <type> Pokémon". */

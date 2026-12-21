@@ -226,7 +226,7 @@ Three builds written with the cards (0.7; [dragon-plan.md](dragon-plan.md), Buil
 - **Helpers:** Tatsugiri, Zygarde, Deino, Zweilous, Hydreigon, Terapagos, Dracovish, Drampa, Dragon Fang.
 
 **Prankster and items** (`dragonite`)
-- **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +1/+1 more for every Mart item used while it is on the field) and Dragonair or Tyrantrum. It commits at Dragonite.
+- **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +2/+2 more for every Mart item used while it is on the field) and Dragonair or Tyrantrum. It commits at Dragonite.
 - **Helpers:** Dragonair, Tyrunt, Tyrantrum, Shelgon, Deino, Dracozolt, Hydreigon, Dragon Fang, Drampa, the cheap items.
 
 **Charge** (`garchomp`)

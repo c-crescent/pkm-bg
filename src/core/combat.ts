@@ -213,7 +213,6 @@ export class Combat {
       const u: CUnit = {
         uid: -(s * 1000 + ++this.tokens), card: top.card, atk: top.atk, hp: top.hp, maxHp: top.hp, shiny: top.shiny, side: s,
         kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
-        keepTo: top.src ?? top.keepTo,
       };
       this.put(u, this.spot(top));
       this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
@@ -306,7 +305,7 @@ export class Combat {
    * or if no player keeps it. Tyrunt keeps its own, Dragonair the gains of the Dragons beside it; a Shiny keeps twice, and the largest counts.
    */
   keepTimes(u: CUnit): number {
-    const to = u.src ?? u.keepTo;
+    const to = u.src;
     if (!to || !this.sides[u.side].owner || u.dead) return 0;
     let k = CARD_FX[u.card]?.keeps === 'self' && !this.mute.has(u.uid) ? (u.shiny ? 2 : 1) : 0;
     if (isType(u.card, 'Dragon')) {
@@ -321,14 +320,14 @@ export class Combat {
   private keep(u: CUnit, atk: number, hp: number) {
     const k = (atk > 0 || hp > 0) ? this.keepTimes(u) : 0;
     if (!k) return;
-    const to = (u.src ?? u.keepTo)!;
+    const to = u.src!;
     to.atk += Math.max(0, atk) * k;
     to.hp += Math.max(0, hp) * k;
   }
   /** A keyword it gains in combat, kept the same way. */
   private keepKeyword(u: CUnit, kw: Keyword) {
     if (!this.keepTimes(u)) return;
-    const to = (u.src ?? u.keepTo)!;
+    const to = u.src!;
     if (!unitKeywords(to).includes(kw)) to.kw.push(kw);
   }
   /** Bagon: reaching 6 Atk in combat gives its reward for this combat only, once (dragon rule 3). */

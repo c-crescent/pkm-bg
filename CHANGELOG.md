@@ -13,8 +13,8 @@
   - Iris's Fighting Spirit Discovers a Dragon for ₽1, from Badge 4.
   - Clair's Rising Current adds a Dragon to the Mart every time it is refreshed.
 - Three neutral trainers.
-  - Lyra's How It's Done summons an exact copy of a friendly Pokémon, once per game.
-  - Serena's Upgrades, People! replaces a Mart Pokémon with a Discovered one of the next badge, for ₽1.
+  - Lyra's How It's Done summons an exact copy of a friendly Pokémon, once per game. The copy is free: it takes no card from the pool.
+  - Serena's Upgrades, People! replaces a Mart Pokémon with a Discovered one of the next badge (Badge 6 stays Badge 6), for ₽1.
   - Drasna's At That Age triggers a friendly Pokémon's Debut, for ₽0, from turn 3.
 - A lobby now draws 5 of 9 types.
 

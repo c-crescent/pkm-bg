@@ -30,7 +30,7 @@ The layout is 2-3-4-5-4-3 (21 cards).
 | 5 | Firescale Hoarder (Naga/Dragon) | 5/5 | Debut and Aftermath: get an Exp. Share. Water/Dragon (rule 10). An exception (user, 2026-12-21): it replaces no Water card, so Water's Pokémon number 22, with 5 at Badge 5. | Dracovish |
 | 6 | Felfire Conjurer | 8/7 | Rest: your Mart items give an extra +1/+1 for the rest of the game. | Reshiram (built, Fire/Dragon) |
 | 6 | Crimson Vindicator (legacy) | 9/7 | Stalwart. Double Hit. Charge: use Dragon Fang. The card uses it, not the player, so it doesn't count for Water. | Garchomp |
-| 6 | Fire-Forged Evoker | 8/6 | Prankster: give your Dragons +2/+2. Improves for good after you use a Mart item. | Dragonite |
+| 6 | Fire-Forged Evoker | 8/6 | Prankster: give your Dragons +2/+2. Improves by +2/+2 for good after you use a Mart item. | Dragonite |
 
 Battlegrounds names: Mission is Training (user, 2026-12-21); Exp. Share is Shiny Ring ("Give your Pokémon +1/+1"); "for good" is "permanently".
 
@@ -77,14 +77,14 @@ Each skill is its hero power, adapted to the game (user, 2026-12-21). Armor is t
 |---|---|---|---|---|---|---|
 | Iris (Dragon) | Fighting Spirit | active | ₽1 | 10 | Opens at Badge 4: Discover a Dragon (at your badge or lower). | Alexstrasza, Queen of Dragons. Worded like Bea's *Crossroads* |
 | Clair (Dragon) | Rising Current | passive | 0 | 17 | Whenever the Mart is refreshed, the free refresh at the start of your turn included, it offers an extra Dragon. | Ysera, Dream Portal |
-| Lyra (neutral) | How It's Done | active | ₽0 | 12 | Once per game, summon an exact copy of a friendly Pokémon (a Shiny's copy is Shiny). | Zerek, Master Cloner, Cloning Gallery |
-| Serena (neutral) | Upgrades, People! | active | ₽1 | 16 | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it, even above your badge. | Galakrond, Galakrond's Greed |
+| Lyra (neutral) | How It's Done | active | ₽0 | 12 | Once per game, summon an exact copy of a friendly Pokémon (a Shiny's copy is Shiny). The copy is free: it takes no card from the pool. | Zerek, Master Cloner, Cloning Gallery |
+| Serena (neutral) | Upgrades, People! | active | ₽1 | 16 | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it, even above your badge (a Badge 6 one Discovers a Badge 6, as Rare Candy does). | Galakrond, Galakrond's Greed |
 | Drasna (neutral) | At That Age | active | ₽0 | 10 | Opens on turn 3: trigger a friendly Pokémon's Debut. | Shudderwock, Snicker-snack |
 
 ## Rules (user, 2026-12-21)
 
 1. **Dragon Fang is Dragon's only item.** Leftovers leaves the game, so the lobbies without Dragon have one Badge 3 item fewer.
-2. **Keeping combat gains** (Tyrunt, and Dragonair's neighbours) keeps everything gained in combat, Prankster buffs and Dragon Ascent's copy included. A Shiny keeps twice as much. What it keeps carries through evolving, as taught effects do.
+2. **Keeping combat gains** (Tyrunt, and Dragonair's neighbours) keeps everything gained in combat, Prankster buffs included. Dragon Ascent's copy keeps nothing: it is gone after combat (user, 2026-12-21). A Shiny keeps twice as much. What it keeps carries through evolving, as taught effects do.
 3. **Bagon's Training** counts every Atk. If it reaches 6 Atk in combat, it has Stalwart for the rest of that combat and loses it after. If it reaches 6 Atk out of combat, it keeps Stalwart.
 4. **Garchomp's Dragon Fang** is a Mart item, so Reshiram's extra +1/+1 (and any other "your Mart items give an extra" effect) applies to it. It doesn't count for Water, because the card uses it, not the player.
 5. **"Get a random Dragon"** (Zweilous, Tatsugiri) draws from the Dragons in the lobby, Reshiram, Noibat and Dracovish included. Never a token, never itself (Bug's rule 2).

@@ -18,7 +18,8 @@ describe('Lyra: How It\'s Done', () => {
     expect(stats(c)).toEqual(stats(a));
     expect(c.shiny).toBe(true);
     expect(c.kw).toContain('taunt');
-    expect(poolTotal(g)).toBe(total); // A pool copy moved to the field.
+    expect(c.copies).toEqual({}); // Free: no pool copy.
+    expect(poolTotal(g)).toBe(total);
     expect(g.skillInfo(p).usable).toBe(false);
   });
   it('needs room on the field', () => {
@@ -47,10 +48,13 @@ describe('Serena: Upgrades, People!', () => {
     expect(g.pool[pick]).toBe(before - 1);
     expect(g.pool.Charmander).toBe(charm + 1);
   });
-  it('can\'t pick a Badge 6 Pokémon', () => {
+  it('a Badge 6 Pokémon Discovers another Badge 6, as Rare Candy does', () => {
     const { g, p } = at('Serena');
     p.shop = [{ card: 'Ho-Oh', atk: 0, hp: 0, frozen: false, id: 78 }];
-    expect(g.skillInfo(p).usable).toBe(false);
+    g.pool['Ho-Oh']--;
+    expect(g.useSkill(0, undefined, undefined, 78).ok).toBe(true);
+    const pd = p.pending[0];
+    expect(pd.kind === 'discover' && pd.options.every(n => card(n).badge === 6)).toBe(true);
   });
 });
 

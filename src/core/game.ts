@@ -2056,7 +2056,7 @@ export class Game {
     else if (p.skill === 'Drasna' && this.turn < RULES.atThatAgeTurn) reason = `Opens on turn ${RULES.atThatAgeTurn}`;
     else if (p.skill === 'Lyra' && p.counters.cloned) reason = 'Already used this game';
     else if (p.skill === 'Lyra' && p.board.length >= RULES.boardSize) reason = 'Your field is full';
-    else if (p.skill === 'Serena' && !this.upgradeSlots(p).length) reason = 'No Pokémon below Badge 6 in the Mart';
+    else if (p.skill === 'Serena' && !this.upgradeSlots(p).length) reason = 'No Pokémon to upgrade in the Mart';
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
     else if (p.skill === 'Kahili' && this.turn < RULES.onTargetTurn) reason = `Opens on turn ${RULES.onTargetTurn}`;
     else if (p.skill === 'Iono' && this.turn < RULES.streamerTurn) reason = `Opens on turn ${RULES.streamerTurn}`;
@@ -2088,9 +2088,11 @@ export class Game {
     return true;
   }
 
-  /** Serena's Upgrades, People!: the Mart Pokémon she can replace, those below Badge 6 with a Pokémon of the next badge left in the pool. */
+  /** Serena's Upgrades, People!: the badge a Mart Pokémon upgrades to, one higher (Badge 6 stays 6, as with Rare Candy). */
+  upgradeBadge(name: string): number { return Math.min(6, card(name).badge + 1); }
+  /** The Mart Pokémon she can replace: those with a Pokémon of that badge left in the pool. */
   upgradeSlots(p: Player): ShopSlot[] {
-    return p.shop.filter((s): s is ShopSlot => !!s && card(s.card).badge < 6 && this.discoverCands({ badge: card(s.card).badge + 1 }).length > 0);
+    return p.shop.filter((s): s is ShopSlot => !!s && this.discoverCands({ badge: this.upgradeBadge(s.card) }).length > 0);
   }
 
   /** Upgrades, People!: a Mart Pokémon (by slot id, else a random one) is replaced by a Discovered Pokémon of one badge higher, even above yours. */
@@ -2098,8 +2100,9 @@ export class Game {
     const slots = this.upgradeSlots(p);
     const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots);
     if (!s) return;
-    const options = this.discoverOptions({ badge: card(s.card).badge + 1 });
-    this.pushDiscover(p, options, `Upgrades, People!: Discover a Badge ${card(s.card).badge + 1} Pokémon to replace ${s.card}`, undefined, name => {
+    const nb = this.upgradeBadge(s.card);
+    const options = this.discoverOptions({ badge: nb });
+    this.pushDiscover(p, options, `Upgrades, People!: Discover a Badge ${nb} Pokémon to replace ${s.card}`, undefined, name => {
       const i = p.shop.indexOf(s);
       if (i < 0 || (this.pool[name] ?? 0) <= 0) return;
       this.pool[s.card]++;
@@ -2109,12 +2112,12 @@ export class Game {
     });
   }
 
-  /** Lyra's How It's Done: an exact copy of a friendly Pokémon, beside it. It is a summon, and takes a pool copy if there is one. */
+  /** Lyra's How It's Done: an exact copy of a friendly Pokémon, beside it. It is a summon, and free: it takes no pool copy, so selling it returns none. */
   private clone(p: Player, u: Unit) {
     if (p.board.length >= RULES.boardSize) return;
     const c: Unit = {
       ...u, uid: this.newUid(), kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done },
-      temp: { ...u.temp, kw: [...u.temp.kw] }, lost: u.lost ? [...u.lost] : undefined, copies: this.takeCopy(u.card),
+      temp: { ...u.temp, kw: [...u.temp.kw] }, lost: u.lost ? [...u.lost] : undefined, copies: {}, // Free: no card from the pool (user).
     };
     p.board.splice(p.board.indexOf(u) + 1, 0, c);
     p.counters.cloned = 1;

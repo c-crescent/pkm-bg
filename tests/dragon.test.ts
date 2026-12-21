@@ -174,6 +174,18 @@ describe('Keeping combat gains (Tyrunt, Dragonair)', () => {
   });
 });
 
+describe('Dragonite', () => {
+  it('gives your Dragons +2/+2 at Prankster, and +2/+2 more for each Mart item used while it was on the field', () => {
+    const { g, p } = dragon();
+    put(g, p, 'Dragonite'); const d = put(g, p, 'Dratini');
+    use(g, p, 'Potion', d); use(g, p, 'Pearl');
+    const c = new Combat([g.side(p), side([punch(0, 999)])], new Rng(1));
+    const [a, h] = [c.boards[0][1].atk, c.boards[0][1].hp];
+    CARD_FX.Dragonite.prankster!(c.ctx(c.boards[0][0], 1));
+    expect([c.boards[0][1].atk - a, c.boards[0][1].hp - h]).toEqual([6, 6]);
+  });
+});
+
 describe('Dragon trainers', () => {
   it('Clair: every refresh adds a Dragon to the Mart', () => {
     const { g, p } = dragon('Clair');

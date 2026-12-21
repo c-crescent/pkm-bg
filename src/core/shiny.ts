@@ -228,7 +228,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Zygarde: 'Debut and Aftermath: get 2 random Chromadrakes.',
   Dracovish: 'Debut and Aftermath: get 2 Exp. Shares.',
   Garchomp: 'Stalwart. Double Hit. Charge: use Dragon Fang twice.',
-  Dragonite: 'Prankster: give your Dragons +4/+4. Improves by +2/+2 for good after you use a Mart item.',
+  Dragonite: 'Prankster: give your Dragons +4/+4. Improves by +4/+4 for good after you use a Mart item.',
   // Tokens
   Mienfoo: 'Taunt.',
   Greavard: 'Sturdy.',
