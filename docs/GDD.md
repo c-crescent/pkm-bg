@@ -84,7 +84,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **37 trainers are in play (0.7):** 2 for each of the 9 types built so far, and 19 neutral. Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
 - **Skill mix:** 19 active, 15 passive and 3 start-of-game. Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
@@ -350,7 +350,7 @@ Which type owns which mechanic is in [types-bg.md](types-bg.md), "Types".
 - Items have their **own badge tiers** and cost **₽1 to ₽5**.
 - **Unlimited supply:** items are not a shared limited pool. The item slot rolls from items at your badge or lower: neutral items always, and type items when that type is in the lobby (0.3, [items.md](items.md) §1). There are no evolution items. They show up in the shop's dedicated item slot and go to the hand when bought.
 - **Discovers** (from evolutions, Poké Balls, etc.) draw only from **in-rotation** Pokémon at the target badge, and take copies from the shared pool. Out-of-rotation Pokémon come only from specific card or trainer effects that say so.
-- **Type items:** 18 of the 66 Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
+- **Type items:** some Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
 - Example item families:
   - **Potions / Berries:** stat buffs.
   - **TMs:** given by Pokémon (mostly Water), never sold in the Mart. Unused ones are lost at the end of your turn, and what they give lasts until your next turn.
@@ -420,12 +420,12 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 
 1. Core loop with 6 badges, shop, freeze, reroll, sell
 2. Combat sim with keyword Abilities
-3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal (Dragon is now only on Reshiram and Noibat, see [types-bg.md](types-bg.md), rule 10). 127 Mart cards, full evolution lines only ([types-bg.md](types-bg.md))
+3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal (Dragon came later, as a type of its own). Full evolution lines only ([types-bg.md](types-bg.md))
 4. Triple evolution, Rare Candy, Shinies
 5. 20 trainers
 6. Normal-difficulty AI
 
-**Since the MVP:** Flying (21 cards, a Normal support card and 2 trainers, 2026-12-19), lobby rotation, auto-save, the choice when you triple, Endless mode, and Electric (21 cards, Audino, 2 trainers and 3 neutral ones, 0.5, 2026-12-20).
+**Since the MVP:** a type per release, lobby rotation, auto-save, the choice when you triple and Endless mode ([CHANGELOG](../CHANGELOG.md)).
 
 Later ([roadmap.md](roadmap.md)): the other types, Easy and Hard AI, stats screen and run history.
 
@@ -433,5 +433,5 @@ Later ([roadmap.md](roadmap.md)): the other types, Easy and Hard AI, stats scree
 
 ## 12. Open Questions (next round)
 
-1. **Card design:** all 170 Mart cards and the [items](items.md) are drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
+1. **Card design:** every Mart card and [item](items.md) is drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
 2. **Damage cap and timer values:** to tune in playtesting.

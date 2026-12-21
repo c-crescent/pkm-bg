@@ -20,7 +20,7 @@ In the Pokédex (title screen and in a game) you can mark up to **7 Pokémon car
 
 ## Prototype (the looks)
 
-`docs/build-planner/`: `index.html`, `planner.css` (what is new; the rest is the game's `style.css`), `mock.ts` (in-memory state, all the markup) and `names.json` (the 25 sample cards). It was bundled with `esbuild mock.ts --bundle --format=iife --outfile=mock.js`, next to a copy of `src/ui/style.css` and the sprites in `public/sprites/pokemon/`. It is kept only as the record of the agreed looks: the game's version is the one to change.
+A looks-only prototype settled these; it was deleted once the game's version was built (git history, before 0.7.0). The game's version is the one to change.
 
 What the prototype settled:
 

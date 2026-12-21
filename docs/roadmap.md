@@ -9,7 +9,7 @@
 - **Every release adds 3 new neutral trainers** (user, 2026-12-20), on top of the type's own two.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
 - **No balance report until 0.11** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.11 balance pass.
-- Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current.
+- Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current. **Counts** (types, Pokémon, tokens, items, trainers) are written only in the README and the CHANGELOG (user, 2026-12-21); no other doc quotes them.
 
 ### What a type release contains
 
@@ -20,11 +20,12 @@
 - [ ] Bot builds: the type's builds in docs/ai-plan.md, built into the AI (cores, helpers, counters, freeze and levelling behavior), and tested.
 - [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
+- [ ] Plan: the type is drafted in `docs/<type>-plan.md` (cards with their Battlegrounds originals, items, trainers, builds, rules). Once everything in it is in its home (types-bg.md, items.md, GDD §4.1, ai-plan.md), and the type is released, **delete the plan** and point its links at those homes (user, 2026-12-21). It stays in git history.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
 ## Where we are (0.7.0 released)
 
-- Released (0.7.0, Dragon): 9 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal, 212 Mart cards and 13 tokens, 66 Mart items, 37 trainers in play, the combat simulator, the browser UI and a smarter AI.
+- Released (0.7.0, Dragon): 9 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal, the combat simulator, the browser UI and a smarter AI. Counts are in the README.
 - Before it (0.6.0): Bug.
 - Next: Steel (0.8).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
@@ -87,7 +88,7 @@ Modeled on Battlegrounds' Beasts; two new trainers. **Released 2026-12-20.**
 
 Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic). **Released 2026-12-21.**
 
-Plan: [dragon-plan.md](dragon-plan.md) (locked 2026-12-21).
+The plan (locked 2026-12-21) was deleted on release; it is in git history at 8ad91e7.
 
 - [x] **Cards** (built 2026-12-21): 19 Mart Dragons and 5 Chromadrake tokens ([types-bg.md](types-bg.md), Dragon). Reshiram, Noibat and Dracovish count as Dragons too. Kept combat gains (Tyrunt, Dragonair), Bagon's Training to 6 Atk, Tyrantrum's and Druddigon's Activates.
 - [x] **Normal** (built 2026-12-21): Drampa is Nadina the Red at Badge 4, only with Dragon; its old Debut doubling went to Terapagos (Badge 5).

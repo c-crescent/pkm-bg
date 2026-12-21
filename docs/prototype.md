@@ -10,7 +10,7 @@
 |---|---|---|
 | Data build | `scripts/build-data.ts` | Reads the cards (badge, stats, text, lines, types) from `docs/types-bg.md`, items from `docs/items.md` and trainers from GDD §4.1. Writes `src/data/*.json`. A test fails if the JSON is out of date. |
 | Rules data | `src/core/data.ts` | Economy numbers (GDD §3), lookups. |
-| Card effects | `src/core/effects.ts` | One entry per card (174, with tokens) and per Mart item (66). Each effect is written once against a context with a recruit and a combat version. |
+| Card effects | `src/core/effects.ts` | One entry per card (tokens included) and per Mart item. Each effect is written once against a context with a recruit and a combat version. |
 | Combat | `src/core/combat.ts` | Deterministic, seeded. Records frames for the combat viewer. |
 | Game engine | `src/core/game.ts` | Lobby, shared pool, shop, actions, evolution, trainer skills, turn loop, matchmaking, ghosts. |
 | AI | `src/core/ai.ts` | Normal difficulty (GDD §9). |
@@ -33,14 +33,15 @@
 ## 2. Built and tested
 
 - **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, damage cap of 5, then 10 from turn 4 and 15 from turn 8 (none once 4 or fewer players are left), hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
-- **Lobby types:** 5 of the 8 built types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug), drawn from the game's seed, plus Normal.
-- **Shared pool:** 1,455 to 1,472 copies, depending on the lobby's types (126 to 128 cards at 18/15/13/11/9/6). Tests check that no copy is ever created or lost. `npm test` plays one full AI game; `AI_GAMES=1 npm test` plays 22 more.
+- **Lobby types:** 5 of the built types, drawn from the game's seed, plus Normal.
+- **Shared pool:** copies per card at 18/15/13/11/9/6 by badge, for the cards of the lobby's types. Tests check that no copy is ever created or lost. `npm test` plays one full AI game; `AI_GAMES=1 npm test` plays 22 more.
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, all keywords and triggers, tokens, ghosts, player damage = badge + surviving badges.
 - **Evolution (§8):** triples with a Present as the reward (play it to Discover), Shiny for finals, buff carry-over, taught effects and keywords carried over.
 - **Activate (₽n):** a button on the Pokémon (in its details on a touch screen), once per turn.
 - **Electric (0.5):** combat reads the hand (a Pokémon in it can summon a copy of itself or another, for that fight only, and Boxed cards are left out); Debuts can be triggered without playing the card (Audino, Electivire); the rules are in [types-bg.md](types-bg.md), Electric. In the browser a summon from the hand flies from your card, which stays and lights, or drops in from the rival's edge.
 - **Bug (0.6):** lasting buffs for one type, wherever its Pokémon are (`typeBuff`, also for the ones summoned in a fight); buffs for what arrives in a fight (Viola, Nincada); an Aftermath given to a Pokémon for one fight (Katy). The rules are in [types-bg.md](types-bg.md), Bug.
-- **All 192 Mart cards, 8 tokens, 66 items and 32 trainers** have working effects. A test runs every card (normal and Shiny) and item through the shop and a fight.
+- **Dragon (0.7):** combat gains kept for good (`CardFx.keeps`: `self` for Tyrunt, `near` for Dragonair; `Combat.keepTimes`; Dragon Ascent's copy keeps nothing), Training to a stat (`Training.reach`, `Game.checkReach`, `Combat.reach`; Bagon), an item used by a card with the player's item stats (`Ctx.useItem`, `CombatSide.itemBonus`), a `debut` event (Salamence), `randomItem` by cost (Dipplin), `CardFx.activateNone` and `Game.upgradeSlots`. The rules are in [types-bg.md](types-bg.md), Dragon.
+- **Every Mart card, token, item and trainer** has a working effect. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice (each can be put aside with "View board" to read the table first), combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters and a Build Planner ([build-planner.md](build-planner.md): `src/ui/builds.ts` holds its rules and storage, under `pkm-builds`), game over with standings.
 
@@ -118,5 +119,5 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 ## 4. Not in this prototype
 
 - Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
-- Ground, Steel, Bug and Psychic Dragon as a type of its own, and the trainers Rika and Sabrina.
+- Steel, Psychic and Ground, and so the trainers Sabrina and Rika.
 - Sound.

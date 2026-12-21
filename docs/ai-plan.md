@@ -219,7 +219,7 @@ Three builds written with the cards (0.6). No balance run yet.
 
 ### Dragon (2026-12-21, first pass)
 
-Three builds written with the cards (0.7; [dragon-plan.md](dragon-plan.md), Builds). No duel numbers per build yet.
+Three builds written with the cards (0.7). No duel numbers per build yet.
 
 **Debuts** (`salamence`)
 - **Core:** Salamence (each friendly Debut: +3/+3 to your Dragons) and a Debut to feed it or double it: Terapagos, Tatsugiri or Zygarde. It commits at Salamence.

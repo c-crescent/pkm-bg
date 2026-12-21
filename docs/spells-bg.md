@@ -1,6 +1,6 @@
 # Mart items rebased on Battlegrounds (0.3 spell list)
 
-> **Built 2026-12-18.** The game reads the list from [items.md](items.md); how the engine reads each item is in its §3.
+> **Built 2026-12-18.** A record of where each item came from: the game reads the list from [items.md](items.md), which is current (later releases swapped some items; see CHANGELOG). How the engine reads each item is in its §3.
 
 > Started 2026-12-18. The base is Battlegrounds' current solo Tavern spells (patch 37.2.2, `docs/reference/hsbg-cards.json`), Tiers 1–6. Duos-only cards are ignored entirely, Tier 7 spells are ignored, and the user removed the four Invocations, Unholy Ritual, Methodical Madness, Command the Elements and Perfect Vision. The user added five legacy spells at new tiers. Battlegrounds terms until the mapping. **Gated** spells name a type (or its mechanic) and appear only when that type is in the lobby; Dragonstorm followed Electric until 0.5; it is out of the game until Dragon is built (0.7).
 
@@ -108,39 +108,13 @@
 | Shiny Charm | Eyes of the Earth Mother | 5 | Choose a friendly Pokémon of Badge 4 or lower. Make it Shiny (no Present). |
 | Poké Flute | Lost Staff of Hamuul | 2 | Choose a Pokémon. Refresh the Mart with Pokémon that share a type with it. |
 
-### Final count
-
-| Badge | Items | Neutral | Gated |
-|---|---|---|---|
-| 1 | 8 | 8 | 0 |
-| 2 | 8 | 8 | 0 |
-| 3 | 17 | 11 | 6 (Flying ×5, Fighting) |
-| 4 | 16 | 7 | 9 (Grass ×3, Electric ×2, Fighting, Bug, Steel, Dark) |
-| 5 | 14 | 11 | 3 (Psychic, Fire, Water) |
-| 6 | 3 | 3 | 0 |
-| **All** | **66** | **48** | **18** |
-
-In a lobby of the five MVP types: **56** (48 neutral, plus Gem Day, Miracle Seed, Big Root, Weather Ball, Expert Belt, Spell Tag, Lava Cookie and Muddy Water).
-
 **Removed (user):** Golden Touch (Rare Candy takes its place) and Wave of Gold. **Moved:** Rare Candy (Robust Evolution, Battlegrounds T3) went to Badge 6, then to Badge 5 (user).
 
-## Tally
+## The base: Battlegrounds' Tavern spells (patch 37.2.2)
 
-From the mapping round (2026-12-18), by Battlegrounds tier and before items moved. The current numbers are in "Final count" above.
+The spell list the mapping started from, with the gate and a note for each.
 
-| Tier | Base | Removed | Added | Total | Neutral | Gated |
-|---|---|---|---|---|---|---|
-| 1 | 8 | 0 | 0 | 8 | 8 | 0 |
-| 2 | 8 | 1 | 1 | 8 | 8 | 0 |
-| 3 | 18 | 2 | 1 | 17 | 12 | 5 |
-| 4 | 17 | 2 | 1 | 16 | 7 | 9 |
-| 5 | 15 | 2 | 1 | 14 | 12 | 2 |
-| 6 | 5 | 1 | 1 | 5 | 3 | 2 |
-| **All** | **71** | **8** | **5** | **68** | **50** | **18** |
-
-Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass, Fighting, Dark): **57** spells, every neutral one plus the gated ones for those types.
-
-## Tier 1
+### Tier 1
 
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|
@@ -153,7 +127,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Tavern Dish Banana | 1 | Give a minion +2/+2. |  |  |
 | Them Apples | 1 | Give minions in the Tavern +1/+2. |  |  |
 
-## Tier 2
+### Tier 2
 
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|
@@ -166,7 +140,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Strike Oil | 3 | Increase your maximum Gold by 1. |  |  |
 | Winner's Bread | 2 | Give a minion +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |  |  |
 
-## Tier 3
+### Tier 3
 
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|
@@ -188,7 +162,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Tricky Trousers | 1 | Give a minion +1/+2 and Taunt. If it already has Taunt, remove it. |  |  |
 | Wealthy Bounty | 2 | Gain 2 Gold. | Flying |  |
 
-## Tier 4
+### Tier 4
 
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|
@@ -209,7 +183,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Tumultuous Growth | 2 | Choose a minion. Cast 2 random Tavern spells (targeting it if possible). |  |  |
 | Weapons Forge | 2 | Get 3 Pointy Arrows. |  |  |
 
-## Tier 5
+### Tier 5
 
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|
@@ -228,7 +202,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 | Upper Hand | 3 | Start of Combat: Set a random enemy minion's Health to 1. |  |  |
 | Wave of Gold | 2 | Give your minions +3/+3. Give Golden ones another +3/+3. |  |  |
 
-## Tier 6
+### Tier 6
 
 | Spell | Cost | Text | Gate | Note |
 |---|---|---|---|---|

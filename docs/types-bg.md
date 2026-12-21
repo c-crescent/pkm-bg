@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.7.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon, 212 Mart cards and 13 tokens. `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.7.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -501,7 +501,7 @@ How they work:
 
 ## Dragon (Dragons)
 
-21 cards at 2-3-4-5-4-3 (user, 2026-12-21; the plan is [dragon-plan.md](dragon-plan.md)). Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Noibat (Badge 3, Flying/Dragon, Timecap'n Hooktail) and Reshiram (Badge 6, Fire/Dragon, Felfire Conjurer) are two of the 21 and stay listed with Flying and Fire. Drampa (Normal) is Dragon's support card.
+21 cards at 2-3-4-5-4-3 (user, 2026-12-21). Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Noibat (Badge 3, Flying/Dragon, Timecap'n Hooktail) and Reshiram (Badge 6, Fire/Dragon, Felfire Conjurer) are two of the 21 and stay listed with Flying and Fire. Drampa (Normal) is Dragon's support card.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|

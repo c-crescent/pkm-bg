@@ -89,7 +89,7 @@ export const BUILDS: Build[] = [
   // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
   { id: 'apm', type: 'Electric', core: [['Bellibolt'], ['Ampharos']],
     helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
-  // ── Dragon ── (docs/dragon-plan.md, Builds)
+  // ── Dragon ── (docs/ai-plan.md, Dragon)
   // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
   { id: 'salamence', type: 'Dragon', core: [['Salamence'], ['Terapagos', 'Tatsugiri', 'Zygarde']], commit: 1,
     helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Terapagos', 'Dracovish', 'Drampa', 'Dragon Fang'] },

@@ -2,7 +2,7 @@
 
 > Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
 >
-> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 67 items: 48 neutral and 19 gated to a type. **0.5 (2026-12-20):** two Ground items became Electric's, and the old Badge 6 Cell Battery left, so there are 66 (48 neutral and 18 gated). **0.7 (2026-12-21):** Leftovers left and Dragon's Dragon Fang came in: still 66, 47 neutral and 19 gated. The 0.2 items not in that list are gone (section 5).
+> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). Later releases swapped some items (CHANGELOG); section 2 is the current list. The 0.2 items not in that list are gone (section 5).
 
 ---
 
