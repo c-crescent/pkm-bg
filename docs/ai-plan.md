@@ -95,8 +95,8 @@ Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turn
 - **Helpers:** cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Terapagos (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
 
 **Shop buff**
-- **Core:** Shaymin, Lilligant (Petilil line).
-- **How it plays:** grow the Mart's Grass Pokémon, then take the growth: Shaymin takes the top Mart Pokémon's stats after every 3 Grass plays, and buying a buffed Pokémon takes it too.
+- **Core:** Tapu Bulu, Lilligant (Petilil line).
+- **How it plays:** grow the Mart's Grass Pokémon, then take the growth: Tapu Bulu takes the top Mart Pokémon's stats after every 3 Grass plays, and buying a buffed Pokémon takes it too.
 - **Magnet Pull is very good here:** a buffed Ferroseed (onto Grass or Steel) or Dhelmise (onto Steel or Dark) merges its stats onto a Pokémon on the field without taking a slot.
 - **Helpers:** Grass Mart buffs (Capsakid, Lilligant). Other Mart buffs: Indeedee, Miracle Seed, Honey, Oricorio, Jungle Healing, Zarude, Pokéblock or Nature Power on a Grass Pokémon. Taking the Mart's stats: Big Root, Scovillain. Keeping Grass in the Mart: Poké Flute on a Grass Pokémon. Cheap items for Lilligant (as Fire). Free rerolls, which also feed Jungle Healing: Petilil, Poké Radar.
 
@@ -119,8 +119,8 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Knock-outs outside combat hit only Sturdy Pokémon** (user, 2026-12-18): anything else is gone for good. Built: Spiritomb and Spinda wait in the hand until a Sturdy Dark Pokémon is on the field (or no other Dark Pokémon is), Agatha's skill picks only a Sturdy one, and a Spell Tag find waits until next turn unless it has Sturdy.
 
 **Overflow**
-- **Core:** Pecharunt, Ditto, and summon cards.
-- **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Pecharunt), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
+- **Core:** Spectrier, Ditto, and summon cards.
+- **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Spectrier), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
 - **Summon cards:** Houndour (2 Zubat) and Houndoom (3 Zubat), Houndstone (a Greavard), Hoopa and Aegislash (Alolan Rattata); off-type Mienshao (2 Mienfoo); Zinnia's skill.
 - **Helpers:** Doublade (+12/+12 to the Pokémon with the most HP per overflow). Ditto doubles every summoning Aftermath. Sturdy, so a summoner dies twice: Haunter's Aftermath, Karen's skill (Hoopa and Honedge have it already).
 
@@ -134,7 +134,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Eternal**
 - **Core:** Alolan Rattata (many), Hoopa, Aegislash (Honedge line).
 - **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
-- **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Pecharunt when the field is full.
+- **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Spectrier when the field is full.
 
 ### Flying (2026-12-19)
 
@@ -160,8 +160,8 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 The user's three builds. The AI commits to each at the slots listed; more cards are helpers.
 
 **Hand buffing and summoning** (`handbuff`)
-- **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Zeraora). It commits at the first two. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.
-- **How it plays:** the hand is part of the field. The AI keeps Shinx (it summons a copy of itself each combat) and Zeraora (it grows in the hand) there, and keeps big Pokémon (Atk + HP of 14 or more) as spares for the readers instead of cycling them or putting them in the slot. This starts when the build leans, or when a Luxio, Pincurchin, Xurkitree or Luxray is on the field.
+- **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Tapu Koko). It commits at the first two. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.
+- **How it plays:** the hand is part of the field. The AI keeps Shinx (it summons a copy of itself each combat) and Tapu Koko (it grows in the hand) there, and keeps big Pokémon (Atk + HP of 14 or more) as spares for the readers instead of cycling them or putting them in the slot. This starts when the build leans, or when a Luxio, Pincurchin, Xurkitree or Luxray is on the field.
 - **It never deadlocks:** at most 4 Pokémon are kept, nothing is kept once the hand is within 2 cards of full, and a field of fewer than 5 Pokémon is filled from the hand first (the best kept ones are played).
 - **A free slot:** a Shinx in the hand (or a Luxio with an Electric Pokémon to summon) leaves slot 7 empty in combat when its body is worth at least the best other spare in the hand. A cycled card still in the slot is sold before combat for it.
 - **Helpers:** Raikou, Flaaffy (the AI uses items on it while the hand holds a Pokémon), Electivire, Boltund, Pichu, Cell Battery, Electric Memory, Audino, cheap items.
@@ -179,13 +179,13 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 
 **Timing** (all three)
 - **Raikou** waits for the end of the turn, and the Mart items in the hand are used before it: each one adds +4/+4. Items are worth a little more with a Raikou waiting.
-- **Zeraora** is played after the other Electric Pokémon (each one played gives it +6/+6), and played Electric cards that would be cycled are worth more while it is in the hand.
+- **Tapu Koko** is played after the other Electric Pokémon (each one played gives it +6/+6), and played Electric cards that would be cycled are worth more while it is in the hand.
 
 **Trainers**
 - **Iono** uses *Electric Streamer* at the start of the turn (₽0) on the worst Pokémon in the Mart, when it scores below the 60th percentile of the Electric Pokémon of its badge; it picks the Discover by the usual score. A Mart it likes is left alone.
 - **Elesa:** the sale that completes her counter (the 5th) is worth a free Electric Pokémon. Cheap cards (Badge 2 or lower) are cycled to complete it, a Pokémon is replaced with no margin when it does, and each other sale counts a little more.
 
-**Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20): the new AI places 3.51 against the baseline's 5.49 (188 wins of 200), and every trainer places better, Elesa (−2.11) and Iono (−1.74) included. ₽ left on turns 11–14: 0.73; hand at the end of a turn: 1.0. At the end of the game the AI sat on `handbuff` committed in 74 games (3.27 average place) and leaning in 121 (4.92), `apm` 3 and 16, `debuts` 1 and 8. "Leaning" is any progress at all (one Shinx is enough), so those are mostly weak starts, not a measure of the build. A second run after Zeraora and big Pokémon stopped being held in a hand nothing reads: 3.51 against 5.49, the same.
+**Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20): the new AI places 3.51 against the baseline's 5.49 (188 wins of 200), and every trainer places better, Elesa (−2.11) and Iono (−1.74) included. ₽ left on turns 11–14: 0.73; hand at the end of a turn: 1.0. At the end of the game the AI sat on `handbuff` committed in 74 games (3.27 average place) and leaning in 121 (4.92), `apm` 3 and 16, `debuts` 1 and 8. "Leaning" is any progress at all (one Shinx is enough), so those are mostly weak starts, not a measure of the build. A second run after Tapu Koko and big Pokémon stopped being held in a hand nothing reads: 3.51 against 5.49, the same.
 
 **With the 0.5 neutral trainers** (`npm run ai-duel -- 100 1`, 200 games, 2026-12-20, after the Minior, Psyduck and Golduck swap): 3.49 against 5.51 (172 wins of 200). Ariana takes the Mart once the cards that fit on her bench would cost more than the skill (3.63), Gwynn refreshes when nothing is left to buy and she still has ₽ (3.08), and Rosa holds her leftmost Pokémon on the turn it will be copied, once she has 5 on the field (3.86).
 
@@ -199,9 +199,9 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Core:** Vikavolt (+6/+6 to every Bug for the rest of the game) and something that triggers it again (Ninjask, Accelgor or Ditto). It commits at both.
 - **Helpers:** Beedrill, Kakuna, Vespiquen, Rabsca, Centiskorch, Wimpod, Sizzlipede, Pheromosa, Charjabug.
 
-**Items on Genesect** (`genesect`)
-- **Core:** Genesect (each item used on it: +3/+3 to every Bug for the rest of the game) and Rabsca, Shelmet or Dunsparce. It commits at both.
-- **How it plays** (2026-12-20): it uses every item it can on Genesect, except Baton Pass and Rare Candy, which sell or evolve their target. An item that can go on Genesect is worth up to +15 more: 3 for each Bug on the field (doubled for a Shiny Genesect), times the uses it gets.
+**Items on Slither Wing** (`slitherwing`)
+- **Core:** Slither Wing (each item used on it: +3/+3 to every Bug for the rest of the game) and Rabsca, Shelmet or Dunsparce. It commits at both.
+- **How it plays** (2026-12-20): it uses every item it can on Slither Wing, except Baton Pass and Rare Candy, which sell or evolve their target. An item that can go on Slither Wing is worth up to +15 more: 3 for each Bug on the field (doubled for a Shiny Slither Wing), times the uses it gets.
 - **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
 
 **Swarm** (`swarm`)
@@ -215,9 +215,9 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Emma** (0.6, neutral) keeps her one Shiny for Badge 4, then uses it on the best Pokémon on the field.
 - **Roxie** and **Canari** are passive, and the AI values their gains (2026-12-20). Roxie gets ₽2 back for every badge, so she levels a badge sooner on the curve and counts the ₽2 when deciding whether she can level with nothing else to play. Canari's counter adds 0.4 per badge of a card or item to what it is worth, and 7 more for the buy that gets her the Present.
 
-**Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20, any lobby): the new AI places 3.64 against the baseline's 5.36 (167 wins of 200), down from 3.49 in 0.5. ₽ left on turns 11–14: 0.75; hand at the end of a turn: 0.9. At the end of the game the AI sat on `swarm` committed in 64 games (3.72 average place) and leaning in 43 (4.93), `aftermath` 23 (1.91) and 24 (4.54), `genesect` 14 (2.57) and 9 (4.22). Every trainer places better with the new AI. The smallest gains are Maylene (−0.39), Emma (−0.69), Roxie (−0.84) and Katy (−1.27); Viola gains −2.50 and Canari −2.28.
+**Measured** (`npm run ai-duel -- 100 1 --builds`, 200 games, seeds 1–100, 2026-12-20, any lobby): the new AI places 3.64 against the baseline's 5.36 (167 wins of 200), down from 3.49 in 0.5. ₽ left on turns 11–14: 0.75; hand at the end of a turn: 0.9. At the end of the game the AI sat on `swarm` committed in 64 games (3.72 average place) and leaning in 43 (4.93), `aftermath` 23 (1.91) and 24 (4.54), `slitherwing` 14 (2.57) and 9 (4.22). Every trainer places better with the new AI. The smallest gains are Maylene (−0.39), Emma (−0.69), Roxie (−0.84) and Katy (−1.27); Viola gains −2.50 and Canari −2.28.
 
-**Measured again with Genesect's items, Roxie's ₽2 and Canari's counter valued** (same run, 2026-12-20): 3.64 against 5.36 again (172 wins of 200). Roxie −1.24, Canari −2.45, Katy −1.40, Viola −1.88; `genesect` committed in 12 games (2.33 average place) and leaning in 9 (4.44).
+**Measured again with Slither Wing's items, Roxie's ₽2 and Canari's counter valued** (same run, 2026-12-20): 3.64 against 5.36 again (172 wins of 200). Roxie −1.24, Canari −2.45, Katy −1.40, Viola −1.88; `slitherwing` committed in 12 games (2.33 average place) and leaning in 9 (4.44).
 
 ### Dragon (2026-12-21, first pass)
 
@@ -315,7 +315,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 
 The AI is still too easy for a human. Weak spots found: it doesn't arrange its field, leaves ₽ unspent (at most 2–4 rerolls, none below ₽4), never freezes, and fights trial combats only for close swaps on a full field.
 
-- [x] **Field arrangement** (user, 2026-12-18), left (attacks first) to right: Charge, then Spread, then the rest, then Aftermath, then Pokémon that strengthen the field while on it (Ditto, Kyogre, and any that react to combat events: Volcarona, Annihilape, Pecharunt, Kangaskhan…), and Taunt last. Within a group the field keeps its order. ai-duel: 4.13 vs 4.87 (before: 4.18 vs 4.82), seeds 101–200: 4.16 vs 4.84 (before: 4.20 vs 4.80).
+- [x] **Field arrangement** (user, 2026-12-18), left (attacks first) to right: Charge, then Spread, then the rest, then Aftermath, then Pokémon that strengthen the field while on it (Ditto, Kyogre, and any that react to combat events: Volcarona, Annihilape, Spectrier, Kangaskhan…), and Taunt last. Within a group the field keeps its order. ai-duel: 4.13 vs 4.87 (before: 4.18 vs 4.82), seeds 101–200: 4.16 vs 4.84 (before: 4.20 vs 4.80).
 - [x] **Spend every ₽** (2026-12-18). ₽ doesn't carry over, so what's left at the end of a turn is lost: about ₽1.07 a turn, ₽3–4 on turns 13–14.
   - With ₽ that can't buy a Pokémon, the AI buys any item worth having whatever its price, else rerolls (up to 3 more times) to find one.
   - **The big leak:** on a full field the AI bought any Pokémon scoring above 25, which late in the game is nearly all of them, then found the swap not worth it. The card sat in the hand, and the hand filled with 10 Pokémon. Now a buy on a full field must beat the weakest Pokémon there (clear calls by score, close ones by trial fights).
@@ -344,7 +344,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 1. **The field holds 6** (user, 2026-12-18). As soon as 6 Pokémon are on the field, slot 7 is the cycle slot. Before that, every slot is an ordinary one, as now. No build needs 7 keepers, so there are no exceptions.
 2. **A cycle play:** play the Pokémon in the cycle slot, resolve its Debut or Choose One, then sell it at once (₽1 back, and its Runaway fires). The slot is free again for the next one.
 3. **The slot is filled right before combat** (user, 2026-12-18), so the AI always fights with 7. As the last play of the turn, the best spare Pokémon in the hand goes into it: a counter for the next opponent (Zangoose, Bouffalant, Silvally), else the one that adds the most to the fight. Next turn it is sold when the slot is needed (₽1 back), or kept there if nothing needs cycling.
-4. **Overflow fills to 7 the same way:** its summons find the field full in combat, which is where Pecharunt and Doublade trigger, so it needs no rule of its own.
+4. **Overflow fills to 7 the same way:** its summons find the field full in combat, which is where Spectrier and Doublade trigger, so it needs no rule of its own.
 5. **The 6 are kept for combat.** Playing from the hand compares against the 6 field Pokémon only. A Pokémon that beats the weakest of the 6 replaces it (the swap rules from Pass 2, trial fights included); the Pokémon in the cycle slot is never counted as one of the 6.
 6. **Buying counts slot 7 as an ordinary slot:** a Pokémon that beats the weakest of all 7 is worth buying, and goes into the slot. Comparing buys against the 6 only meant the slot often had nothing to fill it (seeds 101–200: 3.65 against 3.54).
 7. **When nothing needs cycling, the best spare takes the slot at once,** not at the end of the turn, so it gets the turn's buffs too (3.59 → 3.54 on seeds 101–200).

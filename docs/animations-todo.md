@@ -23,6 +23,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 - [x] **Training completed**: the counter disappears. Needs a hook in `Game.emit`; in combat only the purple ring shows. *Munchlax, Chatot, Smeargle, Zarude*
 - [x] **Choose One**: the choice opens but the card doesn't react. It has no emblem, so it needs a cue of its own. *Farfetch'd, Mankey, Hawlucha, Throh*
 - [x] **Shiny Charm**: stats bump, but there is no Shiny flash.
+- [ ] **Badge 7** (not watched yet: no game can get one until the 0.8 trainer): Keldeo's Golem attack, Pecharunt's knock-out (Bouffalant's shot, from the `destroy` frame) and its copy, Lugia's Shiny flash (Shiny Charm's), Magearna's second merge (a stat bump), Zeraora's Rest on the hand. Check each once a way in exists.
 
 ## 3. Hard: a new animation, or the card has already left the screen
 

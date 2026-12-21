@@ -1,6 +1,6 @@
 /**
  * Tier gems: the graphic for a card's badge tier. The shape has as many points as the tier
- * (1 is round, 2 a lens, 3 a triangle, up to a 6-pointed star) and each tier has its own color,
+ * (1 is round, 2 a lens, 3 a triangle, up to a 6-pointed star, and Badge 7's 7-pointed one) and each tier has its own color,
  * so it reads by shape, color or number. Special forms get a pink burst with a star.
  */
 type Pt = [number, number];
@@ -23,6 +23,7 @@ const GEMS: Record<string, { pts: Pt[]; color: string; y?: number }> = {
   4: { pts: ring(4, 22), color: '#2b86e8' },
   5: { pts: ring(5, 21).map(([x, y]): Pt => [x, y + 1]), color: '#9346e0', y: 25 },
   6: { pts: ring(6, 23, 16), color: '#eaa400' },
+  7: { pts: ring(7, 24, 17), color: '#e0362f' },
   special: { pts: ring(10, 23, 18), color: '#f0439c' },
 };
 

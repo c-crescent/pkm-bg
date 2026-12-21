@@ -1,4 +1,4 @@
-/** Bug (docs/types-bg.md, Bug): Aftermath tokens, buffs for what you summon, lasting Bug buffs, Dunsparce the two Bug trainers, and the AI's items on Genesect (docs/ai-plan.md, Bug). */
+/** Bug (docs/types-bg.md, Bug): Aftermath tokens, buffs for what you summon, lasting Bug buffs, Dunsparce the two Bug trainers, and the AI's items on Slither Wing (docs/ai-plan.md, Bug). */
 import { describe, expect, it } from 'vitest';
 import { aiTurn } from '../../src/core/ai';
 import { Combat, type CombatSide } from '../../src/core/combat';
@@ -121,9 +121,9 @@ describe('Bug: buffs in combat', () => {
 });
 
 describe('Bug: lasting buffs', () => {
-  it('Vikavolt and Genesect give every Bug +X/+Y wherever it is, and the ones bought later', () => {
+  it('Vikavolt and Slither Wing give every Bug +X/+Y wherever it is, and the ones bought later', () => {
     const { g, p } = bug();
-    const gen = put(g, p, 'Genesect'), m = put(g, p, 'Machop');
+    const gen = put(g, p, 'Slither Wing'), m = put(g, p, 'Machop');
     p.hand = [{ kind: 'unit', unit: g.newUnit('Wimpod') }];
     use(g, p, 'Potion', gen);
     expect(p.typeBuff.Bug).toEqual([3, 3]);
@@ -131,7 +131,7 @@ describe('Bug: lasting buffs', () => {
     expect(stats(m)).toEqual([g.newUnit('Machop').atk, g.newUnit('Machop').hp]);
     const w = p.hand[0];
     expect(w.kind === 'unit' && stats(w.unit)).toEqual([1 + 3, 3 + 3]);
-    use(g, p, 'Potion', m); // Not on Genesect: nothing.
+    use(g, p, 'Potion', m); // Not on Slither Wing: nothing.
     expect(p.typeBuff.Bug).toEqual([3, 3]);
   });
   it('the combat side carries the Bug buff onto tokens', () => {
@@ -189,14 +189,14 @@ describe('Katy', () => {
   });
 });
 
-describe('AI: items on Genesect', () => {
-  it('uses an item on Genesect, not on the strongest Pokémon', () => {
-    const { g, p } = bugAiGame('Cynthia', ['Pinsir', 'Volbeat', 'Genesect']);
+describe('AI: items on Slither Wing', () => {
+  it('uses an item on Slither Wing, not on the strongest Pokémon', () => {
+    const { g, p } = bugAiGame('Cynthia', ['Pinsir', 'Volbeat', 'Slither Wing']);
     p.hand.push(item('X Attack'));
     const bugs = () => g.players[0].board.map(u => u.atk + u.hp);
     const before = bugs();
     aiTurn(g, p);
-    // Genesect's cast gave every Bug +3/+3 (the item's own buff goes to Genesect).
+    // Slither Wing's cast gave every Bug +3/+3 (the item's own buff goes to Slither Wing).
     expect(p.hand.some(h => h.kind === 'item')).toBe(false);
     const after = p.board.map(u => u.atk + u.hp);
     expect(after[0] - before[0]).toBeGreaterThanOrEqual(6);

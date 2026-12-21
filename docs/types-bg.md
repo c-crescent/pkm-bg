@@ -252,18 +252,18 @@ The game's names for Battlegrounds mechanics:
 | 5 | Ferrothorn | 5/6 | Taunt. Aftermath: get a random Grass Pokémon. | Gentle Djinni (T5) |
 | 5 | Celebi | 4/4 | Runaway: Discover a Grass Pokémon and give it this Pokémon's Atk and HP. | Windfall Tornado (T5) |
 | 6 | Venusaur | 6/9 | After you play a Grass Pokémon, give your Grass Pokémon +2/+3. | Unleashed Mana Surge (T6) |
-| 6 | Shaymin | 3/9 | After every 3 Grass Pokémon you play, gain the Atk and HP of the Mart Pokémon with the most HP. | Unbound Tempest (T6) |
+| 6 | Tapu Bulu | 3/9 | After every 3 Grass Pokémon you play, gain the Atk and HP of the Mart Pokémon with the most HP. | Unbound Tempest (T6) |
 | 6 | Ogerpon | 8/8 | Stalwart. Can triple with any Grass Pokémon. | Elemental of Surprise (T6) |
 
 **Token:** Sunkern is a 3/3 Grass token (Battlegrounds' Water Droplet; it was 1/1). 3 Sunkern still evolve into a Sunflora.
 
-**Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Deerling (Summer or Winter Form) → Sawsbuck; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss.
+**Lines:** Bulbasaur → Ivysaur → Venusaur; Capsakid → Scovillain; Deerling (Summer or Winter Form) → Sawsbuck; Ferroseed → Ferrothorn; Petilil → Lilligant; Sunkern → Sunflora. The rest don't evolve. Grass has no Dragon boss. Tapu Bulu took Shaymin's slot when Shaymin moved up to Badge 7 (user, 2026-12-21).
 
 **Types:** Ferroseed Grass/Steel, Scovillain Grass/Fire. The rest are Grass, Ferrothorn included. Ferroseed keeps Steel because Technical Element is a Mech. Comfey is really pure Fairy; the Bulbasaur line's Poison type is left out.
 
 **Rules:**
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. They are Grass only.
-2. **Shaymin repeats** every 3 Grass Pokémon (user).
+2. **Tapu Bulu repeats** every 3 Grass Pokémon (user).
 3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Until Steel is built (0.8), Dhelmise is the only other Steel Pokémon.
 
 ## Fighting (Quilboar)
@@ -333,7 +333,7 @@ The game's names for Battlegrounds mechanics:
 | 5 | Darkrai | 5/3 | Aftermath: get a Spell Tag. | Wintergrasp Ghoul (T5) |
 | 5 | Hoopa | 8/1 | Sturdy. Aftermath: summon an Alolan Rattata. | Eternal Summoner (T5, legacy) |
 | 6 | Gengar | 6/8 | After a friendly Pokémon comes back through Sturdy, give your right-most Dark Pokémon Atk and HP equal to its Atk. | Snazzy Phantom (T6, legacy) |
-| 6 | Pecharunt | 4/10 | Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently. | Catacomb Crasher (T6) |
+| 6 | Spectrier | 4/10 | Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently. | Catacomb Crasher (T6) |
 | 6 | Yveltal | 4/5 | Charge: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy). Dark/Flying, in Flying's list too |
 
 **Tokens:**
@@ -342,7 +342,7 @@ The game's names for Battlegrounds mechanics:
 
 **Mart item:** Spell Tag (Battlegrounds' Tomb Turning): Discover a Dark Pokémon. It's knocked out if you play it this turn.
 
-**Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Pecharunt is Dark's boss. Catacomb Crasher, its original, is Undead. Yveltal is Dark/Flying (Undead/Pirate).
+**Lines:** Houndour → Houndoom; Gastly → Haunter → Gengar; Honedge → Doublade → Aegislash; Murkrow → Honchkrow; Greavard → Houndstone. The rest don't evolve. Spectrier is Dark's boss (it took Pecharunt's slot when Pecharunt moved up to Badge 7, user, 2026-12-21). Catacomb Crasher, its original, is Undead. Yveltal is Dark/Flying (Undead/Pirate).
 
 **Types:** Dhelmise Dark/Steel, Yveltal Dark/Flying. The rest are Dark. Dhelmise keeps Steel because Prosthetic Hand is a Mech. Ghost and Poison are written as Dark.
 
@@ -410,7 +410,7 @@ How they work:
 | 3 | Luxio | 4/5 | Once you have room each combat, summon the Electric Pokémon with the most Atk from your hand, for this combat only. | Diremuck Forager (T3) |
 | 3 | Morpeko | 3/3 | Taunt. Debut and Aftermath: get a Big Malasada. | Gormling Gourmet (T3) |
 | 3 | Yamper | 1/1 | Debut and Aftermath: get a random Badge 1 Mart item. | Coldlight Diver (T3, legacy) |
-| 4 | Zeraora | 6/6 | While this is in your hand, after you play an Electric Pokémon, gain +6/+6. | Bream Counter (T4) |
+| 4 | Tapu Koko | 6/6 | While this is in your hand, after you play an Electric Pokémon, gain +6/+6. | Bream Counter (T4) |
 | 4 | Electabuzz | 4/4 | Rest: gain +2/+2 and a random combat keyword. | Apprentice of Sefin (T4) |
 | 4 | Pikachu | 3/2 | Debut and Aftermath: get a Cell Battery. | Deepwater Chieftain (T4) |
 | 4 | Raikou | 6/6 | Debut: give a Pokémon in your hand +6/+6. Improves by +4/+4 for each Mart item you've used this turn. | Ambitious Recruit (T4) |
@@ -423,9 +423,9 @@ How they work:
 | 6 | Electivire | 8/5 | Rest: trigger the Debuts of adjacent Pokémon. | Young Murk-Eye (T6) |
 | 6 | Ampharos | 3/7 | After you play a card of Badge 3 or lower, give your Electric Pokémon +4/+4. | Primitive Painter (T6) |
 
-**Lines:** Elekid → Electabuzz → Electivire; Shinx → Luxio → Luxray; Pichu → Pikachu → Raichu; Mareep → Flaaffy → Ampharos; Tadbulb → Bellibolt; Yamper → Boltund. The rest don't evolve. Xurkitree is Electric's boss, and Raikou and Zeraora are legendary and mythical too.
+**Lines:** Elekid → Electabuzz → Electivire; Shinx → Luxio → Luxray; Pichu → Pikachu → Raichu; Mareep → Flaaffy → Ampharos; Tadbulb → Bellibolt; Yamper → Boltund. The rest don't evolve. Xurkitree is Electric's boss, and Raikou and Tapu Koko are legendary too. Tapu Koko took Zeraora's slot when Zeraora moved up to Badge 7 (user, 2026-12-21).
 
-**Why these Pokémon** (approved, user, 2026-12-20): Electivire has two tails, one for each neighbour whose Debut it triggers; Luxray sees through things, so it reads your hand; Ampharos is a beacon; Bellibolt is Iono's partner; Zeraora can't make electricity and stores it from outside; Xurkitree drains power from everything around it. The Magnemite line is left free for Steel.
+**Why these Pokémon** (approved, user, 2026-12-20): Electivire has two tails, one for each neighbour whose Debut it triggers; Luxray sees through things, so it reads your hand; Ampharos is a beacon; Bellibolt is Iono's partner; Zeraora, whose slot Tapu Koko now holds, stored electricity from outside; Xurkitree drains power from everything around it. The Magnemite line is left free for Steel.
 
 **Types:** All are Electric only. Morpeko's Dark half is left out because its original is only a Murloc (rule 10 above).
 
@@ -433,10 +433,10 @@ How they work:
 1. **Random combat keyword** (Elekid, Electabuzz): one of Stalwart, Sturdy, Toxic, Double Hit, Taunt or Resilient, never Spread, and one the Pokémon doesn't already have. A Pokémon with all six gets nothing. Gained on your turn, it is permanent. A Shiny gains 2.
 2. **What the hand counts for.** A card "in your hand" is a Pokémon you can play: **Boxed Pokémon don't count, and are never summoned or buffed**. Ghosts have no hand, so their hand effects do nothing.
 3. **Reading the hand in combat** (Xurkitree, Luxray): all the Pokémon in your hand, Xurkitree the summed Atk and HP, Luxray the highest Atk, for that combat only like other Prankster gains. A Shiny gains twice that.
-4. **Summoning from the hand** (Shinx, Pincurchin, Luxio): the summoned Pokémon is a copy with the hand card's current Atk, HP and keywords; **the real card never leaves the hand and is never changed by the fight**. It is placed at the right end of the field, and needs room (with none, the card stays and it counts as a summon with a full field, for Doublade and Pecharunt). With nothing to summon, nothing happens.
+4. **Summoning from the hand** (Shinx, Pincurchin, Luxio): the summoned Pokémon is a copy with the hand card's current Atk, HP and keywords; **the real card never leaves the hand and is never changed by the fight**. It is placed at the right end of the field, and needs room (with none, the card stays and it counts as a summon with a full field, for Doublade and Spectrier). With nothing to summon, nothing happens.
    - **Shinx** summons a copy of itself from the hand at the start of combat, after the Pranksters on the field (a Shiny summons one copy with double its stats, as golden Flighty Scout does). The original stays in hand, and Shinx's copies don't use the hand card up for Pincurchin and Luxio.
    - **Pincurchin and Luxio** each summon the Electric Pokémon with the most HP (Pincurchin) or Atk (Luxio) from the hand, the left-most on a tie. **One hand card can't be summoned twice in a combat by these two.** **Luxio acts once per combat**, the first time its field has room, as Zinnia's Dragon Ascent does (a Shiny Luxio summons 2).
-5. **Zeraora** grows only while it is in the hand, permanently, for each Electric Pokémon you play. Playing Zeraora itself doesn't count (another Zeraora in hand does). A Boxed Zeraora doesn't grow.
+5. **Tapu Koko** grows only while it is in the hand, permanently, for each Electric Pokémon you play. Playing Tapu Koko itself doesn't count (another Tapu Koko in hand does). A Boxed Tapu Koko doesn't grow.
 6. **Flaaffy** counts the items you use on it from your hand, as Feraligatr does: Mart items, TMs and Gems you use on it, and nothing a Pokémon's effect uses. "The left-most Pokémon in your hand" skips items and Boxed Pokémon.
 7. **Raikou:** you choose the Pokémon in your hand (Boxed ones can't be). The base is +6/+6 and each Mart item you've used this turn adds another +4/+4: none gives +6/+6, 1 gives +10/+10, 2 gives +14/+14. Battlegrounds doesn't print the step; the user set +4/+4. A Shiny doubles the whole amount. With no Pokémon in hand, nothing happens. What it gives is permanent, and the Pokémon keeps it when it is played.
 8. **Bellibolt:** any Pokémon you play counts, but not Bellibolt itself. It repeats every 3. The item is a random Badge 3 Mart item among the lobby's items.
@@ -473,11 +473,11 @@ How they work:
 | 5 | Golisopod | 3/9 | Whenever you summon a Bug, give it +3 Atk. Improves by +3 Atk each time, permanently. | Lurking Leviathan (T5) |
 | 5 | Beedrill | 4/6 | Aftermath: summon two Kakuna. | Sewer Lord (T5) |
 | 5 | Pheromosa | 8/1 | Aftermath: get a random Mart item. | Mystic Sporebat (T5, legacy) |
-| 6 | Genesect | 12/8 | Whenever you use an item on this, your Bug Pokémon have +3/+3 for the rest of the game, wherever they are. | Elder Moonbeast (T6) |
+| 6 | Slither Wing | 12/8 | Whenever you use an item on this, your Bug Pokémon have +3/+3 for the rest of the game, wherever they are. | Elder Moonbeast (T6) |
 | 6 | Vikavolt | 6/6 | Aftermath: your Bug Pokémon have +6/+6 for the rest of the game, wherever they are. | Goldrinn, the Great Wolf (T6) |
 | 6 | Accelgor | 6/2 | Prankster: trigger your two left-most Aftermaths. | Hawkstrider Herald (T6, legacy) |
 
-**Lines:** Kricketot (token) → Kricketune; Combee (token) → Vespiquen; Weedle (token) → Kakuna → Beedrill; Rellor (token) → Rabsca; Nincada → Ninjask; Grubbin → Charjabug → Vikavolt; Shelmet → Accelgor; Wimpod → Golisopod; Sizzlipede → Centiskorch. Heracross, Volbeat, Pinsir, Pheromosa and Genesect don't evolve, and Shedinja is out. Genesect is Bug's boss, and Pheromosa is an Ultra Beast.
+**Lines:** Kricketot (token) → Kricketune; Combee (token) → Vespiquen; Weedle (token) → Kakuna → Beedrill; Rellor (token) → Rabsca; Nincada → Ninjask; Grubbin → Charjabug → Vikavolt; Shelmet → Accelgor; Wimpod → Golisopod; Sizzlipede → Centiskorch. Heracross, Volbeat, Pinsir, Pheromosa and Slither Wing don't evolve, and Shedinja is out. Slither Wing is Bug's boss (a Paradox; it took Genesect's slot when Genesect moved up to Badge 7, user, 2026-12-21), and Pheromosa is an Ultra Beast.
 
 **Types:** All are Bug only, tokens included (rule 10 above): every original is only a Beast. The Pokémon's second types (Poison, Flying, Electric, Steel, Fire, Water, Fighting, Psychic and Grass) are left out.
 
@@ -495,7 +495,7 @@ How they work:
 9. **Grubbin's** damage is 1 even on a Shiny, which gives +8 Atk (user, 2026-12-20: fine as it is). A neighbour it knocks out faints at once, and its Aftermath triggers.
 10. **Ninjask and Accelgor** trigger Aftermaths of living Pokémon: the left-most one with an Aftermath, never Ninjask's or Accelgor's own (Katy's skill can give them one). Accelgor triggers two Pokémon's, one after the other. A Shiny triggers each twice. Ditto adds a time to each, as for any Aftermath. With none, nothing happens.
 11. **Shelmet** gives a friendly Bug other than itself +1/+1 and Sturdy, or +4 Atk and Double Hit, permanently (+2/+2 or +8 Atk on a Shiny). With no other Bug, nothing happens.
-12. **Genesect** counts the items you use on it from your hand, as Flaaffy does: Mart items, TMs and Gems. **Genesect and Vikavolt** give the lasting Bug buff of Silver Powder: Bugs on the field, in the hand, in the Mart and those you get later have it, and so do the Bugs summoned in the rest of that combat.
+12. **Slither Wing** counts the items you use on it from your hand, as Flaaffy does: Mart items, TMs and Gems. **Slither Wing and Vikavolt** give the lasting Bug buff of Silver Powder: Bugs on the field, in the hand, in the Mart and those you get later have it, and so do the Bugs summoned in the rest of that combat.
 13. **Pinsir** gets a random Bug at your badge or lower, as Pichu does; **Volbeat** Discovers one at your badge or lower. **Pheromosa** gets a random Mart item among the lobby's, at your badge or lower. A Shiny gets or Discovers 2.
 14. **Kricketune** summons its Kricketot during your turn, where it stays (with a full field, nothing).
 
@@ -551,3 +551,40 @@ How they work:
 9. **Tyrantrum** asks for a friendly Pokémon with a Charge and triggers it in the recruit phase, where what needs an enemy does nothing. **Druddigon's** Activate is ₽2, Tyrantrum's ₽1, each once a turn, again once it becomes Shiny.
 10. **Deino** gives +1/+1 to your other Dragons when played (for good) and at the start of combat (that combat). **Shelgon** picks another friendly Dragon at random.
 11. **Hydreigon** gets 2 random Mart items of the lobby at your badge or lower (4 on a Shiny).
+
+## Badge 7 (Mythicals)
+
+**The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, Normal included. Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **Locked out for now:** a trainer added later in 0.8 brings them in. Until then only a copy of one already in a game can (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 7 | Victini | 12/12 | Debut and Aftermath: Mart Pokémon have +12/+12 for the rest of the game. | Champion of Sargeras (T7) |
+| 7 | Manaphy | 4/5 | TM: Heart Swap. | Sea Witch Zar'jira (T7, legacy) |
+| 7 | Shaymin | 4/8 | Taunt. After you sell a Grass Pokémon, gain its Atk and HP. | Arcane Behemoth (T7, legacy) |
+| 7 | Keldeo | 13/17 | Charge: summon a Golem with this Pokémon's Atk and HP. It attacks the target first. | Jailbird Juggernaut (T7) |
+| 7 | Pecharunt | 16/4 | Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it (not of a Pecharunt). | Stitched Salvager (T7) |
+| 7 | Lugia | 9/9 | Debut: make a friendly Pokémon of Badge 6 or lower Shiny. | Captain Sanders (T7) |
+| 7 | Zeraora | 17/23 | Rest: give this Pokémon's Atk and HP to the left-most Pokémon in your hand. | Futurefin (T7) |
+| 7 | Genesect | 15/30 | After you summon another Pokémon in combat, give it double this Pokémon's maximum Atk and HP (3 times per combat). | Stalwart Kodo (T7) |
+| 7 | Rayquaza | 11/11 | Charge: deal damage equal to this Pokémon's Atk to the target and a Pokémon next to it. | Obsidian Ravager (T7) |
+| 7 | Meloetta | 6/6 | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | Highkeeper Ra (T7) |
+| 7 | Magearna | 5/10 | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | Polarizing Beatboxer (T7) |
+
+| TM | From | Text |
+|---|---|---|
+| Heart Swap | Manaphy | Choose a Pokémon in the Mart and get a copy of it. |
+
+**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
+
+**Token:** the **Golem** Keldeo summons is a Fighting token, never in the Mart. Its stats are set by Keldeo's.
+
+**Rules** (user, 2026-12-21, and the engine's readings):
+1. **No pool copies.** A copy of a Badge 7 card is made fresh: it takes no card from the pool, and selling it returns none. Nemona's Copycat offers them too.
+2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Golem double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice.
+3. **Rare Candy** and Serena's Upgrades, People! don't work on a Badge 7 Pokémon (they would make it Badge 6). Shiny Charm stays at Badge 4 or lower.
+4. **Lugia** picks a friendly Pokémon of Badge 6 or lower that isn't Shiny yet, so never a Badge 7. With none, nothing happens.
+5. **Heart Swap** is used on a Mart Pokémon only. The copy is the card as printed, from the pool if it has one. It does nothing on a Manaphy.
+6. **Keldeo's Golem** attacks the target Keldeo picked, before Keldeo does. If that target has already fainted, the Golem doesn't attack.
+7. **Pecharunt** knocks out the Pokémon to its left whatever protects it (Stalwart, Sturdy still brings it back), and its Aftermath triggers. The copy is exact: the stats and keywords it had then.
+8. **Genesect** counts summons in combat only, the Pokémon summoned from the hand too, and not itself. "Maximum" is its Atk and its full HP.
+9. **Magearna** gains the merged card's Atk, HP and keywords, not its Gems. A card merged onto Magearna itself doesn't count.

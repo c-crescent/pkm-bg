@@ -125,8 +125,8 @@ describe('triggers', () => {
     c.run();
     expect(c.frames.some(f => f.boards[0].length === 1 && f.boards[0][0].uid === b.uid && f.boards[0][0].atk === 8)).toBe(true);
   });
-  it('Pecharunt: a summon that finds the field full gives your Pokémon +3/+2 permanently', () => {
-    const g = unit('Pecharunt', { atk: 0, hp: 900 });
+  it('Spectrier: a summon that finds the field full gives your Pokémon +3/+2 permanently', () => {
+    const g = unit('Spectrier', { atk: 0, hp: 900 });
     const c = run([unit('Houndour', { atk: 0, hp: 1, kw: ['taunt'] }), g, ...Array.from({ length: 5 }, () => blank(0, 900))], [punch(1, 9000)], 1, { owner: owner() });
     c.run();
     expect(g.atk).toBe(3); // one Zubat fits, the second finds the field full

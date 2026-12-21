@@ -9,7 +9,7 @@ import { CARD_FX, ITEM_FX } from '../src/core/effects';
 import { SHINY_TEXT } from '../src/core/shiny';
 
 const MVP_TYPES = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Electric'] as const;
-const roster = CARDS.filter(c => !c.special && !c.token);
+const roster = SHOP_CARDS;
 
 describe('generated data', () => {
   it('is in sync with the docs (run `npm run data` after editing docs)', () => {
@@ -41,7 +41,7 @@ describe('roster (docs/types-bg.md)', () => {
     const b6 = roster.filter(c => c.badge === 6);
     expect(b6.length).toBe(28);
     expect(b6.filter(c => c.legendary).length).toBe(12);
-    // Raikou and Zeraora are legendary and mythical too, at Badge 4.
+    // Raikou and Tapu Koko are legendary too, at Badge 4.
     expect(roster.filter(c => c.legendary && c.badge === 4).map(c => c.name).sort()).toContain('Raikou');
   });
   it('gates the Normal type-support cards on their type being in the lobby', () => {
@@ -62,8 +62,8 @@ describe('stats', () => {
       expect(c.hp, c.name).toBeGreaterThanOrEqual(prev.hp);
     }
   });
-  it('has 13 tokens, none of them in the Mart', () => {
-    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Appletun', 'Applin', 'Combee', 'Dipplin', 'Flapple', 'Greavard', 'Hydrapple', 'Kricketot', 'Mienfoo', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
+  it('has 14 tokens, none of them in the Mart', () => {
+    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Appletun', 'Applin', 'Combee', 'Dipplin', 'Flapple', 'Golem', 'Greavard', 'Hydrapple', 'Kricketot', 'Mienfoo', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
     expect(SHOP_CARDS.length).toBe(212);
   });
   it('marks every TM, Training and triggered card as one', () => {
@@ -99,7 +99,7 @@ describe('cards', () => {
       if (/(^|\. )Double Hit\./.test(text)) expect(kw(c.name), c.name).toContain('doubleAttack');
       expect(kw(c.name).includes('resilient'), c.name).toBe(/(^|\. )Resilient\./.test(text));
       expect(kw(c.name).includes('taunt'), c.name).toBe(/(^|\. )Taunt\./.test(text));
-      expect(!!CARD_FX[c.name].magnet, c.name).toBe(/Magnet Pull/.test(text));
+      expect(!!CARD_FX[c.name].magnet, c.name).toBe(/(^|\. )Magnet Pull\./.test(text));
     }
   });
   it('has a Shiny text for every card with text, and it changes only where the golden card does', () => {
@@ -108,7 +108,7 @@ describe('cards', () => {
     // Keywords only, TM cards (the TM has its own Shiny text), and effects whose golden card reads the same.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
     expect(same).toEqual(['Bagon', 'Bouffalant', 'Combee', 'Dratini', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
-      'Frogadier', 'Gastly', 'Greavard', 'Golduck', 'Alomomola', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
+      'Frogadier', 'Gastly', 'Greavard', 'Golduck', 'Alomomola', 'Manaphy', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
       'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {

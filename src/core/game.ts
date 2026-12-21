@@ -23,6 +23,8 @@ export interface PlayArgs {
 export interface Result { ok: boolean; error?: string }
 const ok: Result = { ok: true };
 const fail = (error: string): Result => ({ ok: false, error });
+/** Badge 7 (docs/badge7-plan.md): never in the Mart or the pool, so a copy of one is made fresh. */
+const fresh = (name: string) => card(name).badge === 7;
 
 export interface Vitals { hp: number; armor: number }
 export interface Pairing {
@@ -198,6 +200,9 @@ export class Game {
     for (const [n, k] of Object.entries(u.copies)) if (n in this.pool) this.pool[n] += k;
     u.copies = {};
   }
+
+  /** A Mart card goes back to the pool. Badge 7 and tokens have no copies there (a Copycat slot can hold one). */
+  private unpool(name: string) { if (name in this.pool) this.pool[name]++; }
 
   takeCopy(name: string): Record<string, number> {
     if ((this.pool[name] ?? 0) > 0) { this.pool[name]--; return { [name]: 1 }; }
@@ -553,7 +558,7 @@ export class Game {
     this.ghost = { board: p.board.map(u => ({ ...u, kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done }, temp: { ...u.temp }, copies: {} })), badge: p.badge, name: `${p.name} (ghost)`, side: { ...rest, counters: { ...p.counters }, turn: { ...p.turn } } };
     for (const u of p.board) this.returnCopies(u);
     for (const u of this.handUnits(p)) this.returnCopies(u);
-    for (const s of p.shop) if (s) this.pool[s.card]++;
+    for (const s of p.shop) if (s) this.unpool(s.card);
     p.shop = [];
     this.log(p, `Eliminated in place ${p.placement}`);
   }
@@ -803,7 +808,7 @@ export class Game {
 
   /** New Pokémon of these types in every Mart slot; the items stay (Poké Flute, Squawkabilly). */
   private refreshWith(p: Player, types: PType[]) {
-    for (const s of p.shop) if (s) this.pool[s.card]++;
+    for (const s of p.shop) if (s) this.unpool(s.card);
     const size = this.shopSize(p);
     p.shop = [];
     for (let i = 0; i < size; i++) {
@@ -825,7 +830,7 @@ export class Game {
   }
 
   refreshShop(p: Player, exactBadge = false) {
-    for (const s of p.shop) if (s) this.pool[s.card]++;
+    for (const s of p.shop) if (s) this.unpool(s.card);
     p.shop = [];
     p.itemShop = [];
     this.fillShop(p, exactBadge);
@@ -900,7 +905,7 @@ export class Game {
     if (!recoil && p.gold < cost) return fail('Not enough ₽');
     if (this.championFree(p)) this.passive(p, 'Gloria');
     p.shop[i] = null;
-    if (recoil) { this.recoil(p, cost); if (!p.alive) { this.pool[s.card]++; return ok; } } else this.spend(p, cost);
+    if (recoil) { this.recoil(p, cost); if (!p.alive) { this.unpool(s.card); return ok; } } else this.spend(p, cost);
     // What was used on it in the Mart comes with it.
     const bought = this.slotUnit(s);
     this.addToHand(p, { kind: 'unit', unit: bought });
@@ -1122,6 +1127,7 @@ export class Game {
     for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
     p.stats.plays++;
     this.log(p, `${u.card} merged onto ${onto.card} with Magnet Pull`);
+    this.emit(p, { type: 'magnet', unit: u, onto, kw: unitKeywords(u) });
     this.checkEvolutions(p);
     return ok;
   }
@@ -1192,8 +1198,11 @@ export class Game {
   private useMove(p: Player, handIdx: number, args: PlayArgs): Result {
     const h = p.hand[handIdx] as Extract<HandCard, { kind: 'move' }>;
     const mv = CARD_FX[h.from].move!;
-    if (args.mart !== undefined) {
-      const s = mv.aimed ? this.martSlot(p, args.mart) : undefined;
+    // Manaphy's TM goes only on a Mart Pokémon: the chosen one, else a random one.
+    const mart = mv.mart && args.mart === undefined ? this.rng.pick(p.shop.filter((s): s is ShopSlot => !!s))?.id : args.mart;
+    if (mv.mart && mart === undefined) return fail('No Mart Pokémon to use the TM on');
+    if (mart !== undefined) {
+      const s = mv.aimed ? this.martSlot(p, mart) : undefined;
       if (!s) return fail('That TM can\'t be used on the Mart');
       return this.withMart(s, u => this.useMoveOn(p, handIdx, h, mv, u));
     }
@@ -1577,7 +1586,7 @@ export class Game {
   }
 
   /** Shiny Charm and Emma's Solve the Case: the Pokémon turns Shiny where it stands, with no Present. */
-  private makeShiny(p: Player, u: Unit) {
+  makeShiny(p: Player, u: Unit) {
     if (u.shiny) return; // Cast twice: it already is.
     const [a, hp] = baseStats(u.card, false);
     u.shiny = true;
@@ -1626,7 +1635,7 @@ export class Game {
     this.pool[n]--;
     if (u === this.martProxy) {
       // withMart writes the new card back to the slot.
-      this.pool[u.card]++;
+      this.unpool(u.card);
       u.card = n;
       u.prog = {};
       return u;
@@ -1786,7 +1795,7 @@ export class Game {
     const [a, h] = stat(s).map(x => x * mult);
     this.onIncinerate?.(p, s, into);
     p.shop[i] = null;
-    this.pool[s.card]++;
+    this.unpool(s.card);
     this.buffUnit(p, into, a, h);
     this.log(p, `${into.card} incinerated ${s.card} (+${a}/+${h})`);
   }
@@ -2076,7 +2085,7 @@ export class Game {
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
     else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : p.skill === 'Drasna' ? 'No Pokémon with a Debut on your field' : 'No Pokémon on your field';
-    else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
+    else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => fresh(n) || this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
     return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono' || p.skill === 'Serena', reason };
   }
 
@@ -2093,7 +2102,7 @@ export class Game {
   upgradeBadge(name: string): number { return Math.min(6, card(name).badge + 1); }
   /** The Mart Pokémon she can replace: those with a Pokémon of that badge left in the pool. */
   upgradeSlots(p: Player): ShopSlot[] {
-    return p.shop.filter((s): s is ShopSlot => !!s && this.discoverCands({ badge: this.upgradeBadge(s.card) }).length > 0);
+    return p.shop.filter((s): s is ShopSlot => !!s && card(s.card).badge <= 6 && this.discoverCands({ badge: this.upgradeBadge(s.card) }).length > 0);
   }
 
   /** Upgrades, People!: a Mart Pokémon (by slot id, else a random one) is replaced by a Discovered Pokémon of one badge higher, even above yours. */
@@ -2106,7 +2115,7 @@ export class Game {
     this.pushDiscover(p, options, `Upgrades, People!: Discover a Badge ${nb} Pokémon to replace ${s.card}`, undefined, name => {
       const i = p.shop.indexOf(s);
       if (i < 0 || (this.pool[name] ?? 0) <= 0) return;
-      this.pool[s.card]++;
+      this.unpool(s.card);
       this.pool[name]--;
       p.shop[i] = { ...this.shopSlot(p, name), frozen: s.frozen };
       this.log(p, `Upgrades, People!: ${s.card} became ${name}`);
@@ -2138,19 +2147,21 @@ export class Game {
    */
   private copycat(p: Player) {
     p.itemShop = [];
-    for (const s of p.shop) if (s) this.pool[s.card]++;
+    for (const s of p.shop) if (s) this.unpool(s.card);
     const names = this.copycatOptions(p);
     const chosen: number[] = [];
     for (const i of this.rng.shuffle(names.map((_, i) => i))) {
       if (chosen.length >= this.shopSize(p)) break;
-      if (this.pool[names[i]] > 0) { this.pool[names[i]]--; chosen.push(i); }
+      // A Badge 7 copy is made fresh: it takes nothing from the pool (badge7-plan.md).
+      if (fresh(names[i])) chosen.push(i);
+      else if (this.pool[names[i]] > 0) { this.pool[names[i]]--; chosen.push(i); }
     }
     p.shop = chosen.sort((a, b) => a - b).map(i => this.shopSlot(p, names[i]));
   }
 
   /** Itemfinder and Gwynn's Unveil Secrets: every Mart slot becomes a random Mart item (never `not`). */
   private itemMart(p: Player, not?: string) {
-    for (const s of p.shop) if (s) this.pool[s.card]++;
+    for (const s of p.shop) if (s) this.unpool(s.card);
     const n = this.shopSize(p) + RULES.itemSlots[p.badge - 1];
     const names = this.martItems(p).filter(x => x !== not);
     p.shop = [];
@@ -2196,7 +2207,7 @@ export class Game {
     this.pushDiscover(p, options, `Electric Streamer: Discover an Electric Pokémon to replace ${s.card}`, undefined, name => {
       const i = p.shop.indexOf(s);
       if (i < 0 || (this.pool[name] ?? 0) <= 0) return;
-      this.pool[s.card]++;
+      this.unpool(s.card);
       this.pool[name]--;
       p.shop[i] = { ...this.shopSlot(p, name), frozen: s.frozen };
       this.log(p, `Electric Streamer: ${s.card} became ${name}`);
@@ -2354,7 +2365,7 @@ export class Game {
     this.emitToHand(p, ev);
   }
 
-  /** Pokémon in the hand react too (Zeraora), but not Boxed ones. */
+  /** Pokémon in the hand react too (Tapu Koko), but not Boxed ones. */
   private emitToHand(p: Player, ev: GameEvent) {
     for (const u of this.readyUnits(p)) {
       if (!p.alive) return;
@@ -2421,6 +2432,9 @@ export class Game {
       recoil: n => g.recoil(p, n),
       incinerate: (into, how = 'ask', mult = 1) => (how === 'mostHp' ? g.incinerateMostHp(p, into as Unit, mult) : how === 'random' ? g.incinerateRandom(p, into as Unit, mult) : g.askIncinerate(p, into as Unit, mult)),
       knockOut: u => { if (u) g.knockOut(p, u as Unit); },
+      destroy: () => undefined,
+      summonCopy: () => undefined,
+      shine: u => { const x = u as Unit | undefined; if (x && p.board.includes(x)) g.makeShiny(p, x); },
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
       choose: g.asker(p, self.card, self.uid),
       addItem: n => { g.addToHand(p, { kind: 'item', item: n, id: g.newId() }); },

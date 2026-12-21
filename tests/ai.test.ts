@@ -70,7 +70,7 @@ describe('AI build play', () => {
 
   it('values filling a slot for Overflow while the field has room', () => {
     const { g, p } = newGame(1);
-    put(g, p, 'Pecharunt'); put(g, p, 'Ditto');
+    put(g, p, 'Spectrier'); put(g, p, 'Ditto');
     const open = cardScore(g, p, 'Bulbasaur');
     for (let i = 0; i < 5; i++) put(g, p, 'Machop');
     expect(cardScore(g, p, 'Bulbasaur')).toBe(open - 4);
@@ -150,7 +150,7 @@ describe('AI spending', () => {
   it("doesn't buy a Pokémon onto a full field that can't beat its weakest", () => {
     const { g, p } = newGame(1);
     p.human = false;
-    for (const n of ['Regigigas', 'Kyogre', 'Suicune', 'Pecharunt', 'Yveltal', 'Ho-Oh', 'Reshiram']) put(g, p, n);
+    for (const n of ['Regigigas', 'Kyogre', 'Suicune', 'Spectrier', 'Yveltal', 'Ho-Oh', 'Reshiram']) put(g, p, n);
     p.gold = 10;
     p.itemShop = []; // Only Pokémon to buy.
     aiTurn(g, p);
@@ -159,7 +159,7 @@ describe('AI spending', () => {
 });
 
 describe('AI cycle slot (docs/ai-plan.md, Pass 3)', () => {
-  const six = ['Regigigas', 'Kyogre', 'Suicune', 'Pecharunt', 'Yveltal', 'Ho-Oh'];
+  const six = ['Regigigas', 'Kyogre', 'Suicune', 'Spectrier', 'Yveltal', 'Ho-Oh'];
   const setup = (hand: string[]) => {
     const { g, p } = newGame(1);
     p.human = false;

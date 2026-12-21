@@ -1,6 +1,6 @@
 # Badge 7 Pokémon: plan
 
-> **Approved (user, 2026-12-21).** The Badge 7 trainer is still to be designed. Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
+> **Approved (user, 2026-12-21). The cards are in** (2026-12-21): [types-bg.md](types-bg.md), Badge 7, has them and their rules, and the Mart swaps are done. They stay locked out: the Badge 7 trainer is still to be designed. Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
 
 ## What the user set (2026-12-21)
 
@@ -97,7 +97,7 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 
 ## Rules to settle
 
-1. **Pool:** Badge 7 cards have no copies in the shared pool. They are marked `special`. The card data already has that flag, but no card uses it yet, and `SHOP_CARDS` already leaves those cards out. Selling one returns nothing to the pool.
+1. **Pool:** Badge 7 cards have no copies in the shared pool. They aren't marked `special` (that flag stops tripling and Copycat): the engine keys on Badge 7, and `SHOP_CARDS` leaves them out. Selling one returns nothing to the pool.
 2. **Shiny:** 3 copies triple into a Shiny like any other card. Its Present is Badge 6, because the cap stays. Emma can make one Shiny. The Flying card can't, as in Battlegrounds.
 3. **Badge gem and Pokédex:** the tier gem gets a 7-pointed shape and its own colour. The Pokédex shows Badge 7 from 0.8, with a "Badge 7" filter and section (user, 2026-12-21). **Badge 7 cards can't be marked in the build planner** (user, 2026-12-21).
 4. **Bots:** value a Badge 7 card highly, and use the skills that get one. Builds don't count on one.

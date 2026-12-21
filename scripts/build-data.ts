@@ -25,35 +25,38 @@ export const DEX: Record<string, number> = {
   Wishiwashi: 746, Kyogre: 382, Greninja: 658, 'Tapu Fini': 788, Suicune: 245,
   Bulbasaur: 1, Capsakid: 951, 'Deerling (Summer Form)': 585, 'Deerling (Winter Form)': 585, Sunflora: 192, Ivysaur: 2,
   Ferroseed: 597, Maractus: 556, Kartana: 798, Sawsbuck: 586, Tropius: 357, Petilil: 548, Comfey: 764, Lilligant: 549,
-  Zarude: 893, Ferrothorn: 598, Celebi: 251, Venusaur: 3, Shaymin: 492, Ogerpon: 1017,
+  Zarude: 893, Ferrothorn: 598, Celebi: 251, Venusaur: 3, 'Tapu Bulu': 787, Ogerpon: 1017,
   Machop: 66, Riolu: 447, Machoke: 67, Timburr: 532, Mienshao: 620, Mankey: 56, Croagunk: 453, Passimian: 766,
   Hawlucha: 701, Machamp: 68, Gurdurr: 533, Lucario: 448, Throh: 538, 'Iron Hands': 992, Conkeldurr: 534, Primeape: 57,
   Okidogi: 1014, Virizion: 640, Annihilape: 979, Toxicroak: 454, Buzzwole: 794,
   Houndour: 228, Gastly: 92, Honedge: 679, Murkrow: 198, 'Alolan Rattata': 10091, Houndoom: 229, Haunter: 93,
   Houndstone: 972, Dhelmise: 781, Doublade: 680, Spiritomb: 442, Rotom: 479, Absol: 359, Marshadow: 802, Aegislash: 681,
-  Honchkrow: 430, Darkrai: 491, Hoopa: 720, Gengar: 94, Pecharunt: 1025, Yveltal: 717,
+  Honchkrow: 430, Darkrai: 491, Hoopa: 720, Gengar: 94, Spectrier: 897, Yveltal: 717,
   Minior: 10136, Doduo: 84, Swablu: 333, Rookidee: 821, Wingull: 278, Corvisquire: 822, Cramorant: 845, Noibat: 714, Drifloon: 425,
   Dodrio: 85, Rufflet: 627, Altaria: 334, Squawkabilly: 931, Flamigo: 973, Pelipper: 279, Bombirdier: 962, Corviknight: 823, Drifblim: 426,
   Tornadus: 641, Braviary: 628, Noivern: 715,
   Elekid: 239, Electabuzz: 125, Electivire: 466, Shinx: 403, Luxio: 404, Luxray: 405, Pichu: 172, Pikachu: 25, Raichu: 26,
   Mareep: 179, Flaaffy: 180, Ampharos: 181, Tadbulb: 938, Bellibolt: 939, Yamper: 835, Boltund: 836, Pincurchin: 871, Morpeko: 877,
-  Zeraora: 807, Raikou: 243, Xurkitree: 796, Audino: 531,
+  'Tapu Koko': 785, Raikou: 243, Xurkitree: 796, Audino: 531,
   Dunsparce: 206,
   Kricketot: 401, Kricketune: 402, Combee: 415, Vespiquen: 416, Nincada: 290, Ninjask: 291, Grubbin: 736, Charjabug: 737, Vikavolt: 738,
   Weedle: 13, Kakuna: 14, Beedrill: 15, Shelmet: 616, Accelgor: 617, Sizzlipede: 850, Centiskorch: 851, Wimpod: 767, Golisopod: 768,
-  Heracross: 214, Volbeat: 313, Pinsir: 127, Rellor: 953, Rabsca: 954, Pheromosa: 795, Genesect: 649,
+  Heracross: 214, Volbeat: 313, Pinsir: 127, Rellor: 953, Rabsca: 954, Pheromosa: 795, 'Slither Wing': 988,
   Bagon: 371, Shelgon: 372, Salamence: 373, Gible: 443, Gabite: 444, Garchomp: 445, Dratini: 147, Dragonair: 148, Dragonite: 149,
   Deino: 633, Zweilous: 634, Hydreigon: 635, Tyrunt: 696, Tyrantrum: 697, Druddigon: 621, Dracozolt: 880, Tatsugiri: 978, Zygarde: 718,
   Dracovish: 882,
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
   Applin: 840, Flapple: 841, Appletun: 842, Dipplin: 1011, Hydrapple: 1019,
+  Victini: 494, Manaphy: 490, Shaymin: 492, Keldeo: 647, Pecharunt: 1025, Lugia: 249, Zeraora: 807, Genesect: 649, Rayquaza: 384, Meloetta: 648,
+  Magearna: 801, Golem: 76,
 };
 
 /** Legendary, mythical and paradox Pokémon. */
 const LEGENDARY = new Set([
   'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Suicune', 'Kartana', 'Zarude', 'Celebi',
-  'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Pecharunt', 'Yveltal', 'Tornadus',
-  'Raikou', 'Zeraora', 'Xurkitree', 'Pheromosa', 'Genesect', 'Zygarde', 'Terapagos',
+  'Tapu Bulu', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Spectrier', 'Yveltal', 'Tornadus',
+  'Raikou', 'Tapu Koko', 'Xurkitree', 'Pheromosa', 'Slither Wing', 'Zygarde', 'Terapagos',
+  'Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna',
 ]);
 
 /**
@@ -64,6 +67,7 @@ const LEGENDARY = new Set([
 const TOKENS: { name: string; section: string; atk: number; hp: number; text: string; triple: string | null; badge?: number }[] = [
   { name: 'Sunkern', section: 'Grass', atk: 3, hp: 3, text: '', triple: 'Sunflora' },
   { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Taunt.', triple: 'Mienshao' },
+  { name: 'Golem', section: 'Fighting', atk: 13, hp: 17, text: '', triple: null },
   { name: 'Zubat', section: 'Dark', atk: 1, hp: 1, text: '', triple: null },
   { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
   { name: 'Kricketot', section: 'Bug', atk: 1, hp: 1, text: '', triple: 'Kricketune' },
@@ -77,7 +81,8 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Applin', section: 'Dragon', atk: 6, hp: 4, text: 'Debut: your Mart items give an extra +1 Atk for the rest of the game.', triple: null, badge: 3 },
 ];
 
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon'];
+/** `Badge 7` holds one card of each type (docs/badge7-plan.md): each one's section is its type. */
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Badge 7'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();
@@ -166,6 +171,8 @@ export function buildData() {
   let solo = 1000;
   const typesFor = (name: string, section: string) => types.get(name) ?? [section];
 
+  // A Badge 7 card's section is its type.
+  for (const r of all) if (r.section === 'Badge 7') r.section = types.get(r.name)?.[0] ?? 'Badge 7';
   const cards = all.map(r => {
     if (!(r.name in DEX)) errors.push(`${r.name}: no dex number`);
     const t = typesFor(r.name, r.section);

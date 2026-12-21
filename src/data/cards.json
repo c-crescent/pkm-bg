@@ -1955,7 +1955,7 @@
   "lobby": null
  },
  {
-  "name": "Shaymin",
+  "name": "Tapu Bulu",
   "badge": 6,
   "types": [
    "Grass"
@@ -1963,7 +1963,7 @@
   "atk": 3,
   "hp": 9,
   "text": "After every 3 Grass Pokémon you play, gain the Atk and HP of the Mart Pokémon with the most HP.",
-  "dex": 492,
+  "dex": 787,
   "legendary": true,
   "section": "Grass",
   "line": 1042,
@@ -2908,7 +2908,7 @@
   "lobby": null
  },
  {
-  "name": "Pecharunt",
+  "name": "Spectrier",
   "badge": 6,
   "types": [
    "Dark"
@@ -2916,7 +2916,7 @@
   "atk": 4,
   "hp": 10,
   "text": "Whenever you would summon a Pokémon with your board full, give your Pokémon +3/+2 permanently.",
-  "dex": 1025,
+  "dex": 897,
   "legendary": true,
   "section": "Dark",
   "line": 1059,
@@ -3636,7 +3636,7 @@
   "lobby": null
  },
  {
-  "name": "Zeraora",
+  "name": "Tapu Koko",
   "badge": 4,
   "types": [
    "Electric"
@@ -3644,7 +3644,7 @@
   "atk": 6,
   "hp": 6,
   "text": "While this is in your hand, after you play an Electric Pokémon, gain +6/+6.",
-  "dex": 807,
+  "dex": 785,
   "legendary": true,
   "section": "Electric",
   "line": 1068,
@@ -4316,7 +4316,7 @@
   "lobby": null
  },
  {
-  "name": "Genesect",
+  "name": "Slither Wing",
   "badge": 6,
   "types": [
    "Bug"
@@ -4324,7 +4324,7 @@
   "atk": 12,
   "hp": 8,
   "text": "Whenever you use an item on this, your Bug Pokémon have +3/+3 for the rest of the game, wherever they are.",
-  "dex": 649,
+  "dex": 988,
   "legendary": true,
   "section": "Bug",
   "line": 1075,
@@ -4824,6 +4824,237 @@
   "lobby": null
  },
  {
+  "name": "Victini",
+  "badge": 7,
+  "types": [
+   "Fire"
+  ],
+  "atk": 12,
+  "hp": 12,
+  "text": "Debut and Aftermath: Mart Pokémon have +12/+12 for the rest of the game.",
+  "dex": 494,
+  "legendary": true,
+  "section": "Fire",
+  "line": 1081,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Manaphy",
+  "badge": 7,
+  "types": [
+   "Water"
+  ],
+  "atk": 4,
+  "hp": 5,
+  "text": "TM: Heart Swap.",
+  "dex": 490,
+  "legendary": true,
+  "section": "Water",
+  "line": 1082,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Shaymin",
+  "badge": 7,
+  "types": [
+   "Grass"
+  ],
+  "atk": 4,
+  "hp": 8,
+  "text": "Taunt. After you sell a Grass Pokémon, gain its Atk and HP.",
+  "dex": 492,
+  "legendary": true,
+  "section": "Grass",
+  "line": 1083,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Keldeo",
+  "badge": 7,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 13,
+  "hp": 17,
+  "text": "Charge: summon a Golem with this Pokémon's Atk and HP. It attacks the target first.",
+  "dex": 647,
+  "legendary": true,
+  "section": "Fighting",
+  "line": 1084,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Pecharunt",
+  "badge": 7,
+  "types": [
+   "Dark"
+  ],
+  "atk": 16,
+  "hp": 4,
+  "text": "Prankster: knock out the Pokémon to its left. Aftermath: summon an exact copy of it (not of a Pecharunt).",
+  "dex": 1025,
+  "legendary": true,
+  "section": "Dark",
+  "line": 1085,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Lugia",
+  "badge": 7,
+  "types": [
+   "Flying"
+  ],
+  "atk": 9,
+  "hp": 9,
+  "text": "Debut: make a friendly Pokémon of Badge 6 or lower Shiny.",
+  "dex": 249,
+  "legendary": true,
+  "section": "Flying",
+  "line": 1086,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Zeraora",
+  "badge": 7,
+  "types": [
+   "Electric"
+  ],
+  "atk": 17,
+  "hp": 23,
+  "text": "Rest: give this Pokémon's Atk and HP to the left-most Pokémon in your hand.",
+  "dex": 807,
+  "legendary": true,
+  "section": "Electric",
+  "line": 1087,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Genesect",
+  "badge": 7,
+  "types": [
+   "Bug"
+  ],
+  "atk": 15,
+  "hp": 30,
+  "text": "After you summon another Pokémon in combat, give it double this Pokémon's maximum Atk and HP (3 times per combat).",
+  "dex": 649,
+  "legendary": true,
+  "section": "Bug",
+  "line": 1088,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Rayquaza",
+  "badge": 7,
+  "types": [
+   "Dragon"
+  ],
+  "atk": 11,
+  "hp": 11,
+  "text": "Charge: deal damage equal to this Pokémon's Atk to the target and a Pokémon next to it.",
+  "dex": 384,
+  "legendary": true,
+  "section": "Dragon",
+  "line": 1089,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Meloetta",
+  "badge": 7,
+  "types": [
+   "Normal"
+  ],
+  "atk": 6,
+  "hp": 6,
+  "text": "Debut, Aftermath and Charge: get a random Badge 6 Pokémon.",
+  "dex": 648,
+  "legendary": true,
+  "section": "Normal",
+  "line": 1090,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Magearna",
+  "badge": 7,
+  "types": [
+   "Steel"
+  ],
+  "atk": 5,
+  "hp": 10,
+  "text": "Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too.",
+  "dex": 801,
+  "legendary": true,
+  "section": "Steel",
+  "line": 1091,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
   "name": "Sunkern",
   "badge": 1,
   "types": [
@@ -4876,6 +5107,27 @@
   "lobby": null
  },
  {
+  "name": "Golem",
+  "badge": 1,
+  "types": [
+   "Fighting"
+  ],
+  "atk": 13,
+  "hp": 17,
+  "text": "",
+  "dex": 76,
+  "legendary": false,
+  "section": "Fighting",
+  "line": 1092,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": true,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
   "name": "Zubat",
   "badge": 1,
   "types": [
@@ -4887,7 +5139,7 @@
   "dex": 41,
   "legendary": false,
   "section": "Dark",
-  "line": 1081,
+  "line": 1093,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5038,7 +5290,7 @@
   "dex": 1019,
   "legendary": false,
   "section": "Dragon",
-  "line": 1082,
+  "line": 1094,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5059,7 +5311,7 @@
   "dex": 1011,
   "legendary": false,
   "section": "Dragon",
-  "line": 1083,
+  "line": 1095,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5080,7 +5332,7 @@
   "dex": 841,
   "legendary": false,
   "section": "Dragon",
-  "line": 1084,
+  "line": 1096,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5101,7 +5353,7 @@
   "dex": 842,
   "legendary": false,
   "section": "Dragon",
-  "line": 1085,
+  "line": 1097,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5122,7 +5374,7 @@
   "dex": 840,
   "legendary": false,
   "section": "Dragon",
-  "line": 1086,
+  "line": 1098,
   "from": null,
   "method": null,
   "evolutions": [],

@@ -38,6 +38,8 @@ export type GameEvent =
   | { type: 'gemUsed'; target: FxUnit; fromLucario: boolean }
   | { type: 'combatFought' }
   | { type: 'summon'; unit: FxUnit }
+  /** A card from the hand merged onto `onto` with Magnet Pull, bringing its stats and keywords (Magearna). */
+  | { type: 'magnet'; unit: FxUnit; onto: FxUnit; kw: Keyword[] }
   /** A summon found the board full. */
   | { type: 'summonFull' }
   | { type: 'faint'; unit: FxUnit }
@@ -128,6 +130,12 @@ export interface Ctx {
   incinerate(into: FxUnit, how?: 'ask' | 'mostHp' | 'random', mult?: number): void;
   /** Recruit: knocks out a friendly Pokémon for good. Its Aftermath triggers. */
   knockOut(u: FxUnit | undefined): void;
+  /** Combat: knocks out a Pokémon whatever protects it, and returns an exact copy of it as it was (Pecharunt). Recruit: nothing. */
+  destroy(u: FxUnit | undefined): FxUnit | undefined;
+  /** Combat: summons an exact copy (from `destroy`) next to this one, if there is room. Recruit: nothing. */
+  summonCopy(u: FxUnit): FxUnit | undefined;
+  /** Recruit: the Pokémon turns Shiny where it stands, with no Present (Lugia). Combat: nothing. */
+  shine(u: FxUnit | undefined): void;
   discover(kind: 'pokemon' | 'item', filter: Filter, title: string, then?: (name: string) => void): void;
   choose(title: string, options: Choice[], then: (choice: number) => void): void;
   addItem(name: string): void;
@@ -145,7 +153,8 @@ export interface Ctx {
   randomPokemon(f: PType | Filter): string | undefined;
   /** The Mart cards in this lobby. */
   lobbyCards(): string[];
-  attackNow(u: FxUnit): void;
+  /** Combat: the Pokémon attacks now; with `target`, its first hit goes there (nowhere if that one has fainted). */
+  attackNow(u: FxUnit, target?: FxUnit): void;
   /** Combat: the Pokémon this is attacking. */
   attackTarget(): FxUnit | undefined;
   /** Combat: what the last attack dealt past its target's HP, and the target's neighbours. */
@@ -186,6 +195,8 @@ export interface Training { key: string; goal: number; label: string; count: (c:
 export interface MoveFx {
   name: string;
   aimed: boolean;
+  /** It can only be used on a Mart Pokémon (Manaphy). */
+  mart?: boolean;
   /** `n`: 2 for a TM from a Shiny, whose numbers are doubled. */
   text: (counter: (key: string) => number, lvl: number, n: number) => string;
   apply: (c: Ctx, t: FxUnit | undefined, n: number, lvl: number) => void;
@@ -220,7 +231,7 @@ export interface CardFx {
   handPrankster?: Fx;
   /** "Once you have room each combat": it acts the first time its side has room, once (Luxio). */
   room?: Fx;
-  /** Reacts to events while it is in the hand (Zeraora). Boxed cards don't. */
+  /** Reacts to events while it is in the hand (Tapu Koko). Boxed cards don't. */
   hand?: Handlers;
   /** "Whenever this gains Atk from another source": the HP it gains, as lasting as the Atk. Twice that for a Shiny. */
   gainAtk?: number;
@@ -546,7 +557,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Ferrothorn: { kw: ['taunt'], aftermath: c => times(c.m, () => c.randomPokemon('Grass')) },
   Celebi: { runaway: c => times(c.m, () => c.discover('pokemon', { types: ['Grass'], not: [c.self.card], bonus: [c.self.atk, c.self.hp] }, `Celebi: Discover a Grass Pokémon with +${c.self.atk}/+${c.self.hp}`)) },
   Venusaur: { on: { play: onPlay(['Grass'], c => c.buff(ours(c, 'Grass'), 2 * c.m, 3 * c.m)) } },
-  Shaymin: {
+  'Tapu Bulu': {
     on: {
       play: onPlay(['Grass'], c => {
         if (c.progress(c.self, 'grass', 1) % 3) return;
@@ -629,7 +640,7 @@ export const CARD_FX: Record<string, CardFx> = {
       },
     },
   },
-  Pecharunt: { on: { summonFull: c => c.buffPerm(c.friends(), 3 * c.m, 2 * c.m) } },
+  Spectrier: { on: { summonFull: c => c.buffPerm(c.friends(), 3 * c.m, 2 * c.m) } },
   Yveltal: { strike: c => times(c.m, () => c.buff(c.rng.sample(c.others(), 4), c.self.atk, 0)) }, // A Shiny: the whole effect twice (golden).
   Zubat: {},
   Greavard: { kw: ['revive'] },
@@ -682,7 +693,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Luxio: { room: c => times(c.m, () => c.summonFromHand(mostIn(c.hand(true).filter(u => c.is(u, 'Electric')), u => u.atk))) },
   Morpeko: { kw: ['taunt'], debut: getItem('Big Malasada'), aftermath: getItem('Big Malasada') },
   Yamper: { debut: c => c.randomItem(c.m, false, 1), aftermath: c => c.randomItem(c.m, false, 1) },
-  Zeraora: { hand: { play: (c, ev) => { if (c.is(ev.unit, 'Electric')) c.buffPerm(c.self, 6 * c.m, 6 * c.m); } } },
+  'Tapu Koko': { hand: { play: (c, ev) => { if (c.is(ev.unit, 'Electric')) c.buffPerm(c.self, 6 * c.m, 6 * c.m); } } },
   Electabuzz: { rest: c => { c.buff(c.self, 2 * c.m, 2 * c.m); randomKeywords(c, c.self, c.m); } },
   Pikachu: { debut: getItem('Cell Battery'), aftermath: getItem('Cell Battery') },
   Raikou: {
@@ -769,7 +780,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Beedrill: { aftermath: c => times(2, () => c.summon('Kakuna')) },
   Pheromosa: { aftermath: c => c.randomItem(c.m) },
-  Genesect: { onSelf: true, on: { cast: c => c.typeBuff('Bug', 3 * c.m, 3 * c.m) } },
+  'Slither Wing': { onSelf: true, on: { cast: c => c.typeBuff('Bug', 3 * c.m, 3 * c.m) } },
   Vikavolt: { aftermath: c => c.typeBuff('Bug', 6 * c.m, 6 * c.m) },
   Accelgor: {
     prankster: c => {
@@ -818,7 +829,81 @@ export const CARD_FX: Record<string, CardFx> = {
   Flapple: { debut: c => c.buff(rest(c, 'Dragon'), 3 * c.m, c.m) },
   Appletun: { debut: c => c.buff(rest(c, 'Dragon'), c.m, 3 * c.m) },
   Applin: { debut: c => c.itemBonus(c.m, 0) },
+
+  // ───────────── Badge 7: Mythicals, never in the Mart (docs/badge7-plan.md) ─────────────
+  Victini: { debut: c => c.martBuff(12 * c.m, 12 * c.m), aftermath: c => c.martBuff(12 * c.m, 12 * c.m) },
+  Manaphy: {
+    move: {
+      ...aimed('Heart Swap', n => (n > 1 ? 'Choose a Pokémon in the Mart and get 2 copies of it.' : 'Choose a Pokémon in the Mart and get a copy of it.'),
+        (c, t, n) => { if (t && t.card !== 'Manaphy') times(n, () => c.addCard(t.card)); }),
+      mart: true,
+    },
+  },
+  Shaymin: { kw: ['taunt'], on: { sell: (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Grass')) c.buffPerm(c.self, ev.unit.atk * c.m, ev.unit.hp * c.m); } } },
+  Keldeo: {
+    // The Golem has this Pokémon's stats (double on a Shiny, as golden) and hits Keldeo's target before Keldeo does.
+    strike: c => {
+      const t = c.attackTarget(), g = c.summon('Golem', { set: [c.self.atk * c.m, c.self.hp * c.m] });
+      if (g && t) c.attackNow(g, t);
+    },
+  },
+  Pecharunt: {
+    // A Shiny knocks out both neighbours, as golden. The copies are of them as they were, never of a Pecharunt.
+    prankster: c => {
+      const f = c.friends(), i = f.indexOf(c.self), near = c.m > 1 ? [f[i - 1], f[i + 1]] : [f[i - 1]];
+      const got = salvaged.get(c.self) ?? [];
+      for (const u of near) { const x = u && c.destroy(u); if (x && x.card !== 'Pecharunt') got.push(x); }
+      salvaged.set(c.self, got);
+    },
+    aftermath: c => { for (const u of salvaged.get(c.self) ?? []) c.summonCopy(u); },
+  },
+  Lugia: {
+    target: (c, u) => shinyable(c, u),
+    debut: c => {
+      const u = c.target(x => shinyable(c, x));
+      c.shine(u);
+      if (c.m > 1) c.shine(c.random(c.others(x => shinyable(c, x))));
+    },
+  },
+  Zeraora: { rest: c => { const u = c.hand()[0]; if (u) c.buffHand(u, c.self.atk * c.m, c.self.hp * c.m); } },
+  Genesect: {
+    on: {
+      summon: (c, ev) => {
+        if (c.mode !== 'combat' || ev.unit.uid === c.self.uid || !c.limit('kodo', 3)) return;
+        const k = c.m > 1 ? 3 : 2, max = (c.self as FxUnit & { maxHp?: number }).maxHp ?? c.self.hp;
+        c.buff(ev.unit, c.self.atk * k, max * k);
+      },
+    },
+  },
+  Rayquaza: {
+    strike: c => {
+      const t = c.attackTarget();
+      if (!t) return;
+      const e = c.enemies(), i = e.indexOf(t), near = [e[i - 1], e[i + 1]].filter((x): x is FxUnit => !!x);
+      const also = c.m > 1 ? near : near.length ? [c.random(near)!] : [];
+      c.hurt([t, ...also], c.self.atk);
+    },
+  },
+  Meloetta: {
+    debut: c => times(c.m, () => c.randomPokemon({ badge: 6 })),
+    aftermath: c => times(c.m, () => c.randomPokemon({ badge: 6 })),
+    strike: c => times(c.m, () => c.randomPokemon({ badge: 6 })),
+  },
+  Magearna: {
+    on: {
+      magnet: (c, ev) => {
+        if (ev.onto.uid === c.self.uid) return;
+        times(c.m, () => { c.buffPerm(c.self, ev.unit.atk, ev.unit.hp); for (const k of ev.kw) c.give(c.self, k); });
+      },
+    },
+  },
+  Golem: {},
 };
+
+/** Pecharunt: the exact copies its Prankster took, for its Aftermath. Kept by the combat unit, so each fight starts empty. */
+const salvaged = new WeakMap<FxUnit, FxUnit[]>();
+/** Lugia: a friendly Pokémon of Badge 6 or lower that isn't Shiny yet. */
+const shinyable = (c: Ctx, u: FxUnit) => u.uid !== c.self.uid && !u.shiny && card(u.card).badge <= 6;
 
 /** A plain copy: the card as printed (types-bg.md, Dark). Tokens stay tokens. */
 export function plainCopy(name: string): string {
@@ -932,7 +1017,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Odd Keystone': { use: c => c.goldNow(2), engine: 'Game.discard raises maximum ₽ by 2 when it is discarded.' },
   'Lava Cookie': { target: t('Fire'), use: (c, u) => { if (u) for (let i = 0; i < 3; i++) c.incinerate(u, 'random'); } },
   'Enigma Berry': E('Choose One: +6/+6 twice on the target, or +2/+2 to your Pokémon.', { target: any, mart: true, stats: true, chooseOne: true }),
-  'Rare Candy': E('Turns the target into a random Pokémon of the next badge (Badge 6: another Badge 6), with the same stats.', { target: any, mart: true }),
+  'Rare Candy': E('Turns the target into a random Pokémon of the next badge (Badge 6: another Badge 6), with the same stats.', { target: (_c, u) => card(u.card).badge <= 6, mart: true }),
   'Premier Ball': E('Discovers a Debut Pokémon.'),
   Itemfinder: E('Fills the Mart with items until it is refreshed.'),
   'Ability Capsule': E('Offers 3 trainer skills; the one picked replaces yours.'),

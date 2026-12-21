@@ -402,9 +402,9 @@ describe('Summons in the Mart phase', () => {
     expect(p.board.includes(h)).toBe(false);
     expect(g.pool['Hoopa']).toBeGreaterThanOrEqual(pool);
   });
-  it('a summon with no room sets off Pecharunt', () => {
+  it('a summon with no room sets off Spectrier', () => {
     const { g, p } = newGame();
-    const h = put(g, p, 'Houndour'), gi = put(g, p, 'Pecharunt');
+    const h = put(g, p, 'Houndour'), gi = put(g, p, 'Spectrier');
     for (const n of ['Munchlax', 'Riolu', 'Absol', 'Rotom', 'Machop']) put(g, p, n);
     const [a, b] = stats(gi);
     g.knockOut(p, h); // One Zubat fits, the other doesn't.

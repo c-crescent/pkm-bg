@@ -42,7 +42,7 @@ export interface CombatSide {
   darkBuff?: [number, number];
   /** What summoned Pokémon of one card start with (Alolan Rattata). */
   cardBuff?: Record<string, [number, number]>;
-  /** What summoned Pokémon of a type start with (Silver Powder, Vikavolt, Genesect). Dark's is `darkBuff`. */
+  /** What summoned Pokémon of a type start with (Silver Powder, Vikavolt, Slither Wing). Dark's is `darkBuff`. */
   typeBuff?: Partial<Record<PType, [number, number]>>;
   /** Viola's Capture the Moment: Pokémon summoned in this fight get +1/+2 and Taunt. */
   viola?: boolean;
@@ -240,6 +240,29 @@ export class Combat {
     };
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
+    this.arrive(u);
+    this.emit(side, { type: 'summon', unit: u });
+    return u;
+  }
+
+  /** An exact copy of a Pokémon as it is now, not on any field (Pecharunt). */
+  copyOf(u: CUnit): CUnit {
+    return {
+      ...u, kw: new Set(u.kw), startKw: new Set(u.startKw), taught: [...u.taught], src: null, revived: false, dead: false,
+      right: [], avenge: 0, uses: {}, granted: undefined, target: undefined, killer: undefined, excess: undefined, keepTo: undefined, went: false, skip: false,
+    };
+  }
+
+  /** Puts an exact copy next to `by`, if there is room: its stats and keywords as they were. */
+  summonCopy(by: CUnit, of: CUnit): CUnit | undefined {
+    const side = by.side;
+    if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
+    const u = this.copyOf(of);
+    u.uid = -(side * 1000 + ++this.tokens);
+    u.side = side;
+    u.maxHp = Math.max(u.maxHp, u.hp);
+    this.put(u, this.spot(by));
+    this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons a copy of ${of.card}`);
     this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
     return u;
@@ -499,9 +522,10 @@ export class Combat {
   }
 
   /** One attack: the target is picked, then Charge, damage both ways, Spread, deaths, Moxie. */
-  hit(att: CUnit) {
+  hit(att: CUnit, forced?: CUnit) {
     if (att.dead || att.hp <= 0) return;
-    const def = this.pickTarget(att.side);
+    // A forced target (Keldeo's Golem) that has fainted means no attack.
+    const def = forced ? (forced.dead || forced.hp <= 0 ? undefined : forced) : this.pickTarget(att.side);
     if (!def) return;
     att.target = def;
     this.runTrigger(att, 'strike');
@@ -527,11 +551,12 @@ export class Combat {
     this.processDeaths();
   }
 
-  attackOnce(att: CUnit) {
+  /** `forced`: the first hit goes to this Pokémon. */
+  attackOnce(att: CUnit, forced?: CUnit) {
     const hits = att.kw.has('doubleAttack') ? 2 : 1;
     for (let h = 0; h < hits; h++) {
       if (att.dead || att.hp <= 0 || !this.living((1 - att.side) as 0 | 1).length) break;
-      this.hit(att);
+      this.hit(att, h ? undefined : forced);
     }
   }
 
@@ -718,6 +743,17 @@ export class Combat {
       recoil: () => {},
       incinerate: () => {},
       knockOut: () => {},
+      destroy: u => {
+        const x = u as CUnit | undefined;
+        if (!x || x.dead || x.hp <= 0) return undefined;
+        const copy = cb.copyOf(x);
+        x.hp = 0;
+        x.killer = self;
+        cb.frame({ t: 'destroy', uid: x.uid, by: self.uid }, `${cb.name(self)} knocks out ${cb.name(x)}`);
+        return copy;
+      },
+      summonCopy: u => cb.summonCopy(self, u as CUnit),
+      shine: () => {},
       discover: () => {},
       choose: (_t, options, then) => then(cb.rng.int(options.length)),
       addItem: n => cb.gaining(owner, () => owner?.addItem(n)),
@@ -737,7 +773,7 @@ export class Combat {
       excess: () => self.excess ?? { n: 0, near: [] },
       destroyKiller: () => cb.destroyKiller(self),
       summon: (name, o) => cb.summon(self, name, o),
-      attackNow: u => cb.attackOnce(u as CUnit),
+      attackNow: (u, t) => cb.attackOnce(u as CUnit, t as CUnit | undefined),
       trigger: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       triggerAtRandom: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       hand: unused => cb.handUnits(side).filter(u => !unused || !cb.fromHand[side].has(u.uid)),

@@ -49,13 +49,13 @@ describe('Electric in combat: the hand', () => {
     expect([copy.atk, copy.hp, copy.maxHp]).toEqual([atk * 2, hp * 2, hp * 2]);
     expect([shiny.atk, shiny.hp]).toEqual([atk, hp]);
   });
-  it('Shinx needs room: with a full field there is no summon, and it counts as one for Pecharunt', () => {
-    const board = [unit('Pecharunt'), ...Array.from({ length: 6 }, () => blank(1, 90))];
+  it('Shinx needs room: with a full field there is no summon, and it counts as one for Spectrier', () => {
+    const board = [unit('Spectrier'), ...Array.from({ length: 6 }, () => blank(1, 90))];
     const c = fight(board, [blank(1, 60)], { hand: hand(unit('Shinx')) });
     c.run();
     expect(fromHand(c)).toHaveLength(0);
     const first = c.frames.find(f => f.ev.t === 'attack')!;
-    expect(first.boards[0][1].atk).toBe(1 + 3); // Pecharunt: +3/+2 whenever it would summon on a full field.
+    expect(first.boards[0][1].atk).toBe(1 + 3); // Spectrier: +3/+2 whenever it would summon on a full field.
   });
   it('Pincurchin, when it faints, summons the Electric Pokémon with the most HP in the hand (the left-most on a tie)', () => {
     const a = unit('Pikachu', { hp: 9 }), b = unit('Raikou', { hp: 9 }), n = unit('Machop', { hp: 99 }), t = unit('Elekid', { hp: 4 });
@@ -64,7 +64,7 @@ describe('Electric in combat: the hand', () => {
     expect(names(c)).toEqual(['Pikachu']);
   });
   it('Pincurchin and Luxio never use one hand card twice, and Boxed cards are never summoned', () => {
-    const big = unit('Raikou', { atk: 9, hp: 9 }), boxed = unit('Zeraora', { atk: 99, hp: 99 });
+    const big = unit('Raikou', { atk: 9, hp: 9 }), boxed = unit('Tapu Koko', { atk: 99, hp: 99 });
     const cards: HandCard[] = [...hand(big), { kind: 'unit', unit: boxed, boxed: 5 }];
     const c = fight([unit('Luxio'), unit('Pincurchin', { atk: 1, hp: 1 })], [blank(40, 500)], { hand: cards });
     c.run();
@@ -93,7 +93,7 @@ describe('Electric in combat: the hand', () => {
     expect(names(two)).toEqual(['Raichu', 'Pikachu']);
   });
   it('Xurkitree gains the Atk and HP of every Pokémon in the hand, Boxed ones left out; Luxray, the highest Atk', () => {
-    const cards: HandCard[] = [...hand(unit('Machop', { atk: 3, hp: 4 }), unit('Pikachu', { atk: 5, hp: 6 })), { kind: 'unit', unit: unit('Zeraora', { atk: 40, hp: 40 }), boxed: 3 }, { kind: 'item', item: 'Potion', id: 1 }];
+    const cards: HandCard[] = [...hand(unit('Machop', { atk: 3, hp: 4 }), unit('Pikachu', { atk: 5, hp: 6 })), { kind: 'unit', unit: unit('Tapu Koko', { atk: 40, hp: 40 }), boxed: 3 }, { kind: 'item', item: 'Potion', id: 1 }];
     const x = fight([unit('Xurkitree')], [blank(1, 500)], { hand: cards });
     x.run();
     const at = x.frames.find(f => f.ev.t === 'attack')!.boards[0][0];
@@ -192,9 +192,9 @@ describe('Electric cards', () => {
     give(g, p, 'Pikachu', { shiny: true }); playNamed(g, p, 'Pikachu');
     expect(items(p)).toHaveLength(3);
   });
-  it('Zeraora grows in the hand for each Electric Pokémon you play: not itself, not on the field, not Boxed', () => {
+  it('Tapu Koko grows in the hand for each Electric Pokémon you play: not itself, not on the field, not Boxed', () => {
     const { g, p } = electric();
-    const z = give(g, p, 'Zeraora'), boxed = give(g, p, 'Zeraora', { boxed: g.turn + 1 }), s = give(g, p, 'Zeraora', { shiny: true });
+    const z = give(g, p, 'Tapu Koko'), boxed = give(g, p, 'Tapu Koko', { boxed: g.turn + 1 }), s = give(g, p, 'Tapu Koko', { shiny: true });
     give(g, p, 'Pichu'); give(g, p, 'Machop');
     const base = stats(z);
     playNamed(g, p, 'Machop');
@@ -203,12 +203,12 @@ describe('Electric cards', () => {
     expect(stats(z)).toEqual([base[0] + 6, base[1] + 6]);
     expect(stats(s)).toEqual([base[0] * 2 + 12, base[1] * 2 + 12]);
     expect(stats(boxed)).toEqual(base);
-    const w = give(g, p, 'Zeraora');
+    const w = give(g, p, 'Tapu Koko');
     g.play(0, p.hand.findIndex(h => h.kind === 'unit' && h.unit === w));
     expect(stats(w)).toEqual(base); // Played itself: nothing.
     give(g, p, 'Pichu'); playNamed(g, p, 'Pichu');
     expect(stats(w)).toEqual(base); // On the field it doesn't grow.
-    expect(z.atk).toBe(base[0] + 18); // Pichu, the Zeraora played, Pichu.
+    expect(z.atk).toBe(base[0] + 18); // Pichu, the Tapu Koko played, Pichu.
   });
   it('Electabuzz gains +2/+2 and a keyword at Rest', () => {
     const { g, p } = electric();
@@ -654,7 +654,7 @@ function setup(field: string[], hand: string[] = [], o: { trainer?: string; gold
 }
 const fieldNames = (p: Player) => p.board.map(u => u.card);
 const inHand = (g: Game, p: Player) => g.handUnits(p).map(u => u.card);
-const SIX = ['Regigigas', 'Kyogre', 'Suicune', 'Pecharunt', 'Yveltal', 'Ho-Oh'];
+const SIX = ['Regigigas', 'Kyogre', 'Suicune', 'Spectrier', 'Yveltal', 'Ho-Oh'];
 
 describe('Electric builds', () => {
   it('has the three builds, with real core cards', () => {
@@ -682,15 +682,15 @@ describe('Electric builds', () => {
 });
 
 describe('Electric hand build', () => {
-  it('keeps Shinx and Zeraora in the hand, plays the rest, and leaves the slot for the Shinx copy', () => {
-    const { g, p } = setup(['Luxio', 'Xurkitree', 'Machop', 'Gastly'], ['Shinx', 'Zeraora', 'Pichu', 'Elekid']);
+  it('keeps Shinx and Tapu Koko in the hand, plays the rest, and leaves the slot for the Shinx copy', () => {
+    const { g, p } = setup(['Luxio', 'Xurkitree', 'Machop', 'Gastly'], ['Shinx', 'Tapu Koko', 'Pichu', 'Elekid']);
     aiTurn(g, p);
-    expect(inHand(g, p).sort()).toEqual(['Shinx', 'Zeraora']);
+    expect(inHand(g, p).sort()).toEqual(['Shinx', 'Tapu Koko']);
     expect(fieldNames(p)).toContain('Pichu');
     expect(fieldNames(p)).toContain('Elekid');
     expect(p.board.length).toBe(6); // Slot 7 is free for the summon.
-    const z = g.handUnits(p).find(u => u.card === 'Zeraora')!;
-    expect(z.atk).toBe(card('Zeraora').atk + 12); // It saw both Electric Pokémon played.
+    const z = g.handUnits(p).find(u => u.card === 'Tapu Koko')!;
+    expect(z.atk).toBe(card('Tapu Koko').atk + 12); // It saw both Electric Pokémon played.
   });
   it("keeps big Pokémon for the readers: they aren't put into the slot or cycled", () => {
     const { g, p } = setup(['Xurkitree', 'Luxray', 'Kyogre', 'Suicune', 'Yveltal', 'Ho-Oh'], ['Bulbasaur']);
@@ -708,21 +708,21 @@ describe('Electric hand build', () => {
     expect(inHand(g, p)).toEqual(['Shinx']);
     expect(p.board.length).toBe(7);
   });
-  it("doesn't hold Zeraora in a hand nothing reads, even leaning toward the build", () => {
-    const { g, p } = setup(['Kyogre', 'Suicune', 'Yveltal', 'Ho-Oh', 'Pecharunt'], ['Zeraora']);
+  it("doesn't hold Tapu Koko in a hand nothing reads, even leaning toward the build", () => {
+    const { g, p } = setup(['Kyogre', 'Suicune', 'Yveltal', 'Ho-Oh', 'Spectrier'], ['Tapu Koko']);
     aiTurn(g, p);
-    expect(fieldNames(p)).toContain('Zeraora');
-    const lean = setup(['Flaaffy', 'Pincurchin', 'Kyogre', 'Suicune', 'Yveltal'], ['Zeraora']); // Pincurchin summons from the hand: a reader.
+    expect(fieldNames(p)).toContain('Tapu Koko');
+    const lean = setup(['Flaaffy', 'Pincurchin', 'Kyogre', 'Suicune', 'Yveltal'], ['Tapu Koko']); // Pincurchin summons from the hand: a reader.
     aiTurn(lean.g, lean.p);
-    expect(inHand(lean.g, lean.p)).toEqual(['Zeraora']);
+    expect(inHand(lean.g, lean.p)).toEqual(['Tapu Koko']);
   });
   it('plays a kept Pokémon when the field is thin', () => {
-    const { g, p } = setup(['Xurkitree'], ['Shinx', 'Zeraora']);
+    const { g, p } = setup(['Xurkitree'], ['Shinx', 'Tapu Koko']);
     aiTurn(g, p);
-    expect(fieldNames(p).sort()).toEqual(['Shinx', 'Xurkitree', 'Zeraora']);
+    expect(fieldNames(p).sort()).toEqual(['Shinx', 'Tapu Koko', 'Xurkitree']);
   });
   it('never fills the hand: with it nearly full, nothing is kept, and the ₽ still buys', () => {
-    const { g, p } = setup(['Luxio', 'Xurkitree'], ['Shinx', 'Zeraora', 'Regigigas', 'Kyogre', 'Suicune', 'Pecharunt', 'Yveltal', 'Ho-Oh', 'Machop']);
+    const { g, p } = setup(['Luxio', 'Xurkitree'], ['Shinx', 'Tapu Koko', 'Regigigas', 'Kyogre', 'Suicune', 'Spectrier', 'Yveltal', 'Ho-Oh', 'Machop']);
     p.gold = 3;
     g.pool.Sunkern--;
     p.shop = [{ card: 'Sunkern', atk: 1, hp: 1, frozen: false, id: 7001 }];
@@ -752,11 +752,11 @@ describe('Electric hand build', () => {
 });
 
 describe('Electric timing', () => {
-  it('plays its Electric Pokémon before Zeraora, which grows in the hand', () => {
-    const { g, p } = setup(['Machop', 'Gastly', 'Sunkern'], ['Zeraora', 'Pichu', 'Elekid']);
+  it('plays its Electric Pokémon before Tapu Koko, which grows in the hand', () => {
+    const { g, p } = setup(['Machop', 'Gastly', 'Sunkern'], ['Tapu Koko', 'Pichu', 'Elekid']);
     aiTurn(g, p);
-    const z = p.board.find(u => u.card === 'Zeraora')!;
-    expect(z.atk).toBe(card('Zeraora').atk + 12);
+    const z = p.board.find(u => u.card === 'Tapu Koko')!;
+    expect(z.atk).toBe(card('Tapu Koko').atk + 12);
   });
   it('cycles cheap cards with Ampharos on the field, so every Electric Pokémon grows', () => {
     const play = (first: string) => {

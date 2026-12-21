@@ -21,6 +21,8 @@ function boardTypes(p: Player): Map<string, number> {
 
 function textValue(name: string): number {
   const c = card(name);
+  // Badge 7 has no budget: its text is worth a lot (docs/badge7-plan.md, bots).
+  if (c.badge === 7) return 25;
   const budget = RULES.budget[c.badge - 1];
   return Math.max(0, budget - (c.atk + c.hp)); // the designers' own price for the text
 }
@@ -70,7 +72,7 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   // How the build plays (docs/ai-plan.md): Surge and Suicune want bodies of their type; Dark wants Aftermath fodder.
   if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'suicune' && isType(name, 'Water')))) v += 3;
   if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
-  // Overflow keeps all 7 slots full, so Pecharunt's summons overflow: any card that fills a slot is worth more.
+  // Overflow keeps all 7 slots full, so Spectrier's summons overflow: any card that fills a slot is worth more.
   if (lean && b.id === 'overflow' && !onField && p.board.length + g.readyUnits(p).length < RULES.boardSize) v += 4;
   return v;
 }
@@ -153,8 +155,8 @@ function followerValue(g: Game, p: Player, badge: number): number {
   return badge >= g.followerLeft(p) ? 7 + 0.4 * badge : 0.4 * badge;
 }
 
-/** Genesect on the field: each item used on it gives +3/+3 to every Bug (doubled when it's Shiny), for the rest of the game. */
-const genesect = (p: Player) => p.board.find(u => u.card === 'Genesect');
+/** Slither Wing on the field: each item used on it gives +3/+3 to every Bug (doubled when it's Shiny), for the rest of the game. */
+const slitherWing = (p: Player) => p.board.find(u => u.card === 'Slither Wing');
 
 // ───────────── Counters against the next opponent (docs/ai-plan.md, step 4b) ─────────────
 
@@ -222,15 +224,15 @@ function handBuild(g: Game, p: Player): boolean {
 
 const NOTHING_KEPT = { hard: new Set<Unit>(), soft: new Set<Unit>() };
 /**
- * The hand Pokémon the hand build keeps: `hard` ones (Shinx, which summons itself, and Zeraora, which grows there) are not
+ * The hand Pokémon the hand build keeps: `hard` ones (Shinx, which summons itself, and Tapu Koko, which grows there) are not
  * played at all, `soft` ones (big Pokémon the readers see) only aren't cycled or put in the slot. It never fills the hand:
  * at most MAX_KEPT, none once the hand is within 2 cards of full, and a thin field is filled from the hand first.
  */
 function keptInHand(g: Game, p: Player): { hard: Set<Unit>; soft: Set<Unit> } {
   if (p.hand.length >= RULES.handSize - 2 || !handBuild(g, p)) return NOTHING_KEPT;
   const hand = g.readyUnits(p), readers = hasReader(p);
-  // Shinx summons itself, so it earns its place in the hand alone; the rest are kept for a reader, and a 6/6 Zeraora is a better body on the field than in a hand nothing reads.
-  const hard = hand.filter(u => u.card === 'Shinx' || (readers && u.card === 'Zeraora')).sort((a, b) => Number(b.card === 'Zeraora') - Number(a.card === 'Zeraora'));
+  // Shinx summons itself, so it earns its place in the hand alone; the rest are kept for a reader, and a 6/6 Tapu Koko is a better body on the field than in a hand nothing reads.
+  const hard = hand.filter(u => u.card === 'Shinx' || (readers && u.card === 'Tapu Koko')).sort((a, b) => Number(b.card === 'Tapu Koko') - Number(a.card === 'Tapu Koko'));
   const soft = !readers ? [] : hand.filter(u => !hard.includes(u) && u.atk + u.hp >= BIG).sort((a, b) => b.atk + b.hp - (a.atk + a.hp));
   const kept = [...hard, ...soft].slice(0, MAX_KEPT);
   // The field comes first: with too few Pokémon on it and in the rest of the hand, the best kept ones are played.
@@ -294,13 +296,13 @@ function recycleKomala(g: Game, p: Player): boolean {
 /** Elesa's counter is one sale short: the next sale gives a random Electric Pokémon (and needs room in the hand for it). */
 const highwayDue = (g: Game, p: Player) => p.skill === 'Elesa' && g.highway(p) === RULES.highwaySells - 1 && p.hand.length < RULES.handSize;
 
-/** What Electric adds to a cycle card's worth: Zeraora's growth, Ampharos's, Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
+/** What Electric adds to a cycle card's worth: Tapu Koko's growth, Ampharos's, Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
 function electricCycleValue(g: Game, p: Player, name: string, v: number): number {
   let x = 0;
   if (name === 'Pichu' && p.hand.length < RULES.handSize - 1) x += 4;
   if (name === 'Tadbulb') x += 4;
-  // Each Electric Pokémon played gives a Zeraora in the hand +6/+6.
-  if (isType(name, 'Electric') && name !== 'Zeraora') x += 5 * g.readyUnits(p).filter(u => u.card === 'Zeraora').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
+  if (isType(name, 'Electric') && name !== 'Tapu Koko') x += 5 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   // Each card of Badge 3 or lower played gives every Electric Pokémon +4/+4 while an Ampharos is on the field.
   const amp = p.board.filter(u => u.card === 'Ampharos').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   if (amp && card(name).badge <= 3) x += Math.min(14, 3 * amp * p.board.filter(u => isType(u.card, 'Electric')).length);
@@ -521,8 +523,8 @@ function itemScore(g: Game, p: Player, name: string): number {
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
   const electric = fx.target ? flaaffyWorth(g, p) : 0;
-  // Genesect: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth (up to +15).
-  const gen = genesect(p);
+  // Slither Wing: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth (up to +15).
+  const gen = slitherWing(p);
   const buffs = fx.target && gen && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? Math.min(15, 3 * of('Bug') * (gen.shiny ? 2 : 1)) * times : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   return base + liked + danced + helps + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
@@ -611,8 +613,8 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou gives +4/+4 more for each Mart item used this turn, so it waits for the last of them.
   if (u.card === 'Raikou' && !ending.has(p)) return p.gold > 0 || p.hand.some(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
-  // Zeraora grows in the hand with each Electric Pokémon played, so it is played after them.
-  if (u.card === 'Zeraora' && !ending.has(p)) return g.readyUnits(p).some(x => x !== u && x.card !== 'Zeraora' && isType(x.card, 'Electric'));
+  // Tapu Koko grows in the hand with each Electric Pokémon played, so it is played after them.
+  if (u.card === 'Tapu Koko' && !ending.has(p)) return g.readyUnits(p).some(x => x !== u && x.card !== 'Tapu Koko' && isType(x.card, 'Electric'));
   if (u.prog.doomed === g.turn) return !comesBack(g, p, u, 1);
   if (!KNOCKS_OUT.includes(u.card)) return false;
   const c = g.ctx(p, u, 1);
@@ -656,7 +658,7 @@ function playHand(g: Game, p: Player): boolean {
     const fx = ITEM_FX[h.item];
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
-    const gen = genesect(p);
+    const gen = slitherWing(p);
     const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fx.target(c, gen) ? gen : h.item === 'Baton Pass' ? [...p.board].filter(u => fx.target!(c, u)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };

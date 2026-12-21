@@ -56,7 +56,7 @@ export const BUILDS: Build[] = [
     helpers: ['Weather Ball', 'Poké Flute', 'Friend Ball', 'Poké Radar', 'Hawlucha', 'Charmeleon', 'Ivysaur', 'Sunflora', 'Type: Null'] },
   { id: 'surge', type: 'Grass', core: [['Venusaur']],
     helpers: ['Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Terapagos', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
-  { id: 'shopbuff', type: 'Grass', core: [['Shaymin'], ['Lilligant']],
+  { id: 'shopbuff', type: 'Grass', core: [['Tapu Bulu'], ['Lilligant']],
     helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Indeedee', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
       'Nature Power', 'Big Root', 'Scovillain', 'Poké Flute', 'Petilil', 'Poké Radar', ...CHEAP_ITEMS] },
   // ── Fighting ── (each Toxicroak combo counts on its own)
@@ -68,21 +68,21 @@ export const BUILDS: Build[] = [
   { id: 'lucario', type: 'Fighting', core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
     helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Miltank', 'Gurdurr', 'Virizion', 'Expert Belt', 'Terapagos', 'Timburr', 'Feraligatr', 'Throh'] },
   // ── Dark ──
-  { id: 'overflow', type: 'Dark', core: [['Pecharunt'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
+  { id: 'overflow', type: 'Dark', core: [['Spectrier'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
     helpers: ['Doublade', 'Haunter', 'Hoopa', 'Honedge', 'Houndour', 'Houndoom', 'Houndstone', 'Aegislash', 'Mienshao'] },
   { id: 'attack', type: 'Dark', core: [['Absol'], ['Honchkrow']],
     helpers: ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto',
       'Spiritomb', 'Spinda'] },
   { id: 'eternal', type: 'Dark', core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
-    helpers: ['Ditto', 'Haunter', 'Doublade', 'Pecharunt'] },
+    helpers: ['Ditto', 'Haunter', 'Doublade', 'Spectrier'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
   { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
     helpers: ['Terapagos', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
-  // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Zeraora grow it. Shinx is both.
-  { id: 'handbuff', type: 'Electric', core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Zeraora']], many: ['Luxio', 'Pincurchin'], commit: 2,
-    helpers: ['Shinx', 'Zeraora', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Terapagos', ...CHEAP_ITEMS] },
+  // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Tapu Koko grow it. Shinx is both.
+  { id: 'handbuff', type: 'Electric', core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Tapu Koko']], many: ['Luxio', 'Pincurchin'], commit: 2,
+    helpers: ['Shinx', 'Tapu Koko', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Terapagos', ...CHEAP_ITEMS] },
   // End-of-turn Debuts: Electivire repeats the Debut on each side, Raichu is the best of them (keywords from Elekid and Electabuzz make it bigger).
   { id: 'debuts', type: 'Electric', core: [['Electivire'], ['Raichu'], ['Audino', 'Boltund', 'Raikou', 'Mareep']], commit: 2,
     helpers: ['Elekid', 'Electabuzz', 'Audino', 'Terapagos', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
@@ -103,8 +103,8 @@ export const BUILDS: Build[] = [
   // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
   { id: 'aftermath', type: 'Bug', core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
     helpers: ['Ninjask', 'Accelgor', 'Ditto', 'Beedrill', 'Kakuna', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Wimpod', 'Sizzlipede', 'Pheromosa', 'Charjabug'] },
-  // Items on one Pokémon: Genesect turns each into a lasting Bug buff, Rabsca's Rellor counts them.
-  { id: 'genesect', type: 'Bug', core: [['Genesect'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
+  // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff, Rabsca's Rellor counts them.
+  { id: 'slitherwing', type: 'Bug', core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
     helpers: ['Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
   // Tokens: Golisopod and Heracross grow every Bug summoned in combat.
   { id: 'swarm', type: 'Bug', core: [['Golisopod', 'Heracross'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], commit: 2,

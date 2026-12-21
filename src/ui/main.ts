@@ -561,7 +561,7 @@ function dexPanel() {
     h('button', { class: `small ${on ? 'on' : ''} ${cls}`, 'aria-pressed': String(on), onclick: () => { pick(); ui.dexScroll = 0; render(); } }, label);
 
   lazyArt = true;
-  const sections = [1, 2, 3, 4, 5, 6].filter(n => !tier || n === tier).map(n => {
+  const sections = [1, 2, 3, 4, 5, 6, 7].filter(n => !tier || n === tier).map(n => {
     const cards = [
       ...pokemon.filter(c => c.badge === n).map(c => dexCard(c.name)),
       ...items.filter(i => i.badge === n).map(i => itemCard(i.name, `dex-item-${i.name}`, '', {}, undefined, true)),
@@ -573,7 +573,7 @@ function dexPanel() {
   return h('div', { class: 'dex' }, plannerPanel(),
     h('div', { class: 'dex-filters' },
       h('div', { role: 'group', 'aria-label': 'Type' }, ['All', ...DEX_TYPES, 'Items'].map(x => filter(x, t === x, () => { ui.dexType = x; }))),
-      h('div', { role: 'group', 'aria-label': 'Badge' }, [0, 1, 2, 3, 4, 5, 6].map(n => filter(n ? `Badge ${n}` : 'All badges', tier === n, () => { ui.dexTier = n; })))),
+      h('div', { role: 'group', 'aria-label': 'Badge' }, [0, 1, 2, 3, 4, 5, 6, 7].map(n => filter(n ? `Badge ${n}` : 'All badges', tier === n, () => { ui.dexTier = n; })))),
     h('div', { class: 'dex-list', onscroll: (e: Event) => { ui.dexScroll = (e.target as HTMLElement).scrollTop; if (pop?.pinned) closePop(); } },
       sections.length ? sections : h('p', { class: 'muted' }, 'No cards match these filters.')),
     planDialog());
@@ -2201,8 +2201,9 @@ function startPlay(handIdx: number, pos?: number, merge?: Unit) {
   if (hc.kind === 'present') return runFlow({ kind: 'item', handIdx, args: {}, steps: [], label: 'Present', valid: () => false });
   if (hc.kind === 'move') {
     const mv = moveOf(hc.from);
+    if (mv.mart && !anyMart()) return toast('No Mart Pokémon to use it on.');
     if (mv.aimed && !p.board.length && !anyMart()) return toast('No Pokémon to use it on.');
-    return runFlow({ kind: 'item', handIdx, args: {}, steps: mv.aimed ? ['target'] : [], label: mv.name, valid: () => true, mart: mv.aimed ? () => true : undefined });
+    return runFlow({ kind: 'item', handIdx, args: {}, steps: mv.aimed ? ['target'] : [], label: mv.name, valid: () => !mv.mart, mart: mv.aimed ? () => true : undefined });
   }
   const d = item(hc.item);
   if (d.kind === 'Evolution') return toast('Evolution items work automatically: own 2 copies of a Pokémon that uses it.');

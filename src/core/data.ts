@@ -30,8 +30,8 @@ export function trainer(name: string): TrainerDef {
   if (!t) throw new Error(`Unknown trainer ${name}`);
   return t;
 }
-/** Mart cards: every card but the tokens. */
-export const SHOP_CARDS = CARDS.filter(c => !c.special && !c.token);
+/** Mart cards: every card but the tokens and Badge 7 (docs/badge7-plan.md), which are never in the Mart or the pool. */
+export const SHOP_CARDS = CARDS.filter(c => !c.special && !c.token && c.badge <= 6);
 
 export const RULES = {
   startHp: 30,
