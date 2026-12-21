@@ -102,6 +102,8 @@ Plan: [dragon-plan.md](dragon-plan.md) (locked 2026-12-21).
 
 Modeled on Battlegrounds' Mechs; two new trainers.
 
+- [ ] **Badge 7 Pokémon cards** (user, 2026-12-21). This reopens the locked 6 badges (HANDOFF, Locked decisions), so it needs its own decisions first.
+
 ## 0.9: Psychic
 
 Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
