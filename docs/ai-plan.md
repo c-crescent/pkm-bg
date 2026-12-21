@@ -31,8 +31,8 @@ Started 2026-12-18. **Built, and current as of 0.5** (2026-12-20): 19 builds, El
 - Volcarona's +2/+1 keeps your non-Fire Pokémon alive through Blacephalon's 2 damage, so they don't need selling.
 
 **Self-burn**
-- **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), Charmeleon, and at least one Incinerate card: Litleo, Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
-- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Golduck, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Terapagos (Litleo, Numel).
+- **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), and at least one Incinerate card: Litleo, Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
+- **Helpers:** Charmeleon (core until 2026-12-22, user: it is Charizard's own line). Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Golduck, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Terapagos (Litleo, Numel).
 
 **Mart buff**
 - **Core:** Ho-Oh, Oricorio (user, 2026-12-19; before that Larvesta, Pyroar and Ho-Oh).
@@ -424,7 +424,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 **Result:** the AI fields a finished build of 2 or more slots nearly twice as often, with no measurable change in its average place. Finishing more builds has not made it stronger yet. `swarm` is finished more often than before (164 players against 103, both seed sets) but places only 3.88 when finished, so it may not be worth forcing. Slots most often still open: Charizard (`selfburn`), Xurkitree or Luxray (`handbuff`), Venusaur (`surge`).
 
-**Open (user):** `selfburn` needs both Charizard and Charmeleon, which are one line. Making Charmeleon a helper would probably finish many more. Left as it is for now.
+**`selfburn` without Charmeleon in its core** (user, 2026-12-22): it was one line with Charizard, and is a helper now. Seeds 1–100: finished by 48 players (2.40 average place) against 34 (2.29), 63 still leaning (62 before), the average place level (3.54 against 3.52). Charizard is still the slot most often open (57).
 
 ## Open
 
