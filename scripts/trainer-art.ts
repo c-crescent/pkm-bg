@@ -46,6 +46,15 @@ export const CROPS: Crop[] = [
   ['skills', 'lusamine', 'sm2-116', 140, 112, 450, 422], // Paradise Reserve: Aether Paradise Conservation Area
   ['skills', 'nessa', 'swsh4-157', 160, 118, 470, 428], // Nessa's Ambitions
   ['skills', 'karen', 'swsh6-193', 70, 165, 410, 505], // Revival Blessing: Karen's Conviction
+  ['portraits', 'iris', 'sv09-180', 40, 220, 520, 520],
+  ['portraits', 'lyra', 'A4-197', 60, 190, 540, 490],
+  ['portraits', 'serena', 'swsh12-193', 100, 215, 548, 495],
+  ['portraits', 'drasna', 'sv08-231', 40, 125, 520, 425],
+  ['skills', 'iris', 'sv09-149', 200, 125, 440, 365], // Fighting Spirit: Iris's Fighting Spirit
+  ['skills', 'clair', 'svp-131', 170, 125, 530, 485], // Rising Current: Kingdra ex in rising waves (Clair has no TCG card)
+  ['skills', 'lyra', 'A4-157', 155, 135, 445, 425], // How It's Done: Lyra's standard printing
+  ['skills', 'serena', 'swsh12-164', 145, 138, 435, 428], // Upgrades, People!: Serena's standard printing
+  ['skills', 'drasna', 'sv08-173', 165, 135, 465, 435], // At That Age: Drasna's standard printing
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 
