@@ -338,5 +338,55 @@
   "text": "After you buy 20 badges' worth of cards (Pokémon and items), get a Present. (20 left!)",
   "armor": 12,
   "mvp": true
+ },
+ {
+  "name": "Iris",
+  "type": "Dragon",
+  "kind": "active",
+  "cost": 1,
+  "skill": "Fighting Spirit",
+  "text": "Opens at Badge 4: Discover a Dragon (at your badge or lower).",
+  "armor": 10,
+  "mvp": true
+ },
+ {
+  "name": "Clair",
+  "type": "Dragon",
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Rising Current",
+  "text": "Whenever the Mart is refreshed, it offers an extra Dragon.",
+  "armor": 17,
+  "mvp": true
+ },
+ {
+  "name": "Lyra",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "How It's Done",
+  "text": "Once per game, summon an exact copy of a friendly Pokémon.",
+  "armor": 12,
+  "mvp": true
+ },
+ {
+  "name": "Serena",
+  "type": null,
+  "kind": "active",
+  "cost": 1,
+  "skill": "Upgrades, People!",
+  "text": "Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it.",
+  "armor": 16,
+  "mvp": true
+ },
+ {
+  "name": "Drasna",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "At That Age",
+  "text": "Opens on turn 3: trigger a friendly Pokémon's Debut.",
+  "armor": 10,
+  "mvp": true
  }
 ]

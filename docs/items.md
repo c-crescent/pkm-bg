@@ -2,7 +2,7 @@
 
 > Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
 >
-> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 67 items: 48 neutral and 19 gated to a type. **0.5 (2026-12-20):** two Ground items became Electric's, and the old Badge 6 Cell Battery left, so there are 66 (48 neutral and 18 gated). The 0.2 items not in that list are gone (section 5).
+> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). 67 items: 48 neutral and 19 gated to a type. **0.5 (2026-12-20):** two Ground items became Electric's, and the old Badge 6 Cell Battery left, so there are 66 (48 neutral and 18 gated). **0.7 (2026-12-21):** Leftovers left and Dragon's Dragon Fang came in: still 66, 47 neutral and 19 gated. The 0.2 items not in that list are gone (section 5).
 
 ---
 
@@ -39,7 +39,6 @@
 | Careful Mint | 2 | Neutral | 2 | Give a Pokémon +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |
 | Relic Coin | 3 | Neutral | 1 | Gain ₽2 next turn. |
 | Escape Rope | 3 | Neutral | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
-| Leftovers | 3 | Neutral | 2 | Give a friendly Pokémon "Rest: gain +3/+3." |
 | Clever Feather | 3 | Flying | 2 | Get a random Pokémon of your most common type. |
 | Health Feather | 3 | Flying | 2 | Give 4 random friendly Pokémon +4 HP. |
 | Muscle Feather | 3 | Flying | 2 | Give 4 random friendly Pokémon +4 Atk. |
@@ -66,6 +65,7 @@
 | Tea | 4 | Neutral | 2 | Give a friendly Pokémon of each type +3/+3. |
 | Nature Power | 4 | Neutral | 2 | Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
 | Metal Coat | 4 | Steel | 1 | Give your Pokémon with Stalwart +4/+2. |
+| Dragon Fang | 4 | Dragon | 2 | Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart. |
 | Weather Ball | 4 | Grass | 4 | Get a Deerling (Summer Form) and a Deerling (Winter Form). |
 | Spell Tag | 4 | Dark | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
 | Metronome | 4 | Neutral | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
@@ -108,5 +108,5 @@
 ## 5. Out of 0.3 (kept for later)
 
 - **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
-- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Dragon Fang, Haban Berry, Draco Plate, and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name; it is parked until Dragon is built in 0.7.
+- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Haban Berry, Draco Plate (Dragon Fang was built in 0.7), and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name. All three stay parked after 0.7: Dragon Fang is Dragon's only item (user, 2026-12-21).
 - **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.

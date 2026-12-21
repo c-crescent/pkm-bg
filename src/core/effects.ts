@@ -46,7 +46,9 @@ export type GameEvent =
   /** A friendly Pokémon attacks (after its Charge). */
   | { type: 'attack'; unit: FxUnit }
   /** A friendly Pokémon dealt damage. */
-  | { type: 'dealt'; unit: FxUnit };
+  | { type: 'dealt'; unit: FxUnit }
+  /** A friendly Pokémon's Debut triggered (once for every time it triggers: Terapagos's repeat too). */
+  | { type: 'debut'; unit: FxUnit };
 
 export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'runaway' | 'teleport' | 'prankster' | 'aftermath' | 'strike' | 'moxie' | 'retaliate' | 'activate';
 /**
@@ -131,8 +133,13 @@ export interface Ctx {
   addCard(name: string): void;
   /** A TM card from this Pokémon to the hand. */
   addMove(from: string): void;
-  /** Random Mart items the player could use; `stats`: only ones that give stats; `badge`: only ones of exactly this badge. */
-  randomItem(n: number, stats?: boolean, badge?: number): void;
+  /** Random Mart items the player could use; `stats`: only ones that give stats; `badge`: only ones of exactly this badge; `cost`: only ones of this price. */
+  randomItem(n: number, stats?: boolean, badge?: number, cost?: number): void;
+  /**
+   * The card uses a Mart item with no target (Garchomp's Dragon Fang, Dracozolt's Exp. Share): the player's extra item stats apply,
+   * but it isn't an item the player used, so nothing that counts items hears of it. In combat Kyogre repeats it.
+   */
+  useItem(name: string): void;
   /** A random Pokémon from the pool, at the player's badge or lower unless the filter says. Returns its name if it reached the hand. */
   randomPokemon(f: PType | Filter): string | undefined;
   /** The Mart cards in this lobby. */
@@ -166,7 +173,11 @@ export interface Ctx {
 export type Fx = (c: Ctx) => void;
 type Handlers = { [K in GameEvent['type']]?: (c: Ctx, ev: Extract<GameEvent, { type: K }>) => void };
 
-export interface Training { key: string; goal: number; label: string; count: (c: Ctx, ev: GameEvent) => number; reward: Fx }
+/**
+ * `reach`: the goal is the Pokémon's Atk, however it got it (Bagon). Reached out of combat, the Training is done; in combat,
+ * the reward lasts that combat and the Training isn't done (dragon rule 3).
+ */
+export interface Training { key: string; goal: number; label: string; count: (c: Ctx, ev: GameEvent) => number; reward: Fx; reach?: boolean }
 /**
  * A TM card: you get it each turn the Pokémon is on your field, and it's gone at the end of the turn.
  * `n` is 2 from a Shiny; `lvl` is the giver's improvement when the TM was given (Quaquaval).
@@ -185,7 +196,7 @@ export interface Tally { key: string; goal: number; count: (c: Ctx, ev: GameEven
 export interface CardFx {
   kw?: Keyword[];
   debut?: Fx;
-  /** Choose One: its own keyword, played like a Debut, but not a Debut (Drampa doesn't double it). */
+  /** Choose One: its own keyword, played like a Debut, but not a Debut (Terapagos doesn't double it). */
   chooseOne?: Fx;
   rest?: Fx;
   /** At the start of your turn (not printed: Kecleon and Quaquaval improve then). */
@@ -217,6 +228,13 @@ export interface CardFx {
   /** Shiny wherever it is, with its printed stats. It never evolves. */
   alwaysShiny?: boolean;
   training?: Training;
+  /**
+   * Keeps what it gains in combat, for good (Tyrunt, `self`), or makes the Dragons beside it keep theirs (Dragonair, `near`).
+   * Combat.keep does the work (types-bg.md, Dragon rule 2).
+   */
+  keeps?: 'self' | 'near';
+  /** Why its Activate can't be used, when no friendly Pokémon passes `activateTarget`. */
+  activateNone?: string;
 
   /** Its `on.cast` counts only cards used on this Pokémon itself, not on its friends. */
   onSelf?: boolean;
@@ -262,6 +280,13 @@ const grown = (n: number) => 2 + n;
 const gemPower = (atk: number, hp: number): Fx => c => c.gemBonus(atk * c.m, hp * c.m);
 const lastingDark = (atk: number, hp: number): Fx => c => c.darkBuff(atk * c.m, hp * c.m);
 const training = (key: string, goal: number, label: string, count: Training['count'], reward: Fx): Training => ({ key, goal, label, count, reward });
+/** The Chromadrakes (Dragon tokens), which Zygarde and Druddigon get at random. */
+export const CHROMADRAKES = ['Hydrapple', 'Dipplin', 'Flapple', 'Appletun', 'Applin'];
+const getChromadrake: Fx = c => times(c.m, () => c.addCard(c.random(CHROMADRAKES)!));
+/** "Get a random Dragon": a lobby Dragon at your badge or lower, never itself (dragon rule 5). */
+const getDragon: Fx = c => times(c.m, () => c.randomPokemon({ types: ['Dragon'], not: [c.self.card] }));
+/** Dragonite: +2/+2, and 1 more of each for every Mart item used while it was on the field. */
+const evoke = (n: number) => 2 + n;
 const bought: Training['count'] = (_c, ev) => (ev.type === 'buy' ? 1 : 0);
 const gemsOn = (n: number, who: (c: Ctx) => FxUnit[]): Fx => c => { for (const u of who(c)) times(n * c.m, () => c.useGem(u)); };
 /** "After you play another <type> Pokémon". */
@@ -374,7 +399,8 @@ export const CARD_FX: Record<string, CardFx> = {
   Miltank: { kw: ['taunt'], on: { play: onPlay(['Fighting'], c => c.gems(c.m)) } },
   Cyclizar: { retaliateN: 4, retaliate: c => times(c.m, () => c.randomPokemon('Fire')) },
   Squawkabilly: { runaway: c => c.raidMart('Flying', c.m) },
-  Drampa: { extra: 'debut' },
+  Terapagos: { extra: 'debut' },
+  Drampa: { aftermath: c => times(2 * c.m, () => c.give(c.random(c.friends(u => c.is(u, 'Dragon') && !c.has(u, 'shield'))), 'shield')) },
   Castform: { extra: 'rest' },
   Ditto: { extra: 'aftermath' },
   Silvally: { kw: ['shield', 'doubleAttack'], strike: c => c.lose(c.attackTarget(), 'taunt', 'revive', 'resilient') },
@@ -753,6 +779,44 @@ export const CARD_FX: Record<string, CardFx> = {
   Combee: { kw: ['taunt'] },
   Weedle: { kw: ['taunt'] },
   Rellor: {},
+
+  // ───────────── Dragon: Debut and Prankster growth, keeping combat gains, and Mart items ─────────────
+  Bagon: { training: { ...training('bagon', 6, 'reach 6 Atk', () => 0, c => c.give(c.self, 'shield')), reach: true } },
+  Gible: { strike: c => c.buff(c.self, 2 * c.m, 0) },
+  Tyrunt: { keeps: 'self' },
+  Deino: { debut: c => c.buff(rest(c, 'Dragon'), c.m, c.m), prankster: c => c.buff(rest(c, 'Dragon'), c.m, c.m) },
+  Dratini: { kw: ['shield', 'revive'] },
+  Gabite: { strike: c => c.itemBonus(0, c.m) },
+  Shelgon: {
+    kw: ['taunt'],
+    prankster: c => { const u = c.random(rest(c, 'Dragon')); if (u) { c.buff(u, 2 * c.m, 2 * c.m); c.give(u, 'shield'); } },
+  },
+  Druddigon: { activateCost: 2, activate: getChromadrake },
+  Dragonair: { kw: ['shield'], keeps: 'near' },
+  Dracozolt: { prankster: c => times(2 * c.m, () => c.useItem('Exp. Share')) },
+  Zweilous: { strike: getDragon },
+  Tatsugiri: { debut: getDragon },
+  Tyrantrum: {
+    activateCost: 1,
+    activateTarget: (c, u) => c.hasTrigger(u, 'strike'),
+    activateNone: 'No Pokémon with a Charge',
+    activate: c => { const u = c.target(x => c.hasTrigger(x, 'strike')); if (u) times(c.m, () => c.trigger(u, 'strike')); },
+  },
+  Salamence: { on: { debut: c => c.buff(ours(c, 'Dragon'), 3 * c.m, 3 * c.m) } },
+  Hydreigon: { rest: c => c.randomItem(2 * c.m) },
+  Zygarde: { debut: getChromadrake, aftermath: getChromadrake },
+  Dracovish: { debut: getItem('Exp. Share'), aftermath: getItem('Exp. Share') },
+  Garchomp: { kw: ['shield', 'doubleAttack'], strike: c => times(c.m, () => c.useItem('Dragon Fang')) },
+  Dragonite: {
+    prankster: c => { const k = evoke(c.progress(c.self, 'evoke', 0)) * c.m; c.buff(ours(c, 'Dragon'), k, k); },
+    on: { itemUsed: c => { c.progress(c.self, 'evoke', 1); } },
+    now: (_c, prog, m) => { const k = evoke(prog('evoke')) * m; return `Now +${k}/+${k}.`; },
+  },
+  Hydrapple: { debut: c => c.itemBonus(0, c.m) },
+  Dipplin: { debut: c => c.randomItem(c.m, false, undefined, 2) },
+  Flapple: { debut: c => c.buff(rest(c, 'Dragon'), 3 * c.m, c.m) },
+  Appletun: { debut: c => c.buff(rest(c, 'Dragon'), c.m, 3 * c.m) },
+  Applin: { debut: c => c.itemBonus(c.m, 0) },
 };
 
 /** A plain copy: the card as printed (types-bg.md, Dark). Tokens stay tokens. */
@@ -761,7 +825,7 @@ export function plainCopy(name: string): string {
   return c.special && c.specialFrom ? c.specialFrom : name;
 }
 
-/** Effects taught by items (Leftovers). The first two came from 0.2's Flame Orb and Black Belt; no item teaches them now. */
+/** Effects taught by items. The first two came from 0.2's Flame Orb and Black Belt, the third from Leftovers (gone in 0.7); no item teaches them now. */
 export const TAUGHT_FX: Record<Taught, { strike?: Fx; moxie?: Fx; rest?: Fx; on?: Handlers }> = {
   'recoil+1/+1': { on: { recoil: c => c.buff(c.self, 1, 1) } },
   'strike-gem': { strike: c => c.useGem(c.self) },
@@ -821,7 +885,6 @@ export const ITEM_FX: Record<string, ItemFx> = {
   // Badge 3
   'Relic Coin': { use: c => c.goldNext(2) },
   'Escape Rope': E('Gets a plain copy of a random Pokémon from your last opponent\'s field.'),
-  Leftovers: { target: any, use: (c, u) => u && c.teach(u, 'rest+3/+3') },
   'Clever Feather': E('Gets a random Pokémon of your most common type.'),
   'Health Feather': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 0, 4); } },
   'Muscle Feather': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 4, 0); } },
@@ -854,6 +917,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   },
   'Nature Power': { target: any, mart: true, stats: true, use: (c, u) => naturePower(c, u) },
   'Metal Coat': { stats: true, use: c => c.buff(c.friends(u => c.has(u, 'shield')), 4, 2) },
+  'Dragon Fang': { stats: true, use: c => { c.buff(c.friends(), 3, 2); c.buff(ours(c, 'Dragon'), 3, 2); c.buff(c.friends(u => c.has(u, 'shield')), 3, 2); } },
   'Weather Ball': { use: c => { c.addCard('Deerling (Summer Form)'); c.addCard('Deerling (Winter Form)'); } },
   'Spell Tag': E('Discovers a Dark Pokémon that is knocked out if played this turn.'),
   Metronome: E('Uses 2 random Mart items, on the target if they can.', { target: any, mart: true }),

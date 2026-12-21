@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.7.0 (unreleased)
+
+### Added
+- Dragon, a new type with 19 Pokémon from Bagon to Garchomp. Reshiram, Noibat and Dracovish count as Dragons too. Dragons grow on Debuts (Salamence), Charges (Gible, Garchomp) and items (Dragonite), and Tyrunt and Dragonair keep what they gain in a fight for good.
+- Five Chromadrake tokens (Applin, Flapple, Appletun, Dipplin and Hydrapple), which Zygarde and Druddigon get at random. Three of a Chromadrake triple into its Shiny.
+- Bagon's Training: reach 6 Atk on your field and it gains Stalwart for good. Reaching it in a fight gives Stalwart for that fight only.
+- Dragon Fang, a Dragon item at Badge 4 for ₽2: +3/+2 to your Pokémon, again to your Dragons, and again to your Pokémon with Stalwart.
+- Drampa, a Normal Pokémon at Badge 4 that only appears with Dragon. Aftermath: give 2 friendly Dragons Stalwart.
+- Terapagos, a Normal Pokémon at Badge 5: your Debut effects trigger twice.
+- Two Dragon trainers.
+  - Iris's Fighting Spirit Discovers a Dragon for ₽1, from Badge 4.
+  - Clair's Rising Current adds a Dragon to the Mart every time it is refreshed.
+- Three neutral trainers.
+  - Lyra's How It's Done summons an exact copy of a friendly Pokémon, once per game.
+  - Serena's Upgrades, People! replaces a Mart Pokémon with a Discovered one of the next badge, for ₽1.
+  - Drasna's At That Age triggers a friendly Pokémon's Debut, for ₽0, from turn 3.
+- A lobby now draws 5 of 9 types.
+
+### Changed
+- Drampa's Debut doubling moved to Terapagos.
+- Leftovers is gone: Dragon Fang took its place among the 66 items.
+- Shelgon is 3/3, so it never has less HP than Bagon.
+- The bots play three Dragon builds and use the new trainers' skills, Tyrantrum and Druddigon.
+
 ## 0.6.0 (2026-12-20)
 
 ### Added

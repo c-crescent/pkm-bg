@@ -43,7 +43,8 @@ describe('setup and economy (GDD §3)', () => {
   });
   it('buys for 3, sells for 1 and returns copies to the pool', () => {
     const { g, p } = newGame();
-    const slot = p.shop.findIndex(s => s!.card !== 'Meowth'); // Meowth adds money to a sale.
+    p.shop = [{ card: 'Charmander', atk: 0, hp: 0, frozen: false, id: 900 }]; // A card whose Debut or sale changes nothing here.
+    const slot = 0;
     const name = p.shop[slot]!.card;
     const before = g.pool[name];
     expect(g.buy(0, slot).ok).toBe(true);
@@ -321,10 +322,10 @@ describe('Fire', () => {
     expect(g.rested).toBe(false);
     expect(p.board).toContain(u);
   });
-  it('Leftovers teaches a Rest that evolution keeps', () => {
+  it('a taught Rest stays through evolution (no Mart item teaches one since Leftovers left in 0.7)', () => {
     const { g, p } = newGame();
     const c = put(g, p, 'Charmander');
-    use(g, p, 'Leftovers', c);
+    c.taught.push('rest+3/+3');
     g.runTrigger(p, c, 'rest');
     expect(stats(c)).toEqual([1 + 3, 3 + 3]);
     put(g, p, 'Charmander'); put(g, p, 'Charmander');
@@ -424,7 +425,7 @@ describe('Water', () => {
       expect(p.counters.used).toBe(used + times); // Water's count.
       use(g, p, 'Pearl'); // Not used on a Pokémon: once.
       expect(stats(c)).toEqual([5 + times + 1, 5 + times + 1]);
-      use(g, p, 'Leftovers', t); // Every item used on a friend is cast that often.
+      use(g, p, 'X Attack', t); // Every item used on a friend is cast that often.
       expect(stats(c)).toEqual([5 + times * 2 + 1, 5 + times * 2 + 1]);
     }
   });
@@ -678,9 +679,9 @@ describe('Grass', () => {
 });
 
 describe('Fighting', () => {
-  it('Choose One asks, and is not repeated by Drampa', () => {
+  it('Choose One asks, and is not repeated by Terapagos', () => {
     const { g, p } = newGame();
-    put(g, p, 'Drampa');
+    put(g, p, 'Terapagos');
     give(g, p, 'Mankey'); playNamed(g, p, 'Mankey');
     expect(p.pending.length).toBe(1);
     g.choose(0, 1);
@@ -882,9 +883,9 @@ describe('Normal', () => {
     expect(g.inRotation('Miltank')).toBe(false);
     expect(g.inRotation('Cyclizar')).toBe(true);
   });
-  it('Drampa repeats Debut', () => {
+  it('Terapagos repeats Debut', () => {
     const { g, p } = newGame();
-    put(g, p, 'Drampa');
+    put(g, p, 'Terapagos');
     give(g, p, 'Snorlax'); playNamed(g, p, 'Snorlax');
     expect(p.hand.filter(h => h.kind === 'item').length).toBe(4);
   });
@@ -939,7 +940,7 @@ describe('every card and item', () => {
     expect(p.hand.length, what).toBeLessThanOrEqual(RULES.handSize);
     expect(p.board.length, what).toBeLessThanOrEqual(RULES.boardSize);
   };
-  const COMPANY = ['Oranguru', 'Drampa', 'Castform', 'Ditto'];
+  const COMPANY = ['Oranguru', 'Terapagos', 'Castform', 'Ditto'];
   const ready = (card: string, shiny = false) => {
     const { g, p } = newGame();
     p.badge = 6; p.armor = 500; p.gold = 50;
@@ -1005,6 +1006,7 @@ describe('the computer player', () => {
   it('knocks out only Sturdy Pokémon outside combat (Spiritomb, Spell Tag, Agatha)', () => {
     const { g } = newGame(5);
     const p = g.players[1];
+    p.skill = 'Cynthia'; // A skill that leaves the field alone (Lyra would copy the Rattata).
     const bare = () => { p.shop = []; p.itemShop = []; p.gold = 0; p.pending = []; };
     // Spiritomb waits while its only target would be gone for good…
     bare(); p.board = []; p.hand = [];
@@ -1850,8 +1852,8 @@ describe('for Flying', () => {
   it('a card is in the lobby when any of its types is', () => {
     const g = new Game({ seed: 1, humans: 1 });
     g.rotation = ['Water', 'Grass', 'Dark', 'Flying'] as never;
-    for (const n of ['Charizard', 'Ho-Oh', 'Reshiram', 'Buzzwole', 'Hawlucha']) expect(g.inRotation(n), n).toBe(false);
-    for (const n of ['Murkrow', 'Tropius', 'Suicune', 'Drampa', 'Chatot', 'Noibat', 'Scovillain', 'Yveltal']) expect(g.inRotation(n), n).toBe(true);
+    for (const n of ['Charizard', 'Ho-Oh', 'Reshiram', 'Buzzwole', 'Hawlucha', 'Drampa', 'Garchomp']) expect(g.inRotation(n), n).toBe(false);
+    for (const n of ['Murkrow', 'Tropius', 'Suicune', 'Terapagos', 'Chatot', 'Noibat', 'Scovillain', 'Yveltal', 'Dracovish']) expect(g.inRotation(n), n).toBe(true);
     g.rotation = ['Fire', 'Fighting'] as never;
     for (const n of ['Scovillain', 'Reshiram', 'Buzzwole']) expect(g.inRotation(n), n).toBe(true);
     for (const n of ['Yveltal', 'Suicune', 'Noibat']) expect(g.inRotation(n), n).toBe(false);
@@ -1871,10 +1873,10 @@ describe('for Flying', () => {
     expect(seen).toEqual([1, 1, 2, 2]);
   }));
   const flying = () => { const x = newGame(1, 'Cynthia', ['Fire', 'Water', 'Grass', 'Dark', 'Flying']); x.p.gold = 30; return x; };
-  it('a lobby draws 5 of the 8 types', () => {
+  it('a lobby draws 5 of the 9 types', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 30; seed++) { const r = new Game({ seed, humans: 1 }).rotation; expect(new Set(r).size).toBe(5); r.forEach(t => seen.add(t)); }
-    expect(seen.size).toBe(8);
+    expect(seen.size).toBe(9);
   });
   it('Minior is always Shiny at 2/2, and three of them do not evolve', () => {
     const { g, p } = flying();

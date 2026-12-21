@@ -144,14 +144,6 @@
   "text": "Get a plain copy of a random Pokémon from your last opponent's field."
  },
  {
-  "name": "Leftovers",
-  "badge": 3,
-  "kind": "Neutral",
-  "type": null,
-  "cost": 2,
-  "text": "Give a friendly Pokémon \"Rest: gain +3/+3.\""
- },
- {
   "name": "Clever Feather",
   "badge": 3,
   "kind": "Type",
@@ -358,6 +350,14 @@
   "type": "Steel",
   "cost": 1,
   "text": "Give your Pokémon with Stalwart +4/+2."
+ },
+ {
+  "name": "Dragon Fang",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Dragon",
+  "cost": 2,
+  "text": "Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart."
  },
  {
   "name": "Weather Ball",

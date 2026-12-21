@@ -15,7 +15,7 @@ const read = (p: string) => readFileSync(join(root, p), 'utf8');
 /** National Dex / PokeAPI sprite ids. */
 export const DEX: Record<string, number> = {
   Munchlax: 446, Chatot: 441, Smeargle: 235, Kecleon: 352, 'Type: Null': 772, Silvally: 773, Zangoose: 335, Snorlax: 143, "Farfetch'd": 83,
-  Kangaskhan: 115, Spinda: 327, Meowth: 52, Indeedee: 876, Miltank: 241, Cyclizar: 967, Drampa: 780, Castform: 351, Komala: 775,
+  Kangaskhan: 115, Spinda: 327, Meowth: 52, Indeedee: 876, Miltank: 241, Cyclizar: 967, Drampa: 780, Terapagos: 1024, Castform: 351, Komala: 775,
   Ditto: 132, Bouffalant: 626, Oranguru: 765, Tauros: 128, Regigigas: 486,
   Charmander: 4, Litleo: 667, Vulpix: 37, Numel: 322, Darumaka: 554, Charmeleon: 5, Darmanitan: 555, Camerupt: 323,
   Heatmor: 631, Ninetales: 38, Pyroar: 668, Torkoal: 324, Scovillain: 952, Blacephalon: 806, 'Oricorio (Baile Style)': 741,
@@ -42,21 +42,26 @@ export const DEX: Record<string, number> = {
   Kricketot: 401, Kricketune: 402, Combee: 415, Vespiquen: 416, Nincada: 290, Ninjask: 291, Grubbin: 736, Charjabug: 737, Vikavolt: 738,
   Weedle: 13, Kakuna: 14, Beedrill: 15, Shelmet: 616, Accelgor: 617, Sizzlipede: 850, Centiskorch: 851, Wimpod: 767, Golisopod: 768,
   Heracross: 214, Volbeat: 313, Pinsir: 127, Rellor: 953, Rabsca: 954, Pheromosa: 795, Genesect: 649,
+  Bagon: 371, Shelgon: 372, Salamence: 373, Gible: 443, Gabite: 444, Garchomp: 445, Dratini: 147, Dragonair: 148, Dragonite: 149,
+  Deino: 633, Zweilous: 634, Hydreigon: 635, Tyrunt: 696, Tyrantrum: 697, Druddigon: 621, Dracozolt: 880, Tatsugiri: 978, Zygarde: 718,
+  Dracovish: 882,
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
+  Applin: 840, Flapple: 841, Appletun: 842, Dipplin: 1011, Hydrapple: 1019,
 };
 
 /** Legendary, mythical and paradox Pokémon. */
 const LEGENDARY = new Set([
   'Regigigas', 'Volcanion', 'Ho-Oh', 'Reshiram', 'Blacephalon', 'Kyogre', 'Tapu Fini', 'Suicune', 'Kartana', 'Zarude', 'Celebi',
   'Shaymin', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Pecharunt', 'Yveltal', 'Tornadus',
-  'Raikou', 'Zeraora', 'Xurkitree', 'Pheromosa', 'Genesect',
+  'Raikou', 'Zeraora', 'Xurkitree', 'Pheromosa', 'Genesect', 'Zygarde', 'Terapagos',
 ]);
 
 /**
  * Tokens (types-bg.md, Decided 8 and each type's Token notes): never in the Mart, only from effects.
- * `triple` is what three of them evolve into; Zubat has none, so 3 Zubat make a Shiny Zubat.
+ * `triple` is what three of them evolve into; Zubat has none, so 3 Zubat make a Shiny Zubat. `badge`: 1 unless given
+ * (the Chromadrakes are Badge 3, as their legacy Tier 3 originals).
  */
-const TOKENS = [
+const TOKENS: { name: string; section: string; atk: number; hp: number; text: string; triple: string | null; badge?: number }[] = [
   { name: 'Sunkern', section: 'Grass', atk: 3, hp: 3, text: '', triple: 'Sunflora' },
   { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Taunt.', triple: 'Mienshao' },
   { name: 'Zubat', section: 'Dark', atk: 1, hp: 1, text: '', triple: null },
@@ -65,9 +70,14 @@ const TOKENS = [
   { name: 'Combee', section: 'Bug', atk: 0, hp: 1, text: 'Taunt.', triple: 'Vespiquen' },
   { name: 'Weedle', section: 'Bug', atk: 2, hp: 2, text: 'Taunt.', triple: 'Kakuna' },
   { name: 'Rellor', section: 'Bug', atk: 2, hp: 2, text: '', triple: 'Rabsca' },
+  { name: 'Hydrapple', section: 'Dragon', atk: 4, hp: 6, text: 'Debut: your Mart items give an extra +1 HP for the rest of the game.', triple: null, badge: 3 },
+  { name: 'Dipplin', section: 'Dragon', atk: 4, hp: 4, text: 'Debut: get a random ₽2 Mart item.', triple: null, badge: 3 },
+  { name: 'Flapple', section: 'Dragon', atk: 5, hp: 3, text: 'Debut: give your other Dragons +3/+1.', triple: null, badge: 3 },
+  { name: 'Appletun', section: 'Dragon', atk: 3, hp: 5, text: 'Debut: give your other Dragons +1/+3.', triple: null, badge: 3 },
+  { name: 'Applin', section: 'Dragon', atk: 6, hp: 4, text: 'Debut: your Mart items give an extra +1 Atk for the rest of the game.', triple: null, badge: 3 },
 ];
 
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();
@@ -170,7 +180,7 @@ export function buildData() {
   });
   for (const t of TOKENS) {
     cards.push({
-      name: t.name, badge: 1, types: typesFor(t.name, t.section), atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
+      name: t.name, badge: t.badge ?? 1, types: typesFor(t.name, t.section), atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
       section: t.section, line: familyOf.get(t.name) ?? solo++, from: null, method: null,
       evolutions: t.triple ? [{ to: t.triple, method: 'triple' }] : [], token: true, special: false, specialFrom: null, lobby: null,
     });

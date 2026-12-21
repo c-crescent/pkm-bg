@@ -378,8 +378,8 @@ describe('Electivire', () => {
     expect(out.filter(x => x.endsWith(':debut'))).toEqual([]);
     expect(p.board.map(u => u.hp)).toEqual([card('Mareep').hp, card('Sunkern').hp, card('Electivire').hp, card('Sunkern').hp, card('Mareep').hp]);
   });
-  it('Drampa doubles the Debuts, Castform repeats the Rest, and a Shiny triggers each Debut twice', () => {
-    for (const [extra, hp] of [['Drampa', 4], ['Castform', 4]] as const) {
+  it('Terapagos doubles the Debuts, Castform repeats the Rest, and a Shiny triggers each Debut twice', () => {
+    for (const [extra, hp] of [['Terapagos', 4], ['Castform', 4]] as const) {
       const { g, p } = electric();
       put(g, p, 'Mareep'); const e = put(g, p, 'Electivire'); put(g, p, extra);
       g.endShop();

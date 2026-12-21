@@ -3,7 +3,7 @@
  * also write to the source units, and owner effects (Gems, lasting Dark buffs, items) go through the Owner interface.
  */
 import { RULES, SHOP_CARDS } from './data';
-import { CARD_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
+import { CARD_FX, ITEM_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Rng } from './rng';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PrankItem, PType, Taught, Unit } from './types';
 import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, typesOf, unitKeywords } from './units';
@@ -24,7 +24,7 @@ export interface Owner {
   addItem(name: string): void;
   addCard(name: string): void;
   addMove(from: string): void;
-  randomItem(n: number, stats?: boolean, badge?: number): void;
+  randomItem(n: number, stats?: boolean, badge?: number, cost?: number): void;
   randomPokemon(f: Parameters<Ctx['randomPokemon']>[0]): string | undefined;
   /** The Mart cards in the lobby. */
   lobby(): string[];
@@ -35,6 +35,8 @@ export interface CombatSide {
   badge: number;
   owner: Owner | null;
   gemBonus: [number, number];
+  /** What the player's Mart items give on top (Reshiram, Gabite): for the items Pokémon use in combat (Garchomp, Dracozolt). */
+  itemBonus?: [number, number];
   name: string;
   /** What Dark tokens summoned in this fight start with. */
   darkBuff?: [number, number];
@@ -83,6 +85,8 @@ export interface CUnit extends FxUnit {
   excess?: { n: number; near: CUnit[] };
   /** Aftermaths it was given for this fight (Katy's Secret Ingredient). Lost if it comes back with Sturdy. */
   granted?: Fx[];
+  /** Dragon Ascent's copy: what it keeps from combat (Tyrunt, Dragonair) goes to the Pokémon it copies. */
+  keepTo?: Unit | null;
 }
 
 export interface CombatOptions {
@@ -209,6 +213,7 @@ export class Combat {
       const u: CUnit = {
         uid: -(s * 1000 + ++this.tokens), card: top.card, atk: top.atk, hp: top.hp, maxHp: top.hp, shiny: top.shiny, side: s,
         kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
+        keepTo: top.src ?? top.keepTo,
       };
       this.put(u, this.spot(top));
       this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
@@ -281,16 +286,58 @@ export class Combat {
   }
 
   // ───── stats ─────
-  buff(u: CUnit, atk: number, hp: number) {
+  /** `keep`: false for what already lasts on the player's side (lasting type and card buffs, "permanently"), so Tyrunt doesn't keep it twice. */
+  buff(u: CUnit, atk: number, hp: number, keep = true) {
     if (u.dead) return;
     u.atk = Math.max(0, u.atk + atk);
     u.hp += hp;
     if (hp > 0) u.maxHp += hp;
+    if (keep) this.keep(u, atk, hp);
     const more = this.hpForAtk(u, atk);
     if (more) {
       this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
-      this.buff(u, 0, more);
+      this.buff(u, 0, more, keep);
     }
+    if (atk > 0) this.reach(u);
+  }
+
+  /**
+   * Tyrunt and Dragonair (types-bg.md, Dragon rule 2): how many times over a Pokémon keeps what it gains in combat. 0 if it doesn't,
+   * or if no player keeps it. Tyrunt keeps its own, Dragonair the gains of the Dragons beside it; a Shiny keeps twice, and the largest counts.
+   */
+  keepTimes(u: CUnit): number {
+    const to = u.src ?? u.keepTo;
+    if (!to || !this.sides[u.side].owner || u.dead) return 0;
+    let k = CARD_FX[u.card]?.keeps === 'self' && !this.mute.has(u.uid) ? (u.shiny ? 2 : 1) : 0;
+    if (isType(u.card, 'Dragon')) {
+      const b = this.boards[u.side], i = b.indexOf(u);
+      for (const n of [b[i - 1], b[i + 1]]) {
+        if (i >= 0 && n && !n.dead && n.hp > 0 && CARD_FX[n.card]?.keeps === 'near' && !this.mute.has(n.uid)) k = Math.max(k, n.shiny ? 2 : 1);
+      }
+    }
+    return k;
+  }
+  /** What a Pokémon that keeps its combat gains gains, its player's Pokémon gets for good. */
+  private keep(u: CUnit, atk: number, hp: number) {
+    const k = (atk > 0 || hp > 0) ? this.keepTimes(u) : 0;
+    if (!k) return;
+    const to = (u.src ?? u.keepTo)!;
+    to.atk += Math.max(0, atk) * k;
+    to.hp += Math.max(0, hp) * k;
+  }
+  /** A keyword it gains in combat, kept the same way. */
+  private keepKeyword(u: CUnit, kw: Keyword) {
+    if (!this.keepTimes(u)) return;
+    const to = (u.src ?? u.keepTo)!;
+    if (!unitKeywords(to).includes(kw)) to.kw.push(kw);
+  }
+  /** Bagon: reaching 6 Atk in combat gives its reward for this combat only, once (dragon rule 3). */
+  private reach(u: CUnit) {
+    const tr = CARD_FX[u.card]?.training;
+    if (!tr?.reach || u.atk < tr.goal || u.uses.reach || u.src?.done[tr.key] || this.mute.has(u.uid)) return;
+    u.uses.reach = 1;
+    this.frame({ t: 'trigger', uid: u.uid, what: 'training' }, `${this.name(u)} reaches ${tr.goal} Atk`);
+    tr.reward(this.ctx(u, u.shiny ? 2 : 1));
   }
   /** Wingull: the HP it gains along with `atk`. */
   private hpForAtk(u: CUnit, atk: number) { return atk > 0 && !this.mute.has(u.uid) ? (CARD_FX[u.card]?.gainAtk ?? 0) * (u.shiny ? 2 : 1) : 0; }
@@ -298,7 +345,7 @@ export class Combat {
   /** "Permanently": the Pokémon on the owner's field keeps it too. */
   buffPerm(u: CUnit, atk: number, hp: number) {
     if (u.dead) return;
-    this.buff(u, atk, hp);
+    this.buff(u, atk, hp, false);
     if (u.src && this.sides[u.side].owner) { u.src.atk = Math.max(0, u.src.atk + atk); u.src.hp = Math.max(1, u.src.hp + hp + this.hpForAtk(u, atk)); }
   }
 
@@ -431,7 +478,7 @@ export class Combat {
     side.owner?.cardBuff(u.card, b[0], b[1]);
     const had = side.cardBuff?.[u.card] ?? [0, 0];
     side.cardBuff = { ...side.cardBuff, [u.card]: [had[0] + b[0], had[1] + b[1]] };
-    for (const x of this.living(u.side)) if (x.card === u.card) this.buff(x, b[0] * (x.shiny ? 2 : 1), b[1] * (x.shiny ? 2 : 1));
+    for (const x of this.living(u.side)) if (x.card === u.card) this.buff(x, b[0] * (x.shiny ? 2 : 1), b[1] * (x.shiny ? 2 : 1), !side.owner);
   }
 
   /** Retaliate (n): every n friendly Pokémon knocked out. */
@@ -606,6 +653,7 @@ export class Combat {
         if (!x) return;
         x.kw.add(kw);
         if (kw === 'poisonous' || kw === 'shield') x.startKw.add(kw);
+        cb.keepKeyword(x, kw);
         cb.frame({ t: 'trigger', uid: x.uid, what: kw }, `${cb.name(x)} gains ${KEYWORD_NAMES[kw]}`);
       },
       lose: (u, ...kw) => {
@@ -640,14 +688,14 @@ export class Combat {
         owner?.darkBuff(a, h);
         const d = cb.sides[side].darkBuff ?? [0, 0];
         cb.sides[side].darkBuff = [d[0] + a, d[1] + h];
-        for (const u of cb.living(side)) if (isType(u.card, 'Dark')) cb.buff(u, a, h);
+        for (const u of cb.living(side)) if (isType(u.card, 'Dark')) cb.buff(u, a, h, !owner);
       },
       typeBuff: (type, a, h) => {
         if (type === 'Dark') return c.darkBuff(a, h);
         owner?.typeBuff?.(type, a, h);
         const s = cb.sides[side], had = s.typeBuff?.[type] ?? [0, 0];
         s.typeBuff = { ...s.typeBuff, [type]: [had[0] + a, had[1] + h] };
-        for (const u of cb.living(side)) if (isType(u.card, type)) cb.buff(u, a, h);
+        for (const u of cb.living(side)) if (isType(u.card, type)) cb.buff(u, a, h, !owner);
       },
       aura: (a, h) => {
         const x = cb.aura[side];
@@ -655,7 +703,11 @@ export class Combat {
         for (const u of cb.living(side)) cb.buff(u, a, h);
       },
       gemBonus: (a, h) => { owner?.gemBonus(a, h); cb.sides[side].gemBonus = [cb.sides[side].gemBonus[0] + a, cb.sides[side].gemBonus[1] + h]; },
-      itemBonus: (a, h) => owner?.itemBonus(a, h),
+      itemBonus: (a, h) => {
+        owner?.itemBonus(a, h);
+        const b = cb.sides[side].itemBonus ?? [0, 0];
+        cb.sides[side].itemBonus = [b[0] + a, b[1] + h];
+      },
       armor: () => {},
       counter: (key, d = 0) => {
         const turn = key.startsWith('turn:'), store = turn ? cb.sides[side].turn : cb.sides[side].counters, k = turn ? key.slice(5) : key;
@@ -672,7 +724,14 @@ export class Combat {
       addItem: n => cb.gaining(owner, () => owner?.addItem(n)),
       addCard: n => cb.gaining(owner, () => owner?.addCard(n)),
       addMove: n => cb.gaining(owner, () => owner?.addMove(n)),
-      randomItem: (n, stats, badge) => cb.gaining(owner, () => owner?.randomItem(n, stats, badge)),
+      randomItem: (n, stats, badge, cost) => cb.gaining(owner, () => owner?.randomItem(n, stats, badge, cost)),
+      useItem: name => {
+        const fx = ITEM_FX[name];
+        if (!fx) return;
+        const [a, h] = cb.sides[side].itemBonus ?? [0, 0];
+        const ic: Ctx = { ...c, buff: (u, atk, hp) => c.buff(u, atk + a, hp + h) };
+        for (let r = 0; r <= cb.extraTimes(side, 'combatUse'); r++) fx.use(ic, undefined);
+      },
       randomPokemon: f => cb.gaining(owner, () => owner?.randomPokemon(f)),
       lobbyCards: () => owner?.lobby() ?? SHOP_CARDS.map(c => c.name),
       attackTarget: () => self.target,

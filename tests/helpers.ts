@@ -11,6 +11,8 @@ export const OLD_FIVE: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
 export const ELEC: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Electric'];
 /** A lobby with Bug. */
 export const BUG: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Bug'];
+/** A lobby with Dragon. */
+export const DRAGON: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dragon'];
 
 /** A one-human game with every bot's trainer picked, and the human on `trainer`. */
 export function newGame(seed = 1, trainer = 'Cynthia', rotation: PType[] = OLD_FIVE): { g: Game; p: Player } {
@@ -48,8 +50,8 @@ export function poolTotal(g: Game): number {
   return n;
 }
 
-/** The pool of the tests' lobby, which has no Flying, Electric or Bug. */
-const OUT = ['Flying', 'Electric', 'Bug'];
+/** The pool of the tests' lobby, which has no Flying, Electric, Bug or Dragon. */
+const OUT = ['Flying', 'Electric', 'Bug', 'Dragon'];
 export const LOBBY_CARDS = SHOP_CARDS.filter(c => !OUT.includes(c.lobby ?? '') && (c.types as string[]).some(t => t === 'Normal' || (!OUT.includes(t) && (LOBBY_POOL as string[]).includes(t))));
 /** The copies a game in that lobby starts with. */
 export const INITIAL = LOBBY_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);

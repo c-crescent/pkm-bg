@@ -44,7 +44,6 @@
 |---|---|---|---|
 | Relic Coin | Careful Investment | 1 | Gain ₽2 next turn. |
 | Escape Rope | Cry Foul | 2 | Get a plain copy of a random Pokémon from your last opponent's field. |
-| Leftovers | Echoing Roar | 2 | Give a friendly Pokémon "Rest: gain +3/+3." |
 | Clever Feather · Flying | Friendly Bounty | 2 | Get a random Pokémon of your most common type. |
 | Health Feather · Flying | Healthy Bounty | 2 | Give 4 random friendly Pokémon +4 HP. |
 | Muscle Feather · Flying | Hostile Bounty | 2 | Give 4 random friendly Pokémon +4 Atk. |
@@ -76,6 +75,7 @@
 | Tea | Misplaced Tea Set | 2 | Give a friendly Pokémon of each type +3/+3. Picks so the most types are covered (`teaPicks`, a bipartite matching). |
 | Nature Power | Natural Blessing | 2 | Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
 | Metal Coat · Steel | Sanctify | 1 | Give your Pokémon with Stalwart +4/+2. |
+| Dragon Fang · Dragon | Mighty Dragonbreath (legacy) | 2 | Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart. |
 | Weather Ball · Grass | Temperature Shift | 4 | Get a Summer Deerling and a Winter Deerling. |
 | Spell Tag · Dark | Tomb Turning | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
 | Metronome | Tumultuous Growth | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
@@ -172,7 +172,7 @@ Tier 7 (4 spells) is left out of the base. In the MVP lobby (Fire, Water, Grass,
 |---|---|---|---|---|
 | Careful Investment | 1 | Gain 2 Gold next turn. |  |  |
 | Cry Foul | 2 | Get a plain copy of a random minion from your last opponent's warband. |  | Added from legacy T3 |
-| Echoing Roar | 2 | Give a friendly minion "At the end of your turn, gain +3/+3." |  |  |
+| Echoing Roar | 2 | Give a friendly minion "At the end of your turn, gain +3/+3." |  | Was Leftovers; removed in 0.7 for Dragon Fang (user, 2026-12-21) |
 | Friendly Bounty | 2 | Get a random minion of your most common type. | Flying |  |
 | Healthy Bounty | 2 | Give four friendly minions +4 Health. | Flying |  |
 | Hostile Bounty | 2 | Give four friendly minions +4 Attack. | Flying |  |

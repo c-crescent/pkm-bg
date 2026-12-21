@@ -74,8 +74,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying and Electric, so a lobby has 5 of those 7 (Electric since 0.5).
-- Dragon is never one of the rolled types. Only Reshiram and Noibat have it, as a second type, so they appear because of Fire and Flying.
+- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon, so a lobby has 5 of those 9 (Electric since 0.5, Bug since 0.6, Dragon since 0.7).
+- Dragon is a rolled type since 0.7. Reshiram (Fire/Dragon), Noibat (Flying/Dragon) and Dracovish (Water/Dragon) appear with either of their types.
 - A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying, Audino with Electric) still needs it.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
 
@@ -84,8 +84,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **32 trainers are in play (0.6):** 2 for each of the 8 types built so far, and 16 neutral. Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
-- **Skill mix:** 15 active, 14 passive and 3 start-of-game. Type trainers buff or find their type.
+- **37 trainers are in play (0.7):** 2 for each of the 9 types built so far, and 19 neutral. Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- **Skill mix:** 19 active, 15 passive and 3 start-of-game. Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Skyla — Skyliner*).
@@ -134,9 +134,14 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Emma** (Neutral) | Active · 0g | *Solve the Case* | Once per game, make a friendly Pokémon Shiny. | 10 |
 | **Roxie** (Neutral) | Passive | *Ramping Up* | After you earn a badge, gain ₽2. | 6 |
 | **Canari** (Neutral) | Passive | *Follower Reward* | After you buy 20 badges' worth of cards (Pokémon and items), get a Present. (20 left!) | 12 |
+| **Iris** (Dragon) | Active · 1g | *Fighting Spirit* | Opens at Badge 4: Discover a Dragon (at your badge or lower). | 10 |
+| **Clair** (Dragon) | Passive | *Rising Current* | Whenever the Mart is refreshed, it offers an extra Dragon. | 17 |
+| **Lyra** (Neutral) | Active · 0g | *How It's Done* | Once per game, summon an exact copy of a friendly Pokémon. | 12 |
+| **Serena** (Neutral) | Active · 1g | *Upgrades, People!* | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it. | 16 |
+| **Drasna** (Neutral) | Active · 0g | *At That Age* | Opens on turn 3: trigger a friendly Pokémon's Debut. | 10 |
 
 **Design notes:**
-- **Mix:** 16 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma), 15 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari), 3 start-of-game (Dawn, Taunie, Sonia).
+- **Mix:** 20 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna), 16 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari), 3 start-of-game (Dawn, Taunie, Sonia).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
@@ -156,6 +161,12 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **Emma** copies Reno Jackson (Gonna Be Rich!): ₽0, once per game. The Pokémon turns Shiny where it stands, as with Shiny Charm, but at any badge; it gives no Present. A Pokémon that is already Shiny can't be picked.
   - **Roxie** copies Forest Warden Omu (Everbloom): the ₽2 comes each time you earn a badge, and it is a gain, so it sets off Tornadus and Drifblim.
   - **Canari** copies Guff Runetotem (Natural Balance): the badges of the Pokémon and Mart items you buy add up, and every 20 get you a Present of one badge above yours, as a triple's does. Cards you are given, or that an effect takes from the Mart, don't count. What goes past 20 counts toward the next.
+- **Dragon and neutral, 0.7 (user, 2026-12-21):** each copies a Battlegrounds hero power and has that hero's armor. Iris and Clair need Dragon in the lobby.
+  - **Iris** copies Alexstrasza (Queen of Dragons), worded like Bea's Crossroads: ₽1, once a turn, from Badge 4, a Discover of a lobby Dragon at your badge or lower.
+  - **Clair** copies Ysera (Dream Portal): every time the Mart's Pokémon are refreshed (a reroll, the free refresh at the start of your turn, a new badge's refresh), one more slot is added with a random Dragon at your badge or lower, while the pool has one. It goes when the Mart is next refreshed, like the others.
+  - **Lyra** copies Zerek, Master Cloner (Cloning Gallery): ₽0, once per game. The copy takes the Pokémon's place beside it, with its stats, keywords, taught effects and Shiny; it is a summon, so it needs room on the field. Its copies come from the pool when there are any. It has no Debut.
+  - **Serena** copies Galakrond (Galakrond's Greed): ₽1, once a turn. As with Iono, you choose a Mart Pokémon, then Discover one of exactly one badge higher (even above your badge); it takes the slot and the one it replaces goes back to the pool. A Badge 6 Pokémon can't be picked.
+  - **Drasna** copies Shudderwock (Snicker-snack): ₽0, once a turn, from turn 3. As Audino does, it triggers the Debut of a friendly Pokémon you pick that has one; Terapagos doubles it, and Salamence reacts.
 - **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
@@ -343,7 +354,7 @@ Which type owns which mechanic is in [types-bg.md](types-bg.md), "Types".
 - Example item families:
   - **Potions / Berries:** stat buffs.
   - **TMs:** given by Pokémon (mostly Water), never sold in the Mart. Unused ones are lost at the end of your turn, and what they give lasts until your next turn.
-  - **Taught effects:** an item such as Leftovers teaches a Pokémon an effect for good.
+  - **Taught effects:** an item can teach a Pokémon an effect for good (none in the Mart does since Leftovers left in 0.7).
   - **Rare Candy:** turns one Pokémon into a random one of the next badge (§8.4).
   - **Utility:** e.g. a Poké Ball (Discover a Pokémon), or an Escape Rope (a plain copy of a random Pokémon from your last opponent's field).
 
@@ -368,7 +379,7 @@ Not an evolution: it turns a Pokémon into a random one of the next badge with t
 Tripling a Pokémon that can evolve asks you to choose: its next stage (or a form, for a branching one), or its **Shiny** self. Tripling one with no further evolution makes it Shiny with no question. Shiny means double base stats, doubled card text, shiny sprite. Either choice gives a Present. A Shiny is the end of the line; extra copies just stack on the field. Skipping the choice (ending the turn) evolves.
 
 ### 8.6 Buff carry-over
-The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught effects (such as Leftovers) carry over too.
+The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught effects carry over too, and so do the stats and keywords Tyrunt and Dragonair keep from combat.
 
 ---
 

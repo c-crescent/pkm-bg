@@ -331,7 +331,9 @@ function audinos(g: Game, p: Player) {
     const a = p.board.find(u => CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
     if (!a) return;
     const probe = g.ctx(p, a, 1);
-    const t = p.board.filter(x => CARD_FX[a.card].activateTarget!(probe, x)).map(x => ({ x, v: debutValue(g, p, x) })).sort((m, n) => n.v - m.v)[0];
+    // Tyrantrum triggers a Charge: worth the card's text, as any played effect; Audino a Debut.
+    const worth = (x: Unit) => (a.card === 'Tyrantrum' ? (1 + textValue(x.card)) * (x.shiny ? 2 : 1) : debutValue(g, p, x));
+    const t = p.board.filter(x => CARD_FX[a.card].activateTarget!(probe, x)).map(x => ({ x, v: worth(x) })).sort((m, n) => n.v - m.v)[0];
     if (!t || t.v <= 0 || !g.activate(p.id, a.uid, t.x.uid).ok) return;
     resolvePending(g, p);
   }
@@ -376,7 +378,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   const top = planOf(g, p);
   const lean = !!top && (top.done || top.progress >= 0.5);
   let v = 0;
-  if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Drampa') ? 1.6 : 1);
+  if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 1.6 : 1);
   if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
   if (lean && ((top.build.id === 'suicune' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
@@ -473,7 +475,7 @@ function itemScore(g: Game, p: Player, name: string): number {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
     'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,
     'Coin Case': g.turn <= 7 ? 9 : 3, 'Careful Mint': 7,
-    'Relic Coin': 4, 'Escape Rope': 6, Leftovers: 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
+    'Relic Coin': 4, 'Escape Rope': 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
     'Miracle Seed': 4, 'Big Root': 7, 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
@@ -485,6 +487,7 @@ function itemScore(g: Game, p: Player, name: string): number {
     'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
     'Exp. Candy XL': n * 8, 'Shiny Charm': 22, 'Poké Flute': 3,
     'Gem Day': of('Fighting') ? 5 : 1,
+    'Dragon Fang': n * 2 + of('Dragon') * 2 + p.board.filter(u => unitKeywords(u).includes('shield')).length * 2,
   };
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
   const top = planOf(g, p);
@@ -774,12 +777,22 @@ function skillsFirst(g: Game, p: Player) {
       case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
       case 'Ariana': if (!rouseWorth(g, p)) return; r = g.useSkill(p.id); break;
       case 'Sada': case 'Nessa': r = g.useSkill(p.id); break;
+      case 'Serena': { if (p.gold < 1 + RULES.buyCost) return; const s = upgradeSlot(g, p); if (!s) return; r = g.useSkill(p.id, undefined, undefined, s.id); break; }
       case 'Nemona': if (!copycatWorth(g, p)) return; r = g.useSkill(p.id); break;
       default: return;
     }
     if (!r.ok) return;
     resolvePending(g, p);
   }
+}
+
+/** Serena: the Mart Pokémon worth the least, if it scores below a typical card of the next badge. */
+function upgradeSlot(g: Game, p: Player): ShopSlot | undefined {
+  const slots = g.upgradeSlots(p).map(s => ({ s, v: cardScore(g, p, s.card, [s.atk, s.hp]) })).sort((a, b) => a.v - b.v);
+  const s = slots[0];
+  if (!s) return undefined;
+  const typical = SHOP_CARDS.filter(c => c.badge === card(s.s.card).badge + 1 && (g.pool[c.name] ?? 0) > 0).map(c => cardScore(g, p, c.name)).sort((a, b) => a - b);
+  return typical.length && s.v < typical[Math.floor(typical.length / 2)] ? s.s : undefined;
 }
 
 /** Mela's Starfire takes a Mart card for ₽2 and Recoil 2: the card worth the most over its normal price. */
@@ -1027,9 +1040,16 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Gwynn' && p.gold > 0 && g.skillInfo(p).usable && g.useSkill(p.id).ok) continue;
     // Emma's one Shiny waits for a Pokémon worth doubling: from Badge 4, the best one on the field.
     if (p.skill === 'Emma' && p.badge >= 4 && g.skillInfo(p).usable) { const t = bestTarget(g, p, u => g.canTarget(p, u)); if (t && g.useSkill(p.id, t.uid).ok) continue; }
+    // Lyra's one copy waits the same way, for a Pokémon worth having twice, while the field has room for it.
+    if (p.skill === 'Lyra' && p.badge >= 4 && p.board.length < KEEP && g.skillInfo(p).usable) { const t = bestTarget(g, p, u => g.canTarget(p, u)); if (t && g.useSkill(p.id, t.uid).ok) continue; }
+    // Drasna answers the best Debut on the field again.
+    if (p.skill === 'Drasna' && g.skillInfo(p).usable) {
+      const t = p.board.filter(u => g.canTarget(p, u)).map(u => ({ u, v: debutValue(g, p, u) })).sort((a, b) => b.v - a.v)[0];
+      if (t && t.v > 0 && g.useSkill(p.id, t.u.uid).ok) { resolvePending(g, p); if (!p.alive) return; continue; }
+    }
     const pw = g.skillInfo(p);
-    const invest = ['Maylene', 'Bea'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    const invest = ['Maylene', 'Bea', 'Iris'].includes(p.skill);
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

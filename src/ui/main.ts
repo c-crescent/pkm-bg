@@ -39,6 +39,8 @@ interface Flow {
   mart?: (s: ShopSlot) => boolean;
   /** A Mart step takes only a Pokémon, not an item (Iono). */
   pokemonOnly?: boolean;
+  /** The Mart Pokémon a Mart step can take (Serena: below Badge 6). */
+  martOk?: (s: ShopSlot) => boolean;
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
@@ -1335,6 +1337,8 @@ function skillLock(p: Player): string | null {
     case 'Kahili': return game.turn >= RULES.onTargetTurn ? null : `Turn ${RULES.onTargetTurn}`;
     case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
     case 'Iono': return game.turn >= RULES.streamerTurn ? null : `Turn ${RULES.streamerTurn}`;
+    case 'Iris': return p.badge >= RULES.fightingSpiritBadge ? null : `Badge ${RULES.fightingSpiritBadge}`;
+    case 'Drasna': return game.turn >= RULES.atThatAgeTurn ? null : `Turn ${RULES.atThatAgeTurn}`;
     default: return null;
   }
 }
@@ -3028,7 +3032,10 @@ function recruitScreen() {
   const useSkill = () => {
     if (!skill || !usable) return;
     if (pinfo.needsDiscard) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['discard'], label: skill.skill, valid: () => false });
-    if (pinfo.needsSlot) return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['mart'], label: skill.skill, valid: () => false, pokemonOnly: pinfo.pokemonOnly });
+    if (pinfo.needsSlot) {
+      const ok = p.skill === 'Serena' ? new Set(g().upgradeSlots(p).map(x => x.id)) : null;
+      return runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['mart'], label: skill.skill, valid: () => false, pokemonOnly: pinfo.pokemonOnly, martOk: ok ? x => ok.has(x.id) : undefined });
+    }
     if (!pinfo.needsTarget) return act(take(['skill', null, null, null]));
     const valid = (u: Unit) => game.canTarget(p, u);
     runFlow({ kind: 'skill', handIdx: -1, args: {}, steps: ['target'], label: skill.skill, valid });
@@ -3065,12 +3072,12 @@ function recruitScreen() {
       goods.map((s, i) => s
         ? pokemonCard({
           name: s.card, atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp,
-          cls: `${step === 'shop' || step === 'mart' || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''} ${wanted(s.card) ? 'bp-want' : ''}`,
+          cls: `${step === 'shop' || (step === 'mart' && (f?.martOk?.(s) ?? true)) || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' || step === 'mart' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''} ${wanted(s.card) ? 'bp-want' : ''}`,
           key: `shop-${i}-${s.card}`,
           info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp], gems: s.gems,
             now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: alwaysShiny(s.card), kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
           extra: [wanted(s.card) ? [h('i', { class: 'bp-glow' }), ribbon()] : null, gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
-          props: { 'data-deal': `slot-${s.id}`, ...(step || peeks ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart') flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
+          props: { 'data-deal': `slot-${s.id}`, ...(step || peeks ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart' && (f?.martOk?.(s) ?? true)) flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
         : unfilled ? h('div', { class: 'card empty' }) : null), // A bought card's place closes up.
       items.map((s, i) => s

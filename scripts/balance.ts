@@ -219,7 +219,7 @@ const PLANS: Record<string, Plan> = {
   selfburn: { field: ['Ninetales', 'Charizard', 'Charmeleon', 'Ho-Oh', 'Camerupt', 'Reshiram'], cycle: ['Litleo', 'Numel'], items: ['Potion', 'Pearl'], on: 'Charizard', rerolls: 2 },
   martbuff: { field: ['Ho-Oh', 'Oricorio (Baile Style)', 'Oranguru', 'Larvesta', 'Heatmor', 'Reshiram'], cycle: ['Numel'], items: ['Potion', 'Potion', 'Honey'], on: 'Oricorio (Baile Style)' },
   tide: { field: ['Tapu Fini', 'Kyogre', 'Greninja', 'Croconaw', 'Quaxwell', 'Cloyster'], cycle: ['Froakie', 'Shellder'], items: ['Potion'], on: 'Greninja' },
-  suicune: { field: ['Suicune', 'Quaquaval', 'Golduck', 'Wailord', 'Drampa'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Suicune' },
+  suicune: { field: ['Suicune', 'Quaquaval', 'Golduck', 'Wailord', 'Terapagos'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Suicune' },
   wishiwashi: { field: ['Wishiwashi', 'Ditto', 'Alomomola', 'Golduck', 'Wailord'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Alomomola' },
   bucks: { field: ['Hawlucha', 'Ivysaur', 'Venusaur', 'Type: Null'], cycle: ['Petilil', 'Deerling (Summer Form)', 'Deerling (Winter Form)', 'Sawsbuck'], items: [], on: 'Venusaur' },
   surge: { field: ['Venusaur', 'Ogerpon', 'Tropius', 'Ferrothorn', 'Sunflora'], cycle: ['Bulbasaur', 'Maractus', 'Capsakid'], items: ['Potion'], on: 'Venusaur' },
@@ -237,6 +237,9 @@ const PLANS: Record<string, Plan> = {
   apm: { field: ['Bellibolt', 'Ampharos', 'Electabuzz', 'Flaaffy', 'Pikachu'], cycle: ['Pichu', 'Tadbulb', 'Elekid', 'Yamper'], items: ['Potion', 'Pearl'], on: 'Ampharos' },
   aftermath: { field: ['Vikavolt', 'Ninjask', 'Accelgor', 'Beedrill', 'Rabsca', 'Ditto'], cycle: ['Kricketune', 'Kakuna'], items: ['Potion'], on: 'Vikavolt' },
   genesect: { field: ['Genesect', 'Rabsca', 'Golisopod', 'Heracross', 'Pheromosa'], cycle: ['Kricketune', 'Shelmet'], items: ['Potion', 'Potion', 'Pearl'], on: 'Genesect' },
+  salamence: { field: ['Salamence', 'Terapagos', 'Zygarde', 'Hydreigon', 'Dragonair'], cycle: ['Tatsugiri', 'Deino'], items: ['Dragon Fang'], on: 'Salamence' },
+  dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Deino'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },
+  garchomp: { field: ['Garchomp', 'Dragonair', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Drampa'], cycle: ['Tatsugiri'], items: ['Dragon Fang'], on: 'Garchomp' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Kricketune', 'Nincada'], items: ['Potion'], on: 'Golisopod' },
 };
 

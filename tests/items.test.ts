@@ -28,7 +28,7 @@ describe('Mart targeting', () => {
   it('"a friendly Pokémon" can\'t be in the Mart', () => {
     const { g, p } = newGame();
     setShop(g, p, 'Charmander');
-    expect(use(g, p, 'Leftovers', undefined, { mart: 7000 }).ok).toBe(false);
+    expect(use(g, p, 'Baton Pass', undefined, { mart: 7000 }).ok).toBe(false);
   });
   it('Gems work on the Mart', () => {
     const { g, p } = newGame();
@@ -247,8 +247,8 @@ describe('extra stats on Mart items', () => {
     }
   });
   it('every item with stats in its text is marked as giving them', () => {
-    // Leftovers teaches an effect, so the Pokémon gives the stats. Gem Day is about Gems.
-    const not = ['Gem Day', 'Leftovers'];
+    // Gem Day is about Gems.
+    const not = ['Gem Day'];
     expect(ITEMS.filter(i => /\+\d/.test(i.text) && !ITEM_FX[i.name].stats).map(i => i.name).sort()).toEqual(not);
   });
   it('Jungle Healing keeps the extra it was used with', () => {

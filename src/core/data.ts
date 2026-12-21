@@ -70,6 +70,10 @@ export const RULES = {
   encourageTurns: 3,
   /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */
   championAttacks: 14,
+  /** Iris: the badge that opens Fighting Spirit (worded like Bea's Crossroads, user, 2026-12-21). */
+  fightingSpiritBadge: 4,
+  /** Drasna: the turn At That Age opens (user, 2026-12-21). */
+  atThatAgeTurn: 3,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */
   ascentTurn: 7,
   startGold: 3,
@@ -87,8 +91,8 @@ export const RULES = {
   timer: (turn: number) => Math.min(90, 45 + 5 * (turn - 1)),
 };
 
-export const NEUTRAL_TYPES: PType[] = ['Normal', 'Dragon'];
-/** The types a lobby draws from (docs/types-bg.md). Dragon is never rolled; it appears only as a second type. */
-export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug'];
+export const NEUTRAL_TYPES: PType[] = ['Normal'];
+/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7. */
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon'];
 /** How many of them each lobby has, next to Normal. */
 export const LOBBY_TYPES = 5;

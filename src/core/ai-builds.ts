@@ -23,7 +23,7 @@ export interface Build {
 /** Cheap items that set off Charizard, Ho-Oh and Lilligant, and items that pay for themselves. */
 const CHEAP_ITEMS = ['Potion', 'X Attack', 'Poffin', 'Poké Doll', 'Poké Toy', 'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
 const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tauros', 'Mystery Gift', 'Meowth', 'Delibird'];
-const WATER_ECONOMY = ['Drampa', 'Shellder', 'Snorlax', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Psyduck', 'Delibird', 'Meowth',
+const WATER_ECONOMY = ['Terapagos', 'Shellder', 'Snorlax', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Psyduck', 'Delibird', 'Meowth',
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
 export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 
@@ -39,13 +39,13 @@ export const BUILDS: Build[] = [
     helpers: ['Ditto', 'Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
       'Scope Lens', 'Cyclizar', 'Cloyster'] },
   { id: 'selfburn', type: 'Fire', core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Charmeleon'], ['Litleo', 'Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
-    helpers: ['Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Golduck', "Farfetch'd", 'Rotom', 'Castform', 'Drampa', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
+    helpers: ['Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Golduck', "Farfetch'd", 'Rotom', 'Castform', 'Terapagos', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   { id: 'martbuff', type: 'Fire', core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
     helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Golduck', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
-      'Lava Cookie', 'Castform', 'Ditto', 'Drampa', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
+      'Lava Cookie', 'Castform', 'Ditto', 'Terapagos', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   // ── Water ──
   { id: 'tide', type: 'Water', core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],
-    helpers: ['Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Frogadier', 'Ditto', 'Drampa', 'Quaxwell'] },
+    helpers: ['Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Frogadier', 'Ditto', 'Terapagos', 'Quaxwell'] },
   { id: 'suicune', type: 'Water', core: [['Suicune']], many: ['Suicune'],
     helpers: ['Quaquaval', 'Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
   { id: 'wishiwashi', type: 'Water', core: [['Wishiwashi'], ['Ditto']], many: ['Wishiwashi'],
@@ -55,7 +55,7 @@ export const BUILDS: Build[] = [
     gate: owned => owned.filter(u => [...DEERLING, 'Sawsbuck'].includes(u.card)).length >= 3,
     helpers: ['Weather Ball', 'Poké Flute', 'Friend Ball', 'Poké Radar', 'Hawlucha', 'Charmeleon', 'Ivysaur', 'Sunflora', 'Type: Null'] },
   { id: 'surge', type: 'Grass', core: [['Venusaur']],
-    helpers: ['Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Drampa', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
+    helpers: ['Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Terapagos', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
   { id: 'shopbuff', type: 'Grass', core: [['Shaymin'], ['Lilligant']],
     helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Indeedee', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
       'Nature Power', 'Big Root', 'Scovillain', 'Poké Flute', 'Petilil', 'Poké Radar', ...CHEAP_ITEMS] },
@@ -66,7 +66,7 @@ export const BUILDS: Build[] = [
     helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao', 'Kyogre',
       'Lucario', 'Miltank', 'Okidogi'] },
   { id: 'lucario', type: 'Fighting', core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
-    helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Miltank', 'Gurdurr', 'Virizion', 'Expert Belt', 'Drampa', 'Timburr', 'Feraligatr', 'Throh'] },
+    helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Miltank', 'Gurdurr', 'Virizion', 'Expert Belt', 'Terapagos', 'Timburr', 'Feraligatr', 'Throh'] },
   // ── Dark ──
   { id: 'overflow', type: 'Dark', core: [['Pecharunt'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
     helpers: ['Doublade', 'Haunter', 'Hoopa', 'Honedge', 'Houndour', 'Houndoom', 'Houndstone', 'Aegislash', 'Mienshao'] },
@@ -77,18 +77,28 @@ export const BUILDS: Build[] = [
     helpers: ['Ditto', 'Haunter', 'Doublade', 'Pecharunt'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
   { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
-    helpers: ['Drampa', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
+    helpers: ['Terapagos', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
   // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Zeraora grow it. Shinx is both.
   { id: 'handbuff', type: 'Electric', core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Zeraora']], many: ['Luxio', 'Pincurchin'], commit: 2,
-    helpers: ['Shinx', 'Zeraora', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Drampa', ...CHEAP_ITEMS] },
+    helpers: ['Shinx', 'Zeraora', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Terapagos', ...CHEAP_ITEMS] },
   // End-of-turn Debuts: Electivire repeats the Debut on each side, Raichu is the best of them (keywords from Elekid and Electabuzz make it bigger).
   { id: 'debuts', type: 'Electric', core: [['Electivire'], ['Raichu'], ['Audino', 'Boltund', 'Raikou', 'Mareep']], commit: 2,
-    helpers: ['Elekid', 'Electabuzz', 'Audino', 'Drampa', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
+    helpers: ['Elekid', 'Electabuzz', 'Audino', 'Terapagos', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
   // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
   { id: 'apm', type: 'Electric', core: [['Bellibolt'], ['Ampharos']],
-    helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Drampa', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
+    helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
+  // ── Dragon ── (docs/dragon-plan.md, Builds)
+  // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
+  { id: 'salamence', type: 'Dragon', core: [['Salamence'], ['Terapagos', 'Tatsugiri', 'Zygarde']], commit: 1,
+    helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Terapagos', 'Dracovish', 'Drampa', 'Dragon Fang'] },
+  // Prankster: Dragonite grows with every item used; Dragonair beside the Dragons keeps what they gain in combat.
+  { id: 'dragonite', type: 'Dragon', core: [['Dragonite'], ['Dragonair', 'Tyrantrum']], commit: 1,
+    helpers: ['Dragonair', 'Tyrunt', 'Tyrantrum', 'Shelgon', 'Deino', 'Dracozolt', 'Hydreigon', 'Dragon Fang', 'Drampa', ...CHEAP_ITEMS] },
+  // Charge: Garchomp uses Dragon Fang on each Charge, Tyrantrum triggers it again, Dragonair or Tyrunt keep the gains.
+  { id: 'garchomp', type: 'Dragon', core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1,
+    helpers: ['Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
   // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
   { id: 'aftermath', type: 'Bug', core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
@@ -110,6 +120,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
   Electric: ['Pichu', 'Tadbulb', 'Elekid', 'Mareep'],
   Bug: ['Kricketune', 'Nincada', 'Grubbin', 'Charjabug', 'Volbeat', 'Pinsir'],
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
+  Dragon: ['Bagon', 'Dratini', 'Druddigon', 'Dragon Fang'],
 };
 
 /** The stages before a card, nearest first (Darmanitan: Darumaka). */

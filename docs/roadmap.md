@@ -26,7 +26,8 @@
 
 - Released (0.6.0, Bug): 8 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric and Bug) plus Normal, 192 Mart cards and 8 tokens, 66 Mart items, 32 trainers in play, the combat simulator, the browser UI and a smarter AI.
 - Before it (0.5.1): the Build Planner, a "View board" switch over choices, an endless mode that grows the rivals by 1.5x a turn, and Maractus and Tropius remade.
-- Next: Dragon (0.7).
+- Built, not yet released (0.7.0, Dragon): 9 types plus Normal, 212 Mart cards and 13 tokens, 66 Mart items, 37 trainers in play.
+- Next: playtest Dragon, then Steel (0.8).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -87,8 +88,15 @@ Modeled on Battlegrounds' Beasts; two new trainers. **Released 2026-12-20.**
 
 Modeled on Battlegrounds' Dragons; two new trainers (user, 2026-12-20: Dragon goes before Psychic).
 
-- Dragon stops being only a second type and joins the types a lobby draws from. Reshiram (Fire/Dragon) and Noibat (Flying/Dragon) then also appear in Dragon lobbies ([types-bg.md](types-bg.md), rules 10 and 11).
-- Its items include Dragonstorm, which left Electric in 0.5 ([items.md](items.md) §5).
+Plan: [dragon-plan.md](dragon-plan.md) (locked 2026-12-21).
+
+- [x] **Cards** (built 2026-12-21): 19 Mart Dragons and 5 Chromadrake tokens ([types-bg.md](types-bg.md), Dragon). Reshiram, Noibat and Dracovish count as Dragons too. Kept combat gains (Tyrunt, Dragonair), Bagon's Training to 6 Atk, Tyrantrum's and Druddigon's Activates.
+- [x] **Normal** (built 2026-12-21): Drampa is Nadina the Red at Badge 4, only with Dragon; its old Debut doubling went to Terapagos (Badge 5).
+- [x] **Item** (built 2026-12-21): Dragon Fang (Badge 4, ₽2) took Leftovers' place. Dragonstorm stays parked.
+- [x] **Trainers** (built 2026-12-21): Iris (*Fighting Spirit*) and Clair (*Rising Current*); neutral Lyra, Serena and Drasna.
+- [x] **Lobby** (built 2026-12-21): Dragon joins the pool; a lobby draws 5 of 9 types.
+- [x] **Bot builds** (first pass, 2026-12-21): `salamence`, `dragonite` and `garchomp` ([ai-plan.md](ai-plan.md), Dragon), with their `PLANS` in `scripts/balance.ts`.
+- [ ] Playtest.
 
 ## 0.8: Steel
 

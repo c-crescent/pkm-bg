@@ -94,7 +94,7 @@ export class Game {
   }
 
   // ───────────────────────── helpers ─────────────────────────
-  /** In this lobby's pool: any of the card's types is in the lobby, or it is Normal (always in), and a type-support card's type is in the lobby. Dragon never counts: it is not a lobby type. */
+  /** In this lobby's pool: any of the card's types is in the lobby, or it is Normal (always in), and a type-support card's type is in the lobby. */
   inRotation(name: string): boolean {
     const c = card(name);
     if (c.lobby && !this.rotation.includes(c.lobby)) return false;
@@ -324,6 +324,7 @@ export class Game {
       for (const amount of banked) this.emit(p, { type: 'gain', amount });
       for (const u of [...p.board]) if (p.board.includes(u)) this.runTrigger(p, u, 'anticipation');
       for (const u of [...p.board]) this.giveMove(p, u);
+      for (const u of [...p.board]) this.checkReach(p, u); // What it kept from combat (Tyrunt, Dragonair) counts now.
       this.checkEvolutions(p);
     }
   }
@@ -649,7 +650,7 @@ export class Game {
 
   side(p: Player): CombatSide {
     return {
-      units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus],
+      units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus], itemBonus: [...p.itemBonus],
       darkBuff: [...p.darkBuff], cardBuff: { ...p.cardBuff }, typeBuff: { ...p.typeBuff }, counters: p.counters, turn: p.turn, name: p.name,
       prank: p.prank.map(x => ({ ...x })),
       ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
@@ -671,7 +672,7 @@ export class Game {
       // Nothing evolves until the fight is over: the copies could be in it.
       addCard: n => { this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, n) }); },
       addMove: n => { this.addToHand(p, { kind: 'move', from: n, m: 1, id: this.newId() }); },
-      randomItem: (n, stats, badge) => this.randomItem(p, n, stats, badge),
+      randomItem: (n, stats, badge, cost) => this.randomItem(p, n, stats, badge, cost),
       randomPokemon: f => this.randomPokemon(p, f),
       lobby: () => this.lobbyCards(),
     };
@@ -828,6 +829,15 @@ export class Game {
     p.shop = [];
     p.itemShop = [];
     this.fillShop(p, exactBadge);
+    if (p.skill === 'Clair') this.risingCurrent(p);
+  }
+
+  /** Clair's Rising Current: every refresh adds one more slot, a random Dragon at your badge or lower (while the pool has one). */
+  private risingCurrent(p: Player) {
+    const s = this.rollCard(p, n => isType(n, 'Dragon') && card(n).badge <= p.badge);
+    if (!s) return;
+    p.shop.push(s);
+    this.passive(p, 'Clair');
   }
 
   /** Items that can appear for this player: neutral, or gated to a type in the lobby, at their badge or lower (items.md §1). */
@@ -971,7 +981,7 @@ export class Game {
     const cost = fx.activateCost ?? 0;
     const probe = this.ctx(p, u, 1);
     const reason = !p.board.includes(u) ? 'Not on your field' : p.turn[`activated${u.uid}`] ? 'Already used this turn' : p.gold < cost ? 'Not enough ₽'
-      : fx.activateTarget && !p.board.some(x => fx.activateTarget!(probe, x)) ? 'No Electric Pokémon with a Debut' : undefined;
+      : fx.activateTarget && !p.board.some(x => fx.activateTarget!(probe, x)) ? fx.activateNone ?? 'No Electric Pokémon with a Debut' : undefined;
     return { cost, usable: !reason, reason };
   }
 
@@ -1262,9 +1272,9 @@ export class Game {
       && (!i.type || this.rotation.includes(i.type)) && (!stats || ITEM_FX[i.name]?.stats)).map(i => i.name);
   }
 
-  /** `badge`: only items of exactly this badge. */
-  randomItem(p: Player, n: number, stats = false, badge?: number) {
-    const pool = this.martItems(p, stats, badge ?? false);
+  /** `badge`: only items of exactly this badge. `cost`: only items of this price (Dipplin). */
+  randomItem(p: Player, n: number, stats = false, badge?: number, cost?: number) {
+    const pool = this.martItems(p, stats, badge ?? false).filter(x => cost === undefined || item(x).cost === cost);
     for (let i = 0; i < n && pool.length; i++) this.addToHand(p, { kind: 'item', item: this.rng.pick(pool)!, id: this.newId() });
   }
 
@@ -1785,6 +1795,19 @@ export class Game {
     u.hp = Math.max(1, u.hp + hp);
     const more = atk > 0 && p.board.includes(u) ? CARD_FX[u.card]?.gainAtk : undefined;
     if (more) { this.onReact?.(p, u); this.buffUnit(p, u, 0, more * (u.shiny ? 2 : 1)); }
+    if (atk > 0) this.checkReach(p, u);
+  }
+
+  /** Bagon: its Training is done once it has 6 Atk on your field out of combat, however it got it (dragon rule 3). */
+  checkReach(p: Player, u: Unit) {
+    const tr = CARD_FX[u.card]?.training;
+    if (!tr?.reach || u.done[tr.key] || !p.board.includes(u)) return;
+    u.prog[tr.key] = Math.min(u.atk, tr.goal);
+    if (u.atk < tr.goal) return;
+    u.done[tr.key] = true;
+    this.log(p, `${u.card} completed its Training`);
+    this.onTrained?.(p, u, tr.goal - 1, tr.goal);
+    tr.reward(this.ctx(p, u, u.shiny ? 2 : 1));
   }
 
   /** Grass Pokémon in the Mart, now and for the rest of the game. */
@@ -2023,11 +2046,17 @@ export class Game {
     const t = trainer(p.skill);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
-    const needsSlot = p.skill === 'Mela' || p.skill === 'Iono';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn'].includes(p.skill);
+    const needsSlot = p.skill === 'Mela' || p.skill === 'Iono' || p.skill === 'Serena';
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena'].includes(p.skill);
     const cost = this.skillCost(p);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
+    else if (p.skill === 'Iris' && p.badge < RULES.fightingSpiritBadge) reason = `Opens at Badge ${RULES.fightingSpiritBadge}`;
+    else if (p.skill === 'Iris' && !this.discoverCands({ types: ['Dragon'], maxBadge: p.badge }).length) reason = 'No Dragon left';
+    else if (p.skill === 'Drasna' && this.turn < RULES.atThatAgeTurn) reason = `Opens on turn ${RULES.atThatAgeTurn}`;
+    else if (p.skill === 'Lyra' && p.counters.cloned) reason = 'Already used this game';
+    else if (p.skill === 'Lyra' && p.board.length >= RULES.boardSize) reason = 'Your field is full';
+    else if (p.skill === 'Serena' && !this.upgradeSlots(p).length) reason = 'No Pokémon below Badge 6 in the Mart';
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
     else if (p.skill === 'Kahili' && this.turn < RULES.onTargetTurn) reason = `Opens on turn ${RULES.onTargetTurn}`;
     else if (p.skill === 'Iono' && this.turn < RULES.streamerTurn) reason = `Opens on turn ${RULES.streamerTurn}`;
@@ -2042,12 +2071,12 @@ export class Game {
     else if (p.skill === 'Emma' && p.counters.solved) reason = 'Already used this game';
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : 'No Pokémon on your field';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : p.skill === 'Drasna' ? 'No Pokémon with a Debut on your field' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
-    return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono', reason };
+    return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono' || p.skill === 'Serena', reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
@@ -2055,7 +2084,43 @@ export class Game {
     if (p.skill === 'Karen') return !unitKeywords(u).includes('revive');
     if (p.skill === 'Agatha') return isType(u.card, 'Dark');
     if (p.skill === 'Emma') return !u.shiny;
+    if (p.skill === 'Drasna') return hasTrigger(u.card, u.taught, 'debut');
     return true;
+  }
+
+  /** Serena's Upgrades, People!: the Mart Pokémon she can replace, those below Badge 6 with a Pokémon of the next badge left in the pool. */
+  upgradeSlots(p: Player): ShopSlot[] {
+    return p.shop.filter((s): s is ShopSlot => !!s && card(s.card).badge < 6 && this.discoverCands({ badge: card(s.card).badge + 1 }).length > 0);
+  }
+
+  /** Upgrades, People!: a Mart Pokémon (by slot id, else a random one) is replaced by a Discovered Pokémon of one badge higher, even above yours. */
+  private upgrade(p: Player, slotId?: number) {
+    const slots = this.upgradeSlots(p);
+    const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots);
+    if (!s) return;
+    const options = this.discoverOptions({ badge: card(s.card).badge + 1 });
+    this.pushDiscover(p, options, `Upgrades, People!: Discover a Badge ${card(s.card).badge + 1} Pokémon to replace ${s.card}`, undefined, name => {
+      const i = p.shop.indexOf(s);
+      if (i < 0 || (this.pool[name] ?? 0) <= 0) return;
+      this.pool[s.card]++;
+      this.pool[name]--;
+      p.shop[i] = { ...this.shopSlot(p, name), frozen: s.frozen };
+      this.log(p, `Upgrades, People!: ${s.card} became ${name}`);
+    });
+  }
+
+  /** Lyra's How It's Done: an exact copy of a friendly Pokémon, beside it. It is a summon, and takes a pool copy if there is one. */
+  private clone(p: Player, u: Unit) {
+    if (p.board.length >= RULES.boardSize) return;
+    const c: Unit = {
+      ...u, uid: this.newUid(), kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done },
+      temp: { ...u.temp, kw: [...u.temp.kw] }, lost: u.lost ? [...u.lost] : undefined, copies: this.takeCopy(u.card),
+    };
+    p.board.splice(p.board.indexOf(u) + 1, 0, c);
+    p.counters.cloned = 1;
+    this.log(p, `How It's Done: a copy of ${u.card}`);
+    this.onEnter?.(p, c, u);
+    this.emit(p, { type: 'summon', unit: c });
   }
 
   /** Copycat: the plain forms on your last opponent's board, whatever their badge, in board order. */
@@ -2139,6 +2204,7 @@ export class Game {
     const info = this.skillInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
     if (info.needsDiscard && !this.canDiscard(p, discardIdx)) return fail('Choose a card to discard');
+    if (p.skill === 'Serena' && slotId !== undefined && !this.upgradeSlots(p).some(x => x.id === slotId)) return fail('No Pokémon of the next badge for that one');
     const t = trainer(p.skill);
     const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.skill) {
@@ -2147,6 +2213,15 @@ export class Game {
       case 'Maylene': for (let i = 0; i < 2; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); break;
       case 'Bea': {
         this.discover(p, 'pokemon', { types: ['Fighting'] }, 'Crossroads: Discover a Fighting Pokémon');
+        break;
+      }
+      case 'Iris': this.discover(p, 'pokemon', { types: ['Dragon'] }, 'Fighting Spirit: Discover a Dragon'); break;
+      case 'Serena': this.upgrade(p, slotId); break;
+      case 'Lyra': this.clone(p, pick()); break;
+      case 'Drasna': {
+        const u = pick();
+        this.log(p, `At That Age: ${u.card}'s Debut`);
+        this.runTrigger(p, u, 'debut');
         break;
       }
       case 'Nemona': this.copycat(p); break;
@@ -2219,6 +2294,7 @@ export class Game {
     for (let r = 0; r < reps; r++) {
       if (own) own(this.ctx(p, u, m));
       for (const f of taught) f(this.ctx(p, u, 1));
+      if (kind === 'debut' && own && p.alive) this.emit(p, { type: 'debut', unit: u }); // Salamence.
     }
   }
 
@@ -2256,7 +2332,8 @@ export class Game {
       }
       for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as typeof h)?.(this.ctx(p, u, 1), ev);
       const tr = fx?.training;
-      if (tr && !u.done[tr.key]) {
+      if (tr?.reach) this.checkReach(p, u);
+      else if (tr && !u.done[tr.key]) {
         const c = this.ctx(p, u, u.shiny ? 2 : 1);
         const k = tr.count(c, ev);
         if (k > 0) {
@@ -2345,7 +2422,8 @@ export class Game {
       addItem: n => { g.addToHand(p, { kind: 'item', item: n, id: g.newId() }); },
       addCard: n => g.addCard(p, n),
       addMove: n => { g.addToHand(p, { kind: 'move', from: n, m: 1, id: g.newId() }); },
-      randomItem: (n, stats, badge) => g.randomItem(p, n, stats, badge),
+      randomItem: (n, stats, badge, cost) => g.randomItem(p, n, stats, badge, cost),
+      useItem: name => ITEM_FX[name]?.use(g.itemCtx(p, g.pseudoUnit()), undefined),
       randomPokemon: f => { const n = g.randomPokemon(p, f); g.checkEvolutions(p); return n; },
       lobbyCards: () => g.lobbyCards(),
       attackNow: () => {},

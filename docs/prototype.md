@@ -57,7 +57,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 **Shiny**
 
 5. **(decided)** A Shiny's effects are **twice as strong**; nothing triggers twice. Numbers in its text double, and so do implicit counts ("a Gem" → 2 Gems, "give another friendly Pokémon Sturdy" → 2 of them, "Discover" → Discover twice). Recoil amounts and Training goals are **not** doubled. A Shiny "extra time" card counts as 2 extra times. "Attack immediately" stays one attack.
-6. **(decided)** "Extra time" cards **stack**: two Dittos make Aftermath effects trigger 3 times, and so do two Drampas or Castforms, although their text says "twice".
+6. **(decided)** "Extra time" cards **stack**: two Dittos make Aftermath effects trigger 3 times, and so do two Terapagos or Castforms, although their text says "twice".
 
 **Combat**
 

@@ -48,10 +48,10 @@ The game's names for Battlegrounds mechanics:
 | Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
 | Ground | None: only in this game | – | – | To be designed | 0.10 |
 | Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | Built |
-| Dragon | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells | 0.7 |
+| Dragon | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells | Built |
 | Normal | Neutral | 88 | Every mechanic, in small doses | Trigger doublers, generic payoffs, and cards that feed each tribe | Built |
 
-**Dragon today** is only a second type, where the Battlegrounds original is a Dragon: Reshiram (Fire) and Noibat (Flying). Until it is a type of its own (0.7), it is never one of the lobby's types. Cards can name it.
+**Dragon** is a lobby type since 0.7. Reshiram (Fire/Dragon), Noibat (Flying/Dragon) and Dracovish (Water/Dragon) count as Dragons and are in the lobby with either of their types.
 
 ## Decided
 
@@ -64,14 +64,14 @@ The game's names for Battlegrounds mechanics:
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"; user, 2026-12-18). The strip shows one coin for each ₽. In the code it is still `gold`.
 8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, and Bug's Kricketot, Combee, Weedle and Rellor) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
-10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel and Dragon follow the same rule: Ferroseed and Dhelmise are the only Steel Pokémon, Reshiram and Noibat the only Dragons, and no other boss is a Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
-11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Steel and Dragon don't count until they are lobby types.
+10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel follows the same rule: Ferroseed and Dhelmise are the only Steel Pokémon. Dragon's own cards are Dragon only, except Dracovish (Water/Dragon, Firescale Hoarder is a Naga/Dragon); Reshiram and Noibat stay Fire/Dragon and Flying/Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
+11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Steel doesn't count until it is a lobby type; Dragon is one since 0.7.
 12. **Where the tribes go** (user, 2026-12-19 and 2026-12-20): Electric is Murlocs, Dragon becomes its own type modeled on Battlegrounds' Dragons, and Ground becomes a type that is only in this game.
 13. **Tripling is a choice** (user, 2026-12-20): 3 copies of a Pokémon that can evolve become its next stage (or one of its forms) or its Shiny self. A Pokémon that doesn't evolve becomes Shiny. Rules: [GDD.md](GDD.md) §8.5.
 
 ## Normal (neutral minions)
 
-26 cards at 2-3-4-9-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+27 cards at 2-3-4-10-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -92,8 +92,9 @@ The game's names for Battlegrounds mechanics:
 | 4 | Squawkabilly | 1/1 | Runaway: refresh the Mart with Flying Pokémon, then take a random one. | Coast Guard (T5 4/4, legacy), at 1/1 (user). Only when Flying is in the lobby |
 | 4 | Audino | 5/5 | Activate (₽0): trigger a friendly Electric Pokémon's Debut. | Kelp Keeper (T4, 5/5, legacy), at ₽0 and for Electric Debuts only (user). Only when Electric is in the lobby |
 | 4 | Dunsparce | 2/6 | Retaliate (3): your Mart items give an extra +2/+1 for the rest of the game. | Ribbiting Magician (T5, 3/9), at 2/6 (user). Only when Bug is in the lobby |
+| 4 | Drampa | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. | Nadina the Red (T6, legacy), at Badge 4 and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
-| 5 | Drampa | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5) |
+| 5 | Terapagos | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5). Drampa's card until 0.7 (user, 2026-12-21) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
 | 5 | Ditto | 1/7 | Your Aftermath effects trigger an extra time. | Titus Rivendare (T5) |
 | 5 | Bouffalant | 6/2 | Aftermath: destroy the Pokémon that knocked this out. | Leeroy the Reckless (T5) |
@@ -115,14 +116,16 @@ The game's names for Battlegrounds mechanics:
 - **Munchlax → Snorlax is a line** (user, 2026-12-18): both are cycle cards, so the cycle rule allows it.
 - **Snorlax doesn't keep Munchlax's Training** (user, after the evolution rule was revised).
 - **Oranguru covers every card that isn't a Pokémon** (user): Mart items, TMs, Gems, Poké Dolls and the rest.
-- **Oranguru repeats the reactions too** (user, 2026-12-19): whatever happens after you use the card, such as Charizard, Ho-Oh, Lilligant and Feraligatr, triggers as many times as the card does. Oranguru means "cast twice", so each time also counts for Water's count (Quaxly's TM, Wishiwashi and Suicune). Only on a friendly Pokémon: a card used on one in the Mart is cast once (user). No item is left out (user): Rare Candy's second cast is on the Pokémon it became, while Leftovers, Shiny Charm and Baton Pass have nothing left to do the second time but still count and set off reactions.
+- **Oranguru repeats the reactions too** (user, 2026-12-19): whatever happens after you use the card, such as Charizard, Ho-Oh, Lilligant and Feraligatr, triggers as many times as the card does. Oranguru means "cast twice", so each time also counts for Water's count (Quaxly's TM, Wishiwashi and Suicune). Only on a friendly Pokémon: a card used on one in the Mart is cast once (user). No item is left out (user): Rare Candy's second cast is on the Pokémon it became, while Shiny Charm and Baton Pass have nothing left to do the second time but still count and set off reactions.
 - **Squawkabilly** refreshes the Mart's Pokémon and leaves its items, as Poké Flute does. The one it takes is random, and its slot stays empty. With a full hand it takes nothing. A Shiny takes 2.
-- **Audino** is Electric's support card. Its Activate is ₽0 and works once per turn, and again when Audino becomes Shiny (as in Flying). The player picks the Electric Pokémon on their field and answers its Debut as if it had just been played; only an Electric Pokémon with a Debut can be picked, and with none there is nothing to Activate. A Shiny Audino triggers that Debut twice. Drampa doubles it like any Debut.
+- **Audino** is Electric's support card. Its Activate is ₽0 and works once per turn, and again when Audino becomes Shiny (as in Flying). The player picks the Electric Pokémon on their field and answers its Debut as if it had just been played; only an Electric Pokémon with a Debut can be picked, and with none there is nothing to Activate. A Shiny Audino triggers that Debut twice. Terapagos doubles it like any Debut.
 - **Dunsparce** is Bug's support card (user, 2026-12-20): Bug's targeted-items build wants stronger Mart items. Like Kangaskhan, it counts friendly Pokémon knocked out in combat, and each 3 raise what your Mart items give for the rest of the game. A Shiny gives +4/+2.
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
-- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the eight built types have theirs. Stats copy the originals from their own tiers.
+- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the nine built types have theirs (Drampa is Dragon's). Stats copy the originals from their own tiers.
+- **Drampa** is Dragon's support card (user, 2026-12-21). Its Aftermath gives Stalwart to 2 random friendly Dragons that don't have it (4 from a Shiny), as Type: Null does.
+- **Terapagos** doubles Debuts, as Drampa did before 0.7.
 
 ## Fire (Demons)
 
@@ -195,6 +198,8 @@ The game's names for Battlegrounds mechanics:
 | 6 | Suicune | 6/4 | After you play a Water Pokémon, gain +1/+1. Improves by +1/+1 for every 3 items you've used from your hand this game. | Groundbreaker (T6) |
 
 **Lines:** Froakie → Frogadier → Greninja; Totodile → Croconaw → Feraligatr; Quaxly → Quaxwell → Quaquaval; Shellder → Cloyster; Wailmer → Wailord; Psyduck → Golduck. The rest don't evolve. Suicune is Water's boss. Groundbreaker, its original, is a Naga.
+
+**Dracovish** (Water/Dragon, Badge 5) is listed with Dragon below. It is an exception (user, 2026-12-21): it replaces no Water card, so Water has 22 Pokémon, 5 of them at Badge 5.
 
 **TMs** (user, 2026-12-18). A Pokémon with "TM: <name>" gives you that TM when you play it and at the start of each turn; it's gone at the end of the turn. TMs are named after real moves, never after their Pokémon. **Everything a TM gives a Pokémon lasts until your next turn**, stats and keywords alike, even where the Battlegrounds text leaves it open (Waverider, Weary Mage; user, 2026-12-19). It ends at the start of your next turn. Wailmer is the exception. Rain Dance gives a Pokémon nothing itself, and its bonus lasts for the rest of the game.
 
@@ -300,7 +305,7 @@ The game's names for Battlegrounds mechanics:
 **Token:** Mienfoo is a 1/1 Fighting token with Taunt. 3 Mienfoo evolve into a Mienshao, like Sunkern → Sunflora.
 
 **Rules:**
-1. **Choose One is its own keyword**, separate from Debut, so Drampa (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh, Quick Claw, Gem Day, Mystery Gift and Enigma Berry); Gurdurr gets a random one from the lobby's types and the Mart.
+1. **Choose One is its own keyword**, separate from Debut, so Terapagos (Debut effects trigger twice) doesn't double it. A Choose One card is any card with the Choose One keyword, Pokémon or Mart item, as Bramble Tunneler says "card" (today Farfetch'd, Mankey, Hawlucha, Throh, Quick Claw, Gem Day, Mystery Gift and Enigma Berry); Gurdurr gets a random one from the lobby's types and the Mart.
 2. **Gems:** a Gem gives +1/+1 and is a free **item** in your hand, but **not a Mart item**: effects that need a Mart item (such as Lilligant and Farfetch'd's bonus) ignore Gems. Effects with no such requirement still work, such as Oranguru (Balinda: non-Pokémon cards used on a friendly Pokémon trigger twice). **"You use" means from your hand** (Battlegrounds' "you cast"): Gems used by a Pokémon's effect don't count for Feraligatr, Quaxly, Wishiwashi or Suicune. Gems used on your turn are permanent; Gems used in combat last that combat. "Your Gems give an extra…" effects add to every future Gem. Toxicroak doubles only Gems used during combat.
 
 ## Dark (Undead)
@@ -441,7 +446,7 @@ How they work:
 12. **Pikachu** gives Cell Battery. **Morpeko** gives Big Malasada. **Yamper** gives any random Badge 1 Mart item. An Aftermath in combat gives its items to the owner, as Drifloon does.
 13. **Electivire** triggers, one after the other, the Debut of the Pokémon on its **left** and then the one on its **right**, by their position on the field when its Rest triggers (**"adjacent" is exactly the next place on each side, with nothing random about it**; at the end of a row there is one neighbour). Each works as if the card had just been played, and it is a Rest, so the turn is over and nothing waits on you:
     - A Debut that needs a target picks a random valid one (Raikou: a random Pokémon in your hand, Boxed ones left out). A Debut that Discovers takes a random one of the options it would have offered (Boltund). Both use the game's seeded dice, so a replay matches. Rest never pauses for a choice.
-    - Choose One isn't a Debut. A neighbour with no Debut does nothing. Drampa doubles these Debuts, and Castform repeats Electivire's Rest. A Shiny Electivire triggers each Debut twice.
+    - Choose One isn't a Debut. A neighbour with no Debut does nothing. Terapagos doubles these Debuts, and Castform repeats Electivire's Rest. A Shiny Electivire triggers each Debut twice.
 14. **Audino** (Normal, Badge 4) works during your turn, so you choose, as you do when you play the card: the Electric Pokémon on your field whose Debut it triggers, and any target or Discover that Debut asks for (Raikou's Pokémon in hand, Boltund's Discover). The engine picks a random valid target when none is given.
 
 ## Bug (Beasts)
@@ -493,3 +498,56 @@ How they work:
 12. **Genesect** counts the items you use on it from your hand, as Flaaffy does: Mart items, TMs and Gems. **Genesect and Vikavolt** give the lasting Bug buff of Silver Powder: Bugs on the field, in the hand, in the Mart and those you get later have it, and so do the Bugs summoned in the rest of that combat.
 13. **Pinsir** gets a random Bug at your badge or lower, as Pichu does; **Volbeat** Discovers one at your badge or lower. **Pheromosa** gets a random Mart item among the lobby's, at your badge or lower. A Shiny gets or Discovers 2.
 14. **Kricketune** summons its Kricketot during your turn, where it stays (with a full field, nothing).
+
+## Dragon (Dragons)
+
+21 cards at 2-3-4-5-4-3 (user, 2026-12-21; the plan is [dragon-plan.md](dragon-plan.md)). Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Noibat (Badge 3, Flying/Dragon, Timecap'n Hooktail) and Reshiram (Badge 6, Fire/Dragon, Felfire Conjurer) are two of the 21 and stay listed with Flying and Fire. Drampa (Normal) is Dragon's support card.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Bagon | 3/3 | Training (reach 6 Atk): gain Stalwart for good. | Scarlet Survivor (T1) |
+| 1 | Gible | 1/4 | Charge: gain +2 Atk. | Glim Guardian (T1, legacy) |
+| 2 | Tyrunt | 4/4 | This keeps the combat keywords and stats it gains in combat, for good. | Tarecgosa (T2) |
+| 2 | Deino | 3/4 | Debut and Prankster: give your other Dragons +1/+1. | Electric Synthesizer (T2) |
+| 2 | Dratini | 2/1 | Stalwart. Sturdy. | Bronze Warden (T2, legacy) |
+| 3 | Gabite | 1/5 | Charge: your Mart items give an extra +1 HP for the rest of the game. | Blue Whelp (T3) |
+| 3 | Shelgon | 3/3 | Taunt. Prankster: give another friendly Dragon +2/+2 and Stalwart. | Amber Guardian (T3, 3/2), at 3/3: an evolution never has less HP than its previous stage (Bagon is 3/3) |
+| 3 | Druddigon | 3/5 | Activate (₽2): get a random Chromadrake. | Hired Mount (T3, legacy) |
+| 4 | Dragonair | 2/3 | Stalwart. Neighbouring Dragons keep the combat keywords and stats they gain in combat, for good. | Persistent Poet (T4) |
+| 4 | Dracozolt | 2/4 | Prankster: use Exp. Share twice. | Runic Arcanist (T4) |
+| 4 | Zweilous | 6/6 | Charge: get a random Dragon. | Vaelastrasz (T4) |
+| 4 | Tatsugiri | 4/4 | Debut: get a random Dragon. | Spirited Whimsydrake (T4, legacy) |
+| 4 | Tyrantrum | 4/7 | Activate (₽1): trigger a friendly Pokémon's Charge. | Sky-hatch Runaway (T4, legacy) |
+| 5 | Salamence | 4/12 | After you trigger a Debut, give your Dragons +3/+3. | Kalecgos, Arcane Aspect (T5) |
+| 5 | Hydreigon | 8/8 | Rest: get 2 random Mart items. | Ignition Specialist (T5) |
+| 5 | Zygarde | 7/4 | Debut and Aftermath: get a random Chromadrake. | Draconic Warden (T5) |
+| 5 | Dracovish | 5/5 | Debut and Aftermath: get an Exp. Share. | Firescale Hoarder (T5, Naga/Dragon) |
+| 6 | Garchomp | 9/7 | Stalwart. Double Hit. Charge: use Dragon Fang. | Crimson Vindicator (T6, legacy) |
+| 6 | Dragonite | 8/6 | Prankster: give your Dragons +2/+2. Improves by +1/+1 for good after you use a Mart item. | Fire-forged Evoker (T6) |
+
+**Lines:** Gible → Gabite → Garchomp; Bagon → Shelgon → Salamence; Dratini → Dragonair → Dragonite; Deino → Zweilous → Hydreigon; Tyrunt → Tyrantrum. Noibat → Noivern is Flying's. The rest don't evolve. Zygarde is Dragon's legendary; there are no legendaries below Badge 5 (user).
+
+**Types:** Dracovish Water/Dragon. The rest are Dragon only (rule 10 above), Chromadrakes included.
+
+**Tokens** (rule 8 above; all Dragon, never in the Mart): the five **Chromadrakes**, legacy Tier 3, which Zygarde and Druddigon get. 3 of one make its Shiny (user, 2026-12-21), as 3 Zubat do.
+
+| Token | Atk/HP | Text | Copied from |
+|---|---|---|---|
+| Hydrapple | 4/6 | Debut: your Mart items give an extra +1 HP for the rest of the game. | Black Chromadrake |
+| Dipplin | 4/4 | Debut: get a random ₽2 Mart item. | Blue Chromadrake |
+| Flapple | 5/3 | Debut: give your other Dragons +3/+1. | Bronze Chromadrake |
+| Appletun | 3/5 | Debut: give your other Dragons +1/+3. | Green Chromadrake |
+| Applin | 6/4 | Debut: your Mart items give an extra +1 Atk for the rest of the game. | Red Chromadrake |
+
+**Rules** (user, 2026-12-21, and the engine's readings):
+1. **Dragon Fang** is Dragon's only Mart item (Badge 4, ₽2): "Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart." Leftovers left the game for it.
+2. **Keeping combat gains** (Tyrunt, and Dragonair's neighbours): every stat and keyword it gains in combat stays for good, Prankster buffs included. Damage taken is not a loss of stats. A Shiny Tyrunt, or a Shiny Dragonair beside it, keeps twice what was gained; several sources don't add up, the largest counts. A Dragon gains from Dragonair while it is beside a living Dragonair. What Dragon Ascent's copy of it gains goes to the original. What it keeps carries through evolving. Lasting buffs that already reach the field for good (Silver Powder, Dark's, Alolan Rattata's, "permanently" effects) aren't kept twice.
+3. **Bagon's Training** counts its Atk, however it got it. Reaching 6 Atk in combat gives Stalwart for the rest of that combat only, and the Training isn't done. Reaching 6 Atk out of combat completes it: Stalwart for good.
+4. **Garchomp's Dragon Fang** is a Mart item used by the card: "your Mart items give an extra" (Reshiram, Gabite, Farfetch'd, Dunsparce, the Chromadrakes) applies to it, but it doesn't count as an item you used (Water's count, Noibat, Rabsca, Dragonite). **Dracozolt's Exp. Share** is the same: the extra applies, and it doesn't count.
+5. **"Get a random Dragon"** (Zweilous, Tatsugiri) draws from the lobby's Dragons at your badge or lower, Reshiram, Noibat and Dracovish included. Never a token, never itself (Bug's rule 2). A Shiny gets 2.
+6. **Chromadrakes** are random among the five. A Shiny Zygarde or Druddigon gets 2.
+7. **Salamence** reacts to every Debut that triggers on your field, each repeat of Terapagos too: +3/+3 to your Dragons (+6/+6 on a Shiny). In the recruit phase, so for good.
+8. **Dragonite** gives +2/+2, plus 1/+1 for each Mart item you've used from your hand while it was on your field (doubled on a Shiny). The count stays with the card.
+9. **Tyrantrum** asks for a friendly Pokémon with a Charge and triggers it in the recruit phase, where what needs an enemy does nothing. **Druddigon's** Activate is ₽2, Tyrantrum's ₽1, each once a turn, again once it becomes Shiny.
+10. **Deino** gives +1/+1 to your other Dragons when played (for good) and at the start of combat (that combat). **Shelgon** picks another friendly Dragon at random.
+11. **Hydreigon** gets 2 random Mart items of the lobby at your badge or lower (4 on a Shiny).

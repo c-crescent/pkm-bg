@@ -32,7 +32,7 @@ Started 2026-12-18. **Built, and current as of 0.5** (2026-12-20): 19 builds, El
 
 **Self-burn**
 - **Core:** a negator (Vulpix or Ninetales, either one), Charizard (Charmander line), Charmeleon, and at least one Incinerate card: Litleo, Numel, Heatmor, Scovillain, Larvesta, Ho-Oh or Lava Cookie.
-- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Golduck, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Drampa (Litleo, Numel).
+- **Helpers:** Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Golduck, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Terapagos (Litleo, Numel).
 
 **Mart buff**
 - **Core:** Ho-Oh, Oricorio (user, 2026-12-19; before that Larvesta, Pyroar and Ho-Oh).
@@ -53,7 +53,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 **In-combat buffs**
 - **Core:** Tapu Fini, Kyogre, Greninja (Froakie line).
-- **Helpers:** Brine from Croconaw (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring from Alomomola (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Drampa (its Debut). Frogadier (Echoed Voice improve).
+- **Helpers:** Brine from Croconaw (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring from Alomomola (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Terapagos (its Debut). Frogadier (Echoed Voice improve).
 - Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Echoed Voice and Quaxwell's random TM.
 
 **Suicune**
@@ -61,7 +61,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - **Bodies:** Aqua Step from Quaquaval (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
-  - Drampa doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
+  - Terapagos doubles Debuts that pay: Shellder (2 Pearls), Snorlax (4 Poké Dolls), Tauros, Riolu (Gems count as used), Petilil (free rerolls). Premier Ball Discovers a Debut Pokémon.
   - TMs that pay: Psyduck (₽1), Delibird (a Mart item), Meowth (Discover a Mart item).
   - Economy items: Pearl, Relic Coin, Pay Day, Explorer Kit, Coin Case.
 - Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Suicune's gain.
@@ -92,7 +92,7 @@ Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turn
 **Surge**
 - **Core:** Venusaur (Bulbasaur line), alone.
 - **How it plays:** every Grass Pokémon played gives your Grass Pokémon +2/+3, so the AI plays as many Grass Pokémon as it can afford.
-- **Helpers:** cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Drampa (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
+- **Helpers:** cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Terapagos (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
 
 **Shop buff**
 - **Core:** Shaymin, Lilligant (Petilil line).
@@ -112,7 +112,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Out-of-combat**
 - **Core:** Lucario (Riolu line, several copies), Oranguru (Badge 6, the Balinda card: each Gem from the hand triggers twice).
 - **How it plays:** generate Gems and use them on Lucario, which passes each one on to another Pokémon.
-- **Helpers:** Iron Hands (₽2 once a turn when a Gem lands on it). Gem generation: Riolu, Hawlucha, Mankey, Machoke, Miltank, Gurdurr, Maylene's skill. Several Gems at once: Virizion, Expert Belt. Repeats: Drampa (Riolu, Virizion, Timburr). Off-type: Feraligatr (+2/+2 per Gem from the hand). Economy: Throh.
+- **Helpers:** Iron Hands (₽2 once a turn when a Gem lands on it). Gem generation: Riolu, Hawlucha, Mankey, Machoke, Miltank, Gurdurr, Maylene's skill. Several Gems at once: Virizion, Expert Belt. Repeats: Terapagos (Riolu, Virizion, Timburr). Off-type: Feraligatr (+2/+2 per Gem from the hand). Economy: Throh.
 
 ### Dark (2026-12-18)
 
@@ -141,9 +141,9 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Feathers** (user: flexible, any 2 generators with any 2 payoffs, though higher-badge ones are often better)
 - **Core:** 2 different generators (Corviknight, Braviary, Drifblim, Bombirdier) and 2 different payoffs (Noibat, Noivern, Pelipper, Tornadus). A second copy of the same card fills no slot.
 - **Commits at 2 generators and 1 payoff** (user, 2026-12-19). The second payoff stays worth finding after that.
-- **How it plays** (user): spend ₽ to make ₽. Cycling cards is extremely important. Altaria played at the end of the turn buffs the field a lot. Tornadus isn't held back (user, 2026-12-19): it pays off on every gain, so it is played at once. Bombirdier is a generator mostly with Drampa, which repeats its Debut.
+- **How it plays** (user): spend ₽ to make ₽. Cycling cards is extremely important. Altaria played at the end of the turn buffs the field a lot. Tornadus isn't held back (user, 2026-12-19): it pays off on every gain, so it is played at once. Bombirdier is a generator mostly with Terapagos, which repeats its Debut (Drampa's effect until 0.7).
 - **In the AI:** Swablu sells for what it cost, so it goes through the cycle slot. Corvisquire's Activate is used every turn. Altaria waits in the hand until the ₽ is spent, since its HP grows with it.
-- **Helpers:** Drampa (Bombirdier, Altaria), Altaria, Flamigo, Squawkabilly, Rufflet, Cramorant, Corvisquire, Rookidee, Swablu, the 5 Feathers and the cheap items. Corviknight makes each Feather worth double.
+- **Helpers:** Terapagos (Bombirdier, Altaria), Altaria, Flamigo, Squawkabilly, Rufflet, Cramorant, Corvisquire, Rookidee, Swablu, the 5 Feathers and the cheap items. Corviknight makes each Feather worth double.
 - **Econ engine** (user): other builds very often run just 2 generators, usually from Corviknight, Braviary and Drifblim, to pay for better cards. The AI finds these three worth having in any other build too, and more once the AI has one of the others.
 
 **Measured** (`ai-duel`, 200 games a run, 2026-12-19, before Squawkabilly and Flamigo changed places):
@@ -170,12 +170,12 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 - **Core:** Electivire, Raichu, and one more Debut that repeats well (Audino, Boltund, Raikou or Mareep). It commits at the first two.
 - **Field order:** Electivire's two neighbours are the two Debuts worth most to repeat (Raichu counts every other Pokémon and keyword on the field, Raikou the hand and the Mart items used, Boltund a Discover, then Elekid, Pikachu, Morpeko, Yamper, Mareep). They sit ahead of the plain Pokémon; Taunt stays last.
 - **Audino** is activated at the end of the turn, on the same ranking, and its Discover or hand choice is answered like any other.
-- **Helpers:** Elekid and Electabuzz (keywords for Raichu), Drampa, Castform, the other Debut Pokémon.
+- **Helpers:** Elekid and Electabuzz (keywords for Raichu), Terapagos, Castform, the other Debut Pokémon.
 
 **APM cycling** (`apm`)
 - **Core:** Bellibolt (an item for every 3 Pokémon played) and Ampharos (+4/+4 to every Electric Pokémon for each card of Badge 3 or lower played).
 - **How it plays:** the existing cycle slot. With an Ampharos on the field a cheap card (Badge 3 or lower) is worth cycling for the growth it gives each Electric Pokémon. Pichu (a free Electric Pokémon) and Tadbulb (better Mart items) are cycle cards, and sell fodder once played on any Electric board.
-- **Helpers:** Tadbulb, Pichu, Boltund, Mareep, Flaaffy, Elekid, Yamper, Morpeko, Pikachu, Drampa, the cheap items.
+- **Helpers:** Tadbulb, Pichu, Boltund, Mareep, Flaaffy, Elekid, Yamper, Morpeko, Pikachu, Terapagos, the cheap items.
 
 **Timing** (all three)
 - **Raikou** waits for the end of the turn, and the Mart items in the hand are used before it: each one adds +4/+4. Items are worth a little more with a Raikou waiting.
@@ -217,9 +217,35 @@ Three builds written with the cards (0.6). No balance run yet.
 
 **Measured again with Genesect's items, Roxie's ₽2 and Canari's counter valued** (same run, 2026-12-20): 3.64 against 5.36 again (172 wins of 200). Roxie −1.24, Canari −2.45, Katy −1.40, Viola −1.88; `genesect` committed in 12 games (2.33 average place) and leaning in 9 (4.44).
 
+### Dragon (2026-12-21, first pass)
+
+Three builds written with the cards (0.7; [dragon-plan.md](dragon-plan.md), Builds). No duel numbers per build yet.
+
+**Debuts** (`salamence`)
+- **Core:** Salamence (each friendly Debut: +3/+3 to your Dragons) and a Debut to feed it or double it: Terapagos, Tatsugiri or Zygarde. It commits at Salamence.
+- **Helpers:** Tatsugiri, Zygarde, Deino, Zweilous, Hydreigon, Terapagos, Dracovish, Drampa, Dragon Fang.
+
+**Prankster and items** (`dragonite`)
+- **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +1/+1 more for every Mart item used while it is on the field) and Dragonair or Tyrantrum. It commits at Dragonite.
+- **Helpers:** Dragonair, Tyrunt, Tyrantrum, Shelgon, Deino, Dracozolt, Hydreigon, Dragon Fang, Drampa, the cheap items.
+
+**Charge** (`garchomp`)
+- **Core:** Garchomp (Charge: use a Dragon Fang) and Tyrantrum or Dragonair. It commits at Garchomp.
+- **Helpers:** Gabite, Gible, Zweilous, Tyrunt, Tyrantrum, Dragonair, Druddigon, Bagon, Dragon Fang, Drampa.
+
+**Every Dragon board** values Bagon, Dratini, Druddigon and Dragon Fang. Dragon Fang is worth 2 for each Pokémon on the field, 2 more for each Dragon and 2 more for each Pokémon with Stalwart.
+
+**Activate:** Druddigon (₽2, a Chromadrake) is used with spare ₽ like Corvisquire. Tyrantrum aims at the Pokémon whose Charge is worth the most (its text's value, doubled for a Shiny).
+
+**Trainers**
+- **Iris** Discovers a Dragon with ₽ she can't spend on a good buy, like Bea. **Clair** is passive.
+- **Lyra** (0.7, neutral) keeps her one copy for Badge 4 and a field with room, then copies the best Pokémon on it.
+- **Serena** (0.7, neutral) upgrades the worst Mart Pokémon before buying, when it scores below the median card of the next badge and she has ₽ for the buy after.
+- **Drasna** (0.7, neutral) triggers the Debut worth the most on the field, from turn 3, whenever there is one.
+
 ### Normal (2026-12-18)
 
-Normal has no build of its own: its cards are helpers for the other builds (Ditto, Drampa, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
+Normal has no build of its own: its cards are helpers for the other builds (Ditto, Terapagos, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
 
 **Counters:** the AI values these by its **next** opponent's field, not its last one (user, 2026-12-18). Each counts against what that field is built on: Dark (Undead) is weak to Silvally, which strips the Sturdy its summons rely on; Fire (Demons) is weak to Bouffalant, which takes down its big Pokémon. Needs an engine change: the next fights are drawn at the start of every turn (today only when Briar is in the lobby).
 - **Against big Pokémon:** Zangoose (Toxic), Bouffalant (Aftermath: destroy the Pokémon that knocked it out).
@@ -323,7 +349,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 
 In order, each time the AI has the ₽ and the slot is free:
 
-- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Suicune's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Drampa and Castform make them worth more.
+- **Cycle cards:** Pokémon whose worth is their Debut, Choose One or Runaway, not their body. Today's `cycleFodder` list (Deerling for Bucks, Suicune's cheap Water bodies, Maractus on Grass) grows into this, plus Shellder, Snorlax, Riolu, Tauros, Petilil, Hawlucha, Mankey, Farfetch'd, Throh, Kecleon, Sunflora, Celebi and Komala after a lost combat. Terapagos and Castform make them worth more.
 - **Build plays that count a Pokémon played:** Suicune and Surge (Venusaur) grow on every Water or Grass Pokémon played; Erika's discount counts Grass plays; Lusamine gets ₽1 back for each sale.
 - **Dead hand cards:** Pokémon that won't make the 6 (a Discover or Flame Charge Pokémon that scores below the weakest field Pokémon) are played and sold, for ₽1, rather than left in the hand. This fixes Pass 2's **still lost** item.
 
@@ -333,7 +359,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 - `keepers` and `keepersFull`: the field without the cycle slot, full at 6. `playHand` compares swaps against them.
 - `slotUnit`: the Pokémon in the slot, tracked as `counters.aiCycle` (the one played there last), else the weakest of the 7.
-- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Drampa), Maractus on Grass, Deerling for Bucks, Water for Suicune and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
+- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Terapagos), Maractus on Grass, Deerling for Bucks, Water for Suicune and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
 - `playHand` cycles after the ordinary plays: the best cycle card, else a dead card past the 2 best spares (`SPARE_HAND`).
 - `fillSlot` at the end of the turn, then the hand is played once more for what a Debut gave.
 - **Not built:** buying cycle cards from the Mart for the slot. It measured worse (seeds 1–100: 3.59 against 3.47 without it).
