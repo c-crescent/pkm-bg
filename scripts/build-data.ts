@@ -48,7 +48,7 @@ export const DEX: Record<string, number> = {
   Sunkern: 191, Mienfoo: 619, Zubat: 41, Greavard: 971,
   Applin: 840, Flapple: 841, Appletun: 842, Dipplin: 1011, Hydrapple: 1019,
   Victini: 494, Manaphy: 490, Shaymin: 492, Keldeo: 647, Pecharunt: 1025, Lugia: 249, Zeraora: 807, Genesect: 649, Rayquaza: 384, Meloetta: 648,
-  Magearna: 801, Pancham: 674,
+  Magearna: 801, Falinks: 870,
 };
 
 /** Legendary, mythical and paradox Pokémon. */
@@ -67,7 +67,7 @@ const LEGENDARY = new Set([
 const TOKENS: { name: string; section: string; atk: number; hp: number; text: string; triple: string | null; badge?: number }[] = [
   { name: 'Sunkern', section: 'Grass', atk: 3, hp: 3, text: '', triple: 'Sunflora' },
   { name: 'Mienfoo', section: 'Fighting', atk: 1, hp: 1, text: 'Taunt.', triple: 'Mienshao' },
-  { name: 'Pancham', section: 'Fighting', atk: 13, hp: 17, text: '', triple: null },
+  { name: 'Falinks', section: 'Fighting', atk: 13, hp: 17, text: '', triple: null },
   { name: 'Zubat', section: 'Dark', atk: 1, hp: 1, text: '', triple: null },
   { name: 'Greavard', section: 'Dark', atk: 2, hp: 1, text: 'Sturdy.', triple: 'Houndstone' },
   { name: 'Kricketot', section: 'Bug', atk: 1, hp: 1, text: '', triple: 'Kricketune' },

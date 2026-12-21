@@ -61,12 +61,12 @@ describe('Badge 7 effects', () => {
     g.sell(0, m.uid);
     expect(stats(s)).toEqual([4 + 5, 8 + 7]);
   });
-  it('Keldeo: its Pancham, with its stats, attacks the target first', () => {
+  it('Keldeo: its Falinks, with its stats, attacks the target first', () => {
     const c = fight([unit('Keldeo')], [blank(1, 100)]);
     c.run();
     const attacks = c.frames.filter(f => f.ev.t === 'attack' && (f.ev as { side: number }).side === 0).slice(0, 2);
     const who = attacks.map(f => f.boards[0].find(u => u.uid === (f.ev as { from: number }).from)!);
-    expect(who.map(u => [u.card, u.atk])).toEqual([['Pancham', 13], ['Keldeo', 13]]);
+    expect(who.map(u => [u.card, u.atk])).toEqual([['Falinks', 13], ['Keldeo', 13]]);
   });
   it('Pecharunt: knocks out the Pokémon to its left, and its Aftermath summons an exact copy', () => {
     const left = unit('Machop', { atk: 7, hp: 9, kw: ['shield'] });

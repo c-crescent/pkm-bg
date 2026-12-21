@@ -841,9 +841,9 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Shaymin: { kw: ['taunt'], on: { sell: (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Grass')) c.buffPerm(c.self, ev.unit.atk * c.m, ev.unit.hp * c.m); } } },
   Keldeo: {
-    // The Pancham has this Pokémon's stats (double on a Shiny, as golden) and hits Keldeo's target before Keldeo does.
+    // The Falinks has this Pokémon's stats (double on a Shiny, as golden) and hits Keldeo's target before Keldeo does.
     strike: c => {
-      const t = c.attackTarget(), g = c.summon('Pancham', { set: [c.self.atk * c.m, c.self.hp * c.m] });
+      const t = c.attackTarget(), g = c.summon('Falinks', { set: [c.self.atk * c.m, c.self.hp * c.m] });
       if (g && t) c.attackNow(g, t);
     },
   },
@@ -897,7 +897,7 @@ export const CARD_FX: Record<string, CardFx> = {
       },
     },
   },
-  Pancham: {},
+  Falinks: {},
 };
 
 /** Pecharunt: the exact copies its Prankster took, for its Aftermath. Kept by the combat unit, so each fight starts empty. */
