@@ -243,6 +243,8 @@ Three builds written with the cards (0.7; [dragon-plan.md](dragon-plan.md), Buil
 - **Serena** (0.7, neutral) upgrades the worst Mart Pokémon before buying, when it scores below the median card of the next badge and she has ₽ for the buy after.
 - **Drasna** (0.7, neutral) triggers the Debut worth the most on the field, from turn 3, whenever there is one.
 
+**Measured** (`npm run ai-duel`, 200 games, 2026-12-21, any lobby): the new AI places 3.54 against the baseline's 5.46 (189 wins of 200). ₽ left on turns 11–14: 0.68; hand at the end of a turn: 1.0. Every trainer but Gwynn (0.00) places better with the new AI. Of the new ones: Clair −2.50, Drasna −2.41, Serena −1.38, Lyra −0.85, Iris −0.75. Per-build numbers need the `--builds` run.
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Terapagos, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
