@@ -1,0 +1,55 @@
+# To do: review the bots' builds, one by one
+
+> **Before the next type (0.8, Steel)** (user, 2026-12-22). Go through the builds one at a time; tick each once it's reviewed. The lists themselves are in [ai-plan.md](ai-plan.md) ("Builds", and the tags in Pass 5) and `src/core/ai-builds.ts`. Delete this file when every box is ticked.
+
+**For each build:**
+1. **Core:** the right cards, and the right number needed to commit?
+2. **Helpers:** any missing, or too low value (as Kricketune was)? Core and helpers together fit in 6 slots; slot 7 is for cycling.
+3. **Tag:** cycle, items or reroll? What does it cycle, and which cards make that pay?
+4. **Timing:** which piece has to come early, and by which turn is it too late (as with Golisopod, turn 8)?
+5. **Field order:** does anything need to stand left-most, or beside another card?
+
+"Look at" is what the bots' games or the last changes raised, not a decision.
+
+### Fire
+- [ ] `blast`: look at whether Litleo and Numel are worth cycling; `scripts/balance.ts` does it, the bots only reroll.
+- [ ] `selfburn`: Charizard was the piece most often missing.
+- [ ] `martbuff`
+
+### Water
+- [ ] `tide`: it only rerolls. Is there anything to cycle, with all its TMs?
+- [ ] `suicune`
+- [ ] `wishiwashi`
+
+### Grass
+- [ ] `bucks`: almost never played.
+- [ ] `surge`: Venusaur was often the missing piece.
+- [ ] `shopbuff`: rarely finished.
+
+### Fighting
+- [ ] `gems-okidogi`: rarely finished.
+- [ ] `gems-annihilape`: rarely finished.
+- [ ] `lucario`: rarely finished; it needs Oranguru (Badge 6).
+
+### Dark
+- [ ] `overflow`: rarely finished. Vespiquen and Beedrill are helpers; should one be core?
+- [ ] `attack`: Murkrow is all it cycles, and it seldom turns up.
+- [ ] `eternal`
+
+### Flying
+- [ ] `feathers`: a generator is often the missing piece. It cycles anything. Is Ninjask worth it for Bombirdier?
+
+### Electric
+- [ ] `handbuff`: Xurkitree or Luxray is often the missing piece.
+- [ ] `debuts`: rarely finished.
+- [ ] `apm`: rarely finished.
+
+### Bug
+- [ ] `aftermath`
+- [ ] `slitherwing`
+- [ ] `swarm`: Golisopod is Badge 5, which the bots reach only around turn 8.
+
+### Dragon
+- [ ] `salamence`: it commits on Salamence alone, then stops looking for the second piece. Is Ninjask worth it for Zygarde?
+- [ ] `dragonite`: it commits on Dragonite alone, and often has nothing to cycle.
+- [ ] `garchomp`: it commits on Garchomp alone. Changed from cycle to reroll on 2026-12-22.

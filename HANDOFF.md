@@ -108,6 +108,7 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 ## Next work (suggested)
 
 0. Bots finishing builds, if the user wants to go on with it (above).
+   **Before 0.8, remind the user:** review the builds one by one ([docs/build-review.md](docs/build-review.md)).
 1. **0.8: Steel**, with Badge 7 Pokémon cards ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/steel-plan.md`; delete the plan once Steel is released (roadmap, "What a type release contains").
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.

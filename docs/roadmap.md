@@ -27,6 +27,7 @@
 
 - Released (0.7.0, Dragon): 9 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal, the combat simulator, the browser UI and a smarter AI. Counts are in the README.
 - Before it (0.6.0): Bug.
+- **Before the next type:** the user reviews the bots' builds one by one ([build-review.md](build-review.md); user, 2026-12-22).
 - Next: Steel (0.8).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
