@@ -39,8 +39,8 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 
   it('collects Luxio for Luxray from the first copy, at Badge 3 and 4', () => {
-    const turn = (badge: number, shop: string[]) => {
-      const { g, p } = newGame(1, 'Gloria', ELEC);
+    const turn = (badge: number, shop: string[], seed = 1) => {
+      const { g, p } = newGame(seed, 'Gloria', ELEC);
       g.turn = 7; p.badge = badge; p.badgeCost = 99; p.gold = 10; p.hand = []; p.itemShop = [];
       p.shop = shop.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
       put(g, p, 'Luxio'); put(g, p, 'Flaaffy');
@@ -53,12 +53,14 @@ describe('AI builds (docs/ai-plan.md)', () => {
     const b = BUILDS.find(x => x.id === 'handbuff')!, was = b.triple;
     for (const t of [turn(3, ['Luxio']), turn(4, ['Luxio'])]) expect(t.line.includes('Luxray') || t.line.length >= 2, t.line.join()).toBe(true); // A second copy, or the triple.
     expect(turn(3, ['Luxio', 'Luxio']).line).toContain('Luxray');
-    const hunts = [turn(3, []), turn(4, [])];
+    // Over 40 seeds: one turn's rerolls depend on what the Mart happens to show.
+    const total = (badge: number) => Array.from({ length: 40 }, (_, i) => turn(badge, [], i + 1).rerolls).reduce((a, c) => a + c, 0);
+    const hunts = [total(3), total(4)];
     b.triple = undefined;
-    const plain = [turn(3, []), turn(4, [])];
+    const plain = [total(3), total(4)];
     b.triple = was;
-    expect(hunts[0].rerolls).toBeGreaterThan(plain[0].rerolls);
-    expect(hunts[1].rerolls).toBeGreaterThanOrEqual(plain[1].rerolls);
+    expect(hunts[0]).toBeGreaterThan(plain[0]);
+    expect(hunts[1]).toBeGreaterThan(plain[1]);
   });
 
   /** A late turn of the hand build: this field and hand, this Mart, and nothing else to buy. */
@@ -637,8 +639,8 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
   });
 
   it('spends its ₽ on rerolls for a single missing Badge 5 piece once it has the badge, and not before', () => {
-    const rerolls = (badge: number) => {
-      const { g, p } = newGame(1, 'Gloria');
+    const once = (badge: number, seed: number) => {
+      const { g, p } = newGame(seed, 'Gloria');
       g.turn = 9; p.badge = badge; p.badgeCost = 99; p.gold = 12; p.hand = []; p.itemShop = []; p.shop = [];
       put(g, p, 'Absol');
       for (let i = 0; i < 6; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
@@ -646,9 +648,14 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
       aiTurn(g, p);
       return { n: p.stats.rerolls - before, items: p.log.filter(l => l.includes('Bought')).length };
     };
+    // The average over 40 seeds: one turn's rerolls depend on what the Mart happens to show.
+    const rerolls = (badge: number) => {
+      const all = Array.from({ length: 40 }, (_, i) => once(badge, i + 1));
+      return { n: all.reduce((a, r) => a + r.n, 0) / 40, items: all.reduce((a, r) => a + r.items, 0) / 40 };
+    };
     const early = rerolls(4), there = rerolls(5);
-    expect(there.n).toBeGreaterThan(early.n);
-    expect(there.n).toBeGreaterThanOrEqual(8);
+    expect(there.n).toBeGreaterThan(early.n + 1);
+    expect(there.n).toBeGreaterThanOrEqual(6);
     expect(there.items).toBeLessThan(early.items);
   });
 

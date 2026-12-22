@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Game } from '../src/core/game';
 import { Combat } from '../src/core/combat';
-import { ITEMS, card } from '../src/core/data';
+import { ITEMS, RULES, card, item } from '../src/core/data';
 import { ITEM_FX } from '../src/core/effects';
 import type { Player } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
@@ -259,5 +259,66 @@ describe('extra stats on Mart items', () => {
     p.itemBonus = [5, 5];
     g.reroll(0);
     expect(p.shop.filter(s => s && s.atk === 12 && s.hp === 11)).toHaveLength(1);
+  });
+});
+
+describe('The item pool', () => {
+  const show = (p: Player, ...names: string[]) => { p.itemShop = names.map((n, i) => ({ item: n, frozen: false, id: 8000 + i })); };
+  const full = (n: string) => RULES.itemCopies[item(n).badge - 1];
+  /** Marts with no items, so every copy is in the pool. */
+  const clear = (g: Game) => { for (const q of g.players) q.itemShop = []; };
+
+  it('has 5/7/9/11/9/7 copies by badge, less those in any Mart', () => {
+    expect(RULES.itemCopies).toEqual([5, 7, 9, 11, 9, 7]);
+    const { g, p } = newGame();
+    clear(g);
+    for (const i of g.martItems({ ...p, badge: 6 })) expect(g.itemsLeft(i)).toBe(full(i));
+    show(p, 'Potion'); show(g.players[3], 'Potion');
+    expect(g.itemsLeft('Potion')).toBe(3);
+  });
+  it('gets a copy back when it is bought, not when it is used', () => {
+    const { g, p } = newGame();
+    clear(g); show(p, 'Potion'); p.gold = 10;
+    expect(g.itemsLeft('Potion')).toBe(4);
+    expect(g.buyItem(0, 0).ok).toBe(true);
+    expect(p.hand.some(h => h.kind === 'item' && h.item === 'Potion')).toBe(true);
+    expect(g.itemsLeft('Potion')).toBe(5);
+  });
+  it('never offers an item with every copy in other Marts', () => {
+    const { g, p } = newGame();
+    clear(g);
+    const names = g.martItems(p), only = names[0];
+    names.slice(1).forEach((n, i) => { const q = g.players[1 + (i % 7)]; for (let k = 0; k < full(n); k++) q.itemShop.push({ item: n, frozen: false, id: 8100 + i * 20 + k }); });
+    for (let i = 0; i < 20; i++) { g.refreshShop(p); expect(p.itemShop.map(s => s?.item)).toEqual([only]); }
+    for (let k = 0; k < full(only); k++) g.players[1].itemShop.push({ item: only, frozen: false, id: 9000 + k });
+    g.refreshShop(p);
+    expect(p.itemShop).toEqual([null]);
+  });
+  it('rolls each item as often as it has copies, and no item twice in a Mart', () => {
+    const { g, p } = newGame();
+    clear(g); p.badge = 6;
+    const seen = [0, 0, 0, 0, 0, 0], n = 6000;
+    for (let i = 0; i < n; i++) {
+      g.refreshShop(p);
+      const [a, b] = p.itemShop.map(s => s!.item);
+      expect(a).not.toBe(b);
+      seen[item(a).badge - 1]++;
+    }
+    const names = g.martItems(p), total = names.reduce((s, x) => s + full(x), 0);
+    for (let b = 1; b <= 6; b++) {
+      const want = names.filter(x => item(x).badge === b).length * RULES.itemCopies[b - 1] / total;
+      expect(Math.abs(seen[b - 1] / n - want), `Badge ${b}`).toBeLessThan(0.025);
+    }
+  });
+  it('keeps to the copies there are when a Mart fills with items', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { g, p } = newGame(seed);
+      p.badge = 2; // The fewest items to fill a Mart with, once Itemfinder is out.
+      use(g, p, 'Itemfinder');
+      const n = new Map<string, number>();
+      for (const q of g.players) for (const s of q.itemShop) if (s) n.set(s.item, (n.get(s.item) ?? 0) + 1);
+      for (const [x, k] of n) expect(k, x).toBeLessThanOrEqual(full(x));
+      expect(p.itemShop.every(Boolean)).toBe(true);
+    }
   });
 });

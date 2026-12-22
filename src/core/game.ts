@@ -560,6 +560,7 @@ export class Game {
     for (const u of this.handUnits(p)) this.returnCopies(u);
     for (const s of p.shop) if (s) this.unpool(s.card);
     p.shop = [];
+    p.itemShop = [];
     this.log(p, `Eliminated in place ${p.placement}`);
   }
 
@@ -801,9 +802,25 @@ export class Game {
     for (let i = 0; i < size; i++) if (!p.shop[i]) p.shop[i] = this.rollCard(p, this.slotFilter(p, exactBadge));
     const isz = RULES.itemSlots[p.badge - 1];
     while (p.itemShop.length < isz) p.itemShop.push(null);
-    const have = new Set(p.itemShop.filter(Boolean).map(s => s!.item));
-    const elig = this.rng.shuffle(this.eligibleItems(p).filter(n => !have.has(n)));
-    for (let i = 0; i < isz; i++) if (!p.itemShop[i]) { const n = elig.shift(); p.itemShop[i] = n ? { item: n, frozen: false, id: this.newId() } : null; }
+    for (let i = 0; i < isz; i++) if (!p.itemShop[i]) p.itemShop[i] = this.rollItem(this.eligibleItems(p).filter(n => !p.itemShop.some(s => s?.item === n)));
+  }
+
+  /**
+   * Copies of a Mart item left in the shared item pool. A copy is out only while a Mart shows it: it is back as soon as
+   * it is bought, taken or refreshed away (as Battlegrounds' Tavern spells), so the Marts themselves say how many are out.
+   */
+  itemsLeft(name: string): number {
+    const out = this.players.reduce((n, q) => n + (q.alive ? q.itemShop.filter(s => s?.item === name).length : 0), 0);
+    return Math.max(0, RULES.itemCopies[item(name).badge - 1] - out);
+  }
+
+  /** A Mart slot with one of these items, each as likely as it has copies left. It is out of the pool once it is in a Mart. */
+  private rollItem(names: string[]): ItemSlot | null {
+    const left = names.map(n => this.itemsLeft(n)), total = left.reduce((a, b) => a + b, 0);
+    if (!total) return null;
+    let r = this.rng.int(total);
+    const i = left.findIndex(k => (r -= k) < 0);
+    return { item: names[i], frozen: false, id: this.newId() };
   }
 
   /** New Pokémon of these types in every Mart slot; the items stay (Poké Flute, Squawkabilly). */
@@ -2165,7 +2182,8 @@ export class Game {
     const n = this.shopSize(p) + RULES.itemSlots[p.badge - 1];
     const names = this.martItems(p).filter(x => x !== not);
     p.shop = [];
-    p.itemShop = Array.from({ length: n }, () => ({ item: this.rng.pick(names)!, frozen: false, id: this.newId() }));
+    p.itemShop = [];
+    for (let i = 0; i < n; i++) p.itemShop.push(this.rollItem(names)); // One at a time: each is out of the pool for the next.
   }
 
   /** Mela's Starfire: takes a Mart card (by slot id, else a random one) to the hand, not as a buy. */

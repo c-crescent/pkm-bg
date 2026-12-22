@@ -10,6 +10,7 @@
 
 - **Mart items** are every item below. Gem Day is one too, at Badge 3 when Fighting is in the lobby (user, 2026-12-19). **Gems are not Mart items** (types-bg.md, Fighting).
 - **"a Pokémon"** (Battlegrounds' "a minion") can be one on your field or in the Mart; **"a friendly Pokémon"** only one on your field. A Mart Pokémon keeps what it was given when you buy it; what lasts "until your next turn" ends at the start of your next turn there too. TMs and Gems can target the Mart the same way.
+- **The item pool:** 5/7/9/11/9/7 copies of each item, by badge, shared by the lobby. A copy is out only while a Mart shows it (GDD §7).
 - **Gated items** name a type and appear only when that type is in the lobby. Normal has none.
 - **Prankster on an item** happens once, at the start of your next combat.
 - **Taught effects** ("gains …") stay through evolution (GDD §8.6). Teaching the same effect twice doesn't stack.
