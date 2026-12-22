@@ -184,8 +184,8 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 
   it('cycles what raises its item stats once it uses many items a turn', () => {
-    const did = (items: number) => flyTurn(['Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Machamp'], (_, p) => {
-      for (const u of p.board) u.atk = u.hp = 60;
+    const did = (items: number) => flyTurn(['Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Regigigas', 'Regigigas', 'Bouffalant'], (_, p) => { // No triple.
+      for (const u of p.board) u.atk = u.hp = u.card === 'Bouffalant' ? 10 : 60;
       p.counters.aiItems = items; p.gold = 3; p.shop = [{ card: 'Rookidee', atk: 0, hp: 0, frozen: false, id: 900 }];
     }).did.includes('play Rookidee');
     expect([did(0), did(6)]).toEqual([false, true]);
@@ -300,6 +300,56 @@ describe('AI builds (docs/ai-plan.md)', () => {
     it('raises item power for its Dragon Fangs', () => {
       const buys = (first: string) => turn([first, 'Tyrunt', 'Tyrunt', 'Bagon', 'Dragonair', 'Dragonair', 'Bagon'], p => { p.gold = 3; p.shop = [{ card: "Farfetch'd", atk: 0, hp: 0, frozen: false, id: 900 }]; }).p.itemBonus.some(n => n > 0);
       expect([buys('Garchomp'), buys('Druddigon')]).toEqual([true, false]);
+    });
+  });
+
+  describe('Dragonite', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'dragonite')!; };
+    /** One late turn with this field: the field after it, and what it bought and played, in order. */
+    const turn = (field: string[], set: (p: Player) => void) => {
+      const { g, p } = newGame(1, 'Gloria', DRAGON);
+      g.turn = 12; p.badge = 6; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      set(p);
+      const did: string[] = [], play = g.play, item = g.buyItem;
+      g.play = function (this: Game, id, i, ...rest) { const h = this.players[id].hand[i], r = play.call(this, id, i, ...rest); if (this === g && r.ok) did.push(h.kind === 'item' ? h.item : h.kind === 'unit' ? h.unit.card : h.kind); return r; };
+      g.buyItem = function (this: Game, id, i) { const n = this.players[id].itemShop[i]?.item, r = item.call(this, id, i); if (this === g && r.ok) did.push(`buy ${n}`); return r; };
+      aiTurn(g, p);
+      return { field: p.board.map(u => u.card), did };
+    };
+    const mart = (card: string) => [{ card, atk: 0, hp: 0, frozen: false, id: 900 }];
+
+    it('starts on Dragonite alone, and runs with three other Dragons', () => {
+      expect(at('Dragonair', 'Dragonair', 'Tyrunt', 'Tyrantrum').progress).toBeLessThan(0.5);
+      expect(at('Dragonite').progress).toBeGreaterThanOrEqual(0.5);
+      expect([at('Dragonite', 'Tyrunt', 'Bagon').done, at('Dragonite', 'Tyrunt', 'Bagon', 'Deino').done]).toEqual([false, true]);
+    });
+    it('puts Dragonair between Dragons that need it', () => {
+      const { field } = turn(['Dragonite', 'Machamp', 'Dragonair', 'Tyrunt', 'Machamp', 'Zweilous'], () => {});
+      const i = field.indexOf('Dragonair');
+      expect([field[i - 1], field[i + 1]].sort()).toEqual(['Dragonite', 'Zweilous']);
+    });
+    it('plays Dragonite before it uses the items it holds', () => {
+      const { did } = turn(['Tyrunt', 'Bagon', 'Deino', 'Dragonair'], p => {
+        p.gold = 3; p.shop = mart('Dragonite'); p.hand = [{ kind: 'item', item: 'Potion', id: 1 }, { kind: 'item', item: 'X Attack', id: 2 }] as Player['hand'];
+      });
+      expect(did[0]).toBe('Dragonite');
+      expect(did).toEqual(expect.arrayContaining(['Potion', 'X Attack']));
+    });
+    it('buys cheap items before one dear one', () => {
+      const { did } = turn(['Dragonite', 'Tyrunt', 'Bagon', 'Deino', 'Dragonair'], p => {
+        p.gold = 4; p.itemShop = ['Scope Lens', 'Potion', 'X Attack'].map((item, i) => ({ item, id: 950 + i, frozen: false })) as never;
+      });
+      expect(did.filter(d => d.startsWith('buy')).slice(0, 2).sort()).toEqual(['buy Potion', 'buy X Attack']);
+    });
+    it('uses no Rare Candy on a core card', () => {
+      const { field, did } = turn(['Dragonite', 'Tyrunt', 'Bagon', 'Deino'], p => { p.board[1].atk = p.board[1].hp = 90; p.hand = [{ kind: 'item', item: 'Rare Candy', id: 1 } as Player['hand'][number]]; });
+      expect(did).toContain('Rare Candy');
+      expect(field).toEqual(expect.arrayContaining(['Dragonite', 'Tyrunt']));
+    });
+    it('buys and keeps a second Dragonite', () => {
+      const { field } = turn(['Dragonite', 'Tyrunt', 'Bagon', 'Deino', 'Dragonair', 'Machamp', 'Machamp'], p => { p.gold = 3; p.shop = mart('Dragonite'); });
+      expect(field.filter(n => n === 'Dragonite')).toHaveLength(2);
     });
   });
 

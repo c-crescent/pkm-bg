@@ -554,6 +554,32 @@ function fangFirst(g: Game, p: Player): boolean {
   return !!t && !!chomp && g.activate(p.id, t.uid, chomp.uid).ok;
 }
 
+/** Dragonite improves only with items used while it is on the field, so one in the Mart is bought before a held item is used: every one for its build, the first for 3 Dragons. */
+function evokerFirst(g: Game, p: Player): boolean {
+  if (p.hand.length >= RULES.handSize || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
+  const top = planOf(g, p), wanted = top?.build.id === 'dragonite' ? top.progress >= 0.5 : !top?.done && p.board.filter(u => isType(u.card, 'Dragon')).length >= 3;
+  if (!wanted) return false;
+  const at = p.shop.findIndex(s => s?.card === 'Dragonite' && !g.buysWithRecoil(s) && g.buyCost(p, s) <= p.gold);
+  return at >= 0 && g.buy(p.id, at).ok;
+}
+/** Whether another Dragonite has a place: its build is on, and slot 7 or the Pokémon given up first is outside it. */
+function moreEvokers(g: Game, p: Player): boolean {
+  const top = planOf(g, p), out = p.board.length >= RULES.boardSize ? slotUnit(g, p) : undefined;
+  return top?.build.id === 'dragonite' && top.progress >= 0.5 && (!out || buildRank(g, p, out) < 2);
+}
+/** Dragonair keeps what the Dragons beside it gain in combat: the best ones go there, but not Tyrunt, which keeps its own. Taunt ones stay last. */
+function besideDragonair(g: Game, p: Player, want: Unit[]): Unit[] {
+  const airs = want.filter(u => u.card === 'Dragonair' && arrangeRank(u) !== 5);
+  if (!airs.length || want.some(u => u.card === 'Electivire')) return want;
+  const best = want.filter(u => isType(u.card, 'Dragon') && !['Dragonair', 'Tyrunt'].includes(u.card) && arrangeRank(u) !== 5)
+    .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, airs.length + 1);
+  if (!best.length) return want;
+  const near = want.filter(u => best.includes(u)); // In attack order, a Dragonair after each.
+  const row = near.flatMap((u, i) => (airs[i] ? [u, airs[i]] : [u]));
+  const rest = want.filter(u => !row.includes(u)), at = rest.filter(u => arrangeRank(u) < arrangeRank(near[0])).length;
+  return [...rest.slice(0, at), ...row, ...rest.slice(at)];
+}
+
 /** Audino: Activate (₽0) triggers the Debut that is worth the most to repeat. Raikou's and Boltund's questions are answered like any other. */
 function audinos(g: Game, p: Player) {
   for (let i = 0; i < 4; i++) {
@@ -669,7 +695,8 @@ function cycles(g: Game, p: Player, u: Unit): boolean {
   // A copy toward a triple waits in the hand; one that a build cycles, only while the hand isn't filling up.
   if (!fodder && (!build || p.hand.length <= HOLD_COPIES) && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
   const top = planOf(g, p);
-  if (!build && top && coreCards(top.build).has(u.card)) return false;
+  // A core card, or a stage of one, stays; one that raises item power only for a build the AI leans toward (Rookidee, for Corviknight).
+  if (!build && top && coreCards(top.build).has(u.card) && (top.done || top.progress >= 0.5 || !itemPowerValue(p, u.card))) return false;
   return true;
 }
 /** Spare Pokémon the hand keeps for swaps and for the slot before combat; past these, dead cards are cycled for ₽1. */
@@ -761,7 +788,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   /** Pokémon that pay off whenever an item is used like any item. */
   const feather = FEATHERS.includes(name) ? g.extraTimes(p, 'feather') : 0; // Corviknight
   const times = (fx.target ? 1 + g.extraTimes(p, 'use') : 1) + feather; // Oranguru repeats them too.
-  const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed).length * 3 + (fx.target ? p.board.filter(u => CARD_FX[u.card]?.on?.cast && !CARD_FX[u.card].onSelf).length * 2 : 0)) * times;
+  const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed && u.card !== 'Dragonite').length * 3 + (fx.target ? p.board.filter(u => CARD_FX[u.card]?.on?.cast && !CARD_FX[u.card].onSelf).length * 2 : 0)) * times;
   // Used on Oricorio, it buffs the Mart too: +1/+2, three quarters of a Honey, each time.
   const dance = fx.target && !LOSES_TARGET.includes(name) ? dancer(p, u => fx.target!(g.ctx(p, u, 1), u)) : undefined;
   const danced = dance ? 0.75 * (3 + g.turn / 2) * (dance.shiny ? 2 : 1) * times : 0;
@@ -792,11 +819,16 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   // Slither Wing: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth (up to +15).
   const gen = slitherWing(p);
   const buffs = fx.target && gen && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? Math.min(15, 3 * of('Bug') * (gen.shiny ? 2 : 1)) * times : 0;
+  // Dragonite: every item used is +2/+2 for each Dragon in every fight to come. Above ₽2, the same ₽ would have paid for more items.
+  const evokers = p.board.filter(u => u.card === 'Dragonite').reduce((k, u) => k + (u.shiny ? 2 : 1), 0);
+  const evoked = evokers ? Math.min(EVOKE_MOST, 3 * of('Dragon') * evokers) * times * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost))) : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
-  return base + power + liked + danced + helped + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
+  return base + power + liked + danced + helped + solar + electric + buffs + evoked + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
 }
+/** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
+const EVOKE_MOST = 15;
 /** Items that give back at least their price at once: always bought and used, as they count as ₽ spent, ₽ gained and an item (user, 2026-12-22). */
 const PAYS_BACK: Record<string, number> = { Pearl: 1, 'Pretty Feather': 2, 'Odd Keystone': 2 };
 /** Items that give their target Taunt. */
@@ -936,7 +968,9 @@ function playHand(g: Game, p: Player): boolean {
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
     const gen = slitherWing(p);
     // Garchomp has to attack first: no Taunt for it while anything else can take the item.
-    const fits = (u: Unit) => !!fx.target?.(c, u) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
+    // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
+    const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
+    const fits = (u: Unit) => !!fx.target?.(c, u) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
     const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
@@ -952,7 +986,8 @@ function playHand(g: Game, p: Player): boolean {
     units.sort((a, b) => unitScore(p, b.h.unit, g) - unitScore(p, a.h.unit, g));
     const ready = units.filter(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
     // A core piece the field lacks goes in first, over the weakest Pokémon that isn't one (slot 7 when it's free).
-    const piece = ready.find(x => fillsCore(g, p, x.h.unit.card, p.board));
+    // So does another Dragonite, however small beside the field: each gives its own buff, but never over a card of its build.
+    const piece = ready.find(x => fillsCore(g, p, x.h.unit.card, p.board)) ?? ready.find(x => x.h.unit.card === 'Dragonite' && moreEvokers(g, p));
     if (piece) {
       const out = p.board.length >= RULES.boardSize ? slotUnit(g, p) : undefined;
       if (!out || (!pieces(g, p).has(out) && g.sell(p.id, out.uid).ok)) {
@@ -1033,7 +1068,7 @@ function arrange(g: Game, p: Player) {
   const repeats = p.board.some(u => u.card === 'Ninjask' || u.card === 'Accelgor'), keep = pieces(g, p);
   const lead = (u: Unit) => (repeats && arrangeRank(u) === 3 ? buildRank(g, p, u, keep) : 0);
   // A stable sort: otherwise, within a rank, the field keeps its order.
-  const want = beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u));
+  const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
@@ -1361,6 +1396,7 @@ export function aiTurn(g: Game, p: Player) {
   const maxRerolls = g.turn >= 6 ? 4 : 2;
   const hunt = hunting(g, p);
   for (let guard = 0; guard < 60; guard++) {
+    evokerFirst(g, p);
     playHand(g, p);
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;

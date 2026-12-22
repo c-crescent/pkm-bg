@@ -159,10 +159,11 @@ export const BUILDS: Build[] = [
     core: [['Salamence'], ['Terapagos']], commit: 1, needs: { type: 'Dragon', n: 3 }, digs: true,
     start: owned => owned.some(u => u.card === 'Salamence') || (owned.some(u => u.card === 'Shelgon') && owned.filter(u => isType(u.card, 'Dragon')).length >= 3),
     helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Dracovish', 'Drampa', 'Dragon Fang', 'Ninjask'], only: { Ninjask: 'Zygarde' } },
-  // Prankster: Dragonite grows with every item used; Dragonair beside the Dragons keeps what they gain in combat.
+  // Prankster: Dragonite grows with every item used; Tyrunt keeps what it gains in combat, Dragonair what the Dragons beside it do.
   { id: 'dragonite', type: 'Dragon', style: 'items', engine: ['Dragonite'], fuel: { cards: ITEM_FUEL },
-    core: [['Dragonite'], ['Dragonair', 'Tyrantrum']], commit: 1,
-    helpers: ['Dragonair', 'Tyrunt', 'Tyrantrum', 'Shelgon', 'Deino', 'Dracozolt', 'Hydreigon', 'Dragon Fang', 'Drampa', ...CHEAP_ITEMS] },
+    core: [['Dragonite'], ['Dragonair', 'Tyrunt']], commit: 1, many: ['Dragonite'], needs: { type: 'Dragon', n: 3 },
+    start: owned => owned.some(u => u.card === 'Dragonite'),
+    helpers: ['Dragonair', 'Tyrunt', 'Tyrantrum', 'Shelgon', 'Deino', 'Dracozolt', 'Hydreigon', 'Dragon Fang', 'Drampa', ...CHEAP_ITEMS], only: { Tyrantrum: 'Garchomp' } },
   // Charge: Garchomp uses Dragon Fang on each Charge, Tyrantrum triggers it again, Dragonair or Tyrunt keep the gains.
   { id: 'garchomp', type: 'Dragon', style: 'reroll',
     core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1, many: ['Garchomp'], needs: { type: 'Dragon', n: 3 },

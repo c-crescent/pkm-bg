@@ -233,8 +233,8 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 - **Helpers:** Tatsugiri, Zygarde, Deino, Zweilous, Hydreigon, Dracovish, Drampa, Dragon Fang, and Ninjask only while Zygarde is on the field (each attack gives an Apple Dragon, and all five have Debuts).
 
 **Prankster and items** (`dragonite`)
-- **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +2/+2 more for every Mart item used while it is on the field) and Dragonair or Tyrantrum. It commits at Dragonite.
-- **Helpers:** Dragonair, Tyrunt, Tyrantrum, Shelgon, Deino, Dracozolt, Hydreigon, Dragon Fang, Drampa, the cheap items.
+- **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +2/+2 more for every Mart item used while it is on the field) and Dragonair or Tyrunt, which keep what it gives. It starts on Dragonite, and is up and running with 3 other Dragons (user, 2026-12-22).
+- **Helpers:** Dragonair, Tyrunt, Shelgon, Deino, Dracozolt, Hydreigon, Dragon Fang, Drampa, the cheap items, and Tyrantrum only while Garchomp is on the field.
 
 **Charge** (`garchomp`)
 - **Core:** Garchomp (Charge: use a Dragon Fang) and Tyrantrum or Dragonair. It is up and running with Garchomp and 3 other Dragons, and starts on Garchomp or 2 Gabite (user, 2026-12-22).
@@ -600,6 +600,13 @@ Against the bots of `main` before it: 82 to 80 wins with Dragon always in the lo
 - A Garchomp counts as 4 items a turn for item power, so Farfetch'd, Rookidee and Applin are cycled.
 
 Against the bots of `main` before it: 75 to 87 wins with Dragon always in the lobby (162 games, seeds 9501–9581) and 102 to 96 in ordinary lobbies (198 games, seeds 9601–9699), so level overall. Fewer bots lean to it (54 against 111) and they place 2.54 against 3.46; with both core cards 1.50 (30 bots) against 2.07 (43).
+
+**`dragonite`** (user, 2026-12-22):
+- Every Dragonite is bought and kept, and one in the Mart is bought and played before a held item is used.
+- With it on the field, an item is worth 3 more for each Dragon (at most 15), and less above ₽2: the same ₽ would pay for more items.
+- **Any build:** Dragonair stands between the two best Dragons that aren't Tyrunt. Rare Candy isn't used on a core card. Rookidee and Applin raised for item power are cycled, not held for a build the AI doesn't lean toward.
+
+Against the bots of `main` before it: 81 to 81 wins with Dragon always in the lobby (162 games, seeds 9801–9881) and 94 to 104 in ordinary lobbies (198 games, seeds 9901–9999, average place 4.53 against 4.47). 27 bots got both core cards (place 1.70), against 16 (1.75).
 
 ## Open
 
