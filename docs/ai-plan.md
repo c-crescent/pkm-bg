@@ -523,7 +523,9 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | **2 + 12 × chance (built)** | **2%** | 4.58 / 4.42 | **11.2 / 11.8** | 30.3% / 27.2% |
 | 2 + 25 × chance | 2% | 4.73 / 4.27 | 11.2 / 11.9 | 30.0% / 30.6% |
 
-**Result:** builds come together about half a turn sooner. Levelling alone does little, and levelling harder places worse. The gaps in place are within noise for 80 games, but all point the same way.
+**Confirmed on seeds it wasn't chosen on** (200 games, seeds 2001–2100): average place 4.47 against 4.53, 105 wins against 95. Builds of 2+ slots all on the field: ever 34.4% against 31.5%, first on turn 11.0 against 11.2. Badge 5 reached by 79% (turn 9.2) against 73% (9.6).
+
+**Result:** a small gain that costs nothing in place: a few more builds finished, about 0.15 turns sooner, not the 0.6 of the 80-game run it was chosen on. Levelling alone does little, and levelling harder places worse. Slots still open most often at the end: Xurkitree or Luxray (`handbuff`, 72 of 800 players), Charizard (`selfburn`, 37), a generator (`feathers`, 32), Salamence (28).
 
 ## Open
 

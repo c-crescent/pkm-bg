@@ -24,7 +24,7 @@
 - **The user's rules for build choice:** no build is weak; a poor place means its key pieces came late. Don't force a build that is hard to finish. If someone else is buying its pieces, go for another. `swarm` is Golisopod first, and early, then one summoner. `selfburn` doesn't need Charmeleon.
 - **Next, to choose from:**
   0. **Cycling is the bots' default since Pass 5** (user, 2026-12-22): built, every build tagged `cycle`, `items` or `reroll`. The user reviewed the tags (table in docs/ai-plan.md, Pass 5).
-  0b. **Levelling and hunting for the missing piece** are built (docs/ai-plan.md, Pass 6): builds come together about half a turn sooner. **The bots are meant to be a stronger late-game opponent for a real player** (user, 2026-12-22), so a slightly worse place against older bots is fine.
+  0b. **Levelling and hunting for the missing piece** are built (docs/ai-plan.md, Pass 6): a few more builds finished, slightly sooner, with placement level. **The bots are meant to be a stronger late-game opponent for a real player** (user, 2026-12-22), so a slightly worse place against older bots is fine.
   1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
   2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
