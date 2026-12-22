@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/ai-builds';
+import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel, openSlots } from '../src/core/ai-builds';
 import { aiTurn, cardScore, nextFoe, planOf, states } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
@@ -804,11 +804,20 @@ describe('AI builds (docs/ai-plan.md)', () => {
     };
     const at = (...names: string[]) => { const { g } = newGame(1, 'Gloria', OLD_FIVE); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'gems-annihilape')!; };
     const three = ['Machamp', 'Gurdurr', 'Garchomp'];
-    it('runs with a partner and 3 Pokémon with Charge of any type, and starts on 2', () => {
-      for (const n of ['Toxicroak', 'Kyogre', 'Annihilape']) expect(at('Annihilape', n, ...three).done, n).toBe(true);
-      expect([at('Annihilape', ...three).done, at('Annihilape', 'Toxicroak', 'Machamp', 'Snorlax', 'Kartana').done, at('Toxicroak', 'Kyogre', ...three).done]).toEqual([false, false, false]);
+    it('runs on Annihilape and 3 Pokémon with Charge of any type, and starts on 2', () => {
+      expect(at('Annihilape', ...three).done).toBe(true);
+      expect(at('Annihilape', 'Machamp', 'Gurdurr')).toMatchObject({ done: false });
       expect(at('Annihilape', 'Machamp', 'Gurdurr').progress).toBeGreaterThanOrEqual(0.5);
-      expect(at('Annihilape', 'Machamp').progress).toBeLessThan(0.5);
+    });
+    it('is not played for with one Pokémon with Charge, or before Annihilape is there', () => {
+      expect(at('Annihilape', 'Toxicroak', 'Machamp', 'Snorlax', 'Kartana')).toBeUndefined();
+      expect(at('Toxicroak', 'Primeape', 'Mankey', ...three)).toBeUndefined();
+    });
+    it('still looks for a partner: Toxicroak, Kyogre or a second Annihilape', () => {
+      const { g } = newGame(1, 'Gloria', OLD_FIVE);
+      const build = BUILDS.find(b => b.id === 'gems-annihilape')!, open = (...n: string[]) => openSlots(build, n.map(x => g.newUnit(x)));
+      expect(open('Annihilape')).toEqual([['Toxicroak', 'Kyogre', 'Annihilape'], ['Toxicroak', 'Kyogre', 'Annihilape']]);
+      expect(open('Annihilape', 'Annihilape', 'Kyogre')).toEqual([]);
     });
     it('is bought only with 2 Pokémon with Charge', () => {
       const buys = (names: string[]) => {

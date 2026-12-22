@@ -148,8 +148,9 @@ export const BUILDS: Build[] = [
     helpers: ['Ninjask', 'Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Mienshao', 'Lucario', 'Miltank', 'Annihilape'] },
   { id: 'gems-annihilape', type: 'Fighting', style: 'cycle', engine: ['Annihilape'], fuel: { cards: GEM_FUEL },
     // It uses 3 Gems on every friend, of any type, each time a Pokémon with Charge attacks: without those it does nothing.
-    core: [['Annihilape'], CHARGE_BOOSTS, CHARGE_BOOSTS], distinct: true, copies: ['Annihilape'], lead: true, commit: 2, needs: { charge: true, n: 3 },
-    start: owned => owned.some(u => u.card === 'Annihilape') && owned.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught ?? [], 'strike')).length >= 2,
+    core: [['Annihilape'], CHARGE_BOOSTS, CHARGE_BOOSTS], distinct: true, copies: ['Annihilape'], commit: 1, needs: { charge: true, n: 3 },
+    // Only once Annihilape is there, with 2 of them: holding small Charge bodies while looking for it lost games (docs/ai-plan.md).
+    gate: owned => owned.some(u => u.card === 'Annihilape') && owned.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught ?? [], 'strike')).length >= 2,
     triple: ['Toxicroak', 'Annihilape'],
     helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao',
       'Lucario', 'Miltank', 'Okidogi'] },

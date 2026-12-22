@@ -738,8 +738,8 @@ Against the bots of `main` before it: 76 to 86 wins with Fighting always in (162
 
 30 all-new games (seeds 19001–19030, Fighting always in): 1 of 240 bots finished it. Annihilape's Gems go to every friend, of any type, but only when a Pokémon with Charge attacks. Trial fights on made-up fields (500 each, Gem bonus +3/+3) of Annihilape with Toxicroak: 0% won with 0 or 1 Charge, 73% with 2, 81–82% with 3 or 4. With 4 Charge: Kyogre as the partner 85%, a second Annihilape 86%, no partner 36%.
 
-- **Core** (user, 2026-12-22): Annihilape first (`lead`), then one of `CHARGE_BOOSTS` (Toxicroak, Kyogre, a second Annihilape: `copies`), and a second one stays worth finding.
-- **`needs.charge`:** it is finished with 3 other Pokémon with Charge, of any type, and starts with 2.
+- **Core** (user, 2026-12-22): Annihilape first, then one or two of `CHARGE_BOOSTS` (Toxicroak, Kyogre, a second Annihilape: `copies`). It runs on Annihilape alone while it looks for them (`commit`).
+- **`needs.charge`:** it is finished with 3 other Pokémon with Charge, of any type, and starts with 2, only once Annihilape is there (`gate`).
 - **Annihilape is worth its Gems** (`gemValue`), by the Pokémon with Charge on the field; with fewer than 2 it is not bought over anything (`NO_CHARGE`).
 - **Primeape** is collected for its triple once 2 Pokémon with Charge are on the field and no build runs (`primeapes`). Pokémon with Charge are worth more beside an Annihilape.
 - **Any build with 3 Charge** takes Annihilape as a helper, and keeps it while there are 2. On real `garchomp` fields, a plain 5/5 one in place of the weakest Pokémon without Charge raised wins from 14% to 44%, 25% to 52% and 13% to 51%; one field did worse with it (86% to 73%).
@@ -747,6 +747,12 @@ Against the bots of `main` before it: 76 to 86 wins with Fighting always in (162
 Same 30 games after: still 1 finished it. 4 Annihilape were bought, not 12, and the 8 bots that held one placed 2.75 on average, not 3.70.
 
 Against the bots of `main` before it: 87 to 75 wins with Fighting always in (162 games, seeds 19101–19181; place 4.45 to 4.55), and 96 to 102 in ordinary lobbies (198 games, seeds 19301–19399). Only 2 of the 648 new bots leaned to the build. It stays very rare: few fields hold 3 Pokémon with Charge by the time a Badge 6 card shows up.
+
+**Second pass** (user: "Keep tuning annihilape"). The build is too rare for ordinary matches to judge, so every bot in a game was given the same field: 30 games each, 4 new bots against 4 of `main` in both seatings.
+
+- **Leaning before Annihilape, on 3 Pokémon with Charge, loses:** from a turn-7 field with 3 Charge, place 4.77 to 4.23. It holds small bodies for turns. Not kept, with or without levelling to Badge 6 first.
+- **Running on Annihilape alone** (`commit: 1`; before that it also waited for a partner) is kept: place 4.40 to 4.60 from turn 7 (36 to 24 wins), and 4.43 to 4.57 from a turn-10 field that has Annihilape (32 to 28 wins).
+- From that turn-10 field, 44 of the 47 bots alive on turn 13 still had it, with 2.6 Pokémon with Charge.
 
 ## Open
 
