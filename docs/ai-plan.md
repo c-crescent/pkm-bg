@@ -162,8 +162,10 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 **Hand buffing and summoning** (`handbuff`)
 - **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Tapu Koko). It commits at all three (user, 2026-12-22; it was the first two), so it keeps looking for the buff. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.
 - **When it starts** (user, 2026-12-22): on a reader, two Luxio, or a summoner and a buff (`start`). One summoner alone doesn't start it.
+- **Targets before summoners** (user, 2026-12-22): a Luxio or Pincurchin is bought only when the hand has an Electric Pokémon for each summoner already there and one more for it. The third copy of a triple is exempt: it adds no summoner. This holds in every build. The AI keeps one target in the hand for each summoner, buys one it lacks first, and holds Shinx for the first summoner while it leans toward this build.
+- **Raikou, again every turn** (user, 2026-12-22): Audino or Electivire stays while Raikou is on the field, and Raikou waits in the hand until there is another Pokémon there to buff (unless the field is thin).
 - **Luxray by a triple** (user, 2026-12-22): Luxio is collected from its first copy on (`triple`): bought like a missing core piece, and hunted with rerolls. A Luxio on hand also means the bot doesn't level just for the reader.
-- **How it plays:** the hand is part of the field. The AI keeps Shinx (it summons a copy of itself each combat) and Tapu Koko (it grows in the hand) there, and keeps big Pokémon (Atk + HP of 14 or more) as spares for the readers instead of cycling them or putting them in the slot. This starts when the build leans, or when a Luxio, Pincurchin, Xurkitree or Luxray is on the field.
+- **How it plays:** the hand is part of the field. The AI keeps Shinx (it summons a copy of itself each combat) and Tapu Koko (it grows in the hand) there, and keeps big Pokémon (Atk + HP of 14 or more) as spares for the readers instead of cycling them or putting them in the slot, but never one that works from the field (Luxio, Pincurchin, Xurkitree, Luxray, Electivire, Audino). This starts when the build leans, or when a Luxio, Pincurchin, Xurkitree or Luxray is on the field.
 - **It never deadlocks:** at most 4 Pokémon are kept, nothing is kept once the hand is within 2 cards of full, and a field of fewer than 5 Pokémon is filled from the hand first (the best kept ones are played).
 - **A free slot:** a Shinx in the hand (or a Luxio with an Electric Pokémon to summon) leaves slot 7 empty in combat when its body is worth at least the best other spare in the hand. A cycled card still in the slot is sold before combat for it.
 - **Helpers:** Raikou, Flaaffy (the AI uses items on it while the hand holds a Pokémon), Electivire, Boltund, Pichu, Cell Battery, Electric Memory, Audino, cheap items.
@@ -530,6 +532,10 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 **Result:** a small gain that costs nothing in place: a few more builds finished, about 0.15 turns sooner, not the 0.6 of the 80-game run it was chosen on. Levelling alone does little, and levelling harder places worse. Slots still open most often at the end: Xurkitree or Luxray (`handbuff`, 72 of 800 players), Charizard (`selfburn`, 37), a generator (`feathers`, 32), Salamence (28).
 
 ## Builds reviewed one by one ([build-review.md](build-review.md))
+
+**How to judge them** (user, 2026-12-22): replay a few games turn by turn and look for gaps, rather than only counting. **A build being played less often is fine:** every lobby has about 15 builds to choose from. What counts is how well it is played.
+
+**A build barely started never goes before one well under way** (2026-12-22, from a replayed game): if the best outlook is a build under half way, a build at least 65% of the way there with a fair chance to finish goes first. This applies to every build.
 
 **`handbuff`** (user, 2026-12-22). The rules are under "Hand buffing and summoning" above. Checked over 160 games with Electric always in the lobby (seeds 3001–3080, each played twice), four new bots against four from before the review:
 

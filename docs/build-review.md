@@ -9,6 +9,8 @@
 4. **Timing:** which piece has to come early, and by which turn is it too late (as with Golisopod, turn 8)?
 5. **Field order:** does anything need to stand left-most, or beside another card?
 
+**Look at specific games,** turn by turn, not only at statistics; a build being rare is fine (user, 2026-12-22).
+
 **When presenting a build,** give every card's Battlegrounds original beside its name (user, 2026-12-22), from [types-bg.md](types-bg.md); for items, [spells-bg.md](spells-bg.md).
 
 "Look at" is what the bots' games or the last changes raised, not a decision.
@@ -42,7 +44,7 @@
 - [ ] `feathers`: a generator is often the missing piece. It cycles anything. Is Ninjask worth it for Bombirdier?
 
 ### Electric
-- [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, and Mareep is cycled (not Elekid: its keyword is its own).
+- [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, a summoner is bought only with a target in the hand, and Mareep is cycled (not Elekid: its keyword is its own).
 - [ ] `debuts`: rarely finished.
 - [ ] `apm`: rarely finished.
 
