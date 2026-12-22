@@ -223,7 +223,7 @@ const PLANS: Record<string, Plan> = {
   wishiwashi: { field: ['Wishiwashi', 'Ditto', 'Alomomola', 'Golduck', 'Wailord'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Alomomola' },
   bucks: { field: ['Minior', 'Dratini', 'Bagon', 'Type: Null', 'Ivysaur'], cycle: ['Deerling (Summer Form)', 'Deerling (Winter Form)', 'Sawsbuck', 'Petilil'], items: [], on: 'Dratini' },
   surge: { field: ['Venusaur', 'Ogerpon', 'Tropius', 'Ferrothorn', 'Sunflora'], cycle: ['Bulbasaur', 'Maractus', 'Capsakid'], items: ['Potion'], on: 'Venusaur' },
-  shopbuff: { field: ['Tapu Bulu', 'Lilligant', 'Indeedee', 'Scovillain', 'Zarude'], cycle: ['Capsakid', 'Bulbasaur', 'Sunflora'], items: ['Potion', 'Pearl'], on: 'Tapu Bulu' },
+  shopbuff: { field: ['Tapu Bulu', 'Lilligant', 'Indeedee', 'Tropius', 'Scovillain'], cycle: ['Capsakid', 'Bulbasaur', 'Sunflora'], items: ['Potion', 'Pearl'], on: 'Tapu Bulu' },
   'gems-okidogi': { field: ['Toxicroak', 'Okidogi', 'Machamp', 'Primeape', 'Conkeldurr', 'Miltank'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
   'gems-annihilape': { field: ['Toxicroak', 'Annihilape', 'Machamp', 'Primeape', 'Conkeldurr', 'Miltank'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
   lucario: { field: ['Lucario', 'Oranguru', 'Iron Hands', 'Miltank', 'Conkeldurr'], cycle: ['Riolu', 'Hawlucha'], items: ['Gem Day'], on: 'Lucario' },

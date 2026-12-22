@@ -96,10 +96,10 @@ Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turn
 - **Helpers:** Tapu Bulu (grows with every 3 Grass played); cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Terapagos (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
 
 **Shop buff**
-- **Core:** Tapu Bulu, Lilligant (Petilil line).
+- **Core:** Indeedee or Lilligant (Petilil line), then Tapu Bulu or Tropius, then the other of the first two (user, 2026-12-22; before that Tapu Bulu and Lilligant).
 - **How it plays:** grow the Mart's Grass Pokémon, then take the growth: Tapu Bulu takes the top Mart Pokémon's stats after every 3 Grass plays, and buying a buffed Pokémon takes it too.
 - **Magnet Pull is very good here:** a buffed Ferroseed (onto Grass or Steel) or Dhelmise (onto Steel or Dark) merges its stats onto a Pokémon on the field without taking a slot.
-- **Helpers:** Grass Mart buffs (Capsakid, Lilligant). Other Mart buffs: Indeedee, Miracle Seed, Honey, Oricorio, Jungle Healing, Zarude, Pokéblock or Nature Power on a Grass Pokémon. Taking the Mart's stats: Big Root, Scovillain. Keeping Grass in the Mart: Poké Flute on a Grass Pokémon. Cheap items for Lilligant (as Fire). Free rerolls, which also feed Jungle Healing: Petilil, Poké Radar.
+- **Helpers:** Grass Mart buffs (Capsakid, Lilligant). Other Mart buffs: Miracle Seed, Honey, Oricorio, Jungle Healing, Zarude, Pokéblock or Nature Power on a Grass Pokémon. Taking the Mart's stats: Big Root, Scovillain. Keeping Grass in the Mart: Poké Flute on a Grass Pokémon. Cheap items for Lilligant (as Fire). Free rerolls, which also feed Jungle Healing: Petilil, Poké Radar.
 
 ### Fighting (2026-12-18)
 
@@ -475,7 +475,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `suicune` | Suicune | Water; item givers, Riolu, Petilil |
 | cycle | `bucks` | the cheap Stalwart Pokémon | Deerling, Sawsbuck, Petilil |
 | cycle | `surge` | Venusaur | Grass |
-| cycle | `shopbuff` | Tapu Bulu, Lilligant | Grass; item givers |
+| cycle | `shopbuff` | Tapu Bulu, Indeedee, Lilligant | Grass; item givers |
 | cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
 | cycle | `attack` | Absol, Honchkrow | Murkrow |
@@ -702,6 +702,22 @@ Against the bots of `main` before it: 80 to 82 wins with Grass always in (162 ga
 Same 30 games before and after: Venusaur came on turn 11.4 and 10.4. In the turns the build led with it on the field, the bot bought 1.5 and 2.2 Grass Pokémon and 2.7 and 1.1 items, and two Venusaur stood on 2 of 48 turns and 11 of 84. A field with Venusaur was 1.00–1.17 times the average bot's on turns 12 to 16 before, and 1.15–1.26 times after. On turns 9 to 11 it was less far ahead than before (1.16–1.19 times, from 1.31–1.48), and on turns 10 and 11 bots still without Venusaur fell behind (about 0.9 times).
 
 Against the bots of `main` before it: 75 to 87 wins with Grass always in (162 games, seeds 16101–16181; place 4.57 to 4.43), and 96 to 102 in ordinary lobbies (198 games, seeds 16301–16399). In the Grass games, half of that gap (63 to 69 wins) is between bots that never leaned to it. Those that did placed 4.47 (133 bots) and 4.25 (144).
+
+### Build review: `shopbuff` (2026-12-22)
+
+30 all-new games (seeds 17001–17030, Grass always in): 1 of 240 bots finished it, on turn 16. 23 had Lilligant standing and 8 Tapu Bulu, almost never both, and they often sold the first one the turn it came.
+
+- **Core** (user, 2026-12-22): one that grows the Mart (`GROWERS`: Indeedee, Lilligant), then one that takes the growth (`TAKERS`: Tapu Bulu, Tropius), then the other grower. It commits with the first two.
+- **A grower is worth its growth** (`growerValue`), in any field with 2 other Grass Pokémon, up to turn 15.
+- **`triple`:** Petilil is collected for Lilligant once the build has started.
+- **Items:** Miracle Seed, Pokéblock and Jungle Healing count for more while the Mart is grown, Big Root counts what it would give, and with Lilligant every item does. Pokéblock, Nature Power and Poké Flute go on a Grass Pokémon.
+- **Tropius** is used every turn it can be paid for, on the biggest Mart Pokémon (`prisonBuy`), in any build.
+- **`digs`:** it rerolls for Grass before ordinary items, but not with Lilligant, whose items are fuel.
+- **Slot 7, for every build:** a cycled Pokémon clearly stronger than the weakest one kept takes its place, and that one is sold. Bots sold a 106/107 Maractus a step after buying it.
+
+Same 30 games after: 23 bots finished it, on turn 11.5 on average, with an average place of 3.39.
+
+Against the bots of `main` before it: 85 to 77 wins with Grass always in (162 games, seeds 17101–17181; place 4.60 to 4.40), and 93 to 105 in ordinary lobbies (198 games, seeds 17301–17399). 68 of the new bots finished it (place 3.63) and 5 of the old ones. Of the 159 that leaned to it, 91 never finished it.
 
 ## Open
 

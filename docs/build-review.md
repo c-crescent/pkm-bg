@@ -28,7 +28,7 @@
 ### Grass
 - [x] `bucks` (2026-12-22): starts by turn 6 on cheap Stalwart Pokémon in a Grass lobby, and sells every Deerling and Sawsbuck. Their sales now count in every build (`ai-plan.md`).
 - [x] `surge` (2026-12-22): Venusaur with 4 other Grass Pokémon, then a second one. Collects Ivysaur for the triple and rerolls for Grass before items (`ai-plan.md`).
-- [ ] `shopbuff`: rarely finished.
+- [x] `shopbuff` (2026-12-22): Indeedee or Lilligant, then Tapu Bulu or Tropius, then the other grower. Collects Petilil and uses Tropius every turn (`ai-plan.md`).
 
 ### Fighting
 - [ ] `gems-okidogi`: rarely finished.

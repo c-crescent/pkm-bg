@@ -716,6 +716,47 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(field.filter(n => n === 'Venusaur')).toHaveLength(2);
     });
   });
+  describe('Growing the Grass Mart', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', OLD_FIVE); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'shopbuff')!; };
+    const setup = (field: string[], big = 30) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = big; }
+      return { g, p };
+    };
+    const mart = (...m: [string, number][]) => m.map(([card, n], i) => ({ card, atk: n, hp: n, frozen: false, id: 900 + i }));
+    it('starts on a grower, and runs with one that takes the growth', () => {
+      expect(at('Indeedee').progress).toBeGreaterThanOrEqual(0.5);
+      expect([at('Indeedee').done, at('Indeedee', 'Lilligant').done, at('Indeedee', 'Tropius').done, at('Lilligant', 'Tapu Bulu').done]).toEqual([false, false, true, true]);
+    });
+    it('keeps a small grower on a Grass field', () => {
+      for (const n of ['Indeedee', 'Lilligant']) {
+        const { g, p } = setup(['Machamp', 'Tropius', 'Maractus', 'Kartana', 'Comfey', 'Kyogre']);
+        const u = put(g, p, n); u.atk = u.hp = 6;
+        p.hand = [{ kind: 'unit', unit: g.newUnit('Snorlax') }];
+        aiTurn(g, p);
+        expect(p.board.some(x => x.card === n), n).toBe(true);
+      }
+    });
+    it('uses Tropius on the biggest Mart Pokémon it can pay for', () => {
+      const { g, p } = setup(['Tropius', 'Machamp', 'Kyogre', 'Ho-Oh', 'Volcarona', 'Tyrantrum']);
+      p.gold = 4; p.shop = mart(['Bulbasaur', 0], ['Kartana', 20], ['Capsakid', 0]);
+      aiTurn(g, p);
+      expect(p.board.find(u => u.card === 'Tropius')!.atk).toBeGreaterThanOrEqual(30 + 26);
+    });
+    it('keeps a big Grass Pokémon it cycled, and sells a weaker one', () => {
+      const { g, p } = setup(['Indeedee', 'Tropius', 'Machamp', 'Kyogre', 'Volcarona', 'Tyrantrum']);
+      p.gold = 6; p.shop = mart(['Maractus', 80], ['Snorlax', 0]);
+      aiTurn(g, p);
+      expect(p.board.some(u => u.card === 'Maractus')).toBe(true);
+    });
+    it('uses Pokéblock on a Grass Pokémon', () => {
+      const { g, p } = setup(['Indeedee', 'Tropius', 'Machamp', 'Kyogre']);
+      p.board[2].atk = 90; p.hand = [{ kind: 'item', item: 'Pokéblock', id: 1 }] as Player['hand']; p.shop = mart(['Bulbasaur', 0], ['Machop', 0]);
+      aiTurn(g, p);
+      const s = p.shop.find(x => x?.card === 'Bulbasaur'); expect(s?.atk).toBeGreaterThanOrEqual(3);
+    });
+  });
   describe('Bucks', () => {
     const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
     const D = 'Deerling (Summer Form)';
@@ -952,7 +993,7 @@ describe('AI cycle slot (docs/ai-plan.md, Pass 3)', () => {
       const { g, p } = newGame(1, 'Gloria');
       p.badge = 6; p.gold = 6; p.itemShop = []; p.hand = [];
       put(g, p, first);
-      for (const n of ['Petilil', 'Zarude', 'Ferrothorn', 'Tropius', 'Lilligant', 'Regigigas']) put(g, p, n); // Venusaur's build runs with 4 other Grass Pokémon.
+      for (const n of ['Petilil', 'Zarude', 'Ferrothorn', 'Maractus', 'Kartana', 'Regigigas']) put(g, p, n); // Venusaur's build runs with 4 other Grass Pokémon.
       for (let i = 1; i < 7; i++) { const u = p.board[i]; u.shiny = true; u.atk = u.hp = 60 + i; }
       p.shop = ['Capsakid', 'Bulbasaur'].map((n, i) => ({ card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i }));
       aiTurn(g, p);

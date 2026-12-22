@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, inPlace, BALLERS, BUILDS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -314,6 +314,38 @@ function collecting(g: Game, p: Player): Set<string> {
   return new Set(pre.filter(n => supported(g, p, n)));
 }
 
+// ───────────── The Grass Mart: Indeedee and Lilligant grow it, Tapu Bulu and Tropius take it ─────────────
+
+const onShopbuff = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'shopbuff' && (top.done || top.progress >= 0.5); };
+/** Whether the Grass Pokémon in the Mart are worth growing: their build is on, or a grower is on a field with 3 Grass Pokémon. */
+const growsMart = (g: Game, p: Player): boolean =>
+  onShopbuff(g, p) || (p.board.some(u => GROWERS.includes(u.card)) && p.board.filter(u => isType(u.card, 'Grass')).length >= 3);
+/** The last turn on which growing the Mart still pays back. */
+const GROW_UNTIL = 15;
+/** What Indeedee or Lilligant adds beyond its body (0 for any other card): +3/+3 on each Grass Pokémon bought later, for each Grass Pokémon played or item used in a turn. */
+function growerValue(g: Game, p: Player, name: string): number {
+  if (!GROWERS.includes(name) || g.turn > GROW_UNTIL) return 0;
+  const grass = p.board.filter(u => isType(u.card, 'Grass') && !GROWERS.includes(u.card)).length;
+  if (grass < 2 && !onShopbuff(g, p)) return 0;
+  return 3 * Math.min(4, name === 'Indeedee' ? grass : Math.max(2, p.counters.aiItems ?? 0));
+}
+/** The most Atk and HP a Mart Pokémon has. */
+const martMost = (p: Player): number => Math.max(0, ...p.shop.map(s => (s ? card(s.card).atk + card(s.card).hp + s.atk + s.hp : 0)));
+
+/** A Mart Pokémon this big (Atk + HP) is worth Tropius's ₽1 at once; a smaller one, only with the last ₽ that pays for both. */
+const PRISON_BIG = 24;
+/** Tropius: arms its Activate and buys the biggest Mart Pokémon the AI can pay for, every turn. */
+function prisonBuy(g: Game, p: Player): boolean {
+  const t = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);
+  if (!t || p.hand.length >= RULES.handSize) return false;
+  const size = (s: ShopSlot) => card(s.card).atk + card(s.card).hp + s.atk + s.hp;
+  const big = p.shop.filter((s): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && g.buyCost(p, s) + 1 <= p.gold).sort((a, b) => size(b) - size(a))[0];
+  if (!big || (size(big) < PRISON_BIG && p.gold > 2 * RULES.buyCost)) return false;
+  if (!g.activate(p.id, t.uid).ok) return false;
+  resolvePending(g, p);
+  return g.buy(p.id, p.shop.indexOf(big)).ok;
+}
+
 /** How much a Pokémon card is worth to this player right now. */
 export function cardScore(g: Game, p: Player, name: string, bonus: [number, number] = [0, 0]): number {
   const c = card(name);
@@ -327,7 +359,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name));
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name));
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
   return s + buildValue(g, p, name, false);
 }
@@ -420,7 +452,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -670,15 +702,17 @@ function streamer(g: Game, p: Player) {
 
 /** The field keeps 6 Pokémon for combat; slot 7 cycles cards out of the hand, and is filled right before combat. */
 const KEEP = RULES.boardSize - 1;
+/** A cycled Pokémon this much stronger than the weakest one kept takes its place, and that one is sold instead (a Grass Pokémon the Mart has grown). */
+const KEEP_CYCLED = 10;
 /** The Pokémon in the cycle slot, while the field holds 7: the one cycled there this turn, else the weakest. */
 function slotUnit(g: Game, p: Player): Unit | undefined {
   if (p.board.length < RULES.boardSize) return undefined;
   const last = p.board.find(u => u.uid === p.counters.aiCycle && p.turn[`aiCycled${u.uid}`]);
   // Terapagos stays until the Debuts waiting in the hand are played.
   const waits = (u: Unit) => u.card === 'Terapagos' && g.readyUnits(p).some(x => CARD_FX[x.card]?.debut);
-  if (last && !pieces(g, p).has(last) && !waits(last)) return last;
-  const least = byLeastKept(g, p, p.board);
-  return least.find(u => !waits(u)) ?? least[0];
+  const least = byLeastKept(g, p, p.board), out = least.find(u => !waits(u)) ?? least[0];
+  if (last && !pieces(g, p).has(last) && !waits(last) && (out === last || !mayReplace(g, p, last, out) || unitScore(p, last, g) <= unitScore(p, out, g) + KEEP_CYCLED)) return last;
+  return out;
 }
 /** The Pokémon kept for combat: the field without the cycle slot. */
 function keepers(g: Game, p: Player): Unit[] {
@@ -702,6 +736,7 @@ const sideFuel = (g: Game, p: Player, name: string): boolean =>
 /** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
   if (BALLERS.includes(name) && runs.length && saleGain(p, name) >= GOOD_SALE) return true;
+  if (collecting(g, p).has(name)) return false; // Petilil, on its way to a Lilligant.
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
     if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
@@ -734,6 +769,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
     if (u.card === 'Suicune' && isType(name, 'Water')) v += 2 * (1 + Math.floor((p.counters.used ?? 0) / 3)) * m;
     if (u.card === 'Tapu Bulu' && isType(name, 'Grass')) v += Math.max(0, ...p.shop.map(s => (s ? card(s.card).atk + card(s.card).hp + s.atk + s.hp : 0))) / 3 * m;
     if (u.card === 'Bellibolt') v += 3 * m;
+    if (u.card === 'Indeedee' && isType(name, 'Grass')) v += 6 * m;
     // Each card of Badge 3 or lower played gives every Electric Pokémon +4/+4.
     if (u.card === 'Ampharos' && card(name).badge <= 3) v += 8 * of('Electric') * m;
     // Larvesta Incinerates after each Fire Pokémon played, and Charmander gains +2/+2.
@@ -871,6 +907,9 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   // Used on Oricorio, it buffs the Mart too: +1/+2, three quarters of a Honey, each time.
   const dance = fx.target && !LOSES_TARGET.includes(name) ? dancer(p, u => fx.target!(g.ctx(p, u, 1), u)) : undefined;
   const danced = dance ? 0.75 * (3 + g.turn / 2) * (dance.shiny ? 2 : 1) * times : 0;
+  const grows = growsMart(g, p) && g.turn <= GROW_UNTIL;
+  // Lilligant: every Mart item grows the Grass Pokémon in the Mart by +3/+3 for good.
+  const lily = grows ? 4 * p.board.filter(u => u.card === 'Lilligant').reduce((k, u) => k + (u.shiny ? 2 : 1), 0) : 0;
   const map: Record<string, number> = {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
     'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,
@@ -878,8 +917,8 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
     'Relic Coin': 4, 'Escape Rope': 6, 'Clever Feather': 6, 'Health Feather': Math.min(4, n) * 2, 'Muscle Feather': Math.min(4, n) * 2,
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
-    'Miracle Seed': 4, 'Big Root': 7, 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
-    Pokéblock: 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
+    'Miracle Seed': grows ? 11 : 4, 'Big Root': Math.max(7, Math.min(30, STAT_WORTH * martMost(p) / 2)), 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': grows ? 12 : 4,
+    Pokéblock: grows ? 11 : 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
     'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10 + (keepersFull(p) || onBucks(g, p) ? Math.min(20, saleGain(p, BALLERS[0])) : 0), 'Spell Tag': of('Dark') ? 8 : 4,
     Metronome: 7, 'Dire Hit': 12,
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
@@ -904,12 +943,14 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
-  return base + power + liked + danced + helped + solar + electric + buffs + evoked + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
+  return base + power + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
 /** Items that give back at least their price at once: always bought and used, as they count as ₽ spent, ₽ gained and an item (user, 2026-12-22). */
 const PAYS_BACK: Record<string, number> = { Pearl: 1, 'Pretty Feather': 2, 'Odd Keystone': 2 };
+/** Items that work on the Mart Pokémon of their target's type. */
+const MART_BY_TYPE = ['Pokéblock', 'Nature Power', 'Poké Flute'];
 /** Items that give their target Taunt. */
 const GIVES_TAUNT = ['Poké Doll', 'Assault Vest'];
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
@@ -1065,7 +1106,9 @@ function playHand(g: Game, p: Player): boolean {
     // Garchomp has to attack first: no Taunt for it while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
     const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
-    const fits = (u: Unit) => !!fx.target?.(c, u) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
+    // The type of its target decides what these grow in the Mart.
+    const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
+    const fits = (u: Unit) => !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
     const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
@@ -1562,6 +1605,7 @@ export function aiTurn(g: Game, p: Player) {
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
     const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
+    const lily = p.board.some(u => u.card === 'Lilligant'); // Each item grows the Mart, so items are fuel too.
     const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
@@ -1574,8 +1618,9 @@ export function aiTurn(g: Game, p: Player) {
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
     const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
-    const pick = affordable.find(o => o === aim || (((huntNow && (o.kind === 'item' || boardFull)) || (digNow && (o.kind === 'item' || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    const pick = affordable.find(o => o === aim || (((huntNow && (o.kind === 'item' || boardFull)) || (digNow && ((o.kind === 'item' && !lily) || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
+    if (prisonBuy(g, p)) continue;
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
       const prison = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);
       if (prison && g.activate(p.id, prison.uid).ok) continue;

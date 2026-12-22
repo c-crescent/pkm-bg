@@ -67,6 +67,10 @@ export const BALLERS = [...DEERLING, 'Sawsbuck'];
 export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', 'Dragonair'];
 
 /** Pokémon that hand you Mart items when played or sold. */
+/** They grow the Grass Pokémon in the Mart for the rest of the game: with every Grass Pokémon played, or every item used. */
+export const GROWERS = ['Indeedee', 'Lilligant'];
+/** They take a Mart Pokémon's stats, turn after turn. */
+export const TAKERS = ['Tapu Bulu', 'Tropius'];
 const ITEM_GIVERS = ['Shellder', 'Snorlax', 'Tauros', 'Yamper', 'Morpeko', 'Pikachu', 'Dracovish', 'Bombirdier'];
 /** Water Pokémon whose TM comes when they are played, and counts as an item used. */
 const WATER_TMS = ['Froakie', 'Totodile', 'Quaxly', 'Frogadier', 'Croconaw', 'Psyduck', 'Alomomola', 'Delibird', 'Golduck'];
@@ -128,9 +132,9 @@ export const BUILDS: Build[] = [
   { id: 'surge', type: 'Grass', style: 'cycle', engine: ['Venusaur'], fuel: { types: ['Grass'] },
     core: [['Venusaur']], many: ['Venusaur'], best: ['Venusaur'], triple: ['Venusaur'], needs: { type: 'Grass', n: 4 }, digs: true,
     helpers: ['Tapu Bulu', 'Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Terapagos', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
-  { id: 'shopbuff', type: 'Grass', style: 'cycle', engine: ['Tapu Bulu', 'Lilligant'], fuel: { types: ['Grass'], cards: ITEM_GIVERS },
-    core: [['Tapu Bulu'], ['Lilligant']],
-    helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Indeedee', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
+  { id: 'shopbuff', type: 'Grass', style: 'cycle', engine: ['Tapu Bulu', ...GROWERS], fuel: { types: ['Grass'], cards: ITEM_GIVERS },
+    core: [GROWERS, TAKERS, GROWERS], distinct: true, commit: 2, triple: ['Lilligant'], digs: true,
+    helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
       'Nature Power', 'Big Root', 'Scovillain', 'Poké Flute', 'Petilil', 'Poké Radar', ...CHEAP_ITEMS] },
   // ── Fighting ── (each Toxicroak combo counts on its own)
   { id: 'gems-okidogi', type: 'Fighting', style: 'cycle', engine: ['Toxicroak', 'Okidogi'], fuel: { cards: GEM_FUEL },
