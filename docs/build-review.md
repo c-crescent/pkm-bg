@@ -27,7 +27,7 @@
 
 ### Grass
 - [x] `bucks` (2026-12-22): starts by turn 6 on cheap Stalwart Pokémon in a Grass lobby, and sells every Deerling and Sawsbuck. Their sales now count in every build (`ai-plan.md`).
-- [ ] `surge`: Venusaur was often the missing piece.
+- [x] `surge` (2026-12-22): Venusaur with 4 other Grass Pokémon, then a second one. Collects Ivysaur for the triple and rerolls for Grass before items (`ai-plan.md`).
 - [ ] `shopbuff`: rarely finished.
 
 ### Fighting

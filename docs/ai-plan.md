@@ -91,9 +91,9 @@ Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turn
 - **Helpers:** Ivysaur (+4/+4 per Grass sold), but never level for it. Weather Ball (both Deerling for ₽4), Dragon Fang and Metal Coat (Stalwart), Poké Flute or Friend Ball. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Lusamine's skill.
 
 **Surge**
-- **Core:** Venusaur (Bulbasaur line), alone.
+- **Core:** Venusaur (Bulbasaur line), alone, and then a second one. It is finished with 4 other Grass Pokémon, since Venusaur buffs nothing else (user, 2026-12-22).
 - **How it plays:** every Grass Pokémon played gives your Grass Pokémon +2/+3, so the AI plays as many Grass Pokémon as it can afford.
-- **Helpers:** cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Terapagos (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
+- **Helpers:** Tapu Bulu (grows with every 3 Grass played); cheap or free Grass plays: Celebi (sell it to Discover a Grass Pokémon with its stats), Comfey and Ferrothorn (a random Grass Pokémon), Sunflora (a Sunkern), Weather Ball (two Deerling). Terapagos (Comfey twice). Ivysaur, Bulbasaur, Ogerpon (triples with any Grass Pokémon). Off-type: Erika's and Gardenia's skills.
 
 **Shop buff**
 - **Core:** Tapu Bulu, Lilligant (Petilil line).
@@ -689,6 +689,19 @@ Against the bots of `main` before it: level. 82 to 80 wins with Water always in 
 Same 30 games after: 16 bots played it from turn 3 to 6, with an average place of 2.81. Their field was ahead of the average bot's up to turn 10 and behind on turns 11 to 15, which fits a build that is strong early. Of the 16, 11 ended on another build.
 
 Against the bots of `main` before it: 80 to 82 wins with Grass always in (162 games, seeds 15101–15181; place 4.42 to 4.58), and 99 to 99 in ordinary lobbies (198 games, seeds 15301–15399; place 4.48 to 4.52). 51 bots played it, with an average place of 3.57; 3 of the old ones did.
+
+### Build review: `surge` (2026-12-22)
+
+30 all-new games (seeds 16001–16030, Grass always in): 26 of 240 bots finished it, with an average place of 2.77. Another 32 leaned to it and never found Venusaur; none of them saw one in a Mart, and 8 held 2 or more Ivysaur. 21 of the 26 got it by a triple or an effect, not from the Mart.
+
+- **`triple`:** Ivysaur is bought like a core piece from its first copy on, and Ogerpon as the third copy. The AI hunts for it only with 2 in hand: hunting from the first one left weak fields.
+- **`digs`:** with Venusaur on the field, it rerolls for Grass before ordinary items.
+- **A second Venusaur** goes in whatever its stats (`best`, `many`). One bot had sold two in a turn.
+- **`needs`:** 4 other Grass Pokémon. **Tapu Bulu** is a helper.
+
+Same 30 games before and after: Venusaur came on turn 11.4 and 10.4. In the turns the build led with it on the field, the bot bought 1.5 and 2.2 Grass Pokémon and 2.7 and 1.1 items, and two Venusaur stood on 2 of 48 turns and 11 of 84. A field with Venusaur was 1.00–1.17 times the average bot's on turns 12 to 16 before, and 1.15–1.26 times after. On turns 9 to 11 it was less far ahead than before (1.16–1.19 times, from 1.31–1.48), and on turns 10 and 11 bots still without Venusaur fell behind (about 0.9 times).
+
+Against the bots of `main` before it: 75 to 87 wins with Grass always in (162 games, seeds 16101–16181; place 4.57 to 4.43), and 96 to 102 in ordinary lobbies (198 games, seeds 16301–16399). In the Grass games, half of that gap (63 to 69 wins) is between bots that never leaned to it. Those that did placed 4.47 (133 bots) and 4.25 (144).
 
 ## Open
 

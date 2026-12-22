@@ -308,7 +308,10 @@ function bestHelper(g: Game, p: Player, name: string, owned: Unit[]): boolean {
 function collecting(g: Game, p: Player): Set<string> {
   const top = pieceBuild(g, p), owned = ownedUnits(g, p);
   if (!top?.build.triple || (!p.rival && p.hp + p.armor <= DESPERATE)) return new Set();
-  return new Set(openSlots(top.build, owned).flatMap(slot => tripling(top.build, slot, owned)).filter(n => supported(g, p, n)));
+  const pre = openSlots(top.build, owned).flatMap(slot => tripling(top.build, slot, owned));
+  // Ogerpon is the third copy of any Grass Pokémon.
+  if (pre.some(n => isType(n, 'Grass') && owned.filter(u => u.card === n && !u.shiny).length === 2)) pre.push('Ogerpon');
+  return new Set(pre.filter(n => supported(g, p, n)));
 }
 
 /** How much a Pokémon card is worth to this player right now. */
@@ -1318,7 +1321,10 @@ function hunting(g: Game, p: Player): boolean {
   const missing = openSlots(toCommit(top.build), owned);
   if (!missing.length || missing.length > 2) return false;
   const finds = new Set(missing.flat().flatMap(n => { const pre = card(n).from; return pre && owned.filter(u => u.card === pre && !u.shiny).length === 2 ? [n, pre] : [n]; }));
-  for (const slot of missing) for (const pre of tripling(top.build, slot, owned)) if (supported(g, p, pre)) finds.add(pre);
+  for (const slot of missing) for (const pre of tripling(top.build, slot, owned)) {
+    // One Ivysaur is two finds away from Venusaur: it is bought when it turns up, but the ₽ goes to the field until there are two.
+    if (supported(g, p, pre) && (top.build.id !== 'surge' || owned.filter(u => u.card === pre && !u.shiny).length >= 2)) finds.add(pre);
+  }
   let pool = 0, hits = 0;
   for (const [n, k] of Object.entries(g.pool)) if (card(n).badge <= p.badge) { pool += k; if (finds.has(n)) hits += k; }
   return pool > 0 && 1 - (1 - hits / pool) ** g.shopSize(p) >= HUNT_CHANCE;

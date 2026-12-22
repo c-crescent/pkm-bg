@@ -694,6 +694,28 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(at().done).toBe(true);
   });
 
+  describe('Venusaur', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', OLD_FIVE); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'surge')!; };
+    const turn = (field: string[], shop: string, atk: number, big = 40) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 9; p.badge = 4; p.badgeCost = 99; p.gold = 3; p.hand = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = big; }
+      p.shop = [{ card: shop, atk, hp: atk, frozen: false, id: 900 }];
+      aiTurn(g, p);
+      return p.board.map(u => u.card);
+    };
+    it('runs with 4 other Grass Pokémon', () => {
+      expect(at('Venusaur', 'Petilil', 'Comfey', 'Maractus').done).toBe(false);
+      expect(at('Venusaur', 'Petilil', 'Comfey', 'Maractus', 'Kartana').done).toBe(true);
+    });
+    it('buys the third Ivysaur, or Ogerpon in its place', () => {
+      for (const n of ['Ivysaur', 'Ogerpon']) expect(turn(['Ivysaur', 'Ivysaur', 'Machamp', 'Kyogre', 'Ho-Oh', 'Maractus', 'Petilil'], n, 0), n).toContain('Venusaur');
+    });
+    it('keeps a second Venusaur, however small', () => {
+      const field = turn(['Venusaur', 'Petilil', 'Comfey', 'Maractus', 'Kartana', 'Machamp', 'Kyogre'], 'Venusaur', 0);
+      expect(field.filter(n => n === 'Venusaur')).toHaveLength(2);
+    });
+  });
   describe('Bucks', () => {
     const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
     const D = 'Deerling (Summer Form)';
@@ -930,7 +952,8 @@ describe('AI cycle slot (docs/ai-plan.md, Pass 3)', () => {
       const { g, p } = newGame(1, 'Gloria');
       p.badge = 6; p.gold = 6; p.itemShop = []; p.hand = [];
       put(g, p, first);
-      for (let i = 0; i < 6; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
+      for (const n of ['Petilil', 'Zarude', 'Ferrothorn', 'Tropius', 'Lilligant', 'Regigigas']) put(g, p, n); // Venusaur's build runs with 4 other Grass Pokémon.
+      for (let i = 1; i < 7; i++) { const u = p.board[i]; u.shiny = true; u.atk = u.hp = 60 + i; }
       p.shop = ['Capsakid', 'Bulbasaur'].map((n, i) => ({ card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i }));
       aiTurn(g, p);
       return p.log.filter(l => /Played (Capsakid|Bulbasaur)/.test(l)).length;
