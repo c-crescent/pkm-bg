@@ -9,6 +9,7 @@
 - Nemona's Copycat can offer a Badge 7 Pokémon. Rare Candy and Serena's upgrade can't target one.
 
 ### Changed
+- Mart items come from a pool the whole lobby shares, as Battlegrounds' Tavern spells do: 5/7/9/11/9/7 copies of each Badge 1–6 item. A copy is back as soon as the item leaves the Mart, so buying never uses it up. Badge 4 and 5 items show up more often, Badge 1 items less.
 - Tapu Bulu, Spectrier, Tapu Koko and Slither Wing replace Shaymin, Pecharunt, Zeraora and Genesect in the Mart. They are the same cards, at the same badge; the four moved up to Badge 7.
 - Muddy Water and Jungle Healing are no longer explained as keywords: their item cards show instead.
 - Briar's Educated Guess choices show her skill portrait instead of her name.

@@ -84,6 +84,8 @@ export const RULES = {
   shopSlots: [3, 4, 4, 5, 5, 6],
   itemSlots: [1, 1, 1, 1, 2, 2],
   copies: [18, 15, 13, 11, 9, 6],
+  /** Copies of each Mart item, by its badge: Battlegrounds' Tavern spell counts. */
+  itemCopies: [5, 7, 9, 11, 9, 7],
   budget: [6, 8, 10, 12, 15, 18],
   /** The most damage one combat can deal to a player. No limit once only the top 4 are left. */
   damageCap: (turn: number, playersLeft: number) => (playersLeft <= 4 ? Infinity : turn < 4 ? 5 : turn < 8 ? 10 : 15),
