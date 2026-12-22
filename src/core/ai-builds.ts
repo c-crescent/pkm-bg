@@ -175,8 +175,11 @@ export const BUILDS: Build[] = [
     core: [['Absol'], ['Honchkrow']],
     helpers: ['Ninjask', 'Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto'] },
   { id: 'eternal', type: 'Dark', style: 'reroll',
-    core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
-    helpers: ['Ninjask', 'Ditto', 'Haunter', 'Doublade', 'Spectrier'] },
+    // Every Rattata has all the growth, so the one Hoopa summons is as big as the rest; Aegislash seldom gets to summon its own (docs/ai-plan.md).
+    core: [['Alolan Rattata'], ['Hoopa']], many: ['Alolan Rattata', 'Hoopa'], best: ['Hoopa'],
+    // One Rattata is in many a field: two (or a Shiny one) make it the build.
+    gate: owned => owned.filter(u => u.card === 'Alolan Rattata').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) + owned.filter(u => u.card === 'Hoopa').length >= 2,
+    helpers: ['Ninjask', 'Ditto', 'Haunter', 'Aegislash', 'Doublade', 'Spectrier'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
   { id: 'feathers', type: 'Flying', style: 'cycle', engine: FLYING_ENGINE, fuel: { any: true, seeks: true },
     core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3, rush: 5,

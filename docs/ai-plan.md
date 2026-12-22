@@ -134,7 +134,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **Helpers:** Yveltal (strong: its Charge gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
 
 **Eternal**
-- **Core:** Alolan Rattata (many), Hoopa, Aegislash (Honedge line).
+- **Core:** Alolan Rattata (many) and Hoopa (user, 2026-12-22; before that Aegislash too, now a helper).
 - **How it plays:** each Alolan Rattata knocked out gives every Rattata +4/+2 for the rest of the game, wherever it is, so the AI plays many Rattata and summons more.
 - **Helpers:** Ditto (Hoopa's Aftermath twice). Rattata are knocked out in combat, not outside it: none has Sturdy, so a knock-out outside combat would lose it. Sturdy on Hoopa: Haunter, Karen's skill. Doublade and Spectrier when the field is full.
 
@@ -807,6 +807,24 @@ Against the bots of `main` from the same turn-11 field with Dark and Bug in (30 
   - Looking for a second Honchkrow: 26 to 34, and 31 to 29 on top of what was built.
 
 Against the bots of `main` from that field: 68 to 52 wins, place 4.31 to 4.69 (60 games, seeds 22601–22630 and 22901–22930). In whole games it is even: 78 to 84 with Dark always in (162 games, seeds 22701–22781), 101 to 97 in ordinary lobbies (198 games, seeds 22801–22899). In the review games 11 bots finished it, at place 1.82.
+
+### Build review: `eternal` (2026-12-22)
+
+30 all-new games (seeds 23001–23030, Dark always in): 4 of 240 bots finished it, at place 2.75, though 75 had an Alolan Rattata out.
+
+Trial fights, 3 Rattata after 6 knock-outs and other bodies at +8, against bodies at +20: with Aegislash 3.4 Rattata knocked out and 0% wins, with Hoopa 4.9 and 7%, with both 5.4 and 24%, with Haunter as well 5.6 and 46%, with 2 Hoopa 6.0 and 70%, with both and Sturdy on all 3 Rattata 7.0 and 84%.
+
+Each change on its own, from the same turn-8 field with 2 Rattata (30 games each, seeds 23101–23130):
+
+| Change | Against | Place | Wins |
+|---|---|---|---|
+| Core Rattata and Hoopa, from 2 Rattata on (`gate`) | `main` | 4.19 to 4.81 | 35 to 25 |
+| Hoopa and Aegislash valued by the Rattata they summon (`rattataValue`) | `main` | 4.41 to 4.59 | 33 to 27 |
+| A second Hoopa (`best`) | the new core | 4.44 to 4.56 | 33 to 27 |
+| Karen's Sturdy and Aqua Ring on the biggest Rattata, Haunter +6 | the new core | 4.49 to 4.51 | 36 to 24 |
+| Levelling to Badge 5 for Hoopa (`rush`), dropped | the new core | 4.56 to 4.44 | 28 to 32 |
+
+The first four together against `main`: 4.42 to 4.58 and 32 to 28 wins from that field (seeds 23201–23230); 79 finished it, against 23. In whole games 91 to 71 wins with Dark always in (162 games, seeds 23301–23381; place 4.50 each) and 98 to 100 in ordinary lobbies (198 games, seeds 23401–23499).
 
 ## Open
 

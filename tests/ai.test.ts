@@ -657,12 +657,12 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('commits once every core card is owned, and values the missing core card most while leaning', () => {
     const { g, p } = newGame(1);
-    put(g, p, 'Alolan Rattata'); put(g, p, 'Hoopa');
+    put(g, p, 'Alolan Rattata'); put(g, p, 'Alolan Rattata');
     expect(planOf(g, p)?.build.id).toBe('eternal');
     expect(planOf(g, p)?.done).toBe(false);
     const ref = newGame(1);
-    expect(cardScore(g, p, 'Aegislash')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Aegislash') + 8); // Which counts it as a first piece.
-    put(g, p, 'Aegislash');
+    expect(cardScore(g, p, 'Hoopa')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Hoopa') + 8);
+    put(g, p, 'Hoopa');
     expect(planOf(g, p)?.done).toBe(true);
   });
 
@@ -963,6 +963,32 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(run('Spinda')).toEqual({ atk: 33, absol: true });
       expect(run('Spinda', 90)).toEqual({ atk: 24, absol: true });
       expect(run('Spiritomb')).toEqual({ atk: 24, absol: true });
+    });
+  });
+  describe('Eternal', () => {
+    const R = 'Alolan Rattata';
+    const field = (names: string[], grown: [number, number] = [40, 20]) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = []; p.cardBuff = { [R]: grown };
+      for (const n of names) put(g, p, n);
+      return { g, p };
+    };
+    it('starts with two Rattata, and is finished with Hoopa', () => {
+      const { g } = field([]);
+      const at = (...n: string[]) => buildStates(n.map(x => g.newUnit(x))).find(s => s.build.id === 'eternal');
+      expect(at(R)).toBeUndefined();
+      expect(at(R, R)).toMatchObject({ done: false, progress: 0.5 });
+      expect(at(R, 'Hoopa')!.done).toBe(true);
+    });
+    it('values Hoopa by the Rattata it summons', () => {
+      const at = (grown: [number, number]) => { const { g, p } = field([R, 'Honedge'], grown); return cardScore(g, p, 'Hoopa'); };
+      expect(at([40, 20]) - at([0, 0])).toBeCloseTo(18);
+    });
+    it("puts Karen's Sturdy on the biggest Rattata", () => {
+      const { g, p } = field(['Machamp', R, R, 'Hoopa']);
+      const big = p.board[2]; big.atk += 9; p.skill = 'Karen';
+      aiTurn(g, p);
+      expect([...big.kw, ...big.temp.kw]).toContain('revive');
     });
   });
   describe('Bucks', () => {

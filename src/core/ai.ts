@@ -196,6 +196,7 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
   // Dark Pokémon have the Atk to beat anything and no HP: each body it brings to a fight is one more hit, worth more as their Atk grows.
   if (lean && b.id === 'attack') v += (DARK_BODIES[name] ?? 0) * Math.min(5, 1 + p.darkBuff[0] / 6);
+  if (lean && b.id === 'eternal' && name === 'Haunter') v += 6; // Sturdy for another Dark Pokémon.
   // Overflow keeps all 7 slots full, so Spectrier's summons overflow: any card that fills a slot is worth more.
   if (lean && b.id === 'overflow' && !onField && p.board.length + g.readyUnits(p).length < RULES.boardSize) v += 4;
   return v;
@@ -419,7 +420,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -516,7 +517,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1118,6 +1119,16 @@ function summoner(p: Player): Unit | undefined {
   if (!p.board.some(u => u.card === 'Spectrier')) return undefined;
   return p.board.filter(u => SUMMONERS.includes(u.card)).sort((a, b) => summonsOf(b) - summonsOf(a) || (isType(b.card, 'Dark') ? 1 : 0) - (isType(a.card, 'Dark') ? 1 : 0))[0];
 }
+/** Hoopa and Aegislash summon an Alolan Rattata, which has all that its line has grown this game. */
+function rattataValue(p: Player, name: string): number {
+  const grown = p.cardBuff['Alolan Rattata'];
+  return !grown || (name !== 'Hoopa' && name !== 'Aegislash') ? 0 : Math.min(40, (name === 'Hoopa' ? 0.3 : 0.15) * (grown[0] + grown[1]));
+}
+/** The biggest Alolan Rattata without Sturdy, while its build is on: coming back, it is knocked out twice. */
+function sturdyRattata(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined {
+  const top = planOf(g, p);
+  return top?.build.id === 'eternal' && (top.done || top.progress >= 0.5) ? p.board.filter(u => u.card === 'Alolan Rattata' && !sturdy(u) && ok(u)).sort((a, b) => b.atk + b.hp - a.atk - a.hp)[0] : undefined;
+}
 /** What the summons of this field that find no room are worth to it each fight, for a Spectrier. */
 function overflowValue(p: Player, name: string): number {
   if (name !== 'Spectrier') return 0;
@@ -1215,6 +1226,8 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   // Sturdy for the Pokémon Spectrier's field is built on; no Taunt for it before that.
   const first = summoner(p);
   if (first && gives === 'revive' && !sturdy(first)) return first;
+  const rattata = gives === 'revive' ? sturdyRattata(g, p) : undefined;
+  if (rattata) return rattata;
   if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => u !== first || sturdy(u) || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
 }
@@ -1402,6 +1415,8 @@ function briarBet(g: Game, p: Player): boolean {
 function karenTarget(g: Game, p: Player): Unit | undefined {
   const ok = p.board.filter(u => g.canTarget(p, u)), first = summoner(p);
   if (first && ok.includes(first)) return first;
+  const rattata = sturdyRattata(g, p, u => ok.includes(u));
+  if (rattata) return rattata;
   return ok.filter(u => unitKeywords(u).includes('taunt')).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0] ?? ok[0];
 }
 

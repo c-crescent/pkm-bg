@@ -38,7 +38,7 @@
 ### Dark
 - [x] `overflow` (2026-12-22): Spectrier, Ninjask with a summoner to its right (best Houndoom), then Ditto. Needs Dark and Bug. Left out for now: Spinda and Kricketune in the shop (`ai-plan.md`).
 - [x] `attack` (2026-12-22): Dark Pokémon are valued by the bodies they bring; Spiritomb and Spinda are cycled for Atk. The core stays Absol and Honchkrow (`ai-plan.md`).
-- [ ] `eternal`
+- [x] `eternal` (2026-12-22): Alolan Rattata and Hoopa, from 2 Rattata on; Aegislash is a helper (`ai-plan.md`).
 
 ### Flying
 - [x] `feathers`: done (2026-12-22, results in `ai-plan.md`). Ninjask left out for Bombirdier: a slot for one random Feather an attack.
