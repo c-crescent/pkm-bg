@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { BUILDS, DEERLING, ECON_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, BUILDS, DEERLING, ECON_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -120,6 +120,9 @@ function firstPiece(g: Game, p: Player, name: string): number {
 /** The build the AI has committed to (all core cards), or leans toward (the best outlook). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
+/** Whether a card is a helper of this build now: some need another card on the field. */
+const helps = (p: Player, b: Build, name: string): boolean => b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
+const inCore = (b: Build, name: string): boolean => b.core.some(s => s.includes(name));
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
   const st = states(g, p);
@@ -140,7 +143,9 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   }
   const b = top.build;
   const lean = top.done || top.progress >= 0.5;
-  if (b.helpers.includes(name)) v += top.done ? 6 : lean ? 3 : 1;
+  if (helps(p, b, name)) v += top.done ? 6 : lean ? 3 : 1;
+  // What the core pays off on (Salamence's Dragons), most while there are too few.
+  if (lean && b.needs && isType(name, b.needs.type) && !inCore(b, name)) v += followers(b, p.board).length < b.needs.n + (onField ? 1 : 0) ? 8 : 2;
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
   // The econ engine pays for any build; a second piece makes it one (user).
   if (b.type !== 'Flying' && ECON_ENGINE.includes(name)) v += owned.some(u => u.card !== name && ECON_ENGINE.includes(u.card)) ? 5 : 3;
@@ -213,7 +218,14 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
     const wanted = openSlots(top.build, p.board).length > 0 || top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
     if (wanted || collecting(g, p).has(u.card)) return 2;
   }
-  return top.build.helpers.includes(u.card) && !spent(p, u.card) ? 1 : 0;
+  // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
+  const { needs } = top.build;
+  if (needs && isType(u.card, needs.type)) {
+    const field = followers(top.build, p.board).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, needs.n);
+    if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
+    if (field.length >= needs.n) return 0;
+  }
+  return helps(p, top.build, u.card) && !spent(p, u.card) ? 1 : 0;
 }
 /** The order Pokémon are given up in: those outside the build first, then its helpers, then its core; the weakest first within each. */
 function byLeastKept(g: Game, p: Player, units: Unit[]): Unit[] {
@@ -760,7 +772,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   };
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
   const top = planOf(g, p);
-  const helps = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
+  const helped = top?.build.helpers.includes(name) ? (top.done ? 6 : top.progress >= 0.5 ? 3 : 1) : 0;
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
   const electric = fx.target ? flaaffyWorth(g, p) : 0;
@@ -770,7 +782,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
-  return base + power + liked + danced + helps + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
+  return base + power + liked + danced + helped + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
 }
 /** Items that give back at least their price at once: always bought and used, as they count as ₽ spent, ₽ gained and an item (user, 2026-12-22). */
 const PAYS_BACK: Record<string, number> = { Pearl: 1, 'Pretty Feather': 2, 'Odd Keystone': 2 };
@@ -1383,6 +1395,8 @@ export function aiTurn(g: Game, p: Player) {
     const worst = least ? unitScore(p, least, g) : -Infinity;
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
+    // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
+    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && running(g, p).some(b => b.digs);
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
@@ -1393,7 +1407,7 @@ export function aiTurn(g: Game, p: Player) {
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
     const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
-    const pick = affordable.find(o => o === aim || (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    const pick = affordable.find(o => o === aim || (((huntNow && (o.kind === 'item' || boardFull)) || (digNow && o.kind === 'item')) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
       const prison = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);

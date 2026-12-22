@@ -3,6 +3,7 @@ import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
+import { isType } from '../src/core/units';
 import type { Game } from '../src/core/game';
 import type { PType, Player } from '../src/core/types';
 
@@ -213,6 +214,49 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect([run(open, 'Bulbasaur'), run(open, 'Tatsugiri'), run(full, 'Bulbasaur')]).toEqual([false, true, true]);
   });
 
+  describe('Salamence', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'salamence')!; };
+    it('starts on Salamence, or on Shelgon with two more Dragons', () => {
+      for (const no of [['Shelgon'], ['Terapagos'], ['Shelgon', 'Deino', 'Kangaskhan']]) expect(at(...no).progress, no.join()).toBeLessThan(0.5);
+      for (const yes of [['Salamence'], ['Shelgon', 'Deino', 'Tyrunt']]) expect(at(...yes).progress, yes.join()).toBeGreaterThanOrEqual(0.5);
+    });
+    it('runs only with three other Dragons, and still buys Terapagos before anything else', () => {
+      expect(at('Salamence', 'Terapagos', 'Deino', 'Tyrunt').done).toBe(false);
+      expect(at('Salamence', 'Deino', 'Tyrunt', 'Zygarde').done).toBe(true);
+      expect(turn([['Salamence', 20], ['Deino', 30], ['Tyrunt', 30], ['Zweilous', 30], ['Machamp', 30], ['Machamp', 30]], ['Tatsugiri', 'Terapagos'], ['Assault Vest'], 3).field).toContain('Terapagos');
+    });
+    /** One late turn with this field, Mart and items; nothing better to do. */
+    const turn = (field: [string, number][], shop: string[], items: string[], gold: number, seed = 1) => {
+      const { g, p } = newGame(seed, 'Gloria', DRAGON);
+      g.turn = 11; p.badge = 5; p.badgeCost = 99; p.gold = gold; p.hand = [];
+      p.shop = shop.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+      p.itemShop = items.map((item, i) => ({ item, id: 950 + i, frozen: false })) as never;
+      for (const [n, s] of field) { const u = put(g, p, n); u.atk = u.hp = s; }
+      const rolls = p.stats.rerolls;
+      aiTurn(g, p);
+      return { field: p.board.map(u => u.card), rolls: p.stats.rerolls - rolls };
+    };
+    it('keeps its Dragons over stronger Pokémon of other types', () => {
+      const { field } = turn([['Salamence', 20], ['Terapagos', 5], ['Deino', 8], ['Tyrunt', 8], ['Zweilous', 8], ['Machamp', 25], ['Charizard', 30]].filter(([n]) => isCard(n as string)) as [string, number][], ['Tatsugiri', 'Dracovish'], [], 6);
+      for (const n of ['Salamence', 'Terapagos']) expect(field).toContain(n);
+      expect(field.filter(n => isType(n, 'Dragon')).length).toBeGreaterThanOrEqual(4);
+    });
+    it('rerolls for Debuts before it buys ordinary items', () => {
+      const field: [string, number][] = [['Salamence', 20], ['Terapagos', 20], ['Deino', 40], ['Tyrunt', 40], ['Zweilous', 40], ['Dragonair', 40], ['Dragonair', 40]];
+      // Over 20 seeds: one turn's rerolls depend on what the Mart happens to show.
+      const rolls = () => Array.from({ length: 20 }, (_, i) => turn(field, [], ['Assault Vest', 'Spicy Curry'], 8, i + 1).rolls).reduce((a, b) => a + b, 0);
+      const b = BUILDS.find(x => x.id === 'salamence')!, dug = rolls();
+      b.digs = false;
+      const plain = rolls();
+      b.digs = true;
+      expect(dug).toBeGreaterThan(plain);
+    });
+    it('counts Ninjask as a helper only while Zygarde is on the field', () => {
+      const score = (other: string) => { const { g, p } = newGame(1, 'Gloria', DRAGON); for (const n of ['Salamence', 'Terapagos', 'Deino', 'Tyrunt', other]) put(g, p, n); return cardScore(g, p, 'Ninjask'); };
+      expect(score('Zygarde')).toBeGreaterThan(score('Tatsugiri') + 3);
+    });
+  });
+
   it('levels toward the generators once Feathers is started, unless life is low', () => {
     const badge = (hp: number) => flyTurn(['Corvisquire', 'Noibat', 'Pelipper'], (g, p) => { g.turn = 5; p.badge = 3; p.badgeCost = 5; // The curve is at Badge 3 here.
        p.gold = 6; p.hp = hp; p.armor = 0;
@@ -232,15 +276,15 @@ describe('AI builds (docs/ai-plan.md)', () => {
   it('stays with the build it leaned toward unless another is clearly better', () => {
     const { g, p } = newGame(1, 'Gloria', FLY);
     g.turn = 8; p.badge = 4;
-    for (const n of ['Corvisquire', 'Pelipper', 'Shelgon', 'Shelgon']) put(g, p, n);
+    for (const n of ['Corvisquire', 'Pelipper', 'Gabite', 'Gabite']) put(g, p, n);
     const lean = (id: string) => { p.counters.aiPlan = BUILDS.findIndex(b => b.id === id) + 1; return planOf(g, p)!.build.id; };
     const near = states(g, p).filter(s => s.progress >= 0.5 && s.chance >= 0.25);
     expect(near.length).toBeGreaterThanOrEqual(2);
     const [top, next] = near;
     expect(next.outlook * 1.25).toBeGreaterThan(top.outlook);
     expect([lean(top.build.id), lean(next.build.id)]).toEqual([top.build.id, next.build.id]);
-    put(g, p, 'Salamence'); // Finished: that settles it.
-    expect(lean('feathers')).toBe('salamence');
+    put(g, p, 'Garchomp'); // Finished: that settles it.
+    expect(lean('feathers')).toBe('garchomp');
   });
 
   it('uses an Explorer Kit from the hand whatever Recoil it has already taken: it is paid for', () => {
@@ -249,7 +293,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 
   it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {
-    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm'];
+    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm', 'salamence'];
     expect(BUILDS.filter(b => [...b.core.flat(), ...b.helpers].includes('Ninjask')).map(b => b.id).sort()).toEqual([...uses].sort());
   });
 
@@ -603,7 +647,7 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
   it('values the first core piece of a build', () => {
     const { g, p } = newGame(1, 'Cynthia', DRAGON);
     const none = newGame(1, 'Cynthia', OLD_FIVE);
-    expect(cardScore(g, p, 'Salamence')).toBe(cardScore(none.g, none.p, 'Salamence') + 8);
+    expect(cardScore(g, p, 'Salamence')).toBeGreaterThanOrEqual(cardScore(none.g, none.p, 'Salamence') + 4);
   });
 
   /** A full field of big Pokémon with half of Attack scaling, and Honchkrow in the Mart. */

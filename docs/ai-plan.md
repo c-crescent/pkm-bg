@@ -228,8 +228,9 @@ Three builds written with the cards (0.6). No balance run yet.
 Three builds written with the cards (0.7). No duel numbers per build yet.
 
 **Debuts** (`salamence`)
-- **Core:** Salamence (each friendly Debut: +3/+3 to your Dragons) and a Debut to feed it or double it: Terapagos, Tatsugiri or Zygarde. It commits at Salamence.
-- **Helpers:** Tatsugiri, Zygarde, Deino, Zweilous, Hydreigon, Terapagos, Dracovish, Drampa, Dragon Fang.
+- **Core:** Salamence (each friendly Debut: +3/+3 to your Dragons) and Terapagos (user, 2026-12-22). It is up and running with Salamence and 3 other Dragons; Terapagos stays the first thing it buys.
+- **Starts** on Salamence, or on Shelgon with 2 more Dragons.
+- **Helpers:** Tatsugiri, Zygarde, Deino, Zweilous, Hydreigon, Dracovish, Drampa, Dragon Fang, and Ninjask only while Zygarde is on the field (each attack gives an Apple Dragon, and all five have Debuts).
 
 **Prankster and items** (`dragonite`)
 - **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +2/+2 more for every Mart item used while it is on the field) and Dragonair or Tyrantrum. It commits at Dragonite.
@@ -584,6 +585,13 @@ With both: 71 to 91 wins with Flying always in the lobby (seeds 8001–8081) and
 - **`feathers`** (`fuel.seeks`): until every core slot is filled, it cycles only what gives something back (a Pokémon, an item, ₽, rerolls or item power) and rerolls with the rest. After that it cycles anything.
 
 With both: 109 to 89 wins in ordinary lobbies (seeds 7001–7099, average place 4.44 against 4.56) and 78 to 84 with Flying always in the lobby (seeds 8001–8081). Bots that lean to `feathers` finish it 35% of the time against 26%. These seeds were used throughout the review, so fresh ones may come out lower. Unfinished ones still place 5.67.
+
+**`salamence`** (user, 2026-12-22; replayed games showed bots running it with 1 or 2 Dragons):
+- **Dragons:** the 3 strongest besides the core are kept like helpers, and missing ones are bought ahead of other types (`needs`).
+- **Debuts:** with Salamence on the field, it rerolls for them before it buys ordinary items (`digs`).
+- Asking for Terapagos before the build counted as running made it nearly vanish (19 of 648 bots ended on it, 164 of the old ones): `garchomp` and `dragonite` count as finished on one card and took over.
+
+Against the bots of `main` before it: 82 to 80 wins with Dragon always in the lobby (162 games, seeds 9101–9181) and 100 to 98 in ordinary lobbies (198 games, seeds 9201–9299). Bots that lean to it place 3.77 against 3.93; with both core cards 1.90 (20 bots) against 2.71 (24).
 
 ## Open
 

@@ -54,6 +54,6 @@
 - [ ] `swarm`: Golisopod is Badge 5, which the bots reach only around turn 8.
 
 ### Dragon
-- [ ] `salamence`: it commits on Salamence alone, then stops looking for the second piece. Is Ninjask worth it for Zygarde? Replayed 2026-12-22 (seeds 9001–9030), fixes proposed to the user, none built: it starts on one Shelgon, counts as done with 1 Dragon on the field, and buys items instead of rerolling for Debuts.
+- [x] `salamence` (2026-12-22): the core is Salamence and Terapagos, it needs 3 other Dragons, it rerolls for Debuts, and Ninjask helps with Zygarde (`ai-plan.md`).
 - [ ] `dragonite`: it commits on Dragonite alone, and often has nothing to cycle.
 - [ ] `garchomp`: it commits on Garchomp alone. Changed from cycle to reroll on 2026-12-22.

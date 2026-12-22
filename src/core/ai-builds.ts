@@ -6,6 +6,7 @@
 import { card, isCard } from './data';
 import { CARD_FX } from './effects';
 import type { PType, Unit } from './types';
+import { isType } from './units';
 
 /**
  * How a build spends its turns once it runs (docs/ai-plan.md, "Cycling"; user, 2026-12-22). Cycling through slot 7 is the default:
@@ -34,6 +35,12 @@ export interface Build {
   lead?: boolean;
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
+  /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the core. */
+  needs?: { type: PType; n: number };
+  /** With its engine on the field, the AI rerolls for fuel before it buys ordinary items. */
+  digs?: boolean;
+  /** Helpers that help only while another card is on the field (Ninjask triggers Zygarde's Aftermath). */
+  only?: Record<string, string>;
   /** Once it is started, the AI levels to this badge before it buys upgrades, while a core slot is open: that is where the missing pieces are. */
   rush?: number;
   /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
@@ -149,8 +156,9 @@ export const BUILDS: Build[] = [
   // ── Dragon ── (docs/ai-plan.md, Dragon)
   // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
   { id: 'salamence', type: 'Dragon', style: 'cycle', engine: ['Salamence'], fuel: { debuts: true },
-    core: [['Salamence'], ['Terapagos', 'Tatsugiri', 'Zygarde']], commit: 1,
-    helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Terapagos', 'Dracovish', 'Drampa', 'Dragon Fang'] },
+    core: [['Salamence'], ['Terapagos']], commit: 1, needs: { type: 'Dragon', n: 3 }, digs: true,
+    start: owned => owned.some(u => u.card === 'Salamence') || (owned.some(u => u.card === 'Shelgon') && owned.filter(u => isType(u.card, 'Dragon')).length >= 3),
+    helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Dracovish', 'Drampa', 'Dragon Fang', 'Ninjask'], only: { Ninjask: 'Zygarde' } },
   // Prankster: Dragonite grows with every item used; Dragonair beside the Dragons keeps what they gain in combat.
   { id: 'dragonite', type: 'Dragon', style: 'items', engine: ['Dragonite'], fuel: { cards: ITEM_FUEL },
     core: [['Dragonite'], ['Dragonair', 'Tyrantrum']], commit: 1,
@@ -272,11 +280,18 @@ export const FORCE_CHANCE = 0.25;
 export const tripling = (b: Build, slot: string[], owned: Unit[]): string[] =>
   slot.filter(n => b.triple?.includes(n)).map(n => card(n).from).filter((pre): pre is string => !!pre && owned.some(u => u.card === pre && !u.shiny));
 
+/** The most progress a build has with too few Pokémon for its core to pay off on: half with none of them, up to this with nearly enough. */
+const ALMOST = 0.9;
+/** The Pokémon a build's core pays off on (`needs`), its core cards left out. */
+export const followers = (b: Build, units: Unit[]): Unit[] => (b.needs ? units.filter(u => isType(u.card, b.needs!.type) && !b.core.flat().includes(u.card)) : []);
+
 /** One build's progress with these Pokémon. Without `odds`, its progress stands in for its chance. */
 export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState {
   const fills = slotFills(toCommit(build), owned);
-  const done = fills.every(f => f === 1);
+  const share = build.needs ? Math.min(1, followers(build, owned).length / build.needs.n) : 1, enough = share === 1;
+  const done = enough && fills.every(f => f === 1);
   let progress = fills.reduce((a, b) => a + b, 0) / fills.length;
+  if (!enough) progress = Math.min(LEAN + (ALMOST - LEAN) * share, progress);
   if (build.start && !done) progress = build.start(owned) ? Math.max(LEAN, progress) : Math.min(NO_LEAN, progress);
   return { build, progress, done, ...(odds && !done ? forecast(build, owned, odds) : { chance: progress, outlook: progress }) };
 }
