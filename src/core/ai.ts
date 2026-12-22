@@ -73,6 +73,16 @@ function oddsFor(g: Game, p: Player): (b: Build) => Odds {
   };
 }
 
+/** How much better another build's outlook, or its progress, must be before the AI leaves the one it leaned toward last turn (user, 2026-12-22). */
+const SWITCH_OUTLOOK = 1.25, SWITCH_PROGRESS = 0.2;
+/** Puts last turn's build first again, unless another is done or clearly better. */
+function stay(p: Player, all: BuildState[]) {
+  const i = all.findIndex(s => s.build === BUILDS[(p.counters.aiPlan ?? 0) - 1]), was = all[i], top = all[0];
+  if (i <= 0 || top.done || was.progress < 0.5 || was.chance < FORCE_CHANCE) return;
+  if (top.outlook > SWITCH_OUTLOOK * was.outlook || top.progress >= was.progress + SWITCH_PROGRESS) return;
+  all.unshift(...all.splice(i, 1));
+}
+
 interface Plans { all: BuildState[]; started: BuildState[]; first: Map<string, number> }
 /** A player's plans this turn, by badge and holdings. The game's `rotation` is shared with its forks, so trial turns reuse them. */
 const planCache = new WeakMap<object, Map<number, { turn: number; odds: Map<number, (b: Build) => Odds>; plans: Map<string, Plans> }>>();
@@ -83,12 +93,13 @@ function plans(g: Game, p: Player): Plans {
   let mine = game.get(p.id);
   if (mine?.turn !== g.turn) game.set(p.id, mine = { turn: g.turn, odds: new Map(), plans: new Map() });
   const owned = ownedUnits(g, p);
-  const key = `${p.badge}|${owned.map(u => (u.shiny ? '*' : '') + u.card).sort().join(',')}`;
+  const key = `${p.badge}|${p.counters.aiPlan ?? 0}|${owned.map(u => (u.shiny ? '*' : '') + u.card).sort().join(',')}`;
   let now = mine.plans.get(key);
   if (now) return now;
   let odds = mine.odds.get(p.badge);
   if (!odds) mine.odds.set(p.badge, odds = oddsFor(g, p));
   const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)), odds);
+  stay(p, all);
   now = { all, started: all.filter(s => s.progress > 0), first: new Map() };
   mine.plans.set(key, now);
   return now;
@@ -552,7 +563,11 @@ const KEEP = RULES.boardSize - 1;
 function slotUnit(g: Game, p: Player): Unit | undefined {
   if (p.board.length < RULES.boardSize) return undefined;
   const last = p.board.find(u => u.uid === p.counters.aiCycle && p.turn[`aiCycled${u.uid}`]);
-  return last && !pieces(g, p).has(last) ? last : byLeastKept(g, p, p.board)[0];
+  // Terapagos stays until the Debuts waiting in the hand are played.
+  const waits = (u: Unit) => u.card === 'Terapagos' && g.readyUnits(p).some(x => CARD_FX[x.card]?.debut);
+  if (last && !pieces(g, p).has(last) && !waits(last)) return last;
+  const least = byLeastKept(g, p, p.board);
+  return least.find(u => !waits(u)) ?? least[0];
 }
 /** The Pokémon kept for combat: the field without the cycle slot. */
 function keepers(g: Game, p: Player): Unit[] {
@@ -570,6 +585,7 @@ function running(g: Game, p: Player): Build[] {
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
   return runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p))) return false;
+    if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
     if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
     return buildState(b, p.board).done && !b.many?.some(n => n === name || earlier(n).includes(name));
   });
@@ -664,7 +680,8 @@ function fillSlot(g: Game, p: Player) {
   resolvePending(g, p);
 }
 
-function itemScore(g: Game, p: Player, name: string): number {
+/** `held`: it is in the hand already, so its price is paid. */
+function itemScore(g: Game, p: Player, name: string, held = false): number {
   const d = item(name);
   const fx = ITEM_FX[name];
   if (!fx) return -100;
@@ -676,7 +693,7 @@ function itemScore(g: Game, p: Player, name: string): number {
   if (gives && p.hand.length >= RULES.handSize - 1) return -100;
   const full = p.board.length >= RULES.boardSize;
   if (gives === 'weak' && full) return -100;
-  const burn = charizards(p) + (g.itemBuysWithRecoil(name) ? d.cost : 0);
+  const burn = charizards(p) + (!held && g.itemBuysWithRecoil(name) ? d.cost : 0);
   if (burn && !safeRecoil(p, burn)) return -100;
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
   const n = p.board.length;
@@ -797,12 +814,14 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
     const left = p.hand.find(h => !g.isBoxed(h) && h.kind !== 'move');
     if (left?.kind === 'unit' && left.unit === u) return true;
   }
+  // Bombirdier and Altaria wait for a Terapagos in the hand, which doubles their Debuts.
+  if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => x.card === 'Terapagos') && g.readyUnits(p).some(x => x.card === 'Terapagos')) return true;
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou's Debut needs a Pokémon in the hand: without one it waits, unless the field is thin.
   if (u.card === 'Raikou' && p.board.length >= THIN && !g.readyUnits(p).some(x => x !== u)) return true;
   // Raikou gives +4/+4 more for each Mart item used this turn, so it waits for the last of them.
-  if (u.card === 'Raikou' && !ending.has(p)) return p.gold > 0 || p.hand.some(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
+  if (u.card === 'Raikou' && !ending.has(p)) return p.gold > 0 || p.hand.some(h => h.kind === 'item' && itemScore(g, p, h.item, true) > -50);
   // Tapu Koko grows in the hand with each Electric Pokémon played, so it is played after them.
   if (u.card === 'Tapu Koko' && !ending.has(p)) return g.readyUnits(p).some(x => x !== u && x.card !== 'Tapu Koko' && isType(x.card, 'Electric'));
   if (u.prog.doomed === g.turn) return !comesBack(g, p, u, 1);
@@ -842,7 +861,7 @@ function playHand(g: Game, p: Player): boolean {
   let acted = false;
   /** Uses the first item in the hand that has a use. */
   const useItem = (): boolean => {
-    const ii = p.hand.findIndex(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
+    const ii = p.hand.findIndex(h => h.kind === 'item' && itemScore(g, p, h.item, true) > -50);
     if (ii < 0) return false;
     const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
     const fx = ITEM_FX[h.item];
@@ -1161,6 +1180,14 @@ function pieceLevel(g: Game, p: Player): number {
   return PIECE_LEVEL + PIECE_CHANCE * top.chance;
 }
 
+/** Below this much life, a build's rush to a badge waits. */
+const RUSH_LIFE = 15;
+/** Whether the AI's build has its missing pieces at a higher badge and goes straight for it (Flying's generators, from Badge 5). */
+function rushes(g: Game, p: Player): boolean {
+  const top = pieceBuild(g, p);
+  return !!top?.build.rush && !top.done && p.badge < top.build.rush && (p.rival || p.hp + p.armor >= RUSH_LIFE);
+}
+
 /** Whether trial turns decide the level, unless a trainer or build sets its own (Dawn, Erika, Bucks). */
 function levelTrials(g: Game, p: Player): boolean {
   if (forks > 0 || LEVEL_WORTH[p.badge + 1] < 0) return false;
@@ -1275,6 +1302,7 @@ export function aiTurn(g: Game, p: Player) {
     // Level up on the curve, or when it is free; trial turns decide instead, on every turn (once a turn; turns 3–7 only measured worse).
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
     const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost;
+    if (affords && !noLevel.has(p) && rushes(g, p) && g.buyBadge(p.id).ok) continue;
     if (affords && p.badgeCost > 0 && trialLevel === null && levelTrials(g, p)) trialLevel = levelByTrial(g, p);
     if (affords && (p.badgeCost === 0 || (trialLevel ?? p.badge < target))) {
       if (g.buyBadge(p.id).ok) { if (trialLevel) trialLevel = false; continue; }
@@ -1379,6 +1407,8 @@ export function aiTurn(g: Game, p: Player) {
   if (playHand(g, p)) fillSlot(g, p);
   makeRoom(g, p);
   arrange(g, p);
+  const top = planOf(g, p);
+  p.counters.aiPlan = top && (top.done || top.progress >= 0.5) ? BUILDS.indexOf(top.build) + 1 : 0;
   if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);
   // Karen's Sturdy is free: last, once the field is in order.
   if (p.skill === 'Karen' && g.skillInfo(p).usable) { const t = karenTarget(g, p); if (t) g.useSkill(p.id, t.uid); }

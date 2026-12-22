@@ -3,7 +3,8 @@ import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
-import type { Player } from '../src/core/types';
+import type { Game } from '../src/core/game';
+import type { PType, Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
   it('names only real cards and items', () => {
@@ -122,6 +123,61 @@ describe('AI builds (docs/ai-plan.md)', () => {
     const at = (id: string) => all.find(s => s.build.id === id)!;
     expect(at('feathers').outlook).toBeGreaterThan(at('handbuff').outlook);
     expect(all[0].build.id).toBe('handbuff');
+  });
+
+  const FLY: PType[] = ['Flying', 'Fire', 'Water', 'Grass', 'Dragon'];
+  /** A turn in a Flying lobby with nothing in the Mart; every sale and play of this turn, in order. */
+  const flyTurn = (field: string[], set: (g: Game, p: Player) => void) => {
+    const { g, p } = newGame(1, 'Gloria', FLY);
+    g.turn = 9; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.hand = []; p.itemShop = []; p.shop = [];
+    for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 20; }
+    set(g, p);
+    const did: string[] = [], sell = g.sell, play = g.play;
+    g.sell = function (this: Game, id, uid) { const c = this.players[id].board.find(u => u.uid === uid)?.card, r = sell.call(this, id, uid); if (this === g && r.ok) did.push(`sell ${c}`); return r; };
+    g.play = function (this: Game, id, i, ...rest) { const h = this.players[id].hand[i], r = play.call(this, id, i, ...rest); if (this === g && r.ok && h.kind === 'unit') did.push(`play ${h.unit.card}`); return r; };
+    aiTurn(g, p);
+    return { g, p, did };
+  };
+
+  it('starts Feathers on a generator, or on Corvisquire or Rufflet with a payoff', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', FLY); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'feathers')!.progress; };
+    for (const no of [['Corvisquire', 'Wingull', 'Rufflet'], ['Noibat', 'Pelipper'], ['Noibat', 'Drifloon']]) expect(at(...no), no.join()).toBeLessThan(0.5);
+    for (const yes of [['Corviknight'], ['Corvisquire', 'Noibat'], ['Rufflet', 'Pelipper']]) expect(at(...yes), yes.join()).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('levels toward the generators once Feathers is started, unless life is low', () => {
+    const badge = (hp: number) => flyTurn(['Corvisquire', 'Noibat', 'Pelipper'], (g, p) => { g.turn = 5; p.badge = 3; p.badgeCost = 5; // The curve is at Badge 3 here.
+       p.gold = 6; p.hp = hp; p.armor = 0;
+      p.shop = ['Kangaskhan', 'Druddigon'].map((card, i) => ({ card, atk: 20, hp: 20, frozen: false, id: 900 + i })); }).p.badge;
+    expect([badge(25), badge(9)]).toEqual([4, 3]);
+  });
+
+  it('keeps Terapagos until the Debuts in the hand are played', () => {
+    for (const debut of ['Bombirdier', 'Altaria']) {
+      const { did } = flyTurn(['Noibat', 'Rookidee', 'Corviknight', 'Tornadus', 'Corvisquire', 'Machamp'], (g, p) => { for (const n of [debut, 'Terapagos']) give(g, p, n); });
+      expect(did.indexOf('play Terapagos'), did.join()).toBeGreaterThanOrEqual(0);
+      expect(did.indexOf(`play ${debut}`), did.join()).toBeGreaterThan(did.indexOf('play Terapagos'));
+      expect(did.slice(0, did.indexOf(`play ${debut}`)), did.join()).not.toContain('sell Terapagos');
+    }
+  });
+
+  it('stays with the build it leaned toward unless another is clearly better', () => {
+    const { g, p } = newGame(1, 'Gloria', FLY);
+    g.turn = 8; p.badge = 4;
+    for (const n of ['Corvisquire', 'Noibat', 'Shelgon', 'Shelgon']) put(g, p, n);
+    const lean = (id: string) => { p.counters.aiPlan = BUILDS.findIndex(b => b.id === id) + 1; return planOf(g, p)!.build.id; };
+    const near = states(g, p).filter(s => s.progress >= 0.5 && s.chance >= 0.25);
+    expect(near.length).toBeGreaterThanOrEqual(2);
+    const [top, next] = near;
+    expect(next.outlook * 1.25).toBeGreaterThan(top.outlook);
+    expect([lean(top.build.id), lean(next.build.id)]).toEqual([top.build.id, next.build.id]);
+    put(g, p, 'Salamence'); // Finished: that settles it.
+    expect(lean('feathers')).toBe('salamence');
+  });
+
+  it('uses an Explorer Kit from the hand whatever Recoil it has already taken: it is paid for', () => {
+    const { p } = flyTurn(['Noibat', 'Corvisquire'], (_, p) => { p.hp = 9; p.armor = 0; p.hand.push({ kind: 'item', item: 'Explorer Kit', id: 1 } as Player['hand'][number]); });
+    expect(p.hand).toEqual([]);
   });
 
   it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {

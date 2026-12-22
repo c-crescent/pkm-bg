@@ -34,6 +34,8 @@ export interface Build {
   lead?: boolean;
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
+  /** Once it is started, the AI levels to this badge before it buys upgrades, while a core slot is open: that is where the missing pieces are. */
+  rush?: number;
   /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
   triple?: string[];
   /** Taken only when this holds (Bucks: at least 3 Deerling early). */
@@ -121,7 +123,8 @@ export const BUILDS: Build[] = [
     helpers: ['Ninjask', 'Ditto', 'Haunter', 'Doublade', 'Spectrier'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
   { id: 'feathers', type: 'Flying', style: 'items', engine: ['Tornadus', 'Pelipper', 'Braviary', 'Drifblim'], fuel: { any: true },
-    core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
+    core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3, rush: 5,
+    start: owned => { const has = (l: string[]) => owned.some(u => l.includes(u.card)); return has(GENERATORS) || (has(['Corvisquire', 'Rufflet']) && has(PAYOFFS)); },
     helpers: ['Terapagos', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
