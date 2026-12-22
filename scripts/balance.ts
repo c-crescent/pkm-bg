@@ -227,7 +227,7 @@ const PLANS: Record<string, Plan> = {
   'gems-okidogi': { field: ['Okidogi', 'Machamp', 'Primeape', 'Conkeldurr', 'Miltank', 'Toxicroak'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
   'gems-annihilape': { field: ['Toxicroak', 'Annihilape', 'Machamp', 'Primeape', 'Conkeldurr', 'Miltank'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
   lucario: { field: ['Lucario', 'Oranguru', 'Iron Hands', 'Miltank', 'Conkeldurr'], cycle: ['Riolu', 'Hawlucha'], items: ['Gem Day'], on: 'Lucario' },
-  overflow: { field: ['Spectrier', 'Ditto', 'Houndoom', 'Doublade', 'Hoopa', 'Haunter'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Spectrier' },
+  overflow: { field: ['Ninjask', 'Houndoom', 'Spectrier', 'Ditto', 'Doublade', 'Hoopa'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Spectrier' },
   attack: { field: ['Absol', 'Honchkrow', 'Houndoom', 'Hoopa', 'Honedge', 'Rotom'], cycle: ['Murkrow', 'Gastly'], items: ['X Attack'], on: 'Honchkrow' },
   eternal: { field: ['Alolan Rattata', 'Hoopa', 'Aegislash', 'Ditto', 'Haunter', 'Doublade'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Aegislash' },
   feathers: { field: ['Corviknight', 'Braviary', 'Noivern', 'Tornadus', 'Rufflet'], cycle: ['Doduo', 'Rookidee'], items: ['Potion', 'Pearl'], on: 'Noivern' },

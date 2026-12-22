@@ -120,10 +120,10 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 **Knock-outs outside combat hit only Sturdy Pokémon** (user, 2026-12-18): anything else is gone for good. Built: Spiritomb and Spinda wait in the hand until a Sturdy Dark Pokémon is on the field (or no other Dark Pokémon is), Agatha's skill picks only a Sturdy one, and a Spell Tag find waits until next turn unless it has Sturdy.
 
 **Overflow**
-- **Core:** Spectrier, Ditto, and summon cards.
+- **Core:** Spectrier, Ditto and Ninjask, with one dedicated summoner, best Houndoom (user, 2026-12-22; before that Spectrier, Ditto and summon cards).
 - **How it plays:** keep the field full. Every summon that finds no room gives your Pokémon +3/+2 for good (Spectrier), so the AI fills all 7 slots and values Aftermath that summons several Pokémon.
 - **Summon cards:** Houndour (2 Zubat) and Houndoom (3 Zubat), Houndstone (a Greavard), Hoopa and Aegislash (Alolan Rattata); off-type Mienshao (2 Mienfoo); Zinnia's skill.
-- **Helpers:** Doublade (+12/+12 to the Pokémon with the most HP per overflow). Ditto doubles every summoning Aftermath. Sturdy, so a summoner dies twice: Haunter's Aftermath, Karen's skill (Hoopa and Honedge have it already).
+- **Helpers:** Doublade (+12/+12 to the Pokémon with the most HP per overflow). Accelgor triggers the summoner once more. Sturdy goes on the summoner (Karen's skill, Aqua Ring).
 
 **Attack scaling**
 - **Core:** Absol, plus any card that scales Dark Atk: Murkrow and Honchkrow (Murkrow line).
@@ -776,6 +776,19 @@ Second pass (2026-12-22), each change against the version before it, from the sa
 - **Tried and dropped:** a slot of its own for Oranguru, with levelling to Badge 6 for it (4.78 to 4.22) and without (4.48 to 4.52).
 
 Everything together against the bots of `main`: 3.82 to 5.18, 47 to 13 wins from the same field (seeds 20901–20930); 82 to 80 with Fighting always in (162 games, seeds 20701–20781); 104 to 94 in ordinary lobbies (198 games, seeds 20801–20899). In the 30 review games: 7 of 240 finished it, average place 3.29.
+
+### Build review: `overflow` (2026-12-22)
+
+30 all-new games (seeds 21001–21030, Dark always in): none of 240 bots finished it, 2 leaned to it, and Spectrier was sold 16 times out of 18.
+
+- **Order** (user, 2026-12-22): the summoner stands right of the left-most Ninjask, which attacks first and triggers it while the field is full. In 500 trial fights a row, with Spectrier, Ditto, Hoopa and two bodies: 6.6 overflows and 85% wins, against 4.7 and 68% with Houndoom left of Ninjask, 4.2 and 64% without Ninjask, 3.0 and 47% without Ditto.
+- **Taunt** (user, 2026-12-22): the summoner gets none before it has Sturdy. The trials did not show the harm: Houndoom with Taunt and no Sturdy won 98%, since it overflows when knocked out too and guards the rest. Sturdy alone changed nothing (85%): the field is full of Zubat, so there is no room to come back.
+- **Summoner:** Houndoom (3 Zubat), then Houndour, Beedrill, Vespiquen, Mienshao (2 each, 66% to 74%). Hoopa summons one: 10%. Haunter and Honedge are no longer helpers. Accelgor is the best helper (13.3 overflows, 100%).
+- **Start:** Spectrier leads; it runs with Ninjask and a summoner, and rerolls for Ditto. When it needed all four, bots gave the build up after a turn: 4.81 to 4.19, 13 to 47 wins (30 games from the same field without Ditto).
+- **Only with Dark and Bug in the lobby:** Ninjask is Bug.
+- **Not built, to decide:** Spectrier triggers in the shop too. Spinda on a Houndoom gives the rest of a full field +50 Atk + HP, +125 with Ditto, +250 with a second Spectrier; Kricketune +30. A Houndoom can't come back to a full field, so this breaks the rule that knock-outs outside combat hit only Pokémon that come back.
+
+Against the bots of `main` from the same turn-11 field with Dark and Bug in (30 games each, seeds 21601–21630): 4.04 to 4.96 and 56 to 4 wins without Ditto, 3.98 to 5.02 and 54 to 6 with it. In whole games: 89 to 73 wins with Dark always in (162 games, seeds 21401–21481), 101 to 97 in ordinary lobbies (198 games, seeds 21501–21599). It stays very rare: 3 of 648 new bots finished it, at place 2.33.
 
 ## Open
 

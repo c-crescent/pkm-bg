@@ -5,7 +5,7 @@ import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
 import { isType, unitKeywords } from '../src/core/units';
 import type { Game } from '../src/core/game';
-import type { PType, Player } from '../src/core/types';
+import type { PType, Player, Unit } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
   it('names only real cards and items', () => {
@@ -896,6 +896,45 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(p.board.find(u => u.card === 'Lucario')!.atk).toBeGreaterThanOrEqual(18);
     });
   });
+  describe('Overflow', () => {
+    const field = (names: string[]) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 12; p.badge = 6; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of names) { const u = put(g, p, n); u.atk = u.hp = 15; }
+      return { g, p };
+    };
+    it('starts with Spectrier, runs with Ninjask and a summoner, and still looks for Ditto', () => {
+      const { g } = newGame(1, 'Gloria', OLD_FIVE);
+      const at = (...n: string[]) => buildStates(n.map(x => g.newUnit(x))).find(s => s.build.id === 'overflow');
+      expect(at('Spectrier', 'Ditto', 'Ninjask', 'Houndoom')).toMatchObject({ done: true });
+      const three = at('Spectrier', 'Ninjask', 'Houndoom')!;
+      expect(three.done).toBe(true);
+      expect(openSlots(three.build, ['Spectrier', 'Ninjask', 'Houndoom'].map(x => g.newUnit(x)))).toEqual([['Ditto']]);
+      expect(at('Spectrier', 'Ditto', 'Houndoom')!.done).toBe(false);
+      expect(at('Ditto', 'Ninjask', 'Houndoom')?.progress ?? 0).toBe(0);
+    });
+    it('puts the summoner right of the left-most Ninjask, before any other Aftermath', () => {
+      const { g, p } = field(['Hoopa', 'Machamp', 'Houndour', 'Spectrier', 'Houndoom', 'Ditto', 'Ninjask']);
+      aiTurn(g, p);
+      expect(p.board.slice(0, 2).map(u => u.card)).toEqual(['Ninjask', 'Houndoom']);
+    });
+    it('gives the summoner no Taunt before it has Sturdy', () => {
+      const poke = (kw: Unit['kw'], item: string) => {
+        const { g, p } = field(['Ninjask', 'Houndoom', 'Spectrier', 'Ditto', 'Kartana']);
+        const h = p.board[1]; h.atk = h.hp = 60; h.kw.push(...kw);
+        p.hand = [{ kind: 'item', item, id: 1 }] as Player['hand'];
+        aiTurn(g, p);
+        return h.kw.includes('taunt');
+      };
+      for (const item of ['Poké Doll', 'Poké Toy']) expect(poke([], item), item).toBe(false);
+      expect(poke(['revive'], 'Poké Doll')).toBe(true);
+    });
+    it('gives it Sturdy with Karen', () => {
+      const { g, p } = field(['Machamp', 'Ninjask', 'Houndoom', 'Spectrier', 'Ditto']);
+      p.skill = 'Karen'; aiTurn(g, p);
+      expect(p.board.find(u => u.card === 'Houndoom')!.kw.concat(p.board.find(u => u.card === 'Houndoom')!.temp.kw)).toContain('revive');
+    });
+  });
   describe('Bucks', () => {
     const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
     const D = 'Deerling (Summer Form)';
@@ -950,10 +989,10 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
 describe('AI build play', () => {
   it('values filling a slot for Overflow while the field has room', () => {
-    const { g, p } = newGame(1);
-    put(g, p, 'Spectrier'); put(g, p, 'Ditto');
+    const { g, p } = newGame(1, 'Cynthia', ['Dark', 'Bug', 'Grass', 'Fighting', 'Fire']);
+    put(g, p, 'Spectrier'); put(g, p, 'Ditto'); put(g, p, 'Houndoom');
     const open = cardScore(g, p, 'Bulbasaur');
-    for (let i = 0; i < 5; i++) put(g, p, 'Machop');
+    for (let i = 0; i < 4; i++) put(g, p, 'Machop');
     expect(cardScore(g, p, 'Bulbasaur')).toBe(open - 4);
   });
 });
@@ -1209,10 +1248,11 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
   it('leans only toward builds this lobby has', () => {
     const at = (rotation: typeof OLD_FIVE) => {
       const { g, p } = newGame(1, 'Cynthia', rotation);
-      put(g, p, 'Ditto');
-      return states(g, p).map(s => s.build.id).sort();
+      put(g, p, 'Spectrier'); put(g, p, 'Ditto');
+      return states(g, p).filter(s => s.build.id === 'overflow').map(s => s.build.id);
     };
-    expect(at(OLD_FIVE)).toEqual(['overflow']);
+    expect(at(['Dark', 'Bug', 'Grass', 'Fighting', 'Fire'])).toEqual(['overflow']);
+    expect(at(OLD_FIVE)).toEqual([]); // Ninjask is Bug.
     expect(at(['Fire', 'Grass', 'Fighting', 'Flying', 'Electric'])).toEqual([]);
   });
 

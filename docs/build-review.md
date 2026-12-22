@@ -36,7 +36,7 @@
 - [x] `lucario` (2026-12-22): Lucario on a Fighting field, then Oranguru, Miltank or Feraligatr. Cycles Gem cards by the Gems they give (`ai-plan.md`).
 
 ### Dark
-- [ ] `overflow`: rarely finished. Vespiquen and Beedrill are helpers; should one be core?
+- [x] `overflow` (2026-12-22): Spectrier, Ninjask with a summoner to its right (best Houndoom), then Ditto. Needs Dark and Bug. Open: Spinda and Kricketune in the shop (`ai-plan.md`).
 - [ ] `attack`: Murkrow is all it cycles, and it seldom turns up.
 - [ ] `eternal`
 

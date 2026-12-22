@@ -70,6 +70,8 @@ export const BALLERS = [...DEERLING, 'Sawsbuck'];
 /** Cheap Pokémon with Stalwart, or that get or give it: what the Deerling sales grow (user, 2026-12-22). */
 export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', 'Dragonair'];
 
+/** Pokémon whose Aftermath summons two or more, the best first: what Spectrier overflows with. */
+export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mienshao'];
 /** Pokémon that hand you Mart items when played or sold. */
 /** They grow the Grass Pokémon in the Mart for the rest of the game: with every Grass Pokémon played, or every item used. */
 export const GROWERS = ['Indeedee', 'Lilligant'];
@@ -166,8 +168,9 @@ export const BUILDS: Build[] = [
     helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Gurdurr', 'Virizion', 'Expert Belt', 'Gem Day', 'Timburr', 'Throh'] },
   // ── Dark ──
   { id: 'overflow', type: 'Dark', style: 'reroll',
-    core: [['Spectrier'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
-    helpers: ['Ninjask', 'Vespiquen', 'Beedrill', 'Doublade', 'Haunter', 'Hoopa', 'Honedge', 'Houndour', 'Houndoom', 'Houndstone', 'Aegislash', 'Mienshao'] },
+    // Ninjask attacks first and triggers the summoner beside it while the field is full, so all of it overflows, and Ditto doubles that (user, 2026-12-22).
+    core: [['Spectrier'], ['Ninjask'], SUMMONERS, ['Ditto']], lead: true, commit: 3, many: ['Spectrier'], best: ['Ditto'],
+    helpers: ['Accelgor', 'Doublade', 'Houndstone', 'Hoopa', 'Aegislash'] },
   { id: 'attack', type: 'Dark', style: 'cycle', engine: ['Absol', 'Honchkrow'], fuel: { cards: ['Murkrow'] },
     core: [['Absol'], ['Honchkrow']],
     helpers: ['Ninjask', 'Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto',

@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -417,7 +417,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -494,12 +494,12 @@ function counterValue(g: Game, p: Player, name: string): number {
     return Math.min(12, foe.filter(u => u.atk + u.hp >= Math.max(16, mine * 1.6)).length * 4);
   }
   const walls = foe.filter(u => { const k = unitKeywords(u); return k.includes('taunt') || k.includes('revive') || k.includes('resilient'); }).length;
-  const summons = foe.filter(u => SUMMONERS.includes(u.card)).length;
+  const summons = foe.filter(u => SUMMONS_MORE.includes(u.card)).length;
   const v = Math.min(12, (walls + summons) * 2);
   return name === 'Type: Null' ? v / 2 : v;
 }
 /** Pokémon whose Aftermath or Retaliate summons more. */
-const SUMMONERS = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
+const SUMMONS_MORE = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
 
 /** Lusamine gets ₽1 back for each sale, so she replaces a Pokémon for less; so does Elesa, on the sale that completes her counter. */
 const replaceMargin = (g: Game, p: Player) => (p.skill === 'Lusamine' || highwayDue(g, p) ? 0 : 3);
@@ -512,7 +512,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1104,10 +1104,24 @@ function recoilToPlay(p: Player, name: string): number {
 /** Sturdy brings a Pokémon back from a knock-out outside combat; without it, it's gone for good. */
 const sturdy = (u: Unit) => unitKeywords(u).includes('revive');
 /** How many Pokémon an Aftermath summons (twice as many for a Shiny Houndour line: golden). They enter before Sturdy brings the Pokémon back. */
-const AFTERMATH_SUMMONS: Record<string, number> = { Houndour: 2, Houndoom: 3, Houndstone: 1, Hoopa: 1, Mienshao: 2 };
+const AFTERMATH_SUMMONS: Record<string, number> = { Houndour: 2, Houndoom: 3, Houndstone: 1, Hoopa: 1, Mienshao: 2, Beedrill: 2, Vespiquen: 2, Kakuna: 1 };
+/** How many this Pokémon's Aftermath summons, without Ditto. */
+const summonsOf = (u: Unit) => (AFTERMATH_SUMMONS[u.card] ?? 0) * (u.shiny && (u.card.startsWith('Hound') || u.card === 'Vespiquen') ? 2 : 1);
+/** The Pokémon Spectrier's field is built on: the one that summons most, right of the left-most Ninjask. */
+function summoner(p: Player): Unit | undefined {
+  if (!p.board.some(u => u.card === 'Spectrier')) return undefined;
+  return p.board.filter(u => SUMMONERS.includes(u.card)).sort((a, b) => summonsOf(b) - summonsOf(a) || (isType(b.card, 'Dark') ? 1 : 0) - (isType(a.card, 'Dark') ? 1 : 0))[0];
+}
+/** What the summons of this field that find no room are worth to it each fight, for a Spectrier. */
+function overflowValue(p: Player, name: string): number {
+  if (name !== 'Spectrier') return 0;
+  const most = Math.max(0, ...p.board.map(summonsOf));
+  const times = p.board.some(u => u.card === 'Ditto') ? 2 : 1, repeats = p.board.some(u => u.card === 'Ninjask') || p.board.some(u => u.card === 'Accelgor');
+  return most ? Math.min(20, 2 * (most * times * (repeats ? 2 : 1) - 1)) : 0;
+}
 /** Whether it would come back from a knock-out: it has Sturdy, and its own summons leave it room. `joining`: Pokémon about to be played first. */
 const comesBack = (g: Game, p: Player, u: Unit, joining = 0) =>
-  sturdy(u) && p.board.length + joining - 1 + (AFTERMATH_SUMMONS[u.card] ?? 0) * (u.shiny && u.card.startsWith('Hound') ? 2 : 1) * (1 + g.extraTimes(p, 'aftermath')) < RULES.boardSize;
+  sturdy(u) && p.board.length + joining - 1 + summonsOf(u) * (1 + g.extraTimes(p, 'aftermath')) < RULES.boardSize;
 /** Cards whose Debut knocks out a friendly Dark Pokémon. */
 const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
 /** What a knock-out card would hit: only a Sturdy Pokémon, the cheapest one. */
@@ -1169,7 +1183,10 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   // The TM it keeps (Wailmer's first each turn) is the best one in the hand; `nextMove` uses that one first.
   if (keeps) return keeps;
   const water = bestTarget(g, p, u => isType(u.card, 'Water'));
-  if (fx.name === 'Withdraw' || fx.name === 'Protect') return [...p.board].sort((a, b) => b.hp - a.hp)[0];
+  // Sturdy for the Pokémon Spectrier's field is built on; no Taunt for it before that.
+  const first = summoner(p);
+  if (first && gives === 'revive' && !sturdy(first)) return first;
+  if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => u !== first || sturdy(u) || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
 }
 
@@ -1200,7 +1217,9 @@ function playHand(g: Game, p: Player): boolean {
     const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
     // The type of its target decides what these grow in the Mart.
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
-    const fits = (u: Unit) => !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
+    // Taunt on the summoner beside Ninjask has it knocked out before Ninjask attacks: not before it has Sturdy (user, 2026-12-22). Poké Toy takes a Taunt off again.
+    const open = summoner(p), early = open && !sturdy(open) && p.board.length > 1 && (GIVES_TAUNT.includes(h.item) || (h.item === 'Poké Toy' && !unitKeywords(open).includes('taunt'))) ? open : undefined;
+    const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
     const lucario = h.item === 'Expert Belt' ? p.board.find(u => u.card === 'Lucario') : undefined; // It passes each of the 3 Gems on.
     const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
@@ -1311,7 +1330,9 @@ function arrange(g: Game, p: Player) {
   const walls = repeats && [...keep].some(u => ends(u) && arrangeRank(u) === 5);
   // Ninjask attacks before Okidogi, to trigger its Aftermath once more.
   const early = p.board.some(u => u.card === 'Okidogi');
-  const rank = (u: Unit) => (early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
+  // Spectrier: the left-most Ninjask attacks first, then its summoner stands right of it, so the summons meet a full field (user, 2026-12-22).
+  const first = summoner(p), ninjask = first && p.board.find(u => u.card === 'Ninjask');
+  const rank = (u: Unit) => (u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
@@ -1350,7 +1371,8 @@ function briarBet(g: Game, p: Player): boolean {
 
 /** Karen: Sturdy on the Pokémon most likely to die early: one with Taunt, else the first attacker. */
 function karenTarget(g: Game, p: Player): Unit | undefined {
-  const ok = p.board.filter(u => g.canTarget(p, u));
+  const ok = p.board.filter(u => g.canTarget(p, u)), first = summoner(p);
+  if (first && ok.includes(first)) return first;
   return ok.filter(u => unitKeywords(u).includes('taunt')).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0] ?? ok[0];
 }
 
