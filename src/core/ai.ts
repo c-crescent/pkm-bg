@@ -1707,6 +1707,9 @@ export function aiTurn(g: Game, p: Player) {
     const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
     const lily = p.board.some(u => u.card === 'Lilligant'); // Each item grows the Mart, so items are fuel too.
     const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
+    // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
+    const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
+    const past = (o: (typeof opts)[number]) => digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
@@ -1718,7 +1721,7 @@ export function aiTurn(g: Game, p: Player) {
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
     const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
-    const pick = affordable.find(o => o === aim || (((huntNow && (o.kind === 'item' || boardFull)) || (digNow && ((o.kind === 'item' && !lily) || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    const pick = affordable.find(o => o === aim || (past(o) ? false : ((huntNow && (o.kind === 'item' || boardFull)) || (digNow && ((o.kind === 'item' && !lily) || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
     if (prisonBuy(g, p)) continue;
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
@@ -1741,7 +1744,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying'));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }

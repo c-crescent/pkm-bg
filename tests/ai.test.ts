@@ -867,6 +867,20 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(l.atk).toBeGreaterThanOrEqual(15 + 4);
       expect(p.board.reduce((n, u) => n + u.atk + u.hp, 0)).toBeGreaterThan(before - 30);
     });
+    it('rerolls past other types while it can still pay for a Fighting Pokémon', () => {
+      const off = (names: string[], gold: number) => {
+        const { g, p } = field(names, gold);
+        const ids = ['Kecleon', 'Kecleon'].map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+        p.shop = ids;
+        const buy = g.buy.bind(g); let bought = 0;
+        g.buy = (pid, i, ...rest) => { if (pid === p.id && ids.includes(p.shop[i]!)) bought++; return buy(pid, i, ...rest); };
+        aiTurn(g, p);
+        return bought;
+      };
+      const rest = ['Machamp', 'Gurdurr', 'Machoke', 'Croagunk', 'Iron Hands'];
+      expect(off(['Lucario', 'Miltank', ...rest], 4)).toBe(0);
+      expect(off(['Lucario', 'Miltank', ...rest], 3)).toBe(1); // The last ₽3 can't be a reroll and a buy.
+    });
     it('keeps the better Lucario, and judges a second one by its stats', () => {
       const { g, p } = field(['Lucario', 'Miltank', 'Machamp', 'Kyogre', 'Ho-Oh', 'Volcarona']);
       const two = put(g, p, 'Lucario'); p.board[0].atk = p.board[0].hp = 12;

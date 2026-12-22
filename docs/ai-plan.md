@@ -770,6 +770,13 @@ From the same turn-8 field for every bot (Lucario, Miltank, 4 other Fighting Pok
 
 In whole games: 87 to 75 wins with Fighting always in (162 games, seeds 20101–20181; place 4.45 to 4.55), and 102 to 96 in ordinary lobbies (198 games, seeds 20301–20399). The build is rare there: 7 of 648 new bots finished it, at place 5.00.
 
+Second pass (2026-12-22), each change against the version before it, from the same turn-8 field (30 games each):
+
+- **Rerolls past other types** (`digsGems`) while it can pay for a reroll and a buy, unless the card is worth 24 or fills a slot: 4.07 to 4.93, 44 to 16 wins with Miltank out; 4.19 to 4.81, 35 to 25 with Feraligatr in its place. A Gem field buys 2.6 to 3.9 Fighting Pokémon a turn instead of 1.5 to 2.8, and 0.4 to 1.1 of other types instead of 1.7 to 3.2.
+- **Tried and dropped:** a slot of its own for Oranguru, with levelling to Badge 6 for it (4.78 to 4.22) and without (4.48 to 4.52).
+
+Everything together against the bots of `main`: 3.82 to 5.18, 47 to 13 wins from the same field (seeds 20901–20930); 82 to 80 with Fighting always in (162 games, seeds 20701–20781); 104 to 94 in ordinary lobbies (198 games, seeds 20801–20899). In the 30 review games: 7 of 240 finished it, average place 3.29.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
