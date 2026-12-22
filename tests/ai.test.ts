@@ -257,6 +257,52 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Garchomp', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'garchomp')!; };
+    /** One late turn with this field; what it did, in order. */
+    const turn = (field: string[], set: (p: Player) => void) => {
+      const { g, p } = newGame(1, 'Gloria', DRAGON);
+      g.turn = 12; p.badge = 6; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      set(p);
+      const did: string[] = [], sell = g.sell, act = g.activate, item = g.buyItem;
+      g.sell = function (this: Game, id, uid) { const c = this.players[id].board.find(u => u.uid === uid)?.card, r = sell.call(this, id, uid); if (this === g && r.ok) did.push(`sell ${c}`); return r; };
+      g.activate = function (this: Game, id, uid, ...rest) { const on = this.players[id].board.find(u => u.uid === rest[0])?.card, r = act.call(this, id, uid, ...rest); if (this === g && r.ok) did.push(`activate on ${on}`); return r; };
+      g.buyItem = function (this: Game, ...a) { const r = item.apply(this, a); if (this === g && r.ok) did.push('item'); return r; };
+      aiTurn(g, p);
+      return { p, did };
+    };
+    const item = (...names: string[]) => names.map((item, i) => ({ item, id: 950 + i, frozen: false })) as never;
+
+    it('starts on Garchomp or two Gabite, and runs with three other Dragons', () => {
+      for (const no of [['Gabite'], ['Gabite', 'Tyrantrum']]) expect(at(...no).progress, no.join()).toBeLessThan(0.5);
+      for (const yes of [['Garchomp'], ['Gabite', 'Gabite']]) expect(at(...yes).progress, yes.join()).toBeGreaterThanOrEqual(0.5);
+      expect([at('Garchomp', 'Tyrunt', 'Bagon').done, at('Garchomp', 'Tyrantrum', 'Tyrunt', 'Bagon').done]).toEqual([false, true]);
+    });
+    it('keeps a second Garchomp when it cycles', () => {
+      const { did } = turn(['Garchomp', 'Garchomp', 'Tyrantrum', 'Dragonair', 'Tyrunt', 'Bagon', 'Bagon'], p => {
+        p.board[1].atk = p.board[1].hp = 5; p.gold = 4; p.shop = [{ card: 'Tatsugiri', atk: 0, hp: 0, frozen: false, id: 900 }];
+      });
+      expect(did.some(d => d.startsWith('sell'))).toBe(true);
+      expect(did).not.toContain('sell Garchomp');
+    });
+    it('uses Tyrantrum on Garchomp, before it buys items', () => {
+      const { did } = turn(['Garchomp', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Bagon'], p => { p.gold = 4; p.itemShop = item('Super Potion', 'Muddy Water'); });
+      expect(did[0]).toBe('activate on Garchomp');
+      expect(did).toContain('item');
+    });
+    it('gives Garchomp no Taunt, and has it attack first even with one', () => {
+      const vest = turn(['Garchomp', 'Tyrunt', 'Bagon'], p => { p.board[0].atk = p.board[0].hp = 90; p.hand = [{ kind: 'item', item: 'Assault Vest', id: 1 } as Player['hand'][number]]; }).p;
+      expect(vest.hand).toEqual([]);
+      expect(vest.board.find(u => u.card === 'Garchomp')!.kw).not.toContain('taunt');
+      expect(turn(['Tyrunt', 'Bagon', 'Garchomp'], p => { p.board[2].kw.push('taunt'); }).p.board[0].card).toBe('Garchomp');
+    });
+    it('raises item power for its Dragon Fangs', () => {
+      const buys = (first: string) => turn([first, 'Tyrunt', 'Tyrunt', 'Bagon', 'Dragonair', 'Dragonair', 'Bagon'], p => { p.gold = 3; p.shop = [{ card: "Farfetch'd", atk: 0, hp: 0, frozen: false, id: 900 }]; }).p.itemBonus.some(n => n > 0);
+      expect([buys('Garchomp'), buys('Druddigon')]).toEqual([true, false]);
+    });
+  });
+
   it('levels toward the generators once Feathers is started, unless life is low', () => {
     const badge = (hp: number) => flyTurn(['Corvisquire', 'Noibat', 'Pelipper'], (g, p) => { g.turn = 5; p.badge = 3; p.badgeCost = 5; // The curve is at Badge 3 here.
        p.gold = 6; p.hp = hp; p.armor = 0;
@@ -283,7 +329,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
     const [top, next] = near;
     expect(next.outlook * 1.25).toBeGreaterThan(top.outlook);
     expect([lean(top.build.id), lean(next.build.id)]).toEqual([top.build.id, next.build.id]);
-    put(g, p, 'Garchomp'); // Finished: that settles it.
+    for (const n of ['Garchomp', 'Tyrunt']) put(g, p, n); // Finished: that settles it.
     expect(lean('feathers')).toBe('garchomp');
   });
 

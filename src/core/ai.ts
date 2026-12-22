@@ -545,6 +545,15 @@ function beside(g: Game, p: Player, want: Unit[]): Unit[] {
   return [...rest.slice(0, at), ...(best.length > 1 ? [best[0], e, best[1]] : [best[0], e]), ...rest.slice(at)];
 }
 
+/** What Tyrantrum gets from a Charge: Garchomp's Dragon Fang above all, else the card's text, as any played effect. */
+const chargeWorth = (x: Unit): number => (x.card === 'Garchomp' ? 100 : 1 + textValue(x.card)) * (x.shiny ? 2 : 1);
+/** With Garchomp on the field, Tyrantrum's ₽1 for a Dragon Fang comes before any item. */
+function fangFirst(g: Game, p: Player): boolean {
+  const t = p.board.find(u => u.card === 'Tyrantrum' && g.activateInfo(p, u)?.usable);
+  const chomp = p.board.filter(u => u.card === 'Garchomp').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+  return !!t && !!chomp && g.activate(p.id, t.uid, chomp.uid).ok;
+}
+
 /** Audino: Activate (₽0) triggers the Debut that is worth the most to repeat. Raikou's and Boltund's questions are answered like any other. */
 function audinos(g: Game, p: Player) {
   for (let i = 0; i < 4; i++) {
@@ -552,7 +561,7 @@ function audinos(g: Game, p: Player) {
     if (!a) return;
     const probe = g.ctx(p, a, 1);
     // Tyrantrum triggers a Charge: worth the card's text, as any played effect; Audino a Debut.
-    const worth = (x: Unit) => (a.card === 'Tyrantrum' ? (1 + textValue(x.card)) * (x.shiny ? 2 : 1) : debutValue(g, p, x));
+    const worth = (x: Unit) => (a.card === 'Tyrantrum' ? chargeWorth(x) : debutValue(g, p, x));
     const t = p.board.filter(x => CARD_FX[a.card].activateTarget!(probe, x)).map(x => ({ x, v: worth(x) })).sort((m, n) => n.v - m.v)[0];
     if (!t || t.v <= 0 || !g.activate(p.id, a.uid, t.x.uid).ok) return;
     resolvePending(g, p);
@@ -720,9 +729,13 @@ function itemHits(p: Player, name: string): number {
 const ITEM_POWER: Record<string, number> = { Rookidee: 1, Applin: 1, Hydrapple: 1, "Farfetch'd": 2, Tadbulb: 2 };
 /** Items used in a turn before more item power is worth cycling for, the turns it is expected to last, and the most it counts for. */
 const POWER_ITEMS = 3, POWER_TURNS = 3, POWER_MOST = 15;
+/** The items a Garchomp counts as a turn: a Dragon Fang an attack, with Double Hit, each on the whole field. */
+const FANGS_A_FIGHT = 4;
 /** What cycling a card is worth for its item power: more, the more items the player uses in a turn (this one, or the last). */
 function itemPowerValue(p: Player, name: string): number {
-  const items = Math.max(p.turn.items ?? 0, p.counters.aiItems ?? 0);
+  // Garchomp uses Dragon Fangs in combat, which get the extra stats too.
+  const fangs = p.board.filter(u => u.card === 'Garchomp').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) * FANGS_A_FIGHT;
+  const items = Math.max(p.turn.items ?? 0, p.counters.aiItems ?? 0) + fangs;
   if (!ITEM_POWER[name] || items < POWER_ITEMS) return 0;
   const twice = CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 2 : 1;
   return Math.min(POWER_MOST, STAT_WORTH * ITEM_POWER[name] * twice * items * POWER_TURNS);
@@ -786,6 +799,8 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
 }
 /** Items that give back at least their price at once: always bought and used, as they count as ₽ spent, ₽ gained and an item (user, 2026-12-22). */
 const PAYS_BACK: Record<string, number> = { Pearl: 1, 'Pretty Feather': 2, 'Odd Keystone': 2 };
+/** Items that give their target Taunt. */
+const GIVES_TAUNT = ['Poké Doll', 'Assault Vest'];
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
 /** Items that hand you a random Pokémon, not one you pick. Discovers of your badge are left out: they can find a swap or a triple. */
@@ -920,7 +935,9 @@ function playHand(g: Game, p: Player): boolean {
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
     const gen = slitherWing(p);
-    const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fx.target(c, gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fx.target!(c, u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fx.target!(c, u)) : dancer(p, u => fx.target!(c, u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fx.target!(c, u)) : undefined) ?? bestTarget(g, p, u => fx.target!(c, u));
+    // Garchomp has to attack first: no Taunt for it while anything else can take the item.
+    const fits = (u: Unit) => !!fx.target?.(c, u) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
+    const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -1002,6 +1019,7 @@ export function fieldStrengthener(u: Unit): boolean {
  */
 export function arrangeRank(u: Unit): number {
   const k = unitKeywords(u);
+  if (u.card === 'Garchomp') return -1; // Each attack uses a Dragon Fang, so it attacks first, even with Taunt (user, 2026-12-22).
   if (k.includes('taunt')) return 5;
   if (hasTrigger(u.card, u.taught, 'strike')) return 0;
   if (k.includes('cleave')) return 1;
@@ -1371,6 +1389,7 @@ export function aiTurn(g: Game, p: Player) {
     if (affords && (p.badgeCost === 0 || (trialLevel ?? p.badge < target))) {
       if (g.buyBadge(p.id).ok) { if (trialLevel) trialLevel = false; continue; }
     }
+    if (fangFirst(g, p)) { resolvePending(g, p); continue; }
     // Best shop option.
     const opts: { kind: 'unit' | 'item'; i: number; score: number; cost: number }[] = [];
     const short = targetsShort(g, p) > 0;

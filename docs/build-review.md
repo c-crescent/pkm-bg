@@ -56,4 +56,4 @@
 ### Dragon
 - [x] `salamence` (2026-12-22): the core is Salamence and Terapagos, it needs 3 other Dragons, it rerolls for Debuts, and Ninjask helps with Zygarde (`ai-plan.md`).
 - [ ] `dragonite`: it commits on Dragonite alone, and often has nothing to cycle.
-- [ ] `garchomp`: replayed 2026-12-22 (seeds 9401–9430), fixes proposed to the user, none built. It starts on one Gabite, counts as finished on Garchomp alone, sells a second Garchomp, stays at Badge 3, uses Tyrantrum last or on Gabite, gives Garchomp Taunt (so it attacks last), and doesn't count Garchomp's Dragon Fangs as items for item power.
+- [x] `garchomp` (2026-12-22): it starts on Garchomp or 2 Gabite, needs 3 other Dragons, keeps every Garchomp and has it attack first, and uses Tyrantrum on it (`ai-plan.md`).

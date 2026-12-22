@@ -237,7 +237,7 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 - **Helpers:** Dragonair, Tyrunt, Tyrantrum, Shelgon, Deino, Dracozolt, Hydreigon, Dragon Fang, Drampa, the cheap items.
 
 **Charge** (`garchomp`)
-- **Core:** Garchomp (Charge: use a Dragon Fang) and Tyrantrum or Dragonair. It commits at Garchomp.
+- **Core:** Garchomp (Charge: use a Dragon Fang) and Tyrantrum or Dragonair. It is up and running with Garchomp and 3 other Dragons, and starts on Garchomp or 2 Gabite (user, 2026-12-22).
 - **Helpers:** Farfetch'd (a bigger Dragon Fang), Gabite, Gible, Zweilous, Tyrunt, Tyrantrum, Dragonair, Druddigon, Bagon, Dragon Fang, Drampa.
 
 **Every Dragon board** values Bagon, Dratini, Druddigon and Dragon Fang. Dragon Fang is worth 2 for each Pokémon on the field, 2 more for each Dragon and 2 more for each Pokémon with Stalwart.
@@ -592,6 +592,14 @@ With both: 109 to 89 wins in ordinary lobbies (seeds 7001–7099, average place 
 - Asking for Terapagos before the build counted as running made it nearly vanish (19 of 648 bots ended on it, 164 of the old ones): `garchomp` and `dragonite` count as finished on one card and took over.
 
 Against the bots of `main` before it: 82 to 80 wins with Dragon always in the lobby (162 games, seeds 9101–9181) and 100 to 98 in ordinary lobbies (198 games, seeds 9201–9299). Bots that lean to it place 3.77 against 3.93; with both core cards 1.90 (20 bots) against 2.71 (24).
+
+**`garchomp`** (user, 2026-12-22):
+- It keeps every Garchomp: each uses its own Dragon Fang.
+- With Garchomp out, Tyrantrum's Activate goes to it, before any item is bought.
+- Garchomp stands left-most, even with Taunt, and gets no item that gives Taunt while another Pokémon can take it.
+- A Garchomp counts as 4 items a turn for item power, so Farfetch'd, Rookidee and Applin are cycled.
+
+Against the bots of `main` before it: 75 to 87 wins with Dragon always in the lobby (162 games, seeds 9501–9581) and 102 to 96 in ordinary lobbies (198 games, seeds 9601–9699), so level overall. Fewer bots lean to it (54 against 111) and they place 2.54 against 3.46; with both core cards 1.50 (30 bots) against 2.07 (43).
 
 ## Open
 

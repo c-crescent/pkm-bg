@@ -35,7 +35,7 @@ export interface Build {
   lead?: boolean;
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
-  /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the core. */
+  /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the first core card. */
   needs?: { type: PType; n: number };
   /** With its engine on the field, the AI rerolls for fuel before it buys ordinary items. */
   digs?: boolean;
@@ -165,7 +165,8 @@ export const BUILDS: Build[] = [
     helpers: ['Dragonair', 'Tyrunt', 'Tyrantrum', 'Shelgon', 'Deino', 'Dracozolt', 'Hydreigon', 'Dragon Fang', 'Drampa', ...CHEAP_ITEMS] },
   // Charge: Garchomp uses Dragon Fang on each Charge, Tyrantrum triggers it again, Dragonair or Tyrunt keep the gains.
   { id: 'garchomp', type: 'Dragon', style: 'reroll',
-    core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1,
+    core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1, many: ['Garchomp'], needs: { type: 'Dragon', n: 3 },
+    start: owned => owned.some(u => u.card === 'Garchomp') || owned.filter(u => u.card === 'Gabite').length >= 2,
     helpers: ["Farfetch'd", 'Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
   // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
@@ -282,8 +283,8 @@ export const tripling = (b: Build, slot: string[], owned: Unit[]): string[] =>
 
 /** The most progress a build has with too few Pokémon for its core to pay off on: half with none of them, up to this with nearly enough. */
 const ALMOST = 0.9;
-/** The Pokémon a build's core pays off on (`needs`), its core cards left out. */
-export const followers = (b: Build, units: Unit[]): Unit[] => (b.needs ? units.filter(u => isType(u.card, b.needs!.type) && !b.core.flat().includes(u.card)) : []);
+/** The Pokémon a build's core pays off on (`needs`), its first core card left out. */
+export const followers = (b: Build, units: Unit[]): Unit[] => (b.needs ? units.filter(u => isType(u.card, b.needs!.type) && !b.core[0].includes(u.card)) : []);
 
 /** One build's progress with these Pokémon. Without `odds`, its progress stands in for its chance. */
 export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState {
