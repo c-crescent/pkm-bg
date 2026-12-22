@@ -37,7 +37,7 @@
 
 ### Dark
 - [x] `overflow` (2026-12-22): Spectrier, Ninjask with a summoner to its right (best Houndoom), then Ditto. Needs Dark and Bug. Left out for now: Spinda and Kricketune in the shop (`ai-plan.md`).
-- [ ] `attack`: Murkrow is all it cycles, and it seldom turns up.
+- [x] `attack` (2026-12-22): Dark Pokémon are valued by the bodies they bring; Spiritomb and Spinda are cycled for Atk. The core stays Absol and Honchkrow (`ai-plan.md`).
 - [ ] `eternal`
 
 ### Flying

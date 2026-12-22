@@ -129,7 +129,8 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **Core:** Absol, plus any card that scales Dark Atk: Murkrow and Honchkrow (Murkrow line).
 - **How it plays:** raise every Dark Pokémon's Atk for the rest of the game, wherever it is. Dark Pokémon have little HP, so the Atk needs **many bodies**: the build also wants summons (Houndour and Houndoom's Zubat, Houndstone's Greavard, Hoopa's Alolan Rattata), which are Dark and carry the Atk.
 - **Ditto is still its scaling:** Absol's Aftermath twice.
-- **Absol's +6** (knocked out outside combat) only with Sturdy: Spiritomb, Spinda or Agatha's skill on a Sturdy Absol, or a Spell Tag Absol with Sturdy.
+- **Spinda needs no Sturdy on an Absol** (user, 2026-12-22): it hands a plain Absol back. Only while the Atk gained beats what that Absol has grown.
+- **Absol's +6** (knocked out outside combat) otherwise only with Sturdy: Spiritomb, Spinda or Agatha's skill on a Sturdy Absol, or a Spell Tag Absol with Sturdy.
 - **Helpers:** Yveltal (strong: its Charge gives 4 friends its Atk). Honchkrow wants Aftermath Pokémon knocked out: Houndour, Honedge, Haunter. Gengar (Sturdy comebacks give the right-most Dark Pokémon Atk). Rotom (Mart items +1 Atk). Atk items: X Attack, Dire Hit, Thick Club (double the left-most Atk; Yveltal on the left).
 
 **Eternal**
@@ -479,7 +480,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `gems-okidogi` | Okidogi | Gem cards |
 | cycle | `gems-annihilape` | Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
-| cycle | `attack` | Absol, Honchkrow | Murkrow |
+| cycle | `attack` | Absol, Honchkrow | Murkrow; Spiritomb and Spinda with something to knock out |
 | cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko, Mareep; any Electric while a Tapu Koko waits in the hand |
 | cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
@@ -789,6 +790,23 @@ Everything together against the bots of `main`: 3.82 to 5.18, 47 to 13 wins from
 - **Not built, to decide:** Spectrier triggers in the shop too. Spinda on a Houndoom gives the rest of a full field +50 Atk + HP, +125 with Ditto, +250 with a second Spectrier; Kricketune +30. A Houndoom can't come back to a full field, so this breaks the rule that knock-outs outside combat hit only Pokémon that come back.
 
 Against the bots of `main` from the same turn-11 field with Dark and Bug in (30 games each, seeds 21601–21630): 4.04 to 4.96 and 56 to 4 wins without Ditto, 3.98 to 5.02 and 54 to 6 with it. In whole games: 89 to 73 wins with Dark always in (162 games, seeds 21401–21481), 101 to 97 in ordinary lobbies (198 games, seeds 21501–21599). It stays very rare: 3 of 648 new bots finished it, at place 2.33.
+
+### Build review: `attack` (2026-12-22)
+
+30 all-new games (seeds 22001–22030, Dark always in): 10 of 240 bots finished it, at place 1.6, and 34 leaned to it (3.76).
+
+**It is short of bodies, not Atk.** Trial fights with Absol, Honchkrow, Houndoom, Honedge and Hoopa plus two more, all Dark Pokémon at +45 Atk against bodies at +55: 94% wins with a second Houndoom and Houndstone, 84% with a second Hoopa, 73% with a second Honchkrow, 52% with Doublade and Murkrow, 28% with Ninjask in the front.
+
+- **Built:**
+  - `DARK_BODIES`: a Dark Pokémon counts for the bodies it brings (Houndoom 3; Houndour, Houndstone and Hoopa 2; Honedge, Haunter and Gastly 1), more as the lasting Atk grows.
+  - Spiritomb and Spinda are cycled when a knock-out gives Atk (Honchkrow: +3 for any Aftermath; Absol: +6), the best target first.
+  - On a full field they count the slot that is about to be sold. They used to wait in the hand: on 29 of 137 turns before, 11 of 167 after.
+- **Tried and dropped** (wins of 60, from the same turn-9 field with Honchkrow, against the bots of `main`):
+  - Honchkrow as the lead of the core, with 3 Dark Aftermath Pokémon: 18 to 42. In whole games it was finished twice as often without a stricter start, but won 72 to 90; with stricter ones 80 to 82 and 85 to 77.
+  - Rerolling for fuel before ordinary items (`digs`): 22 to 38. These Pokémon want the HP that items give.
+  - Looking for a second Honchkrow: 26 to 34, and 31 to 29 on top of what was built.
+
+Against the bots of `main` from that field: 68 to 52 wins, place 4.31 to 4.69 (60 games, seeds 22601–22630 and 22901–22930). In whole games it is even: 78 to 84 with Dark always in (162 games, seeds 22701–22781), 101 to 97 in ordinary lobbies (198 games, seeds 22801–22899). In the review games 11 bots finished it, at place 1.82.
 
 ## Open
 

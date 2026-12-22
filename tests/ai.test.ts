@@ -935,6 +935,36 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(p.board.find(u => u.card === 'Houndoom')!.kw.concat(p.board.find(u => u.card === 'Houndoom')!.temp.kw)).toContain('revive');
     });
   });
+  describe('Dark Atk', () => {
+    const field = (names: string[], hand: string[], darkAtk = 24) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 11; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.shop = []; p.itemShop = []; p.darkBuff = [darkAtk, 0];
+      for (const n of names) put(g, p, n);
+      p.hand = hand.map(n => ({ kind: 'unit' as const, unit: g.newUnit(n) }));
+      return { g, p };
+    };
+    it('values a Dark Pokémon by the bodies it brings, more as their Atk grows', () => {
+      const at = (dark: number, name: string) => { const { g, p } = field(['Absol', 'Honchkrow', 'Honedge'], [], dark); return cardScore(g, p, name); };
+      expect(at(24, 'Houndoom') - at(24, 'Rotom')).toBeGreaterThan(at(0, 'Houndoom') - at(0, 'Rotom') + 5);
+    });
+    it('plays Spiritomb on a Sturdy Pokémon from a full field', () => {
+      const { g, p } = field(['Absol', 'Honchkrow', 'Honedge', 'Houndoom', 'Haunter', 'Doublade', 'Kartana'], ['Spiritomb']);
+      const honedge = p.board[2];
+      aiTurn(g, p);
+      expect(p.darkBuff[0]).toBe(27);
+      expect(p.board).toContain(honedge); // It came back.
+    });
+    it('plays Spinda on an Absol without Sturdy, but not Spiritomb, nor on one that has grown', () => {
+      const run = (name: string, grown = 0) => {
+        const { g, p } = field(['Absol', 'Honchkrow', 'Houndoom', 'Haunter', 'Doublade', 'Rotom', 'Kartana'], [name]);
+        p.board[0].hp += grown; aiTurn(g, p);
+        return { atk: p.darkBuff[0], absol: [...p.board, ...g.handUnits(p)].some(u => u.card === 'Absol') };
+      };
+      expect(run('Spinda')).toEqual({ atk: 33, absol: true });
+      expect(run('Spinda', 90)).toEqual({ atk: 24, absol: true });
+      expect(run('Spiritomb')).toEqual({ atk: 24, absol: true });
+    });
+  });
   describe('Bucks', () => {
     const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
     const D = 'Deerling (Summer Form)';

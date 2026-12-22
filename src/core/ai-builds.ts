@@ -171,10 +171,9 @@ export const BUILDS: Build[] = [
     // Ninjask attacks first and triggers the summoner beside it while the field is full, so all of it overflows, and Ditto doubles that (user, 2026-12-22).
     core: [['Spectrier'], ['Ninjask'], SUMMONERS, ['Ditto']], lead: true, commit: 3, many: ['Spectrier'], best: ['Ditto'],
     helpers: ['Accelgor', 'Doublade', 'Houndstone', 'Hoopa', 'Aegislash'] },
-  { id: 'attack', type: 'Dark', style: 'cycle', engine: ['Absol', 'Honchkrow'], fuel: { cards: ['Murkrow'] },
+  { id: 'attack', type: 'Dark', style: 'cycle', engine: ['Absol', 'Honchkrow'], fuel: { cards: ['Murkrow', 'Spiritomb', 'Spinda'] },
     core: [['Absol'], ['Honchkrow']],
-    helpers: ['Ninjask', 'Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto',
-      'Spiritomb', 'Spinda'] },
+    helpers: ['Ninjask', 'Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto'] },
   { id: 'eternal', type: 'Dark', style: 'reroll',
     core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
     helpers: ['Ninjask', 'Ditto', 'Haunter', 'Doublade', 'Spectrier'] },

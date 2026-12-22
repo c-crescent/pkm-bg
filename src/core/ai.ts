@@ -194,6 +194,8 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   // How the build plays (docs/ai-plan.md): Surge and Suicune want bodies of their type; Dark wants Aftermath fodder.
   if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'suicune' && isType(name, 'Water')))) v += 3;
   if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
+  // Dark Pokémon have the Atk to beat anything and no HP: each body it brings to a fight is one more hit, worth more as their Atk grows.
+  if (lean && b.id === 'attack') v += (DARK_BODIES[name] ?? 0) * Math.min(5, 1 + p.darkBuff[0] / 6);
   // Overflow keeps all 7 slots full, so Spectrier's summons overflow: any card that fills a slot is worth more.
   if (lean && b.id === 'overflow' && !onField && p.board.length + g.readyUnits(p).length < RULES.boardSize) v += 4;
   return v;
@@ -498,6 +500,8 @@ function counterValue(g: Game, p: Player, name: string): number {
   const v = Math.min(12, (walls + summons) * 2);
   return name === 'Type: Null' ? v / 2 : v;
 }
+/** The Dark bodies a card brings to a fight besides itself: what it summons, and its own or their Sturdy. */
+const DARK_BODIES: Record<string, number> = { Houndoom: 3, Houndour: 2, Houndstone: 2, Hoopa: 2, Honedge: 1, Haunter: 1, Gastly: 1 };
 /** Pokémon whose Aftermath or Retaliate summons more. */
 const SUMMONS_MORE = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
 
@@ -800,6 +804,7 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
     if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
+    if (KNOCKS_OUT.includes(name) && !darkGain(g, p, name)) return false; // Nothing on the field to knock out for gain.
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
     if (b.fuel!.seeks && openSlots(b, ownedUnits(g, p)).length && !givesBack(p, name)) return false; // The ₽ goes to rerolls, to find the missing piece.
     if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
@@ -819,6 +824,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0) + itemPowerValue(p, name);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  if (running(g, p).some(b => b.id === 'attack')) v += darkGain(g, p, name);
   if (hasLucario(p)) {
     v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
     if (name === 'Virizion') v += 2 * (2 + p.gemBonus[0] + p.gemBonus[1]) * p.board.length * (1 + g.extraTimes(p, 'debut'));
@@ -1128,7 +1134,30 @@ const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
 function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
   const fx = CARD_FX[u.card];
   const c = g.ctx(p, u, 1);
-  return [...p.board].filter(x => x !== u && fx.target!(c, x) && comesBack(g, p, x, 1)).sort((a, b) => unitScore(p, a, g) - unitScore(p, b, g))[0];
+  // On a full field, the slot's Pokémon is sold before this one is played.
+  const sold = p.board.length >= RULES.boardSize ? slotUnit(g, p) : undefined;
+  return p.board.filter(x => x !== u && x !== sold && fx.target!(c, x) && (comesBack(g, p, x, sold ? 0 : 1) || copiesAbsol(g, p, u.card, x)))
+    .map(x => ({ x, atk: koAtk(g, p, x), v: unitScore(p, x, g) })).sort((a, b) => b.atk - a.atk || a.v - b.v)[0]?.x;
+}
+/** The Atk that knocking out this Pokémon in the shop gives every Dark Pokémon for good: Absol's own, and +3 from each Honchkrow for any Aftermath. */
+function koAtk(g: Game, p: Player, u: Unit): number {
+  const shiny = (x: Unit) => (x.shiny ? 2 : 1);
+  return (u.card === 'Absol' ? 6 * shiny(u) * (1 + g.extraTimes(p, 'aftermath')) : 0)
+    + (hasTrigger(u.card, u.taught, 'aftermath') ? p.board.filter(x => x !== u && x.card === 'Honchkrow').reduce((n, x) => n + 3 * shiny(x), 0) : 0);
+}
+/** Spinda hands back a plain Absol, so an Absol needs no Sturdy for it (user, 2026-12-22), unless what it has grown is worth more than the Atk. */
+function copiesAbsol(g: Game, p: Player, by: string, u: Unit): boolean {
+  if (by !== 'Spinda' || u.card !== 'Absol' || u.shiny) return false;
+  const grown = u.atk + u.hp - card('Absol').atk - card('Absol').hp - p.darkBuff[0] - p.darkBuff[1];
+  return grown < koAtk(g, p, u) * p.board.filter(x => x !== u && isType(x.card, 'Dark')).length;
+}
+/** The Atk for good that playing a card of the Dark Atk build gives, over the Dark Pokémon on the field. */
+function darkGain(g: Game, p: Player, name: string): number {
+  const dark = p.board.filter(u => isType(u.card, 'Dark')).length;
+  if (name === 'Murkrow') return dark * (1 + g.extraTimes(p, 'debut'));
+  if (!KNOCKS_OUT.includes(name)) return 0;
+  const t = koTarget(g, p, { uid: -1, card: name, atk: 0, hp: 0, shiny: false } as Unit);
+  return t ? dark * koAtk(g, p, t) : 0;
 }
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
