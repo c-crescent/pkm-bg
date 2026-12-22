@@ -17,7 +17,7 @@
 
 ### Fire
 - [x] `blast` (2026-12-22): Blacephalon with Darmanitan or Volcarona, then the other, then Ditto and Ninjask. It cycles Numel and levels for Volcarona. Slots 3 to 5 are still rarely all found (`ai-plan.md`).
-- [ ] `selfburn`: Charizard was the piece most often missing.
+- [ ] `selfburn`: replayed 2026-12-22 (seeds 10501–10530, Fire always in), fixes proposed to the user, none built. 63 of 240 bots leaned to it (place 5.21): 5.62 without Charizard, 4.00 with. It starts on Vulpix and Litleo, sells Ninetales and second Charizards, and passes over most Fire Pokémon. In tests, 4 items give +0 without Charizard, +48 with one, and twice as much with two; Ninetales and Larvesta turn one Numel after them from +6 into +37.
 - [ ] `martbuff`
 
 ### Water
