@@ -188,6 +188,16 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect([did(0), did(6)]).toEqual([false, true]);
   });
 
+  it('buys and uses an item that pays itself back before it spends its ₽ on anything else', () => {
+    for (const [item, gold] of [['Pearl', 3], ['Pretty Feather', 3], ['Odd Keystone', 3]] as const) {
+      const { p, did } = flyTurn(['Pelipper', 'Noibat', 'Corvisquire'], (_, p) => {
+        p.gold = gold; p.itemShop = [{ item, id: 901, frozen: false }] as never;
+        p.shop = [{ card: 'Tornadus', atk: 0, hp: 0, frozen: false, id: 900 }]; // A core piece takes all the ₽.
+      });
+      expect([p.itemShop[0]?.item, p.hand.some(h => h.kind === 'item'), did.includes('play Tornadus')], item).toEqual([undefined, false, true]);
+    }
+  });
+
   it('levels toward the generators once Feathers is started, unless life is low', () => {
     const badge = (hp: number) => flyTurn(['Corvisquire', 'Noibat', 'Pelipper'], (g, p) => { g.turn = 5; p.badge = 3; p.badgeCost = 5; // The curve is at Badge 3 here.
        p.gold = 6; p.hp = hp; p.armor = 0;

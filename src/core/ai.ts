@@ -615,7 +615,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
 
 /** Pokémon worth cycling in any build, off-type or not: they give a Pokémon, an item, ₽ or rerolls whatever is on the field (user, 2026-12-22). */
 const ANY_CYCLE = new Set(['Regigigas', 'Meloetta', 'Comfey', 'Tatsugiri', 'Volbeat', 'Zygarde', 'Celebi', 'Pichu', 'Torkoal', 'Throh', 'Squawkabilly', 'Kecleon',
-  'Tauros', 'Snorlax', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha']);
+  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha']);
 /** Cards whose worth is what they do when played or sold, not their body. */
 const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
 /**
@@ -769,6 +769,8 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
   return base + power + liked + danced + helps + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
 }
+/** Items that give back at least their price at once: always bought and used, as they count as ₽ spent, ₽ gained and an item (user, 2026-12-22). */
+const PAYS_BACK: Record<string, number> = { Pearl: 1, 'Pretty Feather': 2, 'Odd Keystone': 2 };
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
 /** Items that hand you a random Pokémon, not one you pick. Discovers of your badge are left out: they can find a swap or a triple. */
@@ -1328,6 +1330,15 @@ export function aiTurn(g: Game, p: Player) {
     playHand(g, p);
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;
+    // An item that pays itself back comes first of all: later, the ₽ to buy it with may be gone.
+    if (p.hand.length < RULES.handSize) {
+      const free = p.itemShop.findIndex(s => {
+        if (!s || !(s.item in PAYS_BACK) || g.itemBuysWithRecoil(s.item)) return false;
+        const cost = g.itemCost(p, s.item);
+        return cost <= PAYS_BACK[s.item] && cost <= p.gold && itemScore(g, p, s.item) > -50;
+      });
+      if (free >= 0 && g.buyItem(p.id, free).ok) continue;
+    }
     // A core piece in the Mart is bought before anything else, a badge included.
     const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
     if (p.hand.length < RULES.handSize) {

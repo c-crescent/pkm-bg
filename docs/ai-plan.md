@@ -573,6 +573,8 @@ In 200 ordinary games (seeds 4001–4100): average place 4.44 against 4.56, 106 
 
 With both: 71 to 91 wins with Flying always in the lobby (seeds 8001–8081) and 96 to 102 in ordinary lobbies (seeds 7001–7099). Bots that lean to `feathers` finish it more often (31% against 24%) and place 2.71 with it against 3.03.
 
+**Free items** (user, 2026-12-22): Pearl, Pretty Feather and Odd Keystone pay themselves back, so they are bought and used before anything else (`PAYS_BACK`): they count as ₽ spent, ₽ gained and an item. Shellder, which gives a Pearl, is cycled in every game. With this: 99 to 99 wins in ordinary lobbies (seeds 7001–7099), 64 to 98 with Flying always in the lobby (seeds 8001–8081).
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
