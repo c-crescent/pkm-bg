@@ -21,7 +21,7 @@
 - [x] `martbuff` (2026-12-22): Oricorio, then Larvesta or Ho-Oh, then the other. Oranguru stays a helper, ahead of a second Ho-Oh (`ai-plan.md`).
 
 ### Water
-- [ ] `tide`: it only rerolls. Is there anything to cycle, with all its TMs?
+- [ ] `tide`: replayed 2026-12-22 (seeds 11201–11230, Water always in), fixes proposed to the user, none built. No bot of 240 leaned to it: Tapu Fini and Greninja are Badge 6, seen by 19 and 14 bots, and only 10 saw both Tapu Fini and Kyogre. Frogadier (seen by 131) can be cycled: its TM comes when it is played, and each Echoed Voice improves the later ones for the game.
 - [ ] `suicune`
 - [ ] `wishiwashi`
 
