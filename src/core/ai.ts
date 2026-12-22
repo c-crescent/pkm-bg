@@ -590,10 +590,13 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
   return runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p))) return false;
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
+    if (b.fuel!.seeks && openSlots(b, ownedUnits(g, p)).length && !givesBack(p, name)) return false; // The ₽ goes to rerolls, to find the missing piece.
     if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
     return buildState(b, p.board).done && !b.many?.some(n => n === name || earlier(n).includes(name));
   });
 }
+/** Whether cycling this card gives something back: a Pokémon, an item, ₽, rerolls or item power. */
+const givesBack = (p: Player, name: string): boolean => ANY_CYCLE.has(name) || name === 'Swablu' || itemPowerValue(p, name) > 0;
 /** What one more play of this card gives the field, in Atk and HP: which fuel comes first. A card the build cycles is never worth nothing. */
 function fuelWorth(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
@@ -1321,6 +1324,7 @@ export function aiTurn(g: Game, p: Player) {
   skillsFirst(g, p);
   if (!p.alive) return;
   const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);
+  const badge0 = p.badge;
   let rerolls = 0, spareRerolls = 0;
   /** Trial turns' answer: level now, or not this turn. Null until asked; a fork's turn is told not to level. */
   let trialLevel: boolean | null = noLevel.has(p) ? false : null;
@@ -1347,7 +1351,9 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Level up on the curve, or when it is free; trial turns decide instead, on every turn (once a turn; turns 3–7 only measured worse).
     const target = badgeTarget(g, p, Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass) > grass0);
-    const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost;
+    // A cycling build with its engine on the field cycles on the turn after a level, rather than level twice in a row (user, 2026-12-22).
+    const cyclesNow = p.badgeCost > 0 && p.counters.aiLevelled === g.turn - 1 && running(g, p).some(b => b.style === 'cycle');
+    const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost && !cyclesNow;
     if (affords && !noLevel.has(p) && rushes(g, p) && g.buyBadge(p.id).ok) continue;
     if (affords && p.badgeCost > 0 && trialLevel === null && levelTrials(g, p)) trialLevel = levelByTrial(g, p);
     if (affords && (p.badgeCost === 0 || (trialLevel ?? p.badge < target))) {
@@ -1460,6 +1466,7 @@ export function aiTurn(g: Game, p: Player) {
   makeRoom(g, p);
   arrange(g, p);
   const top = planOf(g, p);
+  if (p.badge > badge0) p.counters.aiLevelled = g.turn;
   p.counters.aiItems = p.turn.items ?? 0;
   p.counters.aiPlan = top && (top.done || top.progress >= 0.5) ? BUILDS.indexOf(top.build) + 1 : 0;
   if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);

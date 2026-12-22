@@ -575,9 +575,15 @@ With both: 71 to 91 wins with Flying always in the lobby (seeds 8001–8081) and
 
 **Free items** (user, 2026-12-22): Pearl, Pretty Feather and Odd Keystone pay themselves back, so they are bought and used before anything else (`PAYS_BACK`): they count as ₽ spent, ₽ gained and an item. Shellder, which gives a Pearl, is cycled in every game. With this: 99 to 99 wins in ordinary lobbies (seeds 7001–7099), 64 to 98 with Flying always in the lobby (seeds 8001–8081).
 
-**Unfinished Feathers games, replayed** (seeds 8001–8030, the 8 read placed 6th or 7th; nothing changed yet):
+**Unfinished Feathers games, replayed** (seeds 8001–8030, the 8 read placed 6th or 7th):
 - Most level on turns 7 and 8 in a row, buy 0 to 3 Pokémon in the two turns together and lose 10 to 17 life a turn. Cycling starts on turn 9. The normal level curve does this, not the Feathers rush: without the rush 7 of the 8 games play the same turns.
 - From turn 9 they cycle 2 to 6 Pokémon a turn and reroll 0 or 1 times, so they rarely see the piece they lack.
+
+**Both fixed** (user, 2026-12-22):
+- **Every `cycle` build:** with its engine on the field, a bot that levelled last turn cycles this turn instead of levelling again.
+- **`feathers`** (`fuel.seeks`): until every core slot is filled, it cycles only what gives something back (a Pokémon, an item, ₽, rerolls or item power) and rerolls with the rest. After that it cycles anything.
+
+With both: 109 to 89 wins in ordinary lobbies (seeds 7001–7099, average place 4.44 against 4.56) and 78 to 84 with Flying always in the lobby (seeds 8001–8081). Bots that lean to `feathers` finish it 35% of the time against 26%. These seeds were used throughout the review, so fresh ones may come out lower. Unfinished ones still place 5.67.
 
 ## Open
 

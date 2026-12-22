@@ -146,7 +146,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 
   it('buys a Pokémon to cycle before a Mart item once Feathers has a card that makes cycling pay', () => {
-    const bought = (payoff: string) => flyTurn(['Corvisquire', 'Rufflet', payoff, 'Wingull', 'Machamp', 'Snorlax', 'Kangaskhan'], (_, p) => {
+    const bought = (payoff: string) => flyTurn(['Corviknight', 'Bombirdier', payoff, 'Noibat', 'Machamp', 'Snorlax', 'Kangaskhan'], (_, p) => {
       p.gold = 3; p.shop = [{ card: 'Bulbasaur', atk: 0, hp: 0, frozen: false, id: 900 }]; p.itemShop = [{ item: 'Metronome', id: 901, frozen: false }] as never;
     }).did.includes('play Bulbasaur');
     expect([bought('Tornadus'), bought('Noivern')]).toEqual([true, false]);
@@ -196,6 +196,19 @@ describe('AI builds (docs/ai-plan.md)', () => {
       });
       expect([p.itemShop[0]?.item, p.hand.some(h => h.kind === 'item'), did.includes('play Tornadus')], item).toEqual([undefined, false, true]);
     }
+  });
+
+  it('cycles on the turn after a level, rather than level twice in a row, once cycling pays', () => {
+    const badge = (payoff: string, levelled: number) => flyTurn(['Corvisquire', 'Rufflet', payoff, 'Wingull', 'Machamp', 'Snorlax', 'Kangaskhan'], (g, p) => {
+      p.badge = 3; p.badgeCost = 5; p.gold = 6; g.turn = 8; p.counters.aiLevelled = levelled;
+    }).p.badge;
+    expect([badge('Pelipper', 7), badge('Pelipper', 6)]).toEqual([3, 4]);
+  });
+
+  it('cycles only what gives something back while Feathers lacks a core piece, and rerolls for it', () => {
+    const run = (field: string[], name: string) => flyTurn(field, (_, p) => { p.gold = 5; p.shop = [{ card: name, atk: 0, hp: 0, frozen: false, id: 900 }]; }).did.includes(`play ${name}`);
+    const open = ['Pelipper', 'Noibat', 'Corvisquire', 'Wingull', 'Machamp', 'Kangaskhan', 'Machamp'], full = ['Pelipper', 'Noibat', 'Corviknight', 'Bombirdier', 'Machamp', 'Kangaskhan', 'Machamp'];
+    expect([run(open, 'Bulbasaur'), run(open, 'Tatsugiri'), run(full, 'Bulbasaur')]).toEqual([false, true, true]);
   });
 
   it('levels toward the generators once Feathers is started, unless life is low', () => {

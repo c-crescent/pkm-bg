@@ -14,7 +14,7 @@ import type { PType, Unit } from './types';
  */
 export type Style = 'cycle' | 'items' | 'reroll';
 /** The Pokémon a build cycles: any that match one of these. */
-export interface Fuel { cards?: string[]; types?: PType[]; debuts?: boolean; any?: boolean; /** More types, while this card waits in the hand (Tapu Koko grows there with every Electric Pokémon played). */ held?: { card: string; types: PType[] } }
+export interface Fuel { cards?: string[]; types?: PType[]; debuts?: boolean; any?: boolean; /** Until every core slot is filled, only what gives something back is cycled; the rest of the ₽ goes to rerolls. */ seeks?: boolean; /** More types, while this card waits in the hand (Tapu Koko grows there with every Electric Pokémon played). */ held?: { card: string; types: PType[] } }
 
 export interface Build {
   id: string;
@@ -124,7 +124,7 @@ export const BUILDS: Build[] = [
     core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
     helpers: ['Ninjask', 'Ditto', 'Haunter', 'Doublade', 'Spectrier'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
-  { id: 'feathers', type: 'Flying', style: 'cycle', engine: FLYING_ENGINE, fuel: { any: true },
+  { id: 'feathers', type: 'Flying', style: 'cycle', engine: FLYING_ENGINE, fuel: { any: true, seeks: true },
     core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3, rush: 5,
     start: owned => owned.some(u => FLYING_ENGINE.includes(u.card)),
     helpers: ['Terapagos', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
