@@ -52,7 +52,8 @@ Larvesta, Ho-Oh and the Incinerate cards fit both self-burn and Mart buff, so th
 All Water play spams TMs, whatever the build: the AI uses every TM each turn and values the lines that give them (below).
 
 **In-combat buffs**
-- **Core:** Tapu Fini, Kyogre, Greninja (Froakie line).
+- **Core:** Kyogre, then Tapu Fini or Greninja, then the other (user, 2026-12-22; before that all three were needed). A second Greninja is the biggest late boost.
+- **Cycles:** Frogadier. Its TM comes when it is played, and every Echoed Voice used improves the later ones for the game. Wailmer (a helper) keeps the first TM of each turn.
 - **Helpers:** Brine from Croconaw (Double Hit on a Water Pokémon: on Tapu Fini, two Muddy Waters an attack; on any Water attacker, more Echoed Voice from Greninja). Aqua Ring from Alomomola (Sturdy on a Water Pokémon: Tapu Fini's Aftermath fires twice). Protect (Cloyster, Stalwart). Withdraw (Froakie) or Cloyster's Taunt to protect Tapu Fini. Ditto (Tapu Fini's Aftermath), Terapagos (its Debut). Frogadier (Echoed Voice improve).
 - Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Echoed Voice and Quaxwell's random TM.
 
@@ -489,7 +490,8 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
 | items | `dragonite` | Dragonite | item givers and boosts |
 | items | `slitherwing` | Slither Wing | item givers and boosts |
-| reroll | `tide`, `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
+| cycle | `tide` | Kyogre, Greninja | Frogadier |
+| reroll | `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
 
 - **Item givers:** Shellder, Snorlax, Tauros, Yamper, Morpeko, Pikachu, Dracovish, Bombirdier. **Item boosts:** Farfetch'd, Rookidee, Tadbulb. **Gem cards:** Riolu, Timburr, Mankey, Hawlucha, Virizion, Buzzwole.
 - **`cycle`** builds buy fuel before items and small upgrades; **`items`** builds buy Mart items first, then cycle with the ₽ left. A missing core piece or a triple still comes before both.
@@ -639,6 +641,15 @@ Against the bots of `main` before it: 85 to 77 wins with Fire always in the lobb
 - Test turns (5 items, 3 rerolls, 2 Fire plays; Atk and HP gained on turns 1 to 4): Oricorio and Ho-Oh 89, 167, 253, 316; with a second Ho-Oh 167 to 633; with Oranguru 277 to 1193; Oricorio and Larvesta 60 to 150. A second Oricorio adds nothing.
 
 Against the bots of `main` before it: 88 to 74 wins with Fire always in the lobby (162 games, seeds 10901–10981, average place 4.44 against 4.56) and 103 to 95 in ordinary lobbies (198 games, seeds 11001–11099). All-new games (seeds 10801–10830): Oricorio with a payoff on the field for 18 turns, up from 8, Oranguru on 22% of them. Still rare: 6 of 240 bots.
+
+**`tide`** (user, 2026-12-22; no bot of 240 leaned to it, as it needed two Badge 6 cards and Kyogre):
+- **Core, 3 slots:** Kyogre; Tapu Fini or Greninja; the other. It starts on Kyogre alone and runs with one of the two.
+- It goes to Badge 6 as soon as it has Kyogre, and is now a `cycle` build: each Frogadier is played for its Echoed Voice, not held for a triple.
+- Wailmer gets the best TM first: Brine or Aqua Ring while it lacks the keyword, else Echoed Voice.
+- A second Greninja goes in whatever its stats (`best`), like Oranguru in `martbuff`.
+- Test fights (seven equal Pokémon; how much bigger the enemies can be): Tapu Fini and Kyogre 70% at 30/30 and 20% at 100/100; with 2 Greninja after 30 Echoed Voices 280% and 80%.
+
+Against the bots of `main` before it: 83 to 79 wins with Water always in the lobby (162 games, seeds 11301–11381, average place 4.53 against 4.47) and 97 to 101 in ordinary lobbies (198 games, seeds 11401–11499). 24 bots leaned to it (place 2.92) against 1; the 8 that got Kyogre with a payoff placed 1.38. Two in three never find the payoff.
 
 ## Open
 

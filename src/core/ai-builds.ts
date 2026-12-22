@@ -27,7 +27,7 @@ export interface Build {
   core: string[][];
   helpers: string[];
   many?: string[];
-  /** Helpers worth more than a second copy of a core card, though the build runs without them (Oranguru, beside Oricorio). */
+  /** Cards that go in whatever their stats once the build runs, though it runs without them: a helper worth more than a second copy of a core card (Oranguru, beside Oricorio), or a second copy that is itself the biggest boost (Greninja). */
   best?: string[];
   /** Slots that share a list (Flying: any 2 generators) each need a different card. */
   distinct?: boolean;
@@ -99,9 +99,11 @@ export const BUILDS: Build[] = [
     helpers: ['Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Golduck', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
       'Lava Cookie', 'Castform', 'Ditto', 'Terapagos', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   // ── Water ──
-  { id: 'tide', type: 'Water', style: 'reroll',
-    core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],
-    helpers: ['Ninjask', 'Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Frogadier', 'Ditto', 'Terapagos', 'Quaxwell'] },
+  // Kyogre repeats Muddy Water and Echoed Voice in combat. Every Echoed Voice used improves the later ones for the game, so each Frogadier played feeds Greninja (user, 2026-12-22).
+  { id: 'tide', type: 'Water', style: 'cycle', engine: ['Kyogre', 'Greninja'], fuel: { cards: ['Frogadier'] },
+    core: [['Kyogre'], ['Tapu Fini', 'Greninja'], ['Tapu Fini', 'Greninja']], distinct: true, commit: 2, many: ['Greninja'], best: ['Greninja'],
+    rush: 6, late: { card: 'Greninja', badge: 6 }, start: owned => owned.some(u => u.card === 'Kyogre'),
+    helpers: ['Ditto', 'Ninjask', 'Wailmer', 'Frogadier', 'Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Terapagos', 'Quaxwell'] },
   { id: 'suicune', type: 'Water', style: 'cycle', engine: ['Suicune'], fuel: { types: ['Water'], cards: [...ITEM_GIVERS, 'Riolu', 'Petilil'] },
     core: [['Suicune']], many: ['Suicune'],
     helpers: ['Quaquaval', 'Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },

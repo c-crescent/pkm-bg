@@ -20,7 +20,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(SHOP_CARDS.some(c => isFuel(b, c.name)), b.id).toBe(true);
       for (const n of b.engine!) expect([...b.core.flat(), ...b.helpers].includes(n), `${b.id}: ${n}`).toBe(true);
     }
-    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['tide', 'overflow', 'eternal', 'garchomp', 'aftermath', 'swarm']);
+    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['overflow', 'eternal', 'garchomp', 'aftermath', 'swarm']);
   });
 
   it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
@@ -346,6 +346,53 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Kyogre', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'tide')!; };
+    const setup = (field: string[], badge = 6, gold = 3) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 12; p.badge = badge; p.badgeCost = badge < 6 ? 5 : 0; p.gold = gold; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      return { g, p };
+    };
+    const move = (from: string, id: number) => ({ kind: 'move', from, m: 1, id }) as const;
+
+    it('starts on Kyogre, and runs with Tapu Fini or Greninja', () => {
+      expect(at('Tapu Fini', 'Frogadier', 'Wailmer').progress).toBeLessThan(0.5);
+      expect(at('Kyogre').progress).toBeGreaterThanOrEqual(0.5);
+      expect([at('Kyogre', 'Tapu Fini').done, at('Kyogre', 'Greninja').done]).toEqual([true, true]);
+    });
+    it('cycles Frogadier for its Echoed Voice, even with another on the field', () => {
+      const { g, p } = setup(['Kyogre', 'Greninja', 'Wailmer', 'Frogadier', 'Machamp', 'Machamp', 'Kangaskhan']);
+      p.shop = [{ card: 'Frogadier', atk: 0, hp: 0, frozen: false, id: 900 }];
+      aiTurn(g, p);
+      expect(p.counters.deepBlues).toBe(1);
+    });
+    it('gives Wailmer Echoed Voice first, before a TM that only adds Atk', () => {
+      const { g, p } = setup(['Kyogre', 'Greninja', 'Wailmer'], 6, 0);
+      p.counters.deepBlues = 5;
+      p.hand = [move('Totodile', 1), move('Frogadier', 2)];
+      const w = p.board[2], used: string[] = [], play = g.play;
+      g.play = function (this: Game, id, i, ...rest) { const h = this.players[id].hand[i]; if (this === g && h.kind === 'move') used.push(h.from); return play.call(this, id, i, ...rest); };
+      aiTurn(g, p);
+      expect(used).toEqual(['Frogadier', 'Totodile']);
+      expect(w.hp).toBe(42);
+    });
+    it('keeps a second Greninja', () => {
+      const { g, p } = setup(['Kyogre', 'Tapu Fini', 'Greninja', 'Machamp', 'Machamp', 'Kangaskhan', 'Regigigas']);
+      p.shop = [{ card: 'Greninja', atk: 0, hp: 0, frozen: false, id: 900 }];
+      const sold: string[] = [], sell = g.sell;
+      g.sell = function (this: Game, id, uid) { const c = this.players[id].board.find(u => u.uid === uid)?.card; if (this === g && c) sold.push(c); return sell.call(this, id, uid); };
+      aiTurn(g, p);
+      expect([...p.board, ...g.handUnits(p)].filter(u => u.card === 'Greninja').length).toBe(2);
+      expect(sold.some(c => ['Kyogre', 'Tapu Fini', 'Greninja'].includes(c))).toBe(false);
+    });
+    it('levels to Badge 6 while it lacks Tapu Fini and Greninja', () => {
+      const { g, p } = setup(['Kyogre', 'Wailmer', 'Frogadier', 'Machamp', 'Machamp', 'Kangaskhan', 'Regigigas'], 5, 8);
+      aiTurn(g, p);
+      expect(p.badge).toBe(6);
+    });
+  });
+
   describe('Oricorio', () => {
     const OR = 'Oricorio (Baile Style)';
     const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'martbuff')!; };
@@ -521,12 +568,12 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('commits once every core card is owned, and values the missing core card most while leaning', () => {
     const { g, p } = newGame(1);
-    put(g, p, 'Tapu Fini'); put(g, p, 'Kyogre');
-    expect(planOf(g, p)?.build.id).toBe('tide');
+    put(g, p, 'Alolan Rattata'); put(g, p, 'Hoopa');
+    expect(planOf(g, p)?.build.id).toBe('eternal');
     expect(planOf(g, p)?.done).toBe(false);
     const ref = newGame(1);
-    expect(cardScore(g, p, 'Greninja')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Greninja') + 8); // Which counts it as a first piece.
-    put(g, p, 'Greninja');
+    expect(cardScore(g, p, 'Aegislash')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Aegislash') + 8); // Which counts it as a first piece.
+    put(g, p, 'Aegislash');
     expect(planOf(g, p)?.done).toBe(true);
   });
 

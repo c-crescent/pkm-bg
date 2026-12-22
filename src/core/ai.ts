@@ -145,7 +145,7 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   const lean = top.done || top.progress >= 0.5;
   if (helps(p, b, name)) v += top.done ? 6 : lean ? 3 : 1;
   // Above another copy of a core card, once the build runs.
-  if (b.best?.includes(name) && top.done && !owned.some(u => u.card === name && (!onField || !p.board.includes(u)))) v += 20;
+  if (top.done && owned.filter(u => u.card === name && (!onField || !p.board.includes(u))).length < bestCount(b, name)) v += 20;
   // What the core pays off on (Salamence's Dragons), most while there are too few.
   if (lean && b.needs && isType(name, b.needs.type) && !inCore(b, name)) v += followers(b, p.board).length < b.needs.n + (onField ? 1 : 0) ? 8 : 2;
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
@@ -253,10 +253,12 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   if (!top || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
   return openSlots(top.build, owned).some(s => s.includes(name));
 }
-/** Whether this is the best helper of a build that runs, and `owned` has none: it goes in over any Pokémon that isn't a core piece, whatever its stats (Oranguru, for Oricorio). */
+/** How many of a build's `best` card it wants whatever their stats: one helper, two of a core card. */
+const bestCount = (b: Build, name: string): number => (!b.best?.includes(name) ? 0 : coreCards(b).has(name) ? 2 : 1);
+/** Whether a build that runs wants this `best` card, and `owned` has too few: it goes in over any Pokémon that isn't a core piece, whatever its stats (Oranguru, for Oricorio; a second Greninja). */
 function bestHelper(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   const top = planOf(g, p);
-  return !!top?.done && !!top.build.best?.includes(name) && (!!p.rival || p.hp + p.armor > DESPERATE) && !owned.some(u => u.card === name);
+  return !!top?.done && (!!p.rival || p.hp + p.armor > DESPERATE) && owned.filter(u => u.card === name).length < bestCount(top.build, name);
 }
 /** The earlier stages the AI is collecting for a triple that fills an open core slot (Luxio, for Luxray). They are bought like a missing core piece. */
 function collecting(g: Game, p: Player): Set<string> {
@@ -673,6 +675,8 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
+  // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
+  if (name === 'Frogadier') v += p.board.filter(u => u.card === 'Greninja').length * (p.board.some(u => u.card === 'Kyogre') ? 24 : 12);
   for (const u of p.board) {
     const m = u.shiny ? 2 : 1;
     if (u.card === 'Venusaur' && isType(name, 'Grass')) v += 5 * of('Grass') * m;
@@ -717,8 +721,10 @@ const HOLD_COPIES = 4;
 function cycles(g: Game, p: Player, u: Unit): boolean {
   if (u.shiny || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
   const fodder = cycleFodder(g, p, u), build = fodder || fuels(g, p, u.card);
+  // Each Frogadier played is an Echoed Voice, worth more now than a triple later.
+  const echoes = u.card === 'Frogadier' && running(g, p).some(b => b.id === 'tide');
   // A copy toward a triple waits in the hand; one that a build cycles, only while the hand isn't filling up.
-  if (!fodder && (!build || p.hand.length <= HOLD_COPIES) && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
+  if (!fodder && !echoes && (!build || p.hand.length <= HOLD_COPIES) && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
   const top = planOf(g, p);
   // A core card, or a stage of one, stays; one that raises item power only for a build the AI leans toward (Rookidee, for Corviknight).
   if (!build && top && coreCards(top.build).has(u.card) && (top.done || top.progress >= 0.5 || !itemPowerValue(p, u.card))) return false;
@@ -974,10 +980,21 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   const dance = dancer(p);
   if (dance) return dance;
   const keeps = bestTarget(g, p, u => g.keepsMoves(p, u));
+  // The TM it keeps (Wailmer's first each turn) is the best one in the hand; `nextMove` uses that one first.
   if (keeps) return keeps;
   const water = bestTarget(g, p, u => isType(u.card, 'Water'));
   if (fx.name === 'Withdraw' || fx.name === 'Protect') return [...p.board].sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
+}
+
+/** The TM to use next. One that will be kept for good (Wailmer) comes first: a keyword it lacks, else Echoed Voice, which grows all game. */
+function nextMove(g: Game, p: Player): number {
+  const at = p.hand.flatMap((h, i) => (h.kind === 'move' ? [{ i, name: CARD_FX[h.from].move!.name }] : []));
+  const keeper = dancer(p) ? undefined : bestTarget(g, p, u => g.keepsMoves(p, u));
+  if (!at.length || !keeper) return at[0]?.i ?? -1;
+  const gives: Record<string, Unit['kw'][number]> = { Brine: 'doubleAttack', 'Aqua Ring': 'revive' };
+  const worth = (name: string) => (gives[name] && isType(keeper.card, 'Water') && !keeper.kw.includes(gives[name]) ? 2 : name === 'Echoed Voice' ? 1 : 0);
+  return at.sort((a, b) => worth(b.name) - worth(a.name) || a.i - b.i)[0].i;
 }
 
 /** Plays everything useful from the hand. Returns true if anything happened. */
@@ -1043,7 +1060,7 @@ function playHand(g: Game, p: Player): boolean {
       if (!c && top && !reserved(g, p) && !spareKept(g, p, top.h.unit) && (!s || beats(g, p, top.h.unit, s)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
     }
     // TMs: free, and gone at the end of the turn.
-    const mi = p.hand.findIndex(h => h.kind === 'move');
+    const mi = nextMove(g, p);
     if (mi >= 0) {
       const fx = CARD_FX[(p.hand[mi] as Extract<HandCard, { kind: 'move' }>).from].move!;
       if (g.play(p.id, mi, { target: moveTarget(g, p, fx)?.uid }).ok) { acted = true; continue; }
