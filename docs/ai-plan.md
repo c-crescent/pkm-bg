@@ -575,6 +575,10 @@ With both: 71 to 91 wins with Flying always in the lobby (seeds 8001–8081) and
 
 **Free items** (user, 2026-12-22): Pearl, Pretty Feather and Odd Keystone pay themselves back, so they are bought and used before anything else (`PAYS_BACK`): they count as ₽ spent, ₽ gained and an item. Shellder, which gives a Pearl, is cycled in every game. With this: 99 to 99 wins in ordinary lobbies (seeds 7001–7099), 64 to 98 with Flying always in the lobby (seeds 8001–8081).
 
+**Unfinished Feathers games, replayed** (seeds 8001–8030, the 8 read placed 6th or 7th; nothing changed yet):
+- Most level on turns 7 and 8 in a row, buy 0 to 3 Pokémon in the two turns together and lose 10 to 17 life a turn. Cycling starts on turn 9. The normal level curve does this, not the Feathers rush: without the rush 7 of the 8 games play the same turns.
+- From turn 9 they cycle 2 to 6 Pokémon a turn and reroll 0 or 1 times, so they rarely see the piece they lack.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
