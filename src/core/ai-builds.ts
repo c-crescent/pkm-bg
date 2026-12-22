@@ -112,7 +112,7 @@ export const BUILDS: Build[] = [
     helpers: ['Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
   { id: 'wishiwashi', type: 'Water', style: 'items', engine: ['Wishiwashi'], fuel: { cards: [...ITEM_GIVERS, 'Riolu', 'Hawlucha', 'Mankey', ...WATER_TMS] },
     // It buffs the other Water Pokémon when it faints: Ditto or a second one doubles that, and it needs Water Pokémon to buff (user, 2026-12-22).
-    core: [['Wishiwashi'], ['Ditto']], commit: 1, many: ['Wishiwashi'], best: ['Wishiwashi'], needs: { type: 'Water', n: 3 },
+    core: [['Wishiwashi'], ['Ditto']], commit: 1, many: ['Wishiwashi'], best: ['Wishiwashi', 'Froakie', 'Alomomola'], needs: { type: 'Water', n: 3 },
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
   // ── Grass ──
   { id: 'bucks', type: 'Grass', style: 'cycle', engine: [...DEERLING, 'Sawsbuck'], fuel: { cards: [...DEERLING, 'Petilil'] },
@@ -241,6 +241,8 @@ export function openSlots(b: Build, owned: Unit[]): string[][] {
   const used = new Set<string>();
   return b.core.filter(s => { const n = s.find(x => has(x) && !used.has(x)); if (n) used.add(n); return !n; }).map(s => s.filter(n => !has(n)));
 }
+/** How many of its core slots are filled. */
+export const inPlace = (b: Build, owned: Unit[]): number => b.core.length - openSlots(b, owned).length;
 /** The build with only the slots it takes to commit. */
 export const toCommit = (b: Build): Build => (b.commit ? { ...b, core: b.core.slice(0, b.commit) } : b);
 /** How far each core slot is filled. */
@@ -318,9 +320,8 @@ export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState
 /** Every build's progress for this player: finished ones, then the best outlook. `reachable` leaves out the builds that can't be finished. */
 export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true, odds?: (b: Build) => Odds): BuildState[] {
   // Of two finished builds, the one with more of its core in place leads: a lone Suicune doesn't take over a field built for another.
-  const inPlace = (b: Build) => b.core.length - openSlots(b, owned).length;
   const all = BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
-    .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? inPlace(b.build) - inPlace(a.build) : 0) || b.outlook - a.outlook || b.progress - a.progress);
+    .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? inPlace(b.build, owned) - inPlace(a.build, owned) : 0) || b.outlook - a.outlook || b.progress - a.progress);
   // One barely started never goes before one well under way that can still be finished (user, 2026-12-22).
   if (all.length && !all[0].done && all[0].progress < LEAN) {
     const i = all.findIndex(s => s.progress >= UNDER_WAY && s.chance >= FORCE_CHANCE);

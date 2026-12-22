@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, BUILDS, DEERLING, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, inPlace, BUILDS, DEERLING, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -75,9 +75,10 @@ function oddsFor(g: Game, p: Player): (b: Build) => Odds {
 
 /** How much better another build's outlook, or its progress, must be before the AI leaves the one it leaned toward last turn (user, 2026-12-22). */
 const SWITCH_OUTLOOK = 1.25, SWITCH_PROGRESS = 0.2;
-/** Puts last turn's build first again, unless another is done or clearly better. */
-function stay(p: Player, all: BuildState[]) {
+/** Puts last turn's build first again, unless another is done or clearly better. Of finished ones, unless another has more of its core in place. */
+function stay(p: Player, all: BuildState[], owned: Unit[]) {
   const i = all.findIndex(s => s.build === BUILDS[(p.counters.aiPlan ?? 0) - 1]), was = all[i], top = all[0];
+  if (i > 0 && was.done && inPlace(was.build, owned) === inPlace(top.build, owned)) { all.unshift(...all.splice(i, 1)); return; }
   if (i <= 0 || top.done || was.progress < 0.5 || was.chance < FORCE_CHANCE) return;
   if (top.outlook > SWITCH_OUTLOOK * was.outlook || top.progress >= was.progress + SWITCH_PROGRESS) return;
   all.unshift(...all.splice(i, 1));
@@ -99,7 +100,7 @@ function plans(g: Game, p: Player): Plans {
   let odds = mine.odds.get(p.badge);
   if (!odds) mine.odds.set(p.badge, odds = oddsFor(g, p));
   const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)), odds);
-  stay(p, all);
+  stay(p, all, owned);
   now = { all, started: all.filter(s => s.progress > 0), first: new Map() };
   mine.plans.set(key, now);
   return now;
@@ -228,9 +229,15 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (needs && isType(u.card, needs.type)) {
     const field = followers(top.build, p.board).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, needs.n);
     if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
-    if (field.length >= needs.n) return 0;
+    if (field.length >= needs.n) return otherCore(g, p, top, u) ? 1 : 0;
   }
-  return helps(p, top.build, u.card) && !spent(p, u.card) ? 1 : 0;
+  if (helps(p, top.build, u.card) && !spent(p, u.card)) return 1;
+  return otherCore(g, p, top, u) ? 1 : 0;
+}
+/** Whether this is the best copy of a core card of another build that runs: it stays like a helper, so a lone Suicune doesn't cost the field its Wishiwashi. */
+function otherCore(g: Game, p: Player, top: BuildState, u: Unit): boolean {
+  return states(g, p).some(s => s !== top && s.done && s.build.core.some(slot => slot.includes(u.card)))
+    && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g));
 }
 /** The order Pokémon are given up in: those outside the build first, then its helpers, then its core; the weakest first within each. */
 function byLeastKept(g: Game, p: Player, units: Unit[]): Unit[] {

@@ -668,7 +668,13 @@ Against the bots of `main` before it: level. 159 to 165 wins with Water always i
 - Water Pokémon with a TM are cycled: the TM counts as an item used.
 - Test fights (seven 60/60, 45 items used, 100 fights) against enemies twice as big: Wishiwashi and Ditto 0%, two and Ditto 64%, one with Taunt and Sturdy and Ditto 100%. With 2 other Water Pokémon, 0% even at 20% bigger.
 
-Same 30 all-new games before and after (seeds 12001–12030): the build ran on 11 turns for 5 bots, from none; other Water beside Wishiwashi 2.2 to 3.1. Against the bots of `main` before it: level. 79 to 83 wins with Water always in the lobby (162 games, seeds 12101–12181) and 102 to 96 in ordinary lobbies (198 games, seeds 12201–12299). 17 bots leaned to it (place 3.94) against 26 (3.58). Ditto beside it is still rare.
+- The first Froakie and Alomomola also go in whatever their stats (`best`).
+- **A second finished build no longer costs the first its core**, for every build: of two finished builds with as many core cards in place, the bot keeps the one it was playing, and the best copy of the other's core cards stays like a helper. Before, a lone Suicune tied with Wishiwashi, won on list order, and Wishiwashi was sold.
+- Tried and left out: rerolling for Ditto before ordinary items (`digs`). The bots rerolled no more than before, and Ditto was still seen on 2 or 3 of about 40 turns.
+
+Same 60 all-new games (seeds 12001–12060), first version and this one: the build ran on 39 and 54 turns, Wishiwashi had Taunt on 54% and 65% of them, and Sturdy on 13% and 43%. It fainted in 33 of 39 fights with the first version.
+
+Against the bots of `main` before it: level. 82 to 80 wins with Water always in the lobby (162 games, seeds 12101–12181) and 97 to 101 in ordinary lobbies (198 games, seeds 12301–12399). 16 bots leaned to it (place 4.12) against 26 (3.62). Ditto beside it is still rare.
 
 ## Open
 

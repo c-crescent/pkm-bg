@@ -452,6 +452,16 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(at('Wishiwashi', 'Ditto', 'Wailmer', 'Wailord').done).toBe(false);
       expect(at(...WATER).done).toBe(true);
     });
+    it('stays the build it was, and stays on the field, when a lone Suicune arrives', () => {
+      const { g, p } = setup([...WATER, 'Machamp', 'Suicune', 'Regigigas']);
+      p.board[0].atk = p.board[0].hp = 5;
+      p.counters.aiPlan = BUILDS.findIndex(b => b.id === 'wishiwashi') + 1;
+      expect(planOf(g, p)?.build.id).toBe('wishiwashi');
+      p.counters.aiPlan = BUILDS.findIndex(b => b.id === 'suicune') + 1; g.turn++;
+      p.hand = [{ kind: 'unit', unit: g.newUnit('Riolu') }];
+      aiTurn(g, p);
+      expect(p.board.some(u => u.card === 'Wishiwashi')).toBe(true);
+    });
     it('uses Withdraw and Aqua Ring on Wishiwashi', () => {
       const { g, p } = setup([...WATER, 'Machamp']);
       p.board[0].atk = p.board[0].hp = 5;
