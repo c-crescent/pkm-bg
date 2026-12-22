@@ -18,7 +18,7 @@
 ### Fire
 - [x] `blast` (2026-12-22): Blacephalon with Darmanitan or Volcarona, then the other, then Ditto and Ninjask. It cycles Numel and levels for Volcarona. Slots 3 to 5 are still rarely all found (`ai-plan.md`).
 - [x] `selfburn` (2026-12-22): starts on Charizard alone; then Vulpix or Ninetales, Ninetales, Larvesta. Any Fire is cycled with Larvesta or Charmander out (`ai-plan.md`).
-- [ ] `martbuff`
+- [ ] `martbuff`: replayed 2026-12-22 (seeds 10801–10830, Fire always in), fixes proposed to the user, none built. 3 of 240 bots got both core cards (place 1.67). In tests with 5 items a turn, Oricorio and Ho-Oh gain 89, 167, 253, 316 Atk and HP over four turns, three to four times that with Oranguru; Larvesta does the same job from Badge 5 (60 to 150), and a second Oricorio adds nothing.
 
 ### Water
 - [ ] `tide`: it only rerolls. Is there anything to cycle, with all its TMs?
