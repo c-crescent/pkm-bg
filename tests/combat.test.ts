@@ -267,6 +267,17 @@ describe('Gems', () => {
     expect(atk('Sunkern')).toBe(6);
     expect(atk('Kyogre')).toBe(12);
   });
+  it('Okidogi uses its Gems on Fighting Pokémon only; Lucario passes its own on to any type', () => {
+    const last = (...names: string[]) => {
+      const r = simulate(side([unit('Okidogi', { atk: 0, hp: 1 }), ...names.map(n => unit(n, { atk: 0, hp: 500 }))]), side([blank(1, 3000)]), 1, { record: true });
+      const i = r.frames.findIndex(f => f.text.includes('Okidogi: Aftermath')), next = r.frames.findIndex((f, j) => j > i && f.text.includes(' attacks '));
+      return Object.fromEntries(r.frames[next].boards[0].map(u => [u.card, u.atk]));
+    };
+    const plain = last('Machop', 'Snorlax', 'Tyrantrum', 'Alolan Rattata');
+    expect(plain).toMatchObject({ Machop: 3, Snorlax: 0, Tyrantrum: 0, 'Alolan Rattata': 0 });
+    const passed = last('Lucario', 'Snorlax', 'Tyrantrum');
+    expect([passed.Lucario, passed.Snorlax + passed.Tyrantrum]).toEqual([3, 3]);
+  });
   it('a Gem from Lucario does not set off another Lucario', () => {
     const c = run([unit('Machop', { atk: 1, hp: 100 }), unit('Lucario', { atk: 0, hp: 100 }), unit('Lucario', { atk: 0, hp: 100 })], [punch(0, 200)], 1);
     c.ctx(c.boards[0][0], 1).useGem(c.boards[0][1]);
