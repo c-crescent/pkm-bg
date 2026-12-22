@@ -315,6 +315,37 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Charizard', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'selfburn')!; };
+    const turn = (field: string[], mart: string[], gold = 3) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = gold; p.hand = []; p.itemShop = [];
+      p.shop = mart.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      const did: string[] = [], play = g.play, sell = g.sell;
+      g.play = function (this: Game, id, i, ...rest) { const h = this.players[id].hand[i], r = play.call(this, id, i, ...rest); if (this === g && r.ok && h.kind === 'unit') did.push(`play ${h.unit.card}`); return r; };
+      g.sell = function (this: Game, id, uid) { const c = this.players[id].board.find(u => u.uid === uid)?.card, r = sell.call(this, id, uid); if (this === g && r.ok) did.push(`sell ${c}`); return r; };
+      aiTurn(g, p);
+      return { did, field: p.board.map(u => u.card) };
+    };
+
+    it('starts on Charizard alone, and runs with Vulpix or Ninetales', () => {
+      expect(at('Vulpix', 'Ninetales', 'Litleo', 'Larvesta', 'Charmeleon').progress).toBeLessThan(0.5);
+      expect(at('Charizard').progress).toBeGreaterThanOrEqual(0.5);
+      expect([at('Charizard', 'Vulpix').done, at('Charizard', 'Ninetales').done]).toEqual([true, true]);
+    });
+    it('buys Ninetales beside Vulpix, Larvesta, and another Charizard, and keeps them', () => {
+      for (const n of ['Ninetales', 'Larvesta']) expect(turn(['Charizard', 'Vulpix', 'Machamp', 'Machamp', 'Kangaskhan', 'Kangaskhan', 'Regigigas'], ['Tapu Bulu', n]).field, n).toEqual(expect.arrayContaining(['Charizard', 'Vulpix', n]));
+      const { did } = turn(['Charizard', 'Charizard', 'Vulpix', 'Ninetales', 'Larvesta', 'Machamp', 'Machamp'], ['Numel', 'Snorlax'], 6);
+      expect(did.some(d => d === 'sell Machamp')).toBe(true);
+      expect(did.some(d => ['sell Charizard', 'sell Ninetales', 'sell Larvesta'].includes(d))).toBe(false);
+    });
+    it('cycles any Fire Pokémon with Larvesta on the field', () => {
+      const plays = (fifth: string) => turn(['Charizard', 'Vulpix', 'Ninetales', fifth, 'Machamp', 'Machamp', 'Kangaskhan'], ['Darumaka']).did.includes('play Darumaka');
+      expect([plays('Larvesta'), plays('Kangaskhan')]).toEqual([true, false]);
+    });
+  });
+
   describe('Blacephalon', () => {
     const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'blast')!; };
     const turn = (field: string[], set: (p: Player) => void) => {

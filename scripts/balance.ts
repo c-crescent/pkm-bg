@@ -216,7 +216,7 @@ say();
 interface Plan { field: string[]; cycle: string[]; items: string[]; on: string; rerolls?: number }
 const PLANS: Record<string, Plan> = {
   blast: { field: ['Volcarona', 'Blacephalon', 'Darmanitan', 'Ditto', 'Ninjask', 'Houndour'], cycle: ['Numel'], items: ['Potion', 'X Attack'], on: 'Darmanitan' },
-  selfburn: { field: ['Ninetales', 'Charizard', 'Charmeleon', 'Ho-Oh', 'Camerupt', 'Reshiram'], cycle: ['Litleo', 'Numel'], items: ['Potion', 'Pearl'], on: 'Charizard', rerolls: 2 },
+  selfburn: { field: ['Ninetales', 'Charizard', 'Larvesta', 'Ho-Oh', 'Camerupt', 'Reshiram'], cycle: ['Litleo', 'Numel'], items: ['Potion', 'Pearl'], on: 'Charizard', rerolls: 2 },
   martbuff: { field: ['Ho-Oh', 'Oricorio (Baile Style)', 'Oranguru', 'Larvesta', 'Heatmor', 'Reshiram'], cycle: ['Numel'], items: ['Potion', 'Potion', 'Honey'], on: 'Oricorio (Baile Style)' },
   tide: { field: ['Tapu Fini', 'Kyogre', 'Greninja', 'Croconaw', 'Quaxwell', 'Cloyster'], cycle: ['Froakie', 'Shellder'], items: ['Potion'], on: 'Greninja' },
   suicune: { field: ['Suicune', 'Quaquaval', 'Golduck', 'Wailord', 'Terapagos'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Suicune' },

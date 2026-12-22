@@ -56,7 +56,7 @@ function kindsOf(g: Game, p: Player): Set<Kind> {
 const missing = new Map<string, number>();
 
 /** One turn of one player in the real game (not in the forks of a trial turn): what it played, saw and spent. */
-interface Turn { g: Game; p: Player; ids: Set<number>; seen: string[]; played: string[]; items: number; rerolls: number; power: number; running: string[]; hand: Unit[] }
+interface Turn { g: Game; p: Player; ids: Set<number>; seen: string[]; played: string[]; items: number; rerolls: number; power: number; running: string[]; hand: Unit[]; field: Unit[] }
 let turn: Turn | null = null;
 const power = (p: Player) => p.board.reduce((n, u) => n + u.atk + u.hp, 0);
 const look = (t: Turn) => { for (const s of t.p.shop) if (s && !t.ids.has(s.id)) { t.ids.add(s.id); t.seen.push(s.card); } };
@@ -78,7 +78,7 @@ watch('reroll', t => () => { t.rerolls++; });
 interface Ran { turns: number; fuel: number; seen: number; none: number; items: number; rerolls: number; grown: number }
 const ran = { new: new Map<string, Ran>(), base: new Map<string, Ran>() };
 function open(g: Game, p: Player) {
-  turn = { g, p, ids: new Set(), seen: [], played: [], items: 0, rerolls: 0, power: power(p), hand: g.handUnits(p),
+  turn = { g, p, ids: new Set(), seen: [], played: [], items: 0, rerolls: 0, power: power(p), hand: g.handUnits(p), field: [...p.board],
     running: BUILDS.filter(b => (b.style === 'reroll' || engineOn(b, p.board)) && (!b.gate || b.gate(p.board)) && !openSlots(toCommit(b), p.board).length).map(b => b.id) };
   look(turn);
 }
@@ -88,8 +88,8 @@ function close(side: 'new' | 'base') {
   if (!t.p.alive) return;
   for (const id of t.running) {
     const b = BUILDS.find(x => x.id === id)!, r = ran[side].get(id) ?? { turns: 0, fuel: 0, seen: 0, none: 0, items: 0, rerolls: 0, grown: 0 };
-    const fuel = t.played.filter(n => isFuel(b, n, t.hand)).length;
-    r.turns++; r.fuel += fuel; r.seen += t.seen.filter(n => isFuel(b, n, t.hand)).length; r.none += fuel ? 0 : 1;
+    const fuel = t.played.filter(n => isFuel(b, n, t.hand, t.field)).length;
+    r.turns++; r.fuel += fuel; r.seen += t.seen.filter(n => isFuel(b, n, t.hand, t.field)).length; r.none += fuel ? 0 : 1;
     r.items += t.items; r.rerolls += t.rerolls; r.grown += power(t.p) - t.power;
     ran[side].set(id, r);
   }

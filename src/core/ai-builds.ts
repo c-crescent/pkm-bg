@@ -15,7 +15,7 @@ import { isType } from './units';
  */
 export type Style = 'cycle' | 'items' | 'reroll';
 /** The Pokémon a build cycles: any that match one of these. */
-export interface Fuel { cards?: string[]; types?: PType[]; debuts?: boolean; any?: boolean; /** Until every core slot is filled, only what gives something back is cycled; the rest of the ₽ goes to rerolls. */ seeks?: boolean; /** More types, while this card waits in the hand (Tapu Koko grows there with every Electric Pokémon played). */ held?: { card: string; types: PType[] } }
+export interface Fuel { cards?: string[]; types?: PType[]; debuts?: boolean; any?: boolean; /** Until every core slot is filled, only what gives something back is cycled; the rest of the ₽ goes to rerolls. */ seeks?: boolean; /** More types, while this card waits in the hand (Tapu Koko grows there with every Electric Pokémon played). */ held?: { card: string; types: PType[] }; /** More types, while one of these is on the field (Larvesta and Charmander react to every Fire Pokémon played). */ beside?: { cards: string[]; types: PType[] } }
 
 export interface Build {
   id: string;
@@ -85,9 +85,11 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Blacephalon') && owned.some(u => u.card === 'Darmanitan' || u.card === 'Volcarona'),
     helpers: ['Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
       'Scope Lens', 'Cyclizar', 'Cloyster'] },
-  { id: 'selfburn', type: 'Fire', style: 'items', engine: ['Charizard'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'] },
-    core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Litleo', 'Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
-    helpers: ['Charmeleon', 'Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Golduck', "Farfetch'd", 'Rotom', 'Castform', 'Terapagos', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
+  // Charizard turns every item into a buff for each Fire Pokémon and a hit of Recoil; Vulpix undoes it, Ninetales grows the Mart with it for Larvesta to Incinerate (user, 2026-12-22).
+  { id: 'selfburn', type: 'Fire', style: 'items', engine: ['Charizard'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'], beside: { cards: ['Larvesta', 'Charmander'], types: ['Fire'] } },
+    core: [['Charizard'], ['Vulpix', 'Ninetales'], ['Ninetales'], ['Larvesta']], commit: 2, many: ['Charizard'], late: { card: 'Larvesta', badge: 5 },
+    start: owned => owned.some(u => u.card === 'Charizard'),
+    helpers: ['Vulpix', 'Heatmor', 'Scovillain', 'Ho-Oh', 'Charmeleon', 'Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Golduck', "Farfetch'd", 'Rotom', 'Castform', 'Terapagos', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   { id: 'martbuff', type: 'Fire', style: 'items', engine: ['Ho-Oh', 'Oricorio (Baile Style)'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'] },
     core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
     helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Golduck', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
@@ -328,12 +330,13 @@ export function canFinish(b: Build, owned: Unit[], left: (name: string) => numbe
   return openSlots(toCommit(b), owned).every(s => s.some(get));
 }
 
-/** Whether this build cycles this Pokémon, with these Pokémon in the hand. */
-export function isFuel(b: Build, name: string, hand: Unit[] = []): boolean {
+/** Whether this build cycles this Pokémon, with these Pokémon in the hand and on the field. */
+export function isFuel(b: Build, name: string, hand: Unit[] = [], field: Unit[] = []): boolean {
   const f = b.fuel;
   if (!f || !isCard(name)) return false;
   return !!f.any || !!f.cards?.includes(name) || !!f.types?.some(t => card(name).types.includes(t)) || (!!f.debuts && !!CARD_FX[name]?.debut)
-    || (!!f.held && f.held.types.some(t => card(name).types.includes(t)) && name !== f.held.card && hand.some(u => u.card === f.held!.card));
+    || (!!f.held && f.held.types.some(t => card(name).types.includes(t)) && name !== f.held.card && hand.some(u => u.card === f.held!.card))
+    || (!!f.beside && f.beside.types.some(t => card(name).types.includes(t)) && field.some(u => f.beside!.cards.includes(u.card)));
 }
 /** Whether cycling pays for this build now: one of its engine cards is on the field. */
 export const engineOn = (b: Build, field: Unit[]): boolean => !!b.engine?.some(n => field.some(u => u.card === n));

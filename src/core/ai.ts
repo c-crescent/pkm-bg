@@ -644,7 +644,7 @@ const sideFuel = (g: Game, p: Player, name: string): boolean =>
 /** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
   return sideFuel(g, p, name) || runs.some(b => {
-    if (!isFuel(b, name, g.handUnits(p))) return false;
+    if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
     if (b.fuel!.seeks && openSlots(b, ownedUnits(g, p)).length && !givesBack(p, name)) return false; // The ₽ goes to rerolls, to find the missing piece.
     if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
@@ -653,12 +653,18 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
 }
 /** Whether cycling this card gives something back: a Pokémon, an item, ₽, rerolls or item power. */
 const givesBack = (p: Player, name: string): boolean => ANY_CYCLE.has(name) || (name === 'Doduo' && flyingPays(p)) || itemPowerValue(p, name) > 0;
+/** The Atk and HP an Incinerate of a random Mart Pokémon gives, with what Ninetales has added to the Mart this turn. */
+function martBody(p: Player): number {
+  const all = p.shop.filter((s): s is ShopSlot => !!s).map(s => card(s.card).atk + card(s.card).hp + s.atk + s.hp);
+  return all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0;
+}
 /** What one more play of this card gives the field, in Atk and HP: which fuel comes first. A card the build cycles is never worth nothing. */
 function fuelWorth(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
   let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0) + itemPowerValue(p, name);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   for (const u of p.board) {
     const m = u.shiny ? 2 : 1;
     if (u.card === 'Venusaur' && isType(name, 'Grass')) v += 5 * of('Grass') * m;
@@ -667,6 +673,9 @@ function fuelWorth(g: Game, p: Player, name: string): number {
     if (u.card === 'Bellibolt') v += 3 * m;
     // Each card of Badge 3 or lower played gives every Electric Pokémon +4/+4.
     if (u.card === 'Ampharos' && card(name).badge <= 3) v += 8 * of('Electric') * m;
+    // Larvesta Incinerates after each Fire Pokémon played, and Charmander gains +2/+2.
+    if (u.card === 'Larvesta' && isType(name, 'Fire')) v += martBody(p) * m;
+    if (u.card === 'Charmander' && isType(name, 'Fire')) v += 4 * m;
     if (u.card === 'Salamence' && CARD_FX[name]?.debut) v += 6 * of('Dragon') * m * (1 + g.extraTimes(p, 'debut'));
   }
   return v;

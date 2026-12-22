@@ -482,7 +482,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
 | cycle | `salamence` | Salamence | any Debut |
-| items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel |
+| items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `martbuff` | Ho-Oh, Oricorio | item givers and boosts, Litleo, Numel |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
@@ -624,6 +624,13 @@ Against the bots just before it: 76 to 86 wins with Flying always in the lobby (
 - **Tried and left out:** rerolling for the missing core before ordinary items. It found no more of them.
 
 Against the bots of `main` before it: 86 to 76 wins with Fire always in the lobby (162 games, seeds 10301–10381) and 100 to 98 in ordinary lobbies (198 games, seeds 10401–10499). 49 bots leaned to it (place 3.33), against 17 (3.12). With every bot new (30 games, seeds 10201–10230), Volcarona was on the field in 37% of its turns, Ditto and Ninjask in 17% each.
+
+**`selfburn`** (user, 2026-12-22; it was the most common Fire start, 63 of 240 bots, at an average place of 5.21):
+- **Core, 4 slots:** Charizard; Vulpix or Ninetales; Ninetales; Larvesta. It starts on Charizard alone and runs on the first two. Vulpix is a helper beside Ninetales.
+- It keeps every Charizard, cycles any Fire Pokémon with Larvesta or Charmander on the field, and levels to Badge 5 while it lacks Larvesta (no measurable difference; a bot had sat at Badge 3 until turn 13).
+- Test turns (six Fire Pokémon, 4 items, then a Numel): nothing from the items without Charizard, +48 Atk and HP with one; the Numel then gives +6, or +37 with Ninetales and Larvesta.
+
+Against the bots of `main` before it: 85 to 77 wins with Fire always in the lobby (162 games, seeds 10601–10681, average place 4.54 against 4.46) and 102 to 96 in ordinary lobbies (198 games, seeds 10701–10799). 52 bots leaned to it (place 4.02), against 199 (4.38). Larvesta and a second Charizard are still rare.
 
 ## Open
 
