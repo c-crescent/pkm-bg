@@ -647,6 +647,7 @@ Against the bots of `main` before it: 88 to 74 wins with Fire always in the lobb
 - It goes to Badge 6 as soon as it has Kyogre, and is now a `cycle` build: each Frogadier is played for its Echoed Voice, not held for a triple.
 - Wailmer gets the best TM first: Brine or Aqua Ring while it lacks the keyword, else Echoed Voice.
 - A second Greninja goes in whatever its stats (`best`), like Oranguru in `martbuff`.
+- Quaxwell, the other Water card that uses a TM in combat, stays a helper: with Kyogre it wins 32% of even fights at 30/30 and none against Pokémon 10% bigger (Tapu Fini and Kyogre: 100% of both). What it brings is about one random TM a fight, for the next turn.
 - Test fights (seven equal Pokémon; how much bigger the enemies can be): Tapu Fini and Kyogre 70% at 30/30 and 20% at 100/100; with 2 Greninja after 30 Echoed Voices 280% and 80%.
 
 Against the bots of `main` before it: 83 to 79 wins with Water always in the lobby (162 games, seeds 11301–11381, average place 4.53 against 4.47) and 97 to 101 in ordinary lobbies (198 games, seeds 11401–11499). 24 bots leaned to it (place 2.92) against 1; the 8 that got Kyogre with a payoff placed 1.38. Two in three never find the payoff.
