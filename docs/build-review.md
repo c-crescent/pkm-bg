@@ -31,7 +31,7 @@
 - [x] `shopbuff` (2026-12-22): Indeedee or Lilligant, then Tapu Bulu or Tropius, then the other grower. Collects Petilil and uses Tropius every turn (`ai-plan.md`).
 
 ### Fighting
-- [ ] `gems-okidogi`: rarely finished.
+- [x] `gems-okidogi` (2026-12-22): Okidogi, then Toxicroak, Kyogre or Ditto, with 3 other Fighting Pokémon. Okidogi stands first, Choose One is no longer random, and the Gem bonus counts (`ai-plan.md`).
 - [ ] `gems-annihilape`: rarely finished.
 - [ ] `lucario`: rarely finished; it needs Oranguru (Badge 6).
 

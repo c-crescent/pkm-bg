@@ -106,7 +106,7 @@ Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turn
 Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Charge), Buzzwole (Debut and Aftermath), Passimian (a Gem Day each Rest).
 
 **Combat Gem scaling**
-- **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Toxicroak with Okidogi, or Toxicroak with Annihilape.
+- **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Okidogi, then Toxicroak, Kyogre or Ditto (user, 2026-12-22; before that Toxicroak and Okidogi), or Toxicroak with Annihilape.
 - **How it plays:** use Gems in combat, where Toxicroak doubles them (Primeape's permanent Gems are doubled only for the combat).
 - **Helpers:** Charge Pokémon for Annihilape: Machamp (Double Hit, so twice an attack) and the Machop line, Gurdurr, Conkeldurr, Primeape, Marshadow; off-type Tapu Fini, Yveltal, Quaxwell. More combat Gems: Machamp's Charge, Mienshao. Repeats: Ditto (Okidogi), Kyogre (every combat Gem). Protection: Lucario's Stalwart, Taunt in front (Miltank, Mienfoo tokens).
 
@@ -476,7 +476,8 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `bucks` | the cheap Stalwart Pokémon | Deerling, Sawsbuck, Petilil |
 | cycle | `surge` | Venusaur | Grass |
 | cycle | `shopbuff` | Tapu Bulu, Indeedee, Lilligant | Grass; item givers |
-| cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
+| cycle | `gems-okidogi` | Okidogi | Gem cards |
+| cycle | `gems-annihilape` | Toxicroak, Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
 | cycle | `attack` | Absol, Honchkrow | Murkrow |
 | cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko, Mareep; any Electric while a Tapu Koko waits in the hand |
@@ -718,6 +719,20 @@ Against the bots of `main` before it: 75 to 87 wins with Grass always in (162 ga
 Same 30 games after: 23 bots finished it, on turn 11.5 on average, with an average place of 3.39.
 
 Against the bots of `main` before it: 85 to 77 wins with Grass always in (162 games, seeds 17101–17181; place 4.60 to 4.40), and 93 to 105 in ordinary lobbies (198 games, seeds 17301–17399). 68 of the new bots finished it (place 3.63) and 5 of the old ones. Of the 159 that leaned to it, 91 never finished it.
+
+### Build review: `gems-okidogi` (2026-12-22)
+
+30 all-new games (seeds 18001–18030, Fighting always in): 3 of 240 bots finished it. Trial fights on made-up fields (1,000 each, the same foes): Toxicroak and Okidogi won 22% with Okidogi on the right, where bots put it, and 82% with it on the left; 94% with Ditto too, 96% with Kyogre.
+
+- **Core** (user, 2026-12-22): Okidogi first (`lead`), then one of `GEM_BOOSTS` (Toxicroak, Kyogre, Ditto), and a second one stays worth finding. It is finished with 3 other Fighting Pokémon.
+- **Order:** Okidogi goes first on the field, behind only Ninjask, in any build.
+- **Choose One** is no longer random (`chooseOne`): the lasting Gem bonus for a field that uses Gems, 4 Gems with Lucario; Atk and HP kept level for Gem Day and Farfetch'd; Throh's ₽ up to turn 12; Quick Claw's later option unless near death; Enigma Berry by total stats; a Pokémon from Mystery Gift.
+- **`triple`:** Croagunk is collected for Toxicroak once Okidogi is there.
+- **The Gem bonus counts** (`gemValue`) for Okidogi, Toxicroak, Annihilape, Machamp and Primeape. Mankey, Timburr, Buzzwole and Gem Day are worth more to a field that uses Gems (`usesGems`).
+
+Same 30 games after: 5 finished it, on turn 11.2 on average, with an average place of 2.8. It stays rare: it needs an Okidogi, and only about 1 bot in 11 ever has one.
+
+Against the bots of `main` before it: 76 to 86 wins with Fighting always in (162 games, seeds 18101–18181; place 4.56 to 4.44), and 105 to 93 in ordinary lobbies (198 games, seeds 18301–18399). 10 of the new bots finished it (place 2.50), and 5 of the old ones (3.40).
 
 ## Open
 

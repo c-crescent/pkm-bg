@@ -329,6 +329,28 @@ function growerValue(g: Game, p: Player, name: string): number {
   if (grass < 2 && !onShopbuff(g, p)) return 0;
   return 3 * Math.min(4, name === 'Indeedee' ? grass : Math.max(2, p.counters.aiItems ?? 0));
 }
+// ───────────── Gems: what the rest-of-game bonus is worth ─────────────
+
+const GEM_BUILDS = ['gems-okidogi', 'gems-annihilape', 'lucario'];
+/** Whether Gems matter to this player: a Gem build is on, or 3 Fighting Pokémon are on the field. */
+function usesGems(g: Game, p: Player): boolean {
+  const top = planOf(g, p);
+  return (!!top && GEM_BUILDS.includes(top.build.id) && (top.done || top.progress >= 0.5)) || (!top?.done && p.board.filter(u => isType(u.card, 'Fighting')).length >= 3);
+}
+const GEM_MOST = 20;
+/** What the bonus the player's Gems have already adds to a card that uses Gems in combat (0 for any other card). */
+function gemValue(p: Player, name: string): number {
+  const bonus = p.gemBonus[0] + p.gemBonus[1];
+  if (!bonus) return 0;
+  const others = Math.min(6, p.board.filter(u => u.card !== name).length), fighting = Math.min(6, p.board.filter(u => u.card !== name && isType(u.card, 'Fighting')).length);
+  const strikers = p.board.filter(u => u.card !== name && hasTrigger(u.card, u.taught, 'strike')).length;
+  const gems = name === 'Okidogi' ? 3 * fighting : name === 'Machamp' ? 2 * others : name === 'Annihilape' ? 3 * strikers * others / 2
+    : name === 'Toxicroak' ? (p.board.some(u => u.card === 'Okidogi' || u.card === 'Annihilape') ? 3 * fighting : 0) : name === 'Primeape' ? 4 : 0;
+  return Math.min(GEM_MOST, 0.25 * gems * bonus);
+}
+/** Cards that raise the bonus for the rest of the game when played, by how much they are worth to a field that uses Gems. */
+const GEM_RAISERS: Record<string, number> = { Buzzwole: 12, Mankey: 8, Timburr: 4 };
+
 /** The most Atk and HP a Mart Pokémon has. */
 const martMost = (p: Player): number => Math.max(0, ...p.shop.map(s => (s ? card(s.card).atk + card(s.card).hp + s.atk + s.hp : 0)));
 
@@ -359,7 +381,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name));
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name);
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
   return s + buildValue(g, p, name, false);
 }
@@ -452,7 +474,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -759,6 +781,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0) + itemPowerValue(p, name);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
@@ -925,7 +948,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
     'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
     'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
     'Exp. Candy XL': n * 8, 'Shiny Charm': 22, 'Poké Flute': 3,
-    'Gem Day': of('Fighting') ? 5 : 1,
+    'Gem Day': usesGems(g, p) ? 15 : of('Fighting') ? 5 : 1,
     'Dragon Fang': n * 2 + of('Dragon') * 2 + p.board.filter(u => unitKeywords(u).includes('shield')).length * 2,
   };
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
@@ -962,6 +985,29 @@ function bestTarget(g: Game, p: Player, f: (u: Unit) => boolean): Unit | undefin
   return [...p.board].filter(f).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
 }
 
+/** Choose One: the option this player's field needs (0 or 1); undefined for any other question. */
+function chooseOne(g: Game, p: Player, title: string): number | undefined {
+  const [bonusAtk, bonusHp] = p.itemBonus, n = p.board.length;
+  const lowest = (b: readonly [number, number]) => (b[0] < b[1] ? 0 : 1); // Atk and HP are kept level.
+  const has = (name: string) => p.board.some(u => u.card === name);
+  switch (title.split(':')[0]) {
+    case "Farfetch'd": return lowest(p.itemBonus);
+    case 'Gem Day': return lowest(p.gemBonus);
+    // For good while Gems matter, but Lucario turns 4 Gems into 8 now.
+    case 'Mankey': return usesGems(g, p) && !has('Lucario') ? 0 : 1;
+    // 2 rerolls are ₽2; Gems are better on Lucario, or once each is worth +5 in all.
+    case 'Hawlucha': return has('Lucario') || p.gemBonus[0] + p.gemBonus[1] >= 3 ? 1 : 0;
+    // ₽1 more every turn, while enough turns are left.
+    case 'Throh': return g.turn <= 12 ? 1 : 0;
+    case 'Quick Claw': return !p.rival && p.hp + p.armor <= DESPERATE ? 0 : 1;
+    // +6/+6 twice on one, or +2/+2 on each.
+    case 'Enigma Berry': return n * (4 + bonusAtk + bonusHp) > 2 * (12 + bonusAtk + bonusHp) ? 1 : 0;
+    // A Pokémon, unless a finished build runs on items.
+    case 'Mystery Gift': { const top = planOf(g, p); return top?.done && top.build.style === 'items' ? 1 : 0; }
+    default: return undefined;
+  }
+}
+
 function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
@@ -984,7 +1030,10 @@ function resolvePending(g: Game, p: Player) {
       const kept = keptInHand(g, p);
       pd.art.forEach((a, i) => { const u = hand.find(x => x.uid === a.uid); const sc = u ? unitScore(p, u, g) + (kept.hard.has(u) ? 10 : kept.soft.has(u) ? 5 : 0) : -Infinity; if (sc > bs) { bs = sc; best = i; } });
       g.choose(p.id, best);
-    } else g.choose(p.id, g.rng.int(pd.options.length));
+    } else {
+      const pick = pd.kind === 'option' ? chooseOne(g, p, pd.title) : undefined;
+      g.choose(p.id, pick ?? g.rng.int(pd.options.length));
+    }
   }
 }
 
@@ -1191,10 +1240,12 @@ export function fieldStrengthener(u: Unit): boolean {
 
 /**
  * Where a Pokémon goes, left (attacks first) to right (user, 2026-12-18): Charge first, then Spread, then the rest,
- * then Aftermath, then those that strengthen the field while on it, and Taunt last.
+ * then Aftermath, then those that strengthen the field while on it, and Taunt last. Okidogi goes before them all: the sooner it is
+ * knocked out, the longer its Gems count (82% of trial fights won, against 22% on the right).
  */
 export function arrangeRank(u: Unit): number {
   const k = unitKeywords(u);
+  if (u.card === 'Okidogi') return -0.5;
   if (u.card === 'Garchomp') return -1; // Each attack uses a Dragon Fang, so it attacks first, even with Taunt (user, 2026-12-22).
   if (k.includes('taunt')) return 5;
   if (hasTrigger(u.card, u.taught, 'strike')) return 0;
@@ -1211,7 +1262,9 @@ function arrange(g: Game, p: Player) {
   // A core Aftermath with Taunt (Blacephalon) stays last but for the other Aftermaths, which go behind it, so it is still the left-most.
   const ends = (u: Unit) => u.card !== 'Ninjask' && u.card !== 'Accelgor' && hasTrigger(u.card, u.taught, 'aftermath');
   const walls = repeats && [...keep].some(u => ends(u) && arrangeRank(u) === 5);
-  const rank = (u: Unit) => (walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
+  // Ninjask attacks before Okidogi, to trigger its Aftermath once more.
+  const early = p.board.some(u => u.card === 'Okidogi');
+  const rank = (u: Unit) => (early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });

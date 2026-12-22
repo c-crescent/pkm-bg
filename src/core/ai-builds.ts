@@ -78,6 +78,8 @@ const WATER_TMS = ['Froakie', 'Totodile', 'Quaxly', 'Frogadier', 'Croconaw', 'Ps
 const ITEM_BOOSTS = ["Farfetch'd", 'Rookidee', 'Tadbulb'];
 const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
 /** Pokémon that hand you Gems, or raise what each gives, when played. */
+/** They make Okidogi's Gems count for more: twice the stats, every combat Gem again, or its Aftermath again. */
+const GEM_BOOSTS = ['Toxicroak', 'Kyogre', 'Ditto'];
 const GEM_FUEL = ['Riolu', 'Timburr', 'Mankey', 'Hawlucha', 'Virizion', 'Buzzwole'];
 /** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
@@ -137,9 +139,9 @@ export const BUILDS: Build[] = [
     helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
       'Nature Power', 'Big Root', 'Scovillain', 'Poké Flute', 'Petilil', 'Poké Radar', ...CHEAP_ITEMS] },
   // ── Fighting ── (each Toxicroak combo counts on its own)
-  { id: 'gems-okidogi', type: 'Fighting', style: 'cycle', engine: ['Toxicroak', 'Okidogi'], fuel: { cards: GEM_FUEL },
-    core: [['Toxicroak'], ['Okidogi']],
-    helpers: ['Ninjask', 'Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Mienshao', 'Ditto', 'Kyogre', 'Lucario', 'Miltank', 'Annihilape'] },
+  { id: 'gems-okidogi', type: 'Fighting', style: 'cycle', engine: ['Okidogi'], fuel: { cards: GEM_FUEL },
+    core: [['Okidogi'], GEM_BOOSTS, GEM_BOOSTS], distinct: true, lead: true, commit: 2, needs: { type: 'Fighting', n: 3 }, triple: ['Toxicroak'],
+    helpers: ['Ninjask', 'Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Mienshao', 'Lucario', 'Miltank', 'Annihilape'] },
   { id: 'gems-annihilape', type: 'Fighting', style: 'cycle', engine: ['Toxicroak', 'Annihilape'], fuel: { cards: GEM_FUEL },
     core: [['Toxicroak'], ['Annihilape']],
     helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao', 'Kyogre',
@@ -257,10 +259,11 @@ export const inPlace = (b: Build, owned: Unit[]): number => b.core.length - open
 export const toCommit = (b: Build): Build => (b.commit ? { ...b, core: b.core.slice(0, b.commit) } : b);
 /** How far each core slot is filled. */
 function slotFills(b: Build, owned: Unit[]): number[] {
-  if (!b.distinct) {
-    const fills = b.core.map(s => slotFill(s, owned));
-    return b.lead && !fills[0] ? fills.map(() => 0) : fills;
-  }
+  const fills = fillEach(b, owned);
+  return b.lead && !slotFill(b.core[0], owned) ? fills.map(() => 0) : fills;
+}
+function fillEach(b: Build, owned: Unit[]): number[] {
+  if (!b.distinct) return b.core.map(s => slotFill(s, owned));
   const open = openSlots(b, owned), used = new Set<string>();
   // Each open slot takes the line that is furthest along and not taken by another.
   const part = open.map(s => {

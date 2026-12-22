@@ -414,7 +414,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
     it('does not take over a field that holds more of another finished build', () => {
       const { g } = newGame(1);
       const top = (...names: string[]) => buildStates(names.map(n => g.newUnit(n)))[0].build.id;
-      expect(top('Suicune', 'Toxicroak', 'Okidogi')).toBe('gems-okidogi');
+      expect(top('Suicune', 'Toxicroak', 'Okidogi', 'Machop', 'Gurdurr')).toBe('gems-okidogi');
     });
     it('rerolls for Water before it buys ordinary items', () => {
       const { g, p, did } = setup(FULL, 6);
@@ -755,6 +755,44 @@ describe('AI builds (docs/ai-plan.md)', () => {
       p.board[2].atk = 90; p.hand = [{ kind: 'item', item: 'Pokéblock', id: 1 }] as Player['hand']; p.shop = mart(['Bulbasaur', 0], ['Machop', 0]);
       aiTurn(g, p);
       const s = p.shop.find(x => x?.card === 'Bulbasaur'); expect(s?.atk).toBeGreaterThanOrEqual(3);
+    });
+  });
+  describe('Okidogi and Gems', () => {
+    const field = (names: string[], turn = 10) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = turn; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of names) { const u = put(g, p, n); u.atk = u.hp = 20; }
+      return { g, p };
+    };
+    it('runs on Okidogi, one card that boosts its Gems and 3 other Fighting Pokémon', () => {
+      const { g } = newGame(1, 'Gloria', OLD_FIVE);
+      const at = (...n: string[]) => buildStates(n.map(x => g.newUnit(x))).find(s => s.build.id === 'gems-okidogi');
+      const three = ['Machoke', 'Machamp', 'Gurdurr'];
+      expect(at('Okidogi', ...three)!.progress).toBeGreaterThanOrEqual(0.5);
+      for (const n of ['Toxicroak', 'Kyogre', 'Ditto']) expect(at('Okidogi', n, ...three)!.done, n).toBe(true);
+      expect(at('Okidogi', 'Ditto', 'Machoke')!.done).toBe(false);
+      expect(at('Toxicroak', ...three)?.progress ?? 0).toBeLessThan(0.5);
+    });
+    it('puts Okidogi first, behind only Ninjask', () => {
+      const { g, p } = field(['Toxicroak', 'Machamp', 'Gurdurr', 'Okidogi', 'Ninjask']);
+      aiTurn(g, p);
+      expect(p.board.slice(0, 2).map(u => u.card)).toEqual(['Ninjask', 'Okidogi']);
+    });
+    it('chooses the Gem bonus for a Fighting field, 4 Gems with Lucario', () => {
+      const mankey = (names: string[]) => { const { g, p } = field(names); p.hand = [{ kind: 'unit', unit: g.newUnit('Mankey') }]; aiTurn(g, p); return p.gemBonus; };
+      expect(mankey(['Okidogi', 'Machamp', 'Gurdurr', 'Machoke'])).toEqual([1, 1]);
+      expect(mankey(['Okidogi', 'Machamp', 'Gurdurr', 'Lucario'])).toEqual([0, 0]);
+    });
+    it('keeps the Atk and HP of the Gems level with Gem Day', () => {
+      const { g, p } = field(['Okidogi', 'Machamp', 'Gurdurr', 'Machoke']);
+      p.gemBonus = [0, 2]; p.hand = [{ kind: 'item', item: 'Gem Day', id: 1 }] as Player['hand'];
+      aiTurn(g, p);
+      expect(p.gemBonus).toEqual([1, 2]);
+    });
+    it('values Okidogi more the bigger its Gems are', () => {
+      const { g, p } = field(['Machamp', 'Gurdurr', 'Machoke']);
+      const before = cardScore(g, p, 'Okidogi'); p.gemBonus = [3, 3];
+      expect(cardScore(g, p, 'Okidogi')).toBeGreaterThan(before + 5);
     });
   });
   describe('Bucks', () => {
@@ -1152,11 +1190,11 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     const { g, p } = newGame(1);
     g.turn = 9; p.badge = 5;
     for (const q of g.players) if (q !== p) q.board = [];
-    put(g, p, 'Absol'); put(g, p, 'Toxicroak');
+    put(g, p, 'Absol'); put(g, p, 'Okidogi');
     const at = (id: string) => states(g, p).findIndex(s => s.build.id === id);
     g.pool['Honchkrow'] = 1; g.pool['Murkrow'] = 0; g.turn++;
     expect(at('gems-okidogi')).toBeLessThan(at('attack'));
-    g.pool['Honchkrow'] = 9; g.pool['Okidogi'] = 1; g.turn++;
+    g.pool['Honchkrow'] = 9; g.pool['Toxicroak'] = 1; for (const n of ['Croagunk', 'Kyogre', 'Ditto']) g.pool[n] = 0; g.turn++;
     expect(at('attack')).toBeLessThan(at('gems-okidogi'));
   });
   it('thinks less of a build other players are already on, and of one that comes late', () => {
