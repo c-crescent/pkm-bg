@@ -418,6 +418,22 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     expect(g.isFrozen(p)).toBe(true);
   });
 
+  it('spends its ₽ on rerolls for a single missing Badge 5 piece once it has the badge, and not before', () => {
+    const rerolls = (badge: number) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 9; p.badge = badge; p.badgeCost = 99; p.gold = 12; p.hand = []; p.itemShop = []; p.shop = [];
+      put(g, p, 'Absol');
+      for (let i = 0; i < 6; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
+      const before = p.stats.rerolls;
+      aiTurn(g, p);
+      return { n: p.stats.rerolls - before, items: p.log.filter(l => l.includes('Bought')).length };
+    };
+    const early = rerolls(4), there = rerolls(5);
+    expect(there.n).toBeGreaterThan(early.n);
+    expect(there.n).toBeGreaterThanOrEqual(8);
+    expect(there.items).toBeLessThan(early.items);
+  });
+
   it('prefers the build it can finish, not the one with the most slots filled', () => {
     const { g, p } = newGame(1);
     g.turn = 9; p.badge = 5;

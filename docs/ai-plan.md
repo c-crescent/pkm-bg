@@ -503,6 +503,28 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 
 **The Badge 2 opening, measured** (the bot of `6c7762e` against `7f4d5d6`, 200 games, seeds 1–100, before this pass): 4.55 against 4.45, 94 wins against 106. Within noise.
 
+## Pass 6: levelling and hunting for the missing piece (built 2026-12-22)
+
+**What the bots are for** (user, 2026-12-22): a stronger late-game opponent for a real player. A change that brings builds together sooner may place slightly worse against the older bots. Tuning the builds themselves ([build-review.md](build-review.md)) is what makes the bots play them better.
+
+**What was wrong** (200 games, seeds 1–100, before Pass 5): on turns 6–9, a bot whose build needed a card above its badge levelled on only 29–49% of its turns, most often at Badge 3 with a Badge 5 piece missing. Once it had the badge, it didn't look: hunting asked for a 6% chance a refresh, and a single Badge 5 card has 3.3%, a Badge 6 card 2.4%.
+
+**Built:**
+- `pieceLevel`: while a missing piece waits on a higher badge, a level is worth 2 more in the trial turns, plus 12 times the build's chance of being finished. A build that is hard to finish isn't forced.
+- `HUNT_CHANCE` is 2%, down from 6%: up to 10 rerolls a turn for one or two missing pieces, before items and small upgrades.
+
+**Tried** (80 games each, seeds 1001–1040, against the bot of Pass 5; first turn with every slot on the field, builds of 2+ slots):
+
+| Level bonus | Hunt from | Average place, new / before | First turn, new / before | Ever finished, new / before |
+|---|---|---|---|---|
+| 2 + 12 × chance | 6% | 4.56 / 4.44 | 11.5 / 11.7 | 30.6% / 28.4% |
+| 2 + 25 × chance | 6% | 4.60 / 4.40 | 11.7 / 11.7 | 31.3% / 29.1% |
+| 2 + 60 × chance | 6% | 4.67 / 4.33 | 11.8 / 11.7 | 30.0% / 29.1% |
+| **2 + 12 × chance (built)** | **2%** | 4.58 / 4.42 | **11.2 / 11.8** | 30.3% / 27.2% |
+| 2 + 25 × chance | 2% | 4.73 / 4.27 | 11.2 / 11.9 | 30.0% / 30.6% |
+
+**Result:** builds come together about half a turn sooner. Levelling alone does little, and levelling harder places worse. The gaps in place are within noise for 80 games, but all point the same way.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.

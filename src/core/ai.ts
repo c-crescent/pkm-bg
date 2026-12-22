@@ -1030,8 +1030,8 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   return Math.min(6, t);
 }
 
-/** Hunting: the least chance that one refresh shows a missing piece. */
-const HUNT_CHANCE = 0.06;
+/** Hunting: the least chance that one refresh shows a missing piece. One Badge 5 card is at about 3%, one Badge 6 card at 2.4%: both are worth hunting. */
+const HUNT_CHANCE = 0.02;
 /**
  * Hunting the last pieces: the top build lacks one or two core slots, and a refresh has a fair chance to show one at the
  * AI's badge (the card, or the third copy of the stage before it). The AI then rerolls more to find it.
@@ -1099,12 +1099,12 @@ const noLevel = new WeakSet<Player>();
  */
 const LEVEL_WORTH = [0, 0, 2, 2, 0, 2, 2];
 
-/** What a level is worth on top when a missing piece of the build waits on a higher badge. */
-const PIECE_LEVEL = 2;
-/** Whether a core slot the AI's build still needs has no card at its badge yet. */
-function needsBadge(g: Game, p: Player): boolean {
+/** What a level is worth on top when a missing piece of the build waits on a higher badge: this much, and more the likelier the build is to be finished. */
+const PIECE_LEVEL = 2, PIECE_CHANCE = 12;
+function pieceLevel(g: Game, p: Player): number {
   const top = pieceBuild(g, p);
-  return !!top && !top.done && openSlots(toCommit(top.build), ownedUnits(g, p)).some(slot => slot.every(n => card(n).badge > p.badge));
+  if (!top || top.done || !openSlots(toCommit(top.build), ownedUnits(g, p)).some(slot => slot.every(n => card(n).badge > p.badge))) return 0;
+  return PIECE_LEVEL + PIECE_CHANCE * top.chance;
 }
 
 /** Whether trial turns decide the level, unless a trainer or build sets its own (Dawn, Erika, Bucks). */
@@ -1131,7 +1131,7 @@ function levelByTrial(g: Game, p: Player): boolean | null {
     if (!a.p.alive || !b.p.alive) return null;
     const loss = fieldPower(b.g, b.p, foes) - fieldPower(a.g, a.p, foes);
     const life = p.rival ? RULES.startHp : p.hp + p.armor;
-    return loss <= (LEVEL_WORTH[p.badge + 1] + (needsBadge(g, p) ? PIECE_LEVEL : 0)) * Math.max(0, life - 8) / (RULES.startHp - 8);
+    return loss <= (LEVEL_WORTH[p.badge + 1] + pieceLevel(g, p)) * Math.max(0, life - 8) / (RULES.startHp - 8);
   } finally { forks--; }
 }
 
