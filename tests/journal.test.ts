@@ -39,8 +39,8 @@ describe('journal', () => {
 
   it('replays to a question still open, with the same options', () => {
     let checked = 0;
-    // Seed 2 asks early: two form choices on turn 6 and a Discover on turn 7. If the cards change, a later seed steps in.
-    for (let seed = 2; seed <= 30 && !checked; seed++) play(seed, 8, j => {
+    // Seed 4 asks early: a Discover on turn 1 and a form choice on turn 4. If the cards change, a later seed steps in (and this gets slow: pick a new one).
+    for (let seed = 4; seed <= 30 && !checked; seed++) play(seed, 8, j => {
       const pd = j.game.players[0].pending[0];
       if (!pd) return false;
       const r = Journal.replay(j.seed, j.name, stored(j));
