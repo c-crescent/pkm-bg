@@ -22,7 +22,7 @@
 
 ### Water
 - [x] `tide` (2026-12-22): Kyogre, then Tapu Fini or Greninja, then the other. Now cycles Frogadier (`ai-plan.md`).
-- [ ] `suicune`
+- [ ] `suicune`: replayed 2026-12-22 (seeds 11501–11530, Water always in), fixes proposed to the user, none built. 19 bots of 240 got Suicune (place 2.74). A turn with it on the field: 1.9 Water played, 8.4 items, 1.4 rerolls; 5.2 of the items came after the first Water, too late to count for it. Suicune gained 10 on turns with no Water, 127 with 3, 240 with 4. Quaquaval was sold 3 times.
 - [ ] `wishiwashi`
 
 ### Grass
