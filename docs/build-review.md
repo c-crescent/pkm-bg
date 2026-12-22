@@ -16,7 +16,7 @@
 "Look at" is what the bots' games or the last changes raised, not a decision.
 
 ### Fire
-- [ ] `blast`: replayed 2026-12-22 (seeds 10201–10230, Fire always in), fixes proposed to the user, none built. Almost no bot plays it (4 of 240 leaned): all three core cards are required, Volcarona (Badge 6) included, though Darmanitan and Blacephalon alone give Darmanitan about +22/+22 a fight (+89/+89 with Ninjask and Ditto). Bots sell Blacephalon and spare Darmanitans, and don't cycle Litleo and Numel (about 6 to 7 Atk and HP each; Numel's stay).
+- [x] `blast` (2026-12-22): Blacephalon with Darmanitan or Volcarona, then the other, then Ditto and Ninjask. It cycles Numel and levels for Volcarona. Slots 3 to 5 are still rarely all found (`ai-plan.md`).
 - [ ] `selfburn`: Charizard was the piece most often missing.
 - [ ] `martbuff`
 

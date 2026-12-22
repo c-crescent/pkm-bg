@@ -43,6 +43,8 @@ export interface Build {
   only?: Record<string, string>;
   /** Once it is started, the AI levels to this badge before it buys upgrades, while a core slot is open: that is where the missing pieces are. */
   rush?: number;
+  /** Once it runs, the AI levels to this badge for a core card it still lacks (Blacephalon's build caps with Volcarona). */
+  late?: { card: string; badge: number };
   /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
   triple?: string[];
   /** Taken only when this holds (Bucks: at least 3 Deerling early). */
@@ -77,9 +79,11 @@ export const HAND_SUMMONERS = ['Luxio', 'Pincurchin'], HAND_STATS = ['Xurkitree'
 
 export const BUILDS: Build[] = [
   // ── Fire ──
-  { id: 'blast', type: 'Fire', style: 'reroll',
-    core: [['Volcarona'], ['Blacephalon'], ['Darmanitan']],
-    helpers: ['Ninjask', 'Ditto', 'Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
+  // Each Pokémon Blacephalon's blast hits grows Darmanitan for good and, with Volcarona, the whole field; Ditto and Ninjask repeat it (user, 2026-12-22).
+  { id: 'blast', type: 'Fire', style: 'items', engine: ['Blacephalon'], fuel: { cards: ['Numel'] },
+    core: [['Blacephalon'], ['Darmanitan', 'Volcarona'], ['Darmanitan', 'Volcarona'], ['Ditto', 'Ninjask'], ['Ditto', 'Ninjask']], distinct: true, commit: 2, many: ['Blacephalon'], late: { card: 'Volcarona', badge: 6 },
+    start: owned => owned.some(u => u.card === 'Blacephalon') && owned.some(u => u.card === 'Darmanitan' || u.card === 'Volcarona'),
+    helpers: ['Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
       'Scope Lens', 'Cyclizar', 'Cloyster'] },
   { id: 'selfburn', type: 'Fire', style: 'items', engine: ['Charizard'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'] },
     core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Litleo', 'Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],

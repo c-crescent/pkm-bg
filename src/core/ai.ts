@@ -1075,8 +1075,12 @@ function arrange(g: Game, p: Player) {
   // Ninjask and Accelgor trigger the left-most Aftermath: the build's own goes first among those, its core before its helpers.
   const repeats = p.board.some(u => u.card === 'Ninjask' || u.card === 'Accelgor'), keep = pieces(g, p);
   const lead = (u: Unit) => (repeats && arrangeRank(u) === 3 ? buildRank(g, p, u, keep) : 0);
+  // A core Aftermath with Taunt (Blacephalon) stays last but for the other Aftermaths, which go behind it, so it is still the left-most.
+  const ends = (u: Unit) => u.card !== 'Ninjask' && u.card !== 'Accelgor' && hasTrigger(u.card, u.taught, 'aftermath');
+  const walls = repeats && [...keep].some(u => ends(u) && arrangeRank(u) === 5);
+  const rank = (u: Unit) => (walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
   // A stable sort: otherwise, within a rank, the field keeps its order.
-  const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
+  const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
@@ -1295,10 +1299,12 @@ function pieceLevel(g: Game, p: Player): number {
 
 /** Below this much life, a build's rush to a badge waits. */
 const RUSH_LIFE = 15;
-/** Whether the AI's build has its missing pieces at a higher badge and goes straight for it (Flying's generators, from Badge 5). */
+/** Whether the AI's build has its missing pieces at a higher badge and goes straight for it (Flying's generators, from Badge 5; Volcarona, once Blacephalon's build runs). */
 function rushes(g: Game, p: Player): boolean {
   const top = pieceBuild(g, p);
-  return !!top?.build.rush && !top.done && p.badge < top.build.rush && (p.rival || p.hp + p.armor >= RUSH_LIFE);
+  if (!top || (!p.rival && p.hp + p.armor < RUSH_LIFE)) return false;
+  const { rush, late } = top.build;
+  return top.done ? !!late && p.badge < late.badge && !ownedUnits(g, p).some(u => u.card === late.card) : !!rush && p.badge < rush;
 }
 
 /** Whether trial turns decide the level, unless a trainer or build sets its own (Dawn, Erika, Bucks). */

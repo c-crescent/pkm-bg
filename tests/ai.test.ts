@@ -20,7 +20,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(SHOP_CARDS.some(c => isFuel(b, c.name)), b.id).toBe(true);
       for (const n of b.engine!) expect([...b.core.flat(), ...b.helpers].includes(n), `${b.id}: ${n}`).toBe(true);
     }
-    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['blast', 'tide', 'overflow', 'eternal', 'garchomp', 'aftermath', 'swarm']);
+    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['tide', 'overflow', 'eternal', 'garchomp', 'aftermath', 'swarm']);
   });
 
   it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
@@ -315,6 +315,52 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Blacephalon', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'blast')!; };
+    const turn = (field: string[], set: (p: Player) => void) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 10; p.badge = 6; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      set(p); aiTurn(g, p);
+      return p.board.map(u => u.card);
+    };
+    const mart = (...cards: string[]) => cards.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+
+    it('runs on Blacephalon with Darmanitan or Volcarona, and starts on neither alone', () => {
+      for (const no of [['Blacephalon'], ['Darmanitan'], ['Volcarona', 'Darmanitan', 'Ditto', 'Ninjask']]) expect(at(...no).progress, no.join()).toBeLessThan(0.5);
+      expect([at('Blacephalon', 'Darmanitan').done, at('Blacephalon', 'Volcarona').done]).toEqual([true, true]);
+    });
+    it('then buys the other one, Ditto and Ninjask', () => {
+      for (const missing of ['Darmanitan', 'Volcarona', 'Ditto', 'Ninjask']) {
+        const rest = ['Blacephalon', 'Darmanitan', 'Volcarona', 'Ditto', 'Ninjask'].filter(n => n !== missing);
+        expect(turn([...rest, 'Machamp', 'Machamp', 'Kangaskhan'], p => { p.gold = 3; p.shop = mart('Tapu Bulu', missing); }), missing).toEqual(expect.arrayContaining([...rest, missing]));
+      }
+    });
+    it('levels for Volcarona once it runs, before upgrades, unless it is low on life', () => {
+      const level = (second: string, hp = 30) => {
+        const { g, p } = newGame(1, 'Gloria');
+        g.turn = 9; p.badge = 5; p.badgeCost = 6; p.gold = 6; p.hp = hp; p.armor = 0; p.hand = []; p.shop = mart('Tapu Bulu'); p.itemShop = [];
+        for (const n of ['Blacephalon', second, 'Machamp', 'Kangaskhan']) put(g, p, n);
+        const did: string[] = [], up = g.buyBadge, buy = g.buy;
+        g.buyBadge = function (this: Game, id) { const r = up.call(this, id); if (this === g && r.ok) did.push('level'); return r; };
+        g.buy = function (this: Game, ...a) { const r = buy.apply(this, a); if (this === g && r.ok) did.push('buy'); return r; };
+        aiTurn(g, p);
+        return did[0];
+      };
+      expect(level('Darmanitan')).toBe('level');
+      expect(level('Darmanitan', 8)).not.toBe('level');
+    });
+    it('keeps a second Blacephalon', () => {
+      const field = turn(['Blacephalon', 'Blacephalon', 'Darmanitan', 'Volcarona', 'Ditto', 'Machamp', 'Machamp'], p => { p.board[1].atk = p.board[1].hp = 5; p.gold = 3; p.shop = mart('Tatsugiri', 'Snorlax'); });
+      expect(field.filter(n => n === 'Blacephalon')).toHaveLength(2);
+    });
+    it('leaves Blacephalon the left-most Aftermath for Ninjask, however many others there are', () => {
+      const field = turn(['Houndour', 'Pyroar', 'Machamp', 'Blacephalon', 'Darmanitan', 'Ninjask'], () => {});
+      for (const n of ['Houndour', 'Pyroar']) expect(field.indexOf('Blacephalon'), n).toBeLessThan(field.indexOf(n));
+      expect(field.indexOf('Blacephalon')).toBeGreaterThan(field.indexOf('Machamp'));
+    });
+  });
+
   describe('Dragonite', () => {
     const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'dragonite')!; };
     /** One late turn with this field: the field after it, and what it bought and played, in order. */
@@ -418,12 +464,12 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('commits once every core card is owned, and values the missing core card most while leaning', () => {
     const { g, p } = newGame(1);
-    put(g, p, 'Volcarona'); put(g, p, 'Blacephalon');
-    expect(planOf(g, p)?.build.id).toBe('blast');
+    put(g, p, 'Oricorio (Baile Style)');
+    expect(planOf(g, p)?.build.id).toBe('martbuff');
     expect(planOf(g, p)?.done).toBe(false);
     const ref = newGame(1);
-    expect(cardScore(g, p, 'Darmanitan')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Darmanitan') + 8); // Which counts it as a first piece.
-    put(g, p, 'Darmanitan');
+    expect(cardScore(g, p, 'Ho-Oh')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Ho-Oh') + 4); // Which counts it as a first piece.
+    put(g, p, 'Ho-Oh');
     expect(planOf(g, p)?.done).toBe(true);
   });
 

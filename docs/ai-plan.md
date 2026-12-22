@@ -486,9 +486,10 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | items | `martbuff` | Ho-Oh, Oricorio | item givers and boosts, Litleo, Numel |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
+| items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
 | items | `dragonite` | Dragonite | item givers and boosts |
 | items | `slitherwing` | Slither Wing | item givers and boosts |
-| reroll | `blast`, `tide`, `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
+| reroll | `tide`, `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
 
 - **Item givers:** Shellder, Snorlax, Tauros, Yamper, Morpeko, Pikachu, Dracovish, Bombirdier. **Item boosts:** Farfetch'd, Rookidee, Tadbulb. **Gem cards:** Riolu, Timburr, Mankey, Hawlucha, Virizion, Buzzwole.
 - **`cycle`** builds buy fuel before items and small upgrades; **`items`** builds buy Mart items first, then cycle with the ₽ left. A missing core piece or a triple still comes before both.
@@ -614,6 +615,15 @@ Against the bots of `main` before it: 81 to 81 wins with Dragon always in the lo
 - In 30 games with Flying always in the lobby (seeds 9951–9980, from Badge 4), bots with one of the four in another build bought 1.3 Flying Pokémon a turn, up from 0.6, and passed over 0.5 they could afford, down from 2.1. They rerolled 1.2 times a turn, down from 2.6.
 
 Against the bots just before it: 76 to 86 wins with Flying always in the lobby (162 games, seeds 10001–10081, average place 4.51 against 4.49) and 100 to 98 in ordinary lobbies (198 games, seeds 10101–10199).
+
+**`blast`** (user, 2026-12-22):
+- **Core, 5 slots:** Blacephalon; Darmanitan or Volcarona; the other; Ditto or Ninjask; the other. It starts and runs on the first two. Volcarona caps higher than Darmanitan: its buff goes to the whole field, where one big Pokémon falls to Toxic or Bouffalant.
+- Darmanitan grows by about +22/+22 a fight with Blacephalon, +45/+45 with Ninjask, +89/+89 with Ninjask and Ditto (test fights).
+- It keeps a second Blacephalon, cycles Numel, and once it runs, levels to Badge 6 while it lacks Volcarona (`late`).
+- **Any build:** a core Aftermath with Taunt stands left of every other Aftermath when Ninjask or Accelgor is on the field, so they trigger it.
+- **Tried and left out:** rerolling for the missing core before ordinary items. It found no more of them.
+
+Against the bots of `main` before it: 86 to 76 wins with Fire always in the lobby (162 games, seeds 10301–10381) and 100 to 98 in ordinary lobbies (198 games, seeds 10401–10499). 49 bots leaned to it (place 3.33), against 17 (3.12). With every bot new (30 games, seeds 10201–10230), Volcarona was on the field in 37% of its turns, Ditto and Ninjask in 17% each.
 
 ## Open
 
