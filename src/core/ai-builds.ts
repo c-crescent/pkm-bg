@@ -67,7 +67,9 @@ const GEM_FUEL = ['Riolu', 'Timburr', 'Mankey', 'Hawlucha', 'Virizion', 'Buzzwol
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
 const PAYOFFS = ['Noibat', 'Noivern', 'Pelipper', 'Tornadus'];
 /** What makes cycling pay in Flying: ₽ spent (Pelipper, Braviary) and gained (Tornadus, Drifblim). Without one the build isn't playable (user, 2026-12-22). */
-const FLYING_ENGINE = ['Tornadus', 'Pelipper', 'Braviary', 'Drifblim'];
+export const FLYING_ENGINE = ['Tornadus', 'Pelipper', 'Braviary', 'Drifblim'];
+/** Every card that fills a Flying core slot. */
+export const FLYING_CORE = [...GENERATORS, ...PAYOFFS];
 /** The "econ engine" (user): Flying cards worth having in any build, two together most. */
 export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 /** Hand buffing's core (reviewed by the user, 2026-12-22): what summons from the hand, what takes its stats, and what grows it. */

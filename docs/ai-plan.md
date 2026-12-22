@@ -608,6 +608,13 @@ Against the bots of `main` before it: 75 to 87 wins with Dragon always in the lo
 
 Against the bots of `main` before it: 81 to 81 wins with Dragon always in the lobby (162 games, seeds 9801–9881) and 94 to 104 in ordinary lobbies (198 games, seeds 9901–9999, average place 4.53 against 4.47). 27 bots got both core cards (place 1.70), against 16 (1.75).
 
+**Cycling with Flying types in any build** (user, 2026-12-22):
+- With Pelipper, Tornadus, Drifblim or Braviary on the field, Flying Pokémon are bought to cycle before any reroll, whatever the build and even while it hunts its last piece. The Flying core cards it lacks are worth 8 more, and stay.
+- Swablu is cycled in every build: it sells for what it cost. Doduo only with one of those four on the field.
+- In 30 games with Flying always in the lobby (seeds 9951–9980, from Badge 4), bots with one of the four in another build bought 1.3 Flying Pokémon a turn, up from 0.6, and passed over 0.5 they could afford, down from 2.1. They rerolled 1.2 times a turn, down from 2.6.
+
+Against the bots just before it: 76 to 86 wins with Flying always in the lobby (162 games, seeds 10001–10081, average place 4.51 against 4.49) and 100 to 98 in ordinary lobbies (198 games, seeds 10101–10199).
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.

@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, BUILDS, DEERLING, ECON_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, BUILDS, DEERLING, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -149,6 +149,8 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
   // The econ engine pays for any build; a second piece makes it one (user).
   if (b.type !== 'Flying' && ECON_ENGINE.includes(name)) v += owned.some(u => u.card !== name && ECON_ENGINE.includes(u.card)) ? 5 : 3;
+  // With a Flying payoff on the field in another build, the Flying core cards it lacks help it too.
+  if (!onField && FLYING_CORE.includes(name) && sideFlying(g, p) && !owned.some(u => u.card === name)) v += 8;
   if (top.done && !v && !isType(name, b.type)) v -= onField ? 5 : 3;
   // How the build plays (docs/ai-plan.md): Surge and Suicune want bodies of their type; Dark wants Aftermath fodder.
   if (lean && ((b.id === 'surge' && isType(name, 'Grass')) || (b.id === 'suicune' && isType(name, 'Water')))) v += 3;
@@ -632,9 +634,16 @@ const keepersFull = (p: Player) => p.board.length >= KEEP; // With 7 on the fiel
 function running(g: Game, p: Player): Build[] {
   return states(g, p).filter((s, i) => (s.done || (i === 0 && s.progress >= 0.5)) && engineOn(s.build, p.board)).map(s => s.build);
 }
+/** Whether what makes cycling pay in Flying (₽ spent or gained) is on the field. */
+const flyingPays = (p: Player): boolean => p.board.some(u => FLYING_ENGINE.includes(u.card));
+/** The same, in a game where the Flying build isn't the one being played: Flying Pokémon are still cycled, before any reroll (user, 2026-12-22). */
+const sideFlying = (g: Game, p: Player): boolean => flyingPays(p) && !running(g, p).some(b => b.id === 'feathers');
+/** Whether sideFlying cycles this card: every Flying Pokémon but a core one it lacks, which is bought to stay. */
+const sideFuel = (g: Game, p: Player, name: string): boolean =>
+  isType(name, 'Flying') && sideFlying(g, p) && !(FLYING_CORE.includes(name) && !p.board.some(u => u.card === name));
 /** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
-  return runs.some(b => {
+  return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p))) return false;
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
     if (b.fuel!.seeks && openSlots(b, ownedUnits(g, p)).length && !givesBack(p, name)) return false; // The ₽ goes to rerolls, to find the missing piece.
@@ -643,7 +652,7 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
   });
 }
 /** Whether cycling this card gives something back: a Pokémon, an item, ₽, rerolls or item power. */
-const givesBack = (p: Player, name: string): boolean => ANY_CYCLE.has(name) || name === 'Swablu' || itemPowerValue(p, name) > 0;
+const givesBack = (p: Player, name: string): boolean => ANY_CYCLE.has(name) || (name === 'Doduo' && flyingPays(p)) || itemPowerValue(p, name) > 0;
 /** What one more play of this card gives the field, in Atk and HP: which fuel comes first. A card the build cycles is never worth nothing. */
 function fuelWorth(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
@@ -665,7 +674,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
 
 /** Pokémon worth cycling in any build, off-type or not: they give a Pokémon, an item, ₽ or rerolls whatever is on the field (user, 2026-12-22). */
 const ANY_CYCLE = new Set(['Regigigas', 'Meloetta', 'Comfey', 'Tatsugiri', 'Volbeat', 'Zygarde', 'Celebi', 'Pichu', 'Torkoal', 'Throh', 'Squawkabilly', 'Kecleon',
-  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha']);
+  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha', 'Swablu']); // Swablu sells for what it cost.
 /** Cards whose worth is what they do when played or sold, not their body. */
 const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
 /**
@@ -680,7 +689,6 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
   v += fuelWorth(g, p, name);
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
-  if (name === 'Swablu') v += 3; // It sells for what it cost.
   if (name === 'Komala' && lostLast(p)) v += 5;
   v += electricCycleValue(g, p, name, v);
   if (!v) return 0;
@@ -1480,8 +1488,11 @@ export function aiTurn(g: Game, p: Player) {
       if (r.ok) continue;
     }
     // Every game cycles: with nothing better to buy, the open slot takes a Pokémon that pays off whatever its type, before any reroll.
-    if (keepersFull(p) && !huntNow) {
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && (ANY_CYCLE.has(p.shop[o.i]!.card) || itemPowerValue(p, p.shop[o.i]!.card) > 0) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+    // With a Flying payoff on the field, every Flying Pokémon counts, even while it hunts another build's last piece.
+    const side = sideFlying(g, p);
+    if (keepersFull(p) && (!huntNow || side)) {
+      const pays = (n: string) => (!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying'));
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }

@@ -183,6 +183,18 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect([buys(0), buys(6)]).toEqual([['Health Feather', undefined], [undefined, 'Super Potion']]);
   });
 
+  it('cycles Flying Pokémon with a payoff on the field, whatever build it plays', () => {
+    const bought = (first: string, mart: string) => {
+      const { p, did } = flyTurn([first, 'Machamp', 'Kangaskhan', 'Venusaur', 'Tapu Bulu', 'Regigigas', 'Bouffalant'], (_, p) => { // A Grass build.
+        for (const u of p.board) u.atk = u.hp = 60;
+        p.gold = 3; p.shop = [{ card: mart, atk: 0, hp: 0, frozen: false, id: 900 }];
+      });
+      return did.includes(`play ${mart}`) || [...p.board, ...p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []))].some(u => u.card === mart);
+    };
+    for (const mart of ['Wingull', 'Doduo', 'Tornadus']) expect([bought('Pelipper', mart), bought('Machamp', mart)], mart).toEqual([true, false]);
+    expect(bought('Machamp', 'Swablu')).toBe(true); // It sells for what it cost.
+  });
+
   it('cycles what raises its item stats once it uses many items a turn', () => {
     const did = (items: number) => flyTurn(['Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Regigigas', 'Regigigas', 'Bouffalant'], (_, p) => { // No triple.
       for (const u of p.board) u.atk = u.hp = u.card === 'Bouffalant' ? 10 : 60;
