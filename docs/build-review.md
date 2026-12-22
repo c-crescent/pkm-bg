@@ -55,5 +55,5 @@
 
 ### Dragon
 - [x] `salamence` (2026-12-22): the core is Salamence and Terapagos, it needs 3 other Dragons, it rerolls for Debuts, and Ninjask helps with Zygarde (`ai-plan.md`).
-- [ ] `dragonite`: it commits on Dragonite alone, and often has nothing to cycle.
+- [ ] `dragonite`: replayed 2026-12-22 (seeds 9701–9730), fixes proposed to the user, none built. It counts as finished on Dragonite alone, starts on one Dragonair, has Tyrantrum in the core where Tyrunt belongs, puts Dragonair beside Pokémon that gain nothing from it, uses held items before it plays Dragonite, values an item no higher for Dragonite than for Noibat, and passes over a second Dragonite.
 - [x] `garchomp` (2026-12-22): it starts on Garchomp or 2 Gabite, needs 3 other Dragons, keeps every Garchomp and has it attack first, and uses Tyrantrum on it (`ai-plan.md`).
