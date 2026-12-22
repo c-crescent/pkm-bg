@@ -537,19 +537,18 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 
 **A build barely started never goes before one well under way** (2026-12-22, from a replayed game): if the best outlook is a build under half way, a build at least 65% of the way there with a fair chance to finish goes first. This applies to every build.
 
-**`handbuff`** (user, 2026-12-22). The rules are under "Hand buffing and summoning" above. Checked over 160 games with Electric always in the lobby (seeds 3001–3080, each played twice), four new bots against four from before the review:
+**`handbuff`** (user, 2026-12-22). The rules are under "Hand buffing and summoning" above. Four new bots against four from before the review, 160 games with Electric always in the lobby (seeds 3001–3080, each played twice):
 
 | | New | Before |
 |---|---|---|
-| Players who went for it (of 640) | 134 | 296 |
-| First turn they did | 8.6 | 6.9 |
-| Of those, had a reader at some point | 48% | 35% |
-| Of those, had all three slots | 35% | 22% |
-| All players who had all three slots, and their place | 47, 3.55 | 68, 3.51 |
-| Ended on it without ever having all three | 87 | 135 |
-| Average place, all players | 4.44 | 4.56 |
+| Average place, all players | 4.37 | 4.63 |
+| Players who went for it (of 640), and their place | 76, 3.80 | 331, 4.84 |
+| Of those, had a reader at some point | 69% | 42% |
+| Of those, had all three slots | 39% | 21% |
 
-**Result:** far fewer bots get stuck on it, and those who go for it finish it more often, but it is finished less often in total, and no sooner (turn 11.0 for both). The gap in place is within noise.
+In 200 ordinary games (seeds 4001–4100): average place 4.44 against 4.56, 106 wins against 94, and builds of 2+ slots all on the field for 34.3% of players against 35.9%. Both gaps are within noise, so choosing a build by what is under way did the others no measurable harm.
+
+**Result:** bots go for it less often and play it better. Part of the better place comes from only starting it with good pieces in hand.
 
 ## Open
 
