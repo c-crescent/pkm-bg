@@ -41,6 +41,8 @@ export interface Build {
   needs?: { type?: PType; /** Or Pokémon with Charge, of any type (Annihilape). */ charge?: boolean; n: number };
   /** Core cards that can fill two slots of a `distinct` build: a second copy counts as another card (Annihilape). */
   copies?: string[];
+  /** Core cards of which a second copy on the field adds nothing: it is judged by its stats (Lucario). */
+  single?: string[];
   /** With its engine on the field, the AI rerolls for fuel before it buys ordinary items. */
   digs?: boolean;
   /** Helpers that help only while another card is on the field (Ninjask triggers Zygarde's Aftermath). */
@@ -84,6 +86,8 @@ const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
 const GEM_BOOSTS = ['Toxicroak', 'Kyogre', 'Ditto'];
 /** They make Annihilape's Gems count for more; a second Annihilape uses as many again. */
 const CHARGE_BOOSTS = ['Toxicroak', 'Kyogre', 'Annihilape'];
+/** With Lucario: every Gem twice, a Gem for each Fighting Pokémon played, or +2/+2 for each Gem. */
+const GEM_GIVERS = ['Oranguru', 'Miltank', 'Feraligatr'];
 const GEM_FUEL = ['Riolu', 'Timburr', 'Mankey', 'Hawlucha', 'Virizion', 'Buzzwole'];
 /** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
@@ -154,9 +158,12 @@ export const BUILDS: Build[] = [
     triple: ['Toxicroak', 'Annihilape'],
     helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao',
       'Lucario', 'Miltank', 'Okidogi'] },
-  { id: 'lucario', type: 'Fighting', style: 'cycle', engine: ['Lucario'], fuel: { cards: [...GEM_FUEL, 'Throh'] },
-    core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
-    helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Miltank', 'Gurdurr', 'Virizion', 'Expert Belt', 'Terapagos', 'Timburr', 'Feraligatr', 'Throh'] },
+  { id: 'lucario', type: 'Fighting', style: 'cycle', engine: ['Lucario'], fuel: { cards: [...GEM_FUEL, 'Throh'], beside: { types: ['Fighting'], cards: ['Miltank'] } },
+    // Each Gem used on Lucario is used on a friend too. A second Lucario adds nothing: the Gem it gets that way goes no further.
+    core: [['Lucario'], GEM_GIVERS, [...GEM_GIVERS, 'Terapagos']], distinct: true, commit: 2, single: ['Lucario'], digs: true, needs: { type: 'Fighting', n: 2 },
+    // The Gems come from Fighting Pokémon: one Lucario among others is no reason to play it.
+    gate: owned => owned.some(u => u.card === 'Lucario') && owned.filter(u => u.card !== 'Lucario' && isType(u.card, 'Fighting')).length >= (owned.some(u => GEM_GIVERS.includes(u.card)) ? 1 : 3),
+    helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Gurdurr', 'Virizion', 'Expert Belt', 'Gem Day', 'Timburr', 'Throh'] },
   // ── Dark ──
   { id: 'overflow', type: 'Dark', style: 'reroll',
     core: [['Spectrier'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],

@@ -111,7 +111,7 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 - **Helpers:** Charge Pokémon for Annihilape: Machamp (Double Hit, so twice an attack) and the Machop line, Gurdurr, Conkeldurr, Primeape, Marshadow; off-type Tapu Fini, Yveltal, Quaxwell. More combat Gems: Machamp's Charge, Mienshao. Repeats: Ditto (Okidogi), Kyogre (every combat Gem). Protection: Lucario's Stalwart, Taunt in front (Miltank, Mienfoo tokens).
 
 **Out-of-combat**
-- **Core:** Lucario (Riolu line, several copies), Oranguru (Badge 6, the Balinda card: each Gem from the hand triggers twice).
+- **Core:** Lucario (Riolu line), then Oranguru (Badge 6, the Balinda card: each Gem from the hand triggers twice), Miltank or Feraligatr (user, 2026-12-22; before that several Lucario and Oranguru).
 - **How it plays:** generate Gems and use them on Lucario, which passes each one on to another Pokémon.
 - **Helpers:** Iron Hands (₽2 once a turn when a Gem lands on it). Gem generation: Riolu, Hawlucha, Mankey, Machoke, Miltank, Gurdurr, Maylene's skill. Several Gems at once: Virizion, Expert Belt. Repeats: Terapagos (Riolu, Virizion, Timburr). Off-type: Feraligatr (+2/+2 per Gem from the hand). Economy: Throh.
 
@@ -753,6 +753,22 @@ Against the bots of `main` before it: 87 to 75 wins with Fighting always in (162
 - **Leaning before Annihilape, on 3 Pokémon with Charge, loses:** from a turn-7 field with 3 Charge, place 4.77 to 4.23. It holds small bodies for turns. Not kept, with or without levelling to Badge 6 first.
 - **Running on Annihilape alone** (`commit: 1`; before that it also waited for a partner) is kept: place 4.40 to 4.60 from turn 7 (36 to 24 wins), and 4.43 to 4.57 from a turn-10 field that has Annihilape (32 to 28 wins).
 - From that turn-10 field, 44 of the 47 bots alive on turn 13 still had it, with 2.6 Pokémon with Charge.
+
+### Build review: `lucario` (2026-12-22)
+
+30 all-new games (seeds 20001–20030, Fighting always in): 3 of 240 bots finished it, and with Lucario out from turn 8 on they used 0.8 Gems a turn. What five Gem cards (2 Riolu, 2 Hawlucha, Mankey) give in Atk + HP with Gems at an extra +1/+1: 56 without Lucario, 104 with one or two, 152 with a Shiny one; beside Lucario, 134 with Terapagos, 141 with Miltank, 160 with Feraligatr, 207 with Oranguru, 280 with Oranguru and Miltank. A real turn finds about 1 Gem card, not 5.
+
+- **Core** (user, 2026-12-22): Lucario, then one of `GEM_GIVERS` (Oranguru, Miltank, Feraligatr); a second one or Terapagos stays worth finding. The user approved Terapagos as a partner too, but it "finished" the build on Dragon fields without a Gem card, so it fills only the third slot.
+- **`gate`:** it starts with Lucario and 3 other Fighting Pokémon, or a partner and 1; it is finished with 2. With one Lucario enough to start, 60 of 240 bots leaned to it, at place 4.6.
+- **Fuel:** each Gem card counts for the Gems it gives (`gemsGiven`, `gemFromHand`), any Fighting Pokémon is fuel beside Miltank, and it rerolls for them before ordinary items (`digs`).
+- **`single`:** a second Lucario on the field is judged by its stats; copies are still held for the triple.
+- **The lasting bonus** (`gemPoint`): Mankey takes it with Lucario too while it gives more than 4 Gems now, up to about turn 13. Gem Day is used before any Gem, and Expert Belt goes on Lucario.
+
+Same 30 games after: 7 finished it, on turn 10.9 on average, with an average place of 3.43.
+
+From the same turn-8 field for every bot (Lucario, Miltank, 4 other Fighting Pokémon, Snorlax; 30 games, seeds 20201–20230): place 4.21 to 4.79 against the bots of `main` before it, and 39 to 21 wins.
+
+In whole games: 87 to 75 wins with Fighting always in (162 games, seeds 20101–20181; place 4.45 to 4.55), and 102 to 96 in ordinary lobbies (198 games, seeds 20301–20399). The build is rare there: 7 of 648 new bots finished it, at place 5.00.
 
 ## Open
 

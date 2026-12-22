@@ -33,7 +33,7 @@
 ### Fighting
 - [x] `gems-okidogi` (2026-12-22): Okidogi, then Toxicroak, Kyogre or Ditto, with 3 other Fighting Pokémon. Okidogi stands first, Choose One is no longer random, and the Gem bonus counts (`ai-plan.md`).
 - [x] `gems-annihilape` (2026-12-22): Annihilape with 3 Pokémon with Charge of any type, then Toxicroak, Kyogre or a second Annihilape. Still very rare; Annihilape also joins any build with 3 Charge, such as `garchomp` (`ai-plan.md`).
-- [ ] `lucario`: rarely finished; it needs Oranguru (Badge 6).
+- [x] `lucario` (2026-12-22): Lucario on a Fighting field, then Oranguru, Miltank or Feraligatr. Cycles Gem cards by the Gems they give (`ai-plan.md`).
 
 ### Dark
 - [ ] `overflow`: rarely finished. Vespiquen and Beedrill are helpers; should one be core?

@@ -257,7 +257,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (!top || cycleFodder(g, p, u)) return 0;
   if (coreCards(top.build).has(u.card)) {
     // Once Bucks has grown its field, a fresh Minior is judged by its stats like any other.
-    const wanted = openSlots(top.build, p.board).length > 0 || !(top.build.tempo && g.turn >= BUCKS_LEVELS) && top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
+    const wanted = (openSlots(top.build, p.board).length > 0 && !(top.build.single?.includes(u.card) && [...keep].some(x => x.card === u.card))) || !(top.build.tempo && g.turn >= BUCKS_LEVELS) && top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
     if (wanted || collecting(g, p).has(u.card)) return 2;
   }
   if (top.build.best?.includes(u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
@@ -346,14 +346,38 @@ function usesGems(g: Game, p: Player): boolean {
   return (!!top && GEM_BUILDS.includes(top.build.id) && (top.done || top.progress >= 0.5)) || (!top?.done && p.board.filter(u => isType(u.card, 'Fighting')).length >= 3);
 }
 const GEM_MOST = 20;
+/** What one Gem from the hand gives the field, in Atk and HP: twice with Lucario to pass it on (three times with a Shiny one), all of it again with Oranguru, +2/+2 more with Feraligatr. */
+function gemFromHand(g: Game, p: Player): number {
+  const lucario = p.board.filter(u => u.card === 'Lucario').reduce((n, u) => Math.max(n, u.shiny ? 2 : 1), 0);
+  const cast = p.board.filter(u => u.card === 'Feraligatr').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  return ((2 + p.gemBonus[0] + p.gemBonus[1]) * (1 + lucario) + 4 * cast) * (1 + g.extraTimes(p, 'use'));
+}
+/** The Gems playing a card puts in the hand. */
+function gemsGiven(g: Game, p: Player, name: string): number {
+  const own = name === 'Riolu' ? 2 * (1 + g.extraTimes(p, 'debut')) : name === 'Hawlucha' ? 3 : name === 'Mankey' ? 4 : 0;
+  return own + (isType(name, 'Fighting') ? p.board.filter(u => u.card === 'Miltank').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) : 0);
+}
+/** The Gems a turn a Lucario field is expected to use, for what the lasting bonus is worth; and the last turn it still pays back. */
+const GEMS_A_TURN = 6, GEM_UNTIL = 14;
+/** What an extra +1 on every Gem gives over the turns left. */
+const gemPoint = (g: Game, p: Player): number =>
+  GEMS_A_TURN * Math.max(0, Math.min(4, GEM_UNTIL - g.turn)) * (1 + p.board.reduce((n, u) => Math.max(n, u.card === 'Lucario' ? (u.shiny ? 2 : 1) : 0), 0)) * (1 + g.extraTimes(p, 'use'));
+const hasLucario = (p: Player): boolean => p.board.some(u => u.card === 'Lucario');
 /** What Annihilape loses with fewer than 2 Pokémon with Charge to set it off: no field wants its 5/5 body. */
 const NO_CHARGE = 40;
+const LUCARIO_FRIENDS = ['Oranguru', 'Miltank', 'Feraligatr', 'Terapagos'];
 /** What the bonus the player's Gems have already adds to a card that uses Gems in combat (0 for any other card). */
 function gemValue(p: Player, name: string): number {
   const bonus = p.gemBonus[0] + p.gemBonus[1];
   // Annihilape's plain Gems count too: they, not its body, are why it stays.
   if (name === 'Annihilape') { const n = chargers(p.board); return n < 2 ? 0 : Math.min(GEM_MOST, 0.375 * Math.min(4, n) * Math.min(6, p.board.length) * (bonus + 2)); }
   const charge = name !== 'Annihilape' && p.board.some(u => u.card === 'Annihilape') && hasTrigger(name, [], 'strike') ? 4 : 0;
+  // Lucario: worth the Gems it doubles, most beside what gives or repeats them.
+  if (name === 'Lucario') {
+    const field = p.board.filter(u => u.card !== name), givers = field.filter(u => LUCARIO_FRIENDS.includes(u.card)).length;
+    const fed = givers || field.filter(u => isType(u.card, 'Fighting')).length >= 2;
+    return p.board.filter(u => u.card === name).length > 1 || !fed ? 0 : charge + Math.min(GEM_MOST, (2 + bonus) * (2 + 2 * givers));
+  }
   if (!bonus) return charge;
   const others = Math.min(6, p.board.filter(u => u.card !== name).length), fighting = Math.min(6, p.board.filter(u => u.card !== name && isType(u.card, 'Fighting')).length);
   const gems = name === 'Okidogi' ? 3 * fighting : name === 'Machamp' ? 2 * others 
@@ -795,7 +819,12 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0) + itemPowerValue(p, name);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
-  if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
+  if (hasLucario(p)) {
+    v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
+    if (name === 'Virizion') v += 2 * (2 + p.gemBonus[0] + p.gemBonus[1]) * p.board.length * (1 + g.extraTimes(p, 'debut'));
+    if (name === 'Timburr') v += gemPoint(g, p) * (1 + g.extraTimes(p, 'debut'));
+    if (name === 'Buzzwole') v += 2 * gemPoint(g, p) * (1 + g.extraTimes(p, 'debut'));
+  } else if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
@@ -955,14 +984,14 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
     'Miracle Seed': grows ? 11 : 4, 'Big Root': Math.max(7, Math.min(30, STAT_WORTH * martMost(p) / 2)), 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': grows ? 12 : 4,
-    Pokéblock: grows ? 11 : 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
+    Pokéblock: grows ? 11 : 4, 'Expert Belt': hasLucario(p) ? Math.min(26, 3 * STAT_WORTH * (2 + p.gemBonus[0] + p.gemBonus[1]) * 2) : 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
     'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10 + (keepersFull(p) || onBucks(g, p) ? Math.min(20, saleGain(p, BALLERS[0])) : 0), 'Spell Tag': of('Dark') ? 8 : 4,
     Metronome: 7, 'Dire Hit': 12,
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
     'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
     'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
     'Exp. Candy XL': n * 8, 'Shiny Charm': 22, 'Poké Flute': 3,
-    'Gem Day': usesGems(g, p) ? 15 : of('Fighting') ? 5 : 1,
+    'Gem Day': hasLucario(p) && usesGems(g, p) ? Math.max(4, Math.min(26, STAT_WORTH * gemPoint(g, p))) : usesGems(g, p) ? 15 : of('Fighting') ? 5 : 1,
     'Dragon Fang': n * 2 + of('Dragon') * 2 + p.board.filter(u => unitKeywords(u).includes('shield')).length * 2,
   };
   // The build's items (docs/ai-plan.md): Mart buffs for Grass and Fire, cheap items for Charizard and Ho-Oh, finders.
@@ -1007,8 +1036,8 @@ function chooseOne(g: Game, p: Player, title: string): number | undefined {
   switch (title.split(':')[0]) {
     case "Farfetch'd": return lowest(p.itemBonus);
     case 'Gem Day': return lowest(p.gemBonus);
-    // For good while Gems matter, but Lucario turns 4 Gems into 8 now.
-    case 'Mankey': return usesGems(g, p) && !has('Lucario') ? 0 : 1;
+    // For good while Gems matter; with Lucario, once more than the 4 Gems would give now.
+    case 'Mankey': return has('Lucario') ? (2 * gemPoint(g, p) > 4 * gemFromHand(g, p) && (p.rival || p.hp + p.armor > DESPERATE) ? 0 : 1) : usesGems(g, p) ? 0 : 1;
     // 2 rerolls are ₽2; Gems are better on Lucario, or once each is worth +5 in all.
     case 'Hawlucha': return has('Lucario') || p.gemBonus[0] + p.gemBonus[1] >= 3 ? 1 : 0;
     // ₽1 more every turn, while enough turns are left.
@@ -1172,7 +1201,8 @@ function playHand(g: Game, p: Player): boolean {
     // The type of its target decides what these grow in the Mart.
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
     const fits = (u: Unit) => !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
-    const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u));
+    const lucario = h.item === 'Expert Belt' ? p.board.find(u => u.card === 'Lucario') : undefined; // It passes each of the 3 Gems on.
+    const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
   /** Uses a TM: free, and gone at the end of the turn. */
@@ -1185,6 +1215,9 @@ function playHand(g: Game, p: Player): boolean {
   const useGem = (): boolean => {
     const gi = p.hand.findIndex(h => h.kind === 'gem');
     if (gi < 0 || !p.board.length) return false;
+    // Gem Day first: it improves every Gem after it.
+    const day = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Gem Day');
+    if (day >= 0 && g.play(p.id, day, {}).ok) return true;
     // Lucario passes each Gem on to another Pokémon, so it gets them first.
     const t = bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
     return g.play(p.id, gi, { target: t.uid }).ok;

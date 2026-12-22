@@ -778,10 +778,11 @@ describe('AI builds (docs/ai-plan.md)', () => {
       aiTurn(g, p);
       expect(p.board.slice(0, 2).map(u => u.card)).toEqual(['Ninjask', 'Okidogi']);
     });
-    it('chooses the Gem bonus for a Fighting field, 4 Gems with Lucario', () => {
-      const mankey = (names: string[]) => { const { g, p } = field(names); p.hand = [{ kind: 'unit', unit: g.newUnit('Mankey') }]; aiTurn(g, p); return p.gemBonus; };
+    it('chooses the Gem bonus for a Fighting field; with Lucario, 4 Gems late', () => {
+      const mankey = (names: string[], turn = 10) => { const { g, p } = field(names, turn); p.hand = [{ kind: 'unit', unit: g.newUnit('Mankey') }]; aiTurn(g, p); return p.gemBonus; };
       expect(mankey(['Okidogi', 'Machamp', 'Gurdurr', 'Machoke'])).toEqual([1, 1]);
-      expect(mankey(['Okidogi', 'Machamp', 'Gurdurr', 'Lucario'])).toEqual([0, 0]);
+      expect(mankey(['Okidogi', 'Machamp', 'Gurdurr', 'Lucario'])).toEqual([1, 1]);
+      expect(mankey(['Okidogi', 'Machamp', 'Gurdurr', 'Lucario'], 14)).toEqual([0, 0]);
     });
     it('keeps the Atk and HP of the Gems level with Gem Day', () => {
       const { g, p } = field(['Okidogi', 'Machamp', 'Gurdurr', 'Machoke']);
@@ -840,6 +841,45 @@ describe('AI builds (docs/ai-plan.md)', () => {
       put(g, p, 'Annihilape'); p.hand = [{ kind: 'unit', unit: g.newUnit('Maractus') }];
       aiTurn(g, p);
       expect(p.board.some(u => u.card === 'Annihilape')).toBe(true);
+    });
+  });
+  describe('Lucario', () => {
+    const field = (names: string[], gold = 0) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = gold; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of names) { const u = put(g, p, n); u.atk = u.hp = 15; }
+      return { g, p };
+    };
+    it('runs on Lucario and one card that makes or repeats Gems', () => {
+      const { g } = newGame(1, 'Gloria', OLD_FIVE);
+      const at = (...n: string[]) => buildStates(n.map(x => g.newUnit(x))).find(s => s.build.id === 'lucario');
+      for (const n of ['Oranguru', 'Miltank', 'Feraligatr']) expect(at('Lucario', n, 'Machamp', 'Gurdurr')!.done, n).toBe(true);
+      expect(at('Lucario', 'Machamp', 'Gurdurr', 'Riolu')).toMatchObject({ done: false, progress: 0.5 });
+      // One Lucario among others, or with only Terapagos, starts nothing.
+      expect([at('Lucario'), at('Lucario', 'Terapagos', 'Tyrunt'), at('Lucario', 'Lucario', 'Machamp')]).toEqual([undefined, undefined, undefined]);
+    });
+    it('buys a Gem card to cycle over a bigger body, and uses its Gems', () => {
+      const { g, p } = field(['Lucario', 'Miltank', 'Machamp', 'Kyogre', 'Ho-Oh', 'Volcarona', 'Tyrantrum'], 3);
+      p.shop = [{ card: 'Regigigas', atk: 0, hp: 0, frozen: false, id: 900 }, { card: 'Hawlucha', atk: 0, hp: 0, frozen: false, id: 901 }];
+      const before = p.board.reduce((n, u) => n + u.atk + u.hp, 0), l = p.board[0];
+      aiTurn(g, p);
+      expect(p.hand.some(h => h.kind === 'gem')).toBe(false);
+      expect(l.atk).toBeGreaterThanOrEqual(15 + 4);
+      expect(p.board.reduce((n, u) => n + u.atk + u.hp, 0)).toBeGreaterThan(before - 30);
+    });
+    it('keeps the better Lucario, and judges a second one by its stats', () => {
+      const { g, p } = field(['Lucario', 'Miltank', 'Machamp', 'Kyogre', 'Ho-Oh', 'Volcarona']);
+      const two = put(g, p, 'Lucario'); p.board[0].atk = p.board[0].hp = 12;
+      p.board[0].atk = 16; p.hand = [{ kind: 'unit', unit: g.newUnit('Hawlucha') }];
+      aiTurn(g, p);
+      expect(p.board.includes(two)).toBe(false);
+      expect(p.board.some(u => u.card === 'Lucario')).toBe(true);
+    });
+    it('uses Expert Belt on Lucario', () => {
+      const { g, p } = field(['Lucario', 'Machamp', 'Gurdurr', 'Kyogre']);
+      p.board[3].atk = 90; p.hand = [{ kind: 'item', item: 'Expert Belt', id: 1 }] as Player['hand'];
+      aiTurn(g, p);
+      expect(p.board.find(u => u.card === 'Lucario')!.atk).toBeGreaterThanOrEqual(18);
     });
   });
   describe('Bucks', () => {
