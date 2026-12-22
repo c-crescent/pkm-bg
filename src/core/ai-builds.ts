@@ -62,6 +62,8 @@ export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 
 /** Pokémon that hand you Mart items when played or sold. */
 const ITEM_GIVERS = ['Shellder', 'Snorlax', 'Tauros', 'Yamper', 'Morpeko', 'Pikachu', 'Dracovish', 'Bombirdier'];
+/** Water Pokémon whose TM comes when they are played, and counts as an item used. */
+const WATER_TMS = ['Froakie', 'Totodile', 'Quaxly', 'Frogadier', 'Croconaw', 'Psyduck', 'Alomomola', 'Delibird', 'Golduck'];
 /** Pokémon that raise what every Mart item gives, for the rest of the game. */
 const ITEM_BOOSTS = ["Farfetch'd", 'Rookidee', 'Tadbulb'];
 const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
@@ -108,8 +110,9 @@ export const BUILDS: Build[] = [
     // Quaquaval's TM gives a Water Pokémon to play every turn, a better one the longer it stays; a second Suicune doubles the gain (user, 2026-12-22).
     core: [['Suicune'], ['Quaquaval']], commit: 1, many: ['Suicune'], best: ['Suicune'], digs: true,
     helpers: ['Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
-  { id: 'wishiwashi', type: 'Water', style: 'items', engine: ['Wishiwashi'], fuel: { cards: [...ITEM_GIVERS, 'Riolu', 'Hawlucha', 'Mankey'] },
-    core: [['Wishiwashi'], ['Ditto']], many: ['Wishiwashi'],
+  { id: 'wishiwashi', type: 'Water', style: 'items', engine: ['Wishiwashi'], fuel: { cards: [...ITEM_GIVERS, 'Riolu', 'Hawlucha', 'Mankey', ...WATER_TMS] },
+    // It buffs the other Water Pokémon when it faints: Ditto or a second one doubles that, and it needs Water Pokémon to buff (user, 2026-12-22).
+    core: [['Wishiwashi'], ['Ditto']], commit: 1, many: ['Wishiwashi'], best: ['Wishiwashi'], needs: { type: 'Water', n: 3 },
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
   // ── Grass ──
   { id: 'bucks', type: 'Grass', style: 'cycle', engine: [...DEERLING, 'Sawsbuck'], fuel: { cards: [...DEERLING, 'Petilil'] },

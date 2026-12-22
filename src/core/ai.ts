@@ -655,6 +655,7 @@ const sideFuel = (g: Game, p: Player, name: string): boolean =>
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
+    if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
     if (b.fuel!.seeks && openSlots(b, ownedUnits(g, p)).length && !givesBack(p, name)) return false; // The ₽ goes to rerolls, to find the missing piece.
     if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
@@ -975,8 +976,13 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   return args;
 }
 
-/** Where a TM does the most: on Oricorio, on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
+/** The Pokémon whose TMs make Wishiwashi faint first (Taunt) and twice (Sturdy). */
+const FAINT_TMS = ['Froakie', 'Alomomola'];
+/** Where a TM does the most: Taunt and Sturdy on a Wishiwashi that lacks them, while its build runs; else on Oricorio, on a Pokémon that keeps it, else the sturdiest for Taunt, or the best one. */
 function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit | undefined {
+  const gives = fx.name === 'Withdraw' ? 'taunt' : fx.name === 'Aqua Ring' ? 'revive' : undefined;
+  const wishi = gives && running(g, p).some(b => b.id === 'wishiwashi') ? bestTarget(g, p, u => u.card === 'Wishiwashi' && !unitKeywords(u).includes(gives)) : undefined;
+  if (wishi) return wishi;
   const dance = dancer(p);
   if (dance) return dance;
   const keeps = bestTarget(g, p, u => g.keepsMoves(p, u));

@@ -68,7 +68,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - Every item (Mart, TM or Gem) used from the hand raises the "used" count that grows Suicune's gain.
 
 **Wishiwashi**
-- **Core:** Wishiwashi (several copies), Ditto.
+- **Core:** Wishiwashi, then Ditto, then a second Wishiwashi; it runs on the first with 3 other Water Pokémon (user, 2026-12-22).
 - **Helpers:** the same "used" count engine as Suicune. Aqua Ring from Alomomola (Sturdy: the Aftermath fires twice, four times with Ditto). Withdraw from Froakie (Taunt, so it dies early and the survivors get the buff). Dusk Ball (Discover an Aftermath Pokémon).
 - Suicune and Wishiwashi are separate builds, but they can share a field when it has room.
 
@@ -485,7 +485,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `salamence` | Salamence | any Debut |
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `martbuff` | Oricorio | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
-| items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
+| items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey, Water Pokémon with a TM |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
 | items | `dragonite` | Dragonite | item givers and boosts |
@@ -661,6 +661,14 @@ Against the bots of `main` before it: 83 to 79 wins with Water always in the lob
 Same 30 all-new games before and after (seeds 11501–11530), a turn with Suicune on the field: Water played 1.9 to 3.6, turns without any 19% to 3%, Suicune's gain 109 to 161 Atk and HP, two Suicunes on 9% to 25% of turns, Quaquaval on 0% to 48%.
 
 Against the bots of `main` before it: level. 159 to 165 wins with Water always in the lobby (324 games, seeds 11601–11681 and 11801–11881) and 102 to 96 in ordinary lobbies (198 games, seeds 11901–11999). Bots that leaned to it placed 3.24 against 2.83 and 3.17 against 3.11.
+
+**`wishiwashi`** (user, 2026-12-22; 41 bots of 240 saw it, 10 fielded it, none with Ditto):
+- **Core:** Wishiwashi; Ditto; a second Wishiwashi, which goes in whatever its stats (`best`). It runs on Wishiwashi with 3 other Water Pokémon. A lone Ditto no longer leans to it.
+- Withdraw (Taunt) and Aqua Ring (Sturdy) go on a Wishiwashi that lacks them, so it faints first, and twice. The first Froakie and Alomomola stay on the field for that; later copies are cycled.
+- Water Pokémon with a TM are cycled: the TM counts as an item used.
+- Test fights (seven 60/60, 45 items used, 100 fights) against enemies twice as big: Wishiwashi and Ditto 0%, two and Ditto 64%, one with Taunt and Sturdy and Ditto 100%. With 2 other Water Pokémon, 0% even at 20% bigger.
+
+Same 30 all-new games before and after (seeds 12001–12030): the build ran on 11 turns for 5 bots, from none; other Water beside Wishiwashi 2.2 to 3.1. Against the bots of `main` before it: level. 79 to 83 wins with Water always in the lobby (162 games, seeds 12101–12181) and 102 to 96 in ordinary lobbies (198 games, seeds 12201–12299). 17 bots leaned to it (place 3.94) against 26 (3.58). Ditto beside it is still rare.
 
 ## Open
 

@@ -3,7 +3,7 @@ import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
-import { isType } from '../src/core/units';
+import { isType, unitKeywords } from '../src/core/units';
 import type { Game } from '../src/core/game';
 import type { PType, Player } from '../src/core/types';
 
@@ -435,6 +435,40 @@ describe('AI builds (docs/ai-plan.md)', () => {
       aiTurn(g, p);
       expect(p.board.filter(u => u.card === 'Suicune').length).toBe(2);
       expect(did).not.toContain('sell Quaquaval');
+    });
+  });
+
+  describe('Wishiwashi', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'wishiwashi')!; };
+    const setup = (field: string[], gold = 0) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 12; p.badge = 6; p.badgeCost = 0; p.gold = gold; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      return { g, p };
+    };
+    const WATER = ['Wishiwashi', 'Wailmer', 'Wailord', 'Feraligatr'];
+
+    it('runs on Wishiwashi with 3 other Water Pokémon', () => {
+      expect(at('Wishiwashi', 'Ditto', 'Wailmer', 'Wailord').done).toBe(false);
+      expect(at(...WATER).done).toBe(true);
+    });
+    it('uses Withdraw and Aqua Ring on Wishiwashi', () => {
+      const { g, p } = setup([...WATER, 'Machamp']);
+      p.board[0].atk = p.board[0].hp = 5;
+      p.hand = [{ kind: 'move', from: 'Froakie', m: 1, id: 1 }, { kind: 'move', from: 'Alomomola', m: 1, id: 2 }];
+      aiTurn(g, p);
+      expect(unitKeywords(p.board.find(u => u.card === 'Wishiwashi')!)).toEqual(expect.arrayContaining(['taunt', 'revive']));
+    });
+    it('takes a second Wishiwashi whatever its stats, and cycles a Water Pokémon with a TM', () => {
+      const field = [...WATER, 'Machamp', 'Kangaskhan', 'Regigigas'];
+      const a = setup(field, 3);
+      a.p.shop = [{ card: 'Wishiwashi', atk: 0, hp: 0, frozen: false, id: 900 }];
+      aiTurn(a.g, a.p);
+      expect(a.p.board.filter(u => u.card === 'Wishiwashi').length).toBe(2);
+      const b = setup(field, 3);
+      b.p.shop = [{ card: 'Totodile', atk: 0, hp: 0, frozen: false, id: 900 }];
+      aiTurn(b.g, b.p);
+      expect(b.p.counters.used).toBe(1);
     });
   });
 
@@ -931,7 +965,7 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
       put(g, p, 'Ditto');
       return states(g, p).map(s => s.build.id).sort();
     };
-    expect(at(OLD_FIVE)).toEqual(['overflow', 'wishiwashi']);
+    expect(at(OLD_FIVE)).toEqual(['overflow']);
     expect(at(['Fire', 'Grass', 'Fighting', 'Flying', 'Electric'])).toEqual([]);
   });
 
@@ -1010,12 +1044,12 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     const { g, p } = newGame(1);
     g.turn = 9; p.badge = 5;
     for (const q of g.players) if (q !== p) q.board = [];
-    put(g, p, 'Absol'); put(g, p, 'Wishiwashi');
+    put(g, p, 'Absol'); put(g, p, 'Toxicroak');
     const at = (id: string) => states(g, p).findIndex(s => s.build.id === id);
     g.pool['Honchkrow'] = 1; g.pool['Murkrow'] = 0; g.turn++;
-    expect(at('wishiwashi')).toBeLessThan(at('attack'));
-    g.pool['Honchkrow'] = 9; g.pool['Ditto'] = 1; g.turn++;
-    expect(at('attack')).toBeLessThan(at('wishiwashi'));
+    expect(at('gems-okidogi')).toBeLessThan(at('attack'));
+    g.pool['Honchkrow'] = 9; g.pool['Okidogi'] = 1; g.turn++;
+    expect(at('attack')).toBeLessThan(at('gems-okidogi'));
   });
   it('thinks less of a build other players are already on, and of one that comes late', () => {
     const outlook = (rivals: number, turn: number) => {
