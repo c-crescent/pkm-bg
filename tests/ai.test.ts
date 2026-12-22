@@ -393,6 +393,51 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Suicune', () => {
+    const setup = (field: string[], gold: number) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 12; p.badge = 6; p.badgeCost = 0; p.gold = gold; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      const did: string[] = [], play = g.play, sell = g.sell, reroll = g.reroll, item = g.buyItem;
+      g.play = function (this: Game, id, i, ...rest) { const h = this.players[id].hand[i]; if (this === g) did.push(h.kind === 'unit' ? `play ${h.unit.card}` : 'use'); return play.call(this, id, i, ...rest); };
+      g.sell = function (this: Game, id, uid) { const c = this.players[id].board.find(u => u.uid === uid)?.card; if (this === g) did.push(`sell ${c}`); return sell.call(this, id, uid); };
+      g.reroll = function (this: Game, ...a) { if (this === g) did.push('reroll'); return reroll.apply(this, a); };
+      g.buyItem = function (this: Game, ...a) { if (this === g) did.push('buy item'); return item.apply(this, a); };
+      return { g, p, did };
+    };
+    const FULL = ['Suicune', 'Quaquaval', 'Machamp', 'Machamp', 'Kangaskhan', 'Kangaskhan', 'Regigigas'];
+
+    it('runs on Suicune alone', () => {
+      const { g } = newGame(1);
+      expect(buildStates([g.newUnit('Suicune')]).find(s => s.build.id === 'suicune')!.done).toBe(true);
+    });
+    it('does not take over a field that holds more of another finished build', () => {
+      const { g } = newGame(1);
+      const top = (...names: string[]) => buildStates(names.map(n => g.newUnit(n)))[0].build.id;
+      expect(top('Suicune', 'Toxicroak', 'Okidogi')).toBe('gems-okidogi');
+    });
+    it('rerolls for Water before it buys ordinary items', () => {
+      const { g, p, did } = setup(FULL, 6);
+      p.itemShop = [{ item: 'Potion', frozen: false, id: 1 }];
+      aiTurn(g, p);
+      expect(did.find(d => d === 'reroll' || d === 'buy item')).toBe('reroll');
+    });
+    it('uses what is in the hand before it plays a Water Pokémon', () => {
+      const { g, p, did } = setup(FULL, 0);
+      p.hand = [{ kind: 'unit', unit: g.newUnit('Froakie') }, { kind: 'item', item: 'Potion', id: 1 }, { kind: 'move', from: 'Totodile', m: 1, id: 2 }, { kind: 'gem', id: 3 }];
+      aiTurn(g, p);
+      expect(did.filter(d => d === 'use' || d === 'play Froakie').slice(0, 4)).toEqual(['use', 'use', 'use', 'play Froakie']);
+    });
+    it('keeps Quaquaval, and takes a second Suicune whatever its stats', () => {
+      const { g, p, did } = setup(FULL, 3);
+      p.board[1].atk = p.board[1].hp = 5;
+      p.shop = [{ card: 'Suicune', atk: 0, hp: 0, frozen: false, id: 900 }];
+      aiTurn(g, p);
+      expect(p.board.filter(u => u.card === 'Suicune').length).toBe(2);
+      expect(did).not.toContain('sell Quaquaval');
+    });
+  });
+
   describe('Oricorio', () => {
     const OR = 'Oricorio (Baile Style)';
     const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'martbuff')!; };

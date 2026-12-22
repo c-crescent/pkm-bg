@@ -1016,8 +1016,24 @@ function playHand(g: Game, p: Player): boolean {
     const t = !fx.target ? undefined : gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
+  /** Uses a TM: free, and gone at the end of the turn. */
+  const useMove = (): boolean => {
+    const mi = nextMove(g, p);
+    if (mi < 0) return false;
+    const fx = CARD_FX[(p.hand[mi] as Extract<HandCard, { kind: 'move' }>).from].move!;
+    return g.play(p.id, mi, { target: moveTarget(g, p, fx)?.uid }).ok;
+  };
+  const useGem = (): boolean => {
+    const gi = p.hand.findIndex(h => h.kind === 'gem');
+    if (gi < 0 || !p.board.length) return false;
+    // Lucario passes each Gem on to another Pokémon, so it gets them first.
+    const t = bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+    return g.play(p.id, gi, { target: t.uid }).ok;
+  };
   for (let guard = 0; guard < 40; guard++) {
     resolvePending(g, p);
+    // Suicune's gain counts what was used before each Water Pokémon is played, so that goes first.
+    if (p.board.some(u => u.card === 'Suicune') && g.readyUnits(p).some(u => isType(u.card, 'Water')) && (useMove() || useGem() || useItem())) { acted = true; continue; }
     // Mart items first when a Raikou is waiting: each one raises it by +4/+4.
     if (g.readyUnits(p).some(u => u.card === 'Raikou') && useItem()) { acted = true; continue; }
     // Presents: opened at once
@@ -1059,21 +1075,7 @@ function playHand(g: Game, p: Player): boolean {
       const s = slotUnit(g, p);
       if (!c && top && !reserved(g, p) && !spareKept(g, p, top.h.unit) && (!s || beats(g, p, top.h.unit, s)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
     }
-    // TMs: free, and gone at the end of the turn.
-    const mi = nextMove(g, p);
-    if (mi >= 0) {
-      const fx = CARD_FX[(p.hand[mi] as Extract<HandCard, { kind: 'move' }>).from].move!;
-      if (g.play(p.id, mi, { target: moveTarget(g, p, fx)?.uid }).ok) { acted = true; continue; }
-    }
-    // Gems
-    const gi = p.hand.findIndex(h => h.kind === 'gem');
-    if (gi >= 0 && p.board.length) {
-      // Lucario passes each Gem on to another Pokémon, so it gets them first.
-      const t = bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
-      if (g.play(p.id, gi, { target: t.uid }).ok) { acted = true; continue; }
-    }
-    // Items
-    if (useItem()) { acted = true; continue; }
+    if (useMove() || useGem() || useItem()) { acted = true; continue; }
     break;
   }
   return acted;
@@ -1499,7 +1501,7 @@ export function aiTurn(g: Game, p: Player) {
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
-    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && running(g, p).some(b => b.digs);
+    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.

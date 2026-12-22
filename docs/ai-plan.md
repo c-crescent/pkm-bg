@@ -58,7 +58,7 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 - Kyogre repeats Tapu Fini's Muddy Water in combat (fixed 2026-12-18), as well as Echoed Voice and Quaxwell's random TM.
 
 **Suicune**
-- **Core:** Suicune, several copies. It needs many Water Pokémon played, far more bodies than Wishiwashi.
+- **Core:** Suicune, then Quaquaval, then a second Suicune; it runs on the first alone (user, 2026-12-22). It needs many Water Pokémon played, far more bodies than Wishiwashi.
 - **Bodies:** Aqua Step from Quaquaval (a random Water Pokémon, climbing a badge each turn); cheap Water Pokémon to play and sell (Froakie, Totodile, Quaxly, Shellder); finding Water (Scope Lens, Friend Ball, Poké Flute on a Water Pokémon, Nessa's skill).
 - **Economy, mostly off-type,** to pay for the bodies:
   - Cycling: buy cheap Pokémon, play them, sell them for ₽1. Lusamine's skill adds ₽1 a sale.
@@ -651,6 +651,16 @@ Against the bots of `main` before it: 88 to 74 wins with Fire always in the lobb
 - Test fights (seven equal Pokémon; how much bigger the enemies can be): Tapu Fini and Kyogre 70% at 30/30 and 20% at 100/100; with 2 Greninja after 30 Echoed Voices 280% and 80%.
 
 Against the bots of `main` before it: 83 to 79 wins with Water always in the lobby (162 games, seeds 11301–11381, average place 4.53 against 4.47) and 97 to 101 in ordinary lobbies (198 games, seeds 11401–11499). 24 bots leaned to it (place 2.92) against 1; the 8 that got Kyogre with a payoff placed 1.38. Two in three never find the payoff.
+
+**`suicune`** (user, 2026-12-22):
+- **Core:** Suicune; Quaquaval, whose TM gives a Water Pokémon every turn; a second Suicune, which goes in whatever its stats (`best`). It runs on Suicune alone.
+- It rerolls for Water before it buys ordinary items (`digs`), while it is the build that leads.
+- What is in the hand (TMs, Gems, items) is used before a Water Pokémon is played, since Suicune counts it. Most items still come after the first Water (4.7 of 7.4 a turn): they are bought or handed out later in the turn. Holding Water back for them was not built; it is worth about 1/1 for every 3 items, a play.
+- **Of two finished builds, the one with more core cards in place now leads**, for every build. Before, list order decided, so a lone Suicune could take over a field with a finished 3-card build.
+
+Same 30 all-new games before and after (seeds 11501–11530), a turn with Suicune on the field: Water played 1.9 to 3.6, turns without any 19% to 3%, Suicune's gain 109 to 161 Atk and HP, two Suicunes on 9% to 25% of turns, Quaquaval on 0% to 48%.
+
+Against the bots of `main` before it: level. 159 to 165 wins with Water always in the lobby (324 games, seeds 11601–11681 and 11801–11881) and 102 to 96 in ordinary lobbies (198 games, seeds 11901–11999). Bots that leaned to it placed 3.24 against 2.83 and 3.17 against 3.11.
 
 ## Open
 

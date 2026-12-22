@@ -105,8 +105,9 @@ export const BUILDS: Build[] = [
     rush: 6, late: { card: 'Greninja', badge: 6 }, start: owned => owned.some(u => u.card === 'Kyogre'),
     helpers: ['Ditto', 'Ninjask', 'Wailmer', 'Frogadier', 'Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Terapagos', 'Quaxwell'] },
   { id: 'suicune', type: 'Water', style: 'cycle', engine: ['Suicune'], fuel: { types: ['Water'], cards: [...ITEM_GIVERS, 'Riolu', 'Petilil'] },
-    core: [['Suicune']], many: ['Suicune'],
-    helpers: ['Quaquaval', 'Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
+    // Quaquaval's TM gives a Water Pokémon to play every turn, a better one the longer it stays; a second Suicune doubles the gain (user, 2026-12-22).
+    core: [['Suicune'], ['Quaquaval']], commit: 1, many: ['Suicune'], best: ['Suicune'], digs: true,
+    helpers: ['Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
   { id: 'wishiwashi', type: 'Water', style: 'items', engine: ['Wishiwashi'], fuel: { cards: [...ITEM_GIVERS, 'Riolu', 'Hawlucha', 'Mankey'] },
     core: [['Wishiwashi'], ['Ditto']], many: ['Wishiwashi'],
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
@@ -313,8 +314,10 @@ export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState
 }
 /** Every build's progress for this player: finished ones, then the best outlook. `reachable` leaves out the builds that can't be finished. */
 export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true, odds?: (b: Build) => Odds): BuildState[] {
+  // Of two finished builds, the one with more of its core in place leads: a lone Suicune doesn't take over a field built for another.
+  const inPlace = (b: Build) => b.core.length - openSlots(b, owned).length;
   const all = BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
-    .sort((a, b) => Number(b.done) - Number(a.done) || b.outlook - a.outlook || b.progress - a.progress);
+    .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? inPlace(b.build) - inPlace(a.build) : 0) || b.outlook - a.outlook || b.progress - a.progress);
   // One barely started never goes before one well under way that can still be finished (user, 2026-12-22).
   if (all.length && !all[0].done && all[0].progress < LEAN) {
     const i = all.findIndex(s => s.progress >= UNDER_WAY && s.chance >= FORCE_CHANCE);
