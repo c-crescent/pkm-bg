@@ -346,6 +346,32 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Oricorio', () => {
+    const OR = 'Oricorio (Baile Style)';
+    const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'martbuff')!; };
+    const turn = (field: string[], mart: string[]) => {
+      const { g, p } = newGame(1, 'Gloria');
+      g.turn = 12; p.badge = 6; p.badgeCost = 99; p.gold = 3; p.hand = []; p.itemShop = [];
+      p.shop = mart.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      aiTurn(g, p);
+      return p.board.map(u => u.card);
+    };
+
+    it('starts on Oricorio, and runs with Larvesta or Ho-Oh and another Fire Pokémon', () => {
+      expect(at('Ho-Oh', 'Larvesta', 'Pyroar').progress).toBeLessThan(0.5);
+      expect(at(OR).progress).toBeGreaterThanOrEqual(0.5);
+      expect([at(OR, 'Ho-Oh').done, at(OR, 'Ho-Oh', 'Pyroar').done, at(OR, 'Larvesta', 'Pyroar').done]).toEqual([false, true, true]);
+    });
+    it('runs without Oranguru, but wants it more than a second Ho-Oh', () => {
+      expect(BUILDS.find(b => b.id === 'martbuff')!.core.flat()).not.toContain('Oranguru');
+      const field = turn([OR, 'Ho-Oh', 'Larvesta', 'Pyroar', 'Machamp', 'Machamp', 'Kangaskhan'], ['Ho-Oh', 'Oranguru']);
+      expect(field).toEqual(expect.arrayContaining([OR, 'Ho-Oh', 'Larvesta', 'Oranguru']));
+      // With the field full of the build, the second Ho-Oh makes room for it.
+      expect(turn([OR, 'Ho-Oh', 'Ho-Oh', 'Larvesta', 'Pyroar', 'Heatmor', 'Oranguru'], ['Snorlax'])).toContain('Oranguru');
+    });
+  });
+
   describe('Blacephalon', () => {
     const at = (...names: string[]) => { const { g } = newGame(1); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'blast')!; };
     const turn = (field: string[], set: (p: Player) => void) => {
@@ -495,12 +521,12 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('commits once every core card is owned, and values the missing core card most while leaning', () => {
     const { g, p } = newGame(1);
-    put(g, p, 'Oricorio (Baile Style)');
-    expect(planOf(g, p)?.build.id).toBe('martbuff');
+    put(g, p, 'Tapu Fini'); put(g, p, 'Kyogre');
+    expect(planOf(g, p)?.build.id).toBe('tide');
     expect(planOf(g, p)?.done).toBe(false);
     const ref = newGame(1);
-    expect(cardScore(g, p, 'Ho-Oh')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Ho-Oh') + 4); // Which counts it as a first piece.
-    put(g, p, 'Ho-Oh');
+    expect(cardScore(g, p, 'Greninja')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Greninja') + 8); // Which counts it as a first piece.
+    put(g, p, 'Greninja');
     expect(planOf(g, p)?.done).toBe(true);
   });
 
@@ -607,7 +633,7 @@ describe('AI with Oricorio', () => {
     expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['martbuff', false]);
     const extra = (n: string) => cardScore(g, p, n) - cardScore(plain.g, plain.p, n);
     expect(extra('Ho-Oh')).toBeGreaterThan(extra('Oranguru')); // The missing core piece comes first.
-    put(g, p, 'Ho-Oh');
+    put(g, p, 'Ho-Oh'); put(g, p, 'Pyroar'); // Ho-Oh feeds another Fire Pokémon.
     expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['martbuff', true]);
   });
 });

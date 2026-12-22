@@ -144,6 +144,8 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   const b = top.build;
   const lean = top.done || top.progress >= 0.5;
   if (helps(p, b, name)) v += top.done ? 6 : lean ? 3 : 1;
+  // Above another copy of a core card, once the build runs.
+  if (b.best?.includes(name) && top.done && !owned.some(u => u.card === name && (!onField || !p.board.includes(u)))) v += 20;
   // What the core pays off on (Salamence's Dragons), most while there are too few.
   if (lean && b.needs && isType(name, b.needs.type) && !inCore(b, name)) v += followers(b, p.board).length < b.needs.n + (onField ? 1 : 0) ? 8 : 2;
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
@@ -208,7 +210,7 @@ function spent(p: Player, name: string): boolean {
 }
 /**
  * What a Pokémon is to the build: 3 the best one in a core slot, 2 any other core card (a second copy, a stage on the way),
- * 1 a helper, 0 anything else. Only those at 0 are judged by their stats (user, 2026-12-22): a build is at most 6 core cards
+ * 2.5 the build's best helper, 1 any other helper, 0 anything else. Only those at 0 are judged by their stats (user, 2026-12-22): a build is at most 6 core cards
  * and helpers, so slot 7 always holds one of the others, or the weakest helper. Once every core slot is filled, a second copy
  * or a stage on the way is one of the others too, unless the build wants several (user, 2026-12-22).
  */
@@ -220,6 +222,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
     const wanted = openSlots(top.build, p.board).length > 0 || top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
     if (wanted || collecting(g, p).has(u.card)) return 2;
   }
+  if (top.build.best?.includes(u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
   // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
   const { needs } = top.build;
   if (needs && isType(u.card, needs.type)) {
@@ -249,6 +252,11 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   const top = pieceBuild(g, p);
   if (!top || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
   return openSlots(top.build, owned).some(s => s.includes(name));
+}
+/** Whether this is the best helper of a build that runs, and `owned` has none: it goes in over any Pokémon that isn't a core piece, whatever its stats (Oranguru, for Oricorio). */
+function bestHelper(g: Game, p: Player, name: string, owned: Unit[]): boolean {
+  const top = planOf(g, p);
+  return !!top?.done && !!top.build.best?.includes(name) && (!!p.rival || p.hp + p.armor > DESPERATE) && !owned.some(u => u.card === name);
 }
 /** The earlier stages the AI is collecting for a triple that fills an open core slot (Luxio, for Luxray). They are bought like a missing core piece. */
 function collecting(g: Game, p: Player): Set<string> {
@@ -1004,7 +1012,7 @@ function playHand(g: Game, p: Player): boolean {
     const ready = units.filter(x => safeRecoil(p, recoilToPlay(p, x.h.unit.card)) && !holdBack(g, p, x.h.unit));
     // A core piece the field lacks goes in first, over the weakest Pokémon that isn't one (slot 7 when it's free).
     // So does another Dragonite, however small beside the field: each gives its own buff, but never over a card of its build.
-    const piece = ready.find(x => fillsCore(g, p, x.h.unit.card, p.board)) ?? ready.find(x => x.h.unit.card === 'Dragonite' && moreEvokers(g, p));
+    const piece = ready.find(x => fillsCore(g, p, x.h.unit.card, p.board)) ?? ready.find(x => bestHelper(g, p, x.h.unit.card, p.board)) ?? ready.find(x => x.h.unit.card === 'Dragonite' && moreEvokers(g, p));
     if (piece) {
       const out = p.board.length >= RULES.boardSize ? slotUnit(g, p) : undefined;
       if (!out || (!pieces(g, p).has(out) && g.sell(p.id, out.uid).ok)) {
@@ -1433,7 +1441,7 @@ export function aiTurn(g: Game, p: Player) {
       if (free >= 0 && g.buyItem(p.id, free).ok) continue;
     }
     // A core piece in the Mart is bought before anything else, a badge included.
-    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
+    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || bestHelper(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
     if (p.hand.length < RULES.handSize) {
       const at = p.shop.findIndex(s => wants(s) && g.buyCost(p, s) <= p.gold);
       if (at >= 0 && g.buy(p.id, at).ok) continue;
@@ -1480,6 +1488,7 @@ export function aiTurn(g: Game, p: Player) {
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
     const replaces = (o: (typeof opts)[number]) => {
       if (least && !mayReplace(g, p, { card: p.shop[o.i]!.card } as Unit, least)) return false; // Only the name is read.
+      if (bestHelper(g, p, p.shop[o.i]!.card, ownedUnits(g, p))) return true;
       const base = o.score - worst - replaceMargin(g, p);
       if (Math.abs(base) > 12) return base > 0;
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));

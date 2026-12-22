@@ -27,6 +27,8 @@ export interface Build {
   core: string[][];
   helpers: string[];
   many?: string[];
+  /** Helpers worth more than a second copy of a core card, though the build runs without them (Oranguru, beside Oricorio). */
+  best?: string[];
   /** Slots that share a list (Flying: any 2 generators) each need a different card. */
   distinct?: boolean;
   /** The AI commits once the first this many slots are filled; the rest stay worth finding. Without it, all of them. */
@@ -90,9 +92,11 @@ export const BUILDS: Build[] = [
     core: [['Charizard'], ['Vulpix', 'Ninetales'], ['Ninetales'], ['Larvesta']], commit: 2, many: ['Charizard'], late: { card: 'Larvesta', badge: 5 },
     start: owned => owned.some(u => u.card === 'Charizard'),
     helpers: ['Vulpix', 'Heatmor', 'Scovillain', 'Ho-Oh', 'Charmeleon', 'Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Golduck', "Farfetch'd", 'Rotom', 'Castform', 'Terapagos', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
-  { id: 'martbuff', type: 'Fire', style: 'items', engine: ['Ho-Oh', 'Oricorio (Baile Style)'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'] },
-    core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
-    helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Golduck', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
+  // Every card used on Oricorio grows the Mart for the rest of the game; Ho-Oh and Larvesta feed it to the field. Oranguru doubles both, but the build works without it (user, 2026-12-22).
+  { id: 'martbuff', type: 'Fire', style: 'items', engine: ['Oricorio (Baile Style)'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'], beside: { cards: ['Larvesta', 'Charmander'], types: ['Fire'] } },
+    core: [['Oricorio (Baile Style)'], ['Larvesta', 'Ho-Oh'], ['Larvesta', 'Ho-Oh']], distinct: true, commit: 2, many: ['Ho-Oh'], best: ['Oranguru'],
+    needs: { type: 'Fire', n: 2 }, late: { card: 'Ho-Oh', badge: 6 }, start: owned => owned.some(u => u.card === 'Oricorio (Baile Style)'),
+    helpers: ['Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Golduck', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
       'Lava Cookie', 'Castform', 'Ditto', 'Terapagos', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   // ── Water ──
   { id: 'tide', type: 'Water', style: 'reroll',

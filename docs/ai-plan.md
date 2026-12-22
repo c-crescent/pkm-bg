@@ -35,8 +35,8 @@ Started 2026-12-18. **Built, and current as of 0.5** (2026-12-20): 19 builds, El
 - **Helpers:** Charmeleon (core until 2026-12-22, user: it is Charizard's own line). Recoil made free: Camerupt (grows on Recoil even when it's undone), Charmander, Torkoal, Volcanion, Explorer Kit. Cheap items to set off Charizard (see below). Items give more: Reshiram, Golduck, Farfetch'd, Rotom. Repeats: Castform (Heatmor, Scovillain), Terapagos (Litleo, Numel).
 
 **Mart buff**
-- **Core:** Ho-Oh, Oricorio (user, 2026-12-19; before that Larvesta, Pyroar and Ho-Oh).
-- **Helpers:** Larvesta, Pyroar (its Honeys). Cards to use on Oricorio; Oranguru, which repeats them, is only a bonus. Lasting Mart buffs: Honey, Reshiram and Golduck (their item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Litleo, Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
+- **Core:** Oricorio, then Larvesta or Ho-Oh, then the other (user, 2026-12-22; before that Ho-Oh and Oricorio).
+- **Helpers:** Oranguru first: the build works without it, but it is worth more than a second Ho-Oh (user, 2026-12-22). Pyroar (its Honeys). Cards to use on Oricorio. Lasting Mart buffs: Honey, Reshiram and Golduck (their item bonus grows every Honey), Jungle Healing, Pokéblock or Nature Power aimed at a Fire Pokémon, Zarude. More Incinerate: Litleo, Numel, Heatmor, Scovillain, Lava Cookie. Cheap items to set off Ho-Oh (see below), plus Poké Radar (its free rerolls also feed Jungle Healing). Repeats: Ditto (Pyroar), Castform (Rest Incinerates). Weaker: Grass Mart buffs (Capsakid, Indeedee, Miracle Seed, Lilligant), which only grow Grass Pokémon.
 
 **Cheap items** (for Charizard and Ho-Oh):
 - Low price: Potion, X Attack, Poffin, Poké Doll, Poké Toy.
@@ -483,7 +483,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
 | cycle | `salamence` | Salamence | any Debut |
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
-| items | `martbuff` | Ho-Oh, Oricorio | item givers and boosts, Litleo, Numel |
+| items | `martbuff` | Oricorio | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
@@ -631,6 +631,14 @@ Against the bots of `main` before it: 86 to 76 wins with Fire always in the lobb
 - Test turns (six Fire Pokémon, 4 items, then a Numel): nothing from the items without Charizard, +48 Atk and HP with one; the Numel then gives +6, or +37 with Ninetales and Larvesta.
 
 Against the bots of `main` before it: 85 to 77 wins with Fire always in the lobby (162 games, seeds 10601–10681, average place 4.54 against 4.46) and 102 to 96 in ordinary lobbies (198 games, seeds 10701–10799). 52 bots leaned to it (place 4.02), against 199 (4.38). Larvesta and a second Charizard are still rare.
+
+**`martbuff`** (user, 2026-12-22; only 3 of 240 bots had both old core cards):
+- **Core, 3 slots:** Oricorio; Larvesta or Ho-Oh; the other. It starts on Oricorio alone, and runs with one of the two and 2 Fire Pokémon besides Oricorio (Ho-Oh makes another Fire Pokémon Incinerate).
+- **Oranguru is not core**, since the build works without it, but it is the build's `best` helper: once the build runs it scores above a second Ho-Oh, and goes in over any Pokémon that isn't a core piece, whatever its stats. Before, a full field of 30/30s made the bot reroll past it.
+- It keeps every Ho-Oh, cycles any Fire Pokémon with Larvesta or Charmander out, and levels to Badge 6 while it lacks Ho-Oh.
+- Test turns (5 items, 3 rerolls, 2 Fire plays; Atk and HP gained on turns 1 to 4): Oricorio and Ho-Oh 89, 167, 253, 316; with a second Ho-Oh 167 to 633; with Oranguru 277 to 1193; Oricorio and Larvesta 60 to 150. A second Oricorio adds nothing.
+
+Against the bots of `main` before it: 88 to 74 wins with Fire always in the lobby (162 games, seeds 10901–10981, average place 4.44 against 4.56) and 103 to 95 in ordinary lobbies (198 games, seeds 11001–11099). All-new games (seeds 10801–10830): Oricorio with a payoff on the field for 18 turns, up from 8, Oranguru on 22% of them. Still rare: 6 of 240 bots.
 
 ## Open
 
