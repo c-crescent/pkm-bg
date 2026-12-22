@@ -83,7 +83,7 @@ export const RULES = {
   badgeCosts: [0, 5, 7, 8, 9, 10], // cost to reach badge i+1
   shopSlots: [3, 4, 4, 5, 5, 6],
   itemSlots: [1, 1, 1, 1, 2, 2],
-  copies: [18, 15, 13, 11, 9, 6],
+  copies: [15, 15, 13, 11, 9, 7], // The Hearthstone wiki's numbers (user, 2026-12-22).
   /** Copies of each Mart item, by its badge: Battlegrounds' Tavern spell counts. */
   itemCopies: [5, 7, 9, 11, 9, 7],
   budget: [6, 8, 10, 12, 15, 18],

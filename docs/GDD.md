@@ -58,15 +58,15 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 | Badge | Base cost | Shop Pokémon slots | Copies of each Pokémon in pool |
 |---|---|---|---|
-| 1 | — (start) | 3 | 18 |
+| 1 | — (start) | 3 | 15 |
 | 2 | 5 | 4 | 15 |
 | 3 | 7 | 4 | 13 |
 | 4 | 8 | 5 | 11 |
 | 5 | 9 | 5 | 9 |
-| 6 | 10 | 6 | 6 |
+| 6 | 10 | 6 | 7 |
 
 - The shop also shows **1 item slot**, which becomes **2 item slots from Badge 5** (see §7).
-- **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Electivire and Ampharos. Legendary Shinies can happen but should be rare (6 copies each).
+- **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Electivire and Ampharos. Legendary Shinies can happen but should be rare (7 copies each).
 - **Badges 4–5:** where most final stages sit.
 - **Badge 7 (cards only):** one Mythical per type, never in the Mart or the pool, so players still earn up to Badge 6. Only a copy of one already in the game brings one in, until a 0.8 trainer does ([types-bg.md](types-bg.md), Badge 7; [badge7-plan.md](badge7-plan.md)).
 

@@ -576,7 +576,7 @@ function fangFirst(g: Game, p: Player): boolean {
 /** Dragonite improves only with items used while it is on the field, so one in the Mart is bought before a held item is used: every one for its build, the first for 3 Dragons. */
 function evokerFirst(g: Game, p: Player): boolean {
   if (p.hand.length >= RULES.handSize || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
-  const top = planOf(g, p), wanted = top?.build.id === 'dragonite' ? top.progress >= 0.5 : !top?.done && p.board.filter(u => isType(u.card, 'Dragon')).length >= 3;
+  const top = planOf(g, p), wanted = (top?.build.id === 'dragonite' && top.progress >= 0.5) || (!top?.done && p.board.filter(u => isType(u.card, 'Dragon')).length >= 3);
   if (!wanted) return false;
   const at = p.shop.findIndex(s => s?.card === 'Dragonite' && !g.buysWithRecoil(s) && g.buyCost(p, s) <= p.gold);
   return at >= 0 && g.buy(p.id, at).ok;
