@@ -23,7 +23,7 @@
 ### Water
 - [x] `tide` (2026-12-22): Kyogre, then Tapu Fini or Greninja, then the other. Now cycles Frogadier (`ai-plan.md`).
 - [x] `suicune` (2026-12-22): Suicune, then Quaquaval, then a second Suicune. Rerolls for Water before items, and uses its hand before playing Water (`ai-plan.md`).
-- [ ] `wishiwashi`
+- [ ] `wishiwashi`: replayed 2026-12-22 (seeds 12001–12030, Water always in), fixes proposed to the user, none built. 41 bots of 240 saw Wishiwashi, 10 fielded it (place 3.00), and none had it with Ditto on the field. In test fights Sturdy and Taunt on it (Aqua Ring, Withdraw) with Ditto are as good as a second copy or a Shiny; with only 2 other Water Pokémon it does almost nothing.
 
 ### Grass
 - [ ] `bucks`: almost never played.
