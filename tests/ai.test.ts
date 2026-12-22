@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/ai-builds';
-import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
+import { aiTurn, cardScore, nextFoe, planOf, states } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
 import { isType, unitKeywords } from '../src/core/units';
@@ -694,25 +694,59 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(at().done).toBe(true);
   });
 
-  it('takes Bucks only with 3 Deerling', () => {
-    const { g, p } = newGame(1);
-    put(g, p, 'Deerling (Summer Form)'); put(g, p, 'Deerling (Winter Form)');
-    expect(buildStates(p.board).some(s => s.build.id === 'bucks')).toBe(false);
-    put(g, p, 'Deerling (Summer Form)');
-    expect(buildStates(p.board).some(s => s.build.id === 'bucks')).toBe(true);
+  describe('Bucks', () => {
+    const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
+    const D = 'Deerling (Summer Form)';
+    const setup = (field: string[], turn = 5, lobby = LOBBY) => {
+      const { g, p } = newGame(1, 'Gloria', lobby);
+      g.turn = turn; p.badge = 2; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) put(g, p, n);
+      return { g, p };
+    };
+    const plan = (...a: Parameters<typeof setup>) => { const { g, p } = setup(...a); return planOf(g, p)?.build.id; };
+    it('starts early, on cheap Stalwart Pokémon, in a Grass lobby', () => {
+      expect(plan(['Minior', 'Dratini', D])).toBe('bucks');
+      expect(plan(['Minior', 'Dratini', 'Type: Null'])).toBe('bucks');
+      expect(plan(['Minior', 'Dratini'])).not.toBe('bucks');
+      expect(plan(['Minior', D, D, D])).not.toBe('bucks');
+      expect(plan(['Minior', 'Dratini', D], 8)).not.toBe('bucks');
+      expect(plan(['Minior', 'Dratini', 'Type: Null'], 5, DRAGON.map(t => (t === 'Grass' ? 'Bug' : t)))).not.toBe('bucks');
+    });
+    it('gives way to another finished build', () => {
+      const { g, p } = setup(['Minior', 'Dratini', 'Salamence', 'Terapagos', 'Tyrunt', 'Druddigon'], 12);
+      p.counters.aiPlan = BUILDS.findIndex(b => b.id === 'bucks') + 1;
+      expect(planOf(g, p)?.build.id).toBe('salamence');
+    });
+    it('keeps its grown Pokémon over a fresh Stalwart one, once the field is up', () => {
+      const { g, p } = setup(['Minior', 'Dratini', 'Machamp', 'Kyogre', 'Volcarona', 'Ho-Oh', 'Tyrantrum'], 12);
+      p.counters.aiPlan = BUILDS.findIndex(b => b.id === 'bucks') + 1;
+      for (const u of p.board) u.atk = u.hp = 40;
+      p.gold = 3; p.hand = [{ kind: 'unit', unit: g.newUnit('Bagon') }];
+      aiTurn(g, p);
+      for (const n of ['Machamp', 'Kyogre', 'Volcarona', 'Ho-Oh', 'Tyrantrum']) expect(p.board.some(u => u.card === n), n).toBe(true);
+    });
+    it('is kept later once it was started', () => {
+      const { g, p } = setup(['Minior', 'Dratini'], 9);
+      p.counters.aiPlan = BUILDS.findIndex(b => b.id === 'bucks') + 1;
+      expect(planOf(g, p)?.build.id).toBe('bucks');
+    });
+    it('sells Deerling with 3 others on the field, before it is full', () => {
+      const { g, p } = setup(['Minior', 'Dratini', 'Type: Null']);
+      p.gold = 2; p.hand = [{ kind: 'unit', unit: g.newUnit(D) }];
+      aiTurn(g, p);
+      expect(p.counters.ballers).toBe(1);
+      expect(p.board.some(u => u.card === D)).toBe(false);
+    });
+    it('sells Deerling and Sawsbuck in any build once that gives more than their bodies', () => {
+      const { g, p } = setup(['Machamp', 'Machamp', 'Kyogre', 'Machamp', 'Machamp', 'Machamp'], 10);
+      p.counters.ballers = 3; p.hand = [D, 'Sawsbuck'].map(n => ({ kind: 'unit' as const, unit: g.newUnit(n) }));
+      aiTurn(g, p);
+      expect(p.counters.ballers).toBe(5);
+    });
   });
 });
 
 describe('AI build play', () => {
-  it('treats a Deerling on a Bucks field as sell fodder', () => {
-    const { g, p } = newGame(1);
-    const d = put(g, p, 'Deerling (Summer Form)');
-    const before = unitScore(p, d, g);
-    put(g, p, 'Deerling (Winter Form)'); put(g, p, 'Deerling (Summer Form)'); put(g, p, 'Sawsbuck');
-    expect(planOf(g, p)?.build.id).toBe('bucks');
-    expect(unitScore(p, d, g)).toBeLessThan(before);
-  });
-
   it('values filling a slot for Overflow while the field has room', () => {
     const { g, p } = newGame(1);
     put(g, p, 'Spectrier'); put(g, p, 'Ditto');

@@ -26,7 +26,7 @@
 - [x] `wishiwashi` (2026-12-22): Wishiwashi with 3 other Water Pokémon, then Ditto, then a second one. Taunt and Sturdy go on it (`ai-plan.md`).
 
 ### Grass
-- [ ] `bucks`: almost never played.
+- [x] `bucks` (2026-12-22): starts by turn 6 on cheap Stalwart Pokémon in a Grass lobby, and sells every Deerling and Sawsbuck. Their sales now count in every build (`ai-plan.md`).
 - [ ] `surge`: Venusaur was often the missing piece.
 - [ ] `shopbuff`: rarely finished.
 

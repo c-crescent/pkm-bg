@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, inPlace, BUILDS, DEERLING, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, inPlace, BALLERS, BUILDS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -80,10 +80,44 @@ const SWITCH_OUTLOOK = 1.25, SWITCH_PROGRESS = 0.2;
 /** Puts last turn's build first again, unless another is done or clearly better. Of finished ones, unless another has more of its core in place. */
 function stay(p: Player, all: BuildState[], owned: Unit[]) {
   const i = all.findIndex(s => s.build === BUILDS[(p.counters.aiPlan ?? 0) - 1]), was = all[i], top = all[0];
-  if (i > 0 && was.done && inPlace(was.build, owned) === inPlace(top.build, owned)) { all.unshift(...all.splice(i, 1)); return; }
+  if (i > 0 && was.done && !was.build.tempo && inPlace(was.build, owned) === inPlace(top.build, owned)) { all.unshift(...all.splice(i, 1)); return; }
   if (i <= 0 || top.done || was.progress < 0.5 || was.chance < FORCE_CHANCE) return;
   if (top.outlook > SWITCH_OUTLOOK * was.outlook || top.progress >= was.progress + SWITCH_PROGRESS) return;
   all.unshift(...all.splice(i, 1));
+}
+
+/** The last turn the AI starts Bucks: its sales add up, so it is early or not at all (user, 2026-12-22). */
+const BUCKS_BY = 6;
+/** Whether Bucks can be played: Grass is in, and it was started early, on 3 cheap Stalwart Pokémon, or 2 with a Deerling found (or sold already). */
+function bucksOpen(g: Game, p: Player, owned: Unit[]): boolean {
+  if (!g.inRotation(BALLERS[0])) return false;
+  if (BUILDS[(p.counters.aiPlan ?? 0) - 1]?.id === 'bucks') return true;
+  return g.turn <= BUCKS_BY && (!!p.counters.ballers || owned.some(u => BALLERS.includes(u.card)) || owned.filter(u => SHIELDS.includes(u.card)).length >= 3);
+}
+/** Whether Bucks is the build being played. */
+const onBucks = (g: Game, p: Player): boolean => { const top = planOf(g, p); return !!top?.done && top.build.id === 'bucks'; };
+/** The Atk and HP the field gains when this Deerling or Sawsbuck is sold now. */
+function saleGain(p: Player, name: string, m = 1): number {
+  const n = Math.min(KEEP, p.board.filter(u => !BALLERS.includes(u.card)).length), sold = p.counters.ballers ?? 0;
+  return n * m * (name === 'Sawsbuck' ? 2 * (2 + sold) : 1 + sold) + 8 * p.board.filter(u => u.card === 'Ivysaur').reduce((k, u) => k + (u.shiny ? 2 : 1), 0);
+}
+/** The sales a Deerling's lasting improvement is expected to count for: more while Bucks is played. */
+const LATER_SALES = 1, LATER_BUCKS = 4;
+/** What one more Deerling or Sawsbuck sold is worth, its improvement of the later ones included. */
+const saleWorth = (g: Game, p: Player, name: string): number => saleGain(p, name) + Math.min(KEEP, p.board.length) * (onBucks(g, p) ? LATER_BUCKS : LATER_SALES);
+/** From this gain on, a running build buys a Deerling like its own fuel. */
+const GOOD_SALE = 18;
+/** The other Pokémon a Deerling is sold for while the field still has room. */
+const SALE_FIELD = 3;
+/**
+ * Sells a Deerling or Sawsbuck once that gives the field more than its body does. In Bucks also when the ₽ it leaves buys
+ * another Pokémon, with 3 others there to gain from it (user, 2026-12-22).
+ */
+function sellBaller(g: Game, p: Player): boolean {
+  const others = p.board.filter(u => !BALLERS.includes(u.card)).length, bucks = onBucks(g, p);
+  if (others < (bucks ? SALE_FIELD : KEEP - 1)) return false;
+  const u = p.board.find(x => BALLERS.includes(x.card) && (saleGain(p, x.card, x.shiny ? 2 : 1) >= x.atk + x.hp || (bucks && !x.shiny && p.gold >= RULES.buyCost - RULES.sellValue)));
+  return !!u && g.sell(p.id, u.uid).ok;
 }
 
 interface Plans { all: BuildState[]; started: BuildState[]; first: Map<string, number> }
@@ -96,12 +130,12 @@ function plans(g: Game, p: Player): Plans {
   let mine = game.get(p.id);
   if (mine?.turn !== g.turn) game.set(p.id, mine = { turn: g.turn, odds: new Map(), plans: new Map() });
   const owned = ownedUnits(g, p);
-  const key = `${p.badge}|${p.counters.aiPlan ?? 0}|${owned.map(u => (u.shiny ? '*' : '') + u.card).sort().join(',')}`;
+  const key = `${p.badge}|${p.counters.aiPlan ?? 0}|${p.counters.ballers ?? 0}|${owned.map(u => (u.shiny ? '*' : '') + u.card).sort().join(',')}`;
   let now = mine.plans.get(key);
   if (now) return now;
   let odds = mine.odds.get(p.badge);
   if (!odds) mine.odds.set(p.badge, odds = oddsFor(g, p));
-  const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)), odds);
+  const all = buildStates(owned, b => canFinish(b, owned, n => copiesLeft(g, n)) && (b.id !== 'bucks' || bucksOpen(g, p, owned)), odds);
   stay(p, all, owned);
   now = { all, started: all.filter(s => s.progress > 0), first: new Map() };
   mine.plans.set(key, now);
@@ -167,14 +201,14 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
 
 /**
  * Pokémon the AI plays and sells again (docs/ai-plan.md), so another can be bought and played:
- * Bucks sells Deerling (each Runaway buffs the field and improves later ones); Suicune sells its cheap
+ * Deerling and Sawsbuck, once the sale gives more than the body (each Runaway buffs the field and improves later ones); Suicune sells its cheap
  * Water bodies once played (each play grows every Suicune, and a sale gives ₽1 back). TM lines stay: their TMs count too.
  */
 function cycleFodder(g: Game, p: Player, u: Unit): boolean {
+  if (BALLERS.includes(u.card)) return onBucks(g, p) || (keepersFull(p) && saleGain(p, u.card, u.shiny ? 2 : 1) >= u.atk + u.hp);
   if (u.shiny) return false;
   const pl = planOf(g, p);
   if (!pl || !(pl.done || pl.progress >= 0.5)) return false;
-  if (pl.build.id === 'bucks') return DEERLING.includes(u.card);
   if (pl.build.type === 'Electric') return ELECTRIC_RUNAWAYS.includes(u.card); // Pichu and Tadbulb: worth their Runaway, not their body.
   if (pl.build.id === 'suicune') return p.board.some(x => x.card === 'Suicune') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
   return false;
@@ -222,7 +256,8 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   const top = pieceBuild(g, p);
   if (!top || cycleFodder(g, p, u)) return 0;
   if (coreCards(top.build).has(u.card)) {
-    const wanted = openSlots(top.build, p.board).length > 0 || top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
+    // Once Bucks has grown its field, a fresh Minior is judged by its stats like any other.
+    const wanted = openSlots(top.build, p.board).length > 0 || !(top.build.tempo && g.turn >= BUCKS_LEVELS) && top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
     if (wanted || collecting(g, p).has(u.card)) return 2;
   }
   if (top.build.best?.includes(u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
@@ -290,6 +325,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
   s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name));
+  if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
   return s + buildValue(g, p, name, false);
 }
 
@@ -662,6 +698,7 @@ const sideFuel = (g: Game, p: Player, name: string): boolean =>
   isType(name, 'Flying') && sideFlying(g, p) && !(FLYING_CORE.includes(name) && !p.board.some(u => u.card === name));
 /** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
+  if (BALLERS.includes(name) && runs.length && saleGain(p, name) >= GOOD_SALE) return true;
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
     if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
@@ -684,6 +721,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0) + itemPowerValue(p, name);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+  if (BALLERS.includes(name)) v += saleWorth(g, p, name);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
   if (name === 'Frogadier') v += p.board.filter(u => u.card === 'Greninja').length * (p.board.some(u => u.card === 'Kyogre') ? 24 : 12);
@@ -705,7 +743,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
 
 /** Pokémon worth cycling in any build, off-type or not: they give a Pokémon, an item, ₽ or rerolls whatever is on the field (user, 2026-12-22). */
 const ANY_CYCLE = new Set(['Regigigas', 'Meloetta', 'Comfey', 'Tatsugiri', 'Volbeat', 'Zygarde', 'Celebi', 'Pichu', 'Torkoal', 'Throh', 'Squawkabilly', 'Kecleon',
-  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha', 'Swablu']); // Swablu sells for what it cost.
+  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha', 'Swablu', ...BALLERS]); // Swablu sells for what it cost.
 /** Cards whose worth is what they do when played or sold, not their body. */
 const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
 /**
@@ -713,11 +751,8 @@ const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.d
  * Runaway, the plays a build or trainer counts, and the sale.
  */
 function cycleValue(g: Game, p: Player, name: string): number {
-  const top = planOf(g, p);
-  const lean = !!top && (top.done || top.progress >= 0.5);
   let v = 0;
   if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 1.6 : 1);
-  if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
   v += fuelWorth(g, p, name);
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
   if (name === 'Komala' && lostLast(p)) v += 5;
@@ -842,7 +877,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
     'Miracle Seed': 4, 'Big Root': 7, 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
     Pokéblock: 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
-    'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10, 'Spell Tag': of('Dark') ? 8 : 4,
+    'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10 + (keepersFull(p) || onBucks(g, p) ? Math.min(20, saleGain(p, BALLERS[0])) : 0), 'Spell Tag': of('Dark') ? 8 : 4,
     Metronome: 7, 'Dire Hit': 12,
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
     'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
@@ -1051,6 +1086,7 @@ function playHand(g: Game, p: Player): boolean {
     if (p.board.some(u => u.card === 'Suicune') && g.readyUnits(p).some(u => isType(u.card, 'Water')) && (useMove() || useGem() || useItem())) { acted = true; continue; }
     // Mart items first when a Raikou is waiting: each one raises it by +4/+4.
     if (g.readyUnits(p).some(u => u.card === 'Raikou') && useItem()) { acted = true; continue; }
+    if (sellBaller(g, p)) { resolvePending(g, p); acted = true; continue; }
     // Presents: opened at once
     const pi = p.hand.findIndex(h => h.kind === 'present');
     if (pi >= 0 && g.play(p.id, pi).ok) { acted = true; continue; }
@@ -1244,6 +1280,8 @@ function starfire(g: Game, p: Player, opts: { kind: 'unit' | 'item'; i: number; 
   return !!slot && g.useSkill(p.id, undefined, undefined, slot.id).ok;
 }
 
+/** The turn from which Bucks levels again. */
+const BUCKS_LEVELS = 8;
 /** The badge the AI aims for this turn. */
 function badgeTarget(g: Game, p: Player, landed = false): number {
   let t = BADGE_CURVE[Math.min(g.turn, BADGE_CURVE.length) - 1] ?? 6;
@@ -1261,9 +1299,9 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   const weak = g.turn >= 3 && power(p) < 0.7 * avg;
   if (life >= 25 && !weak && p.gold >= p.badgeCost + RULES.buyCost) t += 1;
   else if (life <= 12 || weak) t -= 1;
-  // Bucks stays on Badge 2, cycling Deerling, until late.
+  // Bucks stays on Badge 2, where Deerling turn up most, until late; then it levels for Sawsbuck and better Pokémon.
   const pl = planOf(g, p);
-  if (pl?.build.id === 'bucks' && (pl.done || pl.progress >= 0.5) && g.turn < 8) t = Math.min(t, 2);
+  if (pl?.build.id === 'bucks' && g.turn < BUCKS_LEVELS) t = Math.min(t, 2);
   return Math.min(6, t);
 }
 
@@ -1363,7 +1401,7 @@ function levelTrials(g: Game, p: Player): boolean {
   if (forks > 0 || LEVEL_WORTH[p.badge + 1] < 0) return false;
   if (p.skill === 'Dawn' || p.skill === 'Erika') return false;
   const pl = planOf(g, p);
-  return !(pl?.build.id === 'bucks' && (pl.done || pl.progress >= 0.5));
+  return !(pl?.build.id === 'bucks' && g.turn < BUCKS_LEVELS);
 }
 
 /**
@@ -1427,6 +1465,7 @@ export function freezeWorth(g: Game, p: Player): boolean {
     if (!s) return false;
     if (owned.filter(u => u.card === s.card && !u.shiny).length >= 2) return true;
     if (missing.includes(s.card)) return true;
+    if (BALLERS.includes(s.card) && onBucks(g, p)) return true;
     return full && FREEZE_BEATS > 0 && cardScore(g, p, s.card, [s.atk, s.hp]) - worst > FREEZE_BEATS;
   });
 }
@@ -1517,6 +1556,7 @@ export function aiTurn(g: Game, p: Player) {
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
     const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
+    const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
@@ -1528,7 +1568,7 @@ export function aiTurn(g: Game, p: Player) {
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
     const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
-    const pick = affordable.find(o => o === aim || (((huntNow && (o.kind === 'item' || boardFull)) || (digNow && o.kind === 'item')) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    const pick = affordable.find(o => o === aim || (((huntNow && (o.kind === 'item' || boardFull)) || (digNow && (o.kind === 'item' || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
       const prison = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);

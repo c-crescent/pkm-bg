@@ -49,8 +49,10 @@ export interface Build {
   late?: { card: string; badge: number };
   /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
   triple?: string[];
-  /** Taken only when this holds (Bucks: at least 3 Deerling early). */
+  /** Taken only when this holds (Bucks: at least 2 cheap Stalwart Pokémon; `bucksOpen` in ai.ts has the rest). */
   gate?: (owned: Unit[]) => boolean;
+  /** Strong early, not late: any other finished build takes over from it. */
+  tempo?: boolean;
 }
 
 /** Cheap items that set off Charizard, Ho-Oh and Lilligant, and items that pay for themselves. */
@@ -59,6 +61,10 @@ const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tau
 const WATER_ECONOMY = ['Terapagos', 'Shellder', 'Snorlax', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Psyduck', 'Delibird', 'Meowth',
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
 export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
+/** Every Pokémon whose sale buffs the field, more each time. */
+export const BALLERS = [...DEERLING, 'Sawsbuck'];
+/** Cheap Pokémon with Stalwart, or that get or give it: what the Deerling sales grow (user, 2026-12-22). */
+export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', 'Dragonair'];
 
 /** Pokémon that hand you Mart items when played or sold. */
 const ITEM_GIVERS = ['Shellder', 'Snorlax', 'Tauros', 'Yamper', 'Morpeko', 'Pikachu', 'Dracovish', 'Bombirdier'];
@@ -115,10 +121,10 @@ export const BUILDS: Build[] = [
     core: [['Wishiwashi'], ['Ditto']], commit: 1, many: ['Wishiwashi'], best: ['Wishiwashi', 'Froakie', 'Alomomola'], needs: { type: 'Water', n: 3 },
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
   // ── Grass ──
-  { id: 'bucks', type: 'Grass', style: 'cycle', engine: [...DEERLING, 'Sawsbuck'], fuel: { cards: [...DEERLING, 'Petilil'] },
-    core: [DEERLING, ['Sawsbuck'], ['Petilil']], many: [...DEERLING, 'Sawsbuck'],
-    gate: owned => owned.filter(u => [...DEERLING, 'Sawsbuck'].includes(u.card)).length >= 3,
-    helpers: ['Weather Ball', 'Poké Flute', 'Friend Ball', 'Poké Radar', 'Hawlucha', 'Charmeleon', 'Ivysaur', 'Sunflora', 'Type: Null'] },
+  { id: 'bucks', type: 'Grass', style: 'cycle', engine: SHIELDS, fuel: { cards: [...BALLERS, 'Petilil'] },
+    core: [SHIELDS], many: SHIELDS, digs: true, tempo: true,
+    gate: owned => owned.filter(u => SHIELDS.includes(u.card)).length >= 2,
+    helpers: ['Ivysaur', 'Weather Ball', 'Dragon Fang', 'Metal Coat', 'Poké Flute', 'Friend Ball', 'Poké Radar', 'Hawlucha', 'Charmeleon', 'Sunflora'] },
   { id: 'surge', type: 'Grass', style: 'cycle', engine: ['Venusaur'], fuel: { types: ['Grass'] },
     core: [['Venusaur']],
     helpers: ['Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Terapagos', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
@@ -321,7 +327,7 @@ export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState
 export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true, odds?: (b: Build) => Odds): BuildState[] {
   // Of two finished builds, the one with more of its core in place leads: a lone Suicune doesn't take over a field built for another.
   const all = BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
-    .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? inPlace(b.build, owned) - inPlace(a.build, owned) : 0) || b.outlook - a.outlook || b.progress - a.progress);
+    .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? Number(!!a.build.tempo) - Number(!!b.build.tempo) || inPlace(b.build, owned) - inPlace(a.build, owned) : 0) || b.outlook - a.outlook || b.progress - a.progress);
   // One barely started never goes before one well under way that can still be finished (user, 2026-12-22).
   if (all.length && !all[0].done && all[0].progress < LEAN) {
     const i = all.findIndex(s => s.progress >= UNDER_WAY && s.chance >= FORCE_CHANCE);

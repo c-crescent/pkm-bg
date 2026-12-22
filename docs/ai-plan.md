@@ -84,11 +84,11 @@ All Water play spams TMs, whatever the build: the AI uses every TM each turn and
 
 Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turns), like any body. Tropius's Activate (₽1) is used before a buy that leaves ₽1 spare, so it gains the stats of that Pokémon; it is never used after the buying is done.
 
-**Bucks**
-- **Take it only when the AI finds at least 3 Deerling in the early game.** It probably isn't viable until Flying and Steel bring early Stalwart; in the MVP the only early Stalwart is Type: Null.
-- **Core:** the Deerling cards (Summer and Winter forms), the Sawsbuck line, Petilil.
-- **How it plays:** stay on Badge 2, buying, playing and selling Deerling. Each sale buffs the board and improves every later sale.
-- **Helpers:** Lusamine's skill (very good here: ₽1 back for each sale). Weather Ball (both Deerling for ₽4); Poké Flute or Friend Ball on a Deerling. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Ivysaur (+4/+4 per Grass sold), Sunflora (a Sunkern per sale). Type: Null (Stalwart).
+**Bucks** (user, 2026-12-22)
+- **Start very early or not at all:** by turn 6, with Grass in, on several cheap Stalwart Pokémon: 3 of them, or 2 with a Deerling or Sawsbuck found (or sold already).
+- **Core:** the cheap Stalwart Pokémon: Minior, Dratini, Bagon (at 6 Atk), Shelgon, Dragonair, and Type: Null, which gives it. Deerling and Sawsbuck are cycled, never kept.
+- **How it plays:** stay on Badge 2, rerolling for Deerling and selling each one with 3 others on the field; from turn 8, level again for Sawsbuck and better Pokémon. It is strong early, not late, so any other finished build takes over.
+- **Helpers:** Ivysaur (+4/+4 per Grass sold), but never level for it. Weather Ball (both Deerling for ₽4), Dragon Fang and Metal Coat (Stalwart), Poké Flute or Friend Ball. Free rerolls: Petilil, Poké Radar, Hawlucha, Charmeleon. Lusamine's skill.
 
 **Surge**
 - **Core:** Venusaur (Bulbasaur line), alone.
@@ -298,7 +298,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
 | Build play (below) | 4.23 vs 4.77; seeds 101–200: 4.19 vs 4.81 |
 
 **Build play, scored (user, 2026-12-18):**
-- Bucks: a Deerling on the field is sell fodder once the AI leans Bucks, so it sells one for each new Deerling (Runaway buffs the field) and stays on Badge 2 until turn 8.
+- Deerling and Sawsbuck are sell fodder in Bucks, and in any build once the sale gives the field more than their bodies. Bucks stays on Badge 2 until turn 8.
 - Suicune: with a Suicune on the field, cheap Water Pokémon (Badge 1–2, no TM, no evolution) are sell fodder once played.
 - Overflow: while the field has room, any Pokémon card is worth +4, so the field fills to 7.
 - Recoil budget: unless Vulpix or Ninetales undoes it, the AI takes at most a third of its life above 8 in Recoil each turn (at least 1), and never goes within 4 of 0.
@@ -473,7 +473,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | Tag | Build | Runs while one of these is on the field | Cycles |
 |---|---|---|---|
 | cycle | `suicune` | Suicune | Water; item givers, Riolu, Petilil |
-| cycle | `bucks` | Deerling, Sawsbuck | Deerling, Petilil |
+| cycle | `bucks` | the cheap Stalwart Pokémon | Deerling, Sawsbuck, Petilil |
 | cycle | `surge` | Venusaur | Grass |
 | cycle | `shopbuff` | Tapu Bulu, Lilligant | Grass; item givers |
 | cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
@@ -675,6 +675,20 @@ Against the bots of `main` before it: level. 159 to 165 wins with Water always i
 Same 60 all-new games (seeds 12001–12060), first version and this one: the build ran on 39 and 54 turns, Wishiwashi had Taunt on 54% and 65% of them, and Sturdy on 13% and 43%. It fainted in 33 of 39 fights with the first version.
 
 Against the bots of `main` before it: level. 82 to 80 wins with Water always in the lobby (162 games, seeds 12101–12181) and 97 to 101 in ordinary lobbies (198 games, seeds 12301–12399). 16 bots leaned to it (place 4.12) against 26 (3.62). Ditto beside it is still rare.
+
+### Build review: `bucks` (2026-12-22)
+
+30 all-new games (seeds 15001–15030, Grass always in): no bot finished it and one leaned to it for a turn. It wanted 3 Deerling or Sawsbuck held at once, which 3 of 240 bots ever had, since the build sells them. A sale counted as almost nothing, however many had been sold.
+
+- **Core and start:** as above, from the user. The core was Deerling, Sawsbuck and Petilil.
+- **A sale is worth what it gives** (`saleGain`), in every build: the improved buff times the Pokémon it reaches, and Ivysaur's gain. From 18 Atk and HP on, a running build buys Deerling and Sawsbuck like its own fuel, and any full field sells them once that beats their bodies.
+- **Bucks sells before the field is full,** with 3 others there. It rerolls for Deerling before ordinary items and fillers, and freezes one it can't pay for.
+- **From turn 8** a fresh Stalwart Pokémon is judged by its stats: a bot had sold a 61/81 Wingull for a 3/3 Bagon.
+- **`tempo`:** any other finished build leads over it.
+
+Same 30 games after: 16 bots played it from turn 3 to 6, with an average place of 2.81. Their field was ahead of the average bot's up to turn 10 and behind on turns 11 to 15, which fits a build that is strong early. Of the 16, 11 ended on another build.
+
+Against the bots of `main` before it: 80 to 82 wins with Grass always in (162 games, seeds 15101–15181; place 4.42 to 4.58), and 99 to 99 in ordinary lobbies (198 games, seeds 15301–15399; place 4.48 to 4.52). 51 bots played it, with an average place of 3.57; 3 of the old ones did.
 
 ## Open
 
