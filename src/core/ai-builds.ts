@@ -126,7 +126,7 @@ export const BUILDS: Build[] = [
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
   // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Tapu Koko grow it. Shinx is both.
-  { id: 'handbuff', type: 'Electric', style: 'cycle', engine: ['Luxio', 'Pincurchin', 'Xurkitree', 'Luxray'], fuel: { cards: ['Raikou', 'Boltund', 'Pichu', 'Tadbulb', 'Pikachu', 'Yamper', 'Morpeko', 'Mareep', 'Elekid'], held: { card: 'Tapu Koko', types: ['Electric'] } },
+  { id: 'handbuff', type: 'Electric', style: 'cycle', engine: ['Luxio', 'Pincurchin', 'Xurkitree', 'Luxray'], fuel: { cards: ['Raikou', 'Boltund', 'Pichu', 'Tadbulb', 'Pikachu', 'Yamper', 'Morpeko', 'Mareep'], held: { card: 'Tapu Koko', types: ['Electric'] } },
     core: [HAND_SUMMONERS, HAND_STATS, HAND_BUFFS], many: HAND_SUMMONERS, triple: ['Luxray'],
     start: owned => {
       const n = (cards: string[]) => owned.filter(u => cards.includes(u.card)).length;

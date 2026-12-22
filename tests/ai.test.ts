@@ -23,9 +23,9 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
     const { g } = newGame(1), b = BUILDS.find(x => x.id === 'handbuff')!;
-    expect(['Elekid', 'Mareep'].every(n => isFuel(b, n))).toBe(true);
-    expect(isFuel(b, 'Electabuzz')).toBe(false);
-    expect(isFuel(b, 'Electabuzz', [g.newUnit('Tapu Koko')])).toBe(true);
+    expect(isFuel(b, 'Mareep')).toBe(true);
+    expect(isFuel(b, 'Elekid')).toBe(false); // Its keyword is its own, and is sold with it.
+    expect(isFuel(b, 'Elekid', [g.newUnit('Tapu Koko')])).toBe(true);
     expect(isFuel(b, 'Machop', [g.newUnit('Tapu Koko')])).toBe(false);
   });
 

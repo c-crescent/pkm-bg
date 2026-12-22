@@ -475,7 +475,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
 | cycle | `attack` | Absol, Honchkrow | Murkrow |
-| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko, Mareep, Elekid; any Electric while a Tapu Koko waits in the hand |
+| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko, Mareep; any Electric while a Tapu Koko waits in the hand |
 | cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
 | cycle | `salamence` | Salamence | any Debut |
