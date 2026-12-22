@@ -550,6 +550,20 @@ In 200 ordinary games (seeds 4001–4100): average place 4.44 against 4.56, 106 
 
 **Result:** bots go for it less often and play it better. Part of the better place comes from only starting it with good pieces in hand.
 
+**`feathers`** (user, 2026-12-22):
+- **Start:** it counts as started with a generator, or with Corvisquire or Rufflet and a payoff.
+- **Levelling:** once started, it levels to Badge 5 before buying upgrades, unless life is under 15.
+- **Terapagos** stays on the field until the Debuts in the hand are played; Bombirdier and Altaria wait for one in the hand.
+- **Every build:** the AI stays with the build it leaned toward last turn unless another is finished or clearly better, and uses an Explorer Kit from the hand without counting its Recoil again.
+
+| New bots against old, wins | All five | Without the start rule |
+|---|---|---|
+| Flying always in the lobby, 162 games, seeds 6001–6081 | 64 to 98 | 78 to 84 |
+| Ordinary lobbies, 198 games, seeds 7001–7099 | 84 to 114 | 91 to 107 |
+| Flying always in the lobby, 162 games, seeds 8001–8081 | 76 to 86 | 80 to 82 |
+
+**Result:** bots that lean to it find a generator more often (75% against 53%, and 77% against 64%), but the new bots win fewer games overall. The start rule looks like the largest part of that; it isn't proven. Turning off any one of the other four left the wins about as low (seeds 6001–6081 and 7001–7099). Still open: whether to keep the start rule.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.

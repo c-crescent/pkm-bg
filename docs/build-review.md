@@ -41,7 +41,7 @@
 - [ ] `eternal`
 
 ### Flying
-- [ ] `feathers`: a generator is often the missing piece. It cycles anything. Is Ninjask worth it for Bombirdier?
+- [ ] `feathers`: five fixes built (2026-12-22, see `ai-plan.md`). Open: keep the start rule? Is Ninjask worth it for Bombirdier?
 
 ### Electric
 - [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, a summoner is bought only with a target in the hand, and Mareep is cycled (not Elekid: its keyword is its own).
