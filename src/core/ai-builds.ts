@@ -6,7 +6,7 @@
 import { card, isCard } from './data';
 import { CARD_FX } from './effects';
 import type { PType, Unit } from './types';
-import { isType } from './units';
+import { hasTrigger, isType } from './units';
 
 /**
  * How a build spends its turns once it runs (docs/ai-plan.md, "Cycling"; user, 2026-12-22). Cycling through slot 7 is the default:
@@ -38,7 +38,9 @@ export interface Build {
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
   /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the first core card. */
-  needs?: { type: PType; n: number };
+  needs?: { type?: PType; /** Or Pokémon with Charge, of any type (Annihilape). */ charge?: boolean; n: number };
+  /** Core cards that can fill two slots of a `distinct` build: a second copy counts as another card (Annihilape). */
+  copies?: string[];
   /** With its engine on the field, the AI rerolls for fuel before it buys ordinary items. */
   digs?: boolean;
   /** Helpers that help only while another card is on the field (Ninjask triggers Zygarde's Aftermath). */
@@ -80,6 +82,8 @@ const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
 /** Pokémon that hand you Gems, or raise what each gives, when played. */
 /** They make Okidogi's Gems count for more: twice the stats, every combat Gem again, or its Aftermath again. */
 const GEM_BOOSTS = ['Toxicroak', 'Kyogre', 'Ditto'];
+/** They make Annihilape's Gems count for more; a second Annihilape uses as many again. */
+const CHARGE_BOOSTS = ['Toxicroak', 'Kyogre', 'Annihilape'];
 const GEM_FUEL = ['Riolu', 'Timburr', 'Mankey', 'Hawlucha', 'Virizion', 'Buzzwole'];
 /** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
@@ -142,9 +146,12 @@ export const BUILDS: Build[] = [
   { id: 'gems-okidogi', type: 'Fighting', style: 'cycle', engine: ['Okidogi'], fuel: { cards: GEM_FUEL },
     core: [['Okidogi'], GEM_BOOSTS, GEM_BOOSTS], distinct: true, lead: true, commit: 2, needs: { type: 'Fighting', n: 3 }, triple: ['Toxicroak'],
     helpers: ['Ninjask', 'Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Mienshao', 'Lucario', 'Miltank', 'Annihilape'] },
-  { id: 'gems-annihilape', type: 'Fighting', style: 'cycle', engine: ['Toxicroak', 'Annihilape'], fuel: { cards: GEM_FUEL },
-    core: [['Toxicroak'], ['Annihilape']],
-    helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao', 'Kyogre',
+  { id: 'gems-annihilape', type: 'Fighting', style: 'cycle', engine: ['Annihilape'], fuel: { cards: GEM_FUEL },
+    // It uses 3 Gems on every friend, of any type, each time a Pokémon with Charge attacks: without those it does nothing.
+    core: [['Annihilape'], CHARGE_BOOSTS, CHARGE_BOOSTS], distinct: true, copies: ['Annihilape'], lead: true, commit: 2, needs: { charge: true, n: 3 },
+    start: owned => owned.some(u => u.card === 'Annihilape') && owned.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught ?? [], 'strike')).length >= 2,
+    triple: ['Toxicroak', 'Annihilape'],
+    helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao',
       'Lucario', 'Miltank', 'Okidogi'] },
   { id: 'lucario', type: 'Fighting', style: 'cycle', engine: ['Lucario'], fuel: { cards: [...GEM_FUEL, 'Throh'] },
     core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
@@ -250,8 +257,9 @@ function slotFill(slot: string[], owned: Unit[]): number {
 export function openSlots(b: Build, owned: Unit[]): string[][] {
   const has = (n: string) => owned.some(u => u.card === n);
   if (!b.distinct) return b.core.filter(s => !s.some(has));
-  const used = new Set<string>();
-  return b.core.filter(s => { const n = s.find(x => has(x) && !used.has(x)); if (n) used.add(n); return !n; }).map(s => s.filter(n => !has(n)));
+  const used = new Map<string, number>();
+  const free = (n: string) => has(n) && (!used.get(n) || (!!b.copies?.includes(n) && owned.filter(u => u.card === n).length > used.get(n)!));
+  return b.core.filter(s => { const n = s.find(free); if (n) used.set(n, (used.get(n) ?? 0) + 1); return !n; }).map(s => s.filter(n => !has(n) || b.copies?.includes(n)));
 }
 /** How many of its core slots are filled. */
 export const inPlace = (b: Build, owned: Unit[]): number => b.core.length - openSlots(b, owned).length;
@@ -267,7 +275,7 @@ function fillEach(b: Build, owned: Unit[]): number[] {
   const open = openSlots(b, owned), used = new Set<string>();
   // Each open slot takes the line that is furthest along and not taken by another.
   const part = open.map(s => {
-    const best = s.filter(n => !used.has(n)).map(n => ({ n, v: slotFill([n], owned) })).sort((x, y) => y.v - x.v)[0];
+    const best = s.filter(n => !used.has(n) && !owned.some(u => u.card === n)).map(n => ({ n, v: slotFill([n], owned) })).sort((x, y) => y.v - x.v)[0];
     if (best?.v) used.add(best.n);
     return best?.v ?? 0;
   });
@@ -318,7 +326,10 @@ export const tripling = (b: Build, slot: string[], owned: Unit[]): string[] =>
 /** The most progress a build has with too few Pokémon for its core to pay off on: half with none of them, up to this with nearly enough. */
 const ALMOST = 0.9;
 /** The Pokémon a build's core pays off on (`needs`), its first core card left out. */
-export const followers = (b: Build, units: Unit[]): Unit[] => (b.needs ? units.filter(u => isType(u.card, b.needs!.type) && !b.core[0].includes(u.card)) : []);
+export const followers = (b: Build, units: Unit[]): Unit[] => units.filter(u => follows(b, u.card, u.taught) && !b.core[0].includes(u.card));
+/** Whether a card is one the build `needs`: of its type, or with Charge. */
+export const follows = (b: Build, name: string, taught: Unit['taught'] = []): boolean =>
+  !!b.needs && (b.needs.charge ? hasTrigger(name, taught ?? [], 'strike') : isType(name, b.needs.type!));
 
 /** One build's progress with these Pokémon. Without `odds`, its progress stands in for its chance. */
 export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState {

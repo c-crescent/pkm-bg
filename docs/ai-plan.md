@@ -106,7 +106,7 @@ Maractus is kept on the field for its Rest (a random Grass Pokémon every 2 turn
 Fighting relies on Gem scaling. Every Fighting board values what raises the Gem bonus: Timburr (+1 HP), Mankey (+1/+1, or 4 Gems), Croagunk (+1 Atk on Aftermath), Conkeldurr (+1/+1 on each Charge), Buzzwole (Debut and Aftermath), Passimian (a Gem Day each Rest).
 
 **Combat Gem scaling**
-- **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Okidogi, then Toxicroak, Kyogre or Ditto (user, 2026-12-22; before that Toxicroak and Okidogi), or Toxicroak with Annihilape.
+- **Core:** Toxicroak (Croagunk line), Okidogi, Annihilape (Mankey line). **Each combo counts on its own:** Okidogi, then Toxicroak, Kyogre or Ditto (user, 2026-12-22; before that Toxicroak and Okidogi), or Annihilape and 3 Pokémon with Charge, then Toxicroak, Kyogre or a second Annihilape (user, 2026-12-22).
 - **How it plays:** use Gems in combat, where Toxicroak doubles them (Primeape's permanent Gems are doubled only for the combat).
 - **Helpers:** Charge Pokémon for Annihilape: Machamp (Double Hit, so twice an attack) and the Machop line, Gurdurr, Conkeldurr, Primeape, Marshadow; off-type Tapu Fini, Yveltal, Quaxwell. More combat Gems: Machamp's Charge, Mienshao. Repeats: Ditto (Okidogi), Kyogre (every combat Gem). Protection: Lucario's Stalwart, Taunt in front (Miltank, Mienfoo tokens).
 
@@ -477,7 +477,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `surge` | Venusaur | Grass |
 | cycle | `shopbuff` | Tapu Bulu, Indeedee, Lilligant | Grass; item givers |
 | cycle | `gems-okidogi` | Okidogi | Gem cards |
-| cycle | `gems-annihilape` | Toxicroak, Annihilape | Gem cards |
+| cycle | `gems-annihilape` | Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
 | cycle | `attack` | Absol, Honchkrow | Murkrow |
 | cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko, Mareep; any Electric while a Tapu Koko waits in the hand |
@@ -733,6 +733,20 @@ Against the bots of `main` before it: 85 to 77 wins with Grass always in (162 ga
 Same 30 games after: 5 finished it, on turn 11.2 on average, with an average place of 2.8. It stays rare: it needs an Okidogi, and only about 1 bot in 11 ever has one.
 
 Against the bots of `main` before it: 76 to 86 wins with Fighting always in (162 games, seeds 18101–18181; place 4.56 to 4.44), and 105 to 93 in ordinary lobbies (198 games, seeds 18301–18399). 10 of the new bots finished it (place 2.50), and 5 of the old ones (3.40).
+
+### Build review: `gems-annihilape` (2026-12-22)
+
+30 all-new games (seeds 19001–19030, Fighting always in): 1 of 240 bots finished it. Annihilape's Gems go to every friend, of any type, but only when a Pokémon with Charge attacks. Trial fights on made-up fields (500 each, Gem bonus +3/+3) of Annihilape with Toxicroak: 0% won with 0 or 1 Charge, 73% with 2, 81–82% with 3 or 4. With 4 Charge: Kyogre as the partner 85%, a second Annihilape 86%, no partner 36%.
+
+- **Core** (user, 2026-12-22): Annihilape first (`lead`), then one of `CHARGE_BOOSTS` (Toxicroak, Kyogre, a second Annihilape: `copies`), and a second one stays worth finding.
+- **`needs.charge`:** it is finished with 3 other Pokémon with Charge, of any type, and starts with 2.
+- **Annihilape is worth its Gems** (`gemValue`), by the Pokémon with Charge on the field; with fewer than 2 it is not bought over anything (`NO_CHARGE`).
+- **Primeape** is collected for its triple once 2 Pokémon with Charge are on the field and no build runs (`primeapes`). Pokémon with Charge are worth more beside an Annihilape.
+- **Any build with 3 Charge** takes Annihilape as a helper, and keeps it while there are 2. On real `garchomp` fields, a plain 5/5 one in place of the weakest Pokémon without Charge raised wins from 14% to 44%, 25% to 52% and 13% to 51%; one field did worse with it (86% to 73%).
+
+Same 30 games after: still 1 finished it. 4 Annihilape were bought, not 12, and the 8 bots that held one placed 2.75 on average, not 3.70.
+
+Against the bots of `main` before it: 87 to 75 wins with Fighting always in (162 games, seeds 19101–19181; place 4.45 to 4.55), and 96 to 102 in ordinary lobbies (198 games, seeds 19301–19399). Only 2 of the 648 new bots leaned to the build. It stays very rare: few fields hold 3 Pokémon with Charge by the time a Badge 6 card shows up.
 
 ## Open
 

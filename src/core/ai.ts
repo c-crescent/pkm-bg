@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -157,8 +157,8 @@ function firstPiece(g: Game, p: Player, name: string): number {
 /** The build the AI has committed to (all core cards), or leans toward (the best outlook). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
-/** Whether a card is a helper of this build now: some need another card on the field. */
-const helps = (p: Player, b: Build, name: string): boolean => b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
+/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. */
+const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
 const inCore = (b: Build, name: string): boolean => b.core.some(s => s.includes(name));
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
@@ -184,7 +184,7 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   // Above another copy of a core card, once the build runs.
   if (top.done && owned.filter(u => u.card === name && (!onField || !p.board.includes(u))).length < bestCount(b, name)) v += 20;
   // What the core pays off on (Salamence's Dragons), most while there are too few.
-  if (lean && b.needs && isType(name, b.needs.type) && !inCore(b, name)) v += followers(b, p.board).length < b.needs.n + (onField ? 1 : 0) ? 8 : 2;
+  if (lean && b.needs && follows(b, name) && !inCore(b, name)) v += followers(b, p.board).length < b.needs.n + (onField ? 1 : 0) ? 8 : 2;
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
   // The econ engine pays for any build; a second piece makes it one (user).
   if (b.type !== 'Flying' && ECON_ENGINE.includes(name)) v += owned.some(u => u.card !== name && ECON_ENGINE.includes(u.card)) ? 5 : 3;
@@ -227,7 +227,7 @@ function pieces(g: Game, p: Player): Set<Unit> {
   if (!top) return out;
   const cards = new Set<string>();
   for (const slot of top.build.core) {
-    const u = p.board.filter(x => slot.includes(x.card) && !out.has(x) && !(top.build.distinct && cards.has(x.card)) && !cycleFodder(g, p, x))
+    const u = p.board.filter(x => slot.includes(x.card) && !out.has(x) && !(top.build.distinct && cards.has(x.card) && !top.build.copies?.includes(x.card)) && !cycleFodder(g, p, x))
       .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
     if (u) { out.add(u); cards.add(u.card); }
   }
@@ -263,7 +263,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (top.build.best?.includes(u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
   // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
   const { needs } = top.build;
-  if (needs && isType(u.card, needs.type)) {
+  if (needs && follows(top.build, u.card, u.taught)) {
     const field = followers(top.build, p.board).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, needs.n);
     if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
     if (field.length >= needs.n) return otherCore(g, p, top, u) ? 1 : 0;
@@ -304,10 +304,18 @@ function bestHelper(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   const top = planOf(g, p);
   return !!top?.done && (!!p.rival || p.hp + p.armor > DESPERATE) && owned.filter(u => u.card === name).length < bestCount(top.build, name);
 }
+/** Pokémon with Charge the player has, Annihilape's own payoff: on the field, or in the hand too. */
+const chargers = (units: Unit[]): number => units.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught, 'strike')).length;
+/** Primeape, for Annihilape: collected with 2 Pokémon with Charge on the field, before any build runs. */
+function primeapes(g: Game, p: Player): string[] {
+  const owned = ownedUnits(g, p);
+  return !planOf(g, p)?.done && chargers(p.board) >= 2 && owned.some(u => u.card === 'Primeape' && !u.shiny) && !owned.some(u => u.card === 'Annihilape') ? ['Primeape'] : [];
+}
 /** The earlier stages the AI is collecting for a triple that fills an open core slot (Luxio, for Luxray). They are bought like a missing core piece. */
 function collecting(g: Game, p: Player): Set<string> {
   const top = pieceBuild(g, p), owned = ownedUnits(g, p);
-  if (!top?.build.triple || (!p.rival && p.hp + p.armor <= DESPERATE)) return new Set();
+  if (!p.rival && p.hp + p.armor <= DESPERATE) return new Set();
+  if (!top?.build.triple) return new Set(primeapes(g, p));
   const pre = openSlots(top.build, owned).flatMap(slot => tripling(top.build, slot, owned));
   // Ogerpon is the third copy of any Grass Pokémon.
   if (pre.some(n => isType(n, 'Grass') && owned.filter(u => u.card === n && !u.shiny).length === 2)) pre.push('Ogerpon');
@@ -338,15 +346,19 @@ function usesGems(g: Game, p: Player): boolean {
   return (!!top && GEM_BUILDS.includes(top.build.id) && (top.done || top.progress >= 0.5)) || (!top?.done && p.board.filter(u => isType(u.card, 'Fighting')).length >= 3);
 }
 const GEM_MOST = 20;
+/** What Annihilape loses with fewer than 2 Pokémon with Charge to set it off: no field wants its 5/5 body. */
+const NO_CHARGE = 40;
 /** What the bonus the player's Gems have already adds to a card that uses Gems in combat (0 for any other card). */
 function gemValue(p: Player, name: string): number {
   const bonus = p.gemBonus[0] + p.gemBonus[1];
-  if (!bonus) return 0;
+  // Annihilape's plain Gems count too: they, not its body, are why it stays.
+  if (name === 'Annihilape') { const n = chargers(p.board); return n < 2 ? 0 : Math.min(GEM_MOST, 0.375 * Math.min(4, n) * Math.min(6, p.board.length) * (bonus + 2)); }
+  const charge = name !== 'Annihilape' && p.board.some(u => u.card === 'Annihilape') && hasTrigger(name, [], 'strike') ? 4 : 0;
+  if (!bonus) return charge;
   const others = Math.min(6, p.board.filter(u => u.card !== name).length), fighting = Math.min(6, p.board.filter(u => u.card !== name && isType(u.card, 'Fighting')).length);
-  const strikers = p.board.filter(u => u.card !== name && hasTrigger(u.card, u.taught, 'strike')).length;
-  const gems = name === 'Okidogi' ? 3 * fighting : name === 'Machamp' ? 2 * others : name === 'Annihilape' ? 3 * strikers * others / 2
-    : name === 'Toxicroak' ? (p.board.some(u => u.card === 'Okidogi' || u.card === 'Annihilape') ? 3 * fighting : 0) : name === 'Primeape' ? 4 : 0;
-  return Math.min(GEM_MOST, 0.25 * gems * bonus);
+  const gems = name === 'Okidogi' ? 3 * fighting : name === 'Machamp' ? 2 * others 
+    : name === 'Toxicroak' ? (p.board.some(u => u.card === 'Annihilape') ? 3 * others : p.board.some(u => u.card === 'Okidogi') ? 3 * fighting : 0) : name === 'Primeape' ? 4 : 0;
+  return charge + Math.min(GEM_MOST, 0.25 * gems * bonus);
 }
 /** Cards that raise the bonus for the rest of the game when played, by how much they are worth to a field that uses Gems. */
 const GEM_RAISERS: Record<string, number> = { Buzzwole: 12, Mankey: 8, Timburr: 4 };
@@ -382,6 +394,8 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
   s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name);
+  if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
+  if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
   return s + buildValue(g, p, name, false);
 }

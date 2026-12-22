@@ -795,6 +795,44 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(cardScore(g, p, 'Okidogi')).toBeGreaterThan(before + 5);
     });
   });
+  describe('Annihilape', () => {
+    const field = (names: string[], size = 12) => {
+      const { g, p } = newGame(1, 'Gloria', OLD_FIVE);
+      g.turn = 11; p.badge = 6; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of names) { const u = put(g, p, n); u.atk = u.hp = size; }
+      return { g, p };
+    };
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Gloria', OLD_FIVE); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'gems-annihilape')!; };
+    const three = ['Machamp', 'Gurdurr', 'Garchomp'];
+    it('runs with a partner and 3 Pokémon with Charge of any type, and starts on 2', () => {
+      for (const n of ['Toxicroak', 'Kyogre', 'Annihilape']) expect(at('Annihilape', n, ...three).done, n).toBe(true);
+      expect([at('Annihilape', ...three).done, at('Annihilape', 'Toxicroak', 'Machamp', 'Snorlax', 'Kartana').done, at('Toxicroak', 'Kyogre', ...three).done]).toEqual([false, false, false]);
+      expect(at('Annihilape', 'Machamp', 'Gurdurr').progress).toBeGreaterThanOrEqual(0.5);
+      expect(at('Annihilape', 'Machamp').progress).toBeLessThan(0.5);
+    });
+    it('is bought only with 2 Pokémon with Charge', () => {
+      const buys = (names: string[]) => {
+        const { g, p } = field(names, 5);
+        p.gold = 3; p.shop = [{ card: 'Annihilape', atk: 0, hp: 0, frozen: false, id: 900 }];
+        aiTurn(g, p);
+        return [...p.board, ...g.handUnits(p)].some(u => u.card === 'Annihilape');
+      };
+      expect(buys(['Machamp', 'Gurdurr', 'Machoke', 'Conkeldurr', 'Snorlax'])).toBe(true);
+      expect(buys(['Snorlax', 'Kartana', 'Maractus', 'Volcarona', 'Tauros', 'Kyogre', 'Audino'])).toBe(false);
+    });
+    it('joins a finished Garchomp build that has 3 Pokémon with Charge', () => {
+      const { g, p } = field(['Garchomp', 'Gabite', 'Zweilous', 'Dragonair', 'Dratini', 'Bagon', 'Snorlax'], 12);
+      p.gold = 3; p.shop = [{ card: 'Annihilape', atk: 0, hp: 0, frozen: false, id: 900 }];
+      aiTurn(g, p);
+      expect(p.board.some(u => u.card === 'Annihilape')).toBe(true);
+    });
+    it('stays on a field with Charge, though its body is the smallest', () => {
+      const { g, p } = field(['Machamp', 'Gurdurr', 'Machoke', 'Snorlax', 'Kartana', 'Tauros']);
+      put(g, p, 'Annihilape'); p.hand = [{ kind: 'unit', unit: g.newUnit('Maractus') }];
+      aiTurn(g, p);
+      expect(p.board.some(u => u.card === 'Annihilape')).toBe(true);
+    });
+  });
   describe('Bucks', () => {
     const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
     const D = 'Deerling (Summer Form)';
