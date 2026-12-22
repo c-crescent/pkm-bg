@@ -202,13 +202,17 @@ function spent(p: Player, name: string): boolean {
 /**
  * What a Pokémon is to the build: 3 the best one in a core slot, 2 any other core card (a second copy, a stage on the way),
  * 1 a helper, 0 anything else. Only those at 0 are judged by their stats (user, 2026-12-22): a build is at most 6 core cards
- * and helpers, so slot 7 always holds one of the others, or the weakest helper.
+ * and helpers, so slot 7 always holds one of the others, or the weakest helper. Once every core slot is filled, a second copy
+ * or a stage on the way is one of the others too, unless the build wants several (user, 2026-12-22).
  */
 function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (keep.has(u)) return 3;
   const top = pieceBuild(g, p);
   if (!top || cycleFodder(g, p, u)) return 0;
-  if (coreCards(top.build).has(u.card)) return 2;
+  if (coreCards(top.build).has(u.card)) {
+    const wanted = openSlots(top.build, p.board).length > 0 || top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
+    if (wanted || collecting(g, p).has(u.card)) return 2;
+  }
   return top.build.helpers.includes(u.card) && !spent(p, u.card) ? 1 : 0;
 }
 /** The order Pokémon are given up in: those outside the build first, then its helpers, then its core; the weakest first within each. */
@@ -593,7 +597,7 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
 /** What one more play of this card gives the field, in Atk and HP: which fuel comes first. A card the build cycles is never worth nothing. */
 function fuelWorth(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
-  let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0);
+  let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0) + itemPowerValue(p, name);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   for (const u of p.board) {
@@ -683,6 +687,32 @@ function fillSlot(g: Game, p: Player) {
   resolvePending(g, p);
 }
 
+// ───────────── Mart item power: the extra stats the player's items give for the rest of the game ─────────────
+
+/** What a point of Atk or HP is worth in an item's score. */
+const STAT_WORTH = 0.5;
+/** How many times an item gives its stats, so how often the player's extra ones count. */
+function itemHits(p: Player, name: string): number {
+  if (!ITEM_FX[name]?.stats) return 0;
+  const n = p.board.length, of = (t: PType) => p.board.filter(u => isType(u.card, t)).length, shields = p.board.filter(u => unitKeywords(u).includes('shield')).length;
+  const hits: Record<string, number> = {
+    'X Speed': n, 'Exp. Share': n, 'Quick Claw': n, 'Enigma Berry': Math.max(2, n), 'Nature Power': Math.max(1, ...boardTypes(p).values()), 'Exp. Candy XL': 2 * n, 'Muddy Water': n + of('Water'), 'Dragon Fang': n + of('Dragon') + shields, 'Metal Coat': shields,
+    'Health Feather': Math.min(4, n), 'Muscle Feather': Math.min(4, n), 'Spicy Curry': Math.min(4, n), Tea: Math.min(6, n), 'Cell Battery': 1 + of('Electric'), 'Silver Powder': of('Bug'),
+  };
+  return hits[name] ?? 1;
+}
+/** The extra stats each card gives the player's items when it is cycled. */
+const ITEM_POWER: Record<string, number> = { Rookidee: 1, Applin: 1, Hydrapple: 1, "Farfetch'd": 2, Tadbulb: 2 };
+/** Items used in a turn before more item power is worth cycling for, the turns it is expected to last, and the most it counts for. */
+const POWER_ITEMS = 3, POWER_TURNS = 3, POWER_MOST = 15;
+/** What cycling a card is worth for its item power: more, the more items the player uses in a turn (this one, or the last). */
+function itemPowerValue(p: Player, name: string): number {
+  const items = Math.max(p.turn.items ?? 0, p.counters.aiItems ?? 0);
+  if (!ITEM_POWER[name] || items < POWER_ITEMS) return 0;
+  const twice = CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 2 : 1;
+  return Math.min(POWER_MOST, STAT_WORTH * ITEM_POWER[name] * twice * items * POWER_TURNS);
+}
+
 /** `held`: it is in the hand already, so its price is paid. */
 function itemScore(g: Game, p: Player, name: string, held = false): number {
   const d = item(name);
@@ -735,7 +765,9 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const gen = slitherWing(p);
   const buffs = fx.target && gen && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? Math.min(15, 3 * of('Bug') * (gen.shiny ? 2 : 1)) * times : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
-  return base + liked + danced + helps + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
+  // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
+  const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
+  return base + power + liked + danced + helps + solar + electric + buffs + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
 }
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
 const GIVES_WEAK = ['Poké Ball', 'Lure Ball', 'Odd Egg'];
@@ -1363,7 +1395,7 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Every game cycles: with nothing better to buy, the open slot takes a Pokémon that pays off whatever its type, before any reroll.
     if (keepersFull(p) && !huntNow) {
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && ANY_CYCLE.has(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && (ANY_CYCLE.has(p.shop[o.i]!.card) || itemPowerValue(p, p.shop[o.i]!.card) > 0) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
@@ -1417,6 +1449,7 @@ export function aiTurn(g: Game, p: Player) {
   makeRoom(g, p);
   arrange(g, p);
   const top = planOf(g, p);
+  p.counters.aiItems = p.turn.items ?? 0;
   p.counters.aiPlan = top && (top.done || top.progress >= 0.5) ? BUILDS.indexOf(top.build) + 1 : 0;
   if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);
   // Karen's Sturdy is free: last, once the field is in order.

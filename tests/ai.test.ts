@@ -161,6 +161,33 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(['Tatsugiri', 'Regigigas', 'Appletun'].map(did)).toEqual([true, true, false]);
   });
 
+  it('sells a spare core card before a strong Pokémon from outside the build once every core slot is filled', () => {
+    const { did } = flyTurn(['Pelipper', 'Noibat', 'Corviknight', 'Bombirdier', 'Bombirdier', 'Drifloon', 'Bellibolt'], (_, p) => {
+      p.board[6].atk = 74; p.board[6].hp = 66;
+      p.gold = 3; p.shop = [{ card: 'Kecleon', atk: 0, hp: 0, frozen: false, id: 900 }];
+    });
+    expect(did).toContain('sell Drifloon');
+    expect(did).not.toContain('sell Bellibolt');
+  });
+
+  it('counts its extra item stats when it chooses a Mart item', () => {
+    const buys = (power: number) => {
+      const { p } = flyTurn(['Kangaskhan', 'Machamp', 'Charizard', 'Slowbro'].filter(isCard), (_, p) => {
+        p.gold = 2; p.itemBonus = [power, power]; p.itemShop = [{ item: 'Health Feather', id: 901, frozen: false }, { item: 'Super Potion', id: 902, frozen: false }] as never;
+      });
+      return p.itemShop.map(s => s?.item);
+    };
+    expect([buys(0), buys(6)]).toEqual([['Health Feather', undefined], [undefined, 'Super Potion']]);
+  });
+
+  it('cycles what raises its item stats once it uses many items a turn', () => {
+    const did = (items: number) => flyTurn(['Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Machamp'], (_, p) => {
+      for (const u of p.board) u.atk = u.hp = 60;
+      p.counters.aiItems = items; p.gold = 3; p.shop = [{ card: 'Rookidee', atk: 0, hp: 0, frozen: false, id: 900 }];
+    }).did.includes('play Rookidee');
+    expect([did(0), did(6)]).toEqual([false, true]);
+  });
+
   it('levels toward the generators once Feathers is started, unless life is low', () => {
     const badge = (hp: number) => flyTurn(['Corvisquire', 'Noibat', 'Pelipper'], (g, p) => { g.turn = 5; p.badge = 3; p.badgeCost = 5; // The curve is at Badge 3 here.
        p.gold = 6; p.hp = hp; p.armor = 0;

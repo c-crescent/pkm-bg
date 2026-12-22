@@ -567,7 +567,11 @@ In 200 ordinary games (seeds 4001–4100): average place 4.44 against 4.56, 106 
 
 **Result:** still behind the old bots. Turning off any one part of the first version didn't clearly fix it, but those runs shared seeds, so part of the gap may be those seeds.
 
-**Next gap, from a replay** (seed 8011, Drasna, turn 12): once the field is core cards and helpers, the "weakest" outsider can be the strongest Pokémon. The bot sold a 74/66 Bellibolt for ₽1 to cycle Kecleon, and ended the turn with a 6/5 Machop in the slot.
+**Spare core cards** (user, 2026-12-22): once every core slot is filled, a second copy or an earlier stage is judged by its stats like any other Pokémon, unless the build wants several. Before, a bot sold a 74/66 Bellibolt to cycle, and kept a spare Bombirdier and a Drifloon.
+
+**Mart item power** (user, 2026-12-22; much of Flying's growth): an item's score counts the player's extra item stats for every Pokémon it reaches, and each Corviknight repeat. Rookidee, Farfetch'd, Tadbulb, Applin and Hydrapple are cycled in any build once the bot uses 3 items or more a turn, worth more the more it uses.
+
+With both: 71 to 91 wins with Flying always in the lobby (seeds 8001–8081) and 96 to 102 in ordinary lobbies (seeds 7001–7099). Bots that lean to `feathers` finish it more often (31% against 24%) and place 2.71 with it against 3.03.
 
 ## Open
 

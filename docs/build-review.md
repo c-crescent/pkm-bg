@@ -41,7 +41,7 @@
 - [ ] `eternal`
 
 ### Flying
-- [ ] `feathers`: fixes built (2026-12-22, see `ai-plan.md`), still behind the old bots. Open: cycling sells a strong off-type body. Is Ninjask worth it for Bombirdier?
+- [ ] `feathers`: fixes built (2026-12-22, see `ai-plan.md`), even with the old bots in ordinary lobbies, behind when Flying is always in the lobby. Is Ninjask worth it for Bombirdier?
 
 ### Electric
 - [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, a summoner is bought only with a target in the hand, and Mareep is cycled (not Elekid: its keyword is its own).
