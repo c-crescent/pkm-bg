@@ -139,10 +139,26 @@ describe('AI builds (docs/ai-plan.md)', () => {
     return { g, p, did };
   };
 
-  it('starts Feathers on a generator, or on Corvisquire or Rufflet with a payoff', () => {
+  it('starts Feathers only with a card that makes cycling pay', () => {
     const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', FLY); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'feathers')!.progress; };
-    for (const no of [['Corvisquire', 'Wingull', 'Rufflet'], ['Noibat', 'Pelipper'], ['Noibat', 'Drifloon']]) expect(at(...no), no.join()).toBeLessThan(0.5);
-    for (const yes of [['Corviknight'], ['Corvisquire', 'Noibat'], ['Rufflet', 'Pelipper']]) expect(at(...yes), yes.join()).toBeGreaterThanOrEqual(0.5);
+    for (const no of [['Corvisquire', 'Wingull', 'Rufflet'], ['Noibat', 'Corviknight'], ['Noibat', 'Drifloon']]) expect(at(...no), no.join()).toBeLessThan(0.5);
+    for (const yes of [['Pelipper'], ['Tornadus', 'Noibat'], ['Drifblim']]) expect(at(...yes), yes.join()).toBeGreaterThanOrEqual(0.5);
+  });
+
+  it('buys a Pokémon to cycle before a Mart item once Feathers has a card that makes cycling pay', () => {
+    const bought = (payoff: string) => flyTurn(['Corvisquire', 'Rufflet', payoff, 'Wingull', 'Machamp', 'Snorlax', 'Kangaskhan'], (_, p) => {
+      p.gold = 3; p.shop = [{ card: 'Bulbasaur', atk: 0, hp: 0, frozen: false, id: 900 }]; p.itemShop = [{ item: 'Metronome', id: 901, frozen: false }] as never;
+    }).did.includes('play Bulbasaur');
+    expect([bought('Tornadus'), bought('Noivern')]).toEqual([true, false]);
+  });
+
+  it('cycles an off-type that pays off in any build, and leaves one that does not', () => {
+    const did = (name: string) => flyTurn(['Charizard', 'Slowbro', 'Machamp', 'Tyrantrum', 'Snorlax', 'Kangaskhan', 'Venusaur'].filter(isCard), (g, p) => {
+      for (const u of p.board) u.atk = u.hp = 60;
+      while (p.board.length < 7) { const u = put(g, p, 'Kangaskhan'); u.atk = u.hp = 60; }
+      p.gold = 3; p.shop = [{ card: name, atk: 0, hp: 0, frozen: false, id: 900 }];
+    }).did.includes(`play ${name}`);
+    expect(['Tatsugiri', 'Regigigas', 'Appletun'].map(did)).toEqual([true, true, false]);
   });
 
   it('levels toward the generators once Feathers is started, unless life is low', () => {
@@ -164,7 +180,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
   it('stays with the build it leaned toward unless another is clearly better', () => {
     const { g, p } = newGame(1, 'Gloria', FLY);
     g.turn = 8; p.badge = 4;
-    for (const n of ['Corvisquire', 'Noibat', 'Shelgon', 'Shelgon']) put(g, p, n);
+    for (const n of ['Corvisquire', 'Pelipper', 'Shelgon', 'Shelgon']) put(g, p, n);
     const lean = (id: string) => { p.counters.aiPlan = BUILDS.findIndex(b => b.id === id) + 1; return planOf(g, p)!.build.id; };
     const near = states(g, p).filter(s => s.progress >= 0.5 && s.chance >= 0.25);
     expect(near.length).toBeGreaterThanOrEqual(2);

@@ -484,7 +484,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel |
 | items | `martbuff` | Ho-Oh, Oricorio | item givers and boosts, Litleo, Numel |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
-| items | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
+| cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `dragonite` | Dragonite | item givers and boosts |
 | items | `slitherwing` | Slither Wing | item givers and boosts |
 | reroll | `blast`, `tide`, `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
@@ -550,19 +550,24 @@ In 200 ordinary games (seeds 4001–4100): average place 4.44 against 4.56, 106 
 
 **Result:** bots go for it less often and play it better. Part of the better place comes from only starting it with good pieces in hand.
 
-**`feathers`** (user, 2026-12-22):
-- **Start:** it counts as started with a generator, or with Corvisquire or Rufflet and a payoff.
+**Every game cycles, off-types too** (user, 2026-12-22): with nothing better to buy and before any reroll, the open slot takes a Pokémon that gives a Pokémon, an item, ₽ or rerolls whatever is on the field (`ANY_CYCLE` in `ai.ts`: Regigigas, Tatsugiri, Snorlax, Comfey…).
+
+**`feathers`** (user, 2026-12-22): only playable while it cycles cards properly.
+- **Start:** it counts as started with a card that makes cycling pay: Pelipper, Tornadus, Braviary or Drifblim. (A first version asked for a generator, or Corvisquire or Rufflet with a payoff; that kept bots with a Pelipper from cycling.)
+- **Tag:** `cycle`, not `items`: Pokémon to cycle are bought before items. It cycles any type.
 - **Levelling:** once started, it levels to Badge 5 before buying upgrades, unless life is under 15.
 - **Terapagos** stays on the field until the Debuts in the hand are played; Bombirdier and Altaria wait for one in the hand.
 - **Every build:** the AI stays with the build it leaned toward last turn unless another is finished or clearly better, and uses an Explorer Kit from the hand without counting its Recoil again.
 
-| New bots against old, wins | All five | Without the start rule |
-|---|---|---|
-| Flying always in the lobby, 162 games, seeds 6001–6081 | 64 to 98 | 78 to 84 |
-| Ordinary lobbies, 198 games, seeds 7001–7099 | 84 to 114 | 91 to 107 |
-| Flying always in the lobby, 162 games, seeds 8001–8081 | 76 to 86 | 80 to 82 |
+| New bots against old, wins | First version | Cycling tag and start | And off-types |
+|---|---|---|---|
+| Flying always in the lobby, 162 games, seeds 6001–6081 | 64 to 98 | – | – |
+| Flying always in the lobby, 162 games, seeds 8001–8081 | 76 to 86 | 69 to 93 | 77 to 85 |
+| Ordinary lobbies, 198 games, seeds 7001–7099 | 84 to 114 | – | 83 to 115 |
 
-**Result:** bots that lean to it find a generator more often (75% against 53%, and 77% against 64%), but the new bots win fewer games overall. The start rule looks like the largest part of that; it isn't proven. Turning off any one of the other four left the wins about as low (seeds 6001–6081 and 7001–7099). Still open: whether to keep the start rule.
+**Result:** still behind the old bots. Turning off any one part of the first version didn't clearly fix it, but those runs shared seeds, so part of the gap may be those seeds.
+
+**Next gap, from a replay** (seed 8011, Drasna, turn 12): once the field is core cards and helpers, the "weakest" outsider can be the strongest Pokémon. The bot sold a 74/66 Bellibolt for ₽1 to cycle Kecleon, and ended the turn with a 6/5 Machop in the slot.
 
 ## Open
 

@@ -593,7 +593,7 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
 /** What one more play of this card gives the field, in Atk and HP: which fuel comes first. A card the build cycles is never worth nothing. */
 function fuelWorth(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
-  let v = fuels(g, p, name) ? 3 : 0;
+  let v = (fuels(g, p, name) ? 3 : 0) + (ANY_CYCLE.has(name) ? 3 : 0);
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   for (const u of p.board) {
@@ -609,6 +609,9 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   return v;
 }
 
+/** Pokémon worth cycling in any build, off-type or not: they give a Pokémon, an item, ₽ or rerolls whatever is on the field (user, 2026-12-22). */
+const ANY_CYCLE = new Set(['Regigigas', 'Meloetta', 'Comfey', 'Tatsugiri', 'Volbeat', 'Zygarde', 'Celebi', 'Pichu', 'Torkoal', 'Throh', 'Squawkabilly', 'Kecleon',
+  'Tauros', 'Snorlax', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha']);
 /** Cards whose worth is what they do when played or sold, not their body. */
 const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
 /**
@@ -1357,6 +1360,12 @@ export function aiTurn(g: Game, p: Player) {
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
       if (r.ok) continue;
+    }
+    // Every game cycles: with nothing better to buy, the open slot takes a Pokémon that pays off whatever its type, before any reroll.
+    if (keepersFull(p) && !huntNow) {
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && ANY_CYCLE.has(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+        .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
+      if (off && g.buy(p.id, off.i).ok) continue;
     }
     // Leftover ₽: Briar's bet, Maylene's Gems and Bea's Discover whenever no good buy is left; others (Cynthia
     // after turn 3, Sabrina) only with ₽ that can't buy anything.

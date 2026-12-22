@@ -59,6 +59,8 @@ const GEM_FUEL = ['Riolu', 'Timburr', 'Mankey', 'Hawlucha', 'Virizion', 'Buzzwol
 /** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
 const PAYOFFS = ['Noibat', 'Noivern', 'Pelipper', 'Tornadus'];
+/** What makes cycling pay in Flying: ₽ spent (Pelipper, Braviary) and gained (Tornadus, Drifblim). Without one the build isn't playable (user, 2026-12-22). */
+const FLYING_ENGINE = ['Tornadus', 'Pelipper', 'Braviary', 'Drifblim'];
 /** The "econ engine" (user): Flying cards worth having in any build, two together most. */
 export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 /** Hand buffing's core (reviewed by the user, 2026-12-22): what summons from the hand, what takes its stats, and what grows it. */
@@ -122,9 +124,9 @@ export const BUILDS: Build[] = [
     core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
     helpers: ['Ninjask', 'Ditto', 'Haunter', 'Doublade', 'Spectrier'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
-  { id: 'feathers', type: 'Flying', style: 'items', engine: ['Tornadus', 'Pelipper', 'Braviary', 'Drifblim'], fuel: { any: true },
+  { id: 'feathers', type: 'Flying', style: 'cycle', engine: FLYING_ENGINE, fuel: { any: true },
     core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3, rush: 5,
-    start: owned => { const has = (l: string[]) => owned.some(u => l.includes(u.card)); return has(GENERATORS) || (has(['Corvisquire', 'Rufflet']) && has(PAYOFFS)); },
+    start: owned => owned.some(u => FLYING_ENGINE.includes(u.card)),
     helpers: ['Terapagos', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
