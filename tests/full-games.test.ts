@@ -19,7 +19,7 @@ describe('a whole game', () => {
     for (let i = 0; i < 5 && g.phase === 'recruit'; i++) g.endTurn(aiTurn);
     expect(held()).toBe(INITIAL);
     expect(Math.min(...Object.values(g.pool))).toBeGreaterThanOrEqual(0);
-  });
+  }, 20_000); // A whole game with every bot's trial turns: about 3 s here, 5 s on GitHub's machine.
 });
 
 // These play whole games between computer players, so they only run when asked to: AI_GAMES=1 npm test
