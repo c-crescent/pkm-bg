@@ -9,6 +9,8 @@
 4. **Timing:** which piece has to come early, and by which turn is it too late (as with Golisopod, turn 8)?
 5. **Field order:** does anything need to stand left-most, or beside another card?
 
+**When presenting a build,** give every card's Battlegrounds original beside its name (user, 2026-12-22), from [types-bg.md](types-bg.md); for items, [spells-bg.md](spells-bg.md).
+
 "Look at" is what the bots' games or the last changes raised, not a decision.
 
 ### Fire
