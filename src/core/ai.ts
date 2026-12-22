@@ -50,6 +50,8 @@ const RIVAL_SHARE = 1;
 const LAST_TURN = 14, LOOK_AHEAD = 3;
 /** The last turn worth finding a card that has to come early (Golisopod; user, 2026-12-22). The curve reaches Badge 5 on this turn. */
 const LEAD_TURN = 8;
+/** How many Marts a bot sees each turn, the free one included: counted over 30 bot games. The last holds from there on. */
+const MARTS = [1, 1, 1.2, 1, 1.1, 1.3, 1.8, 2.2, 2.2, 2.5];
 /** The odds of finding each build's pieces: the Marts still to come, at the badge the AI should have, against the copies left and the rivals after them. */
 function oddsFor(g: Game, p: Player): (b: Build) => Odds {
   const turns = Math.max(LOOK_AHEAD, LAST_TURN - g.turn + 1);
@@ -60,7 +62,7 @@ function oddsFor(g: Game, p: Player): (b: Build) => Odds {
     let sum = 0;
     return Array.from({ length: turns }, (_, i) => {
       const t = g.turn + i, at = Math.max(p.badge, BADGE_CURVE[Math.min(t, BADGE_CURVE.length) - 1] ?? 6);
-      return sum += b <= at ? RULES.shopSlots[at - 1] * (t >= 6 ? 3 : 2) / Math.max(1, upTo[at]) : 0;
+      return sum += b <= at ? RULES.shopSlots[at - 1] * MARTS[Math.min(t, MARTS.length) - 1] / Math.max(1, upTo[at]) : 0;
     });
   });
   const left = new Map<string, number>();
