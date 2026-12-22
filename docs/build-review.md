@@ -41,7 +41,7 @@
 - [ ] `eternal`
 
 ### Flying
-- [ ] `feathers`: fixes built (2026-12-22, see `ai-plan.md`), ahead of the old bots in ordinary lobbies, about even when Flying is always in the lobby. Is Ninjask worth it for Bombirdier?
+- [x] `feathers`: done (2026-12-22, results in `ai-plan.md`). Ninjask left out for Bombirdier: a slot for one random Feather an attack.
 
 ### Electric
 - [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, a summoner is bought only with a target in the hand, and Mareep is cycled (not Elekid: its keyword is its own).
