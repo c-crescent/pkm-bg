@@ -18,7 +18,19 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(SHOP_CARDS.some(c => isFuel(b, c.name)), b.id).toBe(true);
       for (const n of b.engine!) expect([...b.core.flat(), ...b.helpers].includes(n), `${b.id}: ${n}`).toBe(true);
     }
-    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['blast', 'tide', 'overflow', 'eternal', 'aftermath', 'swarm']);
+    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['blast', 'tide', 'overflow', 'eternal', 'garchomp', 'aftermath', 'swarm']);
+  });
+
+  it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
+    const { g } = newGame(1), b = BUILDS.find(x => x.id === 'handbuff')!;
+    expect(isFuel(b, 'Elekid')).toBe(false);
+    expect(isFuel(b, 'Elekid', [g.newUnit('Tapu Koko')])).toBe(true);
+    expect(isFuel(b, 'Machop', [g.newUnit('Tapu Koko')])).toBe(false);
+  });
+
+  it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {
+    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm'];
+    expect(BUILDS.filter(b => [...b.core.flat(), ...b.helpers].includes('Ninjask')).map(b => b.id).sort()).toEqual([...uses].sort());
   });
 
   it('counts an earlier stage toward its line, less than the card itself', () => {
@@ -165,6 +177,21 @@ describe('AI field arrangement', () => {
     expect(order.indexOf('Machop')).toBe(0);
     expect(order.indexOf('Houndour')).toBeLessThan(order.indexOf('Ditto'));
     expect(order.at(-1)).toBe('Gastly');
+  });
+});
+
+describe('AI field arrangement with Ninjask', () => {
+  it("puts the build's own Aftermath left-most, where Ninjask triggers it", () => {
+    const order = (...first: string[]) => {
+      const { g, p } = newGame(1, 'Gloria');
+      p.gold = 0; p.shop = []; p.itemShop = []; p.hand = [];
+      for (const n of [...first, 'Mienshao', 'Honedge', 'Absol', 'Honchkrow']) put(g, p, n);
+      aiTurn(g, p);
+      const f = p.board.map(u => u.card);
+      return f.indexOf('Absol') < f.indexOf('Mienshao');
+    };
+    expect(order('Ninjask')).toBe(true);
+    expect(order('Machop')).toBe(false); // Without it, the field keeps its order.
   });
 });
 

@@ -206,9 +206,9 @@ Three builds written with the cards (0.6). No balance run yet.
 
 **Swarm** (`swarm`)
 - **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
-- **Helpers:** Heracross, the summoners, Kricketune, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
+- **Helpers:** Heracross, the summoners, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
 
-**Every Bug board** values Kricketune, Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
+**Every Bug board** values Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 
 **Trainers**
 - **Viola** and **Katy** are passive: nothing to decide.
@@ -233,7 +233,7 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 
 **Charge** (`garchomp`)
 - **Core:** Garchomp (Charge: use a Dragon Fang) and Tyrantrum or Dragonair. It commits at Garchomp.
-- **Helpers:** Gabite, Gible, Zweilous, Tyrunt, Tyrantrum, Dragonair, Druddigon, Bagon, Dragon Fang, Drampa.
+- **Helpers:** Farfetch'd (a bigger Dragon Fang), Gabite, Gible, Zweilous, Tyrunt, Tyrantrum, Dragonair, Druddigon, Bagon, Dragon Fang, Drampa.
 
 **Every Dragon board** values Bagon, Dratini, Druddigon and Dragon Fang. Dragon Fang is worth 2 for each Pokémon on the field, 2 more for each Dragon and 2 more for each Pokémon with Stalwart.
 
@@ -462,7 +462,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 On a full field a Pokémon was bought only when it beat the weakest one there, so fuel was passed over and the ₽ went to items.
 
-**Every build is tagged** in `src/core/ai-builds.ts` (`style`, `engine`, `fuel`). First pass, for the user to review:
+**Every build is tagged** in `src/core/ai-builds.ts` (`style`, `engine`, `fuel`). Reviewed by the user (2026-12-22):
 
 | Tag | Build | Runs while one of these is on the field | Cycles |
 |---|---|---|---|
@@ -473,18 +473,17 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
 | cycle | `attack` | Absol, Honchkrow | Murkrow |
-| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko |
+| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko; any Electric while a Tapu Koko waits in the hand |
 | cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
 | cycle | `salamence` | Salamence | any Debut |
-| cycle | `garchomp` | Garchomp | item boosts (they make its Dragon Fangs bigger) |
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel |
 | items | `martbuff` | Ho-Oh, Oricorio | item givers and boosts, Litleo, Numel |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
 | items | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `dragonite` | Dragonite | item givers and boosts |
 | items | `slitherwing` | Slither Wing | item givers and boosts |
-| reroll | `blast`, `tide`, `overflow`, `eternal`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
+| reroll | `blast`, `tide`, `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
 
 - **Item givers:** Shellder, Snorlax, Tauros, Yamper, Morpeko, Pikachu, Dracovish, Bombirdier. **Item boosts:** Farfetch'd, Rookidee, Tadbulb. **Gem cards:** Riolu, Timburr, Mankey, Hawlucha, Virizion, Buzzwole.
 - **`cycle`** builds buy fuel before items and small upgrades; **`items`** builds buy Mart items first, then cycle with the ₽ left. A missing core piece or a triple still comes before both.
@@ -492,11 +491,15 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 - **Rerolls:** up to 10 a turn, instead of 4, for a running or finished build.
 - **Not cycled:** core cards the build still wants, and a copy toward a triple while the hand holds 4 cards or fewer.
 
+**Ninjask is Monstrous Macaw** (user, 2026-12-22): it triggers the left-most Aftermath on each attack, so it is a helper, where it isn't core, in every build whose core has Aftermaths: `blast`, `tide`, `wishiwashi`, `gems-okidogi`, `overflow`, `attack`, `eternal`, `handbuff` (Pincurchin), `slitherwing` (Rabsca) and `swarm`. It is left out of `feathers` and `salamence`, where a card with Aftermath is only one option of several. With a Ninjask or Accelgor on the field, the build's own Aftermaths go left-most among the Aftermaths, core before helpers; Taunt still goes last.
+
+**Kricketune is too low value** (user, 2026-12-22): it is no longer a helper, nor something every Bug board values. `overflow` could cycle it (Spectrier triggers on its Kricketot with a full field), but needs summons like Vespiquen's instead: Vespiquen and Beedrill are helpers there, not core, so a Badge 1 card doesn't make the build look half done.
+
 **The order Pokémon are given up in** (`buildRank`): those outside the build, then its helpers, then other core cards (second copies, stages on the way), then the best card of each core slot; the weakest first within each. A card never takes the place of one that means more to the build, whatever its stats. A cycle card whose effect is over (Shellder, Comfey) counts as outside the build, though it is on the helper list, unless an Electivire or Audino can trigger its Debut again. This holds once the bot leans on a build half way or more with a fair chance to finish it; before that, stats decide as before.
 
 **Measuring it.** `ai-duel` prints, by build and tag, the fuel played and seen a turn, the turns with none, items, rerolls and how much the field grows, for both bots. `balance.ts` stops when a build's script cycles none of its fuel. Compare new changes against a bot from this pass on, so both sides cycle.
 
-**Checked** (24 games, seeds 5001–5012, too few to say anything about placement): `salamence` plays 2.1 Debuts a turn (0.5 before), `surge` 3.4 Grass (0.6). Still thin, because little of their fuel turns up: `attack` (none on 77% of turns), `garchomp` (64%), `handbuff` (41%).
+**Checked** (24 games, seeds 5001–5012, too few to say anything about placement): `salamence` plays 2.1 Debuts a turn (0.5 before), `surge` 3.4 Grass (0.6). Still thin, because little of their fuel turns up: `attack` (none on 77% of turns), `handbuff` (41%).
 
 **The Badge 2 opening, measured** (the bot of `6c7762e` against `7f4d5d6`, 200 games, seeds 1–100, before this pass): 4.55 against 4.45, 94 wins against 106. Within noise.
 

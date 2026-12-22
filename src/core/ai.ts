@@ -418,13 +418,11 @@ function recycleKomala(g: Game, p: Player): boolean {
 /** Elesa's counter is one sale short: the next sale gives a random Electric Pokémon (and needs room in the hand for it). */
 const highwayDue = (g: Game, p: Player) => p.skill === 'Elesa' && g.highway(p) === RULES.highwaySells - 1 && p.hand.length < RULES.handSize;
 
-/** What Electric adds to a cycle card's worth: Tapu Koko's growth, Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
+/** What Electric adds to a cycle card's worth: Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
 function electricCycleValue(g: Game, p: Player, name: string, v: number): number {
   let x = 0;
   if (name === 'Pichu' && p.hand.length < RULES.handSize - 1) x += 4;
   if (name === 'Tadbulb') x += 4;
-  // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
-  if (isType(name, 'Electric') && name !== 'Tapu Koko') x += 5 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   // Elesa: the sale that completes the counter pays well, so even a plain cheap card is worth a sale; any other sale counts a little.
   if (p.skill === 'Elesa' && p.hand.length < RULES.handSize) {
     if (highwayDue(g, p)) x += v + x > 0 || card(name).badge <= 2 ? 5 : 0;
@@ -523,7 +521,7 @@ function running(g: Game, p: Player): Build[] {
 /** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
   return runs.some(b => {
-    if (!isFuel(b, name)) return false;
+    if (!isFuel(b, name, g.handUnits(p))) return false;
     if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
     return buildState(b, p.board).done && !b.many?.some(n => n === name || earlier(n).includes(name));
   });
@@ -532,6 +530,8 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
 function fuelWorth(g: Game, p: Player, name: string): number {
   const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
   let v = fuels(g, p, name) ? 3 : 0;
+  // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
+  if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   for (const u of p.board) {
     const m = u.shiny ? 2 : 1;
     if (u.card === 'Venusaur' && isType(name, 'Grass')) v += 5 * of('Grass') * m;
@@ -890,8 +890,11 @@ export function arrangeRank(u: Unit): number {
 }
 
 function arrange(g: Game, p: Player) {
-  // A stable sort: within a rank, the field keeps its order.
-  const want = beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || a.i - b.i).map(x => x.u));
+  // Ninjask and Accelgor trigger the left-most Aftermath: the build's own goes first among those, its core before its helpers.
+  const repeats = p.board.some(u => u.card === 'Ninjask' || u.card === 'Accelgor'), keep = pieces(g, p);
+  const lead = (u: Unit) => (repeats && arrangeRank(u) === 3 ? buildRank(g, p, u, keep) : 0);
+  // A stable sort: otherwise, within a rank, the field keeps its order.
+  const want = beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => arrangeRank(a.u) - arrangeRank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
