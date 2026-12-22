@@ -160,7 +160,9 @@ Fighting relies on Gem scaling. Every Fighting board values what raises the Gem 
 The user's three builds. The AI commits to each at the slots listed; more cards are helpers.
 
 **Hand buffing and summoning** (`handbuff`)
-- **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Tapu Koko). It commits at the first two. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.
+- **Core:** a summoner (Luxio or Pincurchin), a reader (Xurkitree or Luxray) and a buff (Raikou, Flaaffy or Tapu Koko). It commits at all three (user, 2026-12-22; it was the first two), so it keeps looking for the buff. Luxio and Pincurchin are `many` cards: each summons its own Pokémon from the hand.
+- **When it starts** (user, 2026-12-22): on a reader, two Luxio, or a summoner and a buff (`start`). One summoner alone doesn't start it.
+- **Luxray by a triple** (user, 2026-12-22): Luxio is collected from its first copy on (`triple`): bought like a missing core piece, and hunted with rerolls. A Luxio on hand also means the bot doesn't level just for the reader.
 - **How it plays:** the hand is part of the field. The AI keeps Shinx (it summons a copy of itself each combat) and Tapu Koko (it grows in the hand) there, and keeps big Pokémon (Atk + HP of 14 or more) as spares for the readers instead of cycling them or putting them in the slot. This starts when the build leans, or when a Luxio, Pincurchin, Xurkitree or Luxray is on the field.
 - **It never deadlocks:** at most 4 Pokémon are kept, nothing is kept once the hand is within 2 cards of full, and a field of fewer than 5 Pokémon is filled from the hand first (the best kept ones are played).
 - **A free slot:** a Shinx in the hand (or a Luxio with an Electric Pokémon to summon) leaves slot 7 empty in combat when its body is worth at least the best other spare in the hand. A cycled card still in the slot is sold before combat for it.
@@ -473,7 +475,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
 | cycle | `lucario` | Lucario | Gem cards, Throh |
 | cycle | `attack` | Absol, Honchkrow | Murkrow |
-| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko; any Electric while a Tapu Koko waits in the hand |
+| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko, Mareep, Elekid; any Electric while a Tapu Koko waits in the hand |
 | cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
 | cycle | `salamence` | Salamence | any Debut |
@@ -526,6 +528,22 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 **Confirmed on seeds it wasn't chosen on** (200 games, seeds 2001–2100): average place 4.47 against 4.53, 105 wins against 95. Builds of 2+ slots all on the field: ever 34.4% against 31.5%, first on turn 11.0 against 11.2. Badge 5 reached by 79% (turn 9.2) against 73% (9.6).
 
 **Result:** a small gain that costs nothing in place: a few more builds finished, about 0.15 turns sooner, not the 0.6 of the 80-game run it was chosen on. Levelling alone does little, and levelling harder places worse. Slots still open most often at the end: Xurkitree or Luxray (`handbuff`, 72 of 800 players), Charizard (`selfburn`, 37), a generator (`feathers`, 32), Salamence (28).
+
+## Builds reviewed one by one ([build-review.md](build-review.md))
+
+**`handbuff`** (user, 2026-12-22). The rules are under "Hand buffing and summoning" above. Checked over 160 games with Electric always in the lobby (seeds 3001–3080, each played twice), four new bots against four from before the review:
+
+| | New | Before |
+|---|---|---|
+| Players who went for it (of 640) | 134 | 296 |
+| First turn they did | 8.6 | 6.9 |
+| Of those, had a reader at some point | 48% | 35% |
+| Of those, had all three slots | 35% | 22% |
+| All players who had all three slots, and their place | 47, 3.55 | 68, 3.51 |
+| Ended on it without ever having all three | 87 | 135 |
+| Average place, all players | 4.44 | 4.56 |
+
+**Result:** far fewer bots get stuck on it, and those who go for it finish it more often, but it is finished less often in total, and no sooner (turn 11.0 for both). The gap in place is within noise.
 
 ## Open
 

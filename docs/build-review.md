@@ -42,7 +42,7 @@
 - [ ] `feathers`: a generator is often the missing piece. It cycles anything. Is Ninjask worth it for Bombirdier?
 
 ### Electric
-- [ ] `handbuff`: Xurkitree or Luxray is often the missing piece.
+- [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, and Mareep and Elekid are cycled.
 - [ ] `debuts`: rarely finished.
 - [ ] `apm`: rarely finished.
 

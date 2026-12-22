@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/ai-builds';
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
-import { BUG, DRAGON, OLD_FIVE, newGame, put } from './helpers';
+import { BUG, DRAGON, ELEC, OLD_FIVE, newGame, put } from './helpers';
 import type { Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
@@ -23,9 +23,40 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
     const { g } = newGame(1), b = BUILDS.find(x => x.id === 'handbuff')!;
-    expect(isFuel(b, 'Elekid')).toBe(false);
-    expect(isFuel(b, 'Elekid', [g.newUnit('Tapu Koko')])).toBe(true);
+    expect(['Elekid', 'Mareep'].every(n => isFuel(b, n))).toBe(true);
+    expect(isFuel(b, 'Electabuzz')).toBe(false);
+    expect(isFuel(b, 'Electabuzz', [g.newUnit('Tapu Koko')])).toBe(true);
     expect(isFuel(b, 'Machop', [g.newUnit('Tapu Koko')])).toBe(false);
+  });
+
+  it('starts hand buffing on a reader, two Luxio, or a summoner and a buff, and wants all three', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', ELEC); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'handbuff')!; };
+    for (const no of [['Luxio'], ['Pincurchin'], ['Luxio', 'Pincurchin', 'Shinx'], ['Luxio', 'Mareep'], ['Raikou', 'Flaaffy']]) expect(at(...no).progress, no.join()).toBeLessThan(0.5);
+    for (const yes of [['Xurkitree'], ['Luxray'], ['Luxio', 'Luxio'], ['Pincurchin', 'Raikou'], ['Luxio', 'Tapu Koko']]) expect(at(...yes).progress, yes.join()).toBeGreaterThanOrEqual(0.5);
+    expect(at('Luxio', 'Luxray').done).toBe(false);
+    expect(at('Luxio', 'Luxray', 'Flaaffy').done).toBe(true);
+  });
+
+  it('collects Luxio for Luxray from the first copy, at Badge 3 and 4', () => {
+    const turn = (badge: number, shop: string[]) => {
+      const { g, p } = newGame(1, 'Gloria', ELEC);
+      g.turn = 7; p.badge = badge; p.badgeCost = 99; p.gold = 10; p.hand = []; p.itemShop = [];
+      p.shop = shop.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+      put(g, p, 'Luxio'); put(g, p, 'Flaaffy');
+      for (let i = 2; i < 7; i++) { const u = put(g, p, 'Regigigas', { shiny: true }); u.atk = u.hp = 30 + i; }
+      const before = p.stats.rerolls;
+      aiTurn(g, p);
+      return { rerolls: p.stats.rerolls - before, line: [...p.board, ...g.handUnits(p)].filter(u => ['Luxio', 'Luxray'].includes(u.card)).map(u => u.card) };
+    };
+    const b = BUILDS.find(x => x.id === 'handbuff')!, was = b.triple;
+    expect([turn(3, ['Luxio']).line.length, turn(4, ['Luxio']).line.length].every(n => n >= 2)).toBe(true);
+    expect(turn(3, ['Luxio', 'Luxio']).line).toContain('Luxray');
+    const hunts = [turn(3, []), turn(4, [])];
+    b.triple = undefined;
+    const plain = [turn(3, []), turn(4, [])];
+    b.triple = was;
+    expect(hunts[0].rerolls).toBeGreaterThan(plain[0].rerolls);
+    expect(hunts[1].rerolls).toBeGreaterThanOrEqual(plain[1].rerolls);
   });
 
   it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {

@@ -32,6 +32,10 @@ export interface Build {
   commit?: number;
   /** The first slot leads: the others count for nothing until its card, or a stage of it, is there. */
   lead?: boolean;
+  /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
+  start?: (owned: Unit[]) => boolean;
+  /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
+  triple?: string[];
   /** Taken only when this holds (Bucks: at least 3 Deerling early). */
   gate?: (owned: Unit[]) => boolean;
 }
@@ -55,6 +59,8 @@ const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
 const PAYOFFS = ['Noibat', 'Noivern', 'Pelipper', 'Tornadus'];
 /** The "econ engine" (user): Flying cards worth having in any build, two together most. */
 export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
+/** Hand buffing's core (reviewed by the user, 2026-12-22): what summons from the hand, what takes its stats, and what grows it. */
+const HAND_SUMMONERS = ['Luxio', 'Pincurchin'], HAND_STATS = ['Xurkitree', 'Luxray'], HAND_BUFFS = ['Raikou', 'Flaaffy', 'Tapu Koko'];
 
 export const BUILDS: Build[] = [
   // ── Fire ──
@@ -120,8 +126,12 @@ export const BUILDS: Build[] = [
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
   // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Tapu Koko grow it. Shinx is both.
-  { id: 'handbuff', type: 'Electric', style: 'cycle', engine: ['Luxio', 'Pincurchin', 'Xurkitree', 'Luxray'], fuel: { cards: ['Raikou', 'Boltund', 'Pichu', 'Tadbulb', 'Pikachu', 'Yamper', 'Morpeko'], held: { card: 'Tapu Koko', types: ['Electric'] } },
-    core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Tapu Koko']], many: ['Luxio', 'Pincurchin'], commit: 2,
+  { id: 'handbuff', type: 'Electric', style: 'cycle', engine: ['Luxio', 'Pincurchin', 'Xurkitree', 'Luxray'], fuel: { cards: ['Raikou', 'Boltund', 'Pichu', 'Tadbulb', 'Pikachu', 'Yamper', 'Morpeko', 'Mareep', 'Elekid'], held: { card: 'Tapu Koko', types: ['Electric'] } },
+    core: [HAND_SUMMONERS, HAND_STATS, HAND_BUFFS], many: HAND_SUMMONERS, triple: ['Luxray'],
+    start: owned => {
+      const n = (cards: string[]) => owned.filter(u => cards.includes(u.card)).length;
+      return n(HAND_STATS) > 0 || n(['Luxio']) >= 2 || (n(HAND_SUMMONERS) > 0 && n(HAND_BUFFS) > 0);
+    },
     helpers: ['Ninjask', 'Shinx', 'Tapu Koko', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Terapagos', ...CHEAP_ITEMS] },
   // End-of-turn Debuts: Electivire repeats the Debut on each side, Raichu is the best of them (keywords from Elekid and Electabuzz make it bigger).
   { id: 'debuts', type: 'Electric', style: 'cycle', engine: ['Electivire', 'Raichu'], fuel: { cards: ['Raichu', 'Boltund', 'Raikou', 'Mareep', 'Elekid', 'Pikachu', 'Yamper', 'Morpeko', 'Pichu', 'Tadbulb'] },
@@ -247,10 +257,18 @@ function forecast(b: Build, owned: Unit[], odds: Odds): { chance: number; outloo
   return { chance: last, outlook: sum / odds.turns };
 }
 
+/** From this progress on, the AI leans toward a build. A build whose `start` doesn't hold yet stays below it. */
+const LEAN = 0.5, NO_LEAN = 0.45;
+/** Whether an open slot can be filled by a triple the AI has started on: the build wants the card that way, and a copy of the stage before is owned. */
+export const tripling = (b: Build, slot: string[], owned: Unit[]): string[] =>
+  slot.filter(n => b.triple?.includes(n)).map(n => card(n).from).filter((pre): pre is string => !!pre && owned.some(u => u.card === pre && !u.shiny));
+
 /** One build's progress with these Pokémon. Without `odds`, its progress stands in for its chance. */
 export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState {
   const fills = slotFills(toCommit(build), owned);
-  const progress = fills.reduce((a, b) => a + b, 0) / fills.length, done = fills.every(f => f === 1);
+  const done = fills.every(f => f === 1);
+  let progress = fills.reduce((a, b) => a + b, 0) / fills.length;
+  if (build.start && !done) progress = build.start(owned) ? Math.max(LEAN, progress) : Math.min(NO_LEAN, progress);
   return { build, progress, done, ...(odds && !done ? forecast(build, owned, odds) : { chance: progress, outlook: progress }) };
 }
 /** Every build's progress for this player: finished ones, then the best outlook. `reachable` leaves out the builds that can't be finished. */

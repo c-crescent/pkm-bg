@@ -660,12 +660,13 @@ describe('Electric builds', () => {
   it('has the three builds, with real core cards', () => {
     expect(BUILDS.filter(b => b.type === 'Electric').map(b => b.id)).toEqual(['handbuff', 'debuts', 'apm']);
   });
-  it('commits to hand buffing with a summoner and a reader, and still wants the buff', () => {
+  it('commits to hand buffing with a summoner, a reader and a buff, and wants whichever is missing', () => {
     const { g, p } = setup(['Luxio', 'Xurkitree']);
-    expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['handbuff', true]); // Commits at 2 slots.
+    expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['handbuff', false]); // All 3 slots (user, 2026-12-22).
     const ref = setup([]);
     expect(cardScore(g, p, 'Raikou')).toBeGreaterThan(cardScore(ref.g, ref.p, 'Raikou') + 5);
     put(g, p, 'Flaaffy');
+    expect(planOf(g, p)?.done).toBe(true);
     expect(cardScore(g, p, 'Raikou')).toBeLessThan(cardScore(setup(['Luxio', 'Xurkitree']).g, p, 'Raikou') + 1);
   });
   it('commits to end-of-turn Debuts with Electivire and Raichu', () => {

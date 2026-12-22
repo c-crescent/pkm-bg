@@ -25,6 +25,7 @@
 - The bots pick the build they are most likely to finish early, and move to another when other players are already on it.
 - The bots cycle: they keep their build's core cards and helpers, and always have a slot open for the rest, and once a build that grows from plays is running they buy cheap Pokémon to play and sell for it.
 - The bots level toward the badge their build's missing piece needs, and reroll for it once they are there, so their builds come together sooner.
+- The bots play the Electric hand build better: they collect Luxio to make Luxray, keep looking until they have a Pokémon that grows the hand, and don't start the build on a single Luxio or Pincurchin.
 - The bots want Ninjask in every build that runs on Aftermaths, and put the build's own Aftermath left-most for it.
 - The bots go to Badge 2 on turn 2, before anything else. Cynthia still buys her Amulet Coin first.
 

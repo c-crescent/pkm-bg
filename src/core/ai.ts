@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { BUILDS, DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, type Build, type BuildState, type Odds } from './ai-builds';
+import { BUILDS, DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -212,6 +212,12 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   const top = pieceBuild(g, p);
   if (!top || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
   return openSlots(top.build, owned).some(s => s.includes(name));
+}
+/** The earlier stages the AI is collecting for a triple that fills an open core slot (Luxio, for Luxray). They are bought like a missing core piece. */
+function collecting(g: Game, p: Player): Set<string> {
+  const top = pieceBuild(g, p), owned = ownedUnits(g, p);
+  if (!top?.build.triple || (!p.rival && p.hp + p.armor <= DESPERATE)) return new Set();
+  return new Set(openSlots(top.build, owned).flatMap(slot => tripling(top.build, slot, owned)));
 }
 
 /** How much a Pokémon card is worth to this player right now. */
@@ -1034,7 +1040,7 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
 const HUNT_CHANCE = 0.02;
 /**
  * Hunting the last pieces: the top build lacks one or two core slots, and a refresh has a fair chance to show one at the
- * AI's badge (the card, or the third copy of the stage before it). The AI then rerolls more to find it.
+ * AI's badge (the card, or the third copy of the stage before it; any copy, for a build that gets the card by a triple). The AI then rerolls more to find it.
  */
 function hunting(g: Game, p: Player): boolean {
   const top = planOf(g, p);
@@ -1043,6 +1049,7 @@ function hunting(g: Game, p: Player): boolean {
   const missing = openSlots(toCommit(top.build), owned);
   if (!missing.length || missing.length > 2) return false;
   const finds = new Set(missing.flat().flatMap(n => { const pre = card(n).from; return pre && owned.filter(u => u.card === pre && !u.shiny).length === 2 ? [n, pre] : [n]; }));
+  for (const slot of missing) for (const pre of tripling(top.build, slot, owned)) finds.add(pre);
   let pool = 0, hits = 0;
   for (const [n, k] of Object.entries(g.pool)) if (card(n).badge <= p.badge) { pool += k; if (finds.has(n)) hits += k; }
   return pool > 0 && 1 - (1 - hits / pool) ** g.shopSize(p) >= HUNT_CHANCE;
@@ -1103,7 +1110,10 @@ const LEVEL_WORTH = [0, 0, 2, 2, 0, 2, 2];
 const PIECE_LEVEL = 2, PIECE_CHANCE = 12;
 function pieceLevel(g: Game, p: Player): number {
   const top = pieceBuild(g, p);
-  if (!top || top.done || !openSlots(toCommit(top.build), ownedUnits(g, p)).some(slot => slot.every(n => card(n).badge > p.badge))) return 0;
+  if (!top || top.done) return 0;
+  const owned = ownedUnits(g, p);
+  // A piece on its way by a triple doesn't wait on the badge.
+  if (!openSlots(toCommit(top.build), owned).some(slot => slot.every(n => card(n).badge > p.badge) && !tripling(top.build, slot, owned).length)) return 0;
   return PIECE_LEVEL + PIECE_CHANCE * top.chance;
 }
 
@@ -1213,7 +1223,7 @@ export function aiTurn(g: Game, p: Player) {
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;
     // A core piece in the Mart is bought before anything else, a badge included.
-    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && fillsCore(g, p, s.card, ownedUnits(g, p));
+    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
     if (p.hand.length < RULES.handSize) {
       const at = p.shop.findIndex(s => wants(s) && g.buyCost(p, s) <= p.gold);
       if (at >= 0 && g.buy(p.id, at).ok) continue;
