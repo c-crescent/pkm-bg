@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { BUILDS, DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { BUILDS, DEERLING, ECON_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -164,8 +164,6 @@ function pieceBuild(g: Game, p: Player): BuildState | null {
   const top = planOf(g, p);
   return top && (top.done || (top.progress >= 0.5 && top.chance >= FORCE_CHANCE)) ? top : null;
 }
-/** Below this chance of finishing, a build isn't forced. */
-const FORCE_CHANCE = 0.25;
 /** The Pokémon on the field that fill the build's core slots: the best one for each slot. Never sold for a filler. */
 function pieces(g: Game, p: Player): Set<Unit> {
   const out = new Set<Unit>(), top = pieceBuild(g, p);
@@ -176,6 +174,10 @@ function pieces(g: Game, p: Player): Set<Unit> {
       .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
     if (u) { out.add(u); cards.add(u.card); }
   }
+  // Raikou and what triggers its Debut again every turn (Audino, Electivire) grow the hand together: the best of each stays.
+  const has = (n: string) => p.board.filter(x => x.card === n).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
+  const raikou = top.build.id === 'handbuff' ? has('Raikou') : undefined, again = ['Audino', 'Electivire'].map(has).filter((x): x is Unit => !!x);
+  if (raikou && again.length) for (const x of [raikou, ...again]) out.add(x);
   return out;
 }
 /** What a card does after it is played: with none of these, only its body is left on the field. */
@@ -205,6 +207,12 @@ function byLeastKept(g: Game, p: Player, units: Unit[]): Unit[] {
 }
 /** Whether `u` may take the place of `out`: never a card that means less to the build, whatever its stats. */
 const mayReplace = (g: Game, p: Player, u: Unit, out: Unit) => buildRank(g, p, out) < 3 && buildRank(g, p, u) >= buildRank(g, p, out);
+/** Whether `u` should have the slot `out` holds: what means more to the build goes first, then the stronger. */
+function beats(g: Game, p: Player, u: Unit, out: Unit): boolean {
+  if (!mayReplace(g, p, u, out)) return false;
+  // A summoner that has a target comes before anything outside the build.
+  return (HAND_SUMMONERS.includes(u.card) && buildRank(g, p, out) < buildRank(g, p, u) && summonTargets(g, p).length >= summonDemand(g, p)) || unitScore(p, u, g) > unitScore(p, out, g);
+}
 /** Below this much life, the fight at hand comes before the build. */
 const DESPERATE = 8;
 /** Whether this card fills a core slot nothing in `owned` fills yet, so it goes in over any Pokémon that isn't a piece itself. */
@@ -217,7 +225,7 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
 function collecting(g: Game, p: Player): Set<string> {
   const top = pieceBuild(g, p), owned = ownedUnits(g, p);
   if (!top?.build.triple || (!p.rival && p.hp + p.armor <= DESPERATE)) return new Set();
-  return new Set(openSlots(top.build, owned).flatMap(slot => tripling(top.build, slot, owned)));
+  return new Set(openSlots(top.build, owned).flatMap(slot => tripling(top.build, slot, owned)).filter(n => supported(g, p, n)));
 }
 
 /** How much a Pokémon card is worth to this player right now. */
@@ -350,23 +358,57 @@ function handBuild(g: Game, p: Player): boolean {
   return (top?.build.id === 'handbuff' && (top.done || top.progress >= 0.5)) || hasReader(p);
 }
 
+/** How many Pokémon the summoners on the field and in the hand would summon from the hand. */
+const summonDemand = (g: Game, p: Player) => ownedUnits(g, p).filter(u => HAND_SUMMONERS.includes(u.card)).reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+/**
+ * The hand Pokémon a summoner can count on: Electric, and not one that belongs on the field itself. Raikou counts only when it is
+ * alone (otherwise it is played on another), and Pichu and Tadbulb only at the end of the turn, as they are cycled.
+ */
+function summonTargets(g: Game, p: Player): Unit[] {
+  const all = g.readyUnits(p).filter(u => isType(u.card, 'Electric') && !HAND_READERS.includes(u.card)
+    && (ending.has(p) || !ELECTRIC_RUNAWAYS.includes(u.card)) && !(u.card === 'Flaaffy' && !p.board.some(x => x.card === 'Flaaffy')));
+  const rest = all.filter(u => u.card !== 'Raikou');
+  return rest.length ? rest : all.slice(0, 1);
+}
+/** Whether a card may be bought: a summoner only with enough targets in the hand for it as well (user, 2026-12-22). The third copy of a triple adds no summoner. */
+const supported = (g: Game, p: Player, name: string): boolean => !HAND_SUMMONERS.includes(name)
+  || ownedUnits(g, p).filter(u => u.card === name && !u.shiny).length >= 2 || summonTargets(g, p).length > summonDemand(g, p);
+/** Whether the Mart holds a summoner the hand build could still buy this turn: it wants a target waiting too. */
+const summonerInMart = (g: Game, p: Player): boolean => !ending.has(p) && p.gold >= RULES.buyCost
+  && planOf(g, p)?.build.id === 'handbuff' && p.shop.some(s => !!s && HAND_SUMMONERS.includes(s.card));
+/** How many more targets the hand build needs in the hand. */
+const targetsShort = (g: Game, p: Player): number => (handBuild(g, p) || summonerInMart(g, p)
+  ? Math.max(0, summonDemand(g, p) + Number(summonerInMart(g, p)) - summonTargets(g, p).length) : 0);
+/** What a target the summoners lack is worth on top, in the Mart. */
+const TARGET_WORTH = 10;
+
 const NOTHING_KEPT = { hard: new Set<Unit>(), soft: new Set<Unit>() };
 /**
  * The hand Pokémon the hand build keeps: `hard` ones (Shinx, which summons itself, and Tapu Koko, which grows there) are not
- * played at all, `soft` ones (big Pokémon the readers see) only aren't cycled or put in the slot. It never fills the hand:
- * at most MAX_KEPT, none once the hand is within 2 cards of full, and a thin field is filled from the hand first.
+ * played at all, nor is one target for each summoner; `soft` ones (big Pokémon the readers see) only aren't cycled or put in the slot.
+ * It never fills the hand: at most MAX_KEPT, none once the hand is within 2 cards of full, and a thin field is filled from the hand
+ * first, but for the summoners' targets: those reach the field in combat anyway.
  */
 function keptInHand(g: Game, p: Player): { hard: Set<Unit>; soft: Set<Unit> } {
-  if (p.hand.length >= RULES.handSize - 2 || !handBuild(g, p)) return NOTHING_KEPT;
+  const coming = Number(summonerInMart(g, p));
+  if (p.hand.length >= RULES.handSize - 2) return NOTHING_KEPT;
   const hand = g.readyUnits(p), readers = hasReader(p);
+  if (!coming && !handBuild(g, p)) {
+    // Before the build starts, Shinx is the target the first summoner needs. Its copy fights either way, once something else is on the field.
+    return p.board.length && planOf(g, p)?.build.id === 'handbuff' ? { hard: new Set(hand.filter(u => u.card === 'Shinx')), soft: NOTHING_KEPT.soft } : NOTHING_KEPT;
+  }
   // Shinx summons itself, so it earns its place in the hand alone; the rest are kept for a reader, and a 6/6 Tapu Koko is a better body on the field than in a hand nothing reads.
-  const hard = hand.filter(u => u.card === 'Shinx' || (readers && u.card === 'Tapu Koko')).sort((a, b) => Number(b.card === 'Tapu Koko') - Number(a.card === 'Tapu Koko'));
-  const soft = !readers ? [] : hand.filter(u => !hard.includes(u) && u.atk + u.hp >= BIG).sort((a, b) => b.atk + b.hp - (a.atk + a.hp));
+  const size = (u: Unit) => u.atk + u.hp;
+  const held = summonTargets(g, p).sort((a, b) => size(b) - size(a)).slice(0, summonDemand(g, p) + coming);
+  const hard = [...held, ...hand.filter(u => !held.includes(u) && (u.card === 'Shinx' || (readers && u.card === 'Tapu Koko'))).sort((a, b) => Number(b.card === 'Tapu Koko') - Number(a.card === 'Tapu Koko'))];
+  // What works from the field is never a spare, however big.
+  const soft = !readers ? [] : hand.filter(u => !hard.includes(u) && size(u) >= BIG && !HAND_READERS.includes(u.card) && u.card !== 'Electivire' && u.card !== 'Audino').sort((a, b) => b.atk + b.hp - (a.atk + a.hp));
   const kept = [...hard, ...soft].slice(0, MAX_KEPT);
   // The field comes first: with too few Pokémon on it and in the rest of the hand, the best kept ones are played.
   const need = Math.max(0, THIN - p.board.length - (hand.length - kept.length));
-  if (need) kept.sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).splice(0, need);
-  return { hard: new Set(kept.filter(u => hard.includes(u))), soft: new Set(kept.filter(u => !hard.includes(u))) };
+  const played = new Set(need ? kept.filter(u => !held.includes(u)).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, need) : []);
+  const stay = kept.filter(u => !played.has(u));
+  return { hard: new Set(stay.filter(u => hard.includes(u))), soft: new Set(stay.filter(u => !hard.includes(u))) };
 }
 const spareKept = (g: Game, p: Player, u: Unit) => { const k = keptInHand(g, p); return k.hard.has(u) || k.soft.has(u); };
 
@@ -617,7 +659,7 @@ function fillSlot(g: Game, p: Player) {
     .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
   if (!best) return;
   const s = slotUnit(g, p);
-  if (s && (!mayReplace(g, p, best, s) || unitScore(p, s, g) >= unitScore(p, best, g))) return;
+  if (s && !beats(g, p, best, s)) return;
   playInSlot(g, p, best, false);
   resolvePending(g, p);
 }
@@ -757,6 +799,8 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   }
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
+  // Raikou's Debut needs a Pokémon in the hand: without one it waits, unless the field is thin.
+  if (u.card === 'Raikou' && p.board.length >= THIN && !g.readyUnits(p).some(x => x !== u)) return true;
   // Raikou gives +4/+4 more for each Mart item used this turn, so it waits for the last of them.
   if (u.card === 'Raikou' && !ending.has(p)) return p.gold > 0 || p.hand.some(h => h.kind === 'item' && itemScore(g, p, h.item) > -50);
   // Tapu Koko grows in the hand with each Electric Pokémon played, so it is played after them.
@@ -848,7 +892,7 @@ function playHand(g: Game, p: Player): boolean {
       if (c && playInSlot(g, p, c)) { acted = true; continue; }
       // Nothing to cycle: the best spare takes the slot now, so it gets this turn's buffs too.
       const s = slotUnit(g, p);
-      if (!c && top && !reserved(g, p) && !spareKept(g, p, top.h.unit) && (!s || (mayReplace(g, p, top.h.unit, s) && unitScore(p, top.h.unit, g) > unitScore(p, s, g))) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
+      if (!c && top && !reserved(g, p) && !spareKept(g, p, top.h.unit) && (!s || beats(g, p, top.h.unit, s)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
     }
     // TMs: free, and gone at the end of the turn.
     const mi = p.hand.findIndex(h => h.kind === 'move');
@@ -1049,7 +1093,7 @@ function hunting(g: Game, p: Player): boolean {
   const missing = openSlots(toCommit(top.build), owned);
   if (!missing.length || missing.length > 2) return false;
   const finds = new Set(missing.flat().flatMap(n => { const pre = card(n).from; return pre && owned.filter(u => u.card === pre && !u.shiny).length === 2 ? [n, pre] : [n]; }));
-  for (const slot of missing) for (const pre of tripling(top.build, slot, owned)) finds.add(pre);
+  for (const slot of missing) for (const pre of tripling(top.build, slot, owned)) if (supported(g, p, pre)) finds.add(pre);
   let pool = 0, hits = 0;
   for (const [n, k] of Object.entries(g.pool)) if (card(n).badge <= p.badge) { pool += k; if (finds.has(n)) hits += k; }
   return pool > 0 && 1 - (1 - hits / pool) ** g.shopSize(p) >= HUNT_CHANCE;
@@ -1178,7 +1222,7 @@ export function freezeWorth(g: Game, p: Player): boolean {
   const owned = ownedUnits(g, p);
   const top = planOf(g, p);
   const missing = top && (top.done || top.progress >= FREEZE_LEAN)
-    ? openSlots(top.build, owned).flat().flatMap(n => [n, ...earlier(n)])
+    ? openSlots(top.build, owned).flat().flatMap(n => [n, ...earlier(n)]).filter(n => supported(g, p, n))
     : [];
   const full = p.board.length >= RULES.boardSize;
   const worst = full ? Math.min(...p.board.map(u => unitScore(p, u, g))) : 0;
@@ -1223,7 +1267,7 @@ export function aiTurn(g: Game, p: Player) {
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;
     // A core piece in the Mart is bought before anything else, a badge included.
-    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
+    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
     if (p.hand.length < RULES.handSize) {
       const at = p.shop.findIndex(s => wants(s) && g.buyCost(p, s) <= p.gold);
       if (at >= 0 && g.buy(p.id, at).ok) continue;
@@ -1237,11 +1281,14 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Best shop option.
     const opts: { kind: 'unit' | 'item'; i: number; score: number; cost: number }[] = [];
+    const short = targetsShort(g, p) > 0;
+    /** Whether this card gives a summoner the target it lacks. */
+    const aims = (name: string) => short && isType(name, 'Electric') && !HAND_READERS.includes(name) && !ELECTRIC_RUNAWAYS.includes(name);
     p.shop.forEach((s, i) => {
-      if (!s) return;
+      if (!s || !supported(g, p, s.card)) return;
       // Volcanion costs Recoil, not ₽.
       if (g.buysWithRecoil(s)) { if (safeRecoil(p, g.buyCost(p, s))) opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: 0 }); return; }
-      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: g.buyCost(p, s) });
+      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]) + (aims(s.card) ? TARGET_WORTH : 0), cost: g.buyCost(p, s) });
     });
     p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemBuysWithRecoil(s.item) ? 0 : g.itemCost(p, s.item) }); });
     // Briar holds ₽1 for her bet once her field is set up: ₽1 for a fair chance at 3 Pearls.
@@ -1265,7 +1312,8 @@ export function aiTurn(g: Game, p: Player) {
       if (Math.abs(base) > 12) return base > 0;
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
-    const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
+    const pick = affordable.find(o => o === aim || (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
       const prison = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);
@@ -1273,7 +1321,7 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Fuel for a running build is bought for slot 7, whatever its body. A `cycle` build buys it before items and small upgrades, an `items` build after them.
     const runs = running(g, p);
-    if (runs.length && keepersFull(p) && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && !(pick && runs.every(b => b.style === 'items'))) {
+    if (runs.length && keepersFull(p) && !(aim && pick === aim) && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && !(pick && runs.every(b => b.style === 'items'))) {
       const fuel = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && fuels(g, p, p.shop[o.i]!.card, runs) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .map(o => ({ o, v: fuelWorth(g, p, p.shop[o.i]!.card) - 2 * o.cost })).sort((a, b) => b.v - a.v)[0];
       if (fuel && g.buy(p.id, fuel.o.i).ok) continue;

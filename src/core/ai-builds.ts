@@ -60,7 +60,7 @@ const PAYOFFS = ['Noibat', 'Noivern', 'Pelipper', 'Tornadus'];
 /** The "econ engine" (user): Flying cards worth having in any build, two together most. */
 export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 /** Hand buffing's core (reviewed by the user, 2026-12-22): what summons from the hand, what takes its stats, and what grows it. */
-const HAND_SUMMONERS = ['Luxio', 'Pincurchin'], HAND_STATS = ['Xurkitree', 'Luxray'], HAND_BUFFS = ['Raikou', 'Flaaffy', 'Tapu Koko'];
+export const HAND_SUMMONERS = ['Luxio', 'Pincurchin'], HAND_STATS = ['Xurkitree', 'Luxray'], HAND_BUFFS = ['Raikou', 'Flaaffy', 'Tapu Koko'];
 
 export const BUILDS: Build[] = [
   // ── Fire ──
@@ -259,6 +259,10 @@ function forecast(b: Build, owned: Unit[], odds: Odds): { chance: number; outloo
 
 /** From this progress on, the AI leans toward a build. A build whose `start` doesn't hold yet stays below it. */
 const LEAN = 0.5, NO_LEAN = 0.45;
+/** From this progress on, a build is well under way. */
+const UNDER_WAY = 0.65;
+/** Below this chance of finishing, a build isn't forced. */
+export const FORCE_CHANCE = 0.25;
 /** Whether an open slot can be filled by a triple the AI has started on: the build wants the card that way, and a copy of the stage before is owned. */
 export const tripling = (b: Build, slot: string[], owned: Unit[]): string[] =>
   slot.filter(n => b.triple?.includes(n)).map(n => card(n).from).filter((pre): pre is string => !!pre && owned.some(u => u.card === pre && !u.shiny));
@@ -273,8 +277,14 @@ export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState
 }
 /** Every build's progress for this player: finished ones, then the best outlook. `reachable` leaves out the builds that can't be finished. */
 export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = () => true, odds?: (b: Build) => Odds): BuildState[] {
-  return BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
+  const all = BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
     .sort((a, b) => Number(b.done) - Number(a.done) || b.outlook - a.outlook || b.progress - a.progress);
+  // One barely started never goes before one well under way that can still be finished (user, 2026-12-22).
+  if (all.length && !all[0].done && all[0].progress < LEAN) {
+    const i = all.findIndex(s => s.progress >= UNDER_WAY && s.chance >= FORCE_CHANCE);
+    if (i > 0) all.unshift(...all.splice(i, 1));
+  }
+  return all;
 }
 
 /**

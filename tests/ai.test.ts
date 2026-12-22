@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/ai-builds';
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
-import { BUG, DRAGON, ELEC, OLD_FIVE, newGame, put } from './helpers';
+import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
 import type { Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
@@ -43,13 +43,14 @@ describe('AI builds (docs/ai-plan.md)', () => {
       g.turn = 7; p.badge = badge; p.badgeCost = 99; p.gold = 10; p.hand = []; p.itemShop = [];
       p.shop = shop.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
       put(g, p, 'Luxio'); put(g, p, 'Flaaffy');
+      give(g, p, 'Shinx'); give(g, p, 'Electabuzz'); // A target for each Luxio.
       for (let i = 2; i < 7; i++) { const u = put(g, p, 'Regigigas', { shiny: true }); u.atk = u.hp = 30 + i; }
       const before = p.stats.rerolls;
       aiTurn(g, p);
       return { rerolls: p.stats.rerolls - before, line: [...p.board, ...g.handUnits(p)].filter(u => ['Luxio', 'Luxray'].includes(u.card)).map(u => u.card) };
     };
     const b = BUILDS.find(x => x.id === 'handbuff')!, was = b.triple;
-    expect([turn(3, ['Luxio']).line.length, turn(4, ['Luxio']).line.length].every(n => n >= 2)).toBe(true);
+    for (const t of [turn(3, ['Luxio']), turn(4, ['Luxio'])]) expect(t.line.includes('Luxray') || t.line.length >= 2, t.line.join()).toBe(true); // A second copy, or the triple.
     expect(turn(3, ['Luxio', 'Luxio']).line).toContain('Luxray');
     const hunts = [turn(3, []), turn(4, [])];
     b.triple = undefined;
@@ -57,6 +58,70 @@ describe('AI builds (docs/ai-plan.md)', () => {
     b.triple = was;
     expect(hunts[0].rerolls).toBeGreaterThan(plain[0].rerolls);
     expect(hunts[1].rerolls).toBeGreaterThanOrEqual(plain[1].rerolls);
+  });
+
+  /** A late turn of the hand build: this field and hand, this Mart, and nothing else to buy. */
+  const handTurn = (field: [string, number, number][], hand: [string, number, number][], shop: string[] = [], gold = 0) => {
+    const { g, p } = newGame(1, 'Gloria', ELEC);
+    g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = gold; p.hand = []; p.itemShop = [];
+    p.shop = shop.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+    for (const [n, a, h] of field) { const u = put(g, p, n); u.atk = a; u.hp = h; }
+    for (const [n, a, h] of hand) { const u = give(g, p, n); u.atk = a; u.hp = h; }
+    const seen: string[] = [], buy = g.buy;
+    g.buy = function (this: typeof g, id, i, ...rest) { const c = this.players[id].shop[i]?.card, r = buy.call(this, id, i, ...rest); if (this === g && r.ok) seen.push(c!); return r; };
+    aiTurn(g, p);
+    return { field: p.board.map(u => u.card), hand: g.handUnits(p).map(u => u.card), bought: seen };
+  };
+  const BODIES: [string, number, number][] = [['Regigigas', 40, 40], ['Machop', 41, 41], ['Kyogre', 42, 42]];
+
+  it('buys a summoner only with a target in the hand for it as well', () => {
+    const field: [string, number, number][] = [['Pincurchin', 9, 9], ['Flaaffy', 9, 9], ...BODIES];
+    expect(handTurn(field, [], ['Luxio'], 3).bought).toEqual([]);
+    expect(handTurn(field, [['Electabuzz', 4, 4]], ['Luxio'], 3).bought).toEqual([]); // Pincurchin's.
+    expect(handTurn(field, [['Electabuzz', 4, 4], ['Morpeko', 3, 3]], ['Luxio'], 3).bought).toEqual(['Luxio']);
+  });
+
+  it('keeps a target in the hand for each summoner, and buys one it lacks', () => {
+    const field: [string, number, number][] = [['Luxio', 9, 9], ['Pincurchin', 9, 9], ['Flaaffy', 9, 9], ['Regigigas', 40, 40]];
+    expect(handTurn(field, [['Electabuzz', 4, 4], ['Morpeko', 3, 3]]).hand.sort()).toEqual(['Electabuzz', 'Morpeko']);
+    const full = handTurn([...field, ['Machop', 41, 41], ['Kyogre', 42, 42], ['Machamp', 43, 43]], [], ['Morpeko', 'Machoke'], 3);
+    expect([full.bought, full.hand]).toEqual([['Morpeko'], ['Morpeko']]);
+  });
+
+  it('keeps Shinx in the hand for the first summoner, once something else is on the field', () => {
+    const early = (field: string[]) => {
+      const { g, p } = newGame(1, 'Gloria', ELEC);
+      g.turn = 4; p.badge = 2; p.badgeCost = 99; p.gold = 0; p.hand = []; p.itemShop = []; p.shop = [];
+      for (const n of field) put(g, p, n);
+      give(g, p, 'Shinx');
+      aiTurn(g, p);
+      return g.handUnits(p).map(u => u.card);
+    };
+    expect([early([]), early(['Machop']), early(['Shinx', 'Machop'])]).toEqual([[], ['Shinx'], ['Shinx']]);
+  });
+
+  it('keeps Audino while Raikou is there, and holds Raikou until the hand has a Pokémon', () => {
+    const field: [string, number, number][] = [['Luxio', 24, 14], ['Raikou', 6, 6], ['Audino', 5, 5], ['Pincurchin', 9, 9], ...BODIES];
+    expect(handTurn(field, [['Shinx', 31, 31], ['Pincurchin', 12, 12], ['Morpeko', 3, 3]]).field).toEqual(expect.arrayContaining(['Raikou', 'Audino']));
+    const five: [string, number, number][] = [['Luxio', 9, 9], ['Pincurchin', 9, 9], ...BODIES];
+    expect(handTurn(five, [['Raikou', 6, 6]]).hand).toEqual(['Raikou']);
+    expect(handTurn(five, [['Raikou', 6, 6], ['Shinx', 3, 3]]).field).toContain('Raikou');
+  });
+
+  it('plays a grown Luxio over a filler in slot 7, when it has a target', () => {
+    const field: [string, number, number][] = [['Luxray', 68, 89], ['Shinx', 31, 38], ['Mareep', 24, 29], ['Raikou', 16, 14], ['Xurkitree', 10, 10], ['Pincurchin', 15, 10], ['Bouffalant', 10, 6]];
+    const r = handTurn(field, [['Tapu Koko', 100, 100], ['Tapu Koko', 22, 22], ['Luxio', 8, 9], ['Corvisquire', 9, 10]]);
+    expect(r.field).toContain('Luxio');
+    expect(r.field).not.toContain('Bouffalant');
+  });
+
+  it('does not put a build barely started before one well under way', () => {
+    const { g } = newGame(1, 'Cynthia', ELEC);
+    const odds = () => ({ turns: 5, leadTurns: 0, seen: (n: string) => (['Corviknight', 'Braviary', 'Noivern', 'Pelipper'].includes(n) ? 9 : ['Luxray', 'Xurkitree', 'Raikou', 'Flaaffy', 'Tapu Koko'].includes(n) ? 0.6 : 0) });
+    const all = buildStates(['Luxio', 'Luxio', 'Mareep', 'Rookidee'].map(n => g.newUnit(n)), () => true, odds);
+    const at = (id: string) => all.find(s => s.build.id === id)!;
+    expect(at('feathers').outlook).toBeGreaterThan(at('handbuff').outlook);
+    expect(all[0].build.id).toBe('handbuff');
   });
 
   it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {
