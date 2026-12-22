@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
 import { simulate } from './combat';
-import { BUILDS, DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, openSlots, toCommit, type Build, type BuildState, type Odds } from './ai-builds';
+import { BUILDS, DEERLING, ECON_ENGINE, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -181,7 +181,7 @@ function pieces(g: Game, p: Player): Set<Unit> {
 /** Weakest first, the build's pieces after all the others: the order Pokémon are given up in. */
 function byLeastKept(g: Game, p: Player, units: Unit[]): Unit[] {
   const keep = pieces(g, p);
-  return [...units].sort((a, b) => Number(keep.has(a)) - Number(keep.has(b)) || unitScore(p, a, g) - unitScore(p, b, g));
+  return units.map(u => ({ u, kept: Number(keep.has(u)), v: unitScore(p, u, g) })).sort((a, b) => a.kept - b.kept || a.v - b.v).map(x => x.u);
 }
 /** Below this much life, the fight at hand comes before the build. */
 const DESPERATE = 8;
@@ -396,16 +396,13 @@ function recycleKomala(g: Game, p: Player): boolean {
 /** Elesa's counter is one sale short: the next sale gives a random Electric Pokémon (and needs room in the hand for it). */
 const highwayDue = (g: Game, p: Player) => p.skill === 'Elesa' && g.highway(p) === RULES.highwaySells - 1 && p.hand.length < RULES.handSize;
 
-/** What Electric adds to a cycle card's worth: Tapu Koko's growth, Ampharos's, Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
+/** What Electric adds to a cycle card's worth: Tapu Koko's growth, Elesa's sale, the Runaways' gifts. `v` is its worth so far. */
 function electricCycleValue(g: Game, p: Player, name: string, v: number): number {
   let x = 0;
   if (name === 'Pichu' && p.hand.length < RULES.handSize - 1) x += 4;
   if (name === 'Tadbulb') x += 4;
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') x += 5 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
-  // Each card of Badge 3 or lower played gives every Electric Pokémon +4/+4 while an Ampharos is on the field.
-  const amp = p.board.filter(u => u.card === 'Ampharos').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
-  if (amp && card(name).badge <= 3) x += Math.min(14, 3 * amp * p.board.filter(u => isType(u.card, 'Electric')).length);
   // Elesa: the sale that completes the counter pays well, so even a plain cheap card is worth a sale; any other sale counts a little.
   if (p.skill === 'Elesa' && p.hand.length < RULES.handSize) {
     if (highwayDue(g, p)) x += v + x > 0 || card(name).badge <= 2 ? 5 : 0;
@@ -483,10 +480,10 @@ function streamer(g: Game, p: Player) {
 
 /** The field keeps 6 Pokémon for combat; slot 7 cycles cards out of the hand, and is filled right before combat. */
 const KEEP = RULES.boardSize - 1;
-/** The Pokémon in the cycle slot, while the field holds 7: the one played there last, else the weakest. */
+/** The Pokémon in the cycle slot, while the field holds 7: the one cycled there this turn, else the weakest. */
 function slotUnit(g: Game, p: Player): Unit | undefined {
   if (p.board.length < RULES.boardSize) return undefined;
-  const last = p.board.find(u => u.uid === p.counters.aiCycle);
+  const last = p.board.find(u => u.uid === p.counters.aiCycle && p.turn[`aiCycled${u.uid}`]);
   return last && !pieces(g, p).has(last) ? last : byLeastKept(g, p, p.board)[0];
 }
 /** The Pokémon kept for combat: the field without the cycle slot. */
@@ -495,7 +492,36 @@ function keepers(g: Game, p: Player): Unit[] {
   return p.board.filter(u => u !== s);
 }
 const worstKeeper = (g: Game, p: Player): Unit | undefined => byLeastKept(g, p, keepers(g, p))[0];
-const keepersFull = (g: Game, p: Player) => keepers(g, p).length >= KEEP;
+const keepersFull = (p: Player) => p.board.length >= KEEP; // With 7 on the field, the slot's Pokémon is the one left out.
+
+/** The builds that run on cycling now: finished, or the one the AI leans toward, with an engine card on the field. */
+function running(g: Game, p: Player): Build[] {
+  return states(g, p).filter((s, i) => (s.done || (i === 0 && s.progress >= 0.5)) && engineOn(s.build, p.board)).map(s => s.build);
+}
+/** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
+function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
+  return runs.some(b => {
+    if (!isFuel(b, name)) return false;
+    if (b.fuel!.cards?.includes(name) || !coreCards(b).has(name)) return true;
+    return buildState(b, p.board).done && !b.many?.some(n => n === name || earlier(n).includes(name));
+  });
+}
+/** What one more play of this card gives the field, in Atk and HP: which fuel comes first. A card the build cycles is never worth nothing. */
+function fuelWorth(g: Game, p: Player, name: string): number {
+  const of = (t: PType) => p.board.filter(u => isType(u.card, t)).length;
+  let v = fuels(g, p, name) ? 3 : 0;
+  for (const u of p.board) {
+    const m = u.shiny ? 2 : 1;
+    if (u.card === 'Venusaur' && isType(name, 'Grass')) v += 5 * of('Grass') * m;
+    if (u.card === 'Suicune' && isType(name, 'Water')) v += 2 * (1 + Math.floor((p.counters.used ?? 0) / 3)) * m;
+    if (u.card === 'Tapu Bulu' && isType(name, 'Grass')) v += Math.max(0, ...p.shop.map(s => (s ? card(s.card).atk + card(s.card).hp + s.atk + s.hp : 0))) / 3 * m;
+    if (u.card === 'Bellibolt') v += 3 * m;
+    // Each card of Badge 3 or lower played gives every Electric Pokémon +4/+4.
+    if (u.card === 'Ampharos' && card(name).badge <= 3) v += 8 * of('Electric') * m;
+    if (u.card === 'Salamence' && CARD_FX[name]?.debut) v += 6 * of('Dragon') * m * (1 + g.extraTimes(p, 'debut'));
+  }
+  return v;
+}
 
 /** Cards whose worth is what they do when played or sold, not their body. */
 const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
@@ -509,7 +535,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   let v = 0;
   if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 1.6 : 1);
   if (lean && top.build.id === 'bucks' && DEERLING.includes(name)) v += 6;
-  if (lean && ((top.build.id === 'suicune' && isType(name, 'Water')) || (top.build.id === 'surge' && isType(name, 'Grass')))) v += 3;
+  v += fuelWorth(g, p, name);
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
   if (name === 'Swablu') v += 3; // It sells for what it cost.
   if (name === 'Komala' && lostLast(p)) v += 5;
@@ -517,11 +543,14 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (!v) return 0;
   return v + (p.skill === 'Lusamine' ? 2 : 1);
 }
+/** The most cards in the hand while a build's fuel is still held for a triple. */
+const HOLD_COPIES = 4;
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
 function cycles(g: Game, p: Player, u: Unit): boolean {
   if (u.shiny || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
-  const build = cycleFodder(g, p, u);
-  if (!build && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
+  const fodder = cycleFodder(g, p, u), build = fodder || fuels(g, p, u.card);
+  // A copy toward a triple waits in the hand; one that a build cycles, only while the hand isn't filling up.
+  if (!fodder && (!build || p.hand.length <= HOLD_COPIES) && ownedUnits(g, p).some(x => x !== u && x.card === u.card && !x.shiny)) return false;
   const top = planOf(g, p);
   if (!build && top && coreCards(top.build).has(u.card)) return false;
   return true;
@@ -539,15 +568,16 @@ function nextCycle(g: Game, p: Player): Unit | undefined {
 }
 
 /**
- * Whether the slot may be emptied for `c`: free, or holding a card cycled this turn, or a Pokémon (placed for the
- * last fight) worth less to the fight, over the best spare left in the hand, than cycling `c` is worth.
+ * Whether the slot may be emptied for `c`. It is always open for a cycle card, whatever the stats of the Pokémon there (user,
+ * 2026-12-22); only a piece of the build stays. A dead card, worth just its ₽1 sale, still has to be worth more than what the fight loses.
  */
 function slotFree(g: Game, p: Player, c: Unit): boolean {
   const o = slotUnit(g, p);
   if (!o || p.turn[`aiCycled${o.uid}`]) return true;
+  if (cycleValue(g, p, c.card) > 0) return !pieces(g, p).has(o);
   const spare = g.readyUnits(p).filter(u => u !== c).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
   const loss = unitScore(p, o, g) - (spare ? unitScore(p, spare, g) : 0);
-  return Math.max(1, cycleValue(g, p, c.card)) > loss;
+  return 1 > loss;
 }
 
 /** Plays a hand Pokémon into the cycle slot, selling what is there first. */
@@ -786,7 +816,7 @@ function playHand(g: Game, p: Player): boolean {
     }
     const top = ready[0];
     if (top) {
-      if (!keepersFull(g, p) || g.magnetTargets(p, top.h.unit).length) {
+      if (!keepersFull(p) || g.magnetTargets(p, top.h.unit).length) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = worstKeeper(g, p);
@@ -798,7 +828,7 @@ function playHand(g: Game, p: Player): boolean {
       }
     }
     // The cycle slot: a cycle card (or a dead one) is played there; it is sold when the slot is next needed.
-    if (keepersFull(g, p)) {
+    if (keepersFull(p)) {
       const c = nextCycle(g, p);
       if (c && slotFree(g, p, c) && playInSlot(g, p, c)) { acted = true; continue; }
       // Nothing to cycle: the best spare takes the slot now, so it gets this turn's buffs too.
@@ -1211,12 +1241,18 @@ export function aiTurn(g: Game, p: Player) {
       if (Math.abs(base) > 12) return base > 0;
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
-    // Cycle cards aren't bought for the slot: that measured worse (3.59 against 3.47, ai-duel seeds 1–100).
     const pick = affordable.find(o => (huntNow && o.score < 24 && (o.kind === 'item' || boardFull) ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
       const prison = p.board.find(u => u.card === 'Tropius' && g.activateInfo(p, u)?.usable);
       if (prison && g.activate(p.id, prison.uid).ok) continue;
+    }
+    // Fuel for a running build is bought for slot 7, whatever its body. A `cycle` build buys it before items and small upgrades, an `items` build after them.
+    const runs = running(g, p);
+    if (runs.length && keepersFull(p) && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && !(pick && runs.every(b => b.style === 'items'))) {
+      const fuel = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && fuels(g, p, p.shop[o.i]!.card, runs) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+        .map(o => ({ o, v: fuelWorth(g, p, p.shop[o.i]!.card) - 2 * o.cost })).sort((a, b) => b.v - a.v)[0];
+      if (fuel && g.buy(p.id, fuel.o.i).ok) continue;
     }
     if (pick) {
       const r = pick.kind === 'unit' ? g.buy(p.id, pick.i) : g.buyItem(p.id, pick.i);
@@ -1252,7 +1288,7 @@ export function aiTurn(g: Game, p: Player) {
     const price = g.rerollPrice(p);
     const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
     if (price === 'recoil' && !burns) break;
-    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow ? 10 : maxRerolls) && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
+    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }

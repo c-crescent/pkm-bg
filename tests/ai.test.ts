@@ -1,14 +1,24 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDS, TYPE_HELPERS, buildStates, earlier } from '../src/core/ai-builds';
+import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel } from '../src/core/ai-builds';
 import { aiTurn, cardScore, nextFoe, planOf, states, unitScore } from '../src/core/ai';
-import { ITEMS, isCard } from '../src/core/data';
+import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, OLD_FIVE, newGame, put } from './helpers';
 import type { Player } from '../src/core/types';
 
 describe('AI builds (docs/ai-plan.md)', () => {
   it('names only real cards and items', () => {
-    const names = [...BUILDS.flatMap(b => [...b.core.flat(), ...b.helpers, ...(b.many ?? [])]), ...Object.values(TYPE_HELPERS).flat()];
+    const names = [...BUILDS.flatMap(b => [...b.core.flat(), ...b.helpers, ...(b.many ?? []), ...(b.engine ?? []), ...(b.fuel?.cards ?? [])]), ...Object.values(TYPE_HELPERS).flat()];
     for (const n of names) expect(isCard(n) || ITEMS.some(i => i.name === n), n).toBe(true);
+  });
+
+  it('tags how every build is played: cycling needs fuel and an engine, rerolling is the exception', () => {
+    for (const b of BUILDS) {
+      if (b.style === 'reroll') { expect([b.fuel, b.engine], b.id).toEqual([undefined, undefined]); continue; }
+      expect(b.engine!.length, b.id).toBeGreaterThan(0);
+      expect(SHOP_CARDS.some(c => isFuel(b, c.name)), b.id).toBe(true);
+      for (const n of b.engine!) expect([...b.core.flat(), ...b.helpers].includes(n), `${b.id}: ${n}`).toBe(true);
+    }
+    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['blast', 'tide', 'overflow', 'eternal', 'aftermath', 'swarm']);
   });
 
   it('counts an earlier stage toward its line, less than the card itself', () => {
@@ -209,6 +219,30 @@ describe('AI cycle slot (docs/ai-plan.md, Pass 3)', () => {
     expect(p.board.length).toBe(7);
     expect(g.handUnits(p).length).toBe(2);
     expect(p.log.some(l => l.includes('Sold'))).toBe(false);
+  });
+  it('opens the slot for a cycle card however big the Pokémon in it is, but never sells a piece of the build', () => {
+    const { g, p } = newGame(1, 'Gloria');
+    p.gold = 0; p.shop = []; p.itemShop = []; p.hand = [];
+    put(g, p, 'Venusaur');
+    for (let i = 0; i < 6; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
+    p.hand.push({ kind: 'unit', unit: g.newUnit('Capsakid') });
+    aiTurn(g, p);
+    expect(field(p)).toContain('Venusaur');
+    expect(field(p)).toContain('Capsakid');
+    expect(p.board.filter(u => u.card === 'Regigigas').map(u => u.atk).sort()).toEqual([61, 62, 63, 64, 65]); // The weakest went.
+  });
+  it('buys fuel for a running build that its stats alone would never sell, and not without the engine', () => {
+    const plays = (first: string) => {
+      const { g, p } = newGame(1, 'Gloria');
+      p.badge = 6; p.gold = 6; p.itemShop = []; p.hand = [];
+      put(g, p, first);
+      for (let i = 0; i < 6; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
+      p.shop = ['Capsakid', 'Bulbasaur'].map((n, i) => ({ card: n, atk: 0, hp: 0, frozen: false, id: 7000 + i }));
+      aiTurn(g, p);
+      return p.log.filter(l => /Played (Capsakid|Bulbasaur)/.test(l)).length;
+    };
+    expect(plays('Venusaur')).toBe(2);
+    expect(plays('Kyogre')).toBe(0);
   });
   it('uses the items a Debut gives right before combat', () => {
     const { g, p } = setup(['Snorlax']);

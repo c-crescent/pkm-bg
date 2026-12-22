@@ -4,11 +4,25 @@
  * build, but the AI values them once it leans toward it. `many` are core cards worth several copies.
  */
 import { card, isCard } from './data';
+import { CARD_FX } from './effects';
 import type { PType, Unit } from './types';
+
+/**
+ * How a build spends its turns once it runs (docs/ai-plan.md, "Cycling"; user, 2026-12-22). Cycling through slot 7 is the default:
+ * `cycle` buys, plays and sells Pokémon before anything else; `items` buys Mart items first, then cycles with what is left.
+ * `reroll` is the exception: nothing grows from plays, so it only looks for better pieces and copies.
+ */
+export type Style = 'cycle' | 'items' | 'reroll';
+/** The Pokémon a build cycles: any that match one of these. */
+export interface Fuel { cards?: string[]; types?: PType[]; debuts?: boolean; any?: boolean }
 
 export interface Build {
   id: string;
   type: PType;
+  style: Style;
+  /** Every build but a `reroll` one: what it cycles, and the cards that pay for it (one of them on the field is enough). */
+  fuel?: Fuel;
+  engine?: string[];
   core: string[][];
   helpers: string[];
   many?: string[];
@@ -29,6 +43,13 @@ const WATER_ECONOMY = ['Terapagos', 'Shellder', 'Snorlax', 'Tauros', 'Riolu', 'P
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
 export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 
+/** Pokémon that hand you Mart items when played or sold. */
+const ITEM_GIVERS = ['Shellder', 'Snorlax', 'Tauros', 'Yamper', 'Morpeko', 'Pikachu', 'Dracovish', 'Bombirdier'];
+/** Pokémon that raise what every Mart item gives, for the rest of the game. */
+const ITEM_BOOSTS = ["Farfetch'd", 'Rookidee', 'Tadbulb'];
+const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
+/** Pokémon that hand you Gems, or raise what each gives, when played. */
+const GEM_FUEL = ['Riolu', 'Timburr', 'Mankey', 'Hawlucha', 'Virizion', 'Buzzwole'];
 /** Flying's generators: each keeps giving items or ₽'s worth of them. Any two carry a Flying build, or pay for another type's. */
 const GENERATORS = ['Corviknight', 'Braviary', 'Drifblim', 'Bombirdier'];
 const PAYOFFS = ['Noibat', 'Noivern', 'Pelipper', 'Tornadus'];
@@ -37,79 +58,104 @@ export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 
 export const BUILDS: Build[] = [
   // ── Fire ──
-  { id: 'blast', type: 'Fire', core: [['Volcarona'], ['Blacephalon'], ['Darmanitan']],
+  { id: 'blast', type: 'Fire', style: 'reroll',
+    core: [['Volcarona'], ['Blacephalon'], ['Darmanitan']],
     helpers: ['Ditto', 'Houndour', 'Houndoom', 'Charmander', 'Vulpix', 'Pyroar', 'Type: Null', 'Dusk Ball', 'Torkoal',
       'Scope Lens', 'Cyclizar', 'Cloyster'] },
-  { id: 'selfburn', type: 'Fire', core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Litleo', 'Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
+  { id: 'selfburn', type: 'Fire', style: 'items', engine: ['Charizard'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'] },
+    core: [['Vulpix', 'Ninetales'], ['Charizard'], ['Litleo', 'Numel', 'Heatmor', 'Scovillain', 'Larvesta', 'Ho-Oh']],
     helpers: ['Charmeleon', 'Camerupt', 'Charmander', 'Torkoal', 'Volcanion', 'Reshiram', 'Golduck', "Farfetch'd", 'Rotom', 'Castform', 'Terapagos', 'Lava Cookie', ...CHEAP_ITEMS, ...HAND_ITEMS] },
-  { id: 'martbuff', type: 'Fire', core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
+  { id: 'martbuff', type: 'Fire', style: 'items', engine: ['Ho-Oh', 'Oricorio (Baile Style)'], fuel: { cards: [...ITEM_FUEL, 'Litleo', 'Numel'] },
+    core: [['Ho-Oh'], ['Oricorio (Baile Style)']],
     helpers: ['Larvesta', 'Pyroar', 'Oranguru', 'Honey', 'Reshiram', 'Golduck', 'Jungle Healing', 'Pokéblock', 'Nature Power', 'Zarude', 'Litleo', 'Numel', 'Heatmor', 'Scovillain',
       'Lava Cookie', 'Castform', 'Ditto', 'Terapagos', 'Poké Radar', ...CHEAP_ITEMS, ...HAND_ITEMS] },
   // ── Water ──
-  { id: 'tide', type: 'Water', core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],
+  { id: 'tide', type: 'Water', style: 'reroll',
+    core: [['Tapu Fini'], ['Kyogre'], ['Greninja']],
     helpers: ['Croconaw', 'Alomomola', 'Cloyster', 'Froakie', 'Frogadier', 'Ditto', 'Terapagos', 'Quaxwell'] },
-  { id: 'suicune', type: 'Water', core: [['Suicune']], many: ['Suicune'],
+  { id: 'suicune', type: 'Water', style: 'cycle', engine: ['Suicune'], fuel: { types: ['Water'], cards: [...ITEM_GIVERS, 'Riolu', 'Petilil'] },
+    core: [['Suicune']], many: ['Suicune'],
     helpers: ['Quaquaval', 'Froakie', 'Totodile', 'Quaxly', 'Scope Lens', 'Friend Ball', 'Poké Flute', ...WATER_ECONOMY] },
-  { id: 'wishiwashi', type: 'Water', core: [['Wishiwashi'], ['Ditto']], many: ['Wishiwashi'],
+  { id: 'wishiwashi', type: 'Water', style: 'items', engine: ['Wishiwashi'], fuel: { cards: [...ITEM_GIVERS, 'Riolu', 'Hawlucha', 'Mankey'] },
+    core: [['Wishiwashi'], ['Ditto']], many: ['Wishiwashi'],
     helpers: ['Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
   // ── Grass ──
-  { id: 'bucks', type: 'Grass', core: [DEERLING, ['Sawsbuck'], ['Petilil']], many: [...DEERLING, 'Sawsbuck'],
+  { id: 'bucks', type: 'Grass', style: 'cycle', engine: [...DEERLING, 'Sawsbuck'], fuel: { cards: [...DEERLING, 'Petilil'] },
+    core: [DEERLING, ['Sawsbuck'], ['Petilil']], many: [...DEERLING, 'Sawsbuck'],
     gate: owned => owned.filter(u => [...DEERLING, 'Sawsbuck'].includes(u.card)).length >= 3,
     helpers: ['Weather Ball', 'Poké Flute', 'Friend Ball', 'Poké Radar', 'Hawlucha', 'Charmeleon', 'Ivysaur', 'Sunflora', 'Type: Null'] },
-  { id: 'surge', type: 'Grass', core: [['Venusaur']],
+  { id: 'surge', type: 'Grass', style: 'cycle', engine: ['Venusaur'], fuel: { types: ['Grass'] },
+    core: [['Venusaur']],
     helpers: ['Celebi', 'Comfey', 'Ferrothorn', 'Sunflora', 'Weather Ball', 'Terapagos', 'Ivysaur', 'Bulbasaur', 'Ogerpon', 'Capsakid', 'Maractus'] },
-  { id: 'shopbuff', type: 'Grass', core: [['Tapu Bulu'], ['Lilligant']],
+  { id: 'shopbuff', type: 'Grass', style: 'cycle', engine: ['Tapu Bulu', 'Lilligant'], fuel: { types: ['Grass'], cards: ITEM_GIVERS },
+    core: [['Tapu Bulu'], ['Lilligant']],
     helpers: ['Ferroseed', 'Dhelmise', 'Capsakid', 'Indeedee', 'Miracle Seed', 'Honey', 'Oricorio (Baile Style)', 'Oranguru', 'Jungle Healing', 'Zarude', 'Pokéblock',
       'Nature Power', 'Big Root', 'Scovillain', 'Poké Flute', 'Petilil', 'Poké Radar', ...CHEAP_ITEMS] },
   // ── Fighting ── (each Toxicroak combo counts on its own)
-  { id: 'gems-okidogi', type: 'Fighting', core: [['Toxicroak'], ['Okidogi']],
+  { id: 'gems-okidogi', type: 'Fighting', style: 'cycle', engine: ['Toxicroak', 'Okidogi'], fuel: { cards: GEM_FUEL },
+    core: [['Toxicroak'], ['Okidogi']],
     helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Mienshao', 'Ditto', 'Kyogre', 'Lucario', 'Miltank', 'Annihilape'] },
-  { id: 'gems-annihilape', type: 'Fighting', core: [['Toxicroak'], ['Annihilape']],
+  { id: 'gems-annihilape', type: 'Fighting', style: 'cycle', engine: ['Toxicroak', 'Annihilape'], fuel: { cards: GEM_FUEL },
+    core: [['Toxicroak'], ['Annihilape']],
     helpers: ['Machamp', 'Machop', 'Machoke', 'Gurdurr', 'Conkeldurr', 'Primeape', 'Marshadow', 'Tapu Fini', 'Yveltal', 'Quaxwell', 'Mienshao', 'Kyogre',
       'Lucario', 'Miltank', 'Okidogi'] },
-  { id: 'lucario', type: 'Fighting', core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
+  { id: 'lucario', type: 'Fighting', style: 'cycle', engine: ['Lucario'], fuel: { cards: [...GEM_FUEL, 'Throh'] },
+    core: [['Lucario'], ['Oranguru']], many: ['Lucario'],
     helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Miltank', 'Gurdurr', 'Virizion', 'Expert Belt', 'Terapagos', 'Timburr', 'Feraligatr', 'Throh'] },
   // ── Dark ──
-  { id: 'overflow', type: 'Dark', core: [['Spectrier'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
+  { id: 'overflow', type: 'Dark', style: 'reroll',
+    core: [['Spectrier'], ['Ditto'], ['Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao']],
     helpers: ['Doublade', 'Haunter', 'Hoopa', 'Honedge', 'Houndour', 'Houndoom', 'Houndstone', 'Aegislash', 'Mienshao'] },
-  { id: 'attack', type: 'Dark', core: [['Absol'], ['Honchkrow']],
+  { id: 'attack', type: 'Dark', style: 'cycle', engine: ['Absol', 'Honchkrow'], fuel: { cards: ['Murkrow'] },
+    core: [['Absol'], ['Honchkrow']],
     helpers: ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Yveltal', 'Honedge', 'Haunter', 'Gengar', 'Rotom', 'X Attack', 'Dire Hit', 'Thick Club', 'Ditto',
       'Spiritomb', 'Spinda'] },
-  { id: 'eternal', type: 'Dark', core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
+  { id: 'eternal', type: 'Dark', style: 'reroll',
+    core: [['Alolan Rattata'], ['Hoopa'], ['Aegislash']], many: ['Alolan Rattata'],
     helpers: ['Ditto', 'Haunter', 'Doublade', 'Spectrier'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
-  { id: 'feathers', type: 'Flying', core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
+  { id: 'feathers', type: 'Flying', style: 'items', engine: ['Tornadus', 'Pelipper', 'Braviary', 'Drifblim'], fuel: { any: true },
+    core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3,
     helpers: ['Terapagos', 'Altaria', 'Flamigo', 'Squawkabilly', 'Rufflet', 'Cramorant', 'Corvisquire', 'Rookidee', 'Swablu', 'Clever Feather', 'Health Feather', 'Muscle Feather',
       'Swift Feather', 'Pretty Feather', 'Scope Lens', 'Mystery Gift', 'Dusk Ball', 'Premier Ball', ...CHEAP_ITEMS] },
   // ── Electric ── (docs/ai-plan.md, Electric; the user's three)
   // Hand buffing and summoning: Luxio or Pincurchin summon from the hand, Xurkitree or Luxray read it, Raikou, Flaaffy or Tapu Koko grow it. Shinx is both.
-  { id: 'handbuff', type: 'Electric', core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Tapu Koko']], many: ['Luxio', 'Pincurchin'], commit: 2,
+  { id: 'handbuff', type: 'Electric', style: 'cycle', engine: ['Luxio', 'Pincurchin', 'Xurkitree', 'Luxray'], fuel: { cards: ['Raikou', 'Boltund', 'Pichu', 'Tadbulb', 'Pikachu', 'Yamper', 'Morpeko'] },
+    core: [['Luxio', 'Pincurchin'], ['Xurkitree', 'Luxray'], ['Raikou', 'Flaaffy', 'Tapu Koko']], many: ['Luxio', 'Pincurchin'], commit: 2,
     helpers: ['Shinx', 'Tapu Koko', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Terapagos', ...CHEAP_ITEMS] },
   // End-of-turn Debuts: Electivire repeats the Debut on each side, Raichu is the best of them (keywords from Elekid and Electabuzz make it bigger).
-  { id: 'debuts', type: 'Electric', core: [['Electivire'], ['Raichu'], ['Audino', 'Boltund', 'Raikou', 'Mareep']], commit: 2,
+  { id: 'debuts', type: 'Electric', style: 'cycle', engine: ['Electivire', 'Raichu'], fuel: { cards: ['Raichu', 'Boltund', 'Raikou', 'Mareep', 'Elekid', 'Pikachu', 'Yamper', 'Morpeko', 'Pichu', 'Tadbulb'] },
+    core: [['Electivire'], ['Raichu'], ['Audino', 'Boltund', 'Raikou', 'Mareep']], commit: 2,
     helpers: ['Elekid', 'Electabuzz', 'Audino', 'Terapagos', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
   // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
-  { id: 'apm', type: 'Electric', core: [['Bellibolt'], ['Ampharos']],
+  { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Bellibolt', 'Ampharos'], fuel: { any: true },
+    core: [['Bellibolt'], ['Ampharos']],
     helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
   // ── Dragon ── (docs/ai-plan.md, Dragon)
   // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
-  { id: 'salamence', type: 'Dragon', core: [['Salamence'], ['Terapagos', 'Tatsugiri', 'Zygarde']], commit: 1,
+  { id: 'salamence', type: 'Dragon', style: 'cycle', engine: ['Salamence'], fuel: { debuts: true },
+    core: [['Salamence'], ['Terapagos', 'Tatsugiri', 'Zygarde']], commit: 1,
     helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Terapagos', 'Dracovish', 'Drampa', 'Dragon Fang'] },
   // Prankster: Dragonite grows with every item used; Dragonair beside the Dragons keeps what they gain in combat.
-  { id: 'dragonite', type: 'Dragon', core: [['Dragonite'], ['Dragonair', 'Tyrantrum']], commit: 1,
+  { id: 'dragonite', type: 'Dragon', style: 'items', engine: ['Dragonite'], fuel: { cards: ITEM_FUEL },
+    core: [['Dragonite'], ['Dragonair', 'Tyrantrum']], commit: 1,
     helpers: ['Dragonair', 'Tyrunt', 'Tyrantrum', 'Shelgon', 'Deino', 'Dracozolt', 'Hydreigon', 'Dragon Fang', 'Drampa', ...CHEAP_ITEMS] },
   // Charge: Garchomp uses Dragon Fang on each Charge, Tyrantrum triggers it again, Dragonair or Tyrunt keep the gains.
-  { id: 'garchomp', type: 'Dragon', core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1,
+  { id: 'garchomp', type: 'Dragon', style: 'cycle', engine: ['Garchomp'], fuel: { cards: ITEM_BOOSTS },
+    core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1,
     helpers: ['Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
   // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
-  { id: 'aftermath', type: 'Bug', core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
+  { id: 'aftermath', type: 'Bug', style: 'reroll',
+    core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
     helpers: ['Ninjask', 'Accelgor', 'Ditto', 'Beedrill', 'Kakuna', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Wimpod', 'Sizzlipede', 'Pheromosa', 'Charjabug'] },
   // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff, Rabsca's Rellor counts them.
-  { id: 'slitherwing', type: 'Bug', core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
+  { id: 'slitherwing', type: 'Bug', style: 'items', engine: ['Slither Wing'], fuel: { cards: ITEM_FUEL },
+    core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
     helpers: ['Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
   // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
-  { id: 'swarm', type: 'Bug', core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], lead: true,
+  { id: 'swarm', type: 'Bug', style: 'reroll',
+    core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], lead: true,
     helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Kricketune', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
 ];
 
@@ -225,6 +271,15 @@ export function canFinish(b: Build, owned: Unit[], left: (name: string) => numbe
   };
   return openSlots(toCommit(b), owned).every(s => s.some(get));
 }
+
+/** Whether this build cycles this Pokémon. */
+export function isFuel(b: Build, name: string): boolean {
+  const f = b.fuel;
+  if (!f || !isCard(name)) return false;
+  return !!f.any || !!f.cards?.includes(name) || !!f.types?.some(t => card(name).types.includes(t)) || (!!f.debuts && !!CARD_FX[name]?.debut);
+}
+/** Whether cycling pays for this build now: one of its engine cards is on the field. */
+export const engineOn = (b: Build, field: Unit[]): boolean => !!b.engine?.some(n => field.some(u => u.card === n));
 
 const coreOf = new Map<string, Set<string>>();
 /** Every card that fills a core slot of this build, earlier stages included. */

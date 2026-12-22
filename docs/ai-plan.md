@@ -348,7 +348,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 5. **The 6 are kept for combat.** Playing from the hand compares against the 6 field Pokémon only. A Pokémon that beats the weakest of the 6 replaces it (the swap rules from Pass 2, trial fights included); the Pokémon in the cycle slot is never counted as one of the 6.
 6. **Buying counts slot 7 as an ordinary slot:** a Pokémon that beats the weakest of all 7 is worth buying, and goes into the slot. Comparing buys against the 6 only meant the slot often had nothing to fill it (seeds 101–200: 3.65 against 3.54).
 7. **When nothing needs cycling, the best spare takes the slot at once,** not at the end of the turn, so it gets the turn's buffs too (3.59 → 3.54 on seeds 101–200).
-8. **A Pokémon placed for the last fight is sold for a cycle card only when that's worth more** than what the fight loses (its score over the best spare left in the hand). A card cycled this turn is always free to go.
+8. **The weakest slot is always open for a cycle card, whatever the stats of the Pokémon in it** (user, 2026-12-22). Only a piece of the build stays. Until then a Pokémon placed for the last fight had to be worth less than the cycle card, so big fields stopped cycling. A dead card, worth just its ₽1 sale, is still weighed that way.
 
 ### What goes through it
 
@@ -363,12 +363,12 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 ### In the code (`src/core/ai.ts`)
 
 - `keepers` and `keepersFull`: the field without the cycle slot, full at 6. `playHand` compares swaps against them.
-- `slotUnit`: the Pokémon in the slot, tracked as `counters.aiCycle` (the one played there last), else the weakest of the 7.
-- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Terapagos), Maractus on Grass, Deerling for Bucks, Water for Suicune and Grass for Surge, Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
+- `slotUnit`: the Pokémon cycled there this turn (`counters.aiCycle`), else the weakest of the 7.
+- `cycleValue`: a Debut, Choose One or Runaway's text value (×1.6 for a Debut with Terapagos), Maractus on Grass, Deerling for Bucks, what the build's fuel gives (`fuelWorth`, see Pass 5), Grass for Erika, Komala after a loss, plus the sale (₽2 for Lusamine).
 - `playHand` cycles after the ordinary plays: the best cycle card, else a dead card past the 2 best spares (`SPARE_HAND`).
 - `recycleKomala` (user, 2026-12-21): after a lost combat, every Komala is sold for ₽5 (₽10 Shiny), one in the hand is played and sold (through the slot on a full field), and one in the Mart is bought when it costs less than it sells for. It runs before each buy in `aiTurn`. Not measured with `ai-duel` yet.
 - `fillSlot` at the end of the turn, then the hand is played once more for what a Debut gave.
-- **Not built:** buying cycle cards from the Mart for the slot. It measured worse (seeds 1–100: 3.59 against 3.47 without it).
+- Buying cycle cards for the slot was left out here: buying every effect card, on any field, measured worse (seeds 1–100: 3.59 against 3.47). Since Pass 5 the bots buy the fuel of a build that is running, and only that.
 - Counters (step 4b) are part of `unitScore`, so a Zangoose against big Pokémon is the spare that fills the slot.
 
 ### Measured (`ai-duel`, 200 games a run)
@@ -443,9 +443,60 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 **Swarm by turn 8, without Wimpod and Rabsca as summoners** (user, 2026-12-22): against the bot before it, 4.52 against 4.48 (seeds 1–100, within noise). 23 players finished `swarm` (3.87 average place) and 8 were leaning; in the step 4 run it was 15 (4.33) and 9. The curve reaches Badge 5, Golisopod's badge, only on turn 8.
 
-**Badge 2 on turn 2** (user, 2026-12-22): a fixed opening (`openingLevel`), before any skill or buy. The trial turns compare only that turn's fight, so they put it off: 61.9% of players had Badge 2 by the end of turn 2 (300 games), 93.2% now. The rest are Taunie, who skips the turn, and Cynthia, who keeps Amulet Coin first on turns 1–3 (user, confirmed 2026-12-22). Dawn levels with an empty field, since Badge 2 brings her first Pokémon. Its effect on placement isn't measured: the match was stopped.
+**Badge 2 on turn 2** (user, 2026-12-22): a fixed opening (`openingLevel`), before any skill or buy. The trial turns compare only that turn's fight, so they put it off: 61.9% of players had Badge 2 by the end of turn 2 (300 games), 93.2% now. The rest are Taunie, who skips the turn, and Cynthia, who keeps Amulet Coin first on turns 1–3 (user, confirmed 2026-12-22). Dawn levels with an empty field, since Badge 2 brings her first Pokémon. Its effect on placement is within noise (Pass 5).
 
 **`selfburn` without Charmeleon in its core** (user, 2026-12-22): it was one line with Charizard, and is a helper now. Seeds 1–100: finished by 48 players (2.40 average place) against 34 (2.29), 63 still leaning (62 before), the average place level (3.54 against 3.52). Charizard is still the slot most often open (57).
+
+## Pass 5: cycling is the default (built 2026-12-22)
+
+**The rule** (user, 2026-12-22): the weakest slot is always open for cycling and isn't judged on stats, above all for a build that needs it. Few builds are fine with only rerolling. **This is how the bots play, not something `ai-duel` decides:** measurements are taken on bots that cycle, and a build that rarely plays its fuel is a fault to fix.
+
+**What was wrong** (200 games, seeds 1–100, both bots of that day, turns that opened with the card on the field, about ₽13 each):
+
+| On the field | Fuel | Played a turn | Turns with none | Seen in the Mart a turn |
+|---|---|---|---|---|
+| Suicune | Water | 0.5 | 74% | 3.3 |
+| Venusaur | Grass | 1.3 | 41% | 2.5 |
+| Salamence | Debuts | 0.3 | 78% | 2.4 |
+| Ampharos | Badge 3 or lower Pokémon | 0.6 | 63% | 9.7 |
+
+On a full field a Pokémon was bought only when it beat the weakest one there, so fuel was passed over and the ₽ went to items.
+
+**Every build is tagged** in `src/core/ai-builds.ts` (`style`, `engine`, `fuel`). First pass, for the user to review:
+
+| Tag | Build | Runs while one of these is on the field | Cycles |
+|---|---|---|---|
+| cycle | `suicune` | Suicune | Water; item givers, Riolu, Petilil |
+| cycle | `bucks` | Deerling, Sawsbuck | Deerling, Petilil |
+| cycle | `surge` | Venusaur | Grass |
+| cycle | `shopbuff` | Tapu Bulu, Lilligant | Grass; item givers |
+| cycle | `gems-okidogi`, `gems-annihilape` | Toxicroak, Okidogi or Annihilape | Gem cards |
+| cycle | `lucario` | Lucario | Gem cards, Throh |
+| cycle | `attack` | Absol, Honchkrow | Murkrow |
+| cycle | `handbuff` | Luxio, Pincurchin, Xurkitree, Luxray | Raikou, Boltund, Pichu, Tadbulb, Pikachu, Yamper, Morpeko |
+| cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
+| cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
+| cycle | `salamence` | Salamence | any Debut |
+| cycle | `garchomp` | Garchomp | item boosts (they make its Dragon Fangs bigger) |
+| items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel |
+| items | `martbuff` | Ho-Oh, Oricorio | item givers and boosts, Litleo, Numel |
+| items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey |
+| items | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
+| items | `dragonite` | Dragonite | item givers and boosts |
+| items | `slitherwing` | Slither Wing | item givers and boosts |
+| reroll | `blast`, `tide`, `overflow`, `eternal`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
+
+- **Item givers:** Shellder, Snorlax, Tauros, Yamper, Morpeko, Pikachu, Dracovish, Bombirdier. **Item boosts:** Farfetch'd, Rookidee, Tadbulb. **Gem cards:** Riolu, Timburr, Mankey, Hawlucha, Virizion, Buzzwole.
+- **`cycle`** builds buy fuel before items and small upgrades; **`items`** builds buy Mart items first, then cycle with the ₽ left. A missing core piece or a triple still comes before both.
+- A build runs when it is finished (or the bot leans on it, half way or more) with an engine card on the field. Before that, fuel isn't bought: it would feed nothing.
+- **Rerolls:** up to 10 a turn, instead of 4, for a running or finished build.
+- **Not cycled:** core cards the build still wants, and a copy toward a triple while the hand holds 4 cards or fewer.
+
+**Measuring it.** `ai-duel` prints, by build and tag, the fuel played and seen a turn, the turns with none, items, rerolls and how much the field grows, for both bots. `balance.ts` stops when a build's script cycles none of its fuel. Compare new changes against a bot from this pass on, so both sides cycle.
+
+**Checked** (24 games, seeds 5001–5012, too few to say anything about placement): `salamence` plays 2.1 Debuts a turn (0.5 before), `surge` 3.4 Grass (0.6). Still thin, because little of their fuel turns up: `attack` (none on 77% of turns), `garchomp` (64%), `handbuff` (41%).
+
+**The Badge 2 opening, measured** (the bot of `6c7762e` against `7f4d5d6`, 200 games, seeds 1–100, before this pass): 4.55 against 4.45, 94 wins against 106. Within noise.
 
 ## Open
 

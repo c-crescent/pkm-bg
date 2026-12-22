@@ -11,12 +11,12 @@
  * 4. Builds over six turns: scripted turns in the real engine that measure how fast each build grows.
  *
  * Sections 3 and 4 follow `BUILDS` (src/core/ai-builds.ts). A build without a script in `PLANS` below, a core slot its
- * script doesn't fill, or a step the engine refuses stops the run, so the scripts can't go stale unnoticed.
+ * script doesn't fill, a script that cycles none of its build's fuel, or a step the engine refuses stops the run, so the scripts can't go stale unnoticed.
  */
 import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUILDS, type Build } from '../src/core/ai-builds';
+import { BUILDS, isFuel, type Build } from '../src/core/ai-builds';
 import { Combat, type CombatSide } from '../src/core/combat';
 import { CARDS, LOBBY_POOL, LOBBY_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item } from '../src/core/data';
 import { CARD_FX, type CardFx, type GameEvent } from '../src/core/effects';
@@ -236,10 +236,10 @@ const PLANS: Record<string, Plan> = {
   debuts: { field: ['Raichu', 'Electivire', 'Mareep', 'Electabuzz', 'Pikachu'], cycle: ['Boltund', 'Elekid'], items: ['Potion'], on: 'Electivire' },
   apm: { field: ['Bellibolt', 'Ampharos', 'Electabuzz', 'Flaaffy', 'Pikachu'], cycle: ['Pichu', 'Tadbulb', 'Elekid', 'Yamper'], items: ['Potion', 'Pearl'], on: 'Ampharos' },
   aftermath: { field: ['Vikavolt', 'Ninjask', 'Accelgor', 'Beedrill', 'Rabsca', 'Ditto'], cycle: ['Kricketune', 'Kakuna'], items: ['Potion'], on: 'Vikavolt' },
-  slitherwing: { field: ['Slither Wing', 'Rabsca', 'Golisopod', 'Heracross', 'Pheromosa'], cycle: ['Kricketune', 'Shelmet'], items: ['Potion', 'Potion', 'Pearl'], on: 'Slither Wing' },
+  slitherwing: { field: ['Slither Wing', 'Rabsca', 'Golisopod', 'Heracross', 'Pheromosa'], cycle: ['Snorlax', 'Shelmet'], items: ['Potion', 'Potion', 'Pearl'], on: 'Slither Wing' },
   salamence: { field: ['Salamence', 'Terapagos', 'Zygarde', 'Hydreigon', 'Dragonair'], cycle: ['Tatsugiri', 'Deino'], items: ['Dragon Fang'], on: 'Salamence' },
-  dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Deino'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },
-  garchomp: { field: ['Garchomp', 'Dragonair', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Drampa'], cycle: ['Tatsugiri'], items: ['Dragon Fang'], on: 'Garchomp' },
+  dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Snorlax'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },
+  garchomp: { field: ['Garchomp', 'Dragonair', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Drampa'], cycle: ["Farfetch'd"], items: ['Dragon Fang'], on: 'Garchomp' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Kricketune', 'Nincada'], items: ['Potion'], on: 'Golisopod' },
 };
 
@@ -251,6 +251,7 @@ function coreOf(b: Build): string[] {
   for (const n of all) card(n); // Throws for a card that is gone.
   for (const n of plan.items) item(n);
   if (plan.field.length >= RULES.boardSize || !plan.field.includes(plan.on)) throw new Error(`Balance: "${b.id}" needs a free place to play cards, and its target on the field`);
+  if (b.style !== 'reroll' && !plan.cycle.some(n => isFuel(b, n))) throw new Error(`Balance: the script for "${b.id}" cycles nothing the build is tagged to cycle`);
   for (const slot of b.core) {
     const n = all.find(x => slot.includes(x) && !used.includes(x)); // The field's cards before the ones only played.
     if (!n) throw new Error(`Balance: the script for "${b.id}" fills no core slot of ${slot.join(' / ')}`);

@@ -23,16 +23,17 @@
 - **Where it stands:** steps 2–3 raised full builds of 2+ slots on the field from 26.5% / 22.6% to 45.5% / 40.6% (seeds 1–100 / 101–200), with placement level. Step 4 then placed better against the step 3 bot (4.33 and 4.36, where 4.5 is even), but finished no more builds: 32.1% against 31.3%, then 28.3% against 31.9%. These last shares come from lobbies of 8 strong bots, so they don't compare with the first ones.
 - **The user's rules for build choice:** no build is weak; a poor place means its key pieces came late. Don't force a build that is hard to finish. If someone else is buying its pieces, go for another. `swarm` is Golisopod first, and early, then one summoner. `selfburn` doesn't need Charmeleon.
 - **Next, to choose from:**
+  0. **Cycling is the bots' default since Pass 5** (user, 2026-12-22): built, every build tagged `cycle`, `items` or `reroll`. The tags are a first pass: the user still has to review them (table in docs/ai-plan.md, Pass 5).
   1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
   2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
   4. Step 5: trial fights a few turns ahead. The slowest, so last.
-- **Not run:** a direct match for the Badge 2 opening on turn 2 (`7f4d5d6` is the commit to beat), and `npm run balance -- --games 0` since the `swarm` and `selfburn` cores changed.
+- **Not run:** `npm run balance -- --games 0` at full size since the `swarm` and `selfburn` cores changed. The Badge 2 opening was measured: within noise (Pass 5).
 
-**Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`; one run at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 5 minutes for 200 games). From the repo, with `REF` the commit to beat:
+**Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`; one run at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 10 minutes for 200 games), one that already cycles (Pass 5 or later): cycling is how the bots play, not something to measure away. From the repo, with `REF` the commit to beat:
 
 ```bash
-REF=f5d9eb8; H=$(mktemp -d); cp -r src scripts package.json tsconfig.json $H/
+REF=HEAD; H=$(mktemp -d); cp -r src scripts package.json tsconfig.json $H/
 git show $REF:src/core/ai.ts | sed "s#'./ai-builds'#'./ai-builds-prev'#" > $H/src/core/ai-baseline.ts
 git show $REF:src/core/ai-builds.ts > $H/src/core/ai-builds-prev.ts
 npx esbuild $H/scripts/ai-duel.ts --bundle --platform=node --format=esm --outfile=$H/h2h.mjs --log-level=warning && node $H/h2h.mjs 100 1 --builds

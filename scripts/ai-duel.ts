@@ -4,12 +4,14 @@
  * Each seed is played twice: once with the new AI in seats 0–3 and the baseline in seats 4–7, then swapped.
  * Trainers are picked before any turn, so both games of a pair give every trainer the same seat, once with each AI.
  * Also prints how often each side finishes a build (every core slot filled, field and hand), whatever the AI itself plans.
+ * And how each build is played once it runs, by its tag (`style` in ai-builds.ts): cycling is the bots' default (user, 2026-12-22),
+ * so a `cycle` build that rarely plays its fuel is a fault in the bot, whatever its placement says.
  * Prints the average placement (1 is best, 4.5 is even) for each side overall and for each trainer.
  */
 import { Game } from '../src/core/game';
 import { aiPickTrainer, aiTurn, planOf } from '../src/core/ai';
 import { aiTurn as baseTurn } from '../src/core/ai-baseline';
-import { BUILDS, openSlots, toCommit } from '../src/core/ai-builds';
+import { BUILDS, engineOn, isFuel, openSlots, toCommit } from '../src/core/ai-builds';
 import type { Player } from '../src/core/types';
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));
@@ -53,6 +55,46 @@ function kindsOf(g: Game, p: Player): Set<Kind> {
 /** The new AI's leaning builds (half way or more) at the end of the game: the slots still open. */
 const missing = new Map<string, number>();
 
+/** One turn of one player in the real game (not in the forks of a trial turn): what it played, saw and spent. */
+interface Turn { g: Game; p: Player; ids: Set<number>; seen: string[]; played: string[]; items: number; rerolls: number; power: number; running: string[] }
+let turn: Turn | null = null;
+const power = (p: Player) => p.board.reduce((n, u) => n + u.atk + u.hp, 0);
+const look = (t: Turn) => { for (const s of t.p.shop) if (s && !t.ids.has(s.id)) { t.ids.add(s.id); t.seen.push(s.card); } };
+function watch(m: 'play' | 'reroll', note: (t: Turn, args: number[]) => () => void) {
+  const proto = Game.prototype as unknown as Record<string, (...a: number[]) => { ok: boolean }>, real = proto[m];
+  proto[m] = function (this: Game, ...a: number[]) {
+    if (!turn || turn.g !== this || turn.p.id !== a[0]) return real.apply(this, a);
+    const t = turn, done = note(t, a);
+    look(t);
+    const r = real.apply(this, a);
+    if (r.ok) done();
+    look(t);
+    return r;
+  };
+}
+watch('play', (t, a) => { const h = t.p.hand[a[1]]; return () => { if (h?.kind === 'unit') t.played.push(h.unit.card); else if (h?.kind === 'item') t.items++; }; });
+watch('reroll', t => () => { t.rerolls++; });
+/** By build: its turns with an engine card on the field and enough of the core to commit, as the turn opened. */
+interface Ran { turns: number; fuel: number; seen: number; none: number; items: number; rerolls: number; grown: number }
+const ran = { new: new Map<string, Ran>(), base: new Map<string, Ran>() };
+function open(g: Game, p: Player) {
+  turn = { g, p, ids: new Set(), seen: [], played: [], items: 0, rerolls: 0, power: power(p),
+    running: BUILDS.filter(b => (b.style === 'reroll' || engineOn(b, p.board)) && (!b.gate || b.gate(p.board)) && !openSlots(toCommit(b), p.board).length).map(b => b.id) };
+  look(turn);
+}
+function close(side: 'new' | 'base') {
+  const t = turn!;
+  turn = null;
+  if (!t.p.alive) return;
+  for (const id of t.running) {
+    const b = BUILDS.find(x => x.id === id)!, r = ran[side].get(id) ?? { turns: 0, fuel: 0, seen: 0, none: 0, items: 0, rerolls: 0, grown: 0 };
+    const fuel = t.played.filter(n => isFuel(b, n)).length;
+    r.turns++; r.fuel += fuel; r.seen += t.seen.filter(n => isFuel(b, n)).length; r.none += fuel ? 0 : 1;
+    r.items += t.items; r.rerolls += t.rerolls; r.grown += power(t.p) - t.power;
+    ran[side].set(id, r);
+  }
+}
+
 for (let i = 0; i < pairs; i++) {
   for (const newFirst of [true, false]) {
     const g = new Game({ seed: seed0 + i, humans: 0 });
@@ -62,9 +104,12 @@ for (let i = 0; i < pairs; i++) {
     const note = (p: Player) => { for (const k of kindsOf(g, p)) if (!first.get(p)!.has(k)) first.get(p)!.set(k, g.turn); };
     for (let t = 0; t < 60 && g.phase === 'recruit'; t++) {
       g.endTurn((g2, p) => {
-        if (!isNew(p)) { baseTurn(g2, p); if (g2 === g) note(p); return; }
-        aiTurn(g2, p);
-        if (g2 !== g || !p.alive) return; // Trial turns run in forks.
+        const real = g2 === g && p.alive; // Trial turns run in forks.
+        if (real) open(g, p);
+        (isNew(p) ? aiTurn : baseTurn)(g2, p);
+        if (real) close(isNew(p) ? 'new' : 'base');
+        if (!isNew(p)) { if (g2 === g) note(p); return; }
+        if (!real || !p.alive) return;
         note(p);
         hand.n++; hand.size += p.hand.length;
         if (g2.turn >= 11 && g2.turn <= 14) { late.n++; late.gold += p.gold; }
@@ -109,6 +154,17 @@ console.log('Builds finished             new: at the end   ever   first turn    
 for (const kind of KINDS) {
   const cell = (k: 'new' | 'base') => { const x = finished[k][kind]; return `${share(x.end, side[k])}  ${share(x.ever, side[k])}   ${f(x.turn / x.ever).padStart(6)}`; };
   console.log(`${LABEL[kind].padEnd(33)} ${cell('new')}                  ${cell('base')}`);
+}
+console.log();
+console.log('Running builds, a turn     tag      turns   fuel played   none played   fuel seen   items used   rerolls   field grows');
+for (const side of ['new', 'base'] as const) {
+  console.log(side === 'new' ? 'new' : 'baseline');
+  for (const b of BUILDS) {
+    const r = ran[side].get(b.id);
+    if (!r) continue;
+    const per = (x: number) => (x / r.turns).toFixed(1), fueled = b.style !== 'reroll';
+    console.log(`  ${b.id.padEnd(24)} ${b.style.padEnd(7)} ${String(r.turns).padStart(5)}   ${(fueled ? per(r.fuel) : '–').padStart(11)}   ${(fueled ? `${(100 * r.none / r.turns).toFixed(0)}%` : '–').padStart(11)}   ${(fueled ? per(r.seen) : '–').padStart(9)}   ${per(r.items).padStart(10)}   ${per(r.rerolls).padStart(7)}   ${per(r.grown).padStart(11)}`);
+  }
 }
 console.log();
 console.log('Trainer        games   new   base   diff (negative = new AI places better)');
