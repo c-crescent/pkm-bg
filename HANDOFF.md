@@ -31,7 +31,7 @@
   4. Step 5: trial fights a few turns ahead. The slowest, so last.
 - **Not run:** `npm run balance -- --games 0` at full size since the `swarm` and `selfburn` cores changed. The Badge 2 opening was measured: within noise (Pass 5).
 
-**Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`; one run at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 10 minutes for 200 games), one that already cycles (Pass 5 or later): cycling is how the bots play, not something to measure away. From the repo, with `REF` the commit to beat:
+**Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`. Runs of about 200 games may go in parallel, and so may anything in a cloud session (user, 2026-12-22): split the seeds over the cores, one process each, leaving one core free (4 cores: 3 × `33`, from seeds 1, 34 and 67), and pool the results weighted by games. Longer runs on the user's own computer go one at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 10 minutes for 200 games), one that already cycles (Pass 5 or later): cycling is how the bots play, not something to measure away. From the repo, with `REF` the commit to beat:
 
 ```bash
 REF=HEAD; H=$(mktemp -d); cp -r src scripts package.json tsconfig.json $H/
