@@ -231,6 +231,28 @@ describe('AI cycle slot (docs/ai-plan.md, Pass 3)', () => {
     expect(field(p)).toContain('Capsakid');
     expect(p.board.filter(u => u.card === 'Regigigas').map(u => u.atk).sort()).toEqual([61, 62, 63, 64, 65]); // The weakest went.
   });
+  /** Venusaur's build with small helpers, and big Pokémon outside it. */
+  const built = (helpers: string[], big: number) => {
+    const { g, p } = newGame(1, 'Gloria');
+    p.badge = 6; p.gold = 0; p.shop = []; p.itemShop = []; p.hand = [];
+    put(g, p, 'Venusaur');
+    for (const n of helpers) put(g, p, n);
+    for (let i = 0; i < big; i++) { const u = put(g, p, 'Regigigas'); u.shiny = true; u.atk = u.hp = 60 + i; }
+    return { g, p };
+  };
+  it('gives up a Pokémon outside the build before a core card or a helper, however small they are', () => {
+    const { g, p } = built(['Ferrothorn', 'Ogerpon', 'Maractus', 'Ivysaur'], 2);
+    p.hand.push({ kind: 'unit', unit: g.newUnit('Capsakid') });
+    aiTurn(g, p);
+    for (const n of ['Venusaur', 'Ferrothorn', 'Ogerpon', 'Ivysaur']) expect(field(p), n).toContain(n);
+  });
+  it("doesn't put a big Pokémon from outside the build over a helper", () => {
+    const { g, p } = built(['Ferrothorn', 'Ogerpon', 'Ivysaur', 'Bulbasaur', 'Terapagos', 'Machop'], 0);
+    for (let i = 0; i < 2; i++) { const u = g.newUnit('Yveltal', { shiny: true }); u.atk = u.hp = 60; p.hand.push({ kind: 'unit', unit: u }); }
+    aiTurn(g, p);
+    for (const n of ['Venusaur', 'Ferrothorn', 'Ogerpon', 'Ivysaur', 'Bulbasaur', 'Terapagos']) expect(field(p), n).toContain(n);
+    expect(field(p).filter(n => n === 'Yveltal').length).toBe(1); // Slot 7, in Machop's place.
+  });
   it('buys fuel for a running build that its stats alone would never sell, and not without the engine', () => {
     const plays = (first: string) => {
       const { g, p } = newGame(1, 'Gloria');

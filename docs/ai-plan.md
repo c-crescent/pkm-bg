@@ -348,7 +348,7 @@ The AI is still too easy for a human. Weak spots found: it doesn't arrange its f
 5. **The 6 are kept for combat.** Playing from the hand compares against the 6 field Pokémon only. A Pokémon that beats the weakest of the 6 replaces it (the swap rules from Pass 2, trial fights included); the Pokémon in the cycle slot is never counted as one of the 6.
 6. **Buying counts slot 7 as an ordinary slot:** a Pokémon that beats the weakest of all 7 is worth buying, and goes into the slot. Comparing buys against the 6 only meant the slot often had nothing to fill it (seeds 101–200: 3.65 against 3.54).
 7. **When nothing needs cycling, the best spare takes the slot at once,** not at the end of the turn, so it gets the turn's buffs too (3.59 → 3.54 on seeds 101–200).
-8. **The weakest slot is always open for a cycle card, whatever the stats of the Pokémon in it** (user, 2026-12-22). Only a piece of the build stays. Until then a Pokémon placed for the last fight had to be worth less than the cycle card, so big fields stopped cycling. A dead card, worth just its ₽1 sale, is still weighed that way.
+8. **The weakest slot is always open for cycling** (user, 2026-12-22), for any card, whatever is in it. The weakest slot is one that holds neither a core card nor a helper; only among those do stats decide. No build needs more than 6 slots, core and helpers together, so there is always one. Until then a Pokémon placed for the last fight had to be worth less than the cycle card, so big fields stopped cycling.
 
 ### What goes through it
 
@@ -449,7 +449,7 @@ Not cycled: Shiny Pokémon, the third copy of a triple (it triples in the hand),
 
 ## Pass 5: cycling is the default (built 2026-12-22)
 
-**The rule** (user, 2026-12-22): the weakest slot is always open for cycling and isn't judged on stats, above all for a build that needs it. Few builds are fine with only rerolling. **This is how the bots play, not something `ai-duel` decides:** measurements are taken on bots that cycle, and a build that rarely plays its fuel is a fault to fix.
+**The rule** (user, 2026-12-22): the weakest slot is always open for cycling. It is a slot that holds neither a core card nor a helper, and only among those do stats decide. No build needs more than 6 slots, core and helpers together. Few builds are fine with only rerolling. **This is how the bots play, not something `ai-duel` decides:** measurements are taken on bots that cycle, and a build that rarely plays its fuel is a fault to fix.
 
 **What was wrong** (200 games, seeds 1–100, both bots of that day, turns that opened with the card on the field, about ₽13 each):
 
@@ -491,6 +491,8 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 - A build runs when it is finished (or the bot leans on it, half way or more) with an engine card on the field. Before that, fuel isn't bought: it would feed nothing.
 - **Rerolls:** up to 10 a turn, instead of 4, for a running or finished build.
 - **Not cycled:** core cards the build still wants, and a copy toward a triple while the hand holds 4 cards or fewer.
+
+**The order Pokémon are given up in** (`buildRank`): those outside the build, then its helpers, then other core cards (second copies, stages on the way), then the best card of each core slot; the weakest first within each. A card never takes the place of one that means more to the build, whatever its stats. A cycle card whose effect is over (Shellder, Comfey) counts as outside the build, though it is on the helper list, unless an Electivire or Audino can trigger its Debut again. This holds once the bot leans on a build half way or more with a fair chance to finish it; before that, stats decide as before.
 
 **Measuring it.** `ai-duel` prints, by build and tag, the fuel played and seen a turn, the turns with none, items, rerolls and how much the field grows, for both bots. `balance.ts` stops when a build's script cycles none of its fuel. Compare new changes against a bot from this pass on, so both sides cycle.
 
