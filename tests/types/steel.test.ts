@@ -333,6 +333,26 @@ describe('Steel: the bots', () => {
     expect(lead('Tinkaton', 'Registeel', 'Revavroom')).toBe('magnets');
     expect(lead('Durant', 'Durant', 'Magneton')).toBe('durant');
   });
+  describe('Metagross', () => {
+    it('count Pokémon with Stalwart of any type, merged or their own, and Steel ones', () => {
+      const done = (...field: string[]) => { const { g, p } = game(); for (const n of field) put(g, p, n); return planOf(g, p)?.build.id === 'metalcoat' && planOf(g, p)!.done; };
+      expect(done('Metagross', 'Minior', 'Dratini')).toBe(true);
+      expect(done('Metagross', 'Durant', 'Tinkatink')).toBe(true);
+      expect(done('Metagross', 'Bulbasaur', 'Machamp')).toBe(false);
+      const { g, p } = game();
+      put(g, p, 'Metagross'); put(g, p, 'Dratini'); put(g, p, 'Bulbasaur').kw.push('shield');
+      expect(planOf(g, p)).toMatchObject({ build: { id: 'metalcoat' }, done: true });
+    });
+    it('value a Pokémon with Stalwart more beside it, and more again the bigger the Metal Coats', () => {
+      const worth = (field: string[], bonus: number) => { const { g, p } = game(); for (const n of [...field, 'Klang', 'Varoom']) put(g, p, n); p.itemBonus = [bonus, 0]; return cardScore(g, p, 'Minior'); };
+      expect(worth(['Metagross'], 0)).toBeGreaterThan(worth(['Regigigas'], 0) + 10);
+      expect(worth(['Metagross'], 3)).toBeGreaterThan(worth(['Metagross'], 0));
+    });
+    it('put Beldum on a Pokémon without Stalwart, on a small field too', () => {
+      const { p } = turn(['Metagross', 'Tinkaton', 'Varoom'], ['Beldum']);
+      expect(p.board.find(u => u.card === 'Tinkaton')!.magnets?.map(m => m.card)).toEqual(['Beldum']);
+    });
+  });
   describe('Durant', () => {
     const merged = (g: ReturnType<typeof game>['g'], p: ReturnType<typeof game>['p'], onto: string, card: string) => { const u = put(g, p, onto); u.magnets = [{ card, shiny: false }]; return u; };
     it('count a Magneton merged onto a Pokémon as a core card', () => {

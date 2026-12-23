@@ -272,12 +272,26 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 
 ### Steel (2026-12-23, first pass)
 
-Three builds written with the cards (0.9), not yet reviewed with the user. `durant` has been tuned with games.
+Three builds written with the cards (0.9), not yet reviewed with the user. `durant` and `metalcoat` have been tuned with games.
 
-**Metal Coat** (`metalcoat`)
-- **Core:** Metagross (every item used on it is a Metal Coat too), then Zacian (each Stalwart lost makes your Mart items bigger). It is up and running with Metagross and 3 other Steel Pokémon, and starts on Metagross or 2 Metang.
-- **Items, TMs and Gems** go to Metagross, whatever they would be worth elsewhere: each one is a Metal Coat for the field.
-- **Helpers:** Oranguru, Beldum, Varoom (a Metal Coat), Metang, Zamazenta, Tinkatuff, Klang, Magnezone, Type: Null, Metal Coat, Dragon Fang, Dire Hit and the cheap items.
+**Metal Coat** (`metalcoat`; tuned 2026-12-23)
+- **Core:** Metagross (every item used on it is a Metal Coat too), then Zacian (each Stalwart lost makes your Mart items bigger). It is up and running with Metagross and 2 others that are Steel or have Stalwart, of any type, and starts on Metagross or 2 Metang.
+- **Stalwart** is what it pays off on: beside Metagross, a Pokémon with it is worth the Metal Coats to come (`coatValue`), and Beldum is merged onto a Pokémon without it at any field size.
+- **Items, TMs and Gems** go to Metagross, whatever they would be worth elsewhere. With 6 on the field it rerolls past Mart items and Pokémon that give it nothing to use.
+- **Cycles** what Slither Wing's build does (Pokémon that give cards to use), and what makes Mart items bigger (Farfetch'd, Rookidee, Tadbulb). Magnezone is merged for the same reason.
+- **Helpers:** Oranguru, Beldum, Varoom (a Metal Coat), Metang, Zamazenta, Klang, Magnezone, Type: Null, Shelgon, Metal Coat, Dragon Fang, Dire Hit and the cheap items.
+- **Measured**, two bots a game given cards on turn 10 (turn 9 for the Durant field), the same games with the new and the old bot (average place, less is better):
+
+| Given | Bots a side | Old | New | Difference |
+|---|---|---|---|---|
+| Metagross (games it was tuned on) | 96 | 2.95 | 2.62 | -0.32 ± 0.16 |
+| Metagross (fresh games) | 72 | 3.33 | 2.94 | -0.39 ± 0.22 |
+| A Durant field and Metagross (fresh games) | 40 | 2.58 | 2.52 | -0.05 ± 0.22 |
+| A Durant field alone (fresh games) | 40 | 3.05 | 3.10 | +0.05 ± 0.07 |
+
+- **Against Garchomp's build** (594 on paper, against 661), each given two core cards on turn 10, in 76 games: Metagross and Zacian place 2.34, Garchomp and Tyrantrum 2.36, over 152 bots each. Its field is about twice as big on turns 13 to 15, mostly in Atk, and that doesn't win more. (72 of the 152 were played before the last change, which counts Steel Pokémon without Stalwart too.)
+- **How often:** before that last change, 11 of 256 bots finished it in games with Steel, placing 2.00 on average. Few see a Metagross at all: 25 of the 256.
+- **No better:** starting on one Metang with 3 Stalwart Pokémon (+0.19 ± 0.21, and hardly more Metagross found), a rush to Badge 6 for Zacian (0.12 worse than without), a higher worth for Stalwart, and buying items for the whole field.
 
 **Magnet Pull** (`magnets`)
 - **Core:** two of Tinkaton (+5/+5 to the field on each Magnet Pull) and Registeel (pays for every merged card, each turn), then Metang or Revavroom to bring more cards. It starts on Tinkaton or Registeel.
