@@ -384,6 +384,14 @@
   "text": "Choose a Pokémon. Use 2 random Mart items, on it if they can."
  },
  {
+  "name": "Twisted Spoon",
+  "badge": 4,
+  "kind": "Type",
+  "type": "Psychic",
+  "cost": 1,
+  "text": "Give your Pokémon +1/+1. If you discard this, use it twice."
+ },
+ {
   "name": "Dire Hit",
   "badge": 4,
   "kind": "Neutral",
@@ -438,6 +446,14 @@
   "type": "Psychic",
   "cost": 2,
   "text": "Gain ₽2. If you discard this, your maximum ₽ goes up by 2."
+ },
+ {
+  "name": "Sparkling Stone",
+  "badge": 5,
+  "kind": "Type",
+  "type": "Psychic",
+  "cost": 1,
+  "text": "Give your Emissary +7/+7. If you discard this, use it twice."
  },
  {
   "name": "Lava Cookie",

@@ -32,7 +32,7 @@ Each type copies one of its tribe's Tier 7 cards. **The user chose every origina
 | Dragon | Dragons | Obsidian Ravager | Charge: deal damage equal to its Atk to the target and a Pokémon next to it. | 11/11 | Rayquaza (Legendary) |
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
 | Steel (0.9) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
-| Psychic (0.10) | Aberrations | Decided when Psychic is added | – | – | Mew |
+| Psychic (0.10) | Aberrations | Sha of Fear | Whenever you use a Mart item, give your Pokémon and Emissary +3/+3. | 10/13 | Mew |
 | Ground (0.11) | None | Decided when Ground is added | – | – | Diancie |
 
 ## Are there enough Mythicals?

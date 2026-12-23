@@ -57,7 +57,7 @@ type Detail =
   | { kind: 'trainer'; name: string; /** Whose skill it is, in this game: a count in its text then reads live. */ player?: Player }
   | { kind: 'lasting'; list: Lasting[] };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** Another player's Deity, as it stands between fights. */ deity?: DeityView & { /** What it is doing, on its own card. */ text?: string }; /** The other of two linked cards on the bench. */ linked?: HandCard; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** Another player's Deity, as it stands between fights. */ deity?: DeityView & { /** What it is doing, on its own card. */ text?: string }; /** The cards linked to one on the bench. */ linked?: { cards: HandCard[]; picks: number }; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 document.head.append(h('style', {}, backdropCss(CARDS.map(c => c.types)), statCss()));
@@ -401,6 +401,7 @@ function evoLines(name: string): string[] {
   const c = card(name);
   if (isDeity(name)) return [];
   if (alwaysShiny(name)) return ['Already Shiny: it doesn\'t evolve.'];
+  if (CARD_FX[name]?.single) return ['Can\'t be tripled.'];
   const out: string[] = [];
   for (const e of c.evolutions) if (e.method !== 'triple') out.push(`Pair + ${e.method} → ${e.to}`);
   if (!c.special) {
@@ -605,7 +606,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
-const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel', 'Bug'];
+const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel', 'Bug', 'Psychic'];
 
 function showDex(on: boolean) {
   ui.dex = on;
@@ -976,6 +977,11 @@ function noteText(d: Exclude<Detail, { kind: 'gem' | 'lasting' }>): string {
 }
 
 /** What a bench card is called. */
+const listed = (names: string[], word: 'and' | 'or') => names.join(', ').replace(/, ([^,]+)$/, ` ${word} $1`);
+/** What playing one of some linked cards does. A Shiny's four let you play two. */
+const linkedText = ({ cards, picks }: { cards: HandCard[]; picks: number }) => (cards.length === 1
+  ? `when you play this or ${handName(cards[0])}, the other is discarded.`
+  : `with ${listed(cards.map(handName), 'and')}. ${picks > 1 ? `Once you play ${picks} of them` : 'When you play one of them'}, the others are discarded.`);
 const handName = (hc: HandCard) => (hc.kind === 'unit' ? hc.unit.card : hc.kind === 'item' ? hc.item : hc.kind === 'gem' ? 'a Gem' : hc.kind === 'move' ? moveOf(hc.from).name : 'a Present');
 
 const EDGE = 6, GAP = 12;
@@ -1003,7 +1009,7 @@ function openPop(el: HTMLElement, pinned: boolean) {
   }
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
   if (info.deity) shown?.querySelector('.full-body')?.append(h('p', { class: 'deity-line' }, info.deity.text ?? [h('b', {}, `${info.deity.name}: `), `${info.deity.atk}/${info.deity.hp}`]));
-  if (info.linked) shown?.querySelector('.full-body')?.append(h('p', { class: 'linked-line' }, h('b', {}, 'Linked: '), `when you play this or ${handName(info.linked)}, the other is discarded.`));
+  if (info.linked) shown?.querySelector('.full-body')?.append(h('p', { class: 'linked-line' }, h('b', {}, 'Linked: '), linkedText(info.linked)));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
   const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
     ? h('div', { class: 'pop-actions' }, info.actions.map(a => h('button', { class: a.main ? 'main-action' : '', onclick: () => { closePop(); a.run(); } }, a.label))) : null);
@@ -3243,7 +3249,7 @@ function recruitScreen() {
         ...(step || boxed || peeks ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
       }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''} ${linked ? 'linked' : ''}`, undefined, opening);
-      if (linked) { infos.get(el)!.linked = linked; el.append(h('i', { class: 'link', 'aria-label': `Linked with ${handName(linked)}`, html: CHAIN })); }
+      if (linked) { infos.get(el)!.linked = linked; el.append(h('i', { class: 'link', 'aria-label': `Linked with ${listed(linked.cards.map(handName), 'and')}`, html: CHAIN })); }
       return el;
     })));
 

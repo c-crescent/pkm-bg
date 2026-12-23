@@ -133,9 +133,17 @@ The plan (locked 2026-12-23) was deleted on release; it is in git history at 60a
 
 ## 0.10: Psychic
 
-Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
+Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psychic-plan.md)). Psychic was cut in 0.2. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
 
-- [x] **Engine** (2026-12-23): the Deity and the discards, with placeholder names and no cards ([prototype.md](prototype.md) §2 and rules 51–59).
+- [x] **Engine** (2026-12-23): the Emissary (Battlegrounds' Deity) and the discards ([prototype.md](prototype.md) §2 and rules 51–60).
+- [x] **Cards** (2026-12-23): 21 Mart cards, Mew at Badge 7, and the Unown and Solosis tokens ([types-bg.md](types-bg.md), Psychic).
+- [x] **Items** (2026-12-23): Twisted Spoon and Sparkling Stone, next to Odd Keystone ([items.md](items.md)).
+- [x] **Type trainers** (2026-12-23): Sabrina and Olympia ([GDD.md](GDD.md) §4.1).
+- [ ] **3 neutral trainers:** the user picks them.
+- [ ] **Bot builds:** three first drafts (`solosis`, `emissary`, `unown`), not tuned with games yet ([ai-plan.md](ai-plan.md), Psychic).
+- [ ] **Runaway animations** for Abra, Girafarig and Farigiraf: the user decides ([animations-todo.md](animations-todo.md) §4).
+- [ ] **Review** by the user of the engine's readings: prototype.md rules 54 and 56–59, and types-bg.md, Psychic rules.
+- [ ] **A Normal support card** for Psychic, as the other types have: open ([psychic-plan.md](psychic-plan.md)).
 
 ## 0.11: Ground (the last type)
 

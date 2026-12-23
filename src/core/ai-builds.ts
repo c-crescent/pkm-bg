@@ -296,6 +296,22 @@ export const BUILDS: Build[] = [
     core: [['Rabsca'], REPEATERS, ['Sizzlipede']], commit: 2, lead: true, yields: ['aftermath', 'slitherwing'],
     many: ['Rabsca'], best: ['Rabsca', 'Ditto', 'Oranguru'], single: ['Ditto'],
     helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
+  // ── Psychic ── (docs/ai-plan.md, Psychic: first drafts, not tuned with games)
+  // Every Solosis discarded grows the field and the Emissary, and makes the next one bigger. Alakazam discards three cards at once, and pays for the next Duosion.
+  { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam'], fuel: { cards: ['Duosion'] },
+    core: [['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'],
+    start: owned => owned.some(u => u.card === 'Alakazam'),
+    helpers: ['Beheeyem', 'Gothita', 'Ditto', 'Terapagos', 'Kadabra', 'Kirlia', 'Gothorita', 'Reuniclus', 'Twisted Spoon', 'Odd Keystone', 'Premier Ball'] },
+  // Every discard, and every card added to the hand, goes into one Emissary. Best with Solgaleo, which shares its stats with the field.
+  { id: 'emissary', type: 'Psychic', style: 'cycle', engine: ['Mewtwo', 'Alakazam'], fuel: { cards: ['Farigiraf', 'Girafarig', 'Abra', 'Duosion'] },
+    core: [['Cosmog'], ['Alakazam'], ['Mewtwo']], commit: 2, many: ['Cosmog'], triple: ['Alakazam'],
+    start: owned => owned.some(u => u.card === 'Cosmog'),
+    helpers: ['Kadabra', 'Gothita', 'Kirlia', 'Elgyem', 'Gardevoir', 'Sigilyph', 'Veluza', 'Gothorita', 'Sparkling Stone', 'Twisted Spoon', 'Odd Keystone'] },
+  // Every body that falls leaves more behind, each with Reuniclus's Atk, and brings the Emissary closer.
+  { id: 'unown', type: 'Psychic', style: 'cycle', engine: ['Reuniclus', 'Alakazam'], fuel: { cards: ['Farigiraf', 'Abra', 'Duosion'] },
+    core: [['Malamar'], ['Reuniclus'], ['Alakazam', 'Gardevoir']], commit: 2, many: ['Malamar'], triple: ['Malamar'],
+    start: owned => owned.some(u => u.card === 'Malamar') && owned.some(u => u.card === 'Reuniclus' || u.card === 'Alakazam'),
+    helpers: ['Gardevoir', 'Kadabra', 'Gothita', 'Inkay', 'Sigilyph', 'Veluza', 'Cosmoem', 'Ditto', 'Gothorita', 'Beheeyem', 'Twisted Spoon', 'Odd Keystone'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -309,6 +325,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
   Steel: ['Klang', 'Magnemite', 'Durant', 'Beldum', 'Tinkatink', 'Klefki'],
   Dragon: ['Bagon', 'Dratini', 'Druddigon', 'Dragon Fang'],
+  Psychic: ['Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Beheeyem', 'Gothorita', 'Veluza'],
 };
 
 /** The stages before a card, nearest first (Darmanitan: Darumaka). */

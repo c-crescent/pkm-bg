@@ -86,7 +86,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Rika (Ground) is benched until Ground arrives. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
 - **Skill mix:** mostly active, then passive, and a few start-of-game (listed in §4.1, Mix). Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
@@ -109,6 +109,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 15 |
 | **Gardenia** (Grass) | Passive | *Solar Power* | Every time you buy 10 cards (Pokémon and items), get an Ogerpon. | 13 |
 | **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 10 |
+| **Olympia** (Psychic) | Active · 2g | *Twist of Fate* | Get 2 random Pokémon (at your badge or lower). When you play one, discard the other. | 8 |
 | **Maylene** (Fighting) | Active · 1g | *Bulk Up* | Get 2 Gems. Twice per turn. | 18 |
 | **Bea** (Fighting) | Active · 1g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower). | 10 |
 | **Karen** (Dark) | Active · 0g | *Revival Blessing* | Give a friendly Pokémon Sturdy until your next turn. | 14 |
@@ -149,7 +150,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Mallow** (Neutral) | Active · 0g | *Mallow's Kitchen* | Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your badge or lower). (3 left!) | 8 |
 
 **Design notes:**
-- **Mix:** 24 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow), 17 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny), 4 start-of-game (Dawn, Taunie, Sonia, Geeta).
+- **Mix:** 25 active (Mela, Nessa, Sabrina, Olympia, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow), 17 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny), 4 start-of-game (Dawn, Taunie, Sonia, Geeta).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
@@ -197,6 +198,9 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **Penny** copies Enhance-o Mechano (Enhancification): every time the Mart's Pokémon are refreshed (a reroll, the refresh at the start of your turn, Poké Flute, Squawkabilly), a random Mart Pokémon gets one of Electric's six random keywords that it doesn't have, and then again. Both can land on the same Pokémon. The keywords stay when it is bought. A frozen Mart isn't refreshed.
   - **Perrin** copies Captain Hooktusk (Trash for Treasure): ₽0, once a turn. Removing isn't selling or a knock-out, so nothing triggers. The Discover is of exactly one badge lower; a Badge 1 Pokémon gives a different Badge 1, and a Badge 7 one a Badge 6.
   - **Mallow** copies Cookie the Cook (Stir the Pot): ₽0, once a turn. The Pokémon thrown in goes back to the pool, with what was used on it. The third opens the Discover, of any type in the pot. Normal counts as a type here, unlike Battlegrounds' typeless minions, so the pot is never wasted.
+- **Psychic (user, 2026-12-23):** both need Psychic in the lobby.
+  - **Sabrina** copies Drest'agath (Incubate): ₽1, once a turn. The card is discarded first, so its slot is free for the Pokémon.
+  - **Olympia** copies Kith'ix (Dark Ritual): ₽2, once a turn. The 2 Pokémon can be of any type in the lobby. They are linked (prototype.md, rule 59): with bench room for only one, it comes alone and nothing is discarded.
 - **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**

@@ -42,14 +42,14 @@
 - **Bug (0.6):** lasting buffs for one type, wherever its Pokémon are (`typeBuff`, also for the ones summoned in a fight); buffs for what arrives in a fight (Viola, Nincada); an Aftermath given to a Pokémon for one fight (Katy). The rules are in [types-bg.md](types-bg.md), Bug.
 - **Dragon (0.7):** combat gains kept for good (`CardFx.keeps`: `self` for Tyrunt, `near` for Dragonair; `Combat.keepTimes`; Dragon Ascent's copy keeps nothing), Training to a stat (`Training.reach`, `Game.checkReach`, `Combat.reach`; Bagon), an item used by a card with the player's item stats (`Ctx.useItem`, `CombatSide.itemBonus`), a `debut` event (Salamence), `randomItem` by cost (Dipplin), `CardFx.activateNone` and `Game.upgradeSlots`. The rules are in [types-bg.md](types-bg.md), Dragon.
 - **Steel (0.9):** a card merged with Magnet Pull keeps its text on the Pokémon it joined (`magnets`), events for losing Stalwart and being attacked (Tinkatuff, Zacian, Zamazenta), a game-long count of Durant (`CardFx.summonBuff`), and Jasmine's Secrets (`src/core/secrets.ts`), which happen in combat. The rules are in [types-bg.md](types-bg.md), Steel, and the trainers' in GDD §4.1.
-- **Psychic's engine (0.10, no cards yet):** the Deity (`src/core/deity.ts`, `Player.deity`, `Combat.awaken`) and the discards. No lobby has Psychic until its cards are in, so neither shows up in a game. The names are placeholders. For a card: `c.deity(a, h)` buffs your Deity, `activateDiscard` makes an Activate ask for a card to discard (`near`: its neighbours go too, and `c.discarded()` counts them), `c.getPair` gives two linked cards, the counter `discards` is the game's count, and the event `bench` is any card reaching the bench. The rules are 51–59 below; `tests/deity.test.ts` runs them on stand-in cards.
+- **Psychic (0.10):** the Emissary, which the code calls the Deity (`src/core/deity.ts`, `Player.deity`, `Combat.awaken`), and the discards. For a card: `c.deity(a, h)` buffs your Emissary, `activateDiscard` makes an Activate ask for a card to discard (`near`: its neighbours go too, and `c.discarded()` counts them), `c.getPair` gives linked cards, `ItemFx.discarded` is what an item does when it is discarded, `CardFx.single` keeps a card from tripling (Solosis), the counter `discards` is the game's count, and the event `bench` is any card reaching the hand. The rules are 51–60 below and in [types-bg.md](types-bg.md), Psychic; `tests/deity.test.ts` and `tests/types/psychic.test.ts` run them.
 - **Every Mart card, token, item and trainer** has a working effect. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
 - **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice (each can be put aside with "View board" to read the table first), combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters and a Build Planner ([build-planner.md](build-planner.md): `src/ui/builds.ts` holds its rules and storage, under `pkm-builds`), game over with standings.
 
 ## 3. Rule interpretations
 
-Where the docs didn't settle a detail, the code does this. The user approved 1–29 before the type rework. **31–45 come from the rework and haven't been reviewed.** 46–50 came with Flying. Electric's rules are in [types-bg.md](types-bg.md), Electric. Older entries use the names of their time (Send Out is now Debut, Absorb is Incinerate, the shop is the Mart). Items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
+Where the docs didn't settle a detail, the code does this. The user approved 1–29 before the type rework. **31–45 come from the rework and haven't been reviewed.** 46–50 came with Flying, 51–60 with Psychic. Electric's rules are in [types-bg.md](types-bg.md), Electric. Older entries use the names of their time (Send Out is now Debut, Absorb is Incinerate, the shop is the Mart). Items marked **(decided)** are the user's changes to my first reading, and the rest were accepted as written. Any of them may change after playtesting.
 
 **Shop and pool**
 1. A shop Pokémon leaves the pool **when it appears in the shop**, not when it's bought (BG's behavior). Rerolls and the next turn's refresh return unbought copies. The pool total is the same either way.
@@ -118,21 +118,21 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 49. **(decided, changed 2026-12-19)** A card is in the lobby when **any of its types** is, or it is Normal.
 50. **(decided)** **"Whenever you spend ₽5"** and the like count on past the goal: ₽7 spent leaves ₽2 toward the next. Each Pokémon counts for itself, from when it reaches the field.
 
-**The Deity and discards (Psychic, 2026-12-23; those not marked decided are to review)**
+**The Emissary (Battlegrounds' Deity) and discards (Psychic, 2026-12-23; those not marked decided are to review)**
 
-51. **(decided)** The **lobby shares one random Deity**; each player grows their own, for the whole game. A lobby without Psychic has none.
-52. **(decided)** **Every stat a Deity gains in a fight is kept**, also from effects that only last for the fight on other Pokémon, and from ones that greet a summon (Viola). Damage, lost stats and keywords aren't.
+51. **(decided)** The **lobby shares one random Emissary**; each player grows their own, for the whole game. A lobby without Psychic has none.
+52. **(decided)** **Every stat an Emissary gains in a fight is kept**, also from effects that only last for the fight on other Pokémon, and from ones that greet a summon (Viola). Damage, lost stats and keywords aren't.
 53. **(decided)** With a **full field** it waits for the next empty slot. Tokens and Pokémon that come back with Sturdy take their places first.
-54. The **count** is of your Psychic Pokémon that faint in this fight, tokens too and never a Deity. One that comes back with Sturdy counts each time. The Deity appears where the last one stood, and awakening is a summon.
-55. **C'Thun** keeps its stats and gives as much again to the others, split evenly. What doesn't divide goes to the left-most ones, a point each.
-56. **Y'Shaarj** brings Pokémon back as printed, Shiny if they were, with the Atk they fainted with and their full HP.
-57. **N'Zoth** asleep again counts from 0, and Pokémon that faint together with it don't count. Sturdy and Endure can't bring it back as well.
+54. The **count** is of your Psychic Pokémon that faint in this fight, tokens too and never an Emissary. One that comes back with Sturdy counts each time. The Emissary appears where the last one stood, and awakening is a summon.
+55. **Solgaleo** keeps its stats and gives as much again to the others, split evenly. What doesn't divide goes to the left-most ones, a point each.
+56. **Lunala** brings Pokémon back as printed, Shiny if they were, with the Atk they fainted with and their full HP.
+57. **Necrozma** asleep again counts from 0, and Pokémon that faint together with it don't count. Sturdy and Endure can't bring it back as well.
 58. A **discard that pays for an Activate** comes first, so its slot is free for what the effect gives. Neighbours go left to right, and a Boxed one stays.
-59. **Linked cards:** the other one is discarded once the played card has done its work. With bench room for only one, it comes alone and isn't linked. If one is discarded or evolves, the other is an ordinary card.
+59. **Linked cards:** the other one is discarded once the played card has done its work. With bench room for only one, it comes alone and isn't linked. If one is discarded or evolves, the other is an ordinary card. A Shiny Girafarig or Farigiraf gives 4, and the others go once two of them are played.
 60. **(decided)** **Playing a Pokémon summons it** (user, 2026-12-23), as in Battlegrounds: "whenever you summon" reacts before its Debut (Golisopod; Durant counts it too). A card that says "in combat" doesn't, and merging with Magnet Pull isn't a summon.
 
 ## 4. Not in this prototype
 
 - Easy and Hard AI, the stats screen and run history (GDD §11 "Later").
-- Psychic and Ground, and so the trainers Sabrina and Rika.
+- Ground, and so the trainer Rika.
 - Sound.

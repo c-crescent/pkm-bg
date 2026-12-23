@@ -1,6 +1,6 @@
 # Pokémon Auto Battler (fan-made prototype)
 
-A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.9.0, which added Steel and an optional hard mode: 10 types plus Normal, 232 Pokémon in the Mart, 11 Badge 7 Pokémon, 66 items and 43 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.9.0, which added Steel and an optional hard mode: 10 types plus Normal, 232 Pokémon in the Mart, 11 Badge 7 Pokémon, 66 items and 43 trainers. Psychic is built for the next one, which makes it 11 types, 253 Pokémon in the Mart, 12 Badge 7 Pokémon, 68 items and 45 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
 
 ## Run it
 

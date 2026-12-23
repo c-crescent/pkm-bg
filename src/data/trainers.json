@@ -70,6 +70,16 @@
   "mvp": true
  },
  {
+  "name": "Olympia",
+  "type": "Psychic",
+  "kind": "active",
+  "cost": 2,
+  "skill": "Twist of Fate",
+  "text": "Get 2 random Pokémon (at your badge or lower). When you play one, discard the other.",
+  "armor": 8,
+  "mvp": true
+ },
+ {
   "name": "Maylene",
   "type": "Fighting",
   "kind": "active",

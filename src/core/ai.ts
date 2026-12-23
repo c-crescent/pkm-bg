@@ -1046,7 +1046,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
 
 /** Pokémon worth cycling in any build, off-type or not: they give a Pokémon, an item, ₽ or rerolls whatever is on the field (user, 2026-12-22). */
 const ANY_CYCLE = new Set(['Regigigas', 'Meloetta', 'Comfey', 'Tatsugiri', 'Volbeat', 'Zygarde', 'Celebi', 'Pichu', 'Torkoal', 'Throh', 'Squawkabilly', 'Kecleon',
-  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha', 'Swablu', ...BALLERS]); // Swablu sells for what it cost.
+  'Tauros', 'Snorlax', 'Shellder', 'Yamper', 'Morpeko', 'Dracovish', 'Bombirdier', 'Petilil', 'Dipplin', 'Hawlucha', 'Swablu', 'Abra', 'Girafarig', 'Farigiraf', 'Duosion', ...BALLERS]); // Swablu sells for what it cost.
 /** Cards whose worth is what they do when played or sold, not their body. */
 const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.debut || fx?.chooseOne || fx?.runaway); };
 /**
@@ -1181,6 +1181,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const grows = growsMart(g, p) && g.turn <= GROW_UNTIL;
   // Lilligant: every Mart item grows the Grass Pokémon in the Mart by +3/+3 for good.
   const lily = grows ? 4 * p.board.filter(u => u.card === 'Lilligant').reduce((k, u) => k + (u.shiny ? 2 : 1), 0) : 0;
+  const twice = outletReady(g, p) || p.board.some(u => CARD_FX[u.card]?.activateDiscard) ? 2 : 1; // Used twice when discarded.
   const map: Record<string, number> = {
     'Poké Ball': 5, 'Lure Ball': 5, 'Poké Doll': 3, 'X Attack': 4, 'Odd Egg': 4, Pearl: 4, Potion: 4, Poffin: 2,
     'Friend Ball': 5, 'X Speed': n * 1.5, 'Explorer Kit': 9, 'Poké Radar': 4, 'Spicy Curry': Math.min(4, n) * 1.5 + 1, 'Great Ball': 7,
@@ -1195,6 +1196,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
     'Lava Cookie': 14, 'Enigma Berry': Math.max(24, n * 4), 'Rare Candy': 10, 'Premier Ball': 9, Itemfinder: 1, 'Ability Capsule': 3,
     'False Swipe': 8, 'Muddy Water': n * 6 + of('Water') * 6,
+    'Twisted Spoon': n * 2 * twice, 'Sparkling Stone': p.deity ? 6 * twice : -100,
     'Exp. Candy XL': n * 8, 'Shiny Charm': 22, 'Poké Flute': 3,
     'Gem Day': hasLucario(p) && usesGems(g, p) ? Math.max(4, Math.min(26, STAT_WORTH * gemPoint(g, p))) : usesGems(g, p) ? 15 : of('Fighting') ? 5 : 1,
     'Dragon Fang': n * 2 + of('Dragon') * 2 + p.board.filter(u => unitKeywords(u).includes('shield')).length * 2,
@@ -1475,6 +1477,8 @@ function darkGain(g: Game, p: Player, name: string): number {
   const t = koTarget(g, p, { uid: -1, card: name, atk: 0, hp: 0, shiny: false } as Unit);
   return t ? dark * koAtk(g, p, t) : 0;
 }
+/** Whether something can still discard a card this turn: "Activate: discard a card to…", or Sabrina. */
+const outletReady = (g: Game, p: Player): boolean => p.board.some(u => !!CARD_FX[u.card]?.activateDiscard && !!g.activateInfo(p, u)?.usable) || (p.skill === 'Sabrina' && g.skillInfo(p).usable);
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
 /** A Pokémon the AI holds back: Altaria until the ₽ is spent, a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
@@ -1488,6 +1492,7 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => x.card === 'Terapagos') && g.readyUnits(p).some(x => x.card === 'Terapagos')) return true;
   // Tinkaton's +5/+5 goes to the Pokémon on the field, so merges wait until this turn's are there. Not with a filling hand.
   if (!ending.has(p) && isMagnet(u.card) && p.gold > 0 && p.board.length >= MERGE_FROM && p.board.some(x => x.card === 'Tinkaton') && g.magnetTargets(p, u).length && p.hand.length < RULES.handSize - 3) return true;
+  if (hasTrigger(u.card, u.taught, 'teleport') && outletReady(g, p)) return true; // Solosis is there to be discarded.
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou's Debut needs a Pokémon in the hand: without one it waits, unless the field is thin.
@@ -1600,7 +1605,8 @@ function playHand(g: Game, p: Player): boolean {
   let acted = false;
   /** Uses the first item in the hand that has a use. */
   const useItem = (): boolean => {
-    const ii = p.hand.findIndex(h => h.kind === 'item' && itemScore(g, p, h.item, true) > -50);
+    const keep = !ending.has(p) && outletReady(g, p); // An item that does more when discarded waits for it.
+    const ii = p.hand.findIndex(h => h.kind === 'item' && !(keep && ITEM_FX[h.item]?.discarded) && itemScore(g, p, h.item, true) > -50);
     if (ii < 0) return false;
     const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
     const fx = ITEM_FX[h.item];
@@ -2275,7 +2281,7 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Jasmine' && setSecret(g, p)) continue;
     if (p.skill === 'Perrin') { const u = retakeTarget(g, p); if (u && g.useSkill(p.id, u.uid).ok) { resolvePending(g, p); continue; } }
     if (p.skill === 'Mallow') { const s = potSlot(g, p); if (s && g.useSkill(p.id, undefined, undefined, s.id).ok) { resolvePending(g, p); continue; } }
-    const invest = ['Maylene', 'Bea', 'Iris', 'Poppy'].includes(p.skill);
+    const invest = ['Maylene', 'Bea', 'Iris', 'Poppy', 'Olympia'].includes(p.skill);
     if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
@@ -2315,11 +2321,12 @@ export function aiTurn(g: Game, p: Player) {
   if (p.skill === 'Karen' && g.skillInfo(p).usable) { const t = karenTarget(g, p); if (t) g.useSkill(p.id, t.uid); }
 }
 
-/** The hand card the AI gives up for a skill or an Activate: a Teleport Pokémon, an item or Gem, or a lone Pokémon. `near`: its neighbours go too, so it can spare them as well. */
+/** The hand card the AI gives up for a skill or an Activate: a Teleport Pokémon, an item that does more when discarded, any other item or Gem, or a lone Pokémon. `near`: its neighbours go too, so it can spare them as well. */
 function aiDiscard(g: Game, p: Player, near = false): number | null {
   const owned = [...p.board, ...g.handUnits(p)];
   const tests: ((h: HandCard) => boolean)[] = [
     h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
+    h => h.kind === 'item' && !!ITEM_FX[h.item]?.discarded,
     h => h.kind === 'move' || h.kind === 'item' || h.kind === 'gem',
     h => h.kind === 'unit' && !h.unit.shiny && owned.filter(u => u.card === h.unit.card).length < 2,
   ];

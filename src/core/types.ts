@@ -101,11 +101,11 @@ export interface Unit {
   magnets?: Magnet[];
 }
 
-/** `pair`: two linked cards share a number. Playing one discards the other (Game.getPair). */
+/** `pair`: linked cards share a number. Playing `picks` of them discards the others (Game.getPair). */
 export type HandCard =
   /** `boxed`: the turn it opens. Until then it only takes up a hand slot (see Game.isBoxed). */
-  | { kind: 'unit'; unit: Unit; boxed?: number; pair?: number }
-  | { kind: 'item'; item: string; id: number; pair?: number }
+  | { kind: 'unit'; unit: Unit; boxed?: number; pair?: number; picks?: number }
+  | { kind: 'item'; item: string; id: number; pair?: number; picks?: number }
   | { kind: 'gem'; id: number }
   /** A TM, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
   | { kind: 'move'; from: string; m: number; lvl?: number; id: number }

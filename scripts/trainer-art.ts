@@ -67,6 +67,8 @@ export const CROPS: Crop[] = [
   ['skills', 'perrin', 'sv06-220', 110, 115, 510, 515], // Retake: with their camera (user)
   ['portraits', 'mallow', 'A3-196', 118, 115, 534, 375],
   ['skills', 'mallow', 'sm2-145', 80, 106, 524, 550], // Mallow's Kitchen: ladle and berries (user)
+  ['portraits', 'olympia', 'g1-66', 175, 138, 535, 363],
+  ['skills', 'olympia', 'g1-RC15', 125, 115, 413, 403], // Twist of Fate: two Meowstic, her Pokémon in the anime; only one future happens
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 

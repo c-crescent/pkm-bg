@@ -18,7 +18,7 @@
 
 ---
 
-## 2. Items in the Mart (66)
+## 2. Items in the Mart (68)
 
 | Item | B | Type | Cost | Text |
 |---|---|---|---|---|
@@ -70,6 +70,7 @@
 | Weather Ball | 4 | Grass | 4 | Get a Deerling (Summer Form) and a Deerling (Winter Form). |
 | Spell Tag | 4 | Dark | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
 | Metronome | 4 | Neutral | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
+| Twisted Spoon | 4 | Psychic | 1 | Give your Pokémon +1/+1. If you discard this, use it twice. |
 | Dire Hit | 4 | Neutral | 2 | Get 3 X Attacks. |
 | Max Repel | 5 | Neutral | 3 | Set your armor to 5. |
 | Mystery Gift | 5 | Neutral | 3 | Choose One: Discover a Pokémon of your badge; or Discover a Mart item of your badge. |
@@ -77,6 +78,7 @@
 | Baton Pass | 5 | Neutral | 4 | Sell a friendly Pokémon. Give its stats to a random friendly Pokémon. |
 | Dusk Ball | 5 | Neutral | 3 | Discover an Aftermath Pokémon. |
 | Odd Keystone | 5 | Psychic | 2 | Gain ₽2. If you discard this, your maximum ₽ goes up by 2. |
+| Sparkling Stone | 5 | Psychic | 1 | Give your Emissary +7/+7. If you discard this, use it twice. |
 | Lava Cookie | 5 | Fire | 4 | Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon. |
 | Enigma Berry | 5 | Neutral | 2 | Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2. |
 | Rare Candy | 5 | Neutral | 1 | Choose a Pokémon. Turn it into a random Pokémon of the next badge (a Badge 6 one into another Badge 6). It keeps its stats. |
@@ -99,6 +101,7 @@
 - **Ability Capsule** offers 3 active or passive skills from other trainers whose type is in the lobby (or neutral). Your portrait stays.
 - **Metronome**'s items are not "used" by you, so they don't count for "you use" effects. Items that need a target use it if they can, else a random valid one.
 - **Expert Belt** counts the Gems used on each Pokémon (from any source, and kept through evolving) and moves the stats those Gems gave, not what a Gem gives now. It never takes more than the Pokémon still has. Used on a Mart Pokémon, it takes from the Mart Pokémon beside it (user, 2026-12-19).
+- **Twisted Spoon and Sparkling Stone** (user, 2026-12-23) copy Sludge Corrosion and Energizing Chamber. Discarding one uses it twice, with your Mart items' extra stats, but it doesn't count as an item you used.
 - **Tea** picks so the most types are covered (a bipartite matching).
 
 ## 4. Watch in playtesting
@@ -109,5 +112,5 @@
 ## 5. Out of 0.3 (kept for later)
 
 - **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
-- **Psychic:** Twisted Spoon, Mental Herb, Odd Incense. **Dragon:** Haban Berry, Draco Plate (Dragon Fang was built in 0.7), and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name. All three stay parked after 0.7: Dragon Fang is Dragon's only item (user, 2026-12-21).
+- **Psychic:** Mental Herb, Odd Incense. **Dragon:** Haban Berry, Draco Plate (Dragon Fang was built in 0.7), and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name. All three stay parked after 0.7: Dragon Fang is Dragon's only item (user, 2026-12-21).
 - **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.

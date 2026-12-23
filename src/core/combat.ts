@@ -97,7 +97,7 @@ export interface CUnit extends FxUnit {
   granted?: Fx[];
   /** Dragon Ascent's copy: what it keeps from combat (Tyrunt, Dragonair) goes to the Pokémon it copies. */
   keepTo?: Unit | null;
-  /** A Deity that went back to sleep as it fainted (N'Zoth): nothing brings this body back. */
+  /** A Deity that went back to sleep as it fainted (Necrozma): nothing brings this body back. */
   asleep?: boolean;
 }
 
@@ -114,7 +114,7 @@ interface CDeity {
   at?: CUnit;
   /** The Deity on the field. A copy of it is only a copy. */
   unit?: CUnit;
-  /** Every Psychic Pokémon that fainted this fight, in order, with the stats it had (Y'Shaarj). */
+  /** Every Psychic Pokémon that fainted this fight, in order, with the stats it had (Lunala). */
   fallen: { card: string; shiny: boolean; atk: number; hp: number }[];
 }
 
@@ -344,7 +344,7 @@ export class Combat {
     const d = this.deities[u.side];
     if (!d || isDeity(u.card) || !isType(u.card, 'Psychic')) return;
     d.fallen.push({ card: u.card, shiny: u.shiny, atk: u.atk, hp: u.maxHp });
-    if (d.state === 'awake') return; // One that faints together with N'Zoth isn't counted: it wasn't asleep yet.
+    if (d.state === 'awake') return; // One that faints together with Necrozma isn't counted: it wasn't asleep yet.
     d.at = u;
     if (++d.count >= DEITIES[d.name].need) d.state = 'waiting';
   }
