@@ -742,11 +742,28 @@ function beside(g: Game, p: Player, want: Unit[]): Unit[] {
   return [...rest.slice(0, at), ...(best.length > 1 ? [best[0], e, best[1]] : [best[0], e]), ...rest.slice(at)];
 }
 
-/** What Tyrantrum gets from a Charge: Garchomp's Dragon Fang above all, else the card's text, as any played effect. */
-const chargeWorth = (x: Unit): number => (x.card === 'Garchomp' ? 100 : 1 + textValue(x.card)) * (x.shiny ? 2 : 1);
+/** The friends Yveltal's Charge gives its Atk to. */
+const RAVAGED = 4;
+/** What Tyrantrum gets from a Charge: Garchomp's Dragon Fang above all but a grown Yveltal, which gives its Atk to 4 others, else the card's text, as any played effect. */
+const chargeWorth = (x: Unit): number => (x.card === 'Garchomp' ? 100 : x.card === 'Yveltal' ? RAVAGED * x.atk : 1 + textValue(x.card)) * (x.shiny ? 2 : 1);
+/** The Yveltal whose Charge Tyrantrum triggers this turn: the one that gives the most. Atk it gains before that counts for 4 others too. `later`: once it is triggered, for the next turn. */
+function ravager(g: Game, p: Player, later = false): Unit | undefined {
+  if (!p.board.some(u => u.card === 'Tyrantrum' && (later || g.activateInfo(p, u)?.usable))) return undefined;
+  const best = p.board.filter(u => hasTrigger(u.card, u.taught, 'strike')).sort((a, b) => chargeWorth(b) - chargeWorth(a))[0];
+  return best?.card === 'Yveltal' ? best : undefined;
+}
+/** From this much ₽ down, Tyrantrum's ₽1 for Yveltal's Charge comes before any other buy. Until then, items go on Yveltal first. */
+const RAVAGE_GOLD = 4;
+function ravage(g: Game, p: Player): boolean {
+  const y = ravager(g, p), t = p.board.find(u => u.card === 'Tyrantrum' && g.activateInfo(p, u)?.usable);
+  return !!y && !!t && g.activate(p.id, t.uid, y.uid).ok;
+}
+/** The Atk an item gives the Pokémon it is used on. */
+const AIMED_ATK: Record<string, number> = { 'X Attack': 4, Potion: 2, 'Super Potion': 4, 'Careful Mint': 2, 'Assault Vest': 7, 'Cell Battery': 2, 'Swift Feather': 6 };
 /** With Garchomp on the field, Tyrantrum's ₽1 for a Dragon Fang comes before any item. */
 function fangFirst(g: Game, p: Player): boolean {
   const t = p.board.find(u => u.card === 'Tyrantrum' && g.activateInfo(p, u)?.usable);
+  if (ravager(g, p)) return false; // A grown Yveltal's Charge is worth more.
   const chomp = p.board.filter(u => u.card === 'Garchomp').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
   return !!t && !!chomp && g.activate(p.id, t.uid, chomp.uid).ok;
 }
@@ -1094,9 +1111,12 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
+  // Yveltal: what it gains before Tyrantrum triggers its Charge, 4 others gain too.
+  const yveltal = AIMED_ATK[name] ? ravager(g, p) : undefined;
+  const ravaged = yveltal && (name !== 'Swift Feather' || p.board[0] === yveltal) ? STAT_WORTH * RAVAGED * AIMED_ATK[name] : 0;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
-  return base + power + amped + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  return base + power + amped + ravaged + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1275,7 +1295,7 @@ function sturdyBug(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): U
     .sort((a, b) => sturdyWorth(p, b) - sturdyWorth(p, a) || b.atk + b.hp - a.atk - a.hp)[0];
 }
 /** Whether Taunt would hurt this Pokémon: Golisopod has to outlast the summoners. In Vikavolt's build, knocked out first, Ninjask and Accelgor trigger nothing, nor do they find a Vikavolt that won't come back. */
-const noTaunt = (g: Game, p: Player, u: Unit): boolean => u.card === 'Golisopod' || onAftermath(g, p)
+const noTaunt = (g: Game, p: Player, u: Unit): boolean => u.card === 'Golisopod' || (u.card === 'Yveltal' && !!ravager(g, p, true)) || onAftermath(g, p)
   && (u.card === 'Ninjask' || u.card === 'Accelgor' || (u.card === 'Vikavolt' && !sturdy(u) && p.board.some(x => x.card === 'Ninjask')));
 /** What the summons of this field that find no room are worth to it each fight, for a Spectrier. */
 function overflowValue(p: Player, name: string): number {
@@ -1416,7 +1436,8 @@ function playHand(g: Game, p: Player): boolean {
     const open = summoner(p), early = open && !sturdy(open) && p.board.length > 1 && (GIVES_TAUNT.includes(h.item) || (h.item === 'Poké Toy' && !unitKeywords(open).includes('taunt'))) ? open : undefined;
     const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(GIVES_TAUNT.includes(h.item) && noTaunt(g, p, u) && p.board.some(x => !noTaunt(g, p, x))) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
     const lucario = h.item === 'Expert Belt' ? p.board.find(u => u.card === 'Lucario') : undefined; // It passes each of the 3 Gems on.
-    const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
+    const yveltal = AIMED_ATK[h.item] ? ravager(g, p, true) : undefined;
+    const t = !fx.target ? undefined : lucario ?? (yveltal && fits(yveltal) ? yveltal : undefined) ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
   /** Uses a TM: free, and gone at the end of the turn. */
@@ -1433,7 +1454,7 @@ function playHand(g: Game, p: Player): boolean {
     const day = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Gem Day');
     if (day >= 0 && g.play(p.id, day, {}).ok) return true;
     // Lucario passes each Gem on to another Pokémon, so it gets them first.
-    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? ravager(g, p, true) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
     return g.play(p.id, gi, { target: t.uid }).ok;
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -1898,6 +1919,7 @@ export function aiTurn(g: Game, p: Player) {
     // A cycling build with its engine on the field cycles on the turn after a level, rather than level twice in a row (user, 2026-12-22).
     const cyclesNow = p.badgeCost > 0 && p.counters.aiLevelled === g.turn - 1 && running(g, p).some(b => b.style === 'cycle');
     const affords = p.badge < 6 && canLevel(g, p) && p.gold >= p.badgeCost && !cyclesNow;
+    if ((p.gold <= RAVAGE_GOLD || affords) && ravage(g, p)) continue;
     if (affords && !noLevel.has(p) && rushes(g, p) && g.buyBadge(p.id).ok) continue;
     if (affords && p.badgeCost > 0 && trialLevel === null && levelTrials(g, p)) trialLevel = levelByTrial(g, p);
     if (affords && (p.badgeCost === 0 || (trialLevel ?? p.badge < target))) {
@@ -2027,6 +2049,7 @@ export function aiTurn(g: Game, p: Player) {
   ending.add(p);
   playHand(g, p);
   resolvePending(g, p);
+  ravage(g, p);
   audinos(g, p);
   fillSlot(g, p);
   // What its Debut gave (items, Gems) is used too.

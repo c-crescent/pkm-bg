@@ -494,6 +494,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
 | items | `dragonite` | Dragonite | item givers and boosts |
 | items | `slitherwing` | Slither Wing | what gives items, TMs or Gems to use on it |
+| items | `ravager` | Yveltal | Murkrow, item boosts, some Gem cards |
 | cycle | `tide` | Kyogre, Greninja | Frogadier |
 | cycle | `aftermath` | Vikavolt | Shelmet while a Bug worth it lacks Sturdy, Volbeat |
 | reroll | `overflow`, `eternal`, `garchomp`, `swarm` | – | They grow in combat, not from plays |
@@ -997,6 +998,26 @@ Before `aftermath` was merged, the same changes were stronger from that field (4
 The Vikavolt field is level: 25 to 23 on the seeds before (40101–40124).
 
 Three other versions (committing with one summoner, or starting on one Wimpod) measured the same within noise over 120 games each. The strictest one was kept because one summoner loses to plain bodies.
+
+### Build trial: `ravager`, Yveltal and Tyrantrum (2026-12-23)
+
+**Not recommended** by the user's bar for a new build: a higher ceiling than a current build, or much stronger mid-game and easier to put together (user, 2026-12-23).
+
+- **Plays:** Tyrantrum triggers the Yveltal with the most Atk each turn, after its items and Gems. That Atk stays on 4 friends, and the second Yveltal feeds the first back.
+- **Core:** Yveltal, Tyrantrum, a second Yveltal. It starts on Yveltal with a Tyrunt or Tyrantrum.
+- **Scripted ceiling** (even against seven N/N Pokémon after six turns): 469, against `garchomp` 568, `aftermath` and `dragonite` 404, `attack` 81. Against the other grown fields it wins 0% with `attack`, `garchomp` and `aftermath`, 17% with `dragonite`, 64% with `apm`, 100% with `salamence`: it has about 1,500 Atk on 60 HP, and any hit knocks it out.
+- **From equal fields** (20 seeds, both seatings, 40 games a row; both sides on this branch's bot, with Yveltal ×2, Tyrantrum, Dragonair, Hoopa, Houndoom):
+
+| Against | Turn | Place, Yveltal / other | Wins, Yveltal / other |
+|---|---|---|---|
+| `attack` | 11 | 4.76 / 4.24 | 10 / 30 |
+| `dragonite` | 11 | 4.66 / 4.34 | 13 / 27 |
+| `garchomp` | 11 | 4.81 / 4.19 | 11 / 29 |
+| `attack` | 9 | 5.67 / 3.33 | 4 / 36 |
+| `salamence` | 9 | 3.44 / 5.56 | 37 / 3 |
+
+- **Whole games,** Dark and Dragon always in (seeds 65001–65096, 192 games): 93 wins to 99 against `main`, which is level. 6 of 768 bots finished it; the first Yveltal comes on turn 13 on average.
+- **Tried:** three Dragons beside the core (Tyrunt, Dragonair, Shelgon), or Honchkrow, Hoopa and Houndoom, or two Houndoom: none beat `attack` either. Valuing the HP items give added nothing.
 
 ## Open
 

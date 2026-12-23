@@ -269,6 +269,35 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Yveltal and Tyrantrum', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'ravager')!; };
+    const turn = (set: (p: Player) => void) => {
+      const { g, p } = newGame(1, 'Gloria', DRAGON);
+      g.turn = 12; p.badge = 6; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of ['Yveltal', 'Yveltal', 'Tyrantrum', 'Dragonair', 'Tyrunt']) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      set(p);
+      aiTurn(g, p);
+      return p.board;
+    };
+    const held = (item: string) => [{ kind: 'item', item, id: 1 } as Player['hand'][number]];
+
+    it('starts on Yveltal, not on Tyrantrum, and wants a second Yveltal', () => {
+      expect(at('Tyrantrum').progress).toBeLessThan(0.5);
+      expect([at('Yveltal').done, at('Yveltal', 'Tyrantrum').done]).toEqual([false, true]);
+      const slots = (...names: string[]) => openSlots(at('Yveltal').build, names.map(n => newGame(1, 'Cynthia', DRAGON).g.newUnit(n)));
+      expect([slots('Yveltal', 'Tyrantrum'), slots('Yveltal', 'Yveltal', 'Tyrantrum')]).toEqual([[['Yveltal']], []]);
+    });
+    it('triggers the Yveltal with more Atk, after its items: all 4 others gain it', () => {
+      const field = turn(p => { p.gold = 1; p.board[1].atk = 50; p.hand = held('X Attack'); });
+      expect(field.map(u => u.atk).sort((a, b) => a - b)).toEqual([54, 84, 84, 84, 84]);
+    });
+    it('gives Yveltal no Taunt', () => {
+      const field = turn(p => { p.hand = held('Assault Vest'); });
+      expect(field.some(u => u.kw.includes('taunt'))).toBe(true);
+      expect(field.filter(u => u.card === 'Yveltal').some(u => u.kw.includes('taunt'))).toBe(false);
+    });
+  });
+
   describe('Garchomp', () => {
     const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'garchomp')!; };
     /** One late turn with this field; what it did, in order. */

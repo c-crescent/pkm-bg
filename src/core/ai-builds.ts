@@ -193,6 +193,12 @@ export const BUILDS: Build[] = [
     // One Rattata is in many a field: two (or a Shiny one) make it the build.
     gate: owned => owned.filter(u => u.card === 'Alolan Rattata').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) + owned.filter(u => u.card === 'Hoopa').length >= 2,
     helpers: ['Ninjask', 'Ditto', 'Haunter', 'Aegislash', 'Doublade', 'Spectrier'] },
+  // Tyrantrum triggers Yveltal's Charge on your own turn, so the Atk it gives stays. Two Yveltal feed each other: each turn's gift is about half as big again as the last.
+  // It starts on Yveltal, a Badge 6 card: Tyrantrum alone starts nothing. Dragonair and Tyrunt keep what the Charges give in combat too.
+  { id: 'ravager', type: 'Dark', style: 'items', engine: ['Yveltal'], fuel: { cards: ['Murkrow', 'Hawlucha', 'Mankey', 'Riolu', ...ITEM_BOOSTS] },
+    core: [['Yveltal'], ['Tyrantrum'], ['Yveltal']], distinct: true, copies: ['Yveltal'], lead: true, commit: 2, many: ['Yveltal'],
+    start: owned => owned.some(u => u.card === 'Yveltal') && owned.some(u => u.card === 'Tyrantrum' || u.card === 'Tyrunt'),
+    helpers: ['Hoopa', 'Houndoom', 'Honchkrow', 'Absol', 'Dragonair', 'Garchomp', 'Dragon Fang', 'X Attack', 'Potion', 'Super Potion', 'Swift Feather', 'Dire Hit', 'Thick Club'] },
   // ── Flying ── (user, docs/ai-plan.md: any 2 generators and any 2 payoffs; commit at 2 generators and 1 payoff)
   { id: 'feathers', type: 'Flying', style: 'cycle', engine: FLYING_ENGINE, fuel: { any: true, seeks: true },
     core: [GENERATORS, GENERATORS, PAYOFFS, PAYOFFS], distinct: true, commit: 3, rush: 5,

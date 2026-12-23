@@ -229,6 +229,7 @@ const PLANS: Record<string, Plan> = {
   lucario: { field: ['Lucario', 'Oranguru', 'Iron Hands', 'Miltank', 'Conkeldurr'], cycle: ['Riolu', 'Hawlucha'], items: ['Gem Day'], on: 'Lucario' },
   overflow: { field: ['Ninjask', 'Houndoom', 'Spectrier', 'Ditto', 'Doublade', 'Hoopa'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Spectrier' },
   attack: { field: ['Absol', 'Honchkrow', 'Houndoom', 'Hoopa', 'Honedge', 'Rotom'], cycle: ['Murkrow', 'Gastly'], items: ['X Attack'], on: 'Honchkrow' },
+  ravager: { field: ['Yveltal', 'Yveltal', 'Tyrantrum', 'Dragonair', 'Tyrunt', 'Shelgon'], cycle: ['Murkrow'], items: ['Dragon Fang', 'Dragon Fang'], on: 'Yveltal' },
   eternal: { field: ['Alolan Rattata', 'Hoopa', 'Aegislash', 'Ditto', 'Haunter', 'Doublade'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Aegislash' },
   feathers: { field: ['Corviknight', 'Braviary', 'Noivern', 'Tornadus', 'Rufflet'], cycle: ['Doduo', 'Rookidee'], items: ['Potion', 'Pearl'], on: 'Noivern' },
   // The hand isn't scripted (spare Pokémon are let go each turn), so these measure the field: Flaaffy is where items go, Raikou and Electivire's neighbours are played.
@@ -253,11 +254,12 @@ function coreOf(b: Build): string[] {
   if (plan.field.length >= RULES.boardSize || !plan.field.includes(plan.on)) throw new Error(`Balance: "${b.id}" needs a free place to play cards, and its target on the field`);
   if (b.style !== 'reroll' && !plan.cycle.some(n => isFuel(b, n))) throw new Error(`Balance: the script for "${b.id}" cycles nothing the build is tagged to cycle`);
   for (const slot of b.core) {
-    const n = all.find(x => slot.includes(x) && !used.includes(x)); // The field's cards before the ones only played.
+    // The field's cards before the ones only played. A second copy fills a slot of its own where the build counts it (Yveltal).
+    const n = all.find((x, i) => slot.includes(x) && (!used.includes(x) || (!!b.copies?.includes(x) && all.slice(0, i).filter(y => y === x).length >= used.filter(y => y === x).length)));
     if (!n) throw new Error(`Balance: the script for "${b.id}" fills no core slot of ${slot.join(' / ')}`);
     used.push(n);
   }
-  return used;
+  return [...new Set(used)];
 }
 for (const id of Object.keys(PLANS)) if (!BUILDS.some(b => b.id === id)) throw new Error(`Balance: PLANS has "${id}", which is no longer a build`);
 const CORES = new Map(BUILDS.map(b => [b.id, coreOf(b)]));
