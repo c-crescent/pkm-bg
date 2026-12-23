@@ -198,7 +198,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
   it('cycles what raises its item stats once it uses many items a turn', () => {
     const did = (items: number) => flyTurn(['Machamp', 'Kangaskhan', 'Machamp', 'Kangaskhan', 'Regigigas', 'Regigigas', 'Bouffalant'], (_, p) => { // No triple.
       for (const u of p.board) u.atk = u.hp = u.card === 'Bouffalant' ? 10 : 60;
-      p.counters.aiItems = items; p.gold = 3; p.shop = [{ card: 'Rookidee', atk: 0, hp: 0, frozen: false, id: 900 }];
+      p.counters.aiItems = items; p.gold = 3; p.shop = [{ card: 'Comfey', atk: 0, hp: 0, frozen: false, id: 901 }, { card: 'Rookidee', atk: 0, hp: 0, frozen: false, id: 900 }];
     }).did.includes('play Rookidee');
     expect([did(0), did(6)]).toEqual([false, true]);
   });
@@ -266,6 +266,28 @@ describe('AI builds (docs/ai-plan.md)', () => {
     it('counts Ninjask as a helper only while Zygarde is on the field', () => {
       const score = (other: string) => { const { g, p } = newGame(1, 'Gloria', DRAGON); for (const n of ['Salamence', 'Terapagos', 'Deino', 'Tyrunt', other]) put(g, p, n); return cardScore(g, p, 'Ninjask'); };
       expect(score('Zygarde')).toBeGreaterThan(score('Tatsugiri') + 3);
+    });
+  });
+
+  describe('Dracozolt', () => {
+    const all = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', DRAGON); return buildStates(names.map(n => g.newUnit(n))); };
+    const at = (...names: string[]) => all(...names).find(s => s.build.id === 'dracozolt')!;
+    it('starts on Dracozolt, and runs with a keeper and three other Dragons', () => {
+      expect(at('Gabite', 'Tyrunt', 'Deino').progress).toBeLessThan(0.5);
+      expect(at('Dracozolt').progress).toBeGreaterThanOrEqual(0.5);
+      expect(at('Dracozolt', 'Tyrunt', 'Deino').done).toBe(false);
+      expect(at('Dracozolt', 'Tyrunt', 'Deino', 'Gible').done).toBe(true);
+      expect(at('Dracozolt', 'Shelgon', 'Deino', 'Gible').done).toBe(false);
+    });
+    it('gives way to a finished Dragonite or Garchomp', () => {
+      const field = ['Dracozolt', 'Dragonair', 'Tyrunt', 'Gabite', 'Deino'];
+      expect(all(...field)[0].build.id).toBe('dracozolt');
+      for (const [n, id] of [['Dragonite', 'dragonite'], ['Garchomp', 'garchomp']]) expect(all(...field, n)[0].build.id).toBe(id);
+    });
+    it('cycles what raises item power', () => {
+      const score = (...field: string[]) => { const { g, p } = newGame(1, 'Gloria', DRAGON); g.turn = 9; p.badge = 4; p.badgeCost = 99; p.gold = 3; p.hand = []; p.itemShop = []; for (const n of [...field, 'Tyrunt', 'Dragonair', 'Deino', 'Shelgon', 'Bagon']) put(g, p, n); p.shop = [{ card: 'Comfey', atk: 0, hp: 0, frozen: false, id: 901 }, { card: 'Rookidee', atk: 0, hp: 0, frozen: false, id: 900 }] as never; aiTurn(g, p); return p.itemBonus[0]; };
+      expect(score('Tatsugiri')).toBe(0);
+      expect(score('Dracozolt')).toBe(1);
     });
   });
 

@@ -228,6 +228,13 @@ export const BUILDS: Build[] = [
     core: [['Dragonite'], ['Dragonair', 'Tyrunt']], commit: 1, many: ['Dragonite'], needs: { type: 'Dragon', n: 3 },
     start: owned => owned.some(u => u.card === 'Dragonite'),
     helpers: ['Dragonair', 'Tyrunt', 'Tyrantrum', 'Shelgon', 'Deino', 'Dracozolt', 'Hydreigon', 'Dragon Fang', 'Drampa', ...CHEAP_ITEMS], only: { Tyrantrum: 'Garchomp' } },
+  // Item power: Dracozolt uses two Exp. Shares every fight, each with all the extra stats the player's Mart items give. Dragonair or Tyrunt keep the gains.
+  { id: 'dracozolt', type: 'Dragon', style: 'cycle', engine: ['Dracozolt'], fuel: { cards: ITEM_BOOSTS },
+    core: [['Dracozolt'], ['Dragonair', 'Tyrunt'], ['Reshiram', 'Gabite']], commit: 2, lead: true, many: ['Dracozolt'], best: ['Dracozolt', 'Kyogre'], needs: { type: 'Dragon', n: 3 },
+    // It is up early; Dragonite and Garchomp outgrow it, and its cards help them.
+    yields: ['dragonite', 'garchomp'],
+    start: owned => owned.some(u => u.card === 'Dracozolt'),
+    helpers: ['Dragonair', 'Tyrunt', 'Reshiram', 'Gabite', 'Kyogre', 'Castform', 'Hydreigon', 'Golduck', 'Dunsparce', 'Druddigon', 'Zygarde', 'Tatsugiri', 'Deino', 'Shelgon', 'Exp. Share', 'Dragon Fang'], only: { Castform: 'Reshiram' } },
   // Charge: Garchomp uses Dragon Fang on each Charge, Tyrantrum triggers it again, Dragonair or Tyrunt keep the gains.
   { id: 'garchomp', type: 'Dragon', style: 'reroll',
     core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1, many: ['Garchomp'], needs: { type: 'Dragon', n: 3 },
