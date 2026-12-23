@@ -183,7 +183,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .ctrl .end:hover:not(:disabled) { border-color: #8cebb4; background: linear-gradient(#3dba70, #2a9658); filter: brightness(1.08); }
 .ctrl .end:active:not(:disabled) { transform: scale(.98); }
 .end-label { font-weight: 800; text-transform: uppercase; letter-spacing: .14em; text-shadow: 0 1px 2px #0005; }
-/* With a timer, End turn is a Poké Ball: a seam across it, and the count in the button, ringed by the time left. */
+/* End turn is a Poké Ball: a seam across it, and the count in the button, ringed by the time left. */
 .end .time { --ring: #2a9658; position: relative; display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; border: 4px solid #12151f; color: #12151f; font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums;
   background: radial-gradient(circle closest-side, #f4f6fb 0 calc(100% - 5px), transparent calc(100% - 4px)), conic-gradient(var(--ring) calc(var(--left, 1) * 360deg), #cdd3e0 0); }
 .end .time::before { content: ''; position: absolute; z-index: -1; top: 50%; left: -50vw; right: -50vw; height: 4px; margin-top: -2px; background: #12151f; }

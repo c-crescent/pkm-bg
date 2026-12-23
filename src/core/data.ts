@@ -38,6 +38,8 @@ export const RULES = {
   boardSize: 7,
   handSize: 10,
   goldCap: 12,
+  /** Hard mode: from turn `from`, the bots' money grows by `step` a turn instead of 1, up to `cap` (user, 2026-12-23; the cap is a first pass). */
+  hardGold: { from: 5, step: 2, cap: 24 },
   /** Endless mode: what the stats of a rival's field are multiplied by at the end of every turn (rounded down). */
   endlessScale: 1.5,
   /** Grass Pokémon Erika buys for each Sunkern. */

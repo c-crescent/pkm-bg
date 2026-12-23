@@ -11,6 +11,8 @@ export interface Save {
   build: string;
   seed: number;
   name: string;
+  /** Started in hard mode. */
+  hard: boolean;
   steps: Step[];
   /** The game's checksum after the last step: the replay must reach it. */
   check: string;

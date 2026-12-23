@@ -29,7 +29,7 @@ const OK: Result = { ok: true };
 const u = (x: number | null | undefined) => x ?? undefined;
 
 /** The options every browser game is made with, so a replay starts from the same place. */
-export const gameOptions = (seed: number, name: string): GameOptions => ({ seed, humans: 1, humanName: name, record: 'human' });
+export const gameOptions = (seed: number, name: string, hard = false): GameOptions => ({ seed, humans: 1, humanName: name, record: 'human', hard });
 
 /** Runs one step. `fight` gives the pairings; the rest give the engine's result. */
 export function apply(g: Game, s: Step): Result | Pairing[] {
@@ -60,13 +60,13 @@ export function apply(g: Game, s: Step): Result | Pairing[] {
 /** A game and the steps taken in it. Every change the UI makes goes through here, or the save drifts. */
 export class Journal {
   readonly steps: Step[] = [];
-  constructor(readonly game: Game, readonly seed: number, readonly name: string) {}
+  constructor(readonly game: Game, readonly seed: number, readonly name: string, readonly hard = false) {}
 
-  static start(seed: number, name: string) { return new Journal(new Game(gameOptions(seed, name)), seed, name); }
+  static start(seed: number, name: string, hard = false) { return new Journal(new Game(gameOptions(seed, name, hard)), seed, name, hard); }
 
   /** Plays the steps on a fresh game. The engine's hooks are off, so none of it animates. */
-  static replay(seed: number, name: string, steps: Step[]): Journal {
-    const j = Journal.start(seed, name);
+  static replay(seed: number, name: string, steps: Step[], hard = false): Journal {
+    const j = Journal.start(seed, name, hard);
     for (const s of steps) j.run(s);
     return j;
   }
