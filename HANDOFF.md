@@ -25,6 +25,13 @@
 - **Next, to choose from:**
   0. **Cycling is the bots' default since Pass 5** (user, 2026-12-22): built, every build tagged `cycle`, `items` or `reroll`. The user reviewed the tags (table in docs/ai-plan.md, Pass 5).
   0b. **Levelling and hunting for the missing piece** are built (docs/ai-plan.md, Pass 6): a few more builds finished, slightly sooner, with placement level. **The bots are meant to be a stronger late-game opponent for a real player** (user, 2026-12-22), so a slightly worse place against older bots is fine.
+  0c. **Keep tuning `debuts`** (user, 2026-12-23). Three passes are on `main` (docs/ai-plan.md, "Build review: `debuts`"). It is far stronger from a field with a Raichu (3.95 to 5.05 against the bot before them), but about even in whole games with Electric always in (49 to 53 wins of 102; the second pass had 111 to 87 of 198), and only 29 of 240 bots ever got a Raichu. Not tried yet:
+     - Where whole games are lost: replay bots that lean toward it and never finish.
+     - Hunting harder for Audino or Electivire on the first turns after a Raichu: two thirds of bots starting from one still find neither in time.
+     - After it runs: a second Raichu, a second repeater and Terapagos seldom turn up, at about one reroll a turn.
+     - The guesses in `src/core/ai.ts`: `raichuValue` (0.15 a stat, at most 20) and `keywordWorth` (5 a trigger, at most 15).
+     - Dropped, so don't repeat: `digs`, collecting Pikachu for a triple, a third core slot for a second repeater or Terapagos.
+  0d. **The build review goes on with `apm`** ([docs/build-review.md](docs/build-review.md)).
   1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
   2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
