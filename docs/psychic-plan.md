@@ -13,7 +13,8 @@
 5. **Tainted Tormentor moves to Tier 6 as a 6/11** (from Tier 5, 4/9), and its bonus goes from +3 to +5 Attack. "+5 attack" has to be the effect, since 6/11 already gives its own stats.
 6. **Improving adds the same bonus again** for each discard: Growing Ooze +2/+1 (each one makes the next stronger), Harbinger Aph'lass +1/+1, Tainted Tormentor +5 Attack.
 7. **The 21 cards below are locked.**
-8. **Girafarig evolves into Farigiraf, with no exception to the cycle card rule.** To fit that, I propose Faceless Operative at 4/3 (from 4/2; you had said +1 Attack for the earlier setup), because Girafarig is now a 1/3.
+8. **Girafarig evolves into Farigiraf, with no exception to the cycle card rule.** To fit that, Faceless Operative is 4/3 (from 4/2), because Girafarig is a 1/3.
+9. **The Pokémon for all 21 cards, Sha of Fear, the tokens and the Deities are locked** (see "Pokémon").
 
 ## The 21 cards
 
@@ -47,7 +48,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 ## Pokémon
 
-> **Proposal, for the user to review.** Stats are the ones in the table above. None of these is in the game yet.
+> **Settled (user, 2026-12-23).** Stats are the ones in the table above. None of these is in the game yet.
 
 | Badge | Battlegrounds card | Stats | Pokémon | Why |
 |---|---|---|---|---|
@@ -55,13 +56,13 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 1 | Zoatroid | 3/2 | Abra | It teleports away when sold and leaves an Unown behind. |
 | 2 | Brain Rotter | 3/4 | Kirlia | Turns what you give up into power for the Deity. |
 | 2 | Underrot Spawn | 2/1 | Inkay | Small and tentacled, like the original. |
-| 2 | Wandering Willbreaker | 1/3 | Girafarig | **Line settled (user).** Two heads, two items, and only one gets its way. |
+| 2 | Wandering Willbreaker | 1/3 | Girafarig | Two heads, two items, and only one gets its way. |
 | 3 | Abyssal Envoy | 2/2 | Elgyem | An alien visitor. |
 | 3 | Drifting Sacrifice | 2/1 | Veluza | It sheds its own flesh and keeps going, which fits Sturdy and a gift to the Deity. |
 | 3 | Erupting Eyestalk | 1/6 | Sigilyph | Covered in glyphs like Unown: it grows with each one that arrives. |
 | 3 | Faceless Necromancer | 5/1 | Gothita | It stares at what others can't see, and calls a friend back. |
 | 4 | Cutthroat K'Thir | 4/4 | Kadabra | Its power rises with every card thrown away. |
-| 4 | Faceless Operative | **4/3** | Farigiraf | **Line settled (user).** The same trick with two Pokémon. |
+| 4 | Faceless Operative | **4/3** | Farigiraf | The same trick with two Pokémon. |
 | 4 | Mindbending Recruiter | 6/2 | Gothorita | The hypnotist: it leads others to its side. |
 | 4 | Sickly Ooze | 4/6 | Beheeyem | An alien that brings back specimens: a Solosis each time it attacks. |
 | 4 | Underrot Infestor | 6/4 | Malamar | Inkay leaves one Unown behind, and Malamar leaves two. |
@@ -73,13 +74,13 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 6 | Tainted Tormentor | 6/11 | Reuniclus | Huge psychic arms that lend their strength to every arrival. |
 | 6 | The Shadow of Doubt | 10/10 | Mewtwo | The biggest body in the type goes to its most famous Legendary. |
 | 7 | Sha of Fear | 10/13 | Mew | Already reserved. |
-| Token | Tentacle | 1/1 | Unown | **Settled (user).** A swarm of living letters. |
+| Token | Tentacle | 1/1 | Unown | A swarm of living letters. |
 | Token | Growing Ooze | 2/1 | Solosis | A single cell. |
 | Deity | C'Thun | 1/1 | Solgaleo | The sun: it shines on the whole field. |
 | Deity | Y'Shaarj | 1/1 | Lunala | The moon, part Ghost in the games: it calls back the first to fall. |
 | Deity | N'Zoth | 1/1 | Necrozma | It slept for ages after losing its light, and it wakes again. |
 
-**The Deities are Solgaleo, Lunala and Necrozma, with Cosmog and Cosmoem added (user, 2026-12-23).** Which one is which Deity is my proposal. I read "add" as two of the 21 cards, so that Solgaleo and Lunala have their earlier stages, and put them at Badges 5 and 6 because there are no Mart Legendaries below Badge 5.
+**The Deities are Solgaleo, Lunala and Necrozma, with Cosmog and Cosmoem added (user, 2026-12-23).** Cosmog and Cosmoem are two of the 21 cards, so that Solgaleo and Lunala have their earlier stages. They sit at Badges 5 and 6 because there are no Mart Legendaries below Badge 5.
 
 **Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita (3, 4); Cosmog → Cosmoem (5, 6); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4); Girafarig → Farigiraf (2, 4). Unown, Veluza, Sigilyph and Mewtwo don't evolve here.
 
@@ -93,13 +94,11 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 **Good to know:**
 - **Three Kadabra make an Alakazam,** a second way to the card every build leans on.
-- **Three Cosmoem make a Shiny Cosmoem,** never a Solgaleo or Lunala: those are only Deities (proposal). Three Cosmog make a Cosmoem.
+- **Three Cosmoem make a Shiny Cosmoem,** never a Solgaleo or Lunala: those are only Deities. Three Cosmog make a Cosmoem.
 - **Gothitelle is out,** because Cosmog took its card. Three Gothorita make a Shiny.
 - **Solosis can't be tripled,** as in Battlegrounds, so it never becomes a Duosion.
 - **Three Unown make a Shiny Unown,** since Unown doesn't evolve (types-bg.md, rule 13). No cheap route from tokens to a Badge 4 card.
 - **The Deities are Legendaries,** but tokens at 1/1. The Badge 5 rule for Legendaries is about Mart cards, as I read it.
-
-**Swaps that also fit:** Hatenna → Hattrem for the Gothita line (same stats, showier art); Wynaut for Veluza (Taunt suits it).
 
 ## Builds
 
@@ -263,7 +262,7 @@ The other Aberration hero in Battlegrounds is Kith'ix: "Dark Ritual (2 Gold): Ge
 1. **Does playing an Aberration count as summoning it?** In our game it doesn't (Golisopod's rule), and the tests follow that. It matters for Erupting Eyestalk and Tainted Tormentor.
 2. **When Psychic isn't in the lobby,** I assume there is no Deity.
 3. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
-4. **The Pokémon** above, then a name for the Deity keyword, items and trainers.
+4. **A name for the Deity keyword,** then items and trainers.
 
 ## How it was tested
 
