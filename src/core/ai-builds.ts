@@ -204,7 +204,7 @@ export const BUILDS: Build[] = [
     core: [['Raichu'], ['Electivire', 'Audino']], lead: true, many: ['Raichu'], best: ['Raichu', 'Electivire', 'Terapagos', 'Castform'], single: ['Electivire'], only: { Castform: 'Electivire' },
     // Mareep, Yamper, Pikachu and the rest are cycled: once played they add nothing. Any Pokémon with a keyword the field lacks helps (`keywordValue` in ai.ts).
     helpers: ['Electivire', 'Audino', 'Terapagos', 'Castform', 'Electabuzz', 'Cell Battery', ...CHEAP_ITEMS] },
-  // APM cycling: Ampharos grows every Electric Pokémon on each card of Badge 3 or lower, items included, so it leads and the field is Electric; Bellibolt pays one more such item for every 3 Pokémon played.
+  // APM cycling: Ampharos grows every Electric Pokémon on each card of Badge 3 or lower, items included, so the field is Electric; Bellibolt pays one more such item for every 3 Pokémon played.
   { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Bellibolt', 'Ampharos'], fuel: { any: true },
     core: [['Bellibolt'], ['Ampharos']], many: ['Ampharos'], best: ['Ampharos'], triple: ['Ampharos'], needs: { type: 'Electric', n: 4 },
     helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Tapu Koko', 'Pincurchin', 'Electabuzz', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },

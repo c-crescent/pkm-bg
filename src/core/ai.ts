@@ -571,7 +571,7 @@ function summonTargets(g: Game, p: Player): Unit[] {
   return rest.length ? rest : all.slice(0, 1);
 }
 /** Whether a card may be bought: a summoner only with enough targets in the hand for it as well (user, 2026-12-22). The third copy of a triple adds no summoner. */
-const supported = (g: Game, p: Player, name: string): boolean => !HAND_SUMMONERS.includes(name) || onApm(g, p)
+const supported = (g: Game, p: Player, name: string): boolean => !HAND_SUMMONERS.includes(name) || onApm(p)
   || ownedUnits(g, p).filter(u => u.card === name && !u.shiny).length >= 2 || summonTargets(g, p).length > summonDemand(g, p);
 /** Whether the Mart holds a summoner the hand build could still buy this turn: it wants a target waiting too. */
 const summonerInMart = (g: Game, p: Player): boolean => !ending.has(p) && p.gold >= RULES.buyCost
@@ -591,7 +591,7 @@ const NOTHING_KEPT = { hard: new Set<Unit>(), soft: new Set<Unit>() };
  */
 function keptInHand(g: Game, p: Player): { hard: Set<Unit>; soft: Set<Unit> } {
   const coming = Number(summonerInMart(g, p));
-  if (p.hand.length >= RULES.handSize - 2 || onApm(g, p)) return NOTHING_KEPT; // With Ampharos out, a card played is worth more than one kept.
+  if (p.hand.length >= RULES.handSize - 2 || onApm(p)) return NOTHING_KEPT; // With Ampharos out, a card played is worth more than one kept.
   const hand = g.readyUnits(p), readers = hasReader(p);
   if (!coming && !handBuild(g, p)) {
     // Before the build starts, Shinx is the target the first summoner needs. Its copy fights either way, once something else is on the field.
@@ -769,7 +769,7 @@ function ampValue(p: Player, name: string): number {
 }
 /** The Electric Pokémon beside Ampharos from which on the cheap cards of a turn are what grows the field, whatever build leads. */
 const AMP_FIELD = 3;
-const onApm = (_g: Game, p: Player): boolean => beacons(p) > 0 && p.board.filter(u => u.card !== 'Ampharos' && isType(u.card, 'Electric')).length >= AMP_FIELD;
+const onApm = (p: Player): boolean => beacons(p) > 0 && p.board.filter(u => u.card !== 'Ampharos' && isType(u.card, 'Electric')).length >= AMP_FIELD;
 /** An Ampharos in the Mart is bought before the cards in the hand are used, with 2 Electric Pokémon to grow: each of them counts. */
 function beaconFirst(g: Game, p: Player): boolean {
   if (p.hand.length >= RULES.handSize || (!p.rival && p.hp + p.armor <= DESPERATE) || ampValue(p, 'Ampharos') === 0) return false;
@@ -1888,7 +1888,7 @@ export function aiTurn(g: Game, p: Player) {
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
     const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
     // Ampharos the same: past what it doesn't count, unless that is an Electric Pokémon for the field.
-    const amps = onApm(g, p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
+    const amps = onApm(p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
     const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.

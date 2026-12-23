@@ -46,7 +46,7 @@
 ### Electric
 - [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, a summoner is bought only with a target in the hand, and Mareep is cycled (not Elekid: its keyword is its own).
 - [x] `debuts` (2026-12-23): Raichu, and Electivire or Audino to repeat it; any Pokémon with a new keyword helps (`ai-plan.md`).
-- [ ] `apm`: rarely finished.
+- [x] `apm` (2026-12-23): Bellibolt and Ampharos on a field with 4 other Electric Pokémon. With Ampharos out, every card of Badge 3 or lower counts, items first (`ai-plan.md`).
 
 ### Bug
 - [x] `aftermath` (2026-12-23): Vikavolt with 3 other Bugs, then two of Ninjask, Accelgor and Ditto. Vikavolt attacks first or right behind Ninjask, Shelmet is played for its Sturdy, and grown Bugs aren't sold to cycle (`ai-plan.md`).
