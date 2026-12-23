@@ -434,7 +434,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + castValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -514,6 +514,30 @@ const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder'];
 /** Whether an item is one Slither Wing's build spends its ₽ on. */
 const feedsWing = (name: string): boolean => name in PAYS_BACK || WING_ITEMS.includes(name) || (!!ITEM_FX[name]?.target && !LOSES_TARGET.includes(name));
 
+// ───────────── Feraligatr: every card used from the hand on a Pokémon gives it +2/+2 for good ─────────────
+
+/** What one card used on a friendly Pokémon gives through Feraligatr, in half Atk and HP: all of it again with Oranguru. */
+const castGain = (g: Game, p: Player): number => 2 * p.board.reduce((n, u) => n + (u.card === 'Feraligatr' ? (u.shiny ? 2 : 1) : 0), 0) * (1 + g.extraTimes(p, 'use'));
+/** Whether Feraligatr's build leads, with one on the field. */
+const onCards = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'cardplay' && (top.done || top.progress >= 0.5) && castGain(g, p) > 0; };
+/** The turns a card that comes every turn, or a Feraligatr, is expected to pay for; the cards a turn it counts on at least, and the most it is worth. */
+const CAST_TURNS = 3, CASTS = 3, CAST_MOST = 40;
+/** What a Pokémon adds to the build beyond its body: Feraligatr by the cards used in a turn, a Pokémon with an aimed TM by its card each turn, Wailord by the TM it gives back. */
+function castValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!onCards(g, p) && !(name === 'Feraligatr' && planOf(g, p)?.build.id === 'cardplay')) return 0;
+  const repeat = 1 + g.extraTimes(p, 'use');
+  if (name === 'Feraligatr') return Math.min(CAST_MOST, 2 * repeat * CAST_TURNS * Math.max(CASTS, p.counters.aiCasts ?? 0));
+  const tms = p.board.filter(x => x !== u && CARD_FX[x.card]?.move?.aimed).length;
+  const cards = CARD_FX[name]?.move?.aimed || name === 'Delibird' ? 1 : name === 'Wailord' && tms && !p.board.some(x => x !== u && x.card === name) ? 1 : 0;
+  return Math.min(CAST_MOST, cards * castGain(g, p) * CAST_TURNS);
+}
+/** The Pokémon a card goes on: the smallest one that stays, so the whole field grows. */
+function castTarget(g: Game, p: Player, f: (u: Unit) => boolean = () => true): Unit | undefined {
+  const size = (u: Unit) => u.atk + u.hp - u.temp.atk - u.temp.hp;
+  const stay = keepers(g, p).filter(f);
+  return (stay.length ? stay : p.board.filter(f)).sort((a, b) => size(a) - size(b))[0];
+}
+
 // ───────────── Counters against the next opponent (docs/ai-plan.md, step 4b) ─────────────
 
 /** The field the AI fights next: the fights are drawn as the turn opens. */
@@ -557,7 +581,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + castValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -903,6 +927,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (name === 'Shelmet') v += sturdyWorth(p, sturdyBug(g, p));
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
   if (WING_CARDS[name] && onWing(g, p)) v += wingCards(g, p, name) * wingGain(g, p);
+  if (WING_CARDS[name] && onCards(g, p)) v += wingCards(g, p, name) * castGain(g, p);
   if (hasLucario(p)) {
     v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
     if (name === 'Virizion') v += 2 * (2 + p.gemBonus[0] + p.gemBonus[1]) * p.board.length * (1 + g.extraTimes(p, 'debut'));
@@ -1089,6 +1114,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const gen = slitherWing(p);
   const buffs = !gen ? 0 : name === 'Dire Hit' ? 3 * wingGain(g, p) : fx.target && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? wingGain(g, p) * (1 + feather) : 0;
   // Dragonite: every item used is +2/+2 for each Dragon in every fight to come. Above ₽2, the same ₽ would have paid for more items.
+  const casts = name === 'Dire Hit' && onCards(g, p) ? 3 * castGain(g, p) : 0; // Three cards in one.
   const evokers = p.board.filter(u => u.card === 'Dragonite').reduce((k, u) => k + (u.shiny ? 2 : 1), 0);
   const evoked = evokers ? Math.min(EVOKE_MOST, 3 * of('Dragon') * evokers) * times * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost))) : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
@@ -1096,7 +1122,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
-  return base + power + amped + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  return base + power + amped + liked + danced + helped + solar + electric + buffs + casts + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1372,6 +1398,11 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   if (wing && bugs(p) >= 2 && !(gives === 'revive' && sturdyBug(g, p))) return wing; // A TM used on it counts like an item.
   const dance = dancer(p);
   if (dance) return dance;
+  if (onCards(g, p)) {
+    const back = p.board.find(u => u.card === 'Wailord' && !p.turn[`wailord${u.uid}`]);
+    if (back) return back; // It comes back, to be used once more.
+    if (gives !== 'revive' && fx.name !== 'Brine') return bestTarget(g, p, u => g.keepsMoves(p, u)) ?? castTarget(g, p);
+  }
   const keeps = bestTarget(g, p, u => g.keepsMoves(p, u));
   // The TM it keeps (Wailmer's first each turn) is the best one in the hand; `nextMove` uses that one first.
   if (keeps) return keeps;
@@ -1416,7 +1447,7 @@ function playHand(g: Game, p: Player): boolean {
     const open = summoner(p), early = open && !sturdy(open) && p.board.length > 1 && (GIVES_TAUNT.includes(h.item) || (h.item === 'Poké Toy' && !unitKeywords(open).includes('taunt'))) ? open : undefined;
     const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(GIVES_TAUNT.includes(h.item) && noTaunt(g, p, u) && p.board.some(x => !noTaunt(g, p, x))) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
     const lucario = h.item === 'Expert Belt' ? p.board.find(u => u.card === 'Lucario') : undefined; // It passes each of the 3 Gems on.
-    const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
+    const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? (onCards(g, p) ? castTarget(g, p, fits) : undefined) ?? bestTarget(g, p, u => fits(u)));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
   };
   /** Uses a TM: free, and gone at the end of the turn. */
@@ -1433,7 +1464,7 @@ function playHand(g: Game, p: Player): boolean {
     const day = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Gem Day');
     if (day >= 0 && g.play(p.id, day, {}).ok) return true;
     // Lucario passes each Gem on to another Pokémon, so it gets them first.
-    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? (onCards(g, p) ? castTarget(g, p) : undefined) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
     return g.play(p.id, gi, { target: t.uid }).ok;
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -1866,7 +1897,7 @@ export function aiTurn(g: Game, p: Player) {
   skillsFirst(g, p);
   if (!p.alive) return;
   const grass0 = Math.floor((p.counters.grassPlayed ?? 0) / RULES.overgrowthGrass);
-  const badge0 = p.badge;
+  const badge0 = p.badge, used0 = p.counters.used ?? 0;
   let rerolls = 0, spareRerolls = 0;
   /** Trial turns' answer: level now, or not this turn. Null until asked; a fork's turn is told not to level. */
   let trialLevel: boolean | null = noLevel.has(p) ? false : null;
@@ -1938,11 +1969,12 @@ export function aiTurn(g: Game, p: Player) {
     const amps = onApm(p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
     const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     // Slither Wing grows on what is used on it: other items, and Pokémon that neither give any nor bring the Bugs it lacks, are left (cycle cards too) while there is ₽ to reroll.
-    const wing = onWing(g, p) && keepersFull(p);
+    const cardsOn = onCards(g, p) && keepersFull(p), wing = (onWing(g, p) && keepersFull(p)) || cardsOn;
     const idle = (o: (typeof opts)[number]) => {
       if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
       if (o.kind === 'item') return !feedsWing(p.itemShop[o.i]!.item);
       const name = p.shop[o.i]!.card;
+      if (cardsOn) return o.score < KEY_SCORE + worst && !WING_CARDS[name] && !wants(p.shop[o.i]);
       return o.score < KEY_SCORE + worst && !(isType(name, 'Bug') && (bugs(p) < KEEP || BUG_BODIES[name])) && !WING_CARDS[name] && !wants(p.shop[o.i]);
     };
     let tried = 0;
@@ -2036,6 +2068,7 @@ export function aiTurn(g: Game, p: Player) {
   const top = planOf(g, p);
   if (p.badge > badge0) p.counters.aiLevelled = g.turn;
   p.counters.aiItems = p.turn.items ?? 0;
+  p.counters.aiCasts = (p.counters.used ?? 0) - used0;
   p.counters.aiPlan = top && (top.done || top.progress >= 0.5) ? BUILDS.indexOf(top.build) + 1 : 0;
   if (!g.isFrozen(p) && freezeWorth(g, p)) g.freeze(p.id);
   // Karen's Sturdy is free: last, once the field is in order.

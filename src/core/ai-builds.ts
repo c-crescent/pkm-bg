@@ -149,6 +149,11 @@ export const BUILDS: Build[] = [
     // It buffs the other Water Pokémon when it faints: Ditto or a second one doubles that, and it needs Water Pokémon to buff (user, 2026-12-22).
     core: [['Wishiwashi'], ['Ditto']], commit: 1, many: ['Wishiwashi'], best: ['Wishiwashi', 'Froakie', 'Alomomola'], needs: { type: 'Water', n: 3 },
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
+  // Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr. Oranguru uses each card twice; Golduck's bonus is on every Mart item used.
+  { id: 'cardplay', type: 'Water', style: 'items', engine: ['Feraligatr'], fuel: { cards: [...WING_FUEL, "Farfetch'd"] },
+    core: [['Feraligatr'], ['Oranguru', 'Golduck'], ['Oranguru', 'Golduck']], distinct: true, lead: true, commit: 2, many: ['Feraligatr'], best: ['Feraligatr', 'Oranguru'],
+    start: owned => owned.some(u => u.card === 'Feraligatr'),
+    helpers: ['Terapagos', 'Wailord', 'Delibird', 'Croconaw', 'Alomomola', 'Snorlax', 'Dire Hit', 'Assault Vest', 'Enigma Berry', 'Potion', 'X Attack', 'Poké Doll', 'Super Potion'] },
   // ── Grass ──
   { id: 'bucks', type: 'Grass', style: 'cycle', engine: SHIELDS, fuel: { cards: [...BALLERS, 'Petilil'] },
     core: [SHIELDS], many: SHIELDS, digs: true, tempo: true,

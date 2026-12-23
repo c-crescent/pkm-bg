@@ -221,6 +221,7 @@ const PLANS: Record<string, Plan> = {
   tide: { field: ['Tapu Fini', 'Kyogre', 'Greninja', 'Croconaw', 'Quaxwell', 'Cloyster'], cycle: ['Frogadier', 'Shellder'], items: ['Potion'], on: 'Greninja' },
   suicune: { field: ['Suicune', 'Quaquaval', 'Golduck', 'Wailord', 'Terapagos'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Suicune' },
   wishiwashi: { field: ['Wishiwashi', 'Ditto', 'Alomomola', 'Golduck', 'Wailord'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Alomomola' },
+  cardplay: { field: ['Feraligatr', 'Oranguru', 'Golduck', 'Terapagos', 'Wailord', 'Froakie'], cycle: ['Snorlax', 'Snorlax'], items: ['Potion', 'Potion'], on: 'Wailord' },
   bucks: { field: ['Minior', 'Dratini', 'Bagon', 'Type: Null', 'Ivysaur'], cycle: ['Deerling (Summer Form)', 'Deerling (Winter Form)', 'Sawsbuck', 'Petilil'], items: [], on: 'Dratini' },
   surge: { field: ['Venusaur', 'Ogerpon', 'Tropius', 'Ferrothorn', 'Sunflora'], cycle: ['Bulbasaur', 'Maractus', 'Capsakid'], items: ['Potion'], on: 'Venusaur' },
   shopbuff: { field: ['Tapu Bulu', 'Lilligant', 'Indeedee', 'Tropius', 'Scovillain'], cycle: ['Capsakid', 'Bulbasaur', 'Sunflora'], items: ['Potion', 'Pearl'], on: 'Tapu Bulu' },
