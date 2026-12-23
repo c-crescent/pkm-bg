@@ -93,7 +93,7 @@ export class Game {
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], deity: this.deity && [DEITIES[this.deity].atk, DEITIES[this.deity].hp], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
-        lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], secrets: [], pot: [], starter: null, fights: [], pending: [],
+        lastOpponents: [], lastOpponentBoard: [], lastBoard: [], lastFainted: [], festival: [], secrets: [], bargain: [], pot: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
       });
@@ -259,6 +259,24 @@ export class Game {
       this.passive(p, 'Canari');
       if (this.givePresent(p, 'Canari')) this.log(p, 'Follower Reward: got a Present');
     }
+  }
+
+  /** Whitney's Goldenrod Bargain: Pokémon still to buy for the next copy. */
+  bargainLeft(p: Player): number { return RULES.bargainBuys - p.bargain.length; }
+  /** Whether she already got her copy this turn. What she buys after it doesn't count. */
+  bargainDone(p: Player): boolean { return !!p.turn.bargain; }
+  /** Whitney: after every RULES.bargainBuys Pokémon bought, over any number of turns, a plain copy of a random one of them. Once per turn. */
+  private bargainBuy(p: Player, name: string) {
+    if (p.skill !== 'Whitney' || this.bargainDone(p)) return;
+    p.bargain = [...p.bargain, name];
+    if (this.bargainLeft(p) > 0) return;
+    const copy = plainCopy(this.rng.pick(p.bargain)!);
+    p.bargain = [];
+    p.turn.bargain = 1;
+    this.passive(p, 'Whitney');
+    if (p.hand.length >= RULES.handSize) { this.log(p, 'Goldenrod Bargain: no room on your bench'); return; }
+    this.log(p, `Goldenrod Bargain: got a copy of ${copy}`);
+    this.addCard(p, copy);
   }
 
   /** Geeta's offer: the Badge 7 Pokémon of the lobby's types, and Normal's. */
@@ -431,6 +449,31 @@ export class Game {
   /** Briar's Educated Guess: the coming fights between two other players. */
   wagerFights(p: Player): [Player, Player][] {
     return (this.pairsReady() ?? []).filter((f): f is [Player, Player] => f[1] !== 'ghost' && f[0] !== p && f[1] !== p);
+  }
+
+  /** Acerola's Premonition: the next opponent, and what they had last combat, as plain forms. A ghost has the field it lost with. */
+  premonitionFoe(p: Player): { name: string; id: number | null; badge: number; had: string[] } | null {
+    const f = this.pairsReady()?.find(([a, b]) => a === p || b === p);
+    if (!f) return null;
+    const foe = f[0] === p ? f[1] : f[0];
+    const had = (names: string[]) => [...new Set(names.map(plainCopy))].filter(n => !card(n).special);
+    if (foe === 'ghost') return this.ghost && { name: this.ghost.name, id: null, badge: this.ghost.badge, had: had(this.ghost.board.map(u => u.card)) };
+    return { name: foe.name, id: foe.id, badge: foe.badge, had: had(foe.lastBoard) };
+  }
+  /** Two Pokémon: a random one that the next opponent had last combat, and one they didn't, of their badge or lower. */
+  private premonition(p: Player) {
+    const foe = this.premonitionFoe(p)!;
+    const right = this.rng.pick(foe.had)!;
+    const wrong = this.rng.pick(this.discoverCands({ maxBadge: foe.badge, not: foe.had }))!;
+    const options = this.rng.shuffle([right, wrong]);
+    p.pending.push({
+      kind: 'option', title: `Premonition: which one did ${foe.name} have last combat?`, card: 'Acerola', options, cards: true,
+      resolve: i => {
+        if (options[i] !== right) { this.log(p, `Premonition: wrong, ${foe.name} had ${right}`); return; }
+        this.addToHand(p, { kind: 'item', item: 'Pearl', id: this.newId() });
+        this.log(p, `Premonition: right, ${foe.name} had ${right}. Got a Pearl`);
+      },
+    });
   }
 
   /** Bea's Crossroads: Fighting Pokémon at your badge or lower, with copies left. */
@@ -703,7 +746,7 @@ export class Game {
       darkBuff: [...p.darkBuff], ...(this.deity && p.deity ? { deity: { name: this.deity, atk: p.deity[0], hp: p.deity[1] } } : {}), cardBuff: { ...p.cardBuff }, typeBuff: { ...p.typeBuff }, counters: p.counters, turn: p.turn, name: p.name,
       prank: p.prank.map(x => ({ ...x })),
       ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
-      viola: p.skill === 'Viola', katy: p.skill === 'Katy',
+      viola: p.skill === 'Viola', katy: p.skill === 'Katy', hilda: p.skill === 'Hilda',
       secrets: [...p.secrets], // Set ones stay, even if Ability Capsule changes the skill.
     };
   }
@@ -752,6 +795,7 @@ export class Game {
       if (res.winner === 1) { this.damage(a, dmg); damageTo = a.id; }
       a.lastOpponents = [...a.lastOpponents, b === 'ghost' ? -1 : b.id].slice(-2);
       a.lastOpponentBoard = sideB.units.map(u => u.card);
+      for (const x of [a, b]) if (x !== 'ghost') x.lastBoard = x.board.map(u => u.card);
       this.noteFight(a, sideB.name, res.winner === null ? null : res.winner === 0, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') this.noteFight(b, a.name, res.winner === null ? null : res.winner === 1, damageTo === null ? 0 : dmg);
       if (b !== 'ghost') { b.lastOpponents = [...b.lastOpponents, a.id].slice(-2); b.lastOpponentBoard = a.board.map(u => u.card); }
@@ -1000,6 +1044,7 @@ export class Game {
     this.emit(p, { type: 'buy', what: 'pokemon', atk: bought.atk, hp: bought.hp });
     this.solarBuy(p);
     this.followerBuy(p, card(s.card).badge);
+    this.bargainBuy(p, s.card);
     this.checkEvolutions(p);
     this.assess(p);
     return ok;
@@ -1403,12 +1448,13 @@ export class Game {
   }
 
   private itemCtx(p: Player, pseudo: Unit): Ctx {
-    const c = this.ctx(p, pseudo, 1), plain = { buff: c.buff, buffShop: c.buffShop, martBuff: c.martBuff, shopBuff: c.shopBuff };
+    const c = this.ctx(p, pseudo, 1), plain = { buff: c.buff, buffShop: c.buffShop, martBuff: c.martBuff, shopBuff: c.shopBuff, deity: c.deity };
     const [a, h] = itemExtra(p);
     c.buff = (us, atk, hp) => plain.buff(us, atk + a, hp + h);
     c.buffShop = (types, atk, hp) => plain.buffShop(types, atk + a, hp + h);
     c.martBuff = (atk, hp) => plain.martBuff(atk + a, hp + h);
     c.shopBuff = (atk, hp) => plain.shopBuff(atk + a, hp + h);
+    c.deity = (atk, hp) => plain.deity(atk + a, hp + h);
     return c;
   }
 
@@ -1798,27 +1844,30 @@ export class Game {
     if (p.deity) p.deity = [p.deity[0] + atk, p.deity[1] + hp];
   }
 
-  /** 2 random cards linked to each other: playing one discards the other. A lone one, with no room for both, is an ordinary card. */
-  getPair(p: Player, kind: 'pokemon' | 'item', f: Filter = {}) {
+  /** 2 random cards linked to each other: playing one discards the other. A lone one, with no room for both, is an ordinary card. A Shiny's `n` is 2: of 4 cards, 2 can be played. */
+  getPair(p: Player, kind: 'pokemon' | 'item', f: Filter = {}, n = 1) {
     const got: HandCard[] = [];
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 2 * n; i++) {
       const at = p.hand.length;
       if (kind === 'pokemon') this.randomPokemon(p, f); else this.randomItem(p, 1, false, f.badge);
       if (p.hand.length > at) got.push(p.hand[at]); // What answers it lands after it.
     }
     if (got.length < 2) return;
     const pair = this.newId();
-    for (const h of got) if (h.kind === 'unit' || h.kind === 'item') h.pair = pair;
+    for (const h of got) if (h.kind === 'unit' || h.kind === 'item') { h.pair = pair; h.picks = n; }
   }
-  /** The card linked to one in the hand, while both are there. */
-  linkedTo(p: Player, h: HandCard): HandCard | undefined {
-    return 'pair' in h && h.pair !== undefined ? p.hand.find(x => x !== h && 'pair' in x && x.pair === h.pair) : undefined;
+  /** The cards linked to one in the hand: playing `picks` of them, itself included, discards the rest. Nothing once every one that is left can be played. */
+  linkedTo(p: Player, h: HandCard): { cards: HandCard[]; picks: number } | undefined {
+    const picks = ('picks' in h && h.picks) || 1;
+    const cards = 'pair' in h && h.pair !== undefined ? p.hand.filter(x => x !== h && 'pair' in x && x.pair === h.pair) : [];
+    return cards.length < picks ? undefined : { cards, picks };
   }
-  /** One of two linked cards was played: the other is discarded, if it is still in the hand. */
+  /** One of some linked cards was played: once enough of them were, the others still in the hand are discarded. */
   private dropPair(p: Player, pair: number) {
-    const i = p.hand.findIndex(x => 'pair' in x && x.pair === pair);
-    if (i < 0 || !p.alive) return;
-    this.discard(p, i);
+    const rest = p.hand.filter((x): x is Extract<HandCard, { pair?: number }> => 'pair' in x && x.pair === pair);
+    if (!rest.length || !p.alive) return;
+    if (rest[0].picks! > 1) { for (const h of rest) h.picks!--; return; }
+    for (const h of rest) { const i = p.hand.indexOf(h); if (i >= 0 && p.alive) this.discard(p, i); }
     this.checkEvolutions(p);
   }
 
@@ -1851,7 +1900,7 @@ export class Game {
       this.returnCopies(h.unit);
       this.emit(p, { type: 'discard', unit: h.unit });
     } else {
-      if (h.kind === 'item' && h.item === 'Odd Keystone') p.maxGoldBonus += 2;
+      if (h.kind === 'item') ITEM_FX[h.item]?.discarded?.(this.itemCtx(p, this.pseudoUnit()));
       this.log(p, `Discarded ${h.kind === 'gem' ? 'a Gem' : h.kind === 'present' ? 'a Present' : h.kind === 'move' ? CARD_FX[h.from].move!.name : h.item}`);
       this.emit(p, { type: 'discard', unit: null });
     }
@@ -2146,7 +2195,7 @@ export class Game {
 
   /** Owned copies of a card that can still evolve, board first then hand, left to right. */
   private evolvable(p: Player, name: string): Unit[] {
-    return [...p.board, ...this.readyUnits(p)].filter(u => u.card === name && !u.shiny && !card(u.card).special);
+    return [...p.board, ...this.readyUnits(p)].filter(u => u.card === name && !u.shiny && !card(u.card).special && !CARD_FX[u.card]?.single);
   }
 
   /** True when buying this Mart Pokémon (kind 'shop') or item (kind 'itemShop') would trigger an evolution right away. */
@@ -2228,7 +2277,7 @@ export class Game {
   private tripleStep(p: Player): boolean {
     const counts = new Map<string, Unit[]>();
     for (const u of [...p.board, ...this.readyUnits(p)]) {
-      if (u.shiny || card(u.card).special) continue;
+      if (u.shiny || card(u.card).special || CARD_FX[u.card]?.single) continue;
       counts.set(u.card, [...(counts.get(u.card) ?? []), u]);
     }
     // Ogerpon can triple with any Grass Pokémon.
@@ -2262,7 +2311,7 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = ['Mela', 'Iono', 'Serena', 'Mallow'].includes(p.skill);
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena', 'Poppy', 'Jasmine', 'Mallow'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena', 'Poppy', 'Jasmine', 'Mallow', 'Olympia', 'Acerola'].includes(p.skill);
     const cost = this.skillCost(p);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
@@ -2272,6 +2321,8 @@ export class Game {
     else if (p.skill === 'Poppy' && !this.discoverCands({ magnet: true, maxBadge: p.badge }).length) reason = 'No Pokémon with Magnet Pull left';
     else if (p.skill === 'Jasmine' && !this.unsetSecrets(p).length) reason = 'Every Secret is set';
     else if (p.skill === 'Drasna' && this.turn < RULES.atThatAgeTurn) reason = `Opens on turn ${RULES.atThatAgeTurn}`;
+    else if (p.skill === 'Acerola' && this.turn < RULES.premonitionTurn) reason = `Opens on turn ${RULES.premonitionTurn}`;
+    else if (p.skill === 'Acerola' && !this.premonitionFoe(p)?.had.length) reason = 'Your next opponent had no Pokémon last combat';
     else if (p.skill === 'Lyra' && p.counters.cloned) reason = 'Already used this game';
     else if (p.skill === 'Lyra' && p.board.length >= RULES.boardSize) reason = 'Your field is full';
     else if (p.skill === 'Serena' && !this.upgradeSlots(p).length) reason = 'No Pokémon to upgrade in the Mart';
@@ -2289,7 +2340,7 @@ export class Game {
     else if (p.skill === 'Emma' && p.counters.solved) reason = 'Already used this game';
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris', 'Poppy', 'Perrin'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris', 'Poppy', 'Perrin', 'Olympia', 'Acerola'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (p.skill === 'Mallow' && p.pot.length === RULES.potSize - 1 && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
@@ -2477,6 +2528,7 @@ export class Game {
       case 'Poppy': this.discover(p, 'pokemon', { magnet: true }, 'Tinker Time: Discover a Pokémon with Magnet Pull'); break;
       case 'Perrin': this.retake(p, pick()); break;
       case 'Mallow': this.stirPot(p, slotId); break;
+      case 'Acerola': this.premonition(p); break;
       case 'Jasmine': {
         const options = this.unsetSecrets(p);
         p.pending.push({
@@ -2534,6 +2586,7 @@ export class Game {
         if (name) this.log(p, `Unnatural Selection: got ${name}`);
         break;
       }
+      case 'Olympia': this.getPair(p, 'pokemon'); break;
       case 'Sabrina': {
         this.discard(p, discardIdx!);
         this.randomPokemon(p, 'Psychic');
@@ -2704,7 +2757,7 @@ export class Game {
       randomItem: (n, stats, badge, cost) => g.randomItem(p, n, stats, badge, cost),
       useItem: name => ITEM_FX[name]?.use(g.itemCtx(p, g.pseudoUnit()), undefined),
       randomPokemon: f => { const n = g.randomPokemon(p, f); g.checkEvolutions(p); return n; },
-      getPair: (kind, f) => { g.getPair(p, kind, f); g.checkEvolutions(p); },
+      getPair: (kind, f, n) => { g.getPair(p, kind, f, n); g.checkEvolutions(p); },
       discarded: () => g.discarded,
       lobbyCards: () => g.lobbyCards(),
       attackNow: () => {},

@@ -31,9 +31,10 @@ export function lastingEffects(p: Player, uses = false): Lasting[] {
   stat('type-Dark', 'Dark', p.darkBuff, v => `Your Dark Pokémon have ${v}, wherever they are.`, ['Dark']);
   for (const [t, b] of Object.entries(p.typeBuff) as [PType, [number, number]][]) stat(`type-${t}`, t, b, v => `Your ${t} Pokémon have ${v}, wherever they are.`, [t]);
   for (const [name, b] of Object.entries(p.cardBuff)) stat(`card-${name}`, name, b, v => `Your ${name} have ${v}, wherever they are.`);
-  const { ballers = 0, deepBlues = 0, skillMoney = 0, used = 0 } = p.counters;
+  const { ballers = 0, deepBlues = 0, solosis = 0, skillMoney = 0, used = 0 } = p.counters;
   if (ballers) out.push({ key: 'ballers', name: 'Deerling, Sawsbuck', value: `+${ballers}`, text: `The Runaway of your Deerling and Sawsbuck gives ${ballers} more of each stat it gives.` });
   if (deepBlues) out.push({ key: 'echoed', name: 'Echoed Voice', value: plus([2 + 2 * deepBlues, 2 + 2 * deepBlues]), text: `Echoed Voice gives ${plus([2 + 2 * deepBlues, 2 + 2 * deepBlues])}.` });
+  if (solosis) out.push({ key: 'solosis', name: 'Solosis', value: plus([2 + 2 * solosis, 1 + solosis]), text: `The Teleport of your Solosis gives ${plus([2 + 2 * solosis, 1 + solosis])}.`, types: ['Psychic'] });
   const heals = p.healing.map(plus);
   if (heals.length) out.push({ key: 'jungle', name: 'Jungle Healing', value: heals.length > 1 ? `×${heals.length}` : heals[0], text: `After each reroll, a random Mart Pokémon gets ${heals.join(', then one gets ')}.` });
   const money = p.maxGoldBonus - skillMoney;

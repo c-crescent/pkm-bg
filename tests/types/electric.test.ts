@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDS, buildStates } from '../../src/core/ai-builds';
 import { aiTurn, cardScore, planOf, unitScore } from '../../src/core/ai';
 import { Combat } from '../../src/core/combat';
-import { RULES, card, item } from '../../src/core/data';
+import { TRAINERS, RULES, card, item } from '../../src/core/data';
 import { CARD_FX, TAUGHT_FX } from '../../src/core/effects';
 import { Game } from '../../src/core/game';
 import { Journal, apply, checksum, gameOptions, type Step } from '../../src/core/journal';
@@ -496,7 +496,7 @@ describe('Audino', () => {
       give(g, p, 'Machop'); give(g, p, 'Elekid');
       return p;
     };
-    const run = () => { const j = Journal.start(11, 'You'); j.act(['trainer', j.game.offers[0][0]]); j.act(['open']); const p = setup(j.game); return { j, p }; };
+    const run = () => { const j = Journal.start(11, 'You'); j.act(['trainer', j.game.offers[0].find(n => TRAINERS.find(t => t.name === n)!.kind !== 'start')!]); /* Taunie skips this turn. */ j.act(['open']); const p = setup(j.game); return { j, p }; };
     const a = run();
     const steps: Step[] = [['activate', a.p.board[0].uid, a.p.board[1].uid], ['choose', 1], ['activate', a.p.board[0].uid, null]];
     a.j.act(steps[0] as never); expect(a.p.pending).toHaveLength(1);
@@ -748,14 +748,14 @@ describe('Electric hand build', () => {
   });
   it('never fills the hand: with it nearly full, nothing is kept, and the ₽ still buys', () => {
     const { g, p } = setup(['Luxio', 'Xurkitree'], ['Shinx', 'Tapu Koko', 'Regigigas', 'Kyogre', 'Suicune', 'Spectrier', 'Yveltal', 'Ho-Oh', 'Machop']);
-    p.gold = 3;
+    p.gold = 4;
     g.pool.Sunkern--;
     p.shop = [{ card: 'Sunkern', atk: 1, hp: 1, frozen: false, id: 7001 }];
     expect(p.hand.length).toBe(9);
     aiTurn(g, p);
     expect(p.board.length).toBeGreaterThan(5);
     expect(p.hand.length).toBeLessThan(RULES.handSize);
-    expect(p.gold).toBeLessThan(3); // The Mart was open to it.
+    expect(p.gold).toBeLessThan(4); // The Mart was open to it.
   });
   it('plays Mart items before a Raikou, which then gives the hand +4/+4 more for each', () => {
     const run = (items: number) => {

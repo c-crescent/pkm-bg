@@ -7,6 +7,8 @@ import { baseStats } from '../src/core/units';
 
 /** The lobby most tests are written for: without Flying, whose Feathers and cards would join random pools. */
 export const OLD_FIVE: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark'];
+/** A lobby with Psychic. */
+export const PSYCHIC: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Psychic'];
 /** A lobby with Electric. */
 export const ELEC: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Electric'];
 /** A lobby with Bug. */
@@ -53,8 +55,8 @@ export function poolTotal(g: Game): number {
   return n;
 }
 
-/** The pool of the tests' lobby, which has no Flying, Electric, Bug, Dragon or Steel. */
-const OUT = ['Flying', 'Electric', 'Bug', 'Dragon', 'Steel'];
+/** The pool of the tests' lobby, which has no Flying, Electric, Bug, Dragon, Steel or Psychic. */
+const OUT = ['Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic'];
 export const LOBBY_CARDS = SHOP_CARDS.filter(c => !OUT.includes(c.lobby ?? '') && (c.types as string[]).some(t => t === 'Normal' || (!OUT.includes(t) && (LOBBY_POOL as string[]).includes(t))));
 /** The copies a game in that lobby starts with. */
 export const INITIAL = LOBBY_CARDS.reduce((s, c) => s + RULES.copies[c.badge - 1], 0);

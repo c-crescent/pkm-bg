@@ -1,6 +1,6 @@
 # Psychic plan (0.10)
 
-> **The 21 cards, their Pokémon, the items, the type trainers and the rules under "Settled" are locked by the user, 2026-12-23.** Everything else is a proposal. The engine for the Deity and the discards is built (PR 15; rules 51–59 in [prototype.md](prototype.md)); no card, item or trainer is. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
+> **The 21 cards, their Pokémon, the items, the type trainers and the rules under "Settled" are locked by the user, 2026-12-23, and built** (the cards in [types-bg.md](types-bg.md), Psychic; what's left in [roadmap.md](roadmap.md), 0.10). Everything else is a proposal. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
 
 **In short:** Psychic copies the Aberrations: discard cards for power, and wake a Deity in combat. 21 cards on 2-3-4-5-4-3, all from the current Battlegrounds pool, with three builds: **Oozes**, **Big Deity** and **Tentacles**. Oozes and Tentacles hold up under all three Deities. Big Deity is only at its best with C'Thun.
 
@@ -50,7 +50,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 ## Pokémon
 
-> **Settled (user, 2026-12-23).** Stats are the ones in the table above. None of these is in the game yet.
+> **Settled (user, 2026-12-23).** Stats are the ones in the table above. They are in the game.
 
 | Badge | Battlegrounds card | Stats | Pokémon | Why |
 |---|---|---|---|---|
@@ -135,7 +135,7 @@ They help early and in Tentacles, and don't push the strongest fields higher. Oo
 
 ## Trainers
 
-> **The two Psychic trainers are settled (user, 2026-12-23). The user picks the 3 neutral ones.** Each copies a Battlegrounds hero power and has that hero's armor. Sabrina is benched, and Olympia isn't in the game yet.
+> **The two Psychic trainers are settled (user, 2026-12-23). So are the 3 neutral ones: Hilda, Whitney and Acerola.** Each copies a Battlegrounds hero power and has that hero's armor. All five are in the game.
 
 | Trainer | Kind | Skill | Text | Armor | Copied from |
 |---|---|---|---|---|---|
@@ -143,7 +143,7 @@ They help early and in Tentacles, and don't push the strongest fields higher. Oo
 | **Olympia** (Psychic) | Active · ₽2 | *Twist of Fate* | Get 2 random Pokémon (at your badge or lower). When you play one, discard the other. | 8 | Kith'ix (Dark Ritual) |
 
 - **Olympia** is Kalos's Psychic Gym Leader, who sees the future and speaks of fate ([Bulbapedia][olympia]). She sees two futures, and only one happens. Her 2 Pokémon can be of any type, as in Battlegrounds. She needs Psychic in the lobby, and the engine already links cards this way (prototype.md, rule 59).
-- **Art:** TCGdex has one printing of Olympia (g1-66), so her skill art needs another card.
+- **Art:** Olympia's portrait is the one printing TCGdex has (g1-66). Her skill art is a card with two Meowstic (g1-RC15), her Pokémon in the anime.
 
 ## Builds
 
@@ -284,15 +284,15 @@ The other Aberration hero in Battlegrounds is Kith'ix: "Dark Ritual (2 Gold): Ge
 
 ## New engine work
 
-The Deity and the discards are built (PR 15). Its rules 54–59 are readings for the user to review. The Deities still use their Battlegrounds names and Unown's picture there.
+The Deity and the discards are built (PR 15). Rules 54 and 56–59 are readings for the user to review.
 
 **Bots**
 
-They only pick a card they can spare, and don't plan discards. They need to know what to throw away, and to value a Deity they can't see on the field.
+They have a first draft of each build. They discard Solosis and the items above first, and don't plan discards beyond that. They don't value a Deity they can't see on the field.
 
 ## To settle
 
-1. **The 3 neutral trainers:** the user picks them.
+1. ~~The 3 neutral trainers:~~ Hilda, Whitney and Acerola (user, 2026-12-23), built ([GDD.md](GDD.md) §4.1).
 2. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
 3. **Rules 54–59** in prototype.md, the engine's readings.
 

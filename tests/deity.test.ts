@@ -1,7 +1,5 @@
-/** The Deity and the discards (Psychic, 0.10), on stand-in cards until the real ones are in. */
-import { beforeAll, describe, expect, it, vi } from 'vitest';
-
-vi.mock('../src/data/cards.json', async original => (await import('./psychic-stub')).stubJson(await original()));
+/** The Emissary (the Deity, in code) and the discards. The Psychic cards themselves are in types/psychic.test.ts. */
+import { describe, expect, it } from 'vitest';
 
 import { aiPickTrainer, aiTurn } from '../src/core/ai';
 import { Combat, simulate, type CombatSide } from '../src/core/combat';
@@ -11,13 +9,10 @@ import { Game } from '../src/core/game';
 import { checksum, Journal } from '../src/core/journal';
 import { Rng } from '../src/core/rng';
 import type { CombatFrame, HandCard, Player, Unit } from '../src/core/types';
-import { OLD_FIVE, give, newGame, poolTotal, put, side, stats, unit } from './helpers';
-import { PSYCHIC, stubEffects } from './psychic-stub';
-
-beforeAll(() => stubEffects(CARD_FX));
+import { OLD_FIVE, PSYCHIC, give, newGame, poolTotal, put, side, stats, unit } from './helpers';
 
 const deity = (name: DeityName, atk = 1, hp = 1) => ({ name, atk, hp });
-const psy = (n: number, o: Parameters<typeof unit>[1] = {}) => Array.from({ length: n }, () => unit('Joyous', { atk: 0, hp: 1, ...o }));
+const psy = (n: number, o: Parameters<typeof unit>[1] = {}) => Array.from({ length: n }, () => unit('Ralts', { atk: 0, hp: 1, ...o }));
 const wall = (atk = 1, hp = 500) => unit('Snorlax', { atk, hp });
 /** The fight, and the board of side 0 as each Deity awakens. */
 function fight(mine: Unit[], d: DeityName | CombatSide['deity'], foes: Unit[] = [wall()], extra: Partial<CombatSide> = {}, seed = 1) {
@@ -26,7 +21,7 @@ function fight(mine: Unit[], d: DeityName | CombatSide['deity'], foes: Unit[] = 
   const woke = r.frames.map((f, i) => ({ f, i })).filter(({ f }) => f.ev.t === 'summon' && f.ev.awaken);
   return { r, woke, at: (f: CombatFrame) => f.boards[0].map(u => u.card) };
 }
-const psychicGame = (d: DeityName = "C'Thun", seed = 1) => {
+const psychicGame = (d: DeityName = 'Solgaleo', seed = 1) => {
   const g = new Game({ seed, humans: 1, trainers: ['Cynthia'], rotation: PSYCHIC, deity: d });
   for (const p of g.players) if (!p.human) { g.offers[p.id] = [g.freeTrainers()[0]]; g.pickTrainer(p.id, g.offers[p.id][0]); }
   g.pickTrainer(0, 'Cynthia');
@@ -52,7 +47,7 @@ describe('the lobby\'s Deity', () => {
   });
   it('grows for each player on their own', () => {
     const { g, p } = psychicGame();
-    give(g, p, 'Joyous');
+    give(g, p, 'Ralts');
     g.play(0, 0);
     expect(p.deity).toEqual([3, 2]);
     expect(g.players[1].deity).toEqual([1, 1]);
@@ -61,29 +56,29 @@ describe('the lobby\'s Deity', () => {
 
 describe('awakening', () => {
   it('comes after 4 Psychic Pokémon faint, where the last one stood, and never twice', () => {
-    const { woke, at, r } = fight([...psy(4), unit('Snorlax', { atk: 0, hp: 9 })], deity("Y'Shaarj", 3, 7), [wall(1)]);
+    const { woke, at, r } = fight([...psy(4), unit('Snorlax', { atk: 0, hp: 9 })], deity('Lunala', 3, 7), [wall(1)]);
     expect(woke.length).toBe(1);
-    expect(at(woke[0].f)).toContain("Y'Shaarj");
-    const u = woke[0].f.boards[0].find(x => x.card === "Y'Shaarj")!;
+    expect(at(woke[0].f)).toContain('Lunala');
+    const u = woke[0].f.boards[0].find(x => x.card === 'Lunala')!;
     expect([u.atk, u.hp]).toEqual([3, 7]);
     expect(r.frames.slice(0, woke[0].i).filter(f => f.ev.t === 'faint').length).toBeGreaterThanOrEqual(4);
   });
   it('doesn\'t count other types, and starts over in the next fight', () => {
-    expect(fight([...psy(3), unit('Snorlax', { atk: 0, hp: 1 })], "C'Thun").woke.length).toBe(0);
+    expect(fight([...psy(3), unit('Snorlax', { atk: 0, hp: 1 })], 'Solgaleo').woke.length).toBe(0);
     const mine = psy(3);
-    fight(mine, "C'Thun");
-    expect(fight(mine, "C'Thun").woke.length).toBe(0);
+    fight(mine, 'Solgaleo');
+    expect(fight(mine, 'Solgaleo').woke.length).toBe(0);
   });
   it('joins a fight whose field has just emptied', () => {
-    const { r, woke } = fight(psy(4), deity("C'Thun", 50, 50), [wall(1, 20)]);
+    const { r, woke } = fight(psy(4), deity('Solgaleo', 50, 50), [wall(1, 20)]);
     expect(woke.length).toBe(1);
     expect(r.winner).toBe(0);
   });
   it('waits while the field is full, for the next empty slot', () => {
-    const c = new Combat([side([...psy(1), ...Array.from({ length: 6 }, () => unit('Snorlax', { atk: 0, hp: 5 }))], { deity: deity("Y'Shaarj", 9, 9) }), side([wall()])], new Rng(1), { record: true });
+    const c = new Combat([side([...psy(1), ...Array.from({ length: 6 }, () => unit('Snorlax', { atk: 0, hp: 5 }))], { deity: deity('Lunala', 9, 9) }), side([wall()])], new Rng(1), { record: true });
     const d = (c as unknown as { deities: { count: number }[] }).deities[0];
     d.count = 3;
-    CARD_FX.Joyous.aftermath = x => { x.summon('Ekans'); };
+    CARD_FX.Ralts.aftermath = x => { x.summon('Ekans'); };
     try {
       c.boards[0][0].hp = 0;
       c.processDeaths();
@@ -91,45 +86,45 @@ describe('awakening', () => {
       expect(c.frames.at(-1)!.deities![0]).toMatchObject({ state: 'waiting', left: 0 });
       c.boards[0][3].hp = 0;
       c.processDeaths();
-      expect(c.boards[0].map(u => u.card)).toContain("Y'Shaarj");
+      expect(c.boards[0].map(u => u.card)).toContain('Lunala');
       expect(c.boards[0].length).toBe(7);
       expect(c.frames.at(-1)!.deities![0]!.state).toBe('awake');
-    } finally { delete CARD_FX.Joyous.aftermath; }
+    } finally { delete CARD_FX.Ralts.aftermath; }
   });
   it('counts a Pokémon that came back with Sturdy each time it faints', () => {
-    expect(fight(psy(2, { kw: ['revive'] }), "C'Thun").woke.length).toBe(1);
+    expect(fight(psy(2, { kw: ['revive'] }), 'Solgaleo').woke.length).toBe(1);
   });
   it('is a summon of a Psychic Pokémon', () => {
-    const { woke, r } = fight([...psy(4), unit('Tainted Tormentor', { atk: 0, hp: 60 })], deity("Y'Shaarj", 1, 40), [wall(1)], { counters: { discards: 2 } });
-    const after = r.frames.slice(woke[0].i).flatMap(f => f.boards[0]).filter(u => u.card === "Y'Shaarj");
+    const { woke, r } = fight([...psy(4), unit('Reuniclus', { atk: 0, hp: 60 })], deity('Lunala', 1, 40), [wall(1)], { counters: { discards: 2 } });
+    const after = r.frames.slice(woke[0].i).flatMap(f => f.boards[0]).filter(u => u.card === 'Lunala');
     expect(Math.max(...after.map(u => u.atk))).toBe(16); // +5, and +5 for each of the 2 discards.
   });
 });
 
 describe('what each Deity does', () => {
-  it('C\'Thun shares out its stats among the others, the odd points to the left-most', () => {
+  it('Solgaleo shares out its stats among the others, the odd points to the left-most', () => {
     const others = [unit('Snorlax', { atk: 0, hp: 300 }), unit('Snorlax', { atk: 0, hp: 300 }), unit('Snorlax', { atk: 0, hp: 300 })];
-    const c = new Combat([side([...psy(4), ...others], { deity: deity("C'Thun", 11, 7) }), side([wall()])], new Rng(1));
+    const c = new Combat([side([...psy(4), ...others], { deity: deity('Solgaleo', 11, 7) }), side([wall()])], new Rng(1));
     for (const u of c.boards[0].slice(0, 4)) u.hp = 0;
     c.processDeaths();
     const rest = c.boards[0].filter(u => u.card === 'Snorlax');
     expect(rest.map(u => u.atk)).toEqual([4, 4, 3]);
     expect(rest.map(u => u.hp)).toEqual([303, 302, 302]);
-    expect(c.boards[0].find(u => u.card === "C'Thun")).toMatchObject({ atk: 11, hp: 7 });
+    expect(c.boards[0].find(u => u.card === 'Solgaleo')).toMatchObject({ atk: 11, hp: 7 });
   });
-  it('Y\'Shaarj brings back the first 2 that fainted, with their full stats, never a Deity', () => {
-    const c = new Combat([side([unit('Zoatroid', { atk: 8, hp: 9 }), unit('Erupting Eyestalk', { atk: 7, hp: 6, shiny: true }), ...psy(2)], { deity: deity("Y'Shaarj") }), side([wall()])], new Rng(1));
+  it('Lunala brings back the first 2 that fainted, with their full stats, never a Deity', () => {
+    const c = new Combat([side([unit('Abra', { atk: 8, hp: 9 }), unit('Sigilyph', { atk: 7, hp: 6, shiny: true }), ...psy(2)], { deity: deity('Lunala') }), side([wall()])], new Rng(1));
     for (const u of [...c.boards[0]]) { u.hp = 0; c.processDeaths(); }
-    expect(c.boards[0].map(u => u.card)).toEqual(["Y'Shaarj"]);
+    expect(c.boards[0].map(u => u.card)).toEqual(['Lunala']);
     c.boards[0][0].hp = 0;
     c.processDeaths();
-    expect(c.boards[0].map(u => [u.card, u.atk, u.hp, u.shiny])).toEqual([['Zoatroid', 8, 9, false], ['Erupting Eyestalk', expect.any(Number), expect.any(Number), true]]);
+    expect(c.boards[0].map(u => [u.card, u.atk, u.hp, u.shiny])).toEqual([['Abra', 8, 9, false], ['Sigilyph', expect.any(Number), expect.any(Number), true]]);
     expect(c.boards[0][1].hp).toBeGreaterThanOrEqual(6);
   });
-  it('N\'Zoth goes back to sleep and awakens again after 3 more', () => {
-    const c = new Combat([side(psy(7), { deity: deity("N'Zoth", 5, 5) }), side([wall()])], new Rng(1), { record: true });
-    const drop = (n: number) => { for (let i = 0; i < n; i++) { c.boards[0].find(u => u.card === 'Joyous')!.hp = 0; c.processDeaths(); } };
-    const nzoth = () => c.boards[0].filter(u => u.card === "N'Zoth");
+  it('Necrozma goes back to sleep and awakens again after 3 more', () => {
+    const c = new Combat([side(psy(7), { deity: deity('Necrozma', 5, 5) }), side([wall()])], new Rng(1), { record: true });
+    const drop = (n: number) => { for (let i = 0; i < n; i++) { c.boards[0].find(u => u.card === 'Ralts')!.hp = 0; c.processDeaths(); } };
+    const nzoth = () => c.boards[0].filter(u => u.card === 'Necrozma');
     drop(2); expect(nzoth().length).toBe(0);
     drop(1); expect(nzoth().length).toBe(1);
     expect(nzoth()[0].kw.has('taunt')).toBe(true);
@@ -141,18 +136,18 @@ describe('what each Deity does', () => {
     drop(3);
     expect(nzoth().map(u => [u.atk, u.hp])).toEqual([[7, 8]]); // What it gained, and none of the damage.
   });
-  it('N\'Zoth asleep can\'t come back with Sturdy or Endure as well', () => {
-    const c = new Combat([side(psy(4), { deity: deity("N'Zoth", 5, 5), secrets: ['Endure'] }), side([wall()])], new Rng(1));
-    for (let i = 0; i < 3; i++) { c.boards[0].find(u => u.card === 'Joyous')!.hp = 0; (c as unknown as { secrets: string[][] }).secrets[0] = []; c.processDeaths(); }
+  it('Necrozma asleep can\'t come back with Sturdy or Endure as well', () => {
+    const c = new Combat([side(psy(4), { deity: deity('Necrozma', 5, 5), secrets: ['Endure'] }), side([wall()])], new Rng(1));
+    for (let i = 0; i < 3; i++) { c.boards[0].find(u => u.card === 'Ralts')!.hp = 0; (c as unknown as { secrets: string[][] }).secrets[0] = []; c.processDeaths(); }
     (c as unknown as { secrets: string[][] }).secrets[0] = ['Endure'];
-    const n = c.boards[0].find(u => u.card === "N'Zoth")!;
+    const n = c.boards[0].find(u => u.card === 'Necrozma')!;
     n.kw.add('revive');
     n.hp = 0;
     c.processDeaths();
-    expect(c.boards[0].map(u => u.card)).toEqual(['Joyous']);
+    expect(c.boards[0].map(u => u.card)).toEqual(['Ralts']);
   });
   it('a copy of a Deity is only a copy: it doesn\'t put yours to sleep, and what it gains isn\'t kept', () => {
-    const c = new Combat([side(psy(3), { deity: deity("N'Zoth", 5, 5) }), side([wall()])], new Rng(1), { record: true });
+    const c = new Combat([side(psy(3), { deity: deity('Necrozma', 5, 5) }), side([wall()])], new Rng(1), { record: true });
     for (const u of c.boards[0]) u.hp = 0;
     c.processDeaths();
     const n = c.boards[0][0], copy = c.summonCopy(n, n)!;
@@ -166,15 +161,15 @@ describe('what each Deity does', () => {
 
 describe('what a Deity gains in a fight', () => {
   it('stays with its player, asleep or awake, and damage doesn\'t', () => {
-    const { g, p } = psychicGame("Y'Shaarj");
-    const sac = put(g, p, 'Drifting Sacrifice');
-    put(g, p, 'Joyous'); put(g, p, 'Joyous'); put(g, p, 'Joyous');
+    const { g, p } = psychicGame('Lunala');
+    const sac = put(g, p, 'Veluza');
+    put(g, p, 'Ralts'); put(g, p, 'Ralts'); put(g, p, 'Ralts');
     const live = new Combat([g.side(p), side([wall()])], new Rng(1));
     live.boards[0].find(u => u.uid === sac.uid)!.hp = 0; // Its Aftermath: the Deity +2/+1, twice with Sturdy.
     live.processDeaths();
     expect(p.deity).toEqual([3, 2]);
-    for (let i = 0; i < 3; i++) { live.boards[0].find(u => u.card === 'Joyous')!.hp = 0; live.processDeaths(); }
-    const d = live.boards[0].find(u => u.card === "Y'Shaarj")!;
+    for (let i = 0; i < 3; i++) { live.boards[0].find(u => u.card === 'Ralts')!.hp = 0; live.processDeaths(); }
+    const d = live.boards[0].find(u => u.card === 'Lunala')!;
     live.buff(d, 10, 20);
     live.dealDamage(d, 5, null, true);
     expect(p.deity).toEqual([13, 22]);
@@ -183,17 +178,17 @@ describe('what a Deity gains in a fight', () => {
   });
   it('is only for that fight without a player: trials and ghosts keep nothing', () => {
     const { g, p } = psychicGame();
-    put(g, p, 'Drifting Sacrifice');
+    put(g, p, 'Veluza');
     simulate(g.trialSide(p), side([wall(9)]), 1);
     expect(p.deity).toEqual([1, 1]);
   });
   it('comes from every card that reaches the bench in a fight, while the Pokémon that counts them stands', () => {
     const { g, p } = psychicGame();
-    const shadow = put(g, p, 'The Shadow of Doubt'), ooze = put(g, p, 'Sickly Ooze');
+    const shadow = put(g, p, 'Mewtwo'), ooze = put(g, p, 'Beheeyem');
     const c = new Combat([g.side(p), side([wall(0)])], new Rng(1));
     (g as unknown as { fighting: boolean }).fighting = true;
     c.hit(c.boards[0].find(u => u.uid === ooze.uid)!);
-    expect(names(p)).toEqual(['Growing Ooze']);
+    expect(names(p)).toEqual(['Solosis']);
     expect(p.deity).toEqual([6, 6]); // Once: not again for the Pokémon on the field between fights.
     c.boards[0].find(u => u.uid === shadow.uid)!.hp = 0;
     c.processDeaths();
@@ -202,8 +197,8 @@ describe('what a Deity gains in a fight', () => {
   });
   it('and in the Mart phase: bought Pokémon and items, and whatever an effect gives', () => {
     const { g, p } = psychicGame();
-    put(g, p, 'The Shadow of Doubt');
-    p.shop = [{ card: 'Joyous', atk: 0, hp: 0, frozen: false, id: 1 }];
+    put(g, p, 'Mewtwo');
+    p.shop = [{ card: 'Ralts', atk: 0, hp: 0, frozen: false, id: 1 }];
     p.itemShop = [{ item: 'Potion', frozen: false, id: 2 }];
     g.buy(0, 0);
     expect(p.deity).toEqual([6, 6]);
@@ -215,35 +210,35 @@ describe('what a Deity gains in a fight', () => {
 describe('discarding', () => {
   it('pays for an Activate with the card the player picks', () => {
     const { g, p } = psychicGame();
-    const r = put(g, p, 'Brain Rotter');
+    const r = put(g, p, 'Kirlia');
     expect(g.activateInfo(p, r)).toMatchObject({ usable: false, reason: 'No card to discard' });
-    item(p); give(g, p, 'Growing Ooze'); item(p, 'X Attack');
+    item(p); give(g, p, 'Solosis'); item(p, 'X Attack');
     expect(g.activate(0, r.uid).ok).toBe(false);
     expect(g.activateInfo(p, r)!.usable).toBe(true); // Not asking for a card costs nothing.
     expect(g.activate(0, r.uid, undefined, 1).ok).toBe(true);
     expect(names(p)).toEqual(['Potion', 'X Attack']);
     expect(p.counters.discards).toBe(1);
-    expect(p.deity).toEqual([1 + 2 + 2, 1 + 1 + 2]); // The Ooze's own +2/+1, and the Activate's +2/+2.
+    expect(p.deity).toEqual([1 + 2 + 2, 1 + 1 + 2]); // Solosis's own +2/+1, and the Activate's +2/+2.
     expect(g.activate(0, r.uid, undefined, 0).ok).toBe(false);
   });
   it('can take the cards on both sides, but not a Boxed one', () => {
     const { g, p } = psychicGame();
-    const s = put(g, p, 'Shambling Shadowfiend');
-    item(p); item(p, 'X Attack'); give(g, p, 'Joyous'); item(p, 'Poké Doll'); item(p, 'Honey');
+    const s = put(g, p, 'Alakazam');
+    item(p); item(p, 'X Attack'); give(g, p, 'Ralts'); item(p, 'Poké Doll'); item(p, 'Honey');
     g.activate(0, s.uid, undefined, 2);
     expect(names(p)).toEqual(['Potion', 'Honey']);
     expect([p.gold, p.counters.discards]).toEqual([13, 3]);
 
     p.turn = {}; p.hand = [];
-    give(g, p, 'Joyous', { boxed: 9 }); item(p); item(p, 'Honey');
+    give(g, p, 'Ralts', { boxed: 9 }); item(p); item(p, 'Honey');
     expect(g.activate(0, s.uid, undefined, 0).ok).toBe(false);
     g.activate(0, s.uid, undefined, 1);
-    expect(names(p)).toEqual(['Joyous']);
+    expect(names(p)).toEqual(['Ralts']);
     expect([p.gold, p.counters.discards]).toEqual([15, 5]);
   });
   it('sets off every "whenever you discard", and "add the same bonus again" grows with each', () => {
     const { g, p } = psychicGame();
-    const s = put(g, p, 'Shambling Shadowfiend'), k = put(g, p, "Cutthroat K'Thir"), h = put(g, p, "Harbinger Aph'lass");
+    const s = put(g, p, 'Alakazam'), k = put(g, p, 'Kadabra'), h = put(g, p, 'Cosmog');
     item(p); item(p); item(p);
     g.activate(0, s.uid, undefined, 1);
     expect(stats(k)).toEqual([4 + 12, 4 + 12]);
@@ -253,19 +248,19 @@ describe('discarding', () => {
   });
   it('conserves the pool', () => {
     const { g, p } = psychicGame();
-    const before = poolTotal(g), r = put(g, p, 'Brain Rotter');
-    give(g, p, 'Joyous');
+    const before = poolTotal(g), r = put(g, p, 'Kirlia');
+    give(g, p, 'Ralts');
     g.activate(0, r.uid, undefined, 0);
     expect(poolTotal(g)).toBe(before);
   });
   it('discards the other of two linked cards when one is played', () => {
     const { g, p } = psychicGame();
-    const w = put(g, p, 'Faceless Operative'), k = put(g, p, "Cutthroat K'Thir");
+    const w = put(g, p, 'Farigiraf'), k = put(g, p, 'Kadabra');
     item(p);
     g.sell(0, w.uid);
     expect(p.hand.length).toBe(3);
     const [, a, b] = p.hand;
-    expect(g.linkedTo(p, a)).toBe(b);
+    expect(g.linkedTo(p, a)).toEqual({ cards: [b], picks: 1 });
     expect(g.linkedTo(p, p.hand[0])).toBeUndefined();
     g.play(0, 0, { target: k.uid });
     expect(p.hand).toEqual([a, b]); // Another card leaves them be.
@@ -275,7 +270,7 @@ describe('discarding', () => {
   });
   it('leaves a linked card alone once its partner is gone, and links nothing without room for both', () => {
     const { g, p } = psychicGame();
-    const r = put(g, p, 'Brain Rotter');
+    const r = put(g, p, 'Kirlia');
     g.getPair(p, 'item');
     g.activate(0, r.uid, undefined, 0);
     expect(p.hand.length).toBe(1);
@@ -289,13 +284,13 @@ describe('discarding', () => {
 });
 
 describe('the bots', () => {
-  it.each(['Brain Rotter', 'Abyssal Envoy', 'Mindbending Recruiter', 'Faceless Necromancer', 'Shambling Shadowfiend', 'Wandering Willbreaker', 'Faceless Operative'])('finish a turn with %s, with and without a card to spare', name => {
+  it.each(['Kirlia', 'Elgyem', 'Gothorita', 'Gothita', 'Alakazam', 'Girafarig', 'Farigiraf'])('finish a turn with %s, with and without a card to spare', name => {
     for (const spare of [0, 1, 3]) {
-      const { g } = psychicGame("N'Zoth", 5);
+      const { g } = psychicGame('Necrozma', 5);
       const p = g.players[1];
       p.badge = 4; p.gold = 7;
-      put(g, p, name); put(g, p, name); put(g, p, "Cutthroat K'Thir");
-      for (let i = 0; i < spare; i++) give(g, p, 'Growing Ooze');
+      put(g, p, name); put(g, p, name); put(g, p, 'Kadabra');
+      for (let i = 0; i < spare; i++) give(g, p, 'Solosis');
       aiTurn(g, p);
       expect(p.pending).toEqual([]);
     }
@@ -304,9 +299,9 @@ describe('the bots', () => {
     const { g } = psychicGame();
     const p = g.players[1];
     p.gold = 0; p.shop = []; p.itemShop = [];
-    for (let i = 0; i < 7; i++) put(g, p, 'The Shadow of Doubt', { shiny: true });
-    p.board[6] = g.newUnit('Brain Rotter', { shiny: true });
-    give(g, p, 'Growing Ooze');
+    for (let i = 0; i < 7; i++) put(g, p, 'Mewtwo', { shiny: true });
+    p.board[6] = g.newUnit('Kirlia', { shiny: true });
+    give(g, p, 'Solosis');
     aiTurn(g, p);
     expect(p.counters.discards).toBe(1);
   });

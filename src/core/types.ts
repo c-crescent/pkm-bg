@@ -101,11 +101,11 @@ export interface Unit {
   magnets?: Magnet[];
 }
 
-/** `pair`: two linked cards share a number. Playing one discards the other (Game.getPair). */
+/** `pair`: linked cards share a number. Playing `picks` of them discards the others (Game.getPair). */
 export type HandCard =
   /** `boxed`: the turn it opens. Until then it only takes up a hand slot (see Game.isBoxed). */
-  | { kind: 'unit'; unit: Unit; boxed?: number; pair?: number }
-  | { kind: 'item'; item: string; id: number; pair?: number }
+  | { kind: 'unit'; unit: Unit; boxed?: number; pair?: number; picks?: number }
+  | { kind: 'item'; item: string; id: number; pair?: number; picks?: number }
   | { kind: 'gem'; id: number }
   /** A TM, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
   | { kind: 'move'; from: string; m: number; lvl?: number; id: number }
@@ -169,7 +169,7 @@ export type Pending =
   | { kind: 'form'; title: string; options: string[]; /** Which options are the Shiny form. */ shinies: boolean[]; resolve: (choice: number) => void }
   /** A plain choice between labels (Porygon). */
   /** `players`: the two players of the fight Briar bets on (option 0 is the first). */
-  | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number]; /** Choose One: a picture for each option. */ art?: OptionArt[]; /** The Pokémon on the field that asks. */ uid?: number }
+  | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number]; /** Choose One: a picture for each option. */ art?: OptionArt[]; /** The options are Pokémon, shown as their cards (Acerola). */ cards?: boolean; /** The Pokémon on the field that asks. */ uid?: number }
   /** A shop Pokémon to Incinerate. null takes the one with the most stats. */
   | { kind: 'incinerate'; title: string; /** The Pokémon that incinerates. */ uid: number; resolve: (slot: number | null) => void };
 
@@ -243,6 +243,8 @@ export interface Player {
   skillUses: number;
   lastOpponents: number[];
   lastOpponentBoard: string[];
+  /** What you had on your own field in your last combat, by card (Acerola guesses at it). */
+  lastBoard: string[];
   /** Your Pokémon that fainted last combat, by card (Professor Sada). */
   lastFainted: string[];
   /** Dawn's Grand Festival: Pokémon waiting for a badge. */
@@ -251,6 +253,8 @@ export interface Player {
   wager?: { a: number; b: number; pick: number };
   /** Jasmine's Secrets that haven't happened yet, in the order she set them. */
   secrets: Secret[];
+  /** Whitney's Goldenrod Bargain: the Pokémon bought toward the next copy, by card. */
+  bargain: string[];
   /** Mallow's Kitchen: the Mart Pokémon in the pot, by card. */
   pot: string[];
   /** Sonia's Lucky Egg: the Pokémon she chose, which she gets a Boxed copy of on every odd turn. */

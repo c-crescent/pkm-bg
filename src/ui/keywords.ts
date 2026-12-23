@@ -10,6 +10,7 @@ const TEXT: Record<string, string> = {
   Activate: 'Use this yourself by paying the cost in brackets, once per turn. Making the Pokémon Shiny lets you use it again.',
   Runaway: 'Happens when you sell this.',
   Teleport: 'Happens when this is discarded from your bench.',
+  Emissary: 'A Pokémon that waits off the field. It joins the fight once enough of your Psychic Pokémon faint in a combat. Whatever it gains, it keeps for the rest of the game.',
   Moxie: 'Happens after this makes an enemy faint by attacking, if it survives. Once per attack.',
   Stalwart: 'Blocks all damage from one hit, then wears off for that combat.',
   'Double Hit': 'Attacks twice on its turn.',

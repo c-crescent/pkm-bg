@@ -51,6 +51,9 @@ export const DEX: Record<string, number> = {
   Magearna: 801, Falinks: 870,
   Klink: 599, Klang: 600, Klinklang: 601, Magnemite: 81, Magneton: 82, Magnezone: 462, Durant: 632, Beldum: 374, Metang: 375, Metagross: 376,
   Tinkatink: 957, Tinkatuff: 958, Tinkaton: 959, Klefki: 707, Varoom: 965, Revavroom: 966, Orthworm: 968, Registeel: 379, Porygon: 137,
+  Ralts: 280, Kirlia: 281, Gardevoir: 282, Abra: 63, Kadabra: 64, Alakazam: 65, Inkay: 686, Malamar: 687, Girafarig: 203, Farigiraf: 981,
+  Elgyem: 605, Beheeyem: 606, Veluza: 976, Sigilyph: 561, Gothita: 574, Gothorita: 575, Cosmog: 789, Cosmoem: 790, Solosis: 577, Duosion: 578,
+  Reuniclus: 579, Mewtwo: 150, Mew: 151, Unown: 201,
   Zacian: 10188, Zamazenta: 10189, // Their Crowned forms.
 };
 
@@ -60,12 +63,12 @@ const LEGENDARY = new Set([
   'Tapu Bulu', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Spectrier', 'Yveltal', 'Tornadus',
   'Raikou', 'Tapu Koko', 'Xurkitree', 'Pheromosa', 'Slither Wing', 'Zygarde', 'Terapagos',
   'Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna',
-  'Zamazenta', 'Zacian', 'Registeel',
+  'Zamazenta', 'Zacian', 'Registeel', 'Cosmog', 'Cosmoem', 'Mewtwo', 'Mew',
 ]);
 
 /**
  * Tokens (types-bg.md, Decided 8 and each type's Token notes): never in the Mart, only from effects.
- * `triple` is what three of them evolve into; Zubat has none, so 3 Zubat make a Shiny Zubat. `badge`: 1 unless given
+ * `triple` is what three of them evolve into; Zubat has none, so 3 Zubat make a Shiny Zubat (Solosis can't be tripled at all: `single` in effects.ts). `badge`: 1 unless given
  * (the Chromadrakes are Badge 3, as their legacy Tier 3 originals).
  */
 const TOKENS: { name: string; section: string; atk: number; hp: number; text: string; triple: string | null; badge?: number }[] = [
@@ -80,6 +83,8 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Weedle', section: 'Bug', atk: 2, hp: 2, text: 'Taunt.', triple: 'Kakuna' },
   { name: 'Rellor', section: 'Bug', atk: 2, hp: 2, text: '', triple: 'Rabsca' },
   { name: 'Klink', section: 'Steel', atk: 1, hp: 1, text: '', triple: 'Klang' },
+  { name: 'Unown', section: 'Psychic', atk: 1, hp: 1, text: '', triple: null },
+  { name: 'Solosis', section: 'Psychic', atk: 2, hp: 1, text: 'Teleport: give your Pokémon and Emissary +2/+1. Improve your future Solosis.', triple: null },
   { name: 'Hydrapple', section: 'Dragon', atk: 4, hp: 6, text: 'Debut: your Mart items give an extra +1 HP for the rest of the game.', triple: null, badge: 3 },
   { name: 'Dipplin', section: 'Dragon', atk: 4, hp: 4, text: 'Debut: get a random ₽2 Mart item.', triple: null, badge: 3 },
   { name: 'Flapple', section: 'Dragon', atk: 5, hp: 3, text: 'Debut: give your other Dragons +3/+1.', triple: null, badge: 3 },
@@ -88,7 +93,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
 ];
 
 /** `Badge 7` holds one card of each type (docs/badge7-plan.md): each one's section is its type. */
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Badge 7'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Badge 7'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();

@@ -5,7 +5,7 @@ import { ITEMS, RULES, card, item } from '../src/core/data';
 import { ITEM_FX } from '../src/core/effects';
 import type { Player } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
-import { newGame, put, stats, use } from './helpers';
+import { PSYCHIC, newGame, put, stats, use } from './helpers';
 /** A Mart of these Pokémon, their copies taken from the pool. */
 function setShop(g: Game, p: Player, ...names: string[]) {
   for (const s of p.shop) if (s) g.pool[s.card]++;
@@ -227,7 +227,7 @@ describe('Mart items', () => {
 describe('extra stats on Mart items', () => {
   /** Every stat the player has anywhere after using the item: now, waiting, and for the rest of the game. */
   const total = (name: string, extra: [number, number], option: number) => {
-    const { g, p } = newGame(3);
+    const { g, p } = newGame(3, 'Cynthia', item(name).type === 'Psychic' ? PSYCHIC : undefined);
     p.badge = 6;
     const [u] = ['Bulbasaur', 'Suicune', 'Murkrow', 'Machop'].map(n => put(g, p, n)); // One for every item that asks for a type.
     u.kw.push('shield'); // Metal Coat.
@@ -236,7 +236,7 @@ describe('extra stats on Mart items', () => {
     expect((ITEM_FX[name].target ? g.play(0, 0, { target: u.uid }) : g.play(0, 0, {})).ok, `${name} is used`).toBe(true);
     for (let i = 0; i < 10 && p.pending.length; i++) g.choose(0, option);
     const held = [...p.board, ...p.shop, ...p.prank, ...p.later, ...p.typeMart].map(x => (x && 'atk' in x ? [x.atk, x.hp] : [0, 0]));
-    const all = [...held, p.shopBuff, p.martBuff, p.darkBuff, ...p.healing, ...Object.values(p.typeBuff)];
+    const all = [...held, p.shopBuff, p.martBuff, p.darkBuff, ...p.healing, ...Object.values(p.typeBuff), p.deity ?? [0, 0]];
     return [0, 1].map(k => all.reduce((s, b) => s + b[k], 0));
   };
   it.each(ITEMS.filter(i => ITEM_FX[i.name].stats).map(i => i.name))('%s gives them', name => {

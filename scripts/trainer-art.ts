@@ -67,6 +67,14 @@ export const CROPS: Crop[] = [
   ['skills', 'perrin', 'sv06-220', 110, 115, 510, 515], // Retake: with their camera (user)
   ['portraits', 'mallow', 'A3-196', 118, 115, 534, 375],
   ['skills', 'mallow', 'sm2-145', 80, 106, 524, 550], // Mallow's Kitchen: ladle and berries (user)
+  ['portraits', 'olympia', 'g1-66', 175, 138, 535, 363],
+  ['skills', 'olympia', 'g1-RC15', 125, 115, 413, 403], // Twist of Fate: two Meowstic, her Pokémon in the anime; only one future happens
+  ['portraits', 'hilda', 'sv10.5w-164', 40, 130, 520, 430],
+  ['skills', 'hilda', 'sv10.5w-171', 90, 110, 520, 540], // Triple Battle: a Pokémon on each side of her
+  ['portraits', 'whitney', 'A4a-083', 40, 128, 520, 428],
+  ['skills', 'whitney', 'sm8-214', 130, 105, 560, 535], // Goldenrod Bargain: holding out her hand
+  ['portraits', 'acerola', 'sm3-142', 45, 105, 525, 405],
+  ['skills', 'acerola', 'swsh9-129', 50, 118, 360, 428], // Premonition: Acerola's Premonition
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 

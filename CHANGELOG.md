@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added
+- Psychic, a new lobby type modeled on Battlegrounds' Aberrations: discard cards for power, and wake an Emissary in combat. A lobby now draws 5 of 11 types. It has 21 new Mart Pokémon: Ralts, Kirlia, Gardevoir, Abra, Kadabra, Alakazam, Inkay, Malamar, Girafarig, Farigiraf, Elgyem, Beheeyem, Veluza, Sigilyph, Gothita, Gothorita, Cosmog, Cosmoem, Duosion, Reuniclus and Mewtwo. Unown and Solosis are its tokens.
+- The Emissary. With Psychic in the lobby, everyone shares one of three at random: Solgaleo, Lunala or Necrozma. Yours waits off the field and grows for the whole game, and joins a fight once enough of your Psychic Pokémon have fainted in it.
+- Some Activates ask for a card from your hand to discard. Linked cards come in pairs: play one, and the other is discarded. They look temporary on your bench, and pointing at one fades the other.
+- Two items for Psychic: Twisted Spoon (your Pokémon get +1/+1) and Sparkling Stone (your Emissary gets +7/+7). Both are used twice if you discard them. Odd Keystone can appear now too.
+- Two Psychic trainers. Sabrina: discard a card for a random Psychic Pokémon. Olympia: get 2 random Pokémon, of which you play one.
+- Three neutral trainers. Hilda: your left-most and right-most Pokémon get +2/+1 and attack as each combat starts. Whitney: once per turn, after you buy 3 Pokémon, get a plain copy of one of them. Acerola: guess which of 2 Pokémon your next opponent had last combat to get a Pearl.
+- Mew, Psychic's Badge 7 Pokémon.
+- The bots play Psychic, with first drafts of three builds.
+
 ### Changed
 - Golisopod also reacts to the Bugs you play, as its Battlegrounds original does: each gets the Atk for good, and Golisopod improves.
 

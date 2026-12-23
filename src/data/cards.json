@@ -5284,6 +5284,497 @@
   "lobby": null
  },
  {
+  "name": "Ralts",
+  "badge": 1,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 2,
+  "hp": 3,
+  "text": "Debut: give your Emissary +2/+1.",
+  "dex": 280,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 65,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Kirlia",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Abra",
+  "badge": 1,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 3,
+  "hp": 2,
+  "text": "Runaway: get a 1/1 Unown.",
+  "dex": 63,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 66,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Kadabra",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Kirlia",
+  "badge": 2,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 3,
+  "hp": 4,
+  "text": "Activate (₽0): discard a card to give your Emissary +2/+2.",
+  "dex": 281,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 65,
+  "from": "Ralts",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Gardevoir",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Inkay",
+  "badge": 2,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Aftermath: summon a 1/1 Unown, then give your Pokémon +1 Atk.",
+  "dex": 686,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 70,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Malamar",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Girafarig",
+  "badge": 2,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 1,
+  "hp": 3,
+  "text": "Runaway: get 2 random Mart items. When you use one, discard the other.",
+  "dex": 203,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 72,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Farigiraf",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Elgyem",
+  "badge": 3,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 2,
+  "hp": 2,
+  "text": "Activate (₽0): discard a card to get a random Mart item.",
+  "dex": 605,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 71,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Beheeyem",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Veluza",
+  "badge": 3,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Taunt. Sturdy. Aftermath: give your Emissary +2/+1.",
+  "dex": 976,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 1088,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Sigilyph",
+  "badge": 3,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 1,
+  "hp": 6,
+  "text": "Whenever you summon a Psychic Pokémon, give this and your Emissary +2/+1.",
+  "dex": 561,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 1089,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Gothita",
+  "badge": 3,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 5,
+  "hp": 1,
+  "text": "Sturdy. Activate (₽0): discard a card to give your left-most Psychic Pokémon Sturdy until your next turn.",
+  "dex": 574,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 67,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Gothorita",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Kadabra",
+  "badge": 4,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 4,
+  "hp": 4,
+  "text": "Whenever you discard a card, give this and your Emissary +4/+4.",
+  "dex": 64,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 66,
+  "from": "Abra",
+  "method": "triple",
+  "evolutions": [
+   {
+    "to": "Alakazam",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Farigiraf",
+  "badge": 4,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 4,
+  "hp": 3,
+  "text": "Runaway: get 2 random Psychic Pokémon. When you play one, discard the other.",
+  "dex": 981,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 72,
+  "from": "Girafarig",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Gothorita",
+  "badge": 4,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 6,
+  "hp": 2,
+  "text": "Activate (₽0): discard a card to get a random Psychic Pokémon.",
+  "dex": 575,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 67,
+  "from": "Gothita",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Beheeyem",
+  "badge": 4,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 4,
+  "hp": 6,
+  "text": "Charge: get a Solosis.",
+  "dex": 606,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 71,
+  "from": "Elgyem",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Malamar",
+  "badge": 4,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 6,
+  "hp": 4,
+  "text": "Aftermath: summon two 1/1 Unown and give them this Pokémon's Atk.",
+  "dex": 687,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 70,
+  "from": "Inkay",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Cosmog",
+  "badge": 5,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 3,
+  "hp": 6,
+  "text": "Whenever you discard a card, give your Emissary +1/+1. Improves by +1/+1 each time, permanently.",
+  "dex": 789,
+  "legendary": true,
+  "section": "Psychic",
+  "line": 68,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Cosmoem",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Gardevoir",
+  "badge": 5,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 3,
+  "hp": 9,
+  "text": "Whenever you discard a card, give your other Pokémon +4/+4.",
+  "dex": 282,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 65,
+  "from": "Kirlia",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Duosion",
+  "badge": 5,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 5,
+  "hp": 3,
+  "text": "Debut and Aftermath: get a Solosis.",
+  "dex": 578,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 69,
+  "from": null,
+  "method": null,
+  "evolutions": [
+   {
+    "to": "Reuniclus",
+    "method": "triple"
+   }
+  ],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Alakazam",
+  "badge": 5,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 4,
+  "hp": 8,
+  "text": "Activate (₽0): discard a card and its neighbours. Gain ₽1 for each.",
+  "dex": 65,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 66,
+  "from": "Kadabra",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Cosmoem",
+  "badge": 6,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 5,
+  "hp": 11,
+  "text": "Retaliate (4): deal damage equal to this Pokémon's Atk to the enemy with the most HP.",
+  "dex": 790,
+  "legendary": true,
+  "section": "Psychic",
+  "line": 68,
+  "from": "Cosmog",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Reuniclus",
+  "badge": 6,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 6,
+  "hp": 11,
+  "text": "Whenever you summon a Psychic Pokémon, give it +5 Atk, and +5 more for each card you've discarded this game.",
+  "dex": 579,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 69,
+  "from": "Duosion",
+  "method": "triple",
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Mewtwo",
+  "badge": 6,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 10,
+  "hp": 10,
+  "text": "Whenever a card is added to your hand, give your Emissary +5/+5.",
+  "dex": 150,
+  "legendary": true,
+  "section": "Psychic",
+  "line": 1090,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
   "name": "Victini",
   "badge": 7,
   "types": [
@@ -5295,7 +5786,7 @@
   "dex": 494,
   "legendary": true,
   "section": "Fire",
-  "line": 1088,
+  "line": 1091,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5316,7 +5807,7 @@
   "dex": 490,
   "legendary": true,
   "section": "Water",
-  "line": 1089,
+  "line": 1092,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5337,7 +5828,7 @@
   "dex": 492,
   "legendary": true,
   "section": "Grass",
-  "line": 1090,
+  "line": 1093,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5358,7 +5849,7 @@
   "dex": 647,
   "legendary": true,
   "section": "Fighting",
-  "line": 1091,
+  "line": 1094,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5379,7 +5870,7 @@
   "dex": 1025,
   "legendary": true,
   "section": "Dark",
-  "line": 1092,
+  "line": 1095,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5400,7 +5891,7 @@
   "dex": 249,
   "legendary": true,
   "section": "Flying",
-  "line": 1093,
+  "line": 1096,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5421,7 +5912,7 @@
   "dex": 807,
   "legendary": true,
   "section": "Electric",
-  "line": 1094,
+  "line": 1097,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5442,7 +5933,7 @@
   "dex": 649,
   "legendary": true,
   "section": "Bug",
-  "line": 1095,
+  "line": 1098,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5463,7 +5954,7 @@
   "dex": 384,
   "legendary": true,
   "section": "Dragon",
-  "line": 1096,
+  "line": 1099,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5484,7 +5975,7 @@
   "dex": 648,
   "legendary": true,
   "section": "Normal",
-  "line": 1097,
+  "line": 1100,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5505,7 +5996,28 @@
   "dex": 801,
   "legendary": true,
   "section": "Steel",
-  "line": 1098,
+  "line": 1101,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": false,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Mew",
+  "badge": 7,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 10,
+  "hp": 13,
+  "text": "Whenever you use a Mart item, give your Pokémon and Emissary +3/+3.",
+  "dex": 151,
+  "legendary": true,
+  "section": "Psychic",
+  "line": 1102,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5578,7 +6090,7 @@
   "dex": 870,
   "legendary": false,
   "section": "Fighting",
-  "line": 1099,
+  "line": 1103,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5599,7 +6111,7 @@
   "dex": 41,
   "legendary": false,
   "section": "Dark",
-  "line": 1100,
+  "line": 1104,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5620,7 +6132,7 @@
   "dex": 23,
   "legendary": false,
   "section": "Dark",
-  "line": 1101,
+  "line": 1105,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5786,6 +6298,48 @@
   "lobby": null
  },
  {
+  "name": "Unown",
+  "badge": 1,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 1,
+  "hp": 1,
+  "text": "",
+  "dex": 201,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 1106,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": true,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
+  "name": "Solosis",
+  "badge": 1,
+  "types": [
+   "Psychic"
+  ],
+  "atk": 2,
+  "hp": 1,
+  "text": "Teleport: give your Pokémon and Emissary +2/+1. Improve your future Solosis.",
+  "dex": 577,
+  "legendary": false,
+  "section": "Psychic",
+  "line": 1107,
+  "from": null,
+  "method": null,
+  "evolutions": [],
+  "token": true,
+  "special": false,
+  "specialFrom": null,
+  "lobby": null
+ },
+ {
   "name": "Hydrapple",
   "badge": 3,
   "types": [
@@ -5797,7 +6351,7 @@
   "dex": 1019,
   "legendary": false,
   "section": "Dragon",
-  "line": 1102,
+  "line": 1108,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5818,7 +6372,7 @@
   "dex": 1011,
   "legendary": false,
   "section": "Dragon",
-  "line": 1103,
+  "line": 1109,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5839,7 +6393,7 @@
   "dex": 841,
   "legendary": false,
   "section": "Dragon",
-  "line": 1104,
+  "line": 1110,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5860,7 +6414,7 @@
   "dex": 842,
   "legendary": false,
   "section": "Dragon",
-  "line": 1105,
+  "line": 1111,
   "from": null,
   "method": null,
   "evolutions": [],
@@ -5881,7 +6435,7 @@
   "dex": 840,
   "legendary": false,
   "section": "Dragon",
-  "line": 1106,
+  "line": 1112,
   "from": null,
   "method": null,
   "evolutions": [],

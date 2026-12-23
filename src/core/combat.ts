@@ -54,6 +54,8 @@ export interface CombatSide {
   viola?: boolean;
   /** Katy's Secret Ingredient: before every other Prankster, the Pokémon with the lowest Atk gets an Aftermath. */
   katy?: boolean;
+  /** Hilda's Triple Battle: before every other Prankster, the left-most and right-most Pokémon get +2/+1 and attack. */
+  hilda?: boolean;
   /** The player's game-long and this turn's counters, only read here. */
   counters?: Record<string, number>;
   turn?: Record<string, number>;
@@ -97,7 +99,7 @@ export interface CUnit extends FxUnit {
   granted?: Fx[];
   /** Dragon Ascent's copy: what it keeps from combat (Tyrunt, Dragonair) goes to the Pokémon it copies. */
   keepTo?: Unit | null;
-  /** A Deity that went back to sleep as it fainted (N'Zoth): nothing brings this body back. */
+  /** A Deity that went back to sleep as it fainted (Necrozma): nothing brings this body back. */
   asleep?: boolean;
 }
 
@@ -114,7 +116,7 @@ interface CDeity {
   at?: CUnit;
   /** The Deity on the field. A copy of it is only a copy. */
   unit?: CUnit;
-  /** Every Psychic Pokémon that fainted this fight, in order, with the stats it had (Y'Shaarj). */
+  /** Every Psychic Pokémon that fainted this fight, in order, with the stats it had (Lunala). */
   fallen: { card: string; shiny: boolean; atk: number; hp: number }[];
 }
 
@@ -338,13 +340,26 @@ export class Combat {
     this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
   }
 
+  /** Hilda's Triple Battle: both are picked and buffed first, then attack, the left one first. A lone Pokémon is both, and attacks once. */
+  private tripleBattle(side: 0 | 1) {
+    const live = this.living(side);
+    if (!live.length) return;
+    this.turnSide = side;
+    const ends = [...new Set([live[0], live[live.length - 1]])];
+    for (const u of ends) {
+      this.buff(u, 2, 1);
+      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Triple Battle: ${this.name(u)} gets +2/+1`);
+    }
+    for (const u of ends) this.attackOnce(u);
+  }
+
   // ───── the Deity (deity.ts) ─────
   /** One of a side's Psychic Pokémon fainted. Its Deity awakens after enough of them, a Deity itself never counted. */
   private countFallen(u: CUnit) {
     const d = this.deities[u.side];
     if (!d || isDeity(u.card) || !isType(u.card, 'Psychic')) return;
     d.fallen.push({ card: u.card, shiny: u.shiny, atk: u.atk, hp: u.maxHp });
-    if (d.state === 'awake') return; // One that faints together with N'Zoth isn't counted: it wasn't asleep yet.
+    if (d.state === 'awake') return; // One that faints together with Necrozma isn't counted: it wasn't asleep yet.
     d.at = u;
     if (++d.count >= DEITIES[d.name].need) d.state = 'waiting';
   }
@@ -763,7 +778,10 @@ export class Combat {
     const [a, b] = [this.boards[0].length, this.boards[1].length];
     let first: 0 | 1 = a > b ? 0 : b > a ? 1 : (this.rng.int(2) as 0 | 1);
     // Trainer skills with a Prankster go before every other Prankster, the first attacker's first (prototype.md, rule 7).
-    for (const s of [first, (1 - first) as 0 | 1]) if (this.sides[s].katy) this.secretIngredient(s);
+    for (const s of [first, (1 - first) as 0 | 1]) {
+      if (this.sides[s].katy) this.secretIngredient(s);
+      if (this.sides[s].hilda) this.tripleBattle(s);
+    }
     // Prankster (Start of Combat): the first attacker's side resolves first: its items, then its Pokémon left to right.
     for (const s of [first, (1 - first) as 0 | 1]) {
       this.turnSide = s;

@@ -159,8 +159,11 @@ export interface Ctx {
   useItem(name: string): void;
   /** A random Pokémon from the pool, at the player's badge or lower unless the filter says. Returns its name if it reached the hand. */
   randomPokemon(f: PType | Filter): string | undefined;
-  /** Recruit: gets 2 random cards linked to each other: when the player plays one, the other is discarded. With room for only one, it comes alone. */
-  getPair(kind: 'pokemon' | 'item', f?: Filter): void;
+  /**
+   * Recruit: gets 2 random cards linked to each other: when the player plays one, the other is discarded. With room for only one, it comes alone.
+   * `n` (a Shiny's 2): twice as many, and the others go once the player has played this many.
+   */
+  getPair(kind: 'pokemon' | 'item', f?: Filter, n?: number): void;
   /** How many cards the Activate now running discarded to pay for itself (`activateDiscard`). */
   discarded(): number;
   /** The Mart cards in this lobby. */
@@ -256,6 +259,8 @@ export interface CardFx {
    * `near`: the cards on both sides of it go too, the ones that can (never a Boxed one).
    */
   activateDiscard?: 'one' | 'near';
+  /** It can't be tripled, not even into a Shiny (Solosis). */
+  single?: boolean;
   /** A Deity: "After this awakens". */
   awaken?: Fx;
   /** Prankster, but only from the hand: the card is not on the field (Shinx). */
@@ -347,6 +352,11 @@ const getMagnet: Fx = c => times(c.m, () => c.randomPokemon({ magnet: true, not:
 const hammered = (n: number) => 1 + n;
 /** Dragonite: +2/+2, and 2 more of each for every Mart item used while it was on the field. */
 const evoke = (n: number) => 2 + 2 * n;
+/** Solosis: once, and once more for every Solosis discarded this game. */
+const budding = (n: number) => 1 + n;
+const getSolosis: Fx = c => times(c.m, () => c.addCard('Solosis'));
+/** "Whenever you summon a Psychic Pokémon", which this itself isn't. */
+const onPsychic = (f: (c: Ctx, u: FxUnit) => void): Handlers['summon'] => (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Psychic')) f(c, ev.unit); };
 const bought: Training['count'] = (_c, ev) => (ev.type === 'buy' ? 1 : 0);
 const gemsOn = (n: number, who: (c: Ctx) => FxUnit[]): Fx => c => { for (const u of who(c)) times(n * c.m, () => c.useGem(u)); };
 /** "After you play another <type> Pokémon". */
@@ -998,10 +1008,47 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Falinks: {},
 
-  // ───────────── The Deities (deity.ts; placeholder names). They count, awaken and grow in combat.ts. ─────────────
-  "C'Thun": { awaken: splitStats },
-  "Y'Shaarj": { aftermath: c => c.returnFallen(2 * c.m) },
-  "N'Zoth": { kw: ['taunt'], aftermath: c => c.sleepAgain() },
+  Mew: { on: { itemUsed: c => { c.buff(c.friends(), 3 * c.m, 3 * c.m); c.deity(3 * c.m, 3 * c.m); } } },
+
+  // ───────────── Psychic (Aberrations): c.deity is the Emissary ─────────────
+  Unown: {},
+  Solosis: {
+    single: true,
+    teleport: c => { const k = budding(c.counter('solosis')) * c.m; c.buff(c.friends(), 2 * k, k); c.deity(2 * k, k); c.counter('solosis', 1); }, // A Shiny improves the later ones once.
+    now: (counter, _prog, m) => { const k = budding(counter('solosis')) * m; return `Now +${2 * k}/+${k}.`; },
+  },
+  Ralts: { debut: c => c.deity(2 * c.m, c.m) },
+  Abra: { runaway: c => times(c.m, () => c.addCard('Unown')) },
+  Kirlia: { activateDiscard: 'one', activate: c => c.deity(2 * c.m, 2 * c.m) },
+  Inkay: { aftermath: c => { times(c.m, () => c.summon('Unown', { plain: true })); c.buff(c.friends(), c.m, 0); } },
+  Girafarig: { runaway: c => c.getPair('item', {}, c.m) },
+  Elgyem: { activateDiscard: 'one', activate: c => c.randomItem(c.m) },
+  Veluza: { kw: ['taunt', 'revive'], aftermath: c => c.deity(2 * c.m, c.m) },
+  Sigilyph: { on: { summon: onPsychic(c => { c.buff(c.self, 2 * c.m, c.m); c.deity(2 * c.m, c.m); }) } },
+  Gothita: { kw: ['revive'], activateDiscard: 'one', activate: c => c.tempBuff(ours(c, 'Psychic').filter(u => !c.has(u, 'revive')).slice(0, c.m), 0, 0, ['revive']) },
+  Kadabra: { on: { discard: c => { c.buff(c.self, 4 * c.m, 4 * c.m); c.deity(4 * c.m, 4 * c.m); } } },
+  Farigiraf: { runaway: c => c.getPair('pokemon', { types: ['Psychic'], not: [c.self.card] }, c.m) },
+  Gothorita: { activateDiscard: 'one', activate: c => times(c.m, () => c.randomPokemon({ types: ['Psychic'], not: [c.self.card] })) },
+  Beheeyem: { strike: getSolosis },
+  Malamar: { aftermath: c => times(2 * c.m, () => c.summon('Unown', { atk: c.self.atk, plain: true })) }, // A Shiny: four plain ones (golden).
+  Cosmog: {
+    on: { discard: c => { const k = c.progress(c.self, 'lvl', 1) * c.m; c.deity(k, k); } },
+    now: (_c, prog, m) => { const k = (prog('lvl') + 1) * m; return `Now +${k}/+${k}.`; },
+  },
+  Gardevoir: { on: { discard: c => c.buff(c.others(), 4 * c.m, 4 * c.m) } },
+  Duosion: { debut: getSolosis, aftermath: getSolosis },
+  Alakazam: { activateDiscard: 'near', activate: c => c.goldNow(c.discarded() * c.m) },
+  Cosmoem: { retaliateN: 4, retaliate: c => times(c.m, () => c.hurt(c.enemies().reduce<FxUnit | undefined>((a, b) => (b.hp > (a?.hp ?? 0) ? b : a), undefined), c.self.atk)) },
+  Reuniclus: {
+    on: { summon: onPsychic((c, u) => c.buff(u, 5 * (1 + c.counter('discards')) * c.m, 0)) },
+    now: (counter, _prog, m) => `Now +${5 * (1 + counter('discards')) * m} Atk.`,
+  },
+  Mewtwo: { on: { bench: c => c.deity(5 * c.m, 5 * c.m) } },
+
+  // ───────────── The Emissaries (deity.ts). They count, awaken and grow in combat.ts. ─────────────
+  Solgaleo: { awaken: splitStats },
+  Lunala: { aftermath: c => c.returnFallen(2 * c.m) },
+  Necrozma: { kw: ['taunt'], aftermath: c => c.sleepAgain() },
 };
 
 /** Pecharunt: the exact copies its Prankster took, for its Aftermath. Kept by the combat unit, so each fight starts empty. */
@@ -1043,6 +1090,8 @@ export interface ItemFx {
   stats?: boolean;
   /** It has Choose One (Gurdurr). */
   chooseOne?: boolean;
+  /** "If you discard this": what happens when it is discarded from the hand, whatever did it. Its stats include the player's extra item stats. */
+  discarded?: (c: Ctx) => void;
   /** Game.useItem does the work; `use` is not called. */
   engine?: string;
 }
@@ -1052,6 +1101,9 @@ const any = () => true;
 /** A random handful of your Pokémon. */
 const some = (c: Ctx, n: number) => c.rng.sample(c.friends(), n);
 const E = (engine: string, more: Partial<ItemFx> = {}): ItemFx => ({ use: () => {}, engine, ...more });
+
+/** Twisted Spoon and Sparkling Stone, which are used twice when discarded. */
+const bendAll: Fx = c => c.buff(c.friends(), 1, 1), emissaryGift: Fx = c => c.deity(7, 7);
 
 export const ITEM_FX: Record<string, ItemFx> = {
   // Badge 1
@@ -1111,6 +1163,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Weather Ball': { use: c => { c.addCard('Deerling (Summer Form)'); c.addCard('Deerling (Winter Form)'); } },
   'Spell Tag': E('Discovers a Dark Pokémon that is knocked out if played this turn.'),
   Metronome: E('Uses 2 random Mart items, on the target if they can.', { target: any, mart: true }),
+  'Twisted Spoon': { stats: true, use: bendAll, discarded: c => times(2, () => bendAll(c)) },
   'Dire Hit': { use: c => { for (let i = 0; i < 3; i++) c.addItem('X Attack'); } },
   // Badge 5
   'Max Repel': E('Sets armor to 5.'),
@@ -1118,7 +1171,8 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Thick Club': E('Adds a Prankster item for the next combat.'),
   'Baton Pass': E('Sells the target and gives its stats to a random friendly Pokémon.', { target: any }),
   'Dusk Ball': E('Discovers an Aftermath Pokémon.'),
-  'Odd Keystone': { use: c => c.goldNow(2), engine: 'Game.discard raises maximum ₽ by 2 when it is discarded.' },
+  'Odd Keystone': { use: c => c.goldNow(2), discarded: c => c.maxGold(2) },
+  'Sparkling Stone': { stats: true, use: emissaryGift, discarded: c => times(2, () => emissaryGift(c)) },
   'Lava Cookie': { target: t('Fire'), use: (c, u) => { if (u) for (let i = 0; i < 3; i++) c.incinerate(u, 'random'); } },
   'Enigma Berry': E('Choose One: +6/+6 twice on the target, or +2/+2 to your Pokémon.', { target: any, mart: true, stats: true, chooseOne: true }),
   'Rare Candy': E('Turns the target into a random Pokémon of the next badge (Badge 6: another Badge 6), with the same stats.', { target: (_c, u) => card(u.card).badge <= 6, mart: true }),

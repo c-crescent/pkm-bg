@@ -325,6 +325,30 @@ With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `me
 
 **Measured** (`npm run ai-duel`, 40 seeds, 80 games, 2026-12-23, any lobby): the new AI places 3.13 to 3.45 in the four runs of 10 seeds, against the baseline's 5.55 to 5.88, and reaches all three Steel builds. Too few games to compare the builds.
 
+### Psychic (2026-12-23, first drafts)
+
+Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). **Not tuned:** checked only for playing on without a fault.
+
+**Solosis** (`solosis`)
+- **Core:** Alakazam (three discards at once, paid back in ₽), Duosion, Gardevoir. It is up and running with the first two.
+- **Cycles** Duosion, for its Solosis. A Solosis stays in the hand while something can still discard it this turn.
+
+**Emissary** (`emissary`)
+- **Core:** Cosmog, Alakazam, Mewtwo. **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
+- The bots don't look at which Emissary the lobby has, though the build is only at its best with Solgaleo.
+
+**Unown** (`unown`)
+- **Core:** Malamar, Reuniclus, then Alakazam or Gardevoir. **Cycles** Farigiraf, Abra, Duosion.
+
+**Discards:** a bot gives up a Solosis first, then an item that does more when discarded (Twisted Spoon, Sparkling Stone, Odd Keystone; they aren't used while something can still discard them this turn), then any other item or Gem, then a lone Pokémon. It doesn't save a card for next turn's discard. Olympia uses her skill every turn she can pay for it.
+
+**To do:** tune each with games, keep a card to discard, and value the Emissary.
+
+**The neutral trainers of 0.10** (2026-12-23), first pass, not measured:
+- **Hilda** is passive, and the bots don't place Pokémon for her yet: a strong one on each end would gain the most.
+- **Whitney:** the buy that lands her copy counts for 5 more, any other buy toward it for 1.
+- **Acerola** guesses every turn, as it is free. A bot knows the answer only if it fought that opponent last combat. Otherwise it guesses at random: it doesn't look.
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Terapagos, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.

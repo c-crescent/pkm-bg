@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.9.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.9.0, plus Psychic (unreleased).** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel and Psychic (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -31,6 +31,8 @@ The game's names for Battlegrounds mechanics:
 | Resilient (takes half damage when attacked, rounded up; Season 15) | Resilient |
 | Activate (n) | Activate (₽n) (name kept, user, 2026-12-19) |
 | Bounty | Feather |
+| Deity | Emissary (user, 2026-12-23) |
+| "If you discard this" | Teleport |
 | Cleave ("also damages the enemies next to whomever this attacks") | Spread |
 
 ## Types
@@ -40,7 +42,7 @@ The game's names for Battlegrounds mechanics:
 | Fire | Demons | 25 | Tavern minions 7, hero damage 6, Deathrattle 5, Battlecry 5 | Damage your own hero for power, and eat Tavern minions | Built |
 | Water | Naga | 2 in this patch | Spellcraft (classic Naga) | Spellcraft, and a game-long count of spells cast | Built |
 | Grass | Elementals | 33 | Battlecry 7, sell 6, Tavern minions 4 | Buff Elementals in the Tavern, payoffs for playing and selling them | Built |
-| Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power; the Deity is decided when we reach Psychic | 0.10 |
+| Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power, and wake a Deity (the Emissary) in combat | Built |
 | Fighting | Quilboar | 23 | Blood Gem 21, Rally 7 | Make Blood Gems and raise what they give | Built |
 | Dark | Undead | 37 | Deathrattle 13, summon 10, Reborn 7, "this game" 5 | Reborn, Deathrattles, and Attack for the rest of the game | Built |
 | Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | Built |
@@ -56,16 +58,16 @@ The game's names for Battlegrounds mechanics:
 ## Decided
 
 1. **Consume is Fire's** (Demons eat Tavern minions), as Incinerate.
-2. **Psychic comes later** (0.10). The Deity question waits until then.
+2. **Psychic keeps the Aberrations' Deity**, as the Emissary, one shared kind for the lobby (user, 2026-12-23).
 3. **Toxic has no type of its own.** It went to Ground when Ground was Murlocs. Murlocs are now Electric (rule 12), and none of Electric's cards has Toxic. Today only Zangoose (Normal) has it.
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that support each type.
 5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
 6. **The currency is Flying's** (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"; user, 2026-12-18). The strip shows one coin for each ₽. In the code it is still `gold`.
-8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, Bug's Kricketot, Combee, Weedle and Rellor, Steel's Klink, and Jasmine's Ekans) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and Klink and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
+8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, Bug's Kricketot, Combee, Weedle and Rellor, Steel's Klink, Psychic's Unown and Solosis, and Jasmine's Ekans) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and Klink and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat, and 3 Unown a Shiny Unown. Solosis can't be tripled (as in Battlegrounds). Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
 10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel follows the same rule: its own cards are Steel only, and Ferroseed and Dhelmise are Steel too. Dragon's own cards are Dragon only, except Dracovish (Water/Dragon, Firescale Hoarder is a Naga/Dragon); Reshiram and Noibat stay Fire/Dragon and Flying/Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
-11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Dragon is a lobby type since 0.7, Steel since 0.9.
+11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Dragon is a lobby type since 0.7, Steel since 0.9, Psychic since 0.10.
 12. **Where the tribes go** (user, 2026-12-19 and 2026-12-20): Electric is Murlocs, Dragon becomes its own type modeled on Battlegrounds' Dragons, and Ground becomes a type that is only in this game. **Rock counts as Ground** (user, 2026-12-21), as Ghost and Poison count as Dark.
 13. **Tripling is a choice** (user, 2026-12-20): 3 copies of a Pokémon that can evolve become its next stage (or one of its forms) or its Shiny self. A Pokémon that doesn't evolve becomes Shiny. Rules: [GDD.md](GDD.md) §8.5.
 
@@ -608,6 +610,59 @@ How they work:
 11. **Registeel** counts every card merged onto the Pokémon, by you or by Magearna, and the ones it kept through evolving.
 12. **Porygon** summons plain copies, in the order they fainted, tokens included. A Shiny summons 4. Outside combat it does nothing.
 
+## Psychic (Aberrations)
+
+21 cards at 2-3-4-5-4-3 (user, 2026-12-23): the user chose the cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms, except for two of the user's changes: Farigiraf is a 4/3 (from 4/2), so that Girafarig can evolve into it, and Reuniclus is Badge 6 and a 6/11 at +5 Atk (from Tier 5, 4/9, +3). Discard cards for power, and wake your Emissary in combat. No Normal support card has been chosen yet; Mew is its Badge 7 card.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Ralts | 2/3 | Debut: give your Emissary +2/+1. | Joyous (T1) |
+| 1 | Abra | 3/2 | Runaway: get a 1/1 Unown. | Zoatroid (T1) |
+| 2 | Kirlia | 3/4 | Activate (₽0): discard a card to give your Emissary +2/+2. | Brain Rotter (T2) |
+| 2 | Inkay | 2/1 | Aftermath: summon a 1/1 Unown, then give your Pokémon +1 Atk. | Underrot Spawn (T2) |
+| 2 | Girafarig | 1/3 | Runaway: get 2 random Mart items. When you use one, discard the other. | Wandering Willbreaker (T2) |
+| 3 | Elgyem | 2/2 | Activate (₽0): discard a card to get a random Mart item. | Abyssal Envoy (T3) |
+| 3 | Veluza | 2/1 | Taunt. Sturdy. Aftermath: give your Emissary +2/+1. | Drifting Sacrifice (T3) |
+| 3 | Sigilyph | 1/6 | Whenever you summon a Psychic Pokémon, give this and your Emissary +2/+1. | Erupting Eyestalk (T3) |
+| 3 | Gothita | 5/1 | Sturdy. Activate (₽0): discard a card to give your left-most Psychic Pokémon Sturdy until your next turn. | Faceless Necromancer (T3) |
+| 4 | Kadabra | 4/4 | Whenever you discard a card, give this and your Emissary +4/+4. | Cutthroat K'Thir (T4) |
+| 4 | Farigiraf | 4/3 | Runaway: get 2 random Psychic Pokémon. When you play one, discard the other. | Faceless Operative (T4, 4/2) |
+| 4 | Gothorita | 6/2 | Activate (₽0): discard a card to get a random Psychic Pokémon. | Mindbending Recruiter (T4) |
+| 4 | Beheeyem | 4/6 | Charge: get a Solosis. | Sickly Ooze (T4) |
+| 4 | Malamar | 6/4 | Aftermath: summon two 1/1 Unown and give them this Pokémon's Atk. | Underrot Infestor (T4) |
+| 5 | Cosmog | 3/6 | Whenever you discard a card, give your Emissary +1/+1. Improves by +1/+1 each time, permanently. | Harbinger Aph'lass (T5) |
+| 5 | Gardevoir | 3/9 | Whenever you discard a card, give your other Pokémon +4/+4. | Mindbender Ghur'sha (T5) |
+| 5 | Duosion | 5/3 | Debut and Aftermath: get a Solosis. | Ominous Ooze (T5) |
+| 5 | Alakazam | 4/8 | Activate (₽0): discard a card and its neighbours. Gain ₽1 for each. | Shambling Shadowfiend (T5) |
+| 6 | Cosmoem | 5/11 | Retaliate (4): deal damage equal to this Pokémon's Atk to the enemy with the most HP. | Merciless Warden (T6) |
+| 6 | Reuniclus | 6/11 | Whenever you summon a Psychic Pokémon, give it +5 Atk, and +5 more for each card you've discarded this game. | Tainted Tormentor (T5, 4/9), at Badge 6 (user) |
+| 6 | Mewtwo | 10/10 | Whenever a card is added to your hand, give your Emissary +5/+5. | The Shadow of Doubt (T6) |
+
+**Lines:** Ralts → Kirlia → Gardevoir; Abra → Kadabra → Alakazam; Gothita → Gothorita; Cosmog → Cosmoem; Duosion → Reuniclus; Inkay → Malamar; Elgyem → Beheeyem; Girafarig → Farigiraf. The rest don't evolve. Solosis is a token that can't be tripled, so it never becomes a Duosion. 3 Cosmoem make a Shiny, never a Solgaleo or Lunala. Cosmog, Cosmoem and Mewtwo are Psychic's legendaries; there are no legendaries below Badge 5.
+
+**Types:** All are Psychic only, the tokens and the Emissaries included (rule 10 above), whatever their real types are.
+
+**Kept free:** Deoxys and Jirachi for Badge 7, and the Pokémon that are part Ground or part Rock (Lunatone, Solrock, Claydol, Iron Boulder) for the Ground type.
+
+**Tokens** (rule 8 above; Psychic, never in the Mart): **Unown** 1/1 (Tentacle). It doesn't evolve, so 3 of them make a Shiny Unown. **Solosis** 2/1 (Growing Ooze): "Teleport: give your Pokémon and Emissary +2/+1. Improve your future Solosis."
+
+**The Emissary** (Battlegrounds' Deity; the name is the user's): a Pokémon that waits off the field. The lobby shares one random kind, and each player grows their own for the whole game. All three start at 1/1 (`src/core/deity.ts`). Each one's text opens with "Emissary (4): awakens after 4 of your Psychic Pokémon faint in a combat" (Necrozma: 3).
+
+| Emissary | Awakens after | Text | Copied from |
+|---|---|---|---|
+| Solgaleo | 4 | After this awakens, give its stats split among your other Pokémon. | C'Thun |
+| Lunala | 4 | Aftermath: summon your first 2 Psychic Pokémon that fainted this combat, with their full stats. | Y'Shaarj |
+| Necrozma | 3 | Taunt. Aftermath: go back to sleep. This awakens again after 3 more of your Psychic Pokémon faint. | N'Zoth |
+
+**Rules** (the engine's readings; the Emissary, discards and linked cards are rules 51–60 in [prototype.md](prototype.md)):
+1. **Solosis** gives +2/+1, and +2/+1 more for each Solosis discarded before it this game. A Shiny (from Shiny Charm) doubles what it gives, but improves the later ones once.
+2. **Gothita** gives Sturdy to the left-most Psychic Pokémon without it. A Shiny gives it to 2.
+3. **Gothorita** and **Farigiraf** never give another of themselves, as Zweilous and Tatsugiri don't.
+4. **Girafarig** and **Farigiraf**, Shiny: get 4, and once you use or play two of them, the others are discarded.
+5. **Malamar** gives its Atk on top of the token's own 1. A Shiny summons four plain Unown, as a Shiny Inkay summons two.
+6. **Reuniclus** counts every discard this game, before it arrived too. It doesn't buff itself. Neither does Sigilyph react to itself.
+7. **Cosmoem** deals its damage without attacking. With several enemies at the most HP, it hits the left-most.
+
 ## Badge 7 (Mythicals)
 
 **The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, Normal included. Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
@@ -625,18 +680,19 @@ How they work:
 | 7 | Rayquaza | 11/11 | Charge: deal damage equal to this Pokémon's Atk to the target and a Pokémon next to it. | Obsidian Ravager (T7) |
 | 7 | Meloetta | 6/6 | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | Highkeeper Ra (T7) |
 | 7 | Magearna | 5/10 | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | Polarizing Beatboxer (T7) |
+| 7 | Mew | 10/13 | Whenever you use a Mart item, give your Pokémon and Emissary +3/+3. | Sha of Fear (T7) |
 
 | TM | From | Text |
 |---|---|---|
 | Heart Swap | Manaphy | Choose a Pokémon in the Mart and get a copy of it. |
 
-**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
+**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel, Mew Psychic. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
 
 **Token:** the **Falinks** Keldeo summons is a plain Fighting token, as Mienfoo is, and a Fighting Pokémon that never evolves (user, 2026-12-21; Battlegrounds calls it a Golem), never in the Mart. Its stats are set by Keldeo's.
 
 **Rules** (user, 2026-12-21, and the engine's readings):
 1. **No pool copies.** A copy of a Badge 7 card is made fresh: it takes no card from the pool, and selling it returns none. Nemona's Copycat offers them too.
-2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Falinks double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice.
+2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Falinks double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice; Mew +6/+6.
 3. **Rare Candy** and Serena's Upgrades, People! don't work on a Badge 7 Pokémon (they would make it Badge 6). Shiny Charm stays at Badge 4 or lower.
 4. **Lugia** picks a friendly Pokémon of Badge 6 or lower that isn't Shiny yet, so never a Badge 7. With none, nothing happens.
 5. **Heart Swap** is used on a Mart Pokémon only. The copy is the card as printed, from the pool if it has one. It does nothing on a Manaphy.

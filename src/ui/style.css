@@ -226,6 +226,18 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .deity.lit { animation: deity-lit .9s ease-out; } @keyframes deity-lit { 0%, 30% { background: #e06bbd; box-shadow: 0 0 8px #ffb8e6; } }
 /* Two linked bench cards: playing one discards the other. */
 .card .link { position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; z-index: 3; pointer-events: none; } .link svg { display: block; width: 100%; height: 100%; }
+/* They are temporary: the art breathes, and the frame is moving dashes, as a TM's still ones. */
+.card.linked { border-color: transparent; }
+.card.linked > .sprite, .card.linked > .item-sprite { animation: fleeting 2.8s var(--breath, 0s) ease-in-out infinite; }
+@keyframes fleeting { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+.card > .fleeting { position: absolute; inset: -2px; pointer-events: none; } .fleeting svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fleeting rect { fill: none; stroke: #ffb8e6; stroke-width: 2.5; stroke-dasharray: 3 2; animation: fleeting-dash 2.8s var(--breath, 0s) linear infinite; }
+@keyframes fleeting-dash { to { stroke-dashoffset: -10; } }
+/* The ones that go if the card you point at, hold or aim is played. */
+.card.linked { transition: opacity .2s, filter .2s, scale .2s; }
+.card.linked.doomed { opacity: .4; filter: grayscale(.9); scale: .92; }
+.card.linked.doomed > .fleeting rect, .card.linked.doomed > .sprite, .card.linked.doomed > .item-sprite { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .card.linked > .sprite, .card.linked > .item-sprite { animation: none; opacity: .75; } .fleeting rect { animation: none; } .card.linked { transition: none; } }
 /* A discard that takes its neighbours shows all three. */
 .row.near .pickable:hover + .pickable, .row.near .pickable:has(+ .pickable:hover) { translate: 0 -6px; box-shadow: 0 0 0 3px #ff9ad5; }
 @media (prefers-reduced-motion: reduce) { .deity.lit, .deity.waiting { animation: none; } }

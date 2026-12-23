@@ -83,6 +83,10 @@ export const RULES = {
   hackTimes: 2,
   /** Mallow: Mart Pokémon in the pot for each Discover (BG Stir the Pot: 3). */
   potSize: 3,
+  /** Whitney: Pokémon bought for each copy (BG Glaive Ricochet: 3). */
+  bargainBuys: 3,
+  /** Acerola: the turn Premonition opens. Nobody has fought on turn 1. */
+  premonitionTurn: 2,
   /** Drasna: the turn At That Age opens (user, 2026-12-21). */
   atThatAgeTurn: 3,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */
@@ -105,7 +109,7 @@ export const RULES = {
 };
 
 export const NEUTRAL_TYPES: PType[] = ['Normal'];
-/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7, Steel since 0.9. */
-export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel'];
+/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7, Steel since 0.9, Psychic since 0.10. */
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic'];
 /** How many of them each lobby has, next to Normal. */
 export const LOBBY_TYPES = 5;

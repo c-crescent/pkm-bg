@@ -79,6 +79,7 @@
 | Weather Ball · Grass | Temperature Shift | 4 | Get a Summer Deerling and a Winter Deerling. |
 | Spell Tag · Dark | Tomb Turning | 2 | Discover a Dark Pokémon. It's knocked out if you play it this turn. |
 | Metronome | Tumultuous Growth | 2 | Choose a Pokémon. Use 2 random Mart items, on it if they can. |
+| Twisted Spoon · Psychic | Sludge Corrosion (legacy) | 1 | Give your Pokémon +1/+1. If you discard this, use it twice. (0.10) |
 | Dire Hit | Weapons Forge | 2 | Get 3 X Attacks. |
 
 ### Badge 5 (approved; Itemfinder fills every Mart slot with items until the next refresh)
@@ -90,6 +91,7 @@
 | Thick Club | Brood of Nozdormu | 2 | Prankster: double your left-most Pokémon's Atk. (Once, at the start of your next combat.) |
 | Baton Pass | Channel the Devourer | 4 | Sell a friendly Pokémon. Give its stats to a random friendly Pokémon. |
 | Dusk Ball | Contracted Corpse | 3 | Discover an Aftermath Pokémon. |
+| Sparkling Stone · Psychic | Energizing Chamber (legacy) | 1 | Give your Emissary +7/+7. If you discard this, use it twice. (0.10) |
 | Odd Keystone · Psychic | Corrupted Coin | 2 | Gain ₽2. If you discard this, your maximum ₽ goes up by 2. |
 | Lava Cookie · Fire | Corrupted Cupcakes | 4 | Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon. |
 | Enigma Berry | Forest's Bounty | 2 | Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2. |
