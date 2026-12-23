@@ -327,11 +327,11 @@ With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `me
 
 ### Psychic (2026-12-23, first drafts)
 
-Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). **Not tuned:** checked only for playing on without a fault.
+Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). `solosis` is tuned (see its build review). **`emissary` and `unown` are not:** checked only for playing on without a fault.
 
 **Solosis** (`solosis`)
-- **Core:** Alakazam (three discards at once, paid back in ₽), Duosion, Gardevoir. It is up and running with the first two.
-- **Cycles** Duosion, for its Solosis. A Solosis stays in the hand while something can still discard it this turn.
+- **Core:** Beheeyem or Duosion to get Solosis, and Gothita or Alakazam to discard them. It is up and running with one of each, so it can start at Badge 4. Then Alakazam (three discards at once, paid back in ₽), Duosion and Gardevoir, which it rerolls for until it has them all.
+- **Cycles** Duosion, for its Solosis.
 
 **Emissary** (`emissary`)
 - **Core:** Cosmog, Alakazam, Mewtwo. **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
@@ -340,9 +340,16 @@ Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.
 **Unown** (`unown`)
 - **Core:** Malamar, Reuniclus, then Alakazam or Gardevoir. **Cycles** Farigiraf, Abra, Duosion.
 
-**Discards:** a bot gives up a Solosis first, then an item that does more when discarded (Twisted Spoon, Sparkling Stone, Odd Keystone; they aren't used while something can still discard them this turn), then any other item or Gem, then a lone Pokémon. It doesn't save a card for next turn's discard. Olympia uses her skill every turn she can pay for it.
+**Discards** (every build)
+- **Worth** (`discardWorth`): what one discard gives through Kadabra, Gardevoir and Reuniclus, in half Atk and HP.
+- **What goes:** the cards that gain the most, or lose the least, by being discarded. A Solosis first, then an item that does more when discarded (Twisted Spoon, Sparkling Stone, Odd Keystone). Never one of a pair, nor a core card the field lacks. A Pokémon that would replace a weaker one counts for what it would add on the field.
+- **Order:** Pokémon that discard one card go first. Alakazam goes last, on the best three cards beside each other. They wait until the hand has all the cards they can take, or ₽1 or less is left.
+- **Cards bought to discard:** while there is room for more, the cheapest card in the Mart, if a discard is worth its price. Alakazam gives ₽1 of it back.
+- **Kept in the hand:** cards worth more discarded than used, for this turn's discards. A Solosis also waits for next turn's, with up to 7 cards in the hand.
+- **Gothita's** Sturdy goes to the left-most Psychic Pokémon, so a Duosion is moved there first: its Aftermath then comes twice.
+- Olympia uses her skill every turn she can pay for it.
 
-**To do:** tune each with games, keep a card to discard, and value the Emissary.
+**To do:** tune `emissary` and `unown` with games, and value the Emissary.
 
 **The neutral trainers of 0.10** (2026-12-23), first pass, not measured:
 - **Hilda** is passive, and the bots don't place Pokémon for her yet: a strong one on each end would gain the most.
@@ -1274,6 +1281,45 @@ Over all bots the gain in whole games is small, as about 1 in 14 finishes this b
 | `durant` | 83, turn 9.1 | 3.92 | 64% | 66% |
 
 **Beside `durant`.** A finished Magnetize leads over a finished Durant field, and that is right: bots that stayed on Durant instead placed 1.63 ± 0.16 worse from two Durants, Magneton, Klinklang, Porygon and Tinkaton on turn 8, and 0.63 ± 0.13 worse with Registeel on turn 10 (80 games each). In the 160 games, 38 bots moved from Durant to Magnetize and none went back.
+
+### Build review: `solosis` (2026-12-23)
+
+Battlegrounds plan name: Growing Oozes (Ominous Ooze, Sickly Ooze, Shambling Shadowfiend, Mindbender Ghur'sha).
+
+**What was wrong.** The build started only with Alakazam, at Badge 5, so 1 bot in 240 finished it. Bots discarded what was left over: Alakazam often took one or two cards, and a Solosis got after the discards was played as a 2/1. Late in the game they sold grown Pokémon for small fresh ones.
+
+**What changed,** each against the version before it, 4 new and 4 old bots a game, all from the same field:
+
+| Change | Field | Games | Places better |
+|---|---|---|---|
+| Discards are planned (see Psychic, "Discards") | Turn 9 | 48 | 2.53 ± 0.17 |
+| Gothita's Sturdy to a Duosion | Turn 9 | 32 | 1.61 ± 0.26 |
+| The build starts on Beheeyem or Duosion with Gothita or Alakazam | Turn 7 | 32 | 2.02 ± 0.23 |
+| Slot 7 is only cycled for more than the Pokémon there has grown to | Turn 7 | 40 | 0.25 ± 0.19 |
+| The same | Turn 9 | 26 | 0.58 ± 0.15 |
+| Rerolls for its own cards, while a piece is missing | Turn 7 | 84 | about 0.36 ± 0.15 |
+| A Pokémon that belongs on the field isn't discarded (written for `emissary`) | Turn 7 | 24 | 0.19 ± 0.34 |
+| The same | Turn 9 | 22 | 0.20 ± 0.15 |
+
+The turn-7 field is Beheeyem, Gothita, Kadabra, Conkeldurr and Tauros at Badge 4. The turn-9 field is Alakazam, Duosion, Gothita, Beheeyem, Kadabra and Gardevoir at Badge 5. Rare Candy also no longer goes on a core card or helper while the build runs.
+
+**Tried and dropped**
+- **Ditto and a second Alakazam whatever their stats:** 1.11 ± 0.14 worse when they could push out Beheeyem and Gothita, and no gain when they couldn't (0.11 ± 0.27 worse with Ditto, 0.13 ± 0.20 worse with both). Yet planted on turn 10 at full size in place of two Kadabra, the pair was 1.39 ± 0.20 better: found later, they are small beside a grown field.
+- **Starting on Gothorita or Kirlia too:** 0.29 ± 0.20 worse in whole games.
+- **Rerolling with every piece there:** 0.30 ± 0.26 worse.
+- **No clear change:** a worth for each card by the Solosis it brings (0.19 ± 0.24 better, then 0.05 ± 0.19), Farigiraf, Girafarig and Abra as cycle cards (0.14 ± 0.18 better), and three Kirlia for a Gardevoir (0.00 ± 0.07).
+
+**Against the bots of `main`** (ffce293), on new seeds:
+
+| Start | Games | Place, new / before |
+|---|---|---|
+| The turn-7 field (seeds 71001–71024) | 48 | 2.94 ± 0.17 better |
+| The turn-9 field (seeds 71101–71120) | 40 | 2.94 / 6.06 (3.11 ± 0.16) |
+| Whole games, Psychic always in (seeds 70001–70100) | 200 | 4.39 / 4.61 (0.21 ± 0.10) |
+
+In the whole games the new bots won 122 of 200. 96 of 800 had the build's first two pieces on the field at some point, and placed 2.80; of the old bots, 23 did. The bots that ended on it (95) placed 2.78, beside 2.14 for `magnets` and `aftermath` (21 each) and 3.03 for `rabsca` (35).
+
+**Not looked at:** which Emissary the lobby has, and how the build does beside tuned `emissary` and `unown` bots.
 
 ## Open
 
