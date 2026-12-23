@@ -251,7 +251,7 @@ const PLANS: Record<string, Plan> = {
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Nincada', 'Grubbin'], items: ['Potion'], on: 'Golisopod' },
   solosis: { field: ['Alakazam', 'Gardevoir', 'Beheeyem', 'Gothita', 'Kadabra', 'Ditto'], cycle: ['Duosion'], items: ['Twisted Spoon'], on: 'Gardevoir' },
   emissary: { field: ['Cosmog', 'Alakazam', 'Mewtwo', 'Kadabra', 'Gothita', 'Kirlia'], cycle: ['Farigiraf'], items: ['Sparkling Stone'], on: 'Mewtwo' },
-  unown: { field: ['Malamar', 'Reuniclus', 'Alakazam', 'Gardevoir', 'Kadabra', 'Gothita'], cycle: ['Farigiraf'], items: ['Twisted Spoon'], on: 'Malamar' },
+  unown: { field: ['Malamar', 'Malamar', 'Reuniclus', 'Alakazam', 'Gardevoir', 'Gothita'], cycle: ['Farigiraf'], items: ['Twisted Spoon'], on: 'Malamar' },
 };
 
 /** The card in this script for each of the build's core slots. */

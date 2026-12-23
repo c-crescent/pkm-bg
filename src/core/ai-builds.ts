@@ -296,7 +296,7 @@ export const BUILDS: Build[] = [
     core: [['Rabsca'], REPEATERS, ['Sizzlipede']], commit: 2, lead: true, yields: ['aftermath', 'slitherwing'],
     many: ['Rabsca'], best: ['Rabsca', 'Ditto', 'Oranguru'], single: ['Ditto'],
     helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
-  // ── Psychic ── (docs/ai-plan.md, Psychic: first drafts, not tuned with games)
+  // ── Psychic ── (docs/ai-plan.md, Psychic: `solosis` and `emissary` are first drafts, not tuned with games)
   // Every Solosis discarded grows the field and the Emissary, and makes the next one bigger. Alakazam discards three cards at once, and pays for the next Duosion.
   { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam'], fuel: { cards: ['Duosion'] },
     core: [['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'],
@@ -307,10 +307,11 @@ export const BUILDS: Build[] = [
     core: [['Cosmog'], ['Alakazam'], ['Mewtwo']], commit: 2, many: ['Cosmog'], triple: ['Alakazam'],
     start: owned => owned.some(u => u.card === 'Cosmog'),
     helpers: ['Kadabra', 'Gothita', 'Kirlia', 'Elgyem', 'Gardevoir', 'Sigilyph', 'Veluza', 'Gothorita', 'Sparkling Stone', 'Twisted Spoon', 'Odd Keystone'] },
-  // Every body that falls leaves more behind, each with Reuniclus's Atk, and brings the Emissary closer.
+  // Every Malamar that falls leaves two Unown with its Atk, so a second one is worth more than anything else, and Reuniclus gives them all the Atk they need.
+  // Each body that faints brings the Emissary closer. The discards behind Reuniclus come from Alakazam, and Gardevoir pays the field for them.
   { id: 'unown', type: 'Psychic', style: 'cycle', engine: ['Reuniclus', 'Alakazam'], fuel: { cards: ['Farigiraf', 'Abra', 'Duosion'] },
-    core: [['Malamar'], ['Reuniclus'], ['Alakazam', 'Gardevoir']], commit: 2, many: ['Malamar'], triple: ['Malamar'],
-    start: owned => owned.some(u => u.card === 'Malamar') && owned.some(u => u.card === 'Reuniclus' || u.card === 'Alakazam'),
+    core: [['Malamar'], ['Malamar', 'Reuniclus'], ['Reuniclus', 'Alakazam', 'Gardevoir']], commit: 2, distinct: true, copies: ['Malamar'], shinyTwice: true, many: ['Malamar'], triple: ['Malamar'],
+    start: owned => owned.some(u => u.card === 'Malamar' && u.shiny) || owned.filter(u => u.card === 'Malamar').length + Number(owned.some(u => u.card === 'Reuniclus')) >= 2 && owned.some(u => u.card === 'Malamar'),
     helpers: ['Gardevoir', 'Kadabra', 'Gothita', 'Inkay', 'Sigilyph', 'Veluza', 'Cosmoem', 'Ditto', 'Gothorita', 'Beheeyem', 'Twisted Spoon', 'Odd Keystone'] },
 ];
 
