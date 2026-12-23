@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Magnet Pull carries a card's text as well as its stats and keywords, for the Steel cards of 0.9. No card in the game has such a text yet.
+- A Pokémon's popup lists the cards merged onto it, and what their text does.
+
+### Fixed
+- Stats a TM gave a Ferroseed or Dhelmise in the Mart no longer become permanent when it merges: they end on your next turn, as the TM says.
+
 ## 0.8.0 (2026-12-23)
 
 ### Added

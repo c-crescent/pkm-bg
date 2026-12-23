@@ -6,8 +6,8 @@ import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS
 import { CARD_FX, FEATHERS, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
-import type { CombatResult, HandCard, ItemSlot, Keyword, PType, Pending, Player, ShopSlot, Unit } from './types';
-import { addGems, alwaysShiny, baseStats, gemStats, hasTrigger, isType, unitKeywords } from './units';
+import type { CombatResult, HandCard, ItemSlot, Keyword, Magnet, PType, Pending, Player, ShopSlot, Unit } from './types';
+import { addGems, alwaysShiny, baseStats, cardKeywords, gemStats, hasTrigger, isType, itemExtra, magnetsWith, textsOf, unitKeywords } from './units';
 
 export interface PlayArgs {
   /** Board position to place a Pokémon (default: right end). */
@@ -1169,18 +1169,46 @@ export class Game {
     return types ? p.board.filter(x => x !== u && isType(x.card, ...types)) : [];
   }
 
-  /** Magnet Pull: the card joins a friendly Pokémon, which gains its stats and keywords. */
+  /** Magnet Pull: the card joins a friendly Pokémon, which gains its stats, keywords and text. */
   private magnetMerge(p: Player, handIdx: number, u: Unit, onto: Unit): Result {
     p.hand.splice(handIdx, 1);
-    this.buffUnit(p, onto, u.atk, u.hp);
-    onto.gems = addGems(onto.gems, u.gems);
-    for (const k of unitKeywords(u)) if (!unitKeywords(onto).includes(k)) onto.kw.push(k);
-    for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
     p.stats.plays++;
-    this.log(p, `${u.card} merged onto ${onto.card} with Magnet Pull`);
-    this.emit(p, { type: 'magnet', unit: u, onto, kw: unitKeywords(u) });
+    this.magnetOnto(p, u, onto);
     this.checkEvolutions(p);
     return ok;
+  }
+
+  /** The player merges a card that isn't on the field or in the hand onto a friendly Pokémon. */
+  private magnetOnto(p: Player, u: Unit, onto: Unit) {
+    this.absorb(p, onto, u);
+    onto.gems = addGems(onto.gems, u.gems);
+    for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
+    this.log(p, `${u.card} merged onto ${onto.card} with Magnet Pull`);
+    this.emit(p, { type: 'magnet', unit: u, onto });
+  }
+
+  /** What a merged card brings: its stats, keywords and text, and the text of the cards merged onto it. What ends next turn still does. */
+  private absorb(p: Player, onto: Unit, u: Unit) {
+    this.buffUnit(p, onto, u.atk, u.hp);
+    onto.temp.atk += u.temp.atk;
+    onto.temp.hp += u.temp.hp;
+    for (const k of unitKeywords({ ...u, temp: { atk: 0, hp: 0, kw: [] } })) {
+      if (onto.lost) onto.lost = onto.lost.filter(x => x !== k); // It has the keyword again.
+      if (!onto.kw.includes(k) && !cardKeywords(onto.card).includes(k)) onto.kw.push(k);
+    }
+    for (const k of u.temp.kw) if (!unitKeywords(onto).includes(k)) onto.temp.kw.push(k);
+    for (const t of u.taught) if (!onto.taught.includes(t)) onto.taught.push(t);
+    onto.magnets = [...(onto.magnets ?? []), ...textsOf(u).map(({ card, shiny }) => ({ card, shiny }))];
+  }
+
+  /** Discover a card that can merge onto this Pokémon; the one picked does. It goes to the hand if the Pokémon has left the field. */
+  private discoverMagnet(p: Player, onto: Unit, title: string) {
+    const names = this.discoverCands({ magnet: true, maxBadge: p.badge }).filter(n => isType(onto.card, ...CARD_FX[n].magnet!));
+    this.pushDiscover(p, this.rng.sample(names, 3), title, undefined, name => {
+      const u = this.freshUnit(p, name);
+      if (p.board.includes(onto)) this.magnetOnto(p, u, onto);
+      else this.addToHand(p, { kind: 'unit', unit: u });
+    });
   }
 
   private playUnit(p: Player, handIdx: number, args: PlayArgs): Result {
@@ -1317,7 +1345,7 @@ export class Game {
 
   private itemCtx(p: Player, pseudo: Unit): Ctx {
     const c = this.ctx(p, pseudo, 1), plain = { buff: c.buff, buffShop: c.buffShop, martBuff: c.martBuff, shopBuff: c.shopBuff };
-    const [a, h] = p.itemBonus;
+    const [a, h] = itemExtra(p);
     c.buff = (us, atk, hp) => plain.buff(us, atk + a, hp + h);
     c.buffShop = (types, atk, hp) => plain.buffShop(types, atk + a, hp + h);
     c.martBuff = (atk, hp) => plain.martBuff(atk + a, hp + h);
@@ -1457,7 +1485,7 @@ export class Game {
     const fx = ITEM_FX[name];
     const c = this.itemCtx(p, this.pseudoUnit());
     c.choose = this.asker(p, name);
-    const [ba, bh] = p.itemBonus;
+    const [ba, bh] = itemExtra(p);
     const types = target ? card(target.card).types : [];
     switch (name) {
       case 'Lure Ball': {
@@ -1805,10 +1833,10 @@ export class Game {
     return j < 0 ? p.board.length : j;
   }
 
-  /** A summon outside combat: it stays on the field. A Shiny's are Shiny, with its bonus doubled, unless `plain`; `set` fixes its stats. */
-  private summon(p: Player, by: Unit, name: string, o: SummonOpts = {}): Unit | undefined {
+  /** A summon outside combat: it stays on the field. A Shiny's are Shiny, with its bonus doubled, unless `plain`; `set` fixes its stats. `source`: whether the card whose text summons is Shiny. */
+  private summon(p: Player, by: Unit, name: string, o: SummonOpts = {}, source = by.shiny): Unit | undefined {
     if (p.board.length >= RULES.boardSize) { this.emit(p, { type: 'summonFull' }); return undefined; }
-    const shiny = by.shiny && !o.plain, k = shiny ? 2 : 1, [a, h] = this.darkFor(p, name, shiny);
+    const shiny = source && !o.plain, k = shiny ? 2 : 1, [a, h] = this.darkFor(p, name, shiny);
     const u = this.newUnit(name, { shiny, copies: this.takeCopy(name), bonus: [a + (o.atk ?? 0) * k, h + (o.hp ?? 0) * k] });
     if (o.set) [u.atk, u.hp] = o.set;
     u.kw.push(...(o.kw ?? []));
@@ -1913,6 +1941,7 @@ export class Game {
       && (f.maxBadge === undefined || c.badge <= f.maxBadge)
       && (f.types === undefined || f.types.some(t => c.types.includes(t)))
       && (f.names === undefined || f.names.includes(c.name))
+      && (!f.magnet || !!CARD_FX[c.name]?.magnet)
       && !f.not?.includes(c.name)).map(c => c.name);
   }
 
@@ -1987,6 +2016,8 @@ export class Game {
     nu.temp = temp;
     nu.kw = [...kw];
     nu.taught = [...taught];
+    const magnets = units.flatMap(u => u.magnets ?? []);
+    if (magnets.length) nu.magnets = magnets;
     nu.gems = units.reduce<Unit['gems']>((sum, u) => addGems(sum, u.gems), undefined);
     return nu;
   }
@@ -2356,12 +2387,14 @@ export class Game {
     const fx = CARD_FX[u.card];
     const own = fx?.[kind] as ((c: Ctx) => void) | undefined;
     const taught = u.taught.map(t => TAUGHT_FX[t][kind as 'strike' | 'moxie' | 'rest']).filter((f): f is (c: Ctx) => void => !!f);
-    if (!own && !taught.length) return;
+    const merged = magnetsWith(u.magnets, kind);
+    if (!own && !merged.length && !taught.length) return;
     const reps = 1 + this.extraTimes(p, kind) + bonusTimes;
     this.onTrigger?.(p, u, kind, reps);
     const m = u.shiny ? 2 : 1;
     for (let r = 0; r < reps; r++) {
       if (own) own(this.ctx(p, u, m));
+      for (const x of merged) (CARD_FX[x.card][kind] as (c: Ctx) => void)(this.ctx(p, u, x.shiny ? 2 : 1, x));
       for (const f of taught) f(this.ctx(p, u, 1));
       if (kind === 'debut' && own && p.alive) this.emit(p, { type: 'debut', unit: u }); // Salamence.
     }
@@ -2387,8 +2420,11 @@ export class Game {
     for (const u of [...p.board]) {
       if (!p.board.includes(u) || !p.alive) continue;
       const fx = CARD_FX[u.card];
-      const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
-      if (h && !(fx.onSelf && ev.type === 'cast' && ev.target.uid !== u.uid)) { this.onReact?.(p, u); h(this.ctx(p, u, u.shiny ? 2 : 1), ev); }
+      type On = ((c: Ctx, e: GameEvent) => void) | undefined;
+      for (const t of textsOf(u)) {
+        const f = CARD_FX[t.card], h = f?.on?.[ev.type] as On;
+        if (h && !(f.onSelf && ev.type === 'cast' && ev.target.uid !== u.uid)) { this.onReact?.(p, u); h(this.ctx(p, u, t.shiny ? 2 : 1, t), ev); }
+      }
       const tally = fx?.tally;
       if (tally) {
         const c = this.ctx(p, u, u.shiny ? 2 : 1), k = tally.count(c, ev), had = u.prog[tally.key] ?? 0;
@@ -2399,7 +2435,7 @@ export class Game {
           for (let i = 0; i < fires; i++) tally.fire(c);
         }
       }
-      for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as typeof h)?.(this.ctx(p, u, 1), ev);
+      for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as On)?.(this.ctx(p, u, 1), ev);
       const tr = fx?.training;
       if (tr?.reach) this.checkReach(p, u);
       else if (tr && !u.done[tr.key]) {
@@ -2428,7 +2464,8 @@ export class Game {
     }
   }
 
-  ctx(p: Player, self: Unit, m: number): Ctx {
+  /** `from`: the card whose text this is, for one merged onto `self`. */
+  ctx(p: Player, self: Unit, m: number, from: Magnet = self): Ctx {
     const g = this;
     const list = (u: FxUnit | FxUnit[] | undefined) => (u === undefined ? [] : Array.isArray(u) ? u : [u]) as Unit[];
     const c: Ctx = {
@@ -2470,7 +2507,7 @@ export class Game {
       shopBuff: (a, h) => g.shopBuff(p, a, h),
       martBuff: (a, h) => g.martBuff(p, a, h),
       buffShop: (types, a, h) => g.buffShop(p, types, a, h),
-      raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, self.card); },
+      raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, from.card); },
       martMostHp: () => { const i = g.mostHpSlot(p), s = p.shop[i]; return s ? [card(s.card).atk + s.atk, card(s.card).hp + s.hp] : undefined; },
       darkBuff: (a, h) => g.applyDarkBuff(p, a, h),
       typeBuff: (t, a, h) => g.applyTypeBuff(p, t, a, h),
@@ -2490,7 +2527,7 @@ export class Game {
       summonCopy: () => undefined,
       shine: u => { const x = u as Unit | undefined; if (x && p.board.includes(x)) g.makeShiny(p, x); },
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
-      choose: g.asker(p, self.card, self.uid),
+      choose: g.asker(p, from.card, self.uid),
       addItem: n => { g.addToHand(p, { kind: 'item', item: n, id: g.newId() }); },
       addCard: n => g.addCard(p, n),
       addMove: n => { g.addToHand(p, { kind: 'move', from: n, m: 1, id: g.newId() }); },
@@ -2502,16 +2539,19 @@ export class Game {
       attackTarget: () => undefined,
       excess: () => ({ n: 0, near: [] }),
       destroyKiller: () => {},
-      summon: (name, o) => g.summon(p, self, name, o),
+      summon: (name, o) => g.summon(p, self, name, o, from.shiny),
       trigger: (u, kind) => { if (u) g.runTrigger(p, u as Unit, kind); },
       triggerAtRandom: (u, kind) => { if (u) g.triggerAtRandom(p, u as Unit, kind); },
       hand: () => g.readyUnits(p),
       buffHand: (u, a, h) => { const x = g.readyUnits(p).find(y => y.uid === u?.uid); if (x) g.buffUnit(p, x, a, h); },
       summonFromHand: () => undefined,
-      hasTrigger: (u, kind) => hasTrigger(u.card, (u as Unit).taught ?? [], kind),
+      hasTrigger: (u, kind) => hasTrigger(u.card, (u as Unit).taught ?? [], kind, (u as Unit).magnets),
       extra: kind => g.extraTimes(p, kind),
       progress: (u, key, d) => { const x = u as Unit; x.prog[key] = (x.prog[key] ?? 0) + d; return x.prog[key]; },
       teach: (u, t) => { const x = u as Unit; if (!x.taught.includes(t)) x.taught.push(t); },
+      magnets: u => (u as Unit).magnets?.length ?? 0,
+      absorb: (onto, u) => g.absorb(p, onto as Unit, u as Unit),
+      discoverMagnet: (onto, title) => { if (onto) g.discoverMagnet(p, onto as Unit, title); },
     };
     return c;
   }

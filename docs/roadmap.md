@@ -115,6 +115,7 @@ No new type: Steel moved to 0.9 (user, 2026-12-23), and every later version move
 
 Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved from 0.8 (user, 2026-12-23).
 
+- [x] Magnet Pull carries text, and the engine has what Steel's Magnetic cards need (types-bg.md, Grass rule 3): a count of merged cards, a Discover that merges, random cards with Magnet Pull, and extra Mart item stats while a card is on the field.
 - [ ] Magearna, Steel's Badge 7 Pokémon, is built, but Geeta offers it only once Steel is a lobby type. Watch its second merge then ([animations-todo.md](animations-todo.md)).
 
 ## 0.10: Psychic

@@ -6,7 +6,7 @@ import { RULES, SHOP_CARDS, card, item } from './data';
 import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
-import { alwaysShiny, hasTrigger, isType, cardKeywords, unitKeywords } from './units';
+import { alwaysShiny, hasTrigger, isType, itemExtra, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
 import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
@@ -322,7 +322,7 @@ function bestHelper(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   return !!top?.done && (!!p.rival || p.hp + p.armor > DESPERATE) && owned.filter(u => u.card === name).length < bestCount(p, top.build, name);
 }
 /** Pokémon with Charge the player has, Annihilape's own payoff: on the field, or in the hand too. */
-const chargers = (units: Unit[]): number => units.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught, 'strike')).length;
+const chargers = (units: Unit[]): number => units.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught, 'strike', u.magnets)).length;
 /** Primeape, for Annihilape: collected with 2 Pokémon with Charge on the field, before any build runs. */
 function primeapes(g: Game, p: Player): string[] {
   const owned = ownedUnits(g, p);
@@ -1143,7 +1143,8 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const evoked = evokers ? Math.min(EVOKE_MOST, 3 * of('Dragon') * evokers) * times * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost))) : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
-  const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
+  const extra = itemExtra(p);
+  const power = STAT_WORTH * (extra[0] + extra[1]) * itemHits(p, name) * times;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
   return base + power + amped + liked + danced + helped + solar + electric + buffs + evoked + rolled + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
@@ -1358,7 +1359,7 @@ function koTarget(g: Game, p: Player, u: Unit): Unit | undefined {
 function koAtk(g: Game, p: Player, u: Unit): number {
   const shiny = (x: Unit) => (x.shiny ? 2 : 1);
   return (u.card === 'Absol' ? 6 * shiny(u) * (1 + g.extraTimes(p, 'aftermath')) : 0)
-    + (hasTrigger(u.card, u.taught, 'aftermath') ? p.board.filter(x => x !== u && x.card === 'Honchkrow').reduce((n, x) => n + 3 * shiny(x), 0) : 0);
+    + (hasTrigger(u.card, u.taught, 'aftermath', u.magnets) ? p.board.filter(x => x !== u && x.card === 'Honchkrow').reduce((n, x) => n + 3 * shiny(x), 0) : 0);
 }
 /** Spinda hands back a plain Absol, so an Absol needs no Sturdy for it (user, 2026-12-22), unless what it has grown is worth more than the Atk. */
 function copiesAbsol(g: Game, p: Player, by: string, u: Unit): boolean {
@@ -1575,10 +1576,10 @@ export function arrangeRank(u: Unit): number {
   if (u.card === 'Okidogi') return -0.5;
   if (u.card === 'Garchomp') return -1; // Each attack uses a Dragon Fang, so it attacks first, even with Taunt (user, 2026-12-22).
   if (k.includes('taunt')) return 5;
-  if (hasTrigger(u.card, u.taught, 'strike')) return 0;
+  if (hasTrigger(u.card, u.taught, 'strike', u.magnets)) return 0;
   if (k.includes('cleave')) return 1;
   if (fieldStrengthener(u)) return 4;
-  if (hasTrigger(u.card, u.taught, 'aftermath')) return 3;
+  if (hasTrigger(u.card, u.taught, 'aftermath', u.magnets)) return 3;
   return 2;
 }
 
@@ -1587,7 +1588,7 @@ function arrange(g: Game, p: Player) {
   const repeats = p.board.some(u => u.card === 'Ninjask' || u.card === 'Accelgor'), keep = pieces(g, p);
   const lead = (u: Unit) => (repeats && arrangeRank(u) === 3 ? buildRank(g, p, u, keep) : 0);
   // A core Aftermath with Taunt (Blacephalon) stays last but for the other Aftermaths, which go behind it, so it is still the left-most.
-  const ends = (u: Unit) => u.card !== 'Ninjask' && u.card !== 'Accelgor' && hasTrigger(u.card, u.taught, 'aftermath');
+  const ends = (u: Unit) => u.card !== 'Ninjask' && u.card !== 'Accelgor' && hasTrigger(u.card, u.taught, 'aftermath', u.magnets);
   const walls = repeats && [...keep].some(u => ends(u) && arrangeRank(u) === 5);
   // Ninjask attacks before Okidogi, to trigger its Aftermath once more.
   const early = p.board.some(u => u.card === 'Okidogi');

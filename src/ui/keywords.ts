@@ -17,7 +17,7 @@ const TEXT: Record<string, string> = {
   Sturdy: 'The first time this faints each combat, it comes back with 1 HP after Aftermath effects, if there is room.',
   Toxic: 'The first Pokémon this damages in an attack faints. Works once per combat.',
   Resilient: 'When this is attacked, it takes half the damage, rounded up. Other damage is not halved.',
-  'Magnet Pull': 'Drag this just left of a friendly Pokémon of the types it names, and it merges: that Pokémon gains its stats and keywords, and this takes no slot. Anywhere else it is a normal card.',
+  'Magnet Pull': 'Drag this just left of a friendly Pokémon of the types it names, and it merges: that Pokémon gains its stats, keywords and text, and this takes no slot. Anywhere else it is a normal card.',
   Spread: 'Also hits the Pokémon on both sides of its target for the same damage.',
   TM: 'A card you get when you play this and at the start of each turn. Use it on a Pokémon for stats that last until your next turn. Unused TMs are lost at the end of the turn.',
   Training: 'A goal to work toward. Reach it once to get the reward.',

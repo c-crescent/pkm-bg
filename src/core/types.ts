@@ -69,6 +69,9 @@ export type Taught = 'recoil+1/+1' | 'strike-gem' | 'rest+3/+3';
 /** What a TM or X Attack gives: it lasts through combat and ends at the start of your next turn. */
 export interface Temp { atk: number; hp: number; kw: Keyword[] }
 
+/** A card merged onto a Pokémon with Magnet Pull. Its text works from there, as a Shiny's if it was one. */
+export interface Magnet { card: string; shiny: boolean }
+
 /** A Pokémon the player owns, on the board or in the hand. */
 export interface Unit {
   uid: number;
@@ -91,6 +94,8 @@ export interface Unit {
   lost?: Keyword[];
   /** The Gems used on it, and what they gave. Never changed in place: copies of a Pokémon share it. */
   gems?: Gems;
+  /** The cards merged onto it, in order. Never changed in place: copies of a Pokémon share it. */
+  magnets?: Magnet[];
 }
 
 export type HandCard =
@@ -263,7 +268,7 @@ export type CombatEvent =
   | { t: 'end'; winner: 0 | 1 | null; damage: number };
 
 export interface CombatUnitView {
-  uid: number; card: string; atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[];
+  uid: number; card: string; atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[]; magnets?: Magnet[];
 }
 
 export interface CombatFrame {

@@ -8,10 +8,10 @@ import { Builds, MAX_BUILDS, MAX_CARDS, MAX_NAME, canMark, encode, fileName, typ
 import { clearSave, loadSave, writeSave, type Save } from './save';
 import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
-import { cardText } from '../core/shiny';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { cardText, magnetText } from '../core/shiny';
+import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { lastingEffects, type Lasting } from '../core/lasting';
-import { alwaysShiny, baseStats, unitKeywords } from '../core/units';
+import { alwaysShiny, baseStats, itemExtra, unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
 import { KEYWORD_RE, keywordNotes, type KeywordNote } from './keywords';
@@ -45,7 +45,7 @@ interface Flow {
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
-  | { kind: 'card'; name: string; bonus?: [number, number]; /** Its Shiny form (a triple's choice). */ shiny?: boolean; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[] } }
+  | { kind: 'card'; name: string; bonus?: [number, number]; /** Its Shiny form (a triple's choice). */ shiny?: boolean; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[]; magnets?: Magnet[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
   | { kind: 'move'; from: string; m: number; lvl?: number }
@@ -291,7 +291,7 @@ function tint(badge: HTMLElement, value = Number(badge.dataset.v)) {
 const isWide = (atk: number, hp: number) => (Math.max(atk, hp) > 99 ? 'wide' : '');
 
 /** Compact card for the field: art, tier, lasting effects on its edges and stats. Name, types and text are in the popup. */
-function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; cls?: string; /** Over the art but behind the stats and effects. */ cover?: Kid; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
+function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number; key: string; info: Info; shiny?: boolean; kw?: Keyword[]; taught?: readonly Taught[]; magnets?: Magnet[]; cls?: string; /** Over the art but behind the stats and effects. */ cover?: Kid; extra?: Kid; props?: Record<string, unknown>; onBoard?: boolean }) {
   const c = card(o.name), shiny = o.shiny || alwaysShiny(o.name);
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
@@ -301,7 +301,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
   },
   sprite(c.dex, shiny, c.name),
   o.cover,
-  edgeEffects(o.name, kws, o.taught),
+  edgeEffects(o.name, kws, o.taught, o.magnets),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
   statBadges(o.atk, o.hp, printed(o.name, o.shiny), o.maxHp),
   o.extra);
@@ -321,7 +321,7 @@ function unitCard(u: Unit, where: 'board' | 'hand', props: Record<string, unknow
   const tally = CARD_FX[u.card]?.tally;
   const prog = tr && !u.done[tr.key] ? h('div', { class: 'prog' }, `${Math.min(u.prog[tr.key] ?? 0, tr.goal)}/${tr.goal}`)
     : tally && where === 'board' ? h('div', { class: 'prog' }, `${(u.prog[tally.key] ?? 0) % tally.goal}/${tally.goal}`) : null;
-  const el = pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog] });
+  const el = pokemonCard({ name: u.card, atk: u.atk, hp: u.hp, shiny: u.shiny, kw: unitKeywords(u), taught: u.taught, magnets: u.magnets, cls, props, onBoard: where === 'board', key: `${where}-${u.uid}`, info: { detail: { kind: 'unit', unit: u, where, boxed }, actions }, cover: boxed || opening ? boxDoors(boxed) : null, extra: [prog] });
   if (where === 'board') el.append(gemChip(u.gems) ?? '');
   if (activate) el.append(activate);
   return el;
@@ -414,6 +414,17 @@ function skillText(name: string, p?: Player) {
 /** What a skill costs this player now, if it is still theirs (Ability Capsule swaps it). */
 const priceNow = (p: Player, name: string) => (ui.game && p.skill === name ? ui.game.skillCost(p) : undefined);
 
+const magnetsOf = (d: Detail): readonly Magnet[] => (d.kind === 'unit' ? d.unit.magnets : d.kind === 'card' ? d.now?.magnets : undefined) ?? [];
+/** The cards merged onto a Pokémon, the same ones together, with the text each one brought. */
+function magnetLines(magnets: readonly Magnet[]): HTMLElement[] {
+  const n = new Map<string, { m: Magnet; k: number }>();
+  for (const m of magnets) { const key = `${m.card}${m.shiny}`, had = n.get(key); if (had) had.k++; else n.set(key, { m, k: 1 }); }
+  return [...n.values()].map(({ m, k }) => {
+    const text = magnetText(m.card, m.shiny);
+    return h('p', { html: `<b>Merged:</b> ${m.shiny ? 'Shiny ' : ''}${esc(m.card)}${k > 1 ? ` ×${k}` : ''}${text ? `. ${richText(text)}` : ''}` });
+  });
+}
+
 function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'present') {
     return h('div', {}, h('h3', {}, 'Present'), h('div', { class: 'muted' }, `From evolving ${d.from}`),
@@ -443,7 +454,7 @@ function detailBody(d: Detail): HTMLElement {
     const i = item(d.name);
     return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `Mart item · ${i.kind === 'Type' ? i.type : i.kind} · costs ${i.cost}`),
       h('p', { html: richText(i.text) }),
-      me().itemBonus.some(Boolean) && /\+\d/.test(i.text) ? h('p', {}, `Your Mart items give an extra +${me().itemBonus[0]}/+${me().itemBonus[1]}.`) : null,
+      itemExtra(me()).some(Boolean) && /\+\d/.test(i.text) ? h('p', {}, `Your Mart items give an extra +${itemExtra(me()).join('/+')}.`) : null,
       i.kind === 'Evolution' ? h('p', { class: 'muted' }, 'Used automatically when you own 2 copies of a Pokémon that uses it.') : null);
   }
   const name = d.kind === 'unit' ? d.unit.card : d.name;
@@ -467,6 +478,7 @@ function detailBody(d: Detail): HTMLElement {
     gems ? h('p', { class: 'from-gems' }, h('b', {}, 'From Gems: '), `+${crunch(gems.atk)}/+${crunch(gems.hp)} (${gems.n} Gem${gems.n > 1 ? 's' : ''})`) : null,
     extraKw.length ? h('p', {}, h('b', {}, 'Gained: '), extraKw.map(k => KEYWORD_NAMES[k]).join(', ')) : null,
     u?.taught.length ? h('p', {}, h('b', {}, 'Taught: '), u.taught.map(t => TAUGHT_TEXT[t]).join(' ')) : null,
+    magnetLines(magnetsOf(d)),
     tr && !(d.kind === 'card' && d.now) ? h('p', {}, h('b', {}, 'Training: '), u?.done[tr.key] ? 'complete' : `${Math.min(u?.prog[tr.key] ?? 0, tr.goal)}/${tr.goal} (${tr.label})`) : null,
     h('ul', { class: 'evo' }, evoLines(name).map(l => h('li', {}, l))),
   );
@@ -910,6 +922,7 @@ function noteText(d: Exclude<Detail, { kind: 'gem' | 'lasting' }>): string {
     CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0, cardStats(d).shiny ? 2 : 1) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
     ...(d.kind === 'unit' ? d.unit.taught : d.now?.taught ?? []).map(t => TAUGHT_TEXT[t]),
+    ...magnetsOf(d).map(m => magnetText(m.card, m.shiny)),
     cardStats(d).shiny ? 'Shiny' : '',
     d.kind === 'unit' && d.boxed ? 'Boxed' : '',
   ].join('. ');
@@ -3604,7 +3617,7 @@ function combatScreen() {
     return c.join(' ');
   };
   const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
-    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: cued(toxics, u.uid) ? [...u.kw, 'poisonous'] : u.kw, taught: u.taught, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught } } } });
+    const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: cued(toxics, u.uid) ? [...u.kw, 'poisonous'] : u.kw, taught: u.taught, magnets: u.magnets, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught, magnets: u.magnets } } } });
     if (cued(toxics, u.uid)) el.style.setProperty('--lit-delay', `${toxics.get(u.uid)! - Date.now()}ms`); // Toxic is spent, but its emblem stays to glow.
     const dying = fainting.get(u.uid);
     if (dying) {
