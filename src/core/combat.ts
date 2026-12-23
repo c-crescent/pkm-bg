@@ -5,6 +5,7 @@
 import { RULES, SHOP_CARDS } from './data';
 import { CARD_FX, ITEM_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Rng } from './rng';
+import type { Secret } from './secrets';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, Magnet, PrankItem, PType, Taught, Unit } from './types';
 import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, itemAura, magnetsWith, textsOf, typesOf, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
@@ -55,6 +56,8 @@ export interface CombatSide {
   prank?: PrankItem[];
   /** Zinnia's Dragon Ascent: once there's room, summon a copy of the Pokémon with the most HP. */
   ascent?: boolean;
+  /** Jasmine's Secrets, in the order she set them. The fight works on a copy: what is left is in its result. */
+  secrets?: readonly Secret[];
   /** The hand, for a side with no owner (trial fights, tests). With an owner, the owner's hand is read. */
   hand?: readonly HandCard[];
 }
@@ -112,6 +115,8 @@ export class Combat {
   private ascended: [boolean, boolean] = [false, false];
   /** The Pokémon in each hand that were already summoned from it this fight (Pincurchin, Luxio): once each. */
   private fromHand: [Set<number>, Set<number>] = [new Set(), new Set()];
+  /** Jasmine's Secrets still to happen, for each side. */
+  private secrets: [Secret[], Secret[]] = [[], []];
   private maxAttacks: number;
   private tokens = 0;
   /** The Pokémon taking its turn to attack, until it faints. */
@@ -127,6 +132,7 @@ export class Combat {
     this.mute = opts.mute ?? new Set();
     for (const s of [0, 1] as const) {
       this.boards[s] = sides[s].units.map(u => this.makeUnit(u, s));
+      this.secrets[s] = [...sides[s].secrets ?? []];
     }
   }
 
@@ -224,6 +230,15 @@ export class Combat {
     }
   }
 
+  /** What a new Pokémon of this card starts with: its own stats and the side's lasting buffs for its card and types. */
+  private freshStats(side: 0 | 1, name: string, shiny: boolean): [number, number] {
+    const s = this.sides[side], k = shiny ? 2 : 1, own = s.cardBuff?.[name] ?? [0, 0];
+    let [a, h] = baseStats(name, shiny);
+    if (isType(name, 'Dark') && s.darkBuff) { a += s.darkBuff[0]; h += s.darkBuff[1]; }
+    for (const t of new Set(typesOf(name))) { const b = s.typeBuff?.[t]; if (b) { a += b[0]; h += b[1]; } }
+    return [a + own[0] * k, h + own[1] * k];
+  }
+
   /**
    * Puts a token next to `by`, if there is room. A Shiny's tokens are Shiny, with its bonus doubled, unless `plain`.
    * It has the side's lasting buffs for its card and types, unless `set` fixes its stats.
@@ -232,14 +247,11 @@ export class Combat {
   summon(by: CUnit, name: string, o: SummonOpts = {}, source = by.shiny): CUnit | undefined {
     const side = by.side, shiny = source && !o.plain;
     if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
-    const k = shiny ? 2 : 1, [a, h] = baseStats(name, shiny), dark = isType(name, 'Dark') ? this.sides[side].darkBuff ?? [0, 0] : [0, 0];
-    const own = (this.sides[side].cardBuff?.[name] ?? [0, 0]).map(x => x * k);
-    const typed = [0, 0];
-    for (const t of new Set(typesOf(name))) { const b = this.sides[side].typeBuff?.[t]; if (b) { typed[0] += b[0]; typed[1] += b[1]; } }
+    const k = shiny ? 2 : 1, [a, h] = this.freshStats(side, name, shiny);
     const kw = new Set([...(CARD_FX[name]?.kw ?? []), ...(o.kw ?? [])]);
-    const hp = o.set ? o.set[1] : h + dark[1] + own[1] + typed[1] + (o.hp ?? 0) * k;
+    const hp = o.set ? o.set[1] : h + (o.hp ?? 0) * k;
     const u: CUnit = {
-      uid: -(side * 1000 + ++this.tokens), card: name, atk: o.set ? o.set[0] : a + dark[0] + own[0] + typed[0] + (o.atk ?? 0) * k, hp, maxHp: hp, shiny, side,
+      uid: -(side * 1000 + ++this.tokens), card: name, atk: o.set ? o.set[0] : a + (o.atk ?? 0) * k, hp, maxHp: hp, shiny, side,
       kw, startKw: new Set(kw), taught: [], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
     this.put(u, this.spot(by));
@@ -258,17 +270,18 @@ export class Combat {
     };
   }
 
-  /** Puts an exact copy next to `by`, if there is room: its stats and keywords as they were. */
-  summonCopy(by: CUnit, of: CUnit): CUnit | undefined {
+  /** Puts an exact copy next to `by`, if there is room: its stats (unless `set` fixes them) and keywords as they were. */
+  summonCopy(by: CUnit, of: CUnit, set?: [number, number]): CUnit | undefined {
     const side = by.side;
     if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
     const u = this.copyOf(of);
     u.uid = -(side * 1000 + ++this.tokens);
     u.side = side;
-    u.maxHp = Math.max(u.maxHp, u.hp);
+    if (set) [u.atk, u.hp] = set;
+    u.maxHp = set ? u.hp : Math.max(u.maxHp, u.hp);
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons a copy of ${of.card}`);
-    this.summonBuff(u, false);
+    this.summonBuff(u, !!set);
     this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
     return u;
@@ -295,6 +308,41 @@ export class Combat {
       c.buff(c.others(), me.atk, hp);
     });
     this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
+  }
+
+  // ───── Jasmine's Secrets (secrets.ts) ─────
+  /** The Secret happens, and is gone. */
+  private spring(u: CUnit, name: Secret) {
+    this.secrets[u.side] = this.secrets[u.side].filter(x => x !== name);
+    this.frame({ t: 'secret', side: u.side, uid: u.uid, name }, `${this.sides[u.side].name}'s Secret: ${name}`);
+  }
+  /** One of her Pokémon is attacked, before the damage: every Secret that can happen does, in the order she set them. One that summons waits for room. */
+  private secretsAttacked(def: CUnit) {
+    for (const name of [...this.secrets[def.side]]) {
+      if (name === 'Endure') continue;
+      if (name === 'Iron Defense' ? def.kw.has('shield') : this.boards[def.side].length >= RULES.boardSize) continue;
+      this.spring(def, name);
+      if (name === 'Iron Defense') this.ctx(def, 1).give(def, 'shield');
+      else if (name === 'Double Team') this.summonCopy(def, def, [3, 3]);
+      else this.summon(def, 'Ekans', { plain: true });
+    }
+  }
+  /** Endure: the first of these fainted Pokémon that stayed down comes back as it was printed, with the side's lasting buffs and 1 HP. */
+  private endure(side: 0 | 1, fell: CUnit[]) {
+    const u = fell.find(x => x.dead);
+    if (!u || !this.secrets[side].includes('Endure') || this.boards[side].length >= RULES.boardSize) return;
+    this.spring(u, 'Endure');
+    // What it has for Pokémon summoned this game (Durant) doesn't count itself.
+    const own = CARD_FX[u.card]?.summonBuff?.[0] ?? 0;
+    u.atk = this.freshStats(side, u.card, u.shiny)[0] - own * (u.shiny ? 2 : 1) + this.aura[side][0];
+    u.maxHp = 1;
+    u.kw = new Set(this.mute.has(u.uid) ? [] : CARD_FX[u.card]?.kw ?? []);
+    if (u.revived) u.kw.delete('revive'); // Sturdy works once a combat.
+    u.startKw = new Set(u.kw);
+    u.taught = [];
+    u.magnets = undefined;
+    u.granted = undefined;
+    this.comeBack(u, 1, 'comes back with 1 HP');
   }
 
   // ───── views and log ─────
@@ -503,6 +551,7 @@ export class Combat {
           if (!u.dead) this.emit(u.side, { type: 'revived', unit: u });
         }
       }
+      for (const s of order) this.endure(s, dying.filter(u => u.side === s));
     }
   }
 
@@ -558,6 +607,7 @@ export class Combat {
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     this.emit(att.side, { type: 'attack', unit: att });
     this.attacksBy[att.side]++;
+    this.secretsAttacked(def);
     this.emit(def.side, { type: 'attacked', unit: def });
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     const foeBoard = this.boards[def.side];
@@ -642,7 +692,7 @@ export class Combat {
     let damage = 0;
     if (winner !== null) damage = this.sides[winner].badge + this.boards[winner].reduce((s, u) => s + damageBadge(u.card), 0);
     this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
-    return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt, attacksBy: this.attacksBy, fainted: this.fainted };
+    return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt, attacksBy: this.attacksBy, fainted: this.fainted, secrets: this.secrets };
   }
 
   /** Shinx: Prankster from the hand. Each Pokémon there acts for itself, left to right, after the ones on the field. */

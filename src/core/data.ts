@@ -38,6 +38,8 @@ export const RULES = {
   boardSize: 7,
   handSize: 10,
   goldCap: 12,
+  /** Hard mode: from turn `from`, the bots' money grows by `step` a turn instead of 1, up to `cap` (user, 2026-12-23; the cap is a first pass). */
+  hardGold: { from: 5, step: 2, cap: 24 },
   /** Endless mode: what the stats of a rival's field are multiplied by at the end of every turn (rounded down). */
   endlessScale: 1.5,
   /** Grass Pokémon Erika buys for each Sunkern. */
@@ -74,6 +76,12 @@ export const RULES = {
   championAttacks: 14,
   /** Iris: the badge that opens Fighting Spirit (worded like Bea's Crossroads, user, 2026-12-21). */
   fightingSpiritBadge: 4,
+  /** Poppy: the badge that opens Tinker Time (BG Tinker: Tier 4). */
+  tinkerBadge: 4,
+  /** Penny: random keywords System Hack gives after each refresh (BG Enhancification: twice). */
+  hackTimes: 2,
+  /** Mallow: Mart Pokémon in the pot for each Discover (BG Stir the Pot: 3). */
+  potSize: 3,
   /** Drasna: the turn At That Age opens (user, 2026-12-21). */
   atThatAgeTurn: 3,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */

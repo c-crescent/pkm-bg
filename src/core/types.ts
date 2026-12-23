@@ -1,3 +1,5 @@
+import type { Secret } from './secrets';
+
 export type PType =
   | 'Fire' | 'Water' | 'Grass' | 'Psychic' | 'Fighting' | 'Dark'
   | 'Normal' | 'Dragon' | 'Flying' | 'Ground' | 'Electric' | 'Bug' | 'Steel';
@@ -142,8 +144,8 @@ export interface ItemSlot { item: string; frozen: boolean; id: number }
 
 /** What an option's picture shows. `stats` are drawn as badges, `times` as ×n, and `later` as a clock: it waits for your next turn. */
 export interface OptionArt {
-  /** field: your Pokémon. target: the Pokémon `uid`. pokemon: one you get (of `type`). items: Mart items. */
-  of: 'gem' | 'item' | 'field' | 'target' | 'pokemon' | 'items' | 'reroll' | 'money';
+  /** keyword: a card with that keyword's edge. token: that Pokémon. field: your Pokémon. target: the Pokémon `uid`. pokemon: one you get (of `type`). items: Mart items. */
+  of: 'gem' | 'item' | 'field' | 'target' | 'pokemon' | 'items' | 'reroll' | 'money' | 'keyword' | 'token';
   stats?: [number, number];
   times?: number;
   /** Money: how much more. */
@@ -151,6 +153,8 @@ export interface OptionArt {
   later?: boolean;
   type?: PType;
   uid?: number;
+  keyword?: Keyword;
+  token?: string;
   /** The item shown, and what the option is called if it has a name of its own. */
   item?: string;
   name?: string;
@@ -241,6 +245,10 @@ export interface Player {
   festival: { badge: number; card: string }[];
   /** Briar's Educated Guess: the fight she bet on, and the winner she picked. */
   wager?: { a: number; b: number; pick: number };
+  /** Jasmine's Secrets that haven't happened yet, in the order she set them. */
+  secrets: Secret[];
+  /** Mallow's Kitchen: the Mart Pokémon in the pot, by card. */
+  pot: string[];
   /** Sonia's Lucky Egg: the Pokémon she chose, which she gets a Boxed copy of on every odd turn. */
   starter: string | null;
   /** The latest combats, oldest first. */
@@ -263,6 +271,8 @@ export type CombatEvent =
   | { t: 'trigger'; uid: number; what: string }
   /** `by`, which has fainted, takes this one down with it (Bouffalant). */
   | { t: 'destroy'; uid: number; by: number }
+  /** One of a side's Secrets (Jasmine) happens, set off by this Pokémon of its. */
+  | { t: 'secret'; side: 0 | 1; uid: number; name: Secret }
   /** Cards an effect put in the owner's hand, as they happen. */
   | { t: 'gain'; cards: HandCard[] }
   | { t: 'end'; winner: 0 | 1 | null; damage: number };
@@ -289,4 +299,6 @@ export interface CombatResult {
   attacksBy: [number, number];
   /** Cards of each side's Pokémon that fainted, in order (Professor Sada's Paradox Rift). */
   fainted: [string[], string[]];
+  /** Each side's Secrets that haven't happened (Jasmine). */
+  secrets: [Secret[], Secret[]];
 }

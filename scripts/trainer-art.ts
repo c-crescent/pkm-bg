@@ -57,6 +57,16 @@ export const CROPS: Crop[] = [
   ['skills', 'drasna', 'sv08-173', 165, 135, 465, 435], // At That Age: Drasna's standard printing
   ['portraits', 'geeta', 'sv03-218', 42, 118, 442, 368],
   ['skills', 'geeta', 'sv03-226', 130, 150, 490, 510], // Champion Assessment: Geeta reading (user)
+  ['portraits', 'poppy', 'sv03-220', 85, 115, 517, 385],
+  ['skills', 'poppy', 'sv03-227', 120, 160, 480, 520], // Tinker Time: asleep on Copperajah (user)
+  ['portraits', 'jasmine', 'sv08-233', 110, 170, 558, 450],
+  ['skills', 'jasmine', 'sv08-245', 110, 130, 490, 510], // Steel-Clad Defense (user)
+  ['portraits', 'penny', 'sv01-239', 40, 118, 480, 393],
+  ['skills', 'penny', 'sv04.5-239', 185, 115, 565, 495], // System Hack: with Umbreon (user)
+  ['portraits', 'perrin', 'sv06-209', 108, 118, 532, 383],
+  ['skills', 'perrin', 'sv06-220', 110, 115, 510, 515], // Retake: with their camera (user)
+  ['portraits', 'mallow', 'A3-196', 118, 115, 534, 375],
+  ['skills', 'mallow', 'sm2-145', 80, 106, 524, 550], // Mallow's Kitchen: ladle and berries (user)
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 

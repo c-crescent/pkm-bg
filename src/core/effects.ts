@@ -298,8 +298,8 @@ const getItem = (name: string, n = 1): Fx => c => times(n * c.m, () => c.addItem
 /** Battlegrounds' Bounties: the Mart items gated to Flying. */
 export const FEATHERS = ['Clever Feather', 'Health Feather', 'Muscle Feather', 'Swift Feather', 'Pretty Feather'];
 const getFeather: Fx = c => times(c.m, () => c.addItem(c.random(FEATHERS)!));
-/** Electric's random combat keyword: never Spread. */
-const RANDOM_KEYWORDS: Keyword[] = ['shield', 'revive', 'poisonous', 'doubleAttack', 'taunt', 'resilient'];
+/** Electric's random combat keyword, and Penny's: never Spread. */
+export const RANDOM_KEYWORDS: Keyword[] = ['shield', 'revive', 'poisonous', 'doubleAttack', 'taunt', 'resilient'];
 const ALL_KEYWORDS = Object.keys(KEYWORD_NAMES) as Keyword[];
 /** `n` random combat keywords for `u`, each one it doesn't have yet. With all six, nothing. */
 const randomKeywords = (c: Ctx, u: FxUnit, n: number) => times(n, () => { const k = c.random(RANDOM_KEYWORDS.filter(x => !c.has(u, x))); if (k) c.give(u, k); });
@@ -667,6 +667,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Spectrier: { on: { summonFull: c => c.buffPerm(c.friends(), 3 * c.m, 2 * c.m) } },
   Yveltal: { strike: c => times(c.m, () => c.buff(c.rng.sample(c.others(), 4), c.self.atk, 0)) }, // A Shiny: the whole effect twice (golden).
   Zubat: {},
+  Ekans: { kw: ['poisonous'] },
   Greavard: { kw: ['revive'] },
 
   // ───────────── Flying: ₽, Feathers, and payoffs for spending ─────────────
