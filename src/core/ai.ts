@@ -1526,13 +1526,18 @@ const solosisWorth = (p: Player): number => STAT_WORTH * 3 * (1 + (p.counters.so
 const outlets = (g: Game, p: Player): Unit[] => p.board.filter(u => !!CARD_FX[u.card]?.activateDiscard && !p.turn[`activated${u.uid}`] && (g.activateInfo(p, u)?.cost ?? 0) <= p.gold);
 /** How many cards they can discard. */
 const discardRoom = (g: Game, p: Player): number => outlets(g, p).reduce((n, u) => n + (CARD_FX[u.card].activateDiscard === 'near' ? 3 : 1), p.skill === 'Sabrina' && g.skillInfo(p).cost <= p.gold && !p.skillUses ? 1 : 0);
+/** Whether the build being played has this card in its core and the field doesn't, however little life is left. */
+const lacksCore = (g: Game, p: Player, name: string): boolean => { const top = pieceBuild(g, p); return !!top && openSlots(top.build, p.board).some(s => s.includes(name)); };
 /** What giving up this hand card gains (below 0: what it would still have done), without what every discard does. Null: never given up. */
 function discardGain(g: Game, p: Player, h: HandCard): number | null {
   if (h.kind === 'unit') {
     const u = h.unit;
     if (hasTrigger(u.card, u.taught, 'teleport')) return u.card === 'Solosis' ? solosisWorth(p) * (u.shiny ? 2 : 1) : 5;
     if (u.shiny || card(u.card).special || ownedUnits(g, p).filter(x => x.card === u.card && !x.shiny).length > 1) return null;
-    if (fillsCore(g, p, u.card, p.board) || bestHelper(g, p, u.card, p.board)) return null;
+    if (lacksCore(g, p, u.card) || bestHelper(g, p, u.card, p.board)) return null;
+    // One that would take a free place, or a weaker one's, is worth what it adds there.
+    const out = p.board.length < KEEP ? undefined : byLeastKept(g, p, p.board)[0];
+    if (!ending.has(p) && (!out || mayReplace(g, p, u, out))) return -Math.max(GOLD_WORTH, unitScore(p, u, g) - (out ? unitScore(p, out, g) : 0));
     // Played and sold, it leaves ₽1 and what its Debut or Runaway does.
     return -GOLD_WORTH - (playEffect(u.card) ? textValue(u.card) : 0);
   }
