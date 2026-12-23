@@ -604,6 +604,63 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Slither Wing', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', BUG); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'slitherwing'); };
+    const turn = (field: string[], set: (g: Game, p: Player) => void) => {
+      const { g, p } = newGame(1, 'Gloria', BUG);
+      g.turn = 12; p.badge = 6; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 30; }
+      set(g, p);
+      const did: string[] = [], play = g.play, item = g.buyItem;
+      g.play = function (this: Game, id, i, args, ...rest) {
+        const h = this.players[id].hand[i], on = this.players[id].board.find(u => u.uid === args?.target)?.card, r = play.call(this, id, i, args, ...rest);
+        if (this === g && r.ok) did.push(`${h.kind === 'item' ? h.item : h.kind === 'unit' ? h.unit.card : h.kind}${on ? ` on ${on}` : ''}`);
+        return r;
+      };
+      g.buyItem = function (this: Game, id, i) { const n = this.players[id].itemShop[i]?.item, r = item.call(this, id, i); if (this === g && r.ok) did.push(`buy ${n}`); return r; };
+      aiTurn(g, p);
+      return { p, did, field: p.board.map(u => u.card) };
+    };
+    const BUGS = ['Slither Wing', 'Pinsir', 'Shelmet', 'Kakuna', 'Volbeat'];
+    const mart = (...cards: string[]) => cards.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+    const items = (...names: string[]) => names.map((item, i) => ({ item, id: 950 + i, frozen: false })) as Player['itemShop'];
+
+    it('starts with two other Bugs, and runs with three', () => {
+      expect([at('Slither Wing'), at('Slither Wing', 'Pinsir'), at('Pinsir', 'Kakuna', 'Rabsca')]).toEqual([undefined, undefined, undefined]);
+      expect(at('Slither Wing', 'Pinsir', 'Kakuna')).toMatchObject({ done: false });
+      expect(at('Slither Wing', 'Pinsir', 'Kakuna')!.progress).toBeGreaterThanOrEqual(0.5);
+      expect(at('Slither Wing', 'Pinsir', 'Kakuna', 'Shelmet')!.done).toBe(true);
+    });
+    it('uses items, TMs and Gems on it', () => {
+      const { p, did } = turn(BUGS, (_, p) => {
+        p.board[1].atk = p.board[1].hp = 90; // The best Pokémon on the field is another one.
+        p.hand = [{ kind: 'item', item: 'Potion', id: 1 }, { kind: 'gem', id: 2 }, { kind: 'move', from: 'Froakie', id: 3 }] as unknown as Player['hand'];
+      });
+      expect(did.sort()).toEqual(['Potion on Slither Wing', 'gem on Slither Wing', 'move on Slither Wing']);
+      expect(p.typeBuff.Bug).toEqual([9, 9]);
+    });
+    it('buys items it can use on Slither Wing, and rerolls past the others', () => {
+      const { did } = turn([...BUGS, 'Rabsca'], (_, p) => { p.gold = 6; p.itemShop = items('Exp. Candy XL', 'Potion'); });
+      expect(did[0]).toBe('buy Potion');
+      expect(did).not.toContain('buy Exp. Candy XL');
+    });
+    it('puts Beedrill in, whatever its stats: every body it brings has the lasting buff', () => {
+      const { field } = turn([...BUGS, 'Rabsca', 'Machamp'], (_, p) => { p.gold = 3; p.shop = mart('Beedrill'); });
+      expect(field).toContain('Beedrill');
+      expect(field).not.toContain('Machamp');
+      expect(field).toContain('Slither Wing');
+    });
+    it('values Slither Wing by the Bugs beside it', () => {
+      const score = (...names: string[]) => { const { g, p } = newGame(1, 'Gloria', BUG); p.badge = 6; for (const n of names) put(g, p, n); return cardScore(g, p, 'Slither Wing'); };
+      expect(score('Pinsir', 'Shelmet', 'Kakuna', 'Volbeat')).toBeGreaterThan(score('Machamp', 'Machop', 'Gurdurr', 'Primeape') + 25);
+    });
+    it('cycles what gives cards for it', () => {
+      const b = BUILDS.find(x => x.id === 'slitherwing')!;
+      for (const n of ['Snorlax', 'Mankey', 'Riolu', 'Totodile']) expect(isFuel(b, n), n).toBe(true);
+      for (const n of ['Shellder', 'Bombirdier']) expect(isFuel(b, n), n).toBe(false); // What they give isn't used on a Pokémon.
+    });
+  });
+
   it('levels toward the generators once Feathers is started, unless life is low', () => {
     const badge = (hp: number) => flyTurn(['Corvisquire', 'Noibat', 'Pelipper'], (g, p) => { g.turn = 5; p.badge = 3; p.badgeCost = 5; // The curve is at Badge 3 here.
        p.gold = 6; p.hp = hp; p.armor = 0;

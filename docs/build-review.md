@@ -50,7 +50,7 @@
 
 ### Bug
 - [ ] `aftermath`
-- [ ] `slitherwing`
+- [ ] `slitherwing`: revised 2026-12-23 (`ai-plan.md`), waiting for the user's review.
 - [ ] `swarm`: Golisopod is Badge 5, which the bots reach only around turn 8.
 
 ### Dragon

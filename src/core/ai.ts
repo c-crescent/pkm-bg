@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, follows, inPlace, BALLERS, BUG_BODIES, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -430,7 +430,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -484,7 +484,31 @@ function followerValue(g: Game, p: Player, badge: number): number {
 }
 
 /** Slither Wing on the field: each item used on it gives +3/+3 to every Bug (doubled when it's Shiny), for the rest of the game. */
-const slitherWing = (p: Player) => p.board.find(u => u.card === 'Slither Wing');
+const slitherWing = (p: Player) => p.board.filter(u => u.card === 'Slither Wing').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+const bugs = (p: Player): number => p.board.filter(u => isType(u.card, 'Bug')).length;
+/** Whether Slither Wing's build leads, with it on the field. */
+const onWing = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'slitherwing' && (top.done || top.progress >= 0.5) && !!slitherWing(p); };
+/** What one card used on Slither Wing is worth to the field: half the Atk and HP its Bugs gain for good. */
+const wingGain = (g: Game, p: Player): number => { const w = slitherWing(p); return w ? 3 * bugs(p) * (w.shiny ? 2 : 1) * (1 + g.extraTimes(p, 'use')) : 0; };
+/** The other Bugs that make a Slither Wing worth having in any build. */
+const WING_BUGS = 3;
+/** The cards a turn it is expected to get before it is there, and the most it, or the bodies a Bug brings, count for. */
+const WING_USES = 3, WING_MOST = 40, BODIES_MOST = 60;
+/** Slither Wing: worth what it gives the Bugs beside it each turn. While its build leads, a Bug that summons is worth the lasting buff its bodies have. */
+function wingValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (name === 'Slither Wing') {
+    const others = p.board.filter(x => x !== u && isType(x.card, 'Bug') && x.card !== name).length;
+    return others < WING_BUGS || p.board.some(x => x !== u && x.card === name) ? 0 : Math.min(WING_MOST, 3 * others * WING_USES);
+  }
+  const buff = BUG_BODIES[name] && onWing(g, p) ? p.typeBuff.Bug : undefined;
+  return buff ? Math.min(BODIES_MOST, 0.25 * (buff[0] + buff[1]) * BUG_BODIES[name]) : 0;
+}
+/** The cards for Slither Wing that playing this Pokémon gives. */
+const wingCards = (g: Game, p: Player, name: string): number => (WING_CARDS[name] ?? 0) * (CARD_FX[name]?.debut ? 1 + g.extraTimes(p, 'debut') : 1);
+/** Items worth buying for it though they aren't used on it: they give such items, rerolls to find them, or the same buff. */
+const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder'];
+/** Whether an item is one Slither Wing's build spends its ₽ on. */
+const feedsWing = (name: string): boolean => name in PAYS_BACK || WING_ITEMS.includes(name) || (!!ITEM_FX[name]?.target && !LOSES_TARGET.includes(name));
 
 // ───────────── Counters against the next opponent (docs/ai-plan.md, step 4b) ─────────────
 
@@ -527,7 +551,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -837,6 +861,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   if (running(g, p).some(b => b.id === 'attack')) v += darkGain(g, p, name);
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
+  if (WING_CARDS[name] && onWing(g, p)) v += wingCards(g, p, name) * wingGain(g, p);
   if (hasLucario(p)) {
     v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
     if (name === 'Virizion') v += 2 * (2 + p.gemBonus[0] + p.gemBonus[1]) * p.board.length * (1 + g.extraTimes(p, 'debut'));
@@ -1018,9 +1043,9 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   // Gardenia: every card bought counts toward the next Ogerpon, so cheap items are worth more, most when it's close.
   const solar = p.skill === 'Gardenia' && d.cost <= 2 ? (g.solarPower(p) >= RULES.solarPowerBuys - 3 ? 6 : 3) : 0;
   const electric = fx.target ? flaaffyWorth(g, p) : 0;
-  // Slither Wing: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth (up to +15).
+  // Slither Wing: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth. Dire Hit gives three.
   const gen = slitherWing(p);
-  const buffs = fx.target && gen && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? Math.min(15, 3 * of('Bug') * (gen.shiny ? 2 : 1)) * times : 0;
+  const buffs = !gen ? 0 : name === 'Dire Hit' ? 3 * wingGain(g, p) : fx.target && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? wingGain(g, p) * (1 + feather) : 0;
   // Dragonite: every item used is +2/+2 for each Dragon in every fight to come. Above ₽2, the same ₽ would have paid for more items.
   const evokers = p.board.filter(u => u.card === 'Dragonite').reduce((k, u) => k + (u.shiny ? 2 : 1), 0);
   const evoked = evokers ? Math.min(EVOKE_MOST, 3 * of('Dragon') * evokers) * times * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost))) : 0;
@@ -1060,7 +1085,7 @@ function chooseOne(g: Game, p: Player, title: string): number | undefined {
     // For good while Gems matter; with Lucario, once more than the 4 Gems would give now.
     case 'Mankey': return has('Lucario') ? (2 * gemPoint(g, p) > 4 * gemFromHand(g, p) && (p.rival || p.hp + p.armor > DESPERATE) ? 0 : 1) : usesGems(g, p) ? 0 : 1;
     // 2 rerolls are ₽2; Gems are better on Lucario, or once each is worth +5 in all.
-    case 'Hawlucha': return has('Lucario') || p.gemBonus[0] + p.gemBonus[1] >= 3 ? 1 : 0;
+    case 'Hawlucha': return has('Lucario') || onWing(g, p) || p.gemBonus[0] + p.gemBonus[1] >= 3 ? 1 : 0;
     // ₽1 more every turn, while enough turns are left.
     case 'Throh': return g.turn <= 12 ? 1 : 0;
     case 'Quick Claw': return !p.rival && p.hp + p.armor <= DESPERATE ? 0 : 1;
@@ -1261,6 +1286,8 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   const gives = fx.name === 'Withdraw' ? 'taunt' : fx.name === 'Aqua Ring' ? 'revive' : undefined;
   const wishi = gives && running(g, p).some(b => b.id === 'wishiwashi') ? bestTarget(g, p, u => u.card === 'Wishiwashi' && !unitKeywords(u).includes(gives)) : undefined;
   if (wishi) return wishi;
+  const wing = slitherWing(p);
+  if (wing && bugs(p) >= 2) return wing; // A TM used on it counts like an item.
   const dance = dancer(p);
   if (dance) return dance;
   const keeps = bestTarget(g, p, u => g.keepsMoves(p, u));
@@ -1324,7 +1351,7 @@ function playHand(g: Game, p: Player): boolean {
     const day = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Gem Day');
     if (day >= 0 && g.play(p.id, day, {}).ok) return true;
     // Lucario passes each Gem on to another Pokémon, so it gets them first.
-    const t = bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
     return g.play(p.id, gi, { target: t.uid }).ok;
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -1820,6 +1847,14 @@ export function aiTurn(g: Game, p: Player) {
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
     const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
     const past = (o: (typeof opts)[number]) => digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
+    // Slither Wing grows on what is used on it: other items, and Pokémon that neither are Bugs nor give any, are left while there is ₽ to reroll for one that can be.
+    const wing = onWing(g, p) && keepersFull(p);
+    const idle = (o: (typeof opts)[number]) => {
+      if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
+      if (o.kind === 'item') return !feedsWing(p.itemShop[o.i]!.item);
+      const name = p.shop[o.i]!.card;
+      return o.score < KEY_SCORE + worst && !isType(name, 'Bug') && !WING_CARDS[name] && !wants(p.shop[o.i]);
+    };
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
@@ -1831,7 +1866,7 @@ export function aiTurn(g: Game, p: Player) {
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
     const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
-    const pick = affordable.find(o => o === aim || (past(o) ? false : ((huntNow && (o.kind === 'item' || boardFull)) || (digNow && ((o.kind === 'item' && !lily) || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
+    const pick = affordable.find(o => o === aim || (past(o) || idle(o) ? false : ((huntNow && (o.kind === 'item' || boardFull)) || (digNow && ((o.kind === 'item' && !lily) || sells))) && o.score < 24 ? false : o.kind === 'item' ? o.score > 4 : !boardFull || replaces(o)));
     // Tropius: Living Prison is armed before the buy, so the Pokémon's stats come to it too.
     if (prisonBuy(g, p)) continue;
     if (pick?.kind === 'unit' && p.gold >= pick.cost + 1) {
@@ -1888,7 +1923,7 @@ export function aiTurn(g: Game, p: Player) {
     const price = g.rerollPrice(p);
     const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
     if (price === 'recoil' && !burns) break;
-    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= RULES.buyCost + 1 || (burns && p.gold >= RULES.buyCost))) {
+    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= (wing ? RULES.rerollCost + 1 : RULES.buyCost + 1) || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }
