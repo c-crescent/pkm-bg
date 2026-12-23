@@ -885,7 +885,7 @@ Even in whole games, as the build stays rare: 30 of 640 new bots finished it wit
 
 Tried and dropped (wins of 64 from the same field, against the version without it): rerolling for its Bugs before items (`digs`, 33 and 35), collecting Nincada for Ninjask (32), levelling to Badge 6 for Accelgor (`late`, 29), starting only on Vikavolt (29), no cycling of Shelmet and Volbeat (31), and a higher value for Bugs that summon (34).
 
-### Build review: `slitherwing` (2026-12-23, to be confirmed by the user)
+### Build review: `slitherwing` (2026-12-23)
 
 60 all-new games (seeds 31001–31060, Bug always in): 34 of 480 bots fielded Slither Wing, at place 2.12. They used 1.9 cards a turn on it, with 4.1 Bugs out. They bought Jungle Healing, Tea and Exp. Candy XL, which don't count for it, and used Gems and TMs on other Pokémon. The build counted as finished with a Shelmet or Dunsparce and no other Bugs.
 
