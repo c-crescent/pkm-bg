@@ -1847,13 +1847,13 @@ export function aiTurn(g: Game, p: Player) {
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
     const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
     const past = (o: (typeof opts)[number]) => digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
-    // Slither Wing grows on what is used on it: other items, and Pokémon that neither are Bugs nor give any, are left while there is ₽ to reroll for one that can be.
+    // Slither Wing grows on what is used on it: other items, and Pokémon that neither give any nor bring the Bugs it lacks, are left (cycle cards too) while there is ₽ to reroll.
     const wing = onWing(g, p) && keepersFull(p);
     const idle = (o: (typeof opts)[number]) => {
       if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
       if (o.kind === 'item') return !feedsWing(p.itemShop[o.i]!.item);
       const name = p.shop[o.i]!.card;
-      return o.score < KEY_SCORE + worst && !isType(name, 'Bug') && !WING_CARDS[name] && !wants(p.shop[o.i]);
+      return o.score < KEY_SCORE + worst && !(isType(name, 'Bug') && (bugs(p) < KEEP || BUG_BODIES[name])) && !WING_CARDS[name] && !wants(p.shop[o.i]);
     };
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
@@ -1889,7 +1889,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying'));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }

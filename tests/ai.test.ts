@@ -644,6 +644,11 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(did[0]).toBe('buy Potion');
       expect(did).not.toContain('buy Exp. Candy XL');
     });
+    it('rerolls past Pokémon that give nothing for it, cycle cards and small Bugs too, once 6 are out', () => {
+      const full = [...BUGS, 'Rabsca', 'Machamp'];
+      for (const n of ['Regigigas', 'Kecleon', 'Nincada']) expect(turn(full, (_, p) => { p.gold = 4; p.shop = mart(n); }).did, n).not.toContain(n);
+      expect(turn(full, (_, p) => { p.gold = 4; p.shop = mart('Mankey'); }).did).toContain('Mankey');
+    });
     it('puts Beedrill in, whatever its stats: every body it brings has the lasting buff', () => {
       const { field } = turn([...BUGS, 'Rabsca', 'Machamp'], (_, p) => { p.gold = 3; p.shop = mart('Beedrill'); });
       expect(field).toContain('Beedrill');
