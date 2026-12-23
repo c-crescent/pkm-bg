@@ -84,6 +84,8 @@ export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mien
 export const SWARMERS = ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch'];
 /** The cards with Magnet Pull. */
 export const MAGNETS = ['Magnemite', 'Beldum', 'Magneton', 'Klefki', 'Ferroseed', 'Dhelmise', 'Magnezone'];
+/** They summon a Durant every fight. */
+export const BREEDERS = ['Magneton', 'Klinklang'];
 /** They trigger Vikavolt's Aftermath again. */
 const REPEATERS = ['Ninjask', 'Accelgor', 'Ditto'];
 /** Pokémon that hand you Mart items when played or sold. */
@@ -259,15 +261,16 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Metagross') || owned.filter(u => u.card === 'Metang').length >= 2,
     helpers: ['Oranguru', 'Beldum', 'Varoom', 'Metang', 'Zamazenta', 'Tinkatuff', 'Klang', 'Magnezone', 'Type: Null', 'Metal Coat', 'Dragon Fang', 'Dire Hit', ...CHEAP_ITEMS] },
   // Every Magnet Pull is +5/+5 for the field with Tinkaton, and pays again each turn with Registeel. Metang and Revavroom bring more of them.
-  { id: 'magnets', type: 'Steel', style: 'cycle', engine: ['Tinkaton', 'Registeel'], fuel: { cards: MAGNETS },
-    core: [['Tinkaton', 'Registeel'], ['Tinkaton', 'Registeel'], ['Metang', 'Revavroom']], distinct: true, commit: 1, best: ['Tinkaton', 'Registeel'], triple: ['Tinkaton'], needs: { type: 'Steel', n: 2 }, digs: true,
-    start: owned => owned.some(u => u.card === 'Tinkaton' || u.card === 'Registeel'),
+  // Two Tinkatuff, or one with two cards to merge, are on the way to a Tinkaton.
+  { id: 'magnets', type: 'Steel', style: 'cycle', engine: ['Tinkaton', 'Registeel'], fuel: { cards: [...MAGNETS, 'Orthworm'] },
+    core: [['Tinkaton', 'Registeel'], ['Tinkaton', 'Registeel'], ['Metang', 'Revavroom']], distinct: true, commit: 1, many: ['Metang'], best: ['Tinkaton', 'Registeel', 'Metang'], triple: ['Tinkaton'], needs: { type: 'Steel', n: 2 }, digs: true,
+    start: owned => owned.some(u => u.card === 'Tinkaton' || u.card === 'Registeel') || owned.filter(u => u.card === 'Tinkatuff').length >= 2 || (owned.some(u => u.card === 'Tinkatuff') && owned.filter(u => u.magnets?.length || MAGNETS.includes(u.card)).length >= 2),
     helpers: ['Tinkatink', 'Tinkatuff', 'Orthworm', 'Metang', 'Revavroom', 'Castform', ...MAGNETS], only: { Castform: 'Registeel' } },
-  // Every Durant summoned makes all of them bigger. Strong early; the other two outgrow it.
+  // Every Durant summoned makes all of them bigger. Magneton (merged or not) and Klinklang summon one each fight, and Porygon brings two back. Strong in the middle of the game; the other two outgrow it.
   { id: 'durant', type: 'Steel', style: 'reroll',
-    core: [['Durant'], ['Magneton'], ['Klinklang']], commit: 2, tempo: true, yields: ['metalcoat', 'magnets'], many: ['Durant', 'Magneton'],
+    core: [['Durant'], BREEDERS, BREEDERS, ['Porygon']], distinct: true, copies: BREEDERS, lead: true, commit: 2, tempo: true, yields: ['metalcoat', 'magnets'], many: ['Durant', 'Magneton'], best: ['Porygon'],
     gate: owned => owned.filter(u => u.card === 'Durant').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) + owned.filter(u => u.card === 'Magneton' || u.card === 'Klinklang').length >= 2,
-    helpers: ['Porygon', 'Ditto', 'Ninjask', 'Klang', 'Magnemite'] },
+    helpers: ['Ditto', 'Dhelmise', 'Ninjask'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
   // Aftermaths: Vikavolt's lasting buff, once each fight on its own, again with each of REPEATERS, and again after Sturdy (Shelmet). Every summoned Bug has it too.
   { id: 'aftermath', type: 'Bug', style: 'cycle', engine: ['Vikavolt'], fuel: { cards: ['Shelmet', 'Volbeat'] },
@@ -314,11 +317,14 @@ export function earlier(name: string): string[] {
   return out;
 }
 
+/** Whether this Pokémon is that card, or has one merged onto it with Magnet Pull: its text works either way. */
+export const holds = (u: Unit, name: string): boolean => u.card === name || !!u.magnets?.some(m => m.card === name);
+
 /** How far a slot is filled: 1 with the card; an earlier stage counts less the further back it is, more with copies. */
 function slotFill(slot: string[], owned: Unit[]): number {
   let best = 0;
   for (const name of slot) {
-    if (owned.some(u => u.card === name)) return 1;
+    if (owned.some(u => holds(u, name))) return 1;
     earlier(name).forEach((pre, d) => {
       const n = owned.filter(u => u.card === pre).length;
       if (n) best = Math.max(best, Math.min(0.9, 1 / (d + 2) + 0.15 * (n - 1)));
@@ -329,10 +335,10 @@ function slotFill(slot: string[], owned: Unit[]): number {
 
 /** The core slots nothing fills yet, each with the cards that would fill it. */
 export function openSlots(b: Build, owned: Unit[]): string[][] {
-  const has = (n: string) => owned.some(u => u.card === n);
+  const has = (n: string) => owned.some(u => holds(u, n));
   if (!b.distinct) return b.core.filter(s => !s.some(has));
   const used = new Map<string, number>();
-  const count = (n: string) => owned.reduce((k, u) => k + (u.card !== n ? 0 : b.shinyTwice && u.shiny ? 2 : 1), 0);
+  const count = (n: string) => owned.reduce((k, u) => k + (u.card !== n ? 0 : b.shinyTwice && u.shiny ? 2 : 1) + (u.magnets?.filter(m => m.card === n).length ?? 0), 0);
   const free = (n: string) => has(n) && (!used.get(n) || (!!b.copies?.includes(n) && count(n) > used.get(n)!));
   return b.core.filter(s => { const n = s.find(free); if (n) used.set(n, (used.get(n) ?? 0) + 1); return !n; }).map(s => s.filter(n => !has(n) || b.copies?.includes(n)));
 }
@@ -350,7 +356,7 @@ function fillEach(b: Build, owned: Unit[]): number[] {
   const open = openSlots(b, owned), used = new Set<string>();
   // Each open slot takes the line that is furthest along and not taken by another.
   const part = open.map(s => {
-    const best = s.filter(n => !used.has(n) && !owned.some(u => u.card === n)).map(n => ({ n, v: slotFill([n], owned) })).sort((x, y) => y.v - x.v)[0];
+    const best = s.filter(n => !used.has(n) && !owned.some(u => holds(u, n))).map(n => ({ n, v: slotFill([n], owned) })).sort((x, y) => y.v - x.v)[0];
     if (best?.v) used.add(best.n);
     return best?.v ?? 0;
   });

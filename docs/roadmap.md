@@ -121,7 +121,7 @@ Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved
 - [x] **Lobby:** Steel joins the pool; a lobby draws 5 of 10 types.
 - [x] **Magearna**, Steel's Badge 7 Pokémon: Geeta offers it now that Steel is a lobby type.
 - [x] **Bot builds** (first pass, 2026-12-23): `metalcoat`, `magnets` and `durant` ([ai-plan.md](ai-plan.md), Steel), with their `PLANS` in `scripts/balance.ts`.
-- [ ] **Trainers:** two for Steel and 3 neutral ones, given by the user.
+- [x] **Trainers** (user, 2026-12-23): Poppy and Jasmine for Steel; Penny, Perrin and Mallow, neutral ([GDD.md](GDD.md) §4.1). The bots play them (first pass, [ai-plan.md](ai-plan.md)).
 - [ ] **Open gaps** ([steel-plan.md](steel-plan.md)): a card that finds the Steel Pokémon without Magnet Pull, one that gives an extra attack or hits neighbors, and a second Steel item. The user decides.
 - [ ] **Review the bot builds** with the user, one by one.
 - [ ] **Playtest** by the user.

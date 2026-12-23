@@ -3,12 +3,21 @@
 ## Unreleased
 
 ### Added
+- Hard mode, a switch on the title screen, off by default. From turn 5, the other trainers' money grows by ₽2 a turn instead of ₽1, up to ₽24 instead of ₽12. Yours stays the same. A saved game keeps the mode it was started in.
 - Steel, a new lobby type modeled on Battlegrounds' Mechs. A lobby now draws 5 of 10 types. It has 19 new Mart Pokémon next to Ferroseed and Dhelmise: Klang, Klinklang, Magnemite, Magneton, Magnezone, Beldum, Metang, Metagross, Tinkatink, Tinkatuff, Tinkaton, Varoom, Revavroom, Durant, Klefki, Orthworm, Zamazenta, Zacian and Registeel. Klink is its token.
+- Two Steel trainers. Poppy: from Badge 4, Discover a Pokémon with Magnet Pull for ₽1. Jasmine: set a Secret each turn for free. There are four (Iron Defense, Double Team, Toxic Spikes and Endure); each happens once in combat, and waits until it does.
+- Three neutral trainers. Penny: after every refresh, two random combat keywords go to random Mart Pokémon. Perrin: remove a Pokémon and Discover one a badge lower. Mallow: throw Mart Pokémon into a pot, and after 3, Discover one of their types.
+- Ekans, a Dark token with Toxic, from Toxic Spikes.
+- Keywords a Mart Pokémon has gained show on its card.
 - Porygon, Normal's support card for Steel at Badge 4. Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat.
 - Geeta can offer Magearna, now that Steel can be in the lobby.
 - The bots play three Steel builds: Metagross's Metal Coats, Magnet Pull with Tinkaton and Registeel, and Durant. They also choose whether to merge a card or play it.
+- With Tinkaton or Registeel out, the bots look for cards with Magnet Pull before anything else, and merge them once the turn's Pokémon are on the field.
 - Magnet Pull carries a card's text as well as its stats and keywords.
 - A Pokémon's popup lists the cards merged onto it, and what their text does.
+
+### Removed
+- The switch that turned the turn timer off. Every game now has the timer.
 
 ### Fixed
 - Stats a TM gave a Ferroseed or Dhelmise in the Mart no longer become permanent when it merges: they end on your next turn, as the TM says.

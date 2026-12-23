@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel, openSlots } from '../src/core/ai-builds';
 import { aiTurn, cardScore, unitScore, nextFoe, planOf, states } from '../src/core/ai';
-import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
-import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
+import { ITEMS, RULES, SHOP_CARDS, isCard } from '../src/core/data';
+import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put, setShop } from './helpers';
 import { isType, unitKeywords } from '../src/core/units';
 import type { Game } from '../src/core/game';
 import type { PType, Player, Unit } from '../src/core/types';
@@ -80,8 +80,9 @@ describe('AI builds (docs/ai-plan.md)', () => {
 
   it('buys a summoner only with a target in the hand for it as well', () => {
     const field: [string, number, number][] = [['Pincurchin', 9, 9], ['Flaaffy', 9, 9], ...BODIES];
-    expect(handTurn(field, [], ['Luxio'], 3).bought).toEqual([]);
-    expect(handTurn(field, [['Electabuzz', 4, 4]], ['Luxio'], 3).bought).toEqual([]); // Pincurchin's.
+    // It may reroll and buy something else.
+    expect(handTurn(field, [], ['Luxio'], 3).bought).not.toContain('Luxio');
+    expect(handTurn(field, [['Electabuzz', 4, 4]], ['Luxio'], 3).bought).not.toContain('Luxio'); // Pincurchin's.
     expect(handTurn(field, [['Electabuzz', 4, 4], ['Morpeko', 3, 3]], ['Luxio'], 3).bought).toEqual(['Luxio']);
   });
 
@@ -1416,8 +1417,9 @@ describe('AI spending', () => {
     const { g, p } = newGame(1);
     p.human = false;
     for (const n of ['Regigigas', 'Kyogre', 'Suicune', 'Spectrier', 'Yveltal', 'Ho-Oh', 'Reshiram']) put(g, p, n);
-    p.gold = 10;
+    p.gold = RULES.buyCost; // One buy: a reroll leaves too little for a Pokémon to cycle.
     p.itemShop = []; // Only Pokémon to buy.
+    setShop(p, 'Charmander', 'Machop');
     aiTurn(g, p);
     expect(p.hand.filter(h => h.kind === 'unit').length).toBe(0);
   });

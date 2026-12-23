@@ -33,8 +33,8 @@ const TEXT: Record<string, string> = {
   Shiny: 'Its effects are twice as strong. Recoil and Training goals are not doubled.',
 };
 
-/** Matches a keyword in card text, with a plural s or a Recoil amount. Group 1 is the keyword itself. */
-export const KEYWORD_RE = new RegExp(`\\b(${Object.keys(TEXT).join('|')})(?:s| \\d)?\\b`, 'g');
+/** Matches a keyword in card text, with a plural s or a Recoil amount, but not in the Secret Toxic Spikes. Group 1 is the keyword itself. */
+export const KEYWORD_RE = new RegExp(`\\b(${Object.keys(TEXT).join('|')})(?:s| \\d)?\\b(?! Spikes)`, 'g');
 
 export interface KeywordNote { name: string; text: string }
 /** Each keyword in the text once, in reading order. */

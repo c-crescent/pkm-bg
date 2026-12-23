@@ -1,6 +1,7 @@
 /** Steel (docs/types-bg.md, Steel): Magnet Pull, Stalwart lost in combat, Durant's count, and Porygon. */
 import { describe, expect, it } from 'vitest';
-import { aiTurn, planOf, unitScore } from '../../src/core/ai';
+import { aiTurn, cardScore, planOf, unitScore } from '../../src/core/ai';
+import { buildStates } from '../../src/core/ai-builds';
 import { Combat, type CombatSide, type Owner } from '../../src/core/combat';
 import { CARDS, card } from '../../src/core/data';
 import { Rng } from '../../src/core/rng';
@@ -323,6 +324,28 @@ describe('Steel: the bots', () => {
     expect(p.board).toHaveLength(7);
     expect(p.board.flatMap(u => u.magnets ?? [])).toHaveLength(2);
   });
+  it('dig for cards to merge once Tinkaton is out, and buy them before anything else', () => {
+    const { g, p } = game();
+    p.human = false; p.gold = 7; p.badge = 5; p.badgeCost = 99; p.hand = []; g.turn = 10; p.itemShop = [];
+    for (const n of ['Tinkaton', 'Metang', 'Klang', 'Klang', 'Varoom', 'Beldum']) put(g, p, n);
+    p.shop = ['Charizard', 'Klefki', 'Magnemite'].map((n, i) => ({ ...p.shop[0]!, id: 9000 + i, card: n, atk: 0, hp: 0 }));
+    aiTurn(g, p);
+    const merged = p.board.flatMap(u => u.magnets ?? []).map(x => x.card);
+    expect(merged).toContain('Klefki');
+    expect(merged).toContain('Magnemite');
+    expect(p.board.some(u => u.card === 'Charizard')).toBe(false);
+  });
+  it('merge after the turn\'s Pokémon are played, so Tinkaton grows them too', () => {
+    const { p } = turn(['Tinkaton', 'Metang', 'Klang', 'Varoom'], ['Klefki', 'Durant']);
+    const d = p.board.find(u => u.card === 'Durant')!;
+    expect(stats(d)).toEqual([3 + 5, 4 + 5]);
+  });
+  it('start on Magnetize with two Tinkatuff, or one and two cards with Magnet Pull', () => {
+    const lean = (...field: string[]) => { const { g } = game(); return buildStates(field.map(n => g.newUnit(n))).find(s => s.build.id === 'magnets')!.progress; };
+    expect(lean('Tinkatuff', 'Tinkatuff', 'Klang')).toBeGreaterThanOrEqual(0.5);
+    expect(lean('Tinkatuff', 'Klefki', 'Magnemite')).toBeGreaterThanOrEqual(0.5);
+    expect(lean('Tinkatuff', 'Klang')).toBeLessThan(0.5);
+  });
   it('use items on Metagross', () => {
     const { p } = turn(['Metagross', 'Metang', 'Varoom', 'Regigigas'], [], 'Potion');
     expect(stats(p.board.find(u => u.card === 'Metang')!)).toEqual([4 + 4, 6 + 2]);
@@ -332,5 +355,52 @@ describe('Steel: the bots', () => {
     expect(lead('Metagross', 'Zacian', 'Metang', 'Varoom', 'Beldum')).toBe('metalcoat');
     expect(lead('Tinkaton', 'Registeel', 'Revavroom')).toBe('magnets');
     expect(lead('Durant', 'Durant', 'Magneton')).toBe('durant');
+  });
+  describe('Durant', () => {
+    const merged = (g: ReturnType<typeof game>['g'], p: ReturnType<typeof game>['p'], onto: string, card: string) => { const u = put(g, p, onto); u.magnets = [{ card, shiny: false }]; return u; };
+    it('count a Magneton merged onto a Pokémon as a core card', () => {
+      const { g, p } = game();
+      put(g, p, 'Durant'); put(g, p, 'Durant');
+      expect(planOf(g, p)).toMatchObject({ build: { id: 'durant' }, done: false });
+      p.board[1].magnets = [{ card: 'Magneton', shiny: false }];
+      expect(planOf(g, p)).toMatchObject({ build: { id: 'durant' }, done: true });
+    });
+    it('value Magneton, Klinklang and Porygon more, the bigger Durants have grown', () => {
+      const at = (n: number, name: string) => { const { g, p } = game(); put(g, p, 'Durant'); put(g, p, 'Durant'); p.cardBuff = { Durant: [4 * n, 2 * n] }; return cardScore(g, p, name); };
+      for (const n of ['Magneton', 'Klinklang', 'Porygon']) expect(at(8, n), n).toBeGreaterThan(at(2, n) + 10);
+    });
+    it('put Porygon behind the Steel Pokémon it brings back', () => {
+      const { p } = turn(['Porygon', 'Durant', 'Durant', 'Magneton', 'Klinklang'], []);
+      expect(p.board[4].card).toBe('Porygon');
+    });
+    it('put Dhelmise, for its Sturdy, on the Pokémon with Magneton', () => {
+      const { g, p } = game();
+      p.human = false; p.gold = 0; p.badgeCost = 99; p.shop = []; p.itemShop = []; p.hand = []; g.turn = 10;
+      for (const n of ['Klinklang', 'Porygon', 'Machamp', 'Machamp', 'Durant']) put(g, p, n);
+      p.board[4].atk += 20;
+      const host = merged(g, p, 'Durant', 'Magneton');
+      give(g, p, 'Dhelmise');
+      aiTurn(g, p);
+      expect(host.magnets?.map(m => m.card)).toEqual(['Magneton', 'Dhelmise']);
+    });
+    it('keep three Magneton as a Shiny one: a Magnezone summons no Durant', () => {
+      const { g, p } = game();
+      p.human = false; p.gold = 0; p.badgeCost = 99; p.shop = []; p.itemShop = []; p.hand = []; g.turn = 6;
+      for (const n of ['Durant', 'Durant', 'Magneton', 'Magneton']) put(g, p, n);
+      g.addCard(p, 'Magneton');
+      aiTurn(g, p);
+      expect([...p.board, ...g.handUnits(p)].filter(u => u.card === 'Magneton' || u.card === 'Magnezone').map(u => [u.card, u.shiny])).toEqual([['Magneton', true]]);
+    });
+    it('reroll for their own cards before buying anything else', () => {
+      const { g, p } = game(4);
+      p.human = false; p.gold = 10; p.badgeCost = 99; p.hand = []; p.itemShop = []; g.turn = 10;
+      for (const n of ['Durant', 'Klinklang', 'Magneton', 'Porygon', 'Machamp', 'Machamp', 'Machamp']) { const u = put(g, p, n); u.atk += 30; u.hp += 30; u.shiny = n === 'Machamp'; }
+      const calls: string[] = [], { buy, reroll } = g;
+      g.buy = function (id, i) { const n = p.shop[i]?.card ?? '', gold = p.gold, r = buy.call(this, id, i); if (r.ok && this === g) calls.push(`${n} at ${gold}`); return r; };
+      g.reroll = function (id) { if (this === g) calls.push('reroll'); return reroll.call(this, id); };
+      p.shop = [{ card: 'Snorlax', atk: 0, hp: 0, frozen: false, id: 7001 }];
+      aiTurn(g, p);
+      expect(calls[0]).toBe('reroll');
+    });
   });
 });

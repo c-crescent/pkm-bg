@@ -35,6 +35,14 @@ describe('setup and economy (GDD §3)', () => {
       expect(p.gold).toBe(Math.min(12, t + 2) + 0);
     }
   });
+  it('grows the bots\' money by 2 a turn from turn 5 in hard mode, to a cap of 24, and leaves yours alone', () => {
+    const money = (hard?: boolean) => {
+      const g = new Game({ seed: 1, humans: 1, hard }), [you, bot] = g.players;
+      return [4, 5, 6, 12, 13, 14, 20].map(turn => { g.turn = turn; return [g.moneyMax(you), g.moneyMax(bot)]; });
+    };
+    expect(money(true)).toEqual([[6, 6], [7, 8], [8, 10], [12, 22], [12, 24], [12, 24], [12, 24]]);
+    expect(money()).toEqual([[6, 6], [7, 7], [8, 8], [12, 12], [12, 12], [12, 12], [12, 12]]);
+  });
   it('lets you buy a badge, which resets the cost', () => {
     const { g, p } = newGame();
     p.gold = 10;

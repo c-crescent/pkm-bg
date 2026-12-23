@@ -5,10 +5,11 @@
 import { RULES, SHOP_CARDS, card, item } from './data';
 import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
-import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
+import type { Secret } from './secrets';
+import type { HandCard, Keyword, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, itemExtra, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { BREEDERS, holds, followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -130,7 +131,7 @@ function plans(g: Game, p: Player): Plans {
   let mine = game.get(p.id);
   if (mine?.turn !== g.turn) game.set(p.id, mine = { turn: g.turn, odds: new Map(), plans: new Map() });
   const owned = ownedUnits(g, p);
-  const key = `${p.badge}|${p.counters.aiPlan ?? 0}|${p.counters.ballers ?? 0}|${owned.map(u => (u.shiny ? '*' : '') + u.card).sort().join(',')}`;
+  const key = `${p.badge}|${p.counters.aiPlan ?? 0}|${p.counters.ballers ?? 0}|${owned.map(u => (u.shiny ? '*' : '') + u.card + (u.magnets?.map(m => `+${m.card}`).join('') ?? '')).sort().join(',')}`;
   let now = mine.plans.get(key);
   if (now) return now;
   let odds = mine.odds.get(p.badge);
@@ -150,7 +151,8 @@ function firstPiece(g: Game, p: Player, name: string): number {
   if (hit !== undefined) return hit;
   const probe = [{ card: name } as Unit]; // Only the name is read.
   const far = Math.max(0, ...all.filter(s => s.progress === 0 && coreCards(s.build).has(name)).map(s => buildState(s.build, probe).progress));
-  const v = far * (started[0]?.done ? 0 : 8 - 4 * (started[0]?.progress ?? 0));
+  // Durant's build is outgrown, so a bot keeps looking for the next one while it runs.
+  const v = far * (started[0]?.done && started[0].build.id !== 'durant' ? 0 : 8 - 4 * (started[0]?.progress ?? 0));
   first.set(name, v);
   return v;
 }
@@ -233,7 +235,7 @@ function pieces(g: Game, p: Player): Set<Unit> {
   if (!top) return out;
   const cards = new Set<string>();
   for (const slot of top.build.core) {
-    const u = p.board.filter(x => slot.includes(x.card) && !out.has(x) && !(top.build.distinct && cards.has(x.card) && !top.build.copies?.includes(x.card)) && !cycleFodder(g, p, x))
+    const u = p.board.filter(x => slot.some(n => holds(x, n)) && !out.has(x) && !(top.build.distinct && cards.has(x.card) && !top.build.copies?.includes(x.card)) && !cycleFodder(g, p, x))
       .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
     if (u) { out.add(u); cards.add(u.card); }
   }
@@ -281,6 +283,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
 }
 /** Whether this is the best copy of a core card of another build that runs: it stays like a helper, so a lone Suicune doesn't cost the field its Wishiwashi. */
 function otherCore(g: Game, p: Player, top: BuildState, u: Unit): boolean {
+  if (top.build.id === 'magnets' && top.done) return false; // Every Pokémon on its field has grown: a fresh one is judged by its stats.
   return states(g, p).some(s => s !== top && s.done && s.build.core.some(slot => slot.includes(u.card)))
     && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g));
 }
@@ -305,11 +308,11 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   if (!top || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
   return openSlots(top.build, owned).some(s => s.includes(name));
 }
-/** Whether this card finishes a build while none runs: its odds of turning up no longer matter once it is there (an Audino, beside Raichu). */
+/** Whether this card finishes a build while none runs but Durant's, which is outgrown: its odds of turning up no longer matter once it is there (an Audino, beside Raichu). */
 function finishes(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   if (!p.rival && p.hp + p.armor <= DESPERATE) return false;
   const st = states(g, p);
-  if (st.some(s => s.done)) return false;
+  if (st.some(s => s.done && s.build.id !== 'durant')) return false;
   const near = new Set(st.filter(s => !s.build.tempo && s.progress >= 0.5 && s.build.core.some(slot => slot.includes(name))).map(s => s.build));
   return near.size > 0 && buildStates([...owned, { uid: -1, card: name, atk: 0, hp: 0, shiny: false, kw: [], taught: [] } as unknown as Unit]).some(s => s.done && near.has(s.build));
 }
@@ -434,7 +437,8 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name);
+  if (name === 'Klefki') s += magnetText(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -612,7 +616,8 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   s += mergedValue(g, p, u);
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u);
+  if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -645,7 +650,7 @@ const registeelPay = (p: Player): number => 9 * p.board.reduce((n, u) => n + (u.
 /** What the cards merged onto a Pokémon are worth beyond the Atk and HP they gave it: lost with it when it is sold. */
 function mergedValue(g: Game, p: Player, u: Unit): number {
   if (!u.magnets?.length) return 0;
-  return u.magnets.reduce((n, x) => n + magnetText(g, p, x.card, x.shiny ? 2 : 1), 0) + mergedKeywords(u) + registeelPay(p) * u.magnets.length * turnsToPay(g);
+  return u.magnets.reduce((n, x) => n + magnetText(g, p, x.card, x.shiny ? 2 : 1), 0) + (p.skill === 'Penny' ? 0 : mergedKeywords(u)) + registeelPay(p) * u.magnets.length * turnsToPay(g);
 }
 
 // ───────────── Electric (docs/ai-plan.md, Electric) ─────────────
@@ -989,6 +994,10 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (running(g, p).some(b => b.id === 'attack')) v += darkGain(g, p, name);
   if (name === 'Shelmet') v += sturdyWorth(p, sturdyBug(g, p));
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
+  if ((isMagnet(name) || (name === 'Orthworm' && p.board.some(u => isType(u.card, 'Steel')))) && p.board.length >= MERGE_FROM) {
+    const m = name === 'Orthworm' ? 1 + g.extraTimes(p, 'debut') : 1;
+    v += m * mergeGain(g, p) + (name === 'Orthworm' ? 10 : card(name).atk + card(name).hp + magnetText(g, p, name));
+  }
   if (WING_CARDS[name] && onWing(g, p)) v += wingCards(g, p, name) * wingGain(g, p);
   if (WING_CARDS[name] && onCards(g, p)) v += wingCards(g, p, name) * castGain(g, p);
   if (ITEM_CARDS[name]) v += ITEM_CARDS[name] * (CARD_FX[name]?.debut ? 1 + g.extraTimes(p, 'debut') : 1) * rellorGain(g, p);
@@ -1059,7 +1068,9 @@ const SPARE_HAND = 2;
 
 /** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
 function nextCycle(g: Game, p: Player): Unit | undefined {
-  const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u));
+  // In Magnetize the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
+  const slot = onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? slot.atk + slot.hp : 0;
+  const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
   const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
   const spares = g.readyUnits(p).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g));
@@ -1257,14 +1268,16 @@ function resolvePending(g: Game, p: Player) {
       g.choose(p.id, null); // The one with the most stats.
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
-      pd.options.forEach((n, i) => { const s = cardScore(g, p, n) + 100 * (MYTHICAL_TIER[n] ?? 0); if (s > bs) { bs = s; best = i; } });
+      const onto = pd.title.startsWith('Orthworm'); // The card is merged at once: its stats and text, not what it is to the build.
+      pd.options.forEach((n, i) => { const s = (onto ? card(n).atk + card(n).hp + magnetText(g, p, n) : cardScore(g, p, n)) + 100 * (MYTHICAL_TIER[n] ?? 0); if (s > bs) { bs = s; best = i; } });
       g.choose(p.id, best);
     } else if (pd.kind === 'discover') {
       let best = 0, bs = -Infinity;
       pd.options.forEach((n, i) => { const s = itemScore(g, p, n); if (s > bs) { bs = s; best = i; } });
       g.choose(p.id, best);
     } else if (pd.kind === 'form') {
-      g.choose(p.id, 0); // Evolve: the Shiny option is second.
+      // Evolve: the Shiny option is second. A Magnezone would summon no Durant.
+      g.choose(p.id, pd.title.startsWith('Triple! Magneton') && onAnts(g, p) ? 1 : 0);
     } else if (pd.kind === 'option' && pd.art?.length && pd.art.every(a => a.of === 'target') && !pd.title.startsWith('Shelmet')) {
       // Raikou: the Pokémon in the hand that gains the most is the one worth the most.
       const hand = g.handUnits(p);
@@ -1359,6 +1372,27 @@ function rattataValue(p: Player, name: string): number {
   const grown = p.cardBuff['Alolan Rattata'];
   return !grown || (name !== 'Hoopa' && name !== 'Aegislash') ? 0 : Math.min(40, (name === 'Hoopa' ? 0.3 : 0.15) * (grown[0] + grown[1]));
 }
+/** What the bodies a card brings are worth, as a share of their Atk and HP, and the most they count for. */
+const ANT_WORTH = 0.6, ANT_MOST = 50;
+/** Magneton and Klinklang summon a Durant, which has all that its line has grown this game; Porygon brings back the first two Steel Pokémon that fainted. */
+function antValue(p: Player, name: string, u?: Unit): number {
+  const grown = p.cardBuff.Durant, porygon = name === 'Porygon';
+  if (!grown || (!porygon && !BREEDERS.includes(name))) return 0;
+  const bodies = porygon ? 0.65 * Math.min(2, p.board.filter(x => x !== u && isType(x.card, 'Steel')).length) : 1;
+  return Math.min(ANT_MOST, ANT_WORTH * (7 + grown[0] + grown[1]) * bodies);
+}
+/** Whether the Durant build leads. */
+const onAnts = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'durant' && (top.done || top.progress >= 0.5); };
+/** The cards Durant's build rerolls for. */
+const feedsAnts = (name: string): boolean => ['Durant', 'Porygon', ...BREEDERS].includes(name);
+/** What playing one more Durant gives the others: +4/+2 each, twice on a Shiny one. */
+const antPlay = (p: Player, name: string): number => (name !== 'Durant' ? 0 : 3 * p.board.filter(u => u.card === name).reduce((n, u) => n + (u.shiny ? 2 : 1), 0));
+/** While the Durant build is on: who gains the most from Sturdy, Porygon first, then what summons a Durant as it faints. */
+function sturdyAnt(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined {
+  if (!onAnts(g, p)) return undefined;
+  const can = p.board.filter(u => !sturdy(u) && ok(u));
+  return can.find(u => u.card === 'Porygon') ?? can.filter(u => holds(u, 'Magneton')).sort((a, b) => b.atk + b.hp - a.atk - a.hp)[0];
+}
 /** The biggest Alolan Rattata without Sturdy, while its build is on: coming back, it is knocked out twice. */
 function sturdyRattata(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined {
   const top = planOf(g, p);
@@ -1382,7 +1416,7 @@ function sturdyBug(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): U
     .sort((a, b) => sturdyWorth(p, b) - sturdyWorth(p, a) || b.atk + b.hp - a.atk - a.hp)[0];
 }
 /** Whether Taunt would hurt this Pokémon: Golisopod has to outlast the summoners. In Vikavolt's build, knocked out first, Ninjask and Accelgor trigger nothing, nor do they find a Vikavolt that won't come back. */
-const noTaunt = (g: Game, p: Player, u: Unit): boolean => u.card === 'Golisopod' || onAftermath(g, p)
+const noTaunt = (g: Game, p: Player, u: Unit): boolean => u.card === 'Golisopod' || (u.card === 'Porygon' && onAnts(g, p)) || onAftermath(g, p)
   && (u.card === 'Ninjask' || u.card === 'Accelgor' || (u.card === 'Vikavolt' && !sturdy(u) && p.board.some(x => x.card === 'Ninjask')));
 /** What the summons of this field that find no room are worth to it each fight, for a Spectrier. */
 function overflowValue(p: Player, name: string): number {
@@ -1436,6 +1470,8 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   }
   // Bombirdier and Altaria wait for a Terapagos in the hand, which doubles their Debuts.
   if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => x.card === 'Terapagos') && g.readyUnits(p).some(x => x.card === 'Terapagos')) return true;
+  // Tinkaton's +5/+5 goes to the Pokémon on the field, so merges wait until this turn's are there. Not with a filling hand.
+  if (!ending.has(p) && isMagnet(u.card) && p.gold > 0 && p.board.length >= MERGE_FROM && p.board.some(x => x.card === 'Tinkaton') && g.magnetTargets(p, u).length && p.hand.length < RULES.handSize - 3) return true;
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou's Debut needs a Pokémon in the hand: without one it waits, unless the field is thin.
@@ -1454,10 +1490,19 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
 
 /** They pay for every Magnet Pull. With one of them, the AI merges from this many Pokémon on. */
 const MERGE_PAYS = ['Tinkaton', 'Registeel', 'Magearna'], MERGE_FROM = 4;
+const isMagnet = (name: string): boolean => !!CARD_FX[name]?.magnet;
+/** Whether Magnet Pull's build leads, with a card that pays for merges on the field. */
+const onMagnets = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'magnets' && (top.done || top.progress >= 0.5) && p.board.some(u => MERGE_PAYS.includes(u.card)); };
+/** What one Magnet Pull gives the field: Tinkaton's +5/+5 on each Pokémon now, Registeel's +4/+5 over the turns to come, Tinkatink's +3/+1. */
+function mergeGain(g: Game, p: Player): number {
+  const of = (name: string) => p.board.reduce((n, u) => n + (u.card === name ? (u.shiny ? 2 : 1) : 0), 0);
+  return 10 * of('Tinkaton') * p.board.length + registeelPay(p) * turnsToPay(g) + 4 * of('Tinkatink') + (of('Magearna') ? registeelPay(p) * of('Magearna') * turnsToPay(g) : 0);
+}
 /** The Pokémon a card with Magnet Pull should join now, if any. */
 function mergeTarget(g: Game, p: Player, u: Unit): Unit | undefined {
   if (p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
-  return bestHost(g, p, g.magnetTargets(p, u), cardKeywords(u.card));
+  const can = g.magnetTargets(p, u);
+  return (cardKeywords(u.card).includes('revive') ? sturdyAnt(g, p, x => can.includes(x)) : undefined) ?? bestHost(g, p, can, cardKeywords(u.card));
 }
 /**
  * The best Pokémon for a merged card: one the build keeps, as the card is lost when it is sold, then the strongest. A card that brings Stalwart
@@ -1480,6 +1525,7 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   if (u.card === 'Shelmet') { const t = sturdyBug(g, p, x => x !== u); if (t) { args.target = t.uid; return args; } }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
+    if (u.card === 'Orthworm') { args.target = bestHost(g, p, p.board.filter(x => x !== u && fx.target!(c, x)), [])?.uid; return args; }
     const t = bestTarget(g, p, x => x !== u && fx.target!(c, x));
     if (t) args.target = t.uid;
   }
@@ -1511,7 +1557,7 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   // Sturdy for the Pokémon Spectrier's field is built on; no Taunt for it before that.
   const first = summoner(p);
   if (first && gives === 'revive' && !sturdy(first)) return first;
-  const rattata = gives === 'revive' ? sturdyRattata(g, p) ?? sturdyBug(g, p) : undefined;
+  const rattata = gives === 'revive' ? sturdyRattata(g, p) ?? sturdyAnt(g, p) ?? sturdyBug(g, p) : undefined;
   if (rattata) return rattata;
   if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => (u !== first || sturdy(u)) && u.card !== 'Golisopod' || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
@@ -1598,9 +1644,11 @@ function playHand(g: Game, p: Player): boolean {
         if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, piece.h.unit)).ok) { acted = true; continue; }
       }
     }
-    const top = ready[0];
+    // Cards to merge take no slot, so they go in after what is played, and before anything is cycled.
+    const merge = ready.find(x => mergeTarget(g, p, x.h.unit)), body = ready.find(x => !merge || !isMagnet(x.h.unit.card));
+    const top = merge && (keepersFull(p) || !body) ? merge : body;
     if (top) {
-      if (!keepersFull(p) || g.magnetTargets(p, top.h.unit).length) {
+      if (!keepersFull(p) || top === merge) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = worstKeeper(g, p);
@@ -1668,7 +1716,8 @@ function arrange(g: Game, p: Player) {
   const volts = onAftermath(g, p) && p.board.some(u => u.card === 'Vikavolt');
   // Rabsca stands behind the other Aftermaths, so its Rellor find room, and before what strengthens the field (trial fights in docs/ai-plan.md).
   const rolls = onRabsca(g, p) && !volts;
-  const rank = (u: Unit) => (rolls && u.card === 'Rabsca' ? 3.5 : volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u) !== 4 ? arrangeRank(u) : u.card === 'Heracross' ? 4.2 : u.card === 'Golisopod' ? 4.1 : 4);
+  const ants = onAnts(g, p); // Porygon brings back the first two Steel Pokémon that fainted, so it stands behind them.
+  const rank = (u: Unit) => (ants && u.card === 'Porygon' && arrangeRank(u) !== 5 ? 4.5 : rolls && u.card === 'Rabsca' ? 3.5 : volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u) !== 4 ? arrangeRank(u) : u.card === 'Heracross' ? 4.2 : u.card === 'Golisopod' ? 4.1 : 4);
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   // A swarm needs room for its Bugs, so Ninjask attacks third there, once the field has thinned.
@@ -1701,6 +1750,50 @@ function likelierWinner(g: Game, a: Player, b: Player): 0 | 1 {
 }
 const TRIALS = 12;
 
+/** What a keyword Penny's System Hack gave is worth on a body this size, beside the stats. */
+function hackValue(kw: readonly Keyword[] | undefined, atk: number, badge: number): number {
+  let v = 0;
+  for (const k of kw ?? []) v += k === 'doubleAttack' ? 0.8 * atk : k === 'poisonous' ? 3 + 1.5 * badge : k === 'shield' ? 2 + badge : k === 'revive' ? 2 + 0.5 * badge : k === 'resilient' ? 2 : 1;
+  return v;
+}
+
+/** Jasmine sets a Secret every turn: it is free, and one that doesn't happen stays. The one worth the most in a fight first. */
+const SECRET_ORDER: Secret[] = ['Toxic Spikes', 'Double Team', 'Iron Defense', 'Endure'];
+function setSecret(g: Game, p: Player): boolean {
+  if (!g.skillInfo(p).usable) return false;
+  const options = g.unsetSecrets(p);
+  if (!g.useSkill(p.id).ok) return false;
+  g.choose(p.id, options.indexOf(SECRET_ORDER.find(s => options.includes(s))!));
+  return true;
+}
+
+/** What a Discover from these cards is likely worth: the best of 3 is about the top quarter, by copies in the pool. */
+function discoverWorth(g: Game, p: Player, f: (name: string) => boolean): number {
+  const all = SHOP_CARDS.filter(c => (g.pool[c.name] ?? 0) > 0 && f(c.name)).map(c => ({ n: g.pool[c.name], v: cardScore(g, p, c.name) })).sort((a, b) => b.v - a.v);
+  let left = all.reduce((s, x) => s + x.n, 0) / 4;
+  for (const x of all) if ((left -= x.n) <= 0) return x.v;
+  return -Infinity;
+}
+/** Perrin removes a Pokémon outside the build when what replaces it is likely about as good: choosing from 3 also finds pieces and copies, which the estimate misses (measured in docs/ai-plan.md). */
+function retakeTarget(g: Game, p: Player): Unit | undefined {
+  if (!g.skillInfo(p).usable) return undefined;
+  const keep = pieces(g, p), worth = new Map<number, number>();
+  const gain = (u: Unit) => {
+    const b = Math.max(1, card(u.card).badge - 1);
+    if (!worth.has(b)) worth.set(b, discoverWorth(g, p, n => card(n).badge === b));
+    return worth.get(b)! - unitScore(p, u, g);
+  };
+  const best = p.board.filter(u => g.canTarget(p, u) && buildRank(g, p, u, keep) === 0).map(u => ({ u, v: gain(u) })).sort((a, b) => b.v - a.v)[0];
+  return best && best.v > -4 ? best.u : undefined;
+}
+/** Mallow throws in what is left once nothing in the Mart is worth buying: the type the field has most of, then the Pokémon worth the least. */
+function potSlot(g: Game, p: Player): ShopSlot | undefined {
+  if (!g.skillInfo(p).usable) return undefined;
+  const types = boardTypes(p), fit = (s: ShopSlot) => Math.max(...card(s.card).types.map(t => (t === 'Normal' ? 0.5 : types.get(t) ?? 0)));
+  return p.shop.filter((s): s is ShopSlot => !!s && !fillsCore(g, p, s.card, ownedUnits(g, p)) && !g.wouldEvolve(p, s.card))
+    .map(s => ({ s, f: fit(s), v: cardScore(g, p, s.card, [s.atk, s.hp]) })).sort((a, b) => b.f - a.f || a.v - b.v)[0]?.s;
+}
+
 /** Briar's bet: ₽1 for 3 Pearls if right, worth it on any fight. The fight is random; she picks the likelier winner. */
 function briarBet(g: Game, p: Player): boolean {
   if (!g.skillInfo(p).usable || !g.useSkill(p.id).ok) return false;
@@ -1713,7 +1806,7 @@ function briarBet(g: Game, p: Player): boolean {
 function karenTarget(g: Game, p: Player): Unit | undefined {
   const ok = p.board.filter(u => g.canTarget(p, u)), first = summoner(p);
   if (first && ok.includes(first)) return first;
-  const rattata = sturdyRattata(g, p, u => ok.includes(u)) ?? sturdyBug(g, p, u => ok.includes(u));
+  const rattata = sturdyRattata(g, p, u => ok.includes(u)) ?? sturdyAnt(g, p, u => ok.includes(u)) ?? sturdyBug(g, p, u => ok.includes(u));
   if (rattata) return rattata;
   return ok.filter(u => unitKeywords(u).includes('taunt')).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0] ?? ok[0];
 }
@@ -1979,6 +2072,7 @@ export function freezeWorth(g: Game, p: Player): boolean {
     if (owned.filter(u => u.card === s.card && !u.shiny).length >= 2) return true;
     if (missing.includes(s.card)) return true;
     if (BALLERS.includes(s.card) && onBucks(g, p)) return true;
+    if (onMagnets(g, p) && isMagnet(s.card)) return true; // Next turn's first merge.
     return full && FREEZE_BEATS > 0 && cardScore(g, p, s.card, [s.atk, s.hp]) - worst > FREEZE_BEATS;
   });
 }
@@ -2053,7 +2147,7 @@ export function aiTurn(g: Game, p: Player) {
       if (!s || !supported(g, p, s.card)) return;
       // Volcanion costs Recoil, not ₽.
       if (g.buysWithRecoil(s)) { if (safeRecoil(p, g.buyCost(p, s))) opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: 0 }); return; }
-      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]) + (aims(s.card) ? TARGET_WORTH : 0), cost: g.buyCost(p, s) });
+      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]) + (p.skill === 'Penny' ? hackValue(s.kw, card(s.card).atk + s.atk, card(s.card).badge) : 0) + (aims(s.card) ? TARGET_WORTH : 0), cost: g.buyCost(p, s) });
     });
     p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemBuysWithRecoil(s.item) ? 0 : g.itemCost(p, s.item) }); });
     // Briar holds ₽1 for her bet once her field is set up: ₽1 for a fair chance at 3 Pearls.
@@ -2076,13 +2170,18 @@ export function aiTurn(g: Game, p: Player) {
     const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
     // Ampharos the same: past what it doesn't count, unless that is an Electric Pokémon for the field.
     const amps = onApm(p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
-    const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
+    // Magnetize: every merge grows the field, so its ₽ goes to those cards, and rerolls look for them.
+    const pulls = digNow && onMagnets(g, p);
+    const past = (o: (typeof opts)[number]) => pulls && o.score < KEY_SCORE && (o.kind === 'item' || (!fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]))) || amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     // Slither Wing grows on what is used on it: other items, and Pokémon that neither give any nor bring the Bugs it lacks, are left (cycle cards too) while there is ₽ to reroll.
     // Feraligatr's build the same: only what gives cards to use on a Pokémon.
     const cardsOn = onCards(g, p) && keepersFull(p), wing = (onWing(g, p) && keepersFull(p)) || cardsOn;
     // Rabsca's build the same, but any cheap Mart item counts, and Pokémon that give one.
     const rolls = onRabsca(g, p) && keepersFull(p);
+    // Durant's build looks for its own cards while it can pay for a reroll and a buy: nothing else grows it.
+    const ants = onAnts(g, p) && keepersFull(p);
     const idle = (o: (typeof opts)[number]) => {
+      if (ants) return rerolls < 10 && p.gold > RULES.buyCost && o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (feedsAnts(p.shop[o.i]!.card) || wants(p.shop[o.i])));
       if (rolls && rerolls < 10 && p.gold >= RULES.rerollCost + 1) {
         if (o.kind === 'item') return o.cost > 2 && o.score < KEY_SCORE;
         const name = p.shop[o.i]!.card;
@@ -2129,7 +2228,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && onMagnets(g, p)) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
@@ -2152,8 +2251,11 @@ export function aiTurn(g: Game, p: Player) {
       if (t && t.v > 0 && g.useSkill(p.id, t.u.uid).ok) { resolvePending(g, p); if (!p.alive) return; continue; }
     }
     const pw = g.skillInfo(p);
-    const invest = ['Maylene', 'Bea', 'Iris'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (p.skill === 'Jasmine' && setSecret(g, p)) continue;
+    if (p.skill === 'Perrin') { const u = retakeTarget(g, p); if (u && g.useSkill(p.id, u.uid).ok) { resolvePending(g, p); continue; } }
+    if (p.skill === 'Mallow') { const s = potSlot(g, p); if (s && g.useSkill(p.id, undefined, undefined, s.id).ok) { resolvePending(g, p); continue; } }
+    const invest = ['Maylene', 'Bea', 'Iris', 'Poppy'].includes(p.skill);
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;
