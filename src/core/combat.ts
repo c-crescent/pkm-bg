@@ -3,10 +3,11 @@
  * also write to the source units, and owner effects (Gems, lasting Dark buffs, items) go through the Owner interface.
  */
 import { RULES, SHOP_CARDS } from './data';
+import { DEITIES, isDeity, type DeityName } from './deity';
 import { CARD_FX, ITEM_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Rng } from './rng';
 import type { Secret } from './secrets';
-import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, Magnet, PrankItem, PType, Taught, Unit } from './types';
+import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, DeityView, HandCard, Keyword, Magnet, PrankItem, PType, Taught, Unit } from './types';
 import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, itemAura, magnetsWith, textsOf, typesOf, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
 
@@ -16,6 +17,8 @@ export interface Owner {
   hand(): readonly HandCard[];
   gems(n: number): void;
   darkBuff(atk: number, hp: number): void;
+  /** The player's Deity has +X/+Y for the rest of the game. */
+  deity?(atk: number, hp: number): void;
   /** Pokémon of a type have +X/+Y for the rest of the game, wherever they are (Vikavolt). */
   typeBuff?(type: PType, atk: number, hp: number): void;
   gemBonus(atk: number, hp: number): void;
@@ -41,6 +44,8 @@ export interface CombatSide {
   name: string;
   /** What Dark tokens summoned in this fight start with. */
   darkBuff?: [number, number];
+  /** The player's Deity, with the stats it has as the fight begins. */
+  deity?: { name: DeityName; atk: number; hp: number };
   /** What summoned Pokémon of one card start with (Alolan Rattata). */
   cardBuff?: Record<string, [number, number]>;
   /** What summoned Pokémon of a type start with (Silver Powder, Vikavolt, Slither Wing). Dark's is `darkBuff`. */
@@ -92,6 +97,25 @@ export interface CUnit extends FxUnit {
   granted?: Fx[];
   /** Dragon Ascent's copy: what it keeps from combat (Tyrunt, Dragonair) goes to the Pokémon it copies. */
   keepTo?: Unit | null;
+  /** A Deity that went back to sleep as it fainted (N'Zoth): nothing brings this body back. */
+  asleep?: boolean;
+}
+
+/** A side's Deity in a fight. */
+interface CDeity {
+  name: DeityName;
+  /** What it has for the rest of the game, wherever it is. */
+  atk: number;
+  hp: number;
+  state: 'asleep' | 'waiting' | 'awake';
+  /** Psychic Pokémon that fainted since the fight began, or since it went back to sleep. */
+  count: number;
+  /** The last of them: the Deity appears where it stood. */
+  at?: CUnit;
+  /** The Deity on the field. A copy of it is only a copy. */
+  unit?: CUnit;
+  /** Every Psychic Pokémon that fainted this fight, in order, with the stats it had (Y'Shaarj). */
+  fallen: { card: string; shiny: boolean; atk: number; hp: number }[];
 }
 
 export interface CombatOptions {
@@ -117,6 +141,8 @@ export class Combat {
   private fromHand: [Set<number>, Set<number>] = [new Set(), new Set()];
   /** Jasmine's Secrets still to happen, for each side. */
   private secrets: [Secret[], Secret[]] = [[], []];
+  /** Each side's Deity, if it has one. */
+  private deities: [CDeity | null, CDeity | null] = [null, null];
   private maxAttacks: number;
   private tokens = 0;
   /** The Pokémon taking its turn to attack, until it faints. */
@@ -133,6 +159,8 @@ export class Combat {
     for (const s of [0, 1] as const) {
       this.boards[s] = sides[s].units.map(u => this.makeUnit(u, s));
       this.secrets[s] = [...sides[s].secrets ?? []];
+      const d = sides[s].deity;
+      if (d) this.deities[s] = { ...d, state: 'asleep', count: 0, fallen: [] };
     }
   }
 
@@ -310,6 +338,66 @@ export class Combat {
     this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
   }
 
+  // ───── the Deity (deity.ts) ─────
+  /** One of a side's Psychic Pokémon fainted. Its Deity awakens after enough of them, a Deity itself never counted. */
+  private countFallen(u: CUnit) {
+    const d = this.deities[u.side];
+    if (!d || isDeity(u.card) || !isType(u.card, 'Psychic')) return;
+    d.fallen.push({ card: u.card, shiny: u.shiny, atk: u.atk, hp: u.maxHp });
+    if (d.state === 'awake') return; // One that faints together with N'Zoth isn't counted: it wasn't asleep yet.
+    d.at = u;
+    if (++d.count >= DEITIES[d.name].need) d.state = 'waiting';
+  }
+  /** The Deities that are due join the fight, where the last Psychic Pokémon fainted. On a full field one waits for the next empty slot. */
+  private awaken(): boolean {
+    let any = false;
+    for (const s of [this.turnSide, (1 - this.turnSide) as 0 | 1]) {
+      const d = this.deities[s];
+      if (d?.state !== 'waiting' || this.boards[s].length >= RULES.boardSize) continue;
+      const kw = new Set(CARD_FX[d.name].kw ?? []), at = d.at!;
+      const u: CUnit = {
+        uid: -(s * 1000 + ++this.tokens), card: d.name, atk: d.atk, hp: d.hp, maxHp: d.hp, shiny: false, side: s,
+        kw, startKw: new Set(kw), taught: [], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
+      };
+      d.state = 'awake';
+      d.unit = u;
+      this.put(u, this.spot(at));
+      this.frame({ t: 'summon', uid: u.uid, by: at.uid, awaken: true }, `${this.name(u)} awakens`);
+      this.arrive(u);
+      this.emit(s, { type: 'summon', unit: u });
+      if (!u.dead && u.hp > 0) CARD_FX[d.name].awaken?.(this.ctx(u, 1));
+      any = true;
+    }
+    return any;
+  }
+  /** What a Deity gains, in a fight or out of it, it has for the rest of the game (user, 2026-12-23). What it loses comes back. */
+  private keepDeity(side: 0 | 1, atk: number, hp: number) {
+    const d = this.deities[side]!, a = Math.max(0, atk), h = Math.max(0, hp);
+    if (!a && !h) return;
+    d.atk += a;
+    d.hp += h;
+    this.sides[side].owner?.deity?.(a, h);
+  }
+  /** "Give your Deity +X/+Y", wherever it is. */
+  private buffDeity(side: 0 | 1, atk: number, hp: number) {
+    const d = this.deities[side];
+    if (!d) return;
+    if (d.unit && !d.unit.dead && d.unit.hp > 0) return this.buff(d.unit, atk, hp);
+    this.keepDeity(side, atk, hp);
+    this.frame({ t: 'deity', side, atk, hp }, `${this.sides[side].name}'s ${d.name} gets +${atk}/+${hp}`);
+  }
+  private sleepAgain(u: CUnit) {
+    const d = this.deities[u.side];
+    if (d?.unit !== u || !u.dead) return; // A copy, or its Aftermath triggered while it stands.
+    u.asleep = true;
+    Object.assign(d, { state: 'asleep', count: 0, unit: undefined });
+    this.frame({ t: 'deity', side: u.side, atk: 0, hp: 0, sleep: true }, `${this.name(u)} goes back to sleep`);
+  }
+  private deityView(side: 0 | 1): DeityView | null {
+    const d = this.deities[side];
+    return d && { name: d.name, atk: d.atk, hp: d.hp, state: d.state === 'awake' && d.unit!.dead ? 'fainted' : d.state, left: Math.max(0, DEITIES[d.name].need - d.count) };
+  }
+
   // ───── Jasmine's Secrets (secrets.ts) ─────
   /** The Secret happens, and is gone. */
   private spring(u: CUnit, name: Secret) {
@@ -329,12 +417,12 @@ export class Combat {
   }
   /** Endure: the first of these fainted Pokémon that stayed down comes back as it was printed, with the side's lasting buffs and 1 HP. */
   private endure(side: 0 | 1, fell: CUnit[]) {
-    const u = fell.find(x => x.dead);
+    const u = fell.find(x => x.dead && !x.asleep);
     if (!u || !this.secrets[side].includes('Endure') || this.boards[side].length >= RULES.boardSize) return;
     this.spring(u, 'Endure');
     // What it has for Pokémon summoned this game (Durant) doesn't count itself.
     const own = CARD_FX[u.card]?.summonBuff?.[0] ?? 0;
-    u.atk = this.freshStats(side, u.card, u.shiny)[0] - own * (u.shiny ? 2 : 1) + this.aura[side][0];
+    u.atk = this.deities[side]?.unit === u ? this.deities[side]!.atk : this.freshStats(side, u.card, u.shiny)[0] - own * (u.shiny ? 2 : 1) + this.aura[side][0];
     u.maxHp = 1;
     u.kw = new Set(this.mute.has(u.uid) ? [] : CARD_FX[u.card]?.kw ?? []);
     if (u.revived) u.kw.delete('revive'); // Sturdy works once a combat.
@@ -349,7 +437,9 @@ export class Combat {
   private view(u: CUnit): CombatUnitView { return { uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.maxHp, shiny: u.shiny, kw: [...u.kw], taught: u.taught, magnets: u.magnets }; }
   frame(ev: CombatEvent, text: string) {
     if (!this.record) return;
-    this.frames.push({ ev, text, boards: [this.boards[0].map(u => this.view(u)), this.boards[1].map(u => this.view(u))] });
+    const frame: CombatFrame = { ev, text, boards: [this.boards[0].map(u => this.view(u)), this.boards[1].map(u => this.view(u))] };
+    if (this.deities[0] || this.deities[1]) frame.deities = [this.deityView(0), this.deityView(1)];
+    this.frames.push(frame);
   }
   name(u: CUnit) { return `${this.sides[u.side].name}'s ${u.shiny ? '✨' : ''}${u.card}`; }
 
@@ -369,6 +459,7 @@ export class Combat {
     u.hp += hp;
     if (hp > 0) u.maxHp += hp;
     if (keep) this.keep(u, atk, hp);
+    if (this.deities[u.side]?.unit === u) this.keepDeity(u.side, atk, hp);
     const more = this.hpForAtk(u, atk);
     if (more) {
       this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
@@ -528,11 +619,17 @@ export class Combat {
     for (let guard = 0; guard < 200; guard++) {
       const order: (0 | 1)[] = [this.turnSide, (1 - this.turnSide) as 0 | 1];
       const dying: CUnit[] = order.flatMap(s => this.boards[s].filter(u => !u.dead && u.hp <= 0));
-      if (!dying.length) { this.ascend(); this.room(); return; }
+      if (!dying.length) {
+        this.ascend();
+        this.room();
+        if (this.awaken()) continue; // What answers its arrival could have knocked something out.
+        return;
+      }
       for (const u of dying) {
         this.take(u);
         u.dead = true;
-        this.fainted[u.side].push(u.card);
+        if (!isDeity(u.card)) this.fainted[u.side].push(u.card); // It goes back off the field: Paradox Rift can't offer it.
+        this.countFallen(u);
         this.frame({ t: 'faint', uid: u.uid }, `${this.name(u)} faints`);
       }
       for (const u of dying) {
@@ -542,7 +639,7 @@ export class Combat {
       }
       for (const s of order) this.retaliate(s, dying.filter(u => u.side === s).length);
       for (const u of dying) {
-        if (u.kw.has('revive') && !u.revived) {
+        if (u.kw.has('revive') && !u.revived && !u.asleep) {
           u.revived = true;
           u.kw.delete('revive');
           u.granted = undefined; // Katy's Aftermath doesn't come back with it.
@@ -728,11 +825,13 @@ export class Combat {
   }
 
   /** Runs something that may add to the owner's hand, and records what it added, so the fight can show it at once. */
-  gaining<T>(owner: Owner | null, add: () => T): T {
+  gaining<T>(side: 0 | 1, add: () => T): T {
+    const owner = this.sides[side].owner;
     const before = owner ? [...owner.hand()] : [];
     const out = add();
     const cards = owner ? owner.hand().filter(c => !before.includes(c)) : [];
     if (cards.length) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the bench`);
+    for (const _ of cards) this.emit(side, { type: 'bench' });
     return out;
   }
 
@@ -769,7 +868,7 @@ export class Combat {
       target: f => cb.rng.pick(cb.living(side).filter(f)),
       random: l => cb.rng.pick(l),
       adjacent: u => { const b = cb.boards[side]; const i = b.indexOf(u as CUnit); return [b[i - 1], b[i + 1]].filter((x): x is CUnit => !!x && !x.dead); },
-      gems: n => cb.gaining(owner, () => owner?.gems(n)),
+      gems: n => cb.gaining(side, () => owner?.gems(n)),
       useGem: (u, o = {}) => {
         if (!u) return;
         const [a, h] = gemStats(cb.sides[side].gemBonus);
@@ -789,6 +888,7 @@ export class Combat {
       buffShop: () => {},
       raidMart: () => {},
       martMostHp: () => undefined,
+      deity: (a, h) => cb.buffDeity(side, a, h),
       darkBuff: (a, h) => {
         owner?.darkBuff(a, h);
         const d = cb.sides[side].darkBuff ?? [0, 0];
@@ -837,10 +937,10 @@ export class Combat {
       shine: () => {},
       discover: () => {},
       choose: (_t, options, then) => then(cb.rng.int(options.length)),
-      addItem: n => cb.gaining(owner, () => owner?.addItem(n)),
-      addCard: n => cb.gaining(owner, () => owner?.addCard(n)),
-      addMove: n => cb.gaining(owner, () => owner?.addMove(n)),
-      randomItem: (n, stats, badge, cost) => cb.gaining(owner, () => owner?.randomItem(n, stats, badge, cost)),
+      addItem: n => cb.gaining(side, () => owner?.addItem(n)),
+      addCard: n => cb.gaining(side, () => owner?.addCard(n)),
+      addMove: n => cb.gaining(side, () => owner?.addMove(n)),
+      randomItem: (n, stats, badge, cost) => cb.gaining(side, () => owner?.randomItem(n, stats, badge, cost)),
       useItem: name => {
         const fx = ITEM_FX[name];
         if (!fx) return;
@@ -849,7 +949,9 @@ export class Combat {
         const ic: Ctx = { ...c, buff: (u, atk, hp) => c.buff(u, atk + a, hp + h) };
         for (let r = 0; r <= cb.extraTimes(side, 'combatUse'); r++) fx.use(ic, undefined);
       },
-      randomPokemon: f => cb.gaining(owner, () => owner?.randomPokemon(f)),
+      randomPokemon: f => cb.gaining(side, () => owner?.randomPokemon(f)),
+      getPair: () => {},
+      discarded: () => 0,
       lobbyCards: () => owner?.lobby() ?? SHOP_CARDS.map(c => c.name),
       attackTarget: () => self.target,
       excess: () => self.excess ?? { n: 0, near: [] },
@@ -864,6 +966,8 @@ export class Combat {
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind, (u as CUnit).magnets) || (kind === 'aftermath' && !!(u as CUnit).granted?.length),
       extra: kind => cb.extraTimes(side, kind),
       fallen: type => cb.fainted[side].filter(n => isType(n, type)),
+      returnFallen: n => { for (const f of cb.deities[side]?.fallen.slice(0, n) ?? []) cb.summon(self, f.card, { set: [f.atk, f.hp] }, f.shiny); },
+      sleepAgain: () => cb.sleepAgain(self),
       progress: (u, key, d) => {
         const cu = u as CUnit, s = cu.src;
         if (s && owner) { s.prog[key] = (s.prog[key] ?? 0) + d; return s.prog[key]; }

@@ -16,7 +16,7 @@ export type Step =
   | ['sell', number]
   | ['play', number, PlayArgs]
   | ['move', number, number]
-  | ['activate', number, (number | null)?] // Audino also names the Pokémon whose Debut it triggers.
+  | ['activate', number, (number | null)?, (number | null)?] // Audino also names the Pokémon whose Debut it triggers; the last is the bench card to discard.
   | ['choose', number | null]
   | ['reroll']
   | ['freeze']
@@ -46,7 +46,7 @@ export function apply(g: Game, s: Step): Result | Pairing[] {
     case 'sell': return g.sell(0, s[1]);
     case 'play': return g.play(0, s[1], s[2]);
     case 'move': return g.move(0, s[1], s[2]);
-    case 'activate': return g.activate(0, s[1], u(s[2]));
+    case 'activate': return g.activate(0, s[1], u(s[2]), u(s[3]));
     case 'choose': return g.choose(0, s[1]);
     case 'reroll': return g.reroll(0);
     case 'freeze': return g.freeze(0);
@@ -89,7 +89,7 @@ export class Journal {
 export function checksum(g: Game): string {
   const s = JSON.stringify([g.rng.state, g.turn, g.phase, g.rested, g.endless, g.players.map(p => [
     p.trainer, p.hp, p.armor, p.gold, p.badge, p.alive, p.placement,
-    p.board.map(x => [x.card, x.atk, x.hp]), p.hand.map(h => h.kind), p.shop.map(x => x?.card ?? null), p.pending.length,
+    p.board.map(x => [x.card, x.atk, x.hp]), p.hand.map(h => h.kind), p.shop.map(x => x?.card ?? null), p.pending.length, p.deity,
   ])]);
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;

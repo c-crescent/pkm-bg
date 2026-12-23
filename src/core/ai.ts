@@ -2257,8 +2257,9 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Briar' && briarBet(g, p)) continue;
     if (p.skill === 'Agatha' && g.skillInfo(p).usable) { const f = agathaFodder(g, p); if (f && g.useSkill(p.id, f.uid).ok) { if (!p.alive) return; continue; } }
     // Activate: Corvisquire's ₽1 now is ₽2 next turn.
-    const ready = p.board.find(u => u.card !== 'Tropius' && !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable);
-    if (ready && g.activate(p.id, ready.uid).ok) continue;
+    const ready = p.board.map(u => ({ u, pays: CARD_FX[u.card]?.activateDiscard })).filter(({ u }) => u.card !== 'Tropius' && !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable)
+      .map(x => ({ ...x, junk: x.pays ? aiDiscard(g, p, x.pays === 'near') : undefined })).find(x => x.junk !== null); // "Discard a card to…" waits for a card it can spare.
+    if (ready && g.activate(p.id, ready.u.uid, undefined, ready.junk ?? undefined).ok) { if (ready.pays) resolvePending(g, p); continue; }
     // Gwynn trades a Mart with nothing left to buy for items, while there is ₽ to spend on them.
     if (p.skill === 'Gwynn' && p.gold > 0 && g.skillInfo(p).usable && g.useSkill(p.id).ok) continue;
     // Emma's one Shiny waits for a Pokémon worth doubling: from Badge 4, the best one on the field.
@@ -2314,8 +2315,8 @@ export function aiTurn(g: Game, p: Player) {
   if (p.skill === 'Karen' && g.skillInfo(p).usable) { const t = karenTarget(g, p); if (t) g.useSkill(p.id, t.uid); }
 }
 
-/** The hand card the AI gives up for a skill: a Teleport Pokémon, an item or Gem, or a lone Pokémon. */
-function aiDiscard(g: Game, p: Player): number | null {
+/** The hand card the AI gives up for a skill or an Activate: a Teleport Pokémon, an item or Gem, or a lone Pokémon. `near`: its neighbours go too, so it can spare them as well. */
+function aiDiscard(g: Game, p: Player, near = false): number | null {
   const owned = [...p.board, ...g.handUnits(p)];
   const tests: ((h: HandCard) => boolean)[] = [
     h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
@@ -2323,7 +2324,7 @@ function aiDiscard(g: Game, p: Player): number | null {
     h => h.kind === 'unit' && !h.unit.shiny && owned.filter(u => u.card === h.unit.card).length < 2,
   ];
   for (const f of tests) {
-    const i = p.hand.findIndex((h, j) => g.canDiscard(p, j) && f(h));
+    const i = p.hand.findIndex((h, j) => g.canDiscard(p, j) && f(h) && (!near || g.discardSet(p, j, true).every(k => tests.some(t => t(p.hand[k])))));
     if (i >= 0) return i;
   }
   return null;
