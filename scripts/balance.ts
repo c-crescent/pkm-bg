@@ -235,7 +235,7 @@ const PLANS: Record<string, Plan> = {
   handbuff: { field: ['Luxio', 'Xurkitree', 'Luxray', 'Pincurchin', 'Flaaffy', 'Electabuzz'], cycle: ['Raikou', 'Elekid'], items: ['Potion', 'Pearl'], on: 'Flaaffy' },
   debuts: { field: ['Raichu', 'Electivire', 'Mareep', 'Electabuzz', 'Pikachu'], cycle: ['Boltund', 'Elekid'], items: ['Potion'], on: 'Electivire' },
   apm: { field: ['Bellibolt', 'Ampharos', 'Electabuzz', 'Flaaffy', 'Pikachu'], cycle: ['Pichu', 'Tadbulb', 'Elekid', 'Yamper'], items: ['Potion', 'Pearl'], on: 'Ampharos' },
-  aftermath: { field: ['Vikavolt', 'Ninjask', 'Accelgor', 'Beedrill', 'Rabsca', 'Ditto'], cycle: ['Vespiquen', 'Kakuna'], items: ['Potion'], on: 'Vikavolt' },
+  aftermath: { field: ['Vikavolt', 'Ninjask', 'Accelgor', 'Beedrill', 'Rabsca', 'Ditto'], cycle: ['Shelmet', 'Kakuna'], items: ['Potion'], on: 'Vikavolt' },
   slitherwing: { field: ['Slither Wing', 'Rabsca', 'Golisopod', 'Heracross', 'Pheromosa'], cycle: ['Snorlax', 'Shelmet'], items: ['Potion', 'Potion', 'Pearl'], on: 'Slither Wing' },
   salamence: { field: ['Salamence', 'Terapagos', 'Zygarde', 'Hydreigon', 'Dragonair'], cycle: ['Tatsugiri', 'Deino'], items: ['Dragon Fang'], on: 'Salamence' },
   dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Snorlax'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },

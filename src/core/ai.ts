@@ -158,7 +158,7 @@ function firstPiece(g: Game, p: Player, name: string): number {
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
 /** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. */
-const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
+const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
 const inCore = (b: Build, name: string): boolean => b.core.some(s => s.includes(name));
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
@@ -196,6 +196,8 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   if (lean && (b.id === 'attack' || b.id === 'overflow') && hasTrigger(name, [], 'aftermath')) v += 2;
   // Dark Pokémon have the Atk to beat anything and no HP: each body it brings to a fight is one more hit, worth more as their Atk grows.
   if (lean && b.id === 'attack') v += (DARK_BODIES[name] ?? 0) * Math.min(5, 1 + p.darkBuff[0] / 6);
+  // Vikavolt's lasting buff goes to every Bug summoned in a fight as well.
+  if (lean && b.id === 'aftermath') v += (BUG_BODIES[name] ?? 0) * Math.min(5, 1 + (p.typeBuff.Bug?.[0] ?? 0) / 6);
   if (lean && b.id === 'eternal' && name === 'Haunter') v += 6; // Sturdy for another Dark Pokémon.
   // Overflow keeps all 7 slots full, so Spectrier's summons overflow: any card that fills a slot is worth more.
   if (lean && b.id === 'overflow' && !onField && p.board.length + g.readyUnits(p).length < RULES.boardSize) v += 4;
@@ -213,6 +215,7 @@ function cycleFodder(g: Game, p: Player, u: Unit): boolean {
   const pl = planOf(g, p);
   if (!pl || !(pl.done || pl.progress >= 0.5)) return false;
   if (pl.build.type === 'Electric') return ELECTRIC_RUNAWAYS.includes(u.card); // Pichu and Tadbulb: worth their Runaway, not their body.
+  if (pl.build.id === 'aftermath') return pl.done && u.card === 'Shelmet'; // Worth its Sturdy, not its body.
   if (pl.build.id === 'suicune') return p.board.some(x => x.card === 'Suicune') && isType(u.card, 'Water') && card(u.card).badge <= 2 && !CARD_FX[u.card]?.move && !card(u.card).evolutions.length;
   return false;
 }
@@ -258,7 +261,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (keep.has(u)) return 3;
   const top = pieceBuild(g, p);
   if (!top || cycleFodder(g, p, u)) return 0;
-  if (coreCards(top.build).has(u.card)) {
+  if (coreCards(top.build).has(u.card) && !(top.build.exact && top.done && !inCore(top.build, u.card))) {
     // Once Bucks has grown its field, a fresh Minior is judged by its stats like any other.
     const wanted = (openSlots(top.build, p.board).length > 0 && !(top.build.single?.includes(u.card) && [...keep].some(x => x.card === u.card))) || !(top.build.tempo && g.turn >= BUCKS_LEVELS) && top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
     if (wanted || collecting(g, p).has(u.card)) return 2;
@@ -271,6 +274,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
     if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
     if (field.length >= needs.n) return otherCore(g, p, top, u) ? 1 : 0;
   }
+  if (top.build.id === 'aftermath' && isType(u.card, 'Bug') && grownBugs(g, p)) return 1; // Its growth is on every one of them.
   if (helps(p, top.build, u.card) && !spent(p, u.card)) return 1;
   if (keywordValue(g, p, u.card, u) > 0) return 1; // Raichu counts it.
   return otherCore(g, p, top, u) ? 1 : 0;
@@ -513,6 +517,8 @@ function counterValue(g: Game, p: Player, name: string): number {
 }
 /** The Dark bodies a card brings to a fight besides itself: what it summons, and its own or their Sturdy. */
 const DARK_BODIES: Record<string, number> = { Houndoom: 3, Houndour: 2, Houndstone: 2, Hoopa: 2, Honedge: 1, Haunter: 1, Gastly: 1 };
+/** The Bugs a card brings to a fight besides itself. */
+const BUG_BODIES: Record<string, number> = { Beedrill: 4, Vespiquen: 2, Centiskorch: 1, Kakuna: 1, Rabsca: 1, Wimpod: 1 };
 /** Pokémon whose Aftermath or Retaliate summons more. */
 const SUMMONS_MORE = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
 
@@ -842,11 +848,13 @@ const sideFuel = (g: Game, p: Player, name: string): boolean =>
 /** Whether a running build cycles this card. Core cards only when the build names them, or once it is finished and wants no more copies. */
 function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean {
   if (BALLERS.includes(name) && runs.length && saleGain(p, name) >= GOOD_SALE) return true;
+  if (!isType(name, 'Bug') && grownBugs(g, p)) return false;
   if (collecting(g, p).has(name)) return false; // Petilil, on its way to a Lilligant.
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
     if (b.id === 'apm' && beacons(p) && card(name).badge > AMP_BADGE && !ANY_CYCLE.has(name)) return false; // Ampharos doesn't count it: a reroll finds a cheap one.
     if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
+    if (b.id === 'aftermath' && name === 'Shelmet' && !sturdyBug(g, p)) return false; // Every Bug worth it has Sturdy.
     if (KNOCKS_OUT.includes(name) && !darkGain(g, p, name)) return false; // Nothing on the field to knock out for gain.
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
     if (b.fuel!.seeks && openSlots(b, ownedUnits(g, p)).length && !givesBack(p, name)) return false; // The ₽ goes to rerolls, to find the missing piece.
@@ -868,6 +876,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   if (running(g, p).some(b => b.id === 'attack')) v += darkGain(g, p, name);
+  if (name === 'Shelmet') v += sturdyWorth(p, sturdyBug(g, p));
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
   if (hasLucario(p)) {
     v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
@@ -920,6 +929,7 @@ const HOLD_COPIES = 4;
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
 function cycles(g: Game, p: Player, u: Unit): boolean {
   if (u.shiny || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
+  if (!isType(u.card, 'Bug') && grownBugs(g, p)) return false;
   const fodder = cycleFodder(g, p, u), build = fodder || fuels(g, p, u.card);
   // Each Frogadier played is an Echoed Voice, worth more now than a triple later.
   const echoes = u.card === 'Frogadier' && running(g, p).some(b => b.id === 'tide');
@@ -1084,7 +1094,7 @@ function bestTarget(g: Game, p: Player, f: (u: Unit) => boolean): Unit | undefin
 }
 
 /** Choose One: the option this player's field needs (0 or 1); undefined for any other question. */
-function chooseOne(g: Game, p: Player, title: string): number | undefined {
+function chooseOne(g: Game, p: Player, title: string, target?: Unit): number | undefined {
   const [bonusAtk, bonusHp] = p.itemBonus, n = p.board.length;
   const lowest = (b: readonly [number, number]) => (b[0] < b[1] ? 0 : 1); // Atk and HP are kept level.
   const has = (name: string) => p.board.some(u => u.card === name);
@@ -1093,6 +1103,8 @@ function chooseOne(g: Game, p: Player, title: string): number | undefined {
     case 'Gem Day': return lowest(p.gemBonus);
     // For good while Gems matter; with Lucario, once more than the 4 Gems would give now.
     case 'Mankey': return has('Lucario') ? (2 * gemPoint(g, p) > 4 * gemFromHand(g, p) && (p.rival || p.hp + p.armor > DESPERATE) ? 0 : 1) : usesGems(g, p) ? 0 : 1;
+    // Sturdy, unless it has it.
+    case 'Shelmet': return target && sturdy(target) ? 1 : 0;
     // 2 rerolls are ₽2; Gems are better on Lucario, or once each is worth +5 in all.
     case 'Hawlucha': return has('Lucario') || p.gemBonus[0] + p.gemBonus[1] >= 3 ? 1 : 0;
     // ₽1 more every turn, while enough turns are left.
@@ -1121,7 +1133,7 @@ function resolvePending(g: Game, p: Player) {
       g.choose(p.id, best);
     } else if (pd.kind === 'form') {
       g.choose(p.id, 0); // Evolve: the Shiny option is second.
-    } else if (pd.kind === 'option' && pd.art?.length && pd.art.every(a => a.of === 'target')) {
+    } else if (pd.kind === 'option' && pd.art?.length && pd.art.every(a => a.of === 'target') && !pd.title.startsWith('Shelmet')) {
       // Raikou: the Pokémon in the hand that gains the most is the one worth the most.
       const hand = g.handUnits(p);
       let best = 0, bs = -Infinity;
@@ -1129,7 +1141,7 @@ function resolvePending(g: Game, p: Player) {
       pd.art.forEach((a, i) => { const u = hand.find(x => x.uid === a.uid); const sc = u ? unitScore(p, u, g) + (kept.hard.has(u) ? 10 : kept.soft.has(u) ? 5 : 0) : -Infinity; if (sc > bs) { bs = sc; best = i; } });
       g.choose(p.id, best);
     } else {
-      const pick = pd.kind === 'option' ? chooseOne(g, p, pd.title) : undefined;
+      const pick = pd.kind === 'option' ? chooseOne(g, p, pd.title, p.board.find(u => pd.art?.some(a => a.of === 'target' && a.uid === u.uid))) : undefined;
       g.choose(p.id, pick ?? g.rng.int(pd.options.length));
     }
   }
@@ -1205,6 +1217,24 @@ function sturdyRattata(g: Game, p: Player, ok: (u: Unit) => boolean = () => true
   const top = planOf(g, p);
   return top?.build.id === 'eternal' && (top.done || top.progress >= 0.5) ? p.board.filter(u => u.card === 'Alolan Rattata' && !sturdy(u) && ok(u)).sort((a, b) => b.atk + b.hp - a.atk - a.hp)[0] : undefined;
 }
+/** Whether Vikavolt's build leads. */
+const onAftermath = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'aftermath' && (top.done || top.progress >= 0.5); };
+/** From this lasting Bug Atk on, a Bug's body is worth more than cycling another type through its slot. */
+const GROWN = 12;
+/** Whether every slot is worth a Bug in Vikavolt's build: only Bugs are cycled then, as they bring the buff along. */
+const grownBugs = (g: Game, p: Player): boolean => (p.typeBuff.Bug?.[0] ?? 0) >= GROWN && onAftermath(g, p);
+/** What Sturdy gives this Bug in Vikavolt's build: a second Aftermath, for the whole field from Vikavolt itself, else the bodies it summons again. */
+const sturdyWorth = (p: Player, u?: Unit): number =>
+  !u ? 0 : u.card === 'Vikavolt' ? 40 : (1 + (BUG_BODIES[u.card] ?? 0)) * (4 + (p.typeBuff.Bug?.[0] ?? 0) / 3);
+/** While Vikavolt's build is on: the Bug without Sturdy that gains the most from it. */
+function sturdyBug(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined {
+  if (!onAftermath(g, p)) return undefined;
+  return p.board.filter(u => isType(u.card, 'Bug') && u.card !== 'Shelmet' && !sturdy(u) && ok(u) && (u.card === 'Vikavolt' || BUG_BODIES[u.card]))
+    .sort((a, b) => sturdyWorth(p, b) - sturdyWorth(p, a) || b.atk + b.hp - a.atk - a.hp)[0];
+}
+/** Whether Taunt would hurt this Pokémon in Vikavolt's build: knocked out first, Ninjask and Accelgor trigger nothing, nor do they find a Vikavolt that won't come back. */
+const noTaunt = (g: Game, p: Player, u: Unit): boolean => onAftermath(g, p)
+  && (u.card === 'Ninjask' || u.card === 'Accelgor' || (u.card === 'Vikavolt' && !sturdy(u) && p.board.some(x => x.card === 'Ninjask')));
 /** What the summons of this field that find no room are worth to it each fight, for a Spectrier. */
 function overflowValue(p: Player, name: string): number {
   if (name !== 'Spectrier') return 0;
@@ -1280,6 +1310,7 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   // Magnet Pull: merge onto the best Pokémon it can when the field is full.
   const magnet = g.magnetTargets(p, u);
   if (magnet.length && p.board.length >= RULES.boardSize - 1) { args.target = bestTarget(g, p, x => magnet.includes(x))!.uid; return args; }
+  if (u.card === 'Shelmet') { const t = sturdyBug(g, p, x => x !== u); if (t) { args.target = t.uid; return args; } }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
     const t = bestTarget(g, p, x => x !== u && fx.target!(c, x));
@@ -1304,7 +1335,7 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   // Sturdy for the Pokémon Spectrier's field is built on; no Taunt for it before that.
   const first = summoner(p);
   if (first && gives === 'revive' && !sturdy(first)) return first;
-  const rattata = gives === 'revive' ? sturdyRattata(g, p) : undefined;
+  const rattata = gives === 'revive' ? sturdyRattata(g, p) ?? sturdyBug(g, p) : undefined;
   if (rattata) return rattata;
   if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => u !== first || sturdy(u) || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
@@ -1339,7 +1370,7 @@ function playHand(g: Game, p: Player): boolean {
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
     // Taunt on the summoner beside Ninjask has it knocked out before Ninjask attacks: not before it has Sturdy (user, 2026-12-22). Poké Toy takes a Taunt off again.
     const open = summoner(p), early = open && !sturdy(open) && p.board.length > 1 && (GIVES_TAUNT.includes(h.item) || (h.item === 'Poké Toy' && !unitKeywords(open).includes('taunt'))) ? open : undefined;
-    const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
+    const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(GIVES_TAUNT.includes(h.item) && noTaunt(g, p, u) && p.board.some(x => !noTaunt(g, p, x))) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
     const lucario = h.item === 'Expert Belt' ? p.board.find(u => u.card === 'Lucario') : undefined; // It passes each of the 3 Gems on.
     const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
@@ -1452,7 +1483,9 @@ function arrange(g: Game, p: Player) {
   const early = p.board.some(u => u.card === 'Okidogi');
   // Spectrier: the left-most Ninjask attacks first, then its summoner stands right of it, so the summons meet a full field (user, 2026-12-22).
   const first = summoner(p), ninjask = first && p.board.find(u => u.card === 'Ninjask');
-  const rank = (u: Unit) => (u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
+  // Vikavolt attacks first, or right behind Ninjask, which triggers it first: the sooner its buff comes, the more of the fight has it (trial fights in docs/ai-plan.md).
+  const volts = onAftermath(g, p) && p.board.some(u => u.card === 'Vikavolt');
+  const rank = (u: Unit) => (volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
@@ -1493,7 +1526,7 @@ function briarBet(g: Game, p: Player): boolean {
 function karenTarget(g: Game, p: Player): Unit | undefined {
   const ok = p.board.filter(u => g.canTarget(p, u)), first = summoner(p);
   if (first && ok.includes(first)) return first;
-  const rattata = sturdyRattata(g, p, u => ok.includes(u));
+  const rattata = sturdyRattata(g, p, u => ok.includes(u)) ?? sturdyBug(g, p, u => ok.includes(u));
   if (rattata) return rattata;
   return ok.filter(u => unitKeywords(u).includes('taunt')).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0] ?? ok[0];
 }
@@ -1891,7 +1924,7 @@ export function aiTurn(g: Game, p: Player) {
     // With a Flying payoff on the field, every Flying Pokémon counts, even while it hunts another build's last piece.
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
-      const pays = (n: string) => (!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying'));
+      const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
       const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;

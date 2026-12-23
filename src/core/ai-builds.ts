@@ -53,6 +53,8 @@ export interface Build {
   late?: { card: string; badge: number };
   /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
   triple?: string[];
+  /** Once it runs, a stage before one of its core cards is no core card: it is judged like any other Pokémon (Nincada, for Ninjask). */
+  exact?: boolean;
   /** Taken only when this holds (Bucks: at least 2 cheap Stalwart Pokémon; `bucksOpen` in ai.ts has the rest). */
   gate?: (owned: Unit[]) => boolean;
   /** Strong early, not late: any other finished build takes over from it. */
@@ -72,6 +74,8 @@ export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', '
 
 /** Pokémon whose Aftermath summons two or more, the best first: what Spectrier overflows with. */
 export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mienshao'];
+/** They trigger Vikavolt's Aftermath again. */
+const REPEATERS = ['Ninjask', 'Accelgor', 'Ditto'];
 /** Pokémon that hand you Mart items when played or sold. */
 /** They grow the Grass Pokémon in the Mart for the rest of the game: with every Grass Pokémon played, or every item used. */
 export const GROWERS = ['Indeedee', 'Lilligant'];
@@ -221,10 +225,11 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Garchomp') || owned.filter(u => u.card === 'Gabite').length >= 2,
     helpers: ["Farfetch'd", 'Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
-  // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
-  { id: 'aftermath', type: 'Bug', style: 'reroll',
-    core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
-    helpers: ['Ninjask', 'Accelgor', 'Ditto', 'Beedrill', 'Kakuna', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Wimpod', 'Sizzlipede', 'Pheromosa', 'Charjabug'] },
+  // Aftermaths: Vikavolt's lasting buff, once each fight on its own, again with each of REPEATERS, and again after Sturdy (Shelmet). Every summoned Bug has it too.
+  { id: 'aftermath', type: 'Bug', style: 'cycle', engine: ['Vikavolt'], fuel: { cards: ['Shelmet', 'Volbeat'] },
+    core: [['Vikavolt'], REPEATERS, REPEATERS], distinct: true, lead: true, commit: 1, exact: true, best: ['Vikavolt', ...REPEATERS], single: ['Ditto'], triple: ['Vikavolt'], needs: { type: 'Bug', n: 3 },
+    start: owned => owned.some(u => u.card === 'Vikavolt') || owned.filter(u => u.card === 'Charjabug').length >= 2,
+    helpers: ['Beedrill', 'Vespiquen', 'Centiskorch', 'Rabsca', 'Kakuna', 'Golisopod', 'Heracross', 'Slither Wing', 'Wimpod'] },
   // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff, Rabsca's Rellor counts them.
   { id: 'slitherwing', type: 'Bug', style: 'items', engine: ['Slither Wing'], fuel: { cards: ITEM_FUEL },
     core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
