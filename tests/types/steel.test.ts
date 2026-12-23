@@ -1,6 +1,7 @@
 /** Steel (docs/types-bg.md, Steel): Magnet Pull, Stalwart lost in combat, Durant's count, and Porygon. */
 import { describe, expect, it } from 'vitest';
 import { aiTurn, cardScore, planOf, unitScore } from '../../src/core/ai';
+import { buildStates } from '../../src/core/ai-builds';
 import { Combat, type CombatSide, type Owner } from '../../src/core/combat';
 import { CARDS, card } from '../../src/core/data';
 import { Rng } from '../../src/core/rng';
@@ -322,6 +323,28 @@ describe('Steel: the bots', () => {
     const { p } = turn(['Tinkaton', 'Metang', 'Klang', 'Klang', 'Beldum', 'Varoom', 'Tinkatink'], ['Klefki', 'Magneton']);
     expect(p.board).toHaveLength(7);
     expect(p.board.flatMap(u => u.magnets ?? [])).toHaveLength(2);
+  });
+  it('dig for cards to merge once Tinkaton is out, and buy them before anything else', () => {
+    const { g, p } = game();
+    p.human = false; p.gold = 7; p.badge = 5; p.badgeCost = 99; p.hand = []; g.turn = 10; p.itemShop = [];
+    for (const n of ['Tinkaton', 'Metang', 'Klang', 'Klang', 'Varoom', 'Beldum']) put(g, p, n);
+    p.shop = ['Charizard', 'Klefki', 'Magnemite'].map((n, i) => ({ ...p.shop[0]!, id: 9000 + i, card: n, atk: 0, hp: 0 }));
+    aiTurn(g, p);
+    const merged = p.board.flatMap(u => u.magnets ?? []).map(x => x.card);
+    expect(merged).toContain('Klefki');
+    expect(merged).toContain('Magnemite');
+    expect(p.board.some(u => u.card === 'Charizard')).toBe(false);
+  });
+  it('merge after the turn\'s Pokémon are played, so Tinkaton grows them too', () => {
+    const { p } = turn(['Tinkaton', 'Metang', 'Klang', 'Varoom'], ['Klefki', 'Durant']);
+    const d = p.board.find(u => u.card === 'Durant')!;
+    expect(stats(d)).toEqual([3 + 5, 4 + 5]);
+  });
+  it('start on Magnetize with two Tinkatuff, or one and two cards with Magnet Pull', () => {
+    const lean = (...field: string[]) => { const { g } = game(); return buildStates(field.map(n => g.newUnit(n))).find(s => s.build.id === 'magnets')!.progress; };
+    expect(lean('Tinkatuff', 'Tinkatuff', 'Klang')).toBeGreaterThanOrEqual(0.5);
+    expect(lean('Tinkatuff', 'Klefki', 'Magnemite')).toBeGreaterThanOrEqual(0.5);
+    expect(lean('Tinkatuff', 'Klang')).toBeLessThan(0.5);
   });
   it('use items on Metagross', () => {
     const { p } = turn(['Metagross', 'Metang', 'Varoom', 'Regigigas'], [], 'Potion');

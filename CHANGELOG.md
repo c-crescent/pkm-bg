@@ -12,6 +12,7 @@
 - Porygon, Normal's support card for Steel at Badge 4. Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat.
 - Geeta can offer Magearna, now that Steel can be in the lobby.
 - The bots play three Steel builds: Metagross's Metal Coats, Magnet Pull with Tinkaton and Registeel, and Durant. They also choose whether to merge a card or play it.
+- With Tinkaton or Registeel out, the bots look for cards with Magnet Pull before anything else, and merge them once the turn's Pokémon are on the field.
 - Magnet Pull carries a card's text as well as its stats and keywords.
 - A Pokémon's popup lists the cards merged onto it, and what their text does.
 

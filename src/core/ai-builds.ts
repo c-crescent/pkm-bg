@@ -261,9 +261,10 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Metagross') || owned.filter(u => u.card === 'Metang').length >= 2,
     helpers: ['Oranguru', 'Beldum', 'Varoom', 'Metang', 'Zamazenta', 'Tinkatuff', 'Klang', 'Magnezone', 'Type: Null', 'Metal Coat', 'Dragon Fang', 'Dire Hit', ...CHEAP_ITEMS] },
   // Every Magnet Pull is +5/+5 for the field with Tinkaton, and pays again each turn with Registeel. Metang and Revavroom bring more of them.
-  { id: 'magnets', type: 'Steel', style: 'cycle', engine: ['Tinkaton', 'Registeel'], fuel: { cards: MAGNETS },
-    core: [['Tinkaton', 'Registeel'], ['Tinkaton', 'Registeel'], ['Metang', 'Revavroom']], distinct: true, commit: 1, best: ['Tinkaton', 'Registeel'], triple: ['Tinkaton'], needs: { type: 'Steel', n: 2 }, digs: true,
-    start: owned => owned.some(u => u.card === 'Tinkaton' || u.card === 'Registeel'),
+  // Two Tinkatuff, or one with two cards to merge, are on the way to a Tinkaton.
+  { id: 'magnets', type: 'Steel', style: 'cycle', engine: ['Tinkaton', 'Registeel'], fuel: { cards: [...MAGNETS, 'Orthworm'] },
+    core: [['Tinkaton', 'Registeel'], ['Tinkaton', 'Registeel'], ['Metang', 'Revavroom']], distinct: true, commit: 1, many: ['Metang'], best: ['Tinkaton', 'Registeel', 'Metang'], triple: ['Tinkaton'], needs: { type: 'Steel', n: 2 }, digs: true,
+    start: owned => owned.some(u => u.card === 'Tinkaton' || u.card === 'Registeel') || owned.filter(u => u.card === 'Tinkatuff').length >= 2 || (owned.some(u => u.card === 'Tinkatuff') && owned.filter(u => u.magnets?.length || MAGNETS.includes(u.card)).length >= 2),
     helpers: ['Tinkatink', 'Tinkatuff', 'Orthworm', 'Metang', 'Revavroom', 'Castform', ...MAGNETS], only: { Castform: 'Registeel' } },
   // Every Durant summoned makes all of them bigger. Magneton (merged or not) and Klinklang summon one each fight, and Porygon brings two back. Strong in the middle of the game; the other two outgrow it.
   { id: 'durant', type: 'Steel', style: 'reroll',

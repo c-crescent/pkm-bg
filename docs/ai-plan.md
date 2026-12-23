@@ -272,16 +272,16 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 
 ### Steel (2026-12-23, first pass)
 
-Three builds written with the cards (0.9), not yet reviewed with the user. `durant` has been tuned with games.
+Three builds written with the cards (0.9), not yet reviewed with the user. `durant` and `magnets` have been tuned with games.
 
 **Metal Coat** (`metalcoat`)
 - **Core:** Metagross (every item used on it is a Metal Coat too), then Zacian (each Stalwart lost makes your Mart items bigger). It is up and running with Metagross and 3 other Steel Pokémon, and starts on Metagross or 2 Metang.
 - **Items, TMs and Gems** go to Metagross, whatever they would be worth elsewhere: each one is a Metal Coat for the field.
 - **Helpers:** Oranguru, Beldum, Varoom (a Metal Coat), Metang, Zamazenta, Tinkatuff, Klang, Magnezone, Type: Null, Metal Coat, Dragon Fang, Dire Hit and the cheap items.
 
-**Magnet Pull** (`magnets`)
-- **Core:** two of Tinkaton (+5/+5 to the field on each Magnet Pull) and Registeel (pays for every merged card, each turn), then Metang or Revavroom to bring more cards. It starts on Tinkaton or Registeel.
-- **Cycles** every card with Magnet Pull: merged cards take no slot.
+**Magnet Pull** (`magnets`; tuned 2026-12-23, "Build review: `magnets`" below)
+- **Core:** two of Tinkaton (+5/+5 to the field on each Magnet Pull) and Registeel (pays for every merged card, each turn), then Metang or Revavroom to bring more cards. A second Metang goes in too. It starts on Tinkaton or Registeel, on two Tinkatuff, or on one with two cards that have Magnet Pull (or two Pokémon with one merged onto them).
+- **Cycles** every card with Magnet Pull, and Orthworm. Once Tinkaton or Registeel is out, the ₽ goes to those cards and to rerolls for them, and the merges wait until the turn's Pokémon are on the field.
 - **Helpers:** Tinkatink, Tinkatuff, Orthworm, Metang, Revavroom, and Castform only beside Registeel.
 
 **Durant** (`durant`; reviewed 2026-12-23, "Build review: `durant`" below)
@@ -1166,6 +1166,55 @@ With Steel in, bots that finished it placed 3.03 against 3.56, and 127 of 792 di
 | `aftermath` | 16, turn 10.2 | 1.75 | – | 83% | 87% | 70% | 67% |
 
 It comes together earlier and more often than the others, wins about 7 fights in 10 until turn 10, and fades slowly from turn 11. `magnets` passes it from turn 13. Moving on is not forced by a turn: a bot leaves when another build is finished. Those that left on turns 9 to 13 placed about as well as those that stayed (1.57 to 2.32 against 1.85 to 2.53).
+
+### Build review: `magnets` (2026-12-23)
+
+Battlegrounds plan name: Magnetize (Junk Jouster, Utility Drone, Holo Rover, Scrap Scraper).
+
+**What was wrong.** With Tinkaton out, one Magnet Pull is 70 stats for a full field, yet bots spent most of their ₽ on ordinary items and on Pokémon to play and sell. They merged before the turn's Pokémon were out, and late in the game sold grown bodies for fresh ones.
+
+**What changed**
+- **Digging:** with six Pokémon and Tinkaton or Registeel out, bots buy cards with Magnet Pull first and reroll past everything else that isn't a missing piece. They freeze a Mart that still shows one.
+- **Order:** merges come after the turn's plays, so Tinkaton grows those too. They don't wait once the hand holds 7 cards.
+- **Slot 7** is only cycled for more than the Pokémon there has grown to, and no other build's core card keeps a place by its name alone.
+- **Orthworm** is fuel: it Discovers a card to merge, picked by its stats and text.
+- **Metang** is wanted twice: each attack brings a card.
+- **Klefki** counts its ₽1 a turn when any bot looks at it in the Mart.
+- **Earlier start:** on Tinkatuff, as above.
+
+**Tried and dropped** (places, from the planted fields below unless noted; each against the version it was tried on):
+
+| Idea | Tinkaton field | Registeel field |
+|---|---|---|
+| Revavroom wanted twice, as Metang is | 0.31 ± 0.13 worse | 0.29 ± 0.15 worse |
+| Merges spread over the field instead of on the best Pokémon | 0.33 ± 0.11 worse | 0.23 ± 0.12 worse |
+| Straight to Badge 6 for Registeel | 1.57 ± 0.13 worse | – |
+| No levels past Badge 5 | 0.10 ± 0.13 better, then 0.04 ± 0.12 worse | 0.05 ± 0.15 better |
+| Straight to Badge 5 once started (whole games) | 0.07 ± 0.06 worse | – |
+
+**Against the bots of `main`** (9ed1130, with the merged-text change and the tuned `durant`), 4 new and 4 old bots a game:
+
+| Start | Games | Place, new / before |
+|---|---|---|
+| The same turn-8 field at Badge 5: Tinkaton, Tinkatuff, Metang, Klang, Beldum, Magneton (seeds 81001–81032) | 64 | 3.91 / 5.09 (1.19 ± 0.15) |
+| The same with Registeel for Tinkaton (seeds 82001–82032) | 64 | 3.71 / 5.29 (1.57 ± 0.17) |
+| Whole games, Steel always in (seeds 80001–80080) | 160 | 4.53 / 4.47 (0.07 ± 0.10 worse) |
+| Whole games, Steel always in (seeds 90001–90140) | 280 | 4.43 / 4.57 (0.14 ± 0.07 better) |
+
+Over all bots the gain in whole games is small, as about 1 in 14 finishes this build. Those that did placed 2.31, against 3.13 before (126 and 100 bots).
+
+**When it is strong.** 160 all-new games, Steel always in (seeds 75001–75160): place of the bots that ended on each finished build, and the fights they won while it led.
+
+| Build | Bots, first finished | Place | Turns 8–10 | Turn 13 on |
+|---|---|---|---|---|
+| `garchomp` | 35, turn 11.2 | 1.97 | 93% | 62% |
+| `slitherwing` | 19, turn 12.5 | 2.11 | 89% | 73% |
+| `magnets` | 87, turn 11.7 | 2.38 | 77% | 70% |
+| `metalcoat` (not tuned) | 22, turn 12.7 | 2.45 | 75% | 60% |
+| `aftermath` | 24, turn 11.2 | 2.58 | 83% | 60% |
+| `durant` | 83, turn 9.1 | 3.92 | 64% | 66% |
+
+**Beside `durant`.** A finished Magnetize leads over a finished Durant field, and that is right: bots that stayed on Durant instead placed 1.63 ± 0.16 worse from two Durants, Magneton, Klinklang, Porygon and Tinkaton on turn 8, and 0.63 ± 0.13 worse with Registeel on turn 10 (80 games each). In the 160 games, 38 bots moved from Durant to Magnetize and none went back.
 
 ## Open
 

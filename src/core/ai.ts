@@ -283,6 +283,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
 }
 /** Whether this is the best copy of a core card of another build that runs: it stays like a helper, so a lone Suicune doesn't cost the field its Wishiwashi. */
 function otherCore(g: Game, p: Player, top: BuildState, u: Unit): boolean {
+  if (top.build.id === 'magnets' && top.done) return false; // Every Pokémon on its field has grown: a fresh one is judged by its stats.
   return states(g, p).some(s => s !== top && s.done && s.build.core.some(slot => slot.includes(u.card)))
     && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g));
 }
@@ -437,6 +438,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
   s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name);
+  if (name === 'Klefki') s += magnetText(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -648,7 +650,7 @@ const registeelPay = (p: Player): number => 9 * p.board.reduce((n, u) => n + (u.
 /** What the cards merged onto a Pokémon are worth beyond the Atk and HP they gave it: lost with it when it is sold. */
 function mergedValue(g: Game, p: Player, u: Unit): number {
   if (!u.magnets?.length) return 0;
-  return u.magnets.reduce((n, x) => n + magnetText(g, p, x.card, x.shiny ? 2 : 1), 0) + mergedKeywords(u) + registeelPay(p) * u.magnets.length * turnsToPay(g);
+  return u.magnets.reduce((n, x) => n + magnetText(g, p, x.card, x.shiny ? 2 : 1), 0) + (p.skill === 'Penny' ? 0 : mergedKeywords(u)) + registeelPay(p) * u.magnets.length * turnsToPay(g);
 }
 
 // ───────────── Electric (docs/ai-plan.md, Electric) ─────────────
@@ -992,6 +994,10 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (running(g, p).some(b => b.id === 'attack')) v += darkGain(g, p, name);
   if (name === 'Shelmet') v += sturdyWorth(p, sturdyBug(g, p));
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
+  if ((isMagnet(name) || (name === 'Orthworm' && p.board.some(u => isType(u.card, 'Steel')))) && p.board.length >= MERGE_FROM) {
+    const m = name === 'Orthworm' ? 1 + g.extraTimes(p, 'debut') : 1;
+    v += m * mergeGain(g, p) + (name === 'Orthworm' ? 10 : card(name).atk + card(name).hp + magnetText(g, p, name));
+  }
   if (WING_CARDS[name] && onWing(g, p)) v += wingCards(g, p, name) * wingGain(g, p);
   if (WING_CARDS[name] && onCards(g, p)) v += wingCards(g, p, name) * castGain(g, p);
   if (ITEM_CARDS[name]) v += ITEM_CARDS[name] * (CARD_FX[name]?.debut ? 1 + g.extraTimes(p, 'debut') : 1) * rellorGain(g, p);
@@ -1062,7 +1068,9 @@ const SPARE_HAND = 2;
 
 /** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
 function nextCycle(g: Game, p: Player): Unit | undefined {
-  const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u));
+  // In Magnetize the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
+  const slot = onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? slot.atk + slot.hp : 0;
+  const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
   const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
   const spares = g.readyUnits(p).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g));
@@ -1260,7 +1268,8 @@ function resolvePending(g: Game, p: Player) {
       g.choose(p.id, null); // The one with the most stats.
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
-      pd.options.forEach((n, i) => { const s = cardScore(g, p, n) + 100 * (MYTHICAL_TIER[n] ?? 0); if (s > bs) { bs = s; best = i; } });
+      const onto = pd.title.startsWith('Orthworm'); // The card is merged at once: its stats and text, not what it is to the build.
+      pd.options.forEach((n, i) => { const s = (onto ? card(n).atk + card(n).hp + magnetText(g, p, n) : cardScore(g, p, n)) + 100 * (MYTHICAL_TIER[n] ?? 0); if (s > bs) { bs = s; best = i; } });
       g.choose(p.id, best);
     } else if (pd.kind === 'discover') {
       let best = 0, bs = -Infinity;
@@ -1461,6 +1470,8 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   }
   // Bombirdier and Altaria wait for a Terapagos in the hand, which doubles their Debuts.
   if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => x.card === 'Terapagos') && g.readyUnits(p).some(x => x.card === 'Terapagos')) return true;
+  // Tinkaton's +5/+5 goes to the Pokémon on the field, so merges wait until this turn's are there. Not with a filling hand.
+  if (!ending.has(p) && isMagnet(u.card) && p.gold > 0 && p.board.length >= MERGE_FROM && p.board.some(x => x.card === 'Tinkaton') && g.magnetTargets(p, u).length && p.hand.length < RULES.handSize - 3) return true;
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou's Debut needs a Pokémon in the hand: without one it waits, unless the field is thin.
@@ -1479,6 +1490,14 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
 
 /** They pay for every Magnet Pull. With one of them, the AI merges from this many Pokémon on. */
 const MERGE_PAYS = ['Tinkaton', 'Registeel', 'Magearna'], MERGE_FROM = 4;
+const isMagnet = (name: string): boolean => !!CARD_FX[name]?.magnet;
+/** Whether Magnet Pull's build leads, with a card that pays for merges on the field. */
+const onMagnets = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'magnets' && (top.done || top.progress >= 0.5) && p.board.some(u => MERGE_PAYS.includes(u.card)); };
+/** What one Magnet Pull gives the field: Tinkaton's +5/+5 on each Pokémon now, Registeel's +4/+5 over the turns to come, Tinkatink's +3/+1. */
+function mergeGain(g: Game, p: Player): number {
+  const of = (name: string) => p.board.reduce((n, u) => n + (u.card === name ? (u.shiny ? 2 : 1) : 0), 0);
+  return 10 * of('Tinkaton') * p.board.length + registeelPay(p) * turnsToPay(g) + 4 * of('Tinkatink') + (of('Magearna') ? registeelPay(p) * of('Magearna') * turnsToPay(g) : 0);
+}
 /** The Pokémon a card with Magnet Pull should join now, if any. */
 function mergeTarget(g: Game, p: Player, u: Unit): Unit | undefined {
   if (p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
@@ -1506,6 +1525,7 @@ function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   if (u.card === 'Shelmet') { const t = sturdyBug(g, p, x => x !== u); if (t) { args.target = t.uid; return args; } }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
+    if (u.card === 'Orthworm') { args.target = bestHost(g, p, p.board.filter(x => x !== u && fx.target!(c, x)), [])?.uid; return args; }
     const t = bestTarget(g, p, x => x !== u && fx.target!(c, x));
     if (t) args.target = t.uid;
   }
@@ -1624,9 +1644,11 @@ function playHand(g: Game, p: Player): boolean {
         if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, piece.h.unit)).ok) { acted = true; continue; }
       }
     }
-    const top = ready[0];
+    // Cards to merge take no slot, so they go in after what is played, and before anything is cycled.
+    const merge = ready.find(x => mergeTarget(g, p, x.h.unit)), body = ready.find(x => !merge || !isMagnet(x.h.unit.card));
+    const top = merge && (keepersFull(p) || !body) ? merge : body;
     if (top) {
-      if (!keepersFull(p) || g.magnetTargets(p, top.h.unit).length) {
+      if (!keepersFull(p) || top === merge) {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = worstKeeper(g, p);
@@ -2050,6 +2072,7 @@ export function freezeWorth(g: Game, p: Player): boolean {
     if (owned.filter(u => u.card === s.card && !u.shiny).length >= 2) return true;
     if (missing.includes(s.card)) return true;
     if (BALLERS.includes(s.card) && onBucks(g, p)) return true;
+    if (onMagnets(g, p) && isMagnet(s.card)) return true; // Next turn's first merge.
     return full && FREEZE_BEATS > 0 && cardScore(g, p, s.card, [s.atk, s.hp]) - worst > FREEZE_BEATS;
   });
 }
@@ -2147,7 +2170,9 @@ export function aiTurn(g: Game, p: Player) {
     const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
     // Ampharos the same: past what it doesn't count, unless that is an Electric Pokémon for the field.
     const amps = onApm(p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
-    const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
+    // Magnetize: every merge grows the field, so its ₽ goes to those cards, and rerolls look for them.
+    const pulls = digNow && onMagnets(g, p);
+    const past = (o: (typeof opts)[number]) => pulls && o.score < KEY_SCORE && (o.kind === 'item' || (!fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]))) || amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     // Slither Wing grows on what is used on it: other items, and Pokémon that neither give any nor bring the Bugs it lacks, are left (cycle cards too) while there is ₽ to reroll.
     // Feraligatr's build the same: only what gives cards to use on a Pokémon.
     const cardsOn = onCards(g, p) && keepersFull(p), wing = (onWing(g, p) && keepersFull(p)) || cardsOn;
@@ -2203,7 +2228,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && onMagnets(g, p)) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
