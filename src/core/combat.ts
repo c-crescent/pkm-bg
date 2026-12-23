@@ -5,8 +5,8 @@
 import { RULES, SHOP_CARDS } from './data';
 import { CARD_FX, ITEM_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Rng } from './rng';
-import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, PrankItem, PType, Taught, Unit } from './types';
-import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, typesOf, unitKeywords } from './units';
+import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, HandCard, Keyword, Magnet, PrankItem, PType, Taught, Unit } from './types';
+import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, itemAura, magnetsWith, textsOf, typesOf, unitKeywords } from './units';
 import { KEYWORD_NAMES } from './types';
 
 /** What combat can change outside the fight, for a live player. Ghosts have no owner. */
@@ -65,6 +65,8 @@ export interface CUnit extends FxUnit {
   kw: Set<Keyword>;
   startKw: Set<Keyword>;
   taught: Taught[];
+  /** The cards merged onto it. */
+  magnets?: Magnet[];
   src: Unit | null;
   revived: boolean;
   dead: boolean;
@@ -132,7 +134,7 @@ export class Combat {
     const kw = new Set(this.mute.has(u.uid) ? [] : unitKeywords(u));
     return {
       uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.hp, shiny: u.shiny, side,
-      kw, startKw: new Set(kw), taught: [...u.taught], src: u, revived: false, dead: false, right: [], avenge: 0, uses: {},
+      kw, startKw: new Set(kw), taught: [...u.taught], magnets: this.mute.has(u.uid) ? undefined : u.magnets, src: u, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
   }
 
@@ -212,7 +214,7 @@ export class Combat {
       this.ascended[s] = true;
       const u: CUnit = {
         uid: -(s * 1000 + ++this.tokens), card: top.card, atk: top.atk, hp: top.hp, maxHp: top.hp, shiny: top.shiny, side: s,
-        kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
+        kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], magnets: top.magnets, src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
       };
       this.put(u, this.spot(top));
       this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
@@ -224,9 +226,10 @@ export class Combat {
   /**
    * Puts a token next to `by`, if there is room. A Shiny's tokens are Shiny, with its bonus doubled, unless `plain`.
    * It has the side's lasting buffs for its card and types, unless `set` fixes its stats.
+   * `source`: whether the card whose text summons is Shiny, for one merged onto `by`.
    */
-  summon(by: CUnit, name: string, o: SummonOpts = {}): CUnit | undefined {
-    const side = by.side, shiny = by.shiny && !o.plain;
+  summon(by: CUnit, name: string, o: SummonOpts = {}, source = by.shiny): CUnit | undefined {
+    const side = by.side, shiny = source && !o.plain;
     if (this.boards[side].length >= RULES.boardSize) { this.emit(side, { type: 'summonFull' }); return undefined; }
     const k = shiny ? 2 : 1, [a, h] = baseStats(name, shiny), dark = isType(name, 'Dark') ? this.sides[side].darkBuff ?? [0, 0] : [0, 0];
     const own = (this.sides[side].cardBuff?.[name] ?? [0, 0]).map(x => x * k);
@@ -292,7 +295,7 @@ export class Combat {
   }
 
   // ───── views and log ─────
-  private view(u: CUnit): CombatUnitView { return { uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.maxHp, shiny: u.shiny, kw: [...u.kw], taught: u.taught }; }
+  private view(u: CUnit): CombatUnitView { return { uid: u.uid, card: u.card, atk: u.atk, hp: u.hp, maxHp: u.maxHp, shiny: u.shiny, kw: [...u.kw], taught: u.taught, magnets: u.magnets }; }
   frame(ev: CombatEvent, text: string) {
     if (!this.record) return;
     this.frames.push({ ev, text, boards: [this.boards[0].map(u => this.view(u)), this.boards[1].map(u => this.view(u))] });
@@ -376,12 +379,14 @@ export class Combat {
     for (const u of this.living(side)) {
       if (this.mute.has(u.uid)) continue;
       const fx = CARD_FX[u.card];
-      const h = fx?.on?.[ev.type] as ((c: Ctx, e: GameEvent) => void) | undefined;
-      if (h) {
+      type On = ((c: Ctx, e: GameEvent) => void) | undefined;
+      for (const t of textsOf(u)) {
+        const h = CARD_FX[t.card]?.on?.[ev.type] as On;
+        if (!h) continue;
         this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
-        h(this.ctx(u, u.shiny ? 2 : 1), ev);
+        h(this.ctx(u, t.shiny ? 2 : 1, t), ev);
       }
-      for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as typeof h)?.(this.ctx(u, 1), ev);
+      for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as On)?.(this.ctx(u, 1), ev);
       const tr = fx?.training;
       if (tr && u.src && !u.src.done[tr.key]) {
         const c = this.ctx(u, u.shiny ? 2 : 1);
@@ -408,12 +413,14 @@ export class Combat {
       if (f) fns.push(f);
     }
     if (kind === 'aftermath' && u.granted) fns.push(...u.granted);
-    if (!own && !fns.length) return;
+    const merged = magnetsWith(u.magnets, kind);
+    if (!own && !merged.length && !fns.length) return;
     const reps = 1 + this.extraTimes(u.side, kind);
     const m = u.shiny ? 2 : 1;
     for (let r = 0; r < reps; r++) {
       this.frame({ t: 'trigger', uid: u.uid, what: kind }, `${this.name(u)}: ${TRIGGER_NAMES[kind]}`);
       if (own) own(this.ctx(u, m));
+      for (const x of merged) (CARD_FX[x.card][kind] as Fx)(this.ctx(u, x.shiny ? 2 : 1, x));
       for (const f of fns) f(this.ctx(u, 1));
     }
   }
@@ -657,7 +664,8 @@ export class Combat {
   }
 
   // ───── effect context ─────
-  ctx(self: CUnit, m: number): Ctx {
+  /** `from`: the card whose text this is, for one merged onto `self`. */
+  ctx(self: CUnit, m: number, from: Magnet = self): Ctx {
     const cb = this;
     const side = self.side;
     const owner = this.sides[side].owner;
@@ -763,7 +771,8 @@ export class Combat {
       useItem: name => {
         const fx = ITEM_FX[name];
         if (!fx) return;
-        const [a, h] = cb.sides[side].itemBonus ?? [0, 0];
+        const b = cb.sides[side].itemBonus ?? [0, 0], field = itemAura(cb.living(side).filter(u => !cb.mute.has(u.uid)));
+        const a = b[0] + field[0], h = b[1] + field[1];
         const ic: Ctx = { ...c, buff: (u, atk, hp) => c.buff(u, atk + a, hp + h) };
         for (let r = 0; r <= cb.extraTimes(side, 'combatUse'); r++) fx.use(ic, undefined);
       },
@@ -772,14 +781,14 @@ export class Combat {
       attackTarget: () => self.target,
       excess: () => self.excess ?? { n: 0, near: [] },
       destroyKiller: () => cb.destroyKiller(self),
-      summon: (name, o) => cb.summon(self, name, o),
+      summon: (name, o) => cb.summon(self, name, o, from.shiny),
       attackNow: (u, t) => cb.attackOnce(u as CUnit, t as CUnit | undefined),
       trigger: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       triggerAtRandom: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       hand: unused => cb.handUnits(side).filter(u => !unused || !cb.fromHand[side].has(u.uid)),
       buffHand: () => {},
       summonFromHand: (u, o) => cb.summonFromHand(side, cb.handUnits(side).find(x => x.uid === u?.uid), o?.once ?? true, o?.times),
-      hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind) || (kind === 'aftermath' && !!(u as CUnit).granted?.length),
+      hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind, (u as CUnit).magnets) || (kind === 'aftermath' && !!(u as CUnit).granted?.length),
       extra: kind => cb.extraTimes(side, kind),
       progress: (u, key, d) => {
         const cu = u as CUnit, s = cu.src;
@@ -790,6 +799,9 @@ export class Combat {
         return cu.uses[k];
       },
       teach: () => {},
+      magnets: u => (u as CUnit).magnets?.length ?? 0,
+      absorb: () => {},
+      discoverMagnet: () => {},
     };
     return c;
   }

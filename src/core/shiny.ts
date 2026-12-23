@@ -6,6 +6,7 @@
  * tests/data.test.ts checks that every card with text has an entry here.
  */
 import { card } from './data';
+import { KEYWORD_NAMES } from './types';
 
 export const SHINY_TEXT: Record<string, string> = {
   // Normal
@@ -257,4 +258,10 @@ export const SHINY_TEXT: Record<string, string> = {
 /** A card's text as it works: the Shiny text for a Shiny. */
 export function cardText(name: string, shiny = false): string {
   return (shiny && SHINY_TEXT[name]) || card(name).text;
+}
+
+const KEYWORD_ONLY = new Set(['Magnet Pull', ...Object.values(KEYWORD_NAMES)]);
+/** What a card's text still says once it is merged onto a Pokémon: not where it can merge, nor the keywords, which the Pokémon has now. */
+export function magnetText(name: string, shiny = false): string {
+  return cardText(name, shiny).split(/(?<=\.) /).filter(s => !KEYWORD_ONLY.has(s.replace(/\.$/, '')) && !s.startsWith('Can merge onto ')).join(' ');
 }

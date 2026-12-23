@@ -7,8 +7,8 @@
  */
 import { card } from '../core/data';
 import type { TriggerKind } from '../core/effects';
-import { hasTrigger } from '../core/units';
-import { KEYWORD_NAMES, type Keyword, type Taught } from '../core/types';
+import { hasTrigger, textsOf } from '../core/units';
+import { KEYWORD_NAMES, type Keyword, type Magnet, type Taught } from '../core/types';
 
 export type Edge = 'taunt' | 'revive' | 'doubleAttack' | 'shield';
 export type Emblem = 'poisonous' | 'aftermath' | 'strike' | 'trigger';
@@ -101,14 +101,14 @@ export function clearGoing(old: Element) {
 }
 
 /** Everything lasting about this Pokémon, drawn back to front. */
-export function edgeEffects(name: string, kws: Keyword[], taught: readonly Taught[] = []): HTMLElement[] {
-  const has = (k: TriggerKind) => hasTrigger(name, taught, k);
+export function edgeEffects(name: string, kws: Keyword[], taught: readonly Taught[] = [], magnets?: Magnet[]): HTMLElement[] {
+  const has = (k: TriggerKind) => hasTrigger(name, taught, k, magnets);
   const out = (['taunt', 'revive', 'doubleAttack', 'shield'] as const).filter(k => kws.includes(k)).map(k => layer(k, 'edge', EDGES[k]));
   const emblems: Emblem[] = [];
   if (kws.includes('poisonous')) emblems.push('poisonous');
   if (has('aftermath')) emblems.push('aftermath');
   if (has('strike')) emblems.push('strike');
-  if (MISC.some(has) || REACTS.test(card(name).text)) emblems.push('trigger');
+  if (MISC.some(has) || textsOf({ card: name, shiny: false, magnets }).some(t => REACTS.test(card(t.card).text))) emblems.push('trigger');
   if (emblems.length) {
     const row = document.createElement('div');
     row.className = 'emblems';

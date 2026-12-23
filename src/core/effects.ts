@@ -38,8 +38,8 @@ export type GameEvent =
   | { type: 'gemUsed'; target: FxUnit; fromLucario: boolean }
   | { type: 'combatFought' }
   | { type: 'summon'; unit: FxUnit }
-  /** A card from the hand merged onto `onto` with Magnet Pull, bringing its stats and keywords (Magearna). */
-  | { type: 'magnet'; unit: FxUnit; onto: FxUnit; kw: Keyword[] }
+  /** The player merged a card onto `onto` with Magnet Pull. `unit` is the card, already merged (Magearna). */
+  | { type: 'magnet'; unit: FxUnit; onto: FxUnit }
   /** A summon found the board full. */
   | { type: 'summonFull' }
   | { type: 'faint'; unit: FxUnit }
@@ -66,7 +66,7 @@ export type ExtraKind = TriggerKind | 'use' | 'combatUse' | 'feather';
  */
 export interface SummonOpts { atk?: number; hp?: number; kw?: Keyword[]; plain?: boolean; set?: [number, number] }
 
-export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; not?: string[]; bonus?: [number, number] }
+export interface Filter { maxBadge?: number; badge?: number; types?: PType[]; names?: string[]; not?: string[]; bonus?: [number, number]; /** Only cards with Magnet Pull. */ magnet?: boolean }
 
 export interface Ctx {
   mode: 'recruit' | 'combat';
@@ -178,6 +178,12 @@ export interface Ctx {
   /** Per-unit persistent progress. */
   progress(u: FxUnit, key: string, delta: number): number;
   teach(u: FxUnit, t: Taught): void;
+  /** How many cards are merged onto a Pokémon. */
+  magnets(u: FxUnit): number;
+  /** Recruit: `onto` gains what a merged card brings (stats, keywords and text), without it being a Magnet Pull of the player's (Magearna). Combat: nothing. */
+  absorb(onto: FxUnit, u: FxUnit): void;
+  /** Recruit: Discover a card with Magnet Pull that can merge onto this Pokémon, and Magnet Pull it there. Combat: nothing. */
+  discoverMagnet(onto: FxUnit | undefined, title: string): void;
 }
 
 export type Fx = (c: Ctx) => void;
@@ -258,8 +264,13 @@ export interface CardFx {
   negates?: boolean;
   /** Rerolls each turn that cost Recoil 1 instead of ₽. */
   recoilRerolls?: number;
-  /** Magnet Pull: it can merge onto a friendly Pokémon of these types. */
+  /**
+   * Magnet Pull: it can merge onto a friendly Pokémon of these types. Its keywords, `on`, `itemAura` and the triggers in
+   * `MAGNET_TRIGGERS` (units.ts) work from there; nothing else on the card does.
+   */
   magnet?: PType[];
+  /** "Your Mart items give an extra +X/+Y" while this is on the field, merged or not. Twice that for a Shiny. */
+  itemAura?: [number, number];
   /** Whenever one of these is knocked out, every one of them has +X/+Y for the rest of the game (Alolan Rattata). */
   koBuff?: [number, number];
   /** Which friendly Pokémon the player picks for this card's play effect, if any. */
@@ -893,7 +904,7 @@ export const CARD_FX: Record<string, CardFx> = {
     on: {
       magnet: (c, ev) => {
         if (ev.onto.uid === c.self.uid) return;
-        times(c.m, () => { c.buffPerm(c.self, ev.unit.atk, ev.unit.hp); for (const k of ev.kw) c.give(c.self, k); });
+        times(c.m, () => c.absorb(c.self, ev.unit));
       },
     },
   },

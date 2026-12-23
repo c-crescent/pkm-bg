@@ -385,7 +385,7 @@ Not an evolution: it turns a Pokémon into a random one of the next badge with t
 Tripling a Pokémon that can evolve asks you to choose: its next stage (or a form, for a branching one), or its **Shiny** self. Tripling one with no further evolution makes it Shiny with no question. Shiny means double base stats, doubled card text, shiny sprite. Either choice gives a Present. A Shiny is the end of the line; extra copies just stack on the field. Skipping the choice (ending the turn) evolves.
 
 ### 8.6 Buff carry-over
-The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught effects carry over too, and so do the stats and keywords Tyrunt and Dragonair keep from combat.
+The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught effects and cards merged with Magnet Pull carry over too, and so do the stats and keywords Tyrunt and Dragonair keep from combat.
 
 ---
 
