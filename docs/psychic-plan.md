@@ -64,40 +64,41 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 4 | Mindbending Recruiter | 6/2 | Malamar | The hypnotist: it bends others to its side. |
 | 4 | Sickly Ooze | 4/6 | Beheeyem | An alien that brings back specimens: a Solosis each time it attacks. |
 | 4 | Underrot Infestor | 6/4 | Sigilyph | Covered in glyphs like Unown; two of them break loose when it faints. |
-| 5 | Harbinger Aph'lass | 3/6 | Gothitelle | It sees the future, so it is the harbinger. |
+| 5 | Harbinger Aph'lass | 3/6 | Cosmog | A small nebula that gathers stardust, and the Deity grows with it. |
 | 5 | Mindbender Ghur'sha | 3/9 | Gardevoir | Protects everyone else. It had this same effect before the rebase. |
 | 5 | Ominous Ooze | 5/3 | Duosion | A cell that divides into Solosis. |
 | 5 | Shambling Shadowfiend | 4/8 | Alakazam | The mind that makes the most of three cards at once. |
-| 6 | Merciless Warden | 5/11 | Necrozma | Fires its light at the biggest enemy. |
+| 6 | Merciless Warden | 5/11 | Cosmoem | It stores energy without moving, then lets it out on the biggest enemy. |
 | 6 | Tainted Tormentor | 6/11 | Reuniclus | Huge psychic arms that lend their strength to every arrival. |
 | 6 | The Shadow of Doubt | 10/10 | Mewtwo | The biggest body in the type goes to its most famous Legendary. |
 | 7 | Sha of Fear | 10/13 | Mew | Already reserved. |
 | Token | Tentacle | 1/1 | Unown | **Settled (user).** A swarm of living letters. |
 | Token | Growing Ooze | 2/1 | Solosis | A single cell. |
-| Deity | C'Thun | 1/1 | Azelf | The being of willpower: it gives its strength to the others. |
-| Deity | Y'Shaarj | 1/1 | Uxie | The being of knowledge: it remembers the first to fall, exactly as they were. |
-| Deity | N'Zoth | 1/1 | Mesprit | The being of emotion: it goes back to sleep and wakes again. |
+| Deity | C'Thun | 1/1 | Solgaleo | The sun: it shines on the whole field. |
+| Deity | Y'Shaarj | 1/1 | Lunala | The moon, part Ghost in the games: it calls back the first to fall. |
+| Deity | N'Zoth | 1/1 | Necrozma | It slept for ages after losing its light, and it wakes again. |
 
-**The Deities** are the lake guardians, a set of three that sleep at the bottom of their lakes until they are needed.
+**The Deities are Solgaleo, Lunala and Necrozma, with Cosmog and Cosmoem added (user, 2026-12-23).** Which one is which Deity is my proposal. I read "add" as two of the 21 cards, so that Solgaleo and Lunala have their earlier stages, and put them at Badges 5 and 6 because there are no Mart Legendaries below Badge 5.
 
-**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita → Gothitelle (2, 3, 5); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4). Unown, Veluza, Natu, Sigilyph, Girafarig, Necrozma and Mewtwo don't evolve here.
+**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita (2, 3); Cosmog → Cosmoem (5, 6); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4). Unown, Veluza, Natu, Sigilyph, Girafarig and Mewtwo don't evolve here.
 
 **Checked against the rules:**
 - No stage has less Atk or HP than the one before, and no earlier stage is missing.
 - No Pokémon that stays on the field evolves into a cycle card.
-- No Mart Legendary is below Badge 6.
+- No Mart Legendary is below Badge 5.
 - Deoxys and Jirachi, the spare Mythicals, stay free. Nothing here is part Ground or part Rock, so Lunatone, Solrock, Claydol and Iron Boulder stay with Ground.
 - All are Psychic only (types-bg.md, rule 10), whatever their real types are.
 - **Art:** the game's large renders exist for all 27, Shiny included, and I looked at each: `psychic/psychic-pokemon.png` in the project files.
 
 **Good to know:**
 - **Three Kadabra make an Alakazam,** a second way to the card every build leans on.
-- **Three Gothorita make a Gothitelle,** so pairs of Harbinger Aph'lass get easier too (see "Watch").
+- **Three Cosmoem make a Shiny Cosmoem,** never a Solgaleo or Lunala: those are only Deities (proposal). Three Cosmog make a Cosmoem.
+- **Gothitelle is out,** because Cosmog took its card. Three Gothorita make a Shiny.
 - **Solosis can't be tripled,** as in Battlegrounds, so it never becomes a Duosion.
 - **Three Unown make a Shiny Unown,** since Unown doesn't evolve (types-bg.md, rule 13). No cheap route from tokens to a Badge 4 card.
 - **The Deities are Legendaries,** but tokens at 1/1. The Badge 5 rule for Legendaries is about Mart cards, as I read it.
 
-**Swaps that also fit:** Hatenna → Hattrem → Hatterene for the Gothita line (same stats, showier art); Wynaut for Veluza (Taunt suits it); Cresselia for Necrozma.
+**Swaps that also fit:** Hatenna → Hattrem for the Gothita line (same stats, showier art); Wynaut for Veluza (Taunt suits it).
 
 ## Builds
 
