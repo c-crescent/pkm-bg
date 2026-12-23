@@ -131,6 +131,12 @@ export class Game {
     return [a, h];
   }
 
+  /** What this Pokémon has of its player's lasting buffs: a Durant that was summoned doesn't count itself. */
+  private lastingOf(p: Player, u: Unit): [number, number] {
+    const [a, h] = this.darkFor(p, u.card, u.shiny), b = u.prog.summoned ? CARD_FX[u.card]?.summonBuff : undefined, k = u.shiny ? 2 : 1;
+    return b ? [a - b[0] * k, h - b[1] * k] : [a, h];
+  }
+
   findUnit(p: Player, uid: number | undefined): Unit | undefined {
     if (uid === undefined) return undefined;
     return p.board.find(u => u.uid === uid);
@@ -1224,6 +1230,7 @@ export class Game {
     p.hand.splice(handIdx, 1);
     const pos = Math.max(0, Math.min(args.pos ?? p.board.length, p.board.length));
     p.board.splice(pos, 0, u);
+    this.countSummon(p, u);
     p.stats.plays++;
     this.log(p, `Played ${u.card}`);
     this.args = args;
@@ -1671,14 +1678,14 @@ export class Game {
   /** Shiny Charm and Emma's Solve the Case: the Pokémon turns Shiny where it stands, with no Present. */
   makeShiny(p: Player, u: Unit) {
     if (u.shiny) return; // Cast twice: it already is.
-    const [a, hp] = baseStats(u.card, false);
+    // Its card buff doubles too (Alolan Rattata, Durant).
+    const [a, hp] = baseStats(u.card, false), had = this.lastingOf(p, u);
     u.shiny = true;
     delete p.turn[`activated${u.uid}`]; // A Shiny can Activate again (user).
     this.onShiny?.(p, u);
-    // Its card buff doubles too (Alolan Rattata).
-    const c = p.cardBuff[u.card] ?? [0, 0];
-    u.atk += a + c[0];
-    u.hp += hp + c[1];
+    const now = this.lastingOf(p, u);
+    u.atk += a + now[0] - had[0];
+    u.hp += hp + now[1] - had[1];
   }
 
   /** A Unit for a Mart slot, with what was used on it. */
@@ -1845,6 +1852,7 @@ export class Game {
     if (o.set) [u.atk, u.hp] = o.set;
     u.kw.push(...(o.kw ?? []));
     p.board.splice(this.spotBy(p, by), 0, u);
+    this.countSummon(p, u);
     this.log(p, `${by.card} summoned ${name}`);
     this.onEnter?.(p, u, by);
     this.emit(p, { type: 'summon', unit: u });
@@ -1923,6 +1931,20 @@ export class Game {
     p.cardBuff = { ...p.cardBuff, [name]: [had[0] + a, had[1] + h] };
     for (const u of [...p.board, ...this.handUnits(p)]) if (u.card === name) { u.atk += a * (u.shiny ? 2 : 1); u.hp += h * (u.shiny ? 2 : 1); }
     for (const s of p.shop) if (s?.card === name) { s.atk += a; s.hp += h; }
+  }
+
+  /**
+   * Durant: one was summoned (played, summoned or copied), so every other one has +4/+2 more. It came with the bonus for all
+   * the ones before it; a copy of one on the field (`prog.summoned`) has only that one's, so it gets this too.
+   */
+  private countSummon(p: Player, u: Unit) {
+    const b = CARD_FX[u.card]?.summonBuff;
+    if (!b) return;
+    this.applyCardBuff(p, u.card, b[0], b[1]);
+    if (u.prog.summoned) return;
+    u.prog.summoned = 1;
+    u.atk -= b[0] * (u.shiny ? 2 : 1);
+    u.hp -= b[1] * (u.shiny ? 2 : 1);
   }
 
   applyDarkBuff(p: Player, a: number, h: number) {
@@ -2008,7 +2030,7 @@ export class Game {
     for (const u of units) {
       const [a, h] = baseStats(u.card, u.shiny);
       // What ends next turn moves over as it is, and lasting Dark buffs are added once, not once per copy.
-      const [da, dh] = this.darkFor(p, u.card, u.shiny);
+      const [da, dh] = this.lastingOf(p, u);
       ba += u.atk - a - u.temp.atk - da; bh += u.hp - h - u.temp.hp - dh;
       temp.atk += u.temp.atk; temp.hp += u.temp.hp; temp.kw.push(...u.temp.kw);
       for (const [n, k] of Object.entries(u.copies)) copies[n] = (copies[n] ?? 0) + k;
@@ -2217,6 +2239,7 @@ export class Game {
       temp: { ...u.temp, kw: [...u.temp.kw] }, lost: u.lost ? [...u.lost] : undefined, copies: {}, // Free: no card from the pool (user).
     };
     p.board.splice(p.board.indexOf(u) + 1, 0, c);
+    this.countSummon(p, c);
     p.counters.cloned = 1;
     this.log(p, `How It's Done: a copy of ${u.card}`);
     this.onEnter?.(p, c, u);
@@ -2551,6 +2574,7 @@ export class Game {
       summonFromHand: () => undefined,
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as Unit).taught ?? [], kind, (u as Unit).magnets),
       extra: kind => g.extraTimes(p, kind),
+      fallen: () => [],
       progress: (u, key, d) => { const x = u as Unit; x.prog[key] = (x.prog[key] ?? 0) + d; return x.prog[key]; },
       teach: (u, t) => { const x = u as Unit; if (!x.taught.includes(t)) x.taught.push(t); },
       magnets: u => (u as Unit).magnets?.length ?? 0,

@@ -98,7 +98,7 @@ export const RULES = {
 };
 
 export const NEUTRAL_TYPES: PType[] = ['Normal'];
-/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7. */
-export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon'];
+/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7, Steel since 0.9. */
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel'];
 /** How many of them each lobby has, next to Normal. */
 export const LOBBY_TYPES = 5;

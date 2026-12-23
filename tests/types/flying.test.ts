@@ -50,10 +50,10 @@ describe('for Flying', () => {
     expect(seen).toEqual([1, 1, 2, 2]);
   }));
   const flying = () => { const x = newGame(1, 'Cynthia', ['Fire', 'Water', 'Grass', 'Dark', 'Flying']); x.p.gold = 30; return x; };
-  it('a lobby draws 5 of the 9 types', () => {
+  it('a lobby draws 5 of the 10 types', () => {
     const seen = new Set<string>();
     for (let seed = 1; seed <= 30; seed++) { const r = new Game({ seed, humans: 1 }).rotation; expect(new Set(r).size).toBe(5); r.forEach(t => seen.add(t)); }
-    expect(seen.size).toBe(9);
+    expect(seen.size).toBe(10);
   });
   it('Minior is always Shiny at 2/2, and three of them do not evolve', () => {
     const { g, p } = flying();

@@ -9,7 +9,7 @@ import { hasTrigger, itemExtra, unitKeywords } from '../src/core/units';
 import { INITIAL, give, newGame, playNamed, poolTotal, put, side, stats, unit, use } from './helpers';
 
 /**
- * Magnet Pull carries a card's text. No card with Magnet Pull has a trigger until Steel (docs/roadmap.md, 0.9), so
+ * Magnet Pull carries a card's text. Steel's own cards are in types/steel.test.ts; here
  * Ferroseed (5/6, onto Steel and Grass) and Dhelmise (3/1, Sturdy, onto Steel and Dark) stand in with a text of their own.
  */
 const real = { Ferroseed: CARD_FX.Ferroseed, Dhelmise: CARD_FX.Dhelmise, Bulbasaur: CARD_FX.Bulbasaur };

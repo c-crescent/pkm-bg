@@ -489,6 +489,16 @@ function followerValue(g: Game, p: Player, badge: number): number {
 
 /** Slither Wing on the field: each item used on it gives +3/+3 to every Bug (doubled when it's Shiny), for the rest of the game. */
 const slitherWing = (p: Player) => p.board.filter(u => u.card === 'Slither Wing').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+/** Metagross on the field: each item used on it is a Metal Coat for every Pokémon with Stalwart. */
+const metagross = (p: Player) => p.board.filter(u => u.card === 'Metagross').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+/** What one card used on Metagross is worth to the field, and the most it counts for. */
+function coatGain(g: Game, p: Player): number {
+  const m = metagross(p);
+  if (!m) return 0;
+  const [a, h] = itemExtra(p), shields = p.board.filter(u => unitKeywords(u).includes('shield')).length;
+  return Math.min(COAT_MOST, STAT_WORTH * (6 + a + h) * shields * (m.shiny ? 2 : 1) * (1 + g.extraTimes(p, 'use')));
+}
+const COAT_MOST = 40;
 const bugs = (p: Player): number => p.board.filter(u => isType(u.card, 'Bug')).length;
 /** Whether Slither Wing's build leads, with it on the field. */
 const onWing = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'slitherwing' && (top.done || top.progress >= 0.5) && !!slitherWing(p); };
@@ -1134,6 +1144,9 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   // Slither Wing: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth. Dire Hit gives three.
   const gen = slitherWing(p);
   const buffs = !gen ? 0 : name === 'Dire Hit' ? 3 * wingGain(g, p) : fx.target && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? wingGain(g, p) * (1 + feather) : 0;
+  // Metagross: every item used on it is a Metal Coat as well.
+  const boss = metagross(p);
+  const coats = !boss ? 0 : name === 'Dire Hit' ? 3 * coatGain(g, p) : fx.target && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, boss, 1), boss) ? coatGain(g, p) : 0;
   // Rabsca: every item used is +2/+2 for each Rellor in every fight to come. Above ₽2, the same as for Dragonite.
   const rolled = (name === 'Dire Hit' ? 3 : times) * rellorGain(g, p) * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost)));
   // Feraligatr: three cards to use in one.
@@ -1147,7 +1160,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const power = STAT_WORTH * (extra[0] + extra[1]) * itemHits(p, name) * times;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
-  return base + power + amped + liked + danced + helped + solar + electric + buffs + evoked + rolled + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  return base + power + amped + liked + danced + helped + solar + electric + buffs + coats + evoked + rolled + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1402,13 +1415,23 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   return p.board.some(x => CARD_FX[u.card].target!(c, x)) && !koTarget(g, p, u);
 }
 
+/** They pay for every Magnet Pull. With one of them, the AI merges from this many Pokémon on. */
+const MERGE_PAYS = ['Tinkaton', 'Registeel', 'Magearna'], MERGE_FROM = 4;
+/** The Pokémon a card with Magnet Pull should join now, if any: the best one, and one without Stalwart for a card that brings it. */
+function mergeTarget(g: Game, p: Player, u: Unit): Unit | undefined {
+  const can = g.magnetTargets(p, u);
+  if (!can.length || p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
+  const bare = unitKeywords(u).includes('shield') ? bestTarget(g, p, x => can.includes(x) && !unitKeywords(x).includes('shield')) : undefined;
+  return bare ?? bestTarget(g, p, x => can.includes(x));
+}
+
 function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {
   const fx = CARD_FX[u.card];
   const args: PlayArgs = {};
   if (KNOCKS_OUT.includes(u.card)) { const t = koTarget(g, p, u); if (t) args.target = t.uid; return args; }
-  // Magnet Pull: merge onto the best Pokémon it can when the field is full.
-  const magnet = g.magnetTargets(p, u);
-  if (magnet.length && p.board.length >= RULES.boardSize - 1) { args.target = bestTarget(g, p, x => magnet.includes(x))!.uid; return args; }
+  // Magnet Pull: merge onto the best Pokémon it can when the field is full, or sooner when a merge pays.
+  const onto = mergeTarget(g, p, u);
+  if (onto) { args.target = onto.uid; return args; }
   if (u.card === 'Shelmet') { const t = sturdyBug(g, p, x => x !== u); if (t) { args.target = t.uid; return args; } }
   if (fx?.target) {
     const c = g.ctx(p, u, 1);
@@ -1427,6 +1450,8 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   if (wishi) return wishi;
   const wing = slitherWing(p);
   if (wing && bugs(p) >= 2 && !(gives === 'revive' && sturdyBug(g, p))) return wing; // A TM used on it counts like an item.
+  const coat = metagross(p);
+  if (coat) return coat; // Its Metal Coat reaches the whole field.
   const dance = dancer(p);
   if (dance) return dance;
   if (onCards(g, p)) {
@@ -1472,7 +1497,7 @@ function playHand(g: Game, p: Player): boolean {
     const fx = ITEM_FX[h.item];
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
-    const gen = slitherWing(p);
+    const gen = slitherWing(p) ?? metagross(p);
     // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
     const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
@@ -1500,7 +1525,7 @@ function playHand(g: Game, p: Player): boolean {
     const day = p.hand.findIndex(h => h.kind === 'item' && h.item === 'Gem Day');
     if (day >= 0 && g.play(p.id, day, {}).ok) return true;
     // Lucario passes each Gem on to another Pokémon, so it gets them first.
-    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? (onCards(g, p) ? castTarget(g, p) : undefined) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
+    const t = (bugs(p) >= 3 ? slitherWing(p) : undefined) ?? metagross(p) ?? bestTarget(g, p, u => u.card === 'Lucario') ?? dancer(p) ?? (onCards(g, p) ? castTarget(g, p) : undefined) ?? bestTarget(g, p, u => isType(u.card, 'Fighting')) ?? bestTarget(g, p, () => true)!;
     return g.play(p.id, gi, { target: t.uid }).ok;
   };
   for (let guard = 0; guard < 40; guard++) {
@@ -1556,7 +1581,7 @@ function playHand(g: Game, p: Player): boolean {
 }
 
 /** Combat events: a Pokémon that reacts to them strengthens the field while it's on it. */
-const COMBAT_EVENTS = ['attack', 'dealt', 'faint', 'revived', 'summon', 'summonFull'];
+const COMBAT_EVENTS = ['shieldLost', 'attack', 'dealt', 'faint', 'revived', 'summon', 'summonFull'];
 /** "Trigger an extra time" kinds that repeat in combat (Ditto, Kyogre). */
 const COMBAT_EXTRA = ['aftermath', 'strike', 'retaliate', 'prankster', 'moxie', 'combatUse'];
 /** Strengthens the field while it's on it: repeats combat triggers, or reacts to what its friends do in combat. */

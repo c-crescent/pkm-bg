@@ -48,8 +48,8 @@ describe('journal', () => {
 
   it('replays to a question still open, with the same options', () => {
     let checked = 0;
-    // Seed 4 asks early: a Discover on turn 1 and a form choice on turn 4. If the cards change, a later seed steps in (and this gets slow: pick a new one).
-    for (let seed = 4; seed <= 30 && !checked; seed++) play(seed, 8, j => {
+    // Seed 29 asks early: a Discover on turn 1 and a form choice on turn 5. If the cards change, a later seed steps in (and this gets slow: pick a new one).
+    for (let seed = 29; seed <= 55 && !checked; seed++) play(seed, 8, j => {
       const pd = j.game.players[0].pending[0];
       if (!pd) return false;
       const r = Journal.replay(j.seed, j.name, stored(j));
@@ -73,7 +73,7 @@ describe('journal', () => {
   });
 
   it('notices a different game', () => {
-    const j = play(5, 2);
+    const j = play(7, 2); // A trainer who buys on turn 1: not Dawn or Taunie.
     const steps = stored(j);
     steps.splice(steps.findIndex(s => s[0] === 'buy'), 1);
     expect(checksum(Journal.replay(j.seed, j.name, steps).game)).not.toBe(checksum(j.game));

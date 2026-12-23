@@ -270,6 +270,29 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 
 **Measured** (`npm run ai-duel`, 200 games, 2026-12-21, any lobby): the new AI places 3.54 against the baseline's 5.46 (189 wins of 200). ₽ left on turns 11–14: 0.68; hand at the end of a turn: 1.0. Every trainer but Gwynn (0.00) places better with the new AI. Of the new ones: Clair −2.50, Drasna −2.41, Serena −1.38, Lyra −0.85, Iris −0.75. Per-build numbers need the `--builds` run.
 
+### Steel (2026-12-23, first pass)
+
+Three builds written with the cards (0.9), not yet reviewed with the user. No duel numbers per build yet.
+
+**Metal Coat** (`metalcoat`)
+- **Core:** Metagross (every item used on it is a Metal Coat too), then Zacian (each Stalwart lost makes your Mart items bigger). It is up and running with Metagross and 3 other Steel Pokémon, and starts on Metagross or 2 Metang.
+- **Items, TMs and Gems** go to Metagross, whatever they would be worth elsewhere: each one is a Metal Coat for the field.
+- **Helpers:** Oranguru, Beldum, Varoom (a Metal Coat), Metang, Zamazenta, Tinkatuff, Klang, Magnezone, Type: Null, Metal Coat, Dragon Fang, Dire Hit and the cheap items.
+
+**Magnet Pull** (`magnets`)
+- **Core:** two of Tinkaton (+5/+5 to the field on each Magnet Pull) and Registeel (pays for every merged card, each turn), then Metang or Revavroom to bring more cards. It starts on Tinkaton or Registeel.
+- **Cycles** every card with Magnet Pull: merged cards take no slot.
+- **Helpers:** Tinkatink, Tinkatuff, Orthworm, Metang, Revavroom, and Castform only beside Registeel.
+
+**Durant** (`durant`)
+- **Core:** Durant, Magneton and Klinklang: every Durant summoned makes all of them bigger. It rerolls at a low badge, once it has two Durants, or one with Magneton or Klinklang.
+- **Helpers:** Porygon, Ditto, Ninjask, Klang, Magnemite.
+- **Yields** to `metalcoat` and `magnets`, which outgrow it.
+
+**Merge or play:** a card with Magnet Pull is played as its own Pokémon while the field is small. The bot merges from 4 Pokémon on with Tinkaton, Registeel or Magearna, and otherwise from 6. Beldum goes onto a Pokémon without Stalwart.
+
+**Measured** (`npm run ai-duel`, 40 seeds, 80 games, 2026-12-23, any lobby): the new AI places 3.13 to 3.45 in the four runs of 10 seeds, against the baseline's 5.55 to 5.88, and reaches all three Steel builds. Too few games to compare the builds.
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Terapagos, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.
