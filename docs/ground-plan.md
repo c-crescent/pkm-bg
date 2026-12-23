@@ -133,7 +133,7 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | The Emissary | A Clay that faints counts toward waking it |
 | Lava Cookie, Big Root, Audino's and Agatha's targets | A Clay is allowed |
 
-## The 21 cards (first draft)
+## The 21 cards (second draft)
 
 > A draft for the user to change. Pokémon are suggestions, all of them unused so far. Texts marked with a Battlegrounds card borrow from it; the rest are new. Nothing has been tested.
 
@@ -148,18 +148,18 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | 3 | Onix | 2/4 | Debut: get a random fossil. | Fossils | – |
 | 3 | Golett | 3/3 | Clay. Taunt. Aftermath: give a friendly Pokémon of each type +2/+2 permanently. | Clay | Motley Phalanx (T4, legacy) |
 | 3 | Skull Fossil | – | Revive (1): Cranidos. | Fossils | – |
-| 4 | Claydol | 4/6 | Clay. Rest: give a friendly Pokémon of each type +2/+2. | Clay | Lightfang Enforcer (T5, legacy) |
-| 4 | Marowak | 5/5 | After you revive a fossil, Excavate. | Link | – |
-| 4 | Lunatone | 4/4 | Activate (₽1): your fossils revive 1 turn sooner. | Fossils | – |
-| 4 | Solrock | 4/4 | Rest: give your Shiny Pokémon +3/+3. | Excavate | – |
+| 4 | Claydol | 5/7 | Clay. Rest: give a friendly Pokémon of each type +2/+2. Improves by +1/+1 each time, permanently. | Clay | Eclectic Musician (T5) |
+| 4 | Marowak | 6/7 | After you revive a fossil, Excavate. | Link | – |
+| 4 | Lunatone | 5/6 | Activate (₽0): your fossils revive 1 turn sooner. | Fossils | – |
+| 4 | Solrock | 5/6 | Rest: give your Pokémon +2/+2. Shiny ones get +6/+6 instead. | Excavate | Yorik Smite (T5, legacy) |
 | 4 | Armor Fossil | – | Revive (1): Shieldon. | Fossils | – |
 | 5 | Excadrill | 7/5 | After you spend ₽5, Excavate. | Excavate | Enterprising Escapee (T5, legacy) |
-| 5 | Golurk | 5/7 | Clay. Charge: give a friendly Pokémon of each type +3/+3 permanently. | Clay | The Last One Standing (T7) |
-| 5 | Relicanth | 5/7 | After you revive a fossil, give your Pokémon +3/+3. | Fossils | – |
+| 5 | Golurk | 8/10 | Clay. Charge: give a friendly Pokémon of each type +4/+4 permanently. Improves by +2/+2 each time, permanently. | Clay | The Last One Standing (T7) |
+| 5 | Relicanth | 6/9 | After you revive a fossil, give your Pokémon +7/+7. | Fossils | – |
 | 5 | Old Amber | – | Revive (2): Aerodactyl. | Fossils | – |
-| 6 | Groudon | 8/8 | Your Excavation Sites give you an extra Shiny Pokémon. | Excavate | – |
-| 6 | Steelix | 6/12 | Taunt. Prankster: gain the Atk and HP of your left-most other Shiny Pokémon. | Excavate | – |
-| 6 | Runerigus | 6/6 | Clay. Whenever you use an item on this, use Tea. | Clay | Gatekeeper Amalgam (T6) |
+| 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | Excavate | – |
+| 6 | Steelix | 8/16 | Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon. | Excavate | – |
+| 6 | Runerigus | 10/10 | Clay. Whenever you use an item on this, use Tea. | Clay | Gatekeeper Amalgam (T6) |
 
 "After you revive a fossil" means when its Pokémon arrives.
 
@@ -170,12 +170,31 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | Badge | Pokémon | Atk/HP | Text | From |
 |---|---|---|---|---|
 | 2 | Kabuto | 4/5 | Charge: gain +2/+1 permanently. | Dome Fossil |
-| 4 | Kabutops | 8/8 | Double Hit. Charge: give your Fossil Pokémon +2/+2 permanently. | 3 Kabuto |
+| 4 | Kabutops | 10/10 | Double Hit. Charge: give your Pokémon +3/+3 permanently. | 3 Kabuto |
 | 3 | Cranidos | 7/4 | Debut: give a friendly Pokémon +4 Atk. | Skull Fossil |
-| 5 | Rampardos | 14/6 | Moxie: give your Pokémon +3 Atk. | 3 Cranidos |
-| 4 | Shieldon | 3/10 | Taunt. Resilient. | Armor Fossil |
-| 6 | Bastiodon | 6/18 | Taunt. Resilient. Whenever this is attacked, give your other Pokémon +2/+2. | 3 Shieldon |
-| 5 | Aerodactyl | 10/8 | Stalwart. Prankster: attack immediately. | Old Amber |
+| 5 | Rampardos | 24/12 | Moxie: give your Pokémon +6 Atk permanently. | 3 Cranidos |
+| 4 | Shieldon | 5/14 | Taunt. Resilient. | Armor Fossil |
+| 6 | Bastiodon | 12/30 | Taunt. Resilient. Whenever this is attacked, give your other Pokémon +3/+3 permanently. | 3 Shieldon |
+| 5 | Aerodactyl | 10/8 | Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game. | Old Amber |
+
+**Why the Badge 4–6 numbers went up** (user, 2026-12-23: the first draft was way too weak). Most of the game's strong cards at these badges trigger several times a turn. Ground's mostly trigger once, but had the same small numbers. Total stats given (Atk plus HP) to a full field of 7 that all qualify:
+
+| Card | Each time | In a normal turn |
+|---|---|---|
+| *Tinkaton (Steel, 5)* | *70* | *140, with 2 merges* |
+| *Gardevoir (Psychic, 5)* | *48* | *144, with 3 discards* |
+| *Ampharos (Electric, 6)* | *56* | *224, with 4 cards* |
+| Claydol | 28, then 42, 56, 70 | Once. It was 28 every turn |
+| Solrock, with 2 Shinies | 44 | Once. It was 12 |
+| Golurk | 56, then 84, 112 | Once per attack. It was 42 |
+| Relicanth | 98 | 98 to 196, with 1 or 2 fossils. It was 42 each |
+| Groudon | 84 for each Shiny | 168 when a Site opens. It gave no stats |
+| Kabutops | 42 for each hit | 84. It was 28 at most |
+| Bastiodon | 36 for each attack on it | 108, with 3 attacks. It was 24 each, for one fight only |
+
+How often each happens in a normal turn is my estimate, not a measurement.
+
+**Not raised:** Excadrill keeps the stats and text of its original, since its reward is the Shiny. Runerigus keeps its effect: Tea gives 42 for each item, with the extra stats of your Mart items on top. The Badge 1–3 cards are as they were.
 
 **The three builds:**
 - **Excavate:** Drilbur, Dugtrio and Excadrill open Sites; Solrock, Steelix and Groudon reward the Shinies. The Shinies can be any type.
@@ -186,7 +205,8 @@ Cubone and Marowak link the first two, as specific cards (user, 2026-12-23).
 
 **To watch first in testing:**
 - Marowak and Lunatone together: a fossil a turn is also an Excavate a turn.
-- Golurk with Double Hit, since its Charge is permanent.
+- Golurk with Double Hit: its Charge is permanent and grows each time.
+- Groudon with other ways to get a Shiny, such as tripling, Shiny Charm and Lugia. Each one is 84 stats.
 - Five cards Excavate, which is the most that 5 turns can carry.
 
 ## How fossils fit into the 21 cards
