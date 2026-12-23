@@ -985,6 +985,30 @@ const linkedText = ({ cards, picks }: { cards: HandCard[]; picks: number }) => (
   : `with ${listed(cards.map(handName), 'and')}. ${picks > 1 ? `Once you play ${picks} of them` : 'When you play one of them'}, the others are discarded.`);
 const handName = (hc: HandCard) => (hc.kind === 'unit' ? hc.unit.card : hc.kind === 'item' ? hc.item : hc.kind === 'gem' ? 'a Gem' : hc.kind === 'move' ? moveOf(hc.from).name : 'a Present');
 
+/** One breath of a linked card's art, and one step of its dashes. The clock sets where it is, so a new render doesn't start it over. */
+const BREATH = 2800;
+/**
+ * Linked cards look temporary: the art fades in and out, and the frame is dashes that move, as if it could come apart.
+ * While one is pointed at or held, the others it would discard fade away (`doomed`).
+ */
+function fleeting(el: HTMLElement, hc: HandCard, picks: number) {
+  const pair = 'pair' in hc ? hc.pair : undefined;
+  el.dataset.pair = String(pair);
+  el.style.setProperty('--breath', `${-(Date.now() % BREATH)}ms`);
+  el.prepend(h('i', { class: 'fleeting', 'aria-hidden': 'true', html: '<svg><rect width="100%" height="100%" rx="9%" ry="6.7%" pathLength="120"/></svg>' }));
+  if (picks > 1) return; // Playing this one discards nothing yet.
+  const doom = (on: boolean) => app.querySelectorAll(`.hand .card[data-pair="${pair}"]`).forEach(x => { if (x !== el) x.classList.toggle('doomed', on); });
+  el.addEventListener('pointerenter', () => { if (!holding() && !ui.flow) doom(true); });
+  el.addEventListener('pointerleave', () => {
+    if (ui.flow) return;
+    if (press?.el !== el) return doom(false);
+    // Held: they stay faded until it is let go.
+    const up = () => { removeEventListener('pointerup', up); removeEventListener('pointercancel', up); doom(false); };
+    addEventListener('pointerup', up);
+    addEventListener('pointercancel', up);
+  });
+}
+
 const EDGE = 6, GAP = 12;
 const clamp = (v: number, size: number, max: number) => Math.max(EDGE, Math.min(v, max - size - EDGE));
 function moveTo(el: HTMLElement, x: number, y: number) {
@@ -3238,6 +3262,9 @@ function recruitScreen() {
   const endPanel = h('div', { class: 'ctrl' },
     h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), h('span', { class: 'time', id: 'timer' })));
 
+  // A linked card being aimed: its others go once it is played.
+  const aimed = f && f.kind !== 'skill' ? p.hand[f.handIdx] : undefined, aimedLink = aimed && game.linkedTo(p, aimed);
+  const doomed = (hc: HandCard) => aimedLink?.picks === 1 && aimedLink.cards.includes(hc);
   const hand = h('div', { class: 'hand' },
     h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play'), lastingStrip(p)),
     h('div', { class: `row fit ${step === 'discard' && f?.near ? 'near' : ''}`, style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
@@ -3253,8 +3280,8 @@ function recruitScreen() {
         style: opening ? since(openedAt) : isNew ? since(isNew.at) : null,
         ...(step || boxed || peeks ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
-      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''} ${linked ? 'linked' : ''}`, undefined, opening);
-      if (linked) { infos.get(el)!.linked = linked; el.append(h('i', { class: 'link', 'aria-label': `Linked with ${listed(linked.cards.map(handName), 'and')}`, html: CHAIN })); }
+      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''} ${linked ? 'linked' : ''} ${doomed(hc) ? 'doomed' : ''}`, undefined, opening);
+      if (linked) { fleeting(el, hc, linked.picks); infos.get(el)!.linked = linked; el.append(h('i', { class: 'link', 'aria-label': `Linked with ${listed(linked.cards.map(handName), 'and')}`, html: CHAIN })); }
       return el;
     })));
 

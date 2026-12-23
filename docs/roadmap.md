@@ -141,7 +141,7 @@ Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psych
 - [x] **Type trainers** (2026-12-23): Sabrina and Olympia ([GDD.md](GDD.md) §4.1).
 - [x] **3 neutral trainers** (user, 2026-12-23): Hilda, Whitney and Acerola ([GDD.md](GDD.md) §4.1).
 - [ ] **Bot builds:** three first drafts (`solosis`, `emissary`, `unown`), not tuned with games yet ([ai-plan.md](ai-plan.md), Psychic).
-- [ ] **Runaway animations** for Abra, Girafarig and Farigiraf: the user decides ([animations-todo.md](animations-todo.md) §4).
+- [x] **Runaway animations** for Abra, Girafarig and Farigiraf: none (user, 2026-12-23). Linked cards look temporary instead ([animations-todo.md](animations-todo.md) §4).
 - [ ] **Review** by the user of the engine's readings: prototype.md rules 54 and 56–59, and types-bg.md, Psychic rules.
 - [ ] **A Normal support card** for Psychic, as the other types have: open ([psychic-plan.md](psychic-plan.md)).
 

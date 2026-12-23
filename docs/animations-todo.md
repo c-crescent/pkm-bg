@@ -29,6 +29,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 ## 3. Hard: a new animation, or the card has already left the screen
 
 - [x] **Runaway**: a subtle effect made for the card shows that it triggered. The sold card does not stay on the field, and not every card needs one: the user decides for each (table in section 4).
+- [x] **Linked cards** (user, 2026-12-23): they look temporary. The art fades in and out inside a frame of moving dashes; while one is pointed at, held or aimed, the ones it would discard fade (`fleeting` in `main.ts`). With reduced motion nothing moves, and the art is only paler.
 - [ ] **Discard**: the card vanishes from the hand. *Sabrina, every "discard a card to…" Activate, and linked cards* (On hold from 2026-12-19, when Discard wasn't coming for a while; Psychic brought it in 0.10.)
 - [x] **Knock-out in the Mart phase**: the Pokémon vanishes. Play the combat faint on a copy, with its Aftermath glow. *Spinda, Spiritomb, Agatha, Spell Tag*
 - [x] **Incinerate**: the Mart card vanishes. It should burn up, with embers flying to the eater before its stats bump; several in a row play one after another. *Numel, Heatmor, Scovillain, Larvesta, Ho-Oh, Lava Cookie*
@@ -52,6 +53,6 @@ The user decides this for each card (2026-12-19). Whenever a Runaway effect is a
 | Squawkabilly | Refresh the Mart with Flying Pokémon, then take a random one | The Mart refreshes and the Pokémon arrives in the hand | No |
 | Tadbulb (0.5; Shoalfin Mystic) | Your Mart items give an extra +1/+1 for the rest of the game | Nothing else | Yes, short (user, 2026-12-20): it pops like a bubble where it was sold, and a small spark runs to each item in the Mart (`noteBubble`). With no item in the Mart it only pops; with reduced motion nothing plays |
 | Pichu (0.5; Tad) | Get a random Electric Pokémon | The Pokémon arrives in the hand | No (user, 2026-12-20) |
-| Abra (0.10; Zoatroid) | Get an Unown | The Unown arrives in the hand | To be decided (asked 2026-12-23) |
-| Girafarig (0.10; Wandering Willbreaker) | Get 2 linked Mart items | Both arrive in the hand, with the link on them | To be decided (asked 2026-12-23) |
-| Farigiraf (0.10; Faceless Operative) | Get 2 linked Psychic Pokémon | Both arrive in the hand, with the link on them | To be decided (asked 2026-12-23) |
+| Abra (0.10; Zoatroid) | Get an Unown | The Unown arrives in the hand | No (user, 2026-12-23) |
+| Girafarig (0.10; Wandering Willbreaker) | Get 2 linked Mart items | Both arrive in the hand, with the link on them | No (user, 2026-12-23) |
+| Farigiraf (0.10; Faceless Operative) | Get 2 linked Psychic Pokémon | Both arrive in the hand, with the link on them | No (user, 2026-12-23) |
