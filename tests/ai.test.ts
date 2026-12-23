@@ -20,7 +20,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(SHOP_CARDS.some(c => isFuel(b, c.name)), b.id).toBe(true);
       for (const n of b.engine!) expect([...b.core.flat(), ...b.helpers].includes(n), `${b.id}: ${n}`).toBe(true);
     }
-    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['overflow', 'eternal', 'garchomp', 'aftermath', 'swarm']);
+    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['overflow', 'eternal', 'garchomp', 'swarm']);
   });
 
   it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
@@ -601,6 +601,55 @@ describe('AI builds (docs/ai-plan.md)', () => {
     it('buys and keeps a second Dragonite', () => {
       const { field } = turn(['Dragonite', 'Tyrunt', 'Bagon', 'Deino', 'Dragonair', 'Machamp', 'Machamp'], p => { p.gold = 3; p.shop = mart('Dragonite'); });
       expect(field.filter(n => n === 'Dragonite')).toHaveLength(2);
+    });
+  });
+
+  describe('Aftermaths: Vikavolt', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', BUG); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'aftermath')!; };
+    /** A late turn on this field, with no ₽ unless `set` gives some; every Bug has the lasting buff. */
+    const turn = (field: string[], set: (g: Game, p: Player) => void = () => {}, buff = 0) => {
+      const { g, p } = newGame(1, 'Gloria', BUG);
+      g.turn = 12; p.badge = 6; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n), b = isType(n, 'Bug') ? buff : 0; u.atk += 10 + b; u.hp += 10 + b; }
+      if (buff) p.typeBuff = { Bug: [buff, buff] };
+      set(g, p);
+      aiTurn(g, p);
+      return p;
+    };
+    const names = (p: Player) => p.board.map(u => u.card);
+    const mart = (...cards: string[]) => cards.map((card, i) => ({ card, atk: 0, hp: 0, frozen: false, id: 900 + i }));
+    const FIELD = ['Rabsca', 'Beedrill', 'Charjabug', 'Vikavolt', 'Heracross'];
+
+    it('starts on Vikavolt or two Charjabug, and runs with Vikavolt and three other Bugs', () => {
+      expect(at('Charjabug', 'Ninjask').progress).toBeLessThan(0.5);
+      expect(at('Charjabug', 'Charjabug').progress).toBeGreaterThanOrEqual(0.5);
+      expect(at('Vikavolt', 'Kakuna')).toMatchObject({ done: false });
+      expect(at('Vikavolt', 'Kakuna', 'Rabsca', 'Pinsir').done).toBe(true);
+    });
+    it('has Vikavolt attack first, or right behind Ninjask', () => {
+      expect(names(turn(FIELD))[0]).toBe('Vikavolt');
+      expect(names(turn([...FIELD, 'Accelgor']))[0]).toBe('Vikavolt');
+      expect(names(turn([...FIELD, 'Ninjask'])).slice(0, 2)).toEqual(['Ninjask', 'Vikavolt']);
+    });
+    it("plays Shelmet for Vikavolt's Sturdy, then for the Bug that summons the most", () => {
+      const kw = (first: boolean) => {
+        const p = turn(FIELD, (g, p) => { if (first) p.board[3].kw.push('revive'); give(g, p, 'Shelmet'); });
+        return p.board.filter(u => u.kw.includes('revive')).map(u => u.card).sort();
+      };
+      expect(kw(false)).toEqual(['Vikavolt']);
+      expect(kw(true)).toEqual(['Beedrill', 'Vikavolt']);
+    });
+    it('gives no Taunt to Ninjask, nor to a Vikavolt it still has to trigger', () => {
+      const p = turn([...FIELD, 'Ninjask'], (_, p) => {
+        p.board[3].atk = 90; p.board[5].atk = 80;
+        p.hand = [{ kind: 'item', item: 'Poké Doll', id: 1 }] as unknown as Player['hand'];
+      });
+      expect(p.board.filter(u => u.kw.includes('taunt')).map(u => u.card)).not.toEqual([]);
+      for (const n of ['Ninjask', 'Vikavolt']) expect(p.board.find(u => u.card === n)!.kw, n).not.toContain('taunt');
+    });
+    it('sells no Bug to cycle another type once the lasting buff has grown', () => {
+      const field = [...FIELD, 'Kakuna', 'Pinsir'], buy = (_: Game, p: Player) => { p.gold = 3; p.shop = mart('Snorlax'); };
+      expect(names(turn(field, buy, 40)).sort()).toEqual([...field].sort());
     });
   });
 
