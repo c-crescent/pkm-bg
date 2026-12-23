@@ -1046,7 +1046,7 @@ For scale, with the scripts in `balance.ts`: `aftermath` 408, `slitherwing` 142,
 
 Tried and dropped: keeping Taunt off Rabsca (3.90 to 5.10 without the rule, 4.23 to 4.77 with it, on 61001–61015 and 67001–67020), and starting only on Rabsca with a second piece (same place, fewer finished).
 
-### New build: `cardplay` (2026-12-23, on a branch, waiting for the user)
+### New build: `cardplay` (2026-12-23; added by the user's choice, though rare)
 
 Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr (Critter Wrangler). Oranguru (Balinda Stonehearth) uses each card twice, Golduck (Tranquil Meditative) raises every Mart item, and Wailord (Zesty Shaker) gives a TM back each turn.
 

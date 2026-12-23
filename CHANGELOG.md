@@ -29,6 +29,7 @@
 - The bots play the Electric hand build better: they collect Luxio to make Luxray, keep looking until they have a Pokémon that grows the hand, don't start the build on a single Luxio or Pincurchin, and only buy one with an Electric Pokémon in the hand for it to summon.
 - The bots have a new Dragon build: Dracozolt, whose Exp. Shares grow with every bonus to Mart items, beside a Dragonair or Tyrunt that keeps the gains.
 - The bots have a new Bug build: Rabsca, whose Rellor grow with every Mart item used this game, with Ditto, Ninjask or Accelgor to bring more of them.
+- The bots have a new Water build: two Feraligatr, which grow the field with every card used on a Pokémon, with Oranguru to use each card twice and Golduck to make Mart items stronger.
 - The bots want Ninjask in every build that runs on Aftermaths, and put the build's own Aftermath left-most for it.
 - The bots go to Badge 2 on turn 2, before anything else. Cynthia still buys her Amulet Coin first.
 
