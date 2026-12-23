@@ -1,6 +1,6 @@
 /** Steel (docs/types-bg.md, Steel): Magnet Pull, Stalwart lost in combat, Durant's count, and Porygon. */
 import { describe, expect, it } from 'vitest';
-import { aiTurn, planOf } from '../../src/core/ai';
+import { aiTurn, planOf, unitScore } from '../../src/core/ai';
 import { Combat, type CombatSide, type Owner } from '../../src/core/combat';
 import { CARDS, card } from '../../src/core/data';
 import { Rng } from '../../src/core/rng';
@@ -305,6 +305,23 @@ describe('Steel: the bots', () => {
   it('put Beldum on a Pokémon without Stalwart', () => {
     const { p } = turn(['Metagross', 'Registeel', 'Metang', 'Varoom'], ['Beldum']);
     expect(p.board.find(u => u.magnets)?.card).toBe('Registeel');
+  });
+  it('value the text of merged cards: the same body is worth more with it, and more again beside Registeel', () => {
+    const { g, p } = game();
+    g.turn = 10;
+    const plain = put(g, p, 'Klang'), host = put(g, p, 'Klang');
+    for (const n of ['Klefki', 'Magneton', 'Magnezone']) {
+      host.magnets = [{ card: n, shiny: false }];
+      expect(unitScore(p, host, g), n).toBeGreaterThan(unitScore(p, plain, g));
+    }
+    const before = unitScore(p, host, g) - unitScore(p, plain, g);
+    put(g, p, 'Registeel');
+    expect(unitScore(p, host, g) - unitScore(p, plain, g)).toBeGreaterThan(before + 9);
+  });
+  it('merge without selling the Pokémon in slot 7', () => {
+    const { p } = turn(['Tinkaton', 'Metang', 'Klang', 'Klang', 'Beldum', 'Varoom', 'Tinkatink'], ['Klefki', 'Magneton']);
+    expect(p.board).toHaveLength(7);
+    expect(p.board.flatMap(u => u.magnets ?? [])).toHaveLength(2);
   });
   it('use items on Metagross', () => {
     const { p } = turn(['Metagross', 'Metang', 'Varoom', 'Regigigas'], [], 'Potion');
