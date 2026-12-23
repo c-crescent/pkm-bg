@@ -147,8 +147,11 @@ Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psych
 
 ## 0.11: Ground (the last type)
 
+> **On hold: no code before 0.10 is tuned** (user, 2026-12-23). Planning goes on in [ground-plan.md](ground-plan.md).
+
 Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
+- [ ] **Mechanics:** nine proposals, for the user to pick from ([ground-plan.md](ground-plan.md)).
 - [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
 
 ## 0.12: Release candidate
