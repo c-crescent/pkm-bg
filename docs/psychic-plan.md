@@ -58,12 +58,12 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 3 | Abyssal Envoy | 2/2 | Elgyem | An alien visitor. |
 | 3 | Drifting Sacrifice | 2/1 | Veluza | It sheds its own flesh and keeps going, which fits Sturdy and a gift to the Deity. |
 | 3 | Erupting Eyestalk | 1/6 | Gothorita | Draws others in and controls them; it grows with each one that arrives. |
-| 3 | Faceless Necromancer | 5/1 | Natu | It stares at past and future alike, so it can call back what is gone. |
+| 3 | Faceless Necromancer | 5/1 | Girafarig | **Line settled (user).** Its tail never sleeps, so it keeps watch and brings a friend back. |
 | 4 | Cutthroat K'Thir | 4/4 | Kadabra | Its power rises with every card thrown away. |
-| 4 | Faceless Operative | 4/2 | Girafarig | Two heads, two cards, and only one gets its way. |
-| 4 | Mindbending Recruiter | 6/2 | Malamar | The hypnotist: it bends others to its side. |
+| 4 | Faceless Operative | 4/2 | Sigilyph | Covered in glyphs like Unown: it offers two and keeps one. |
+| 4 | Mindbending Recruiter | 6/2 | Farigiraf | **Line settled (user).** Two heads, one mind: one lets a card go, the other takes a new one. |
 | 4 | Sickly Ooze | 4/6 | Beheeyem | An alien that brings back specimens: a Solosis each time it attacks. |
-| 4 | Underrot Infestor | 6/4 | Sigilyph | Covered in glyphs like Unown; two of them break loose when it faints. |
+| 4 | Underrot Infestor | 6/4 | Malamar | Inkay leaves one Unown behind, and Malamar leaves two. |
 | 5 | Harbinger Aph'lass | 3/6 | Cosmog | A small nebula that gathers stardust, and the Deity grows with it. |
 | 5 | Mindbender Ghur'sha | 3/9 | Gardevoir | Protects everyone else. It had this same effect before the rebase. |
 | 5 | Ominous Ooze | 5/3 | Duosion | A cell that divides into Solosis. |
@@ -80,7 +80,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 **The Deities are Solgaleo, Lunala and Necrozma, with Cosmog and Cosmoem added (user, 2026-12-23).** Which one is which Deity is my proposal. I read "add" as two of the 21 cards, so that Solgaleo and Lunala have their earlier stages, and put them at Badges 5 and 6 because there are no Mart Legendaries below Badge 5.
 
-**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita (2, 3); Cosmog → Cosmoem (5, 6); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4). Unown, Veluza, Natu, Sigilyph, Girafarig and Mewtwo don't evolve here.
+**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita (2, 3); Cosmog → Cosmoem (5, 6); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4); Girafarig → Farigiraf (3, 4). Unown, Veluza, Sigilyph and Mewtwo don't evolve here.
 
 **Checked against the rules:**
 - No stage has less Atk or HP than the one before, and no earlier stage is missing.
@@ -93,6 +93,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 **Good to know:**
 - **Three Kadabra make an Alakazam,** a second way to the card every build leans on.
 - **Three Cosmoem make a Shiny Cosmoem,** never a Solgaleo or Lunala: those are only Deities (proposal). Three Cosmog make a Cosmoem.
+- **Farigiraf is Mindbending Recruiter (6/2), not Faceless Operative (4/2).** Girafarig is 5/1, so it would lose Attack, and Faceless Operative is a card you sell.
 - **Gothitelle is out,** because Cosmog took its card. Three Gothorita make a Shiny.
 - **Solosis can't be tripled,** as in Battlegrounds, so it never becomes a Duosion.
 - **Three Unown make a Shiny Unown,** since Unown doesn't evolve (types-bg.md, rule 13). No cheap route from tokens to a Badge 4 card.
