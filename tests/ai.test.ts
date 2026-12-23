@@ -626,6 +626,25 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Feraligatr', () => {
+    const SEA: PType[] = ['Water', 'Fire', 'Grass', 'Electric', 'Fighting'];
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', SEA); return buildStates(names.map(n => g.newUnit(n.replace('*', ''), { shiny: n.startsWith('*') }))).find(s => s.build.id === 'cardplay'); };
+    it('starts on two Feraligatr, or a Shiny one, and not on one', () => {
+      expect(at('Feraligatr', 'Wailord', 'Froakie')).toBeUndefined();
+      expect(at('Feraligatr', 'Feraligatr')?.done).toBe(true);
+      expect(at('*Feraligatr')?.done).toBe(true);
+    });
+    it('uses its first TM on Wailord, and the copy on the smallest Pokémon', () => {
+      const { g, p } = newGame(1, 'Gloria', SEA);
+      g.turn = 9; p.badge = 4; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      const units = ['Feraligatr', 'Feraligatr', 'Wailord', 'Machamp', 'Kangaskhan'].map(n => { const u = put(g, p, n); u.atk = u.hp = 30; return u; });
+      units[4].atk = units[4].hp = 10;
+      p.hand = [{ kind: 'move', from: 'Totodile', m: 1, lvl: 0, id: 990 }];
+      aiTurn(g, p);
+      expect(units.map(u => u.hp)).toEqual([30, 30, 34, 30, 14]); // +2/+2 from each Feraligatr.
+    });
+  });
+
   describe('Rabsca', () => {
     const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', BUG); return buildStates(names.map(n => g.newUnit(n))); };
     const turn = (field: string[], set: (g: Game, p: Player) => void) => {

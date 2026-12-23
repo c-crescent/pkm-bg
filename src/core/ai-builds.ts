@@ -43,6 +43,8 @@ export interface Build {
   needs?: { type?: PType; /** Or Pokémon with Charge, of any type (Annihilape). */ charge?: boolean; n: number };
   /** Core cards that can fill two slots of a `distinct` build: a second copy counts as another card (Annihilape). */
   copies?: string[];
+  /** A Shiny one of its `copies` fills two slots: it does what two do (Feraligatr). */
+  shinyTwice?: boolean;
   /** Core cards of which a second copy on the field adds nothing: it is judged by its stats (Lucario). */
   single?: string[];
   /** With its engine on the field, the AI rerolls for fuel before it buys ordinary items. */
@@ -151,6 +153,12 @@ export const BUILDS: Build[] = [
     // It buffs the other Water Pokémon when it faints: Ditto or a second one doubles that, and it needs Water Pokémon to buff (user, 2026-12-22).
     core: [['Wishiwashi'], ['Ditto']], commit: 1, many: ['Wishiwashi'], best: ['Wishiwashi', 'Froakie', 'Alomomola'], needs: { type: 'Water', n: 3 },
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
+  // Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr. Oranguru uses each card twice; Golduck's bonus is on every Mart item used.
+  { id: 'cardplay', type: 'Water', style: 'items', engine: ['Feraligatr'], fuel: { cards: [...WING_FUEL, "Farfetch'd"] },
+    core: [['Feraligatr'], ['Feraligatr', 'Oranguru', 'Golduck'], ['Oranguru'], ['Golduck']], distinct: true, copies: ['Feraligatr'], shinyTwice: true, lead: true, commit: 2, many: ['Feraligatr'], best: ['Feraligatr', 'Oranguru'],
+    // With one, it isn't considered at all: bots that waited for the second passed up better builds.
+    gate: owned => owned.reduce((n, u) => n + (u.card !== 'Feraligatr' ? 0 : u.shiny ? 2 : 1), 0) >= 2,
+    helpers: ['Terapagos', 'Wailord', 'Delibird', 'Croconaw', 'Alomomola', 'Snorlax', 'Dire Hit', 'Assault Vest', 'Enigma Berry', 'Potion', 'X Attack', 'Poké Doll', 'Super Potion'] },
   // ── Grass ──
   { id: 'bucks', type: 'Grass', style: 'cycle', engine: SHIELDS, fuel: { cards: [...BALLERS, 'Petilil'] },
     core: [SHIELDS], many: SHIELDS, digs: true, tempo: true,
@@ -305,7 +313,8 @@ export function openSlots(b: Build, owned: Unit[]): string[][] {
   const has = (n: string) => owned.some(u => u.card === n);
   if (!b.distinct) return b.core.filter(s => !s.some(has));
   const used = new Map<string, number>();
-  const free = (n: string) => has(n) && (!used.get(n) || (!!b.copies?.includes(n) && owned.filter(u => u.card === n).length > used.get(n)!));
+  const count = (n: string) => owned.reduce((k, u) => k + (u.card !== n ? 0 : b.shinyTwice && u.shiny ? 2 : 1), 0);
+  const free = (n: string) => has(n) && (!used.get(n) || (!!b.copies?.includes(n) && count(n) > used.get(n)!));
   return b.core.filter(s => { const n = s.find(free); if (n) used.set(n, (used.get(n) ?? 0) + 1); return !n; }).map(s => s.filter(n => !has(n) || b.copies?.includes(n)));
 }
 /** How many of its core slots are filled. */

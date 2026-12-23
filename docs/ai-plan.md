@@ -506,6 +506,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `martbuff` | Oricorio | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `rabsca` | Rabsca | item givers |
+| items | `cardplay` | Feraligatr | what gives items, TMs or Gems to use on a Pokémon, Farfetch'd |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey, Water Pokémon with a TM |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
@@ -1045,6 +1046,37 @@ For scale, with the scripts in `balance.ts`: `aftermath` 408, `slitherwing` 142,
 **How often it comes together:** in 60 all-new games with Bug in, 72 of 480 bots finished it (15%), on turn 10.7, place 3.62. `aftermath` 18 (place 2.17), `slitherwing` 18 (2.33), `swarm` 12 (4.83).
 
 Tried and dropped: keeping Taunt off Rabsca (3.90 to 5.10 without the rule, 4.23 to 4.77 with it, on 61001–61015 and 67001–67020), and starting only on Rabsca with a second piece (same place, fewer finished).
+
+### New build: `cardplay` (2026-12-23; added by the user's choice, though rare)
+
+Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr (Critter Wrangler). Oranguru (Balinda Stonehearth) uses each card twice, Golduck (Tranquil Meditative) raises every Mart item, and Wailord (Zesty Shaker) gives a TM back each turn.
+
+- **Core:** two Feraligatr (or a Shiny one, `shinyTwice`), then Oranguru and Golduck. With one Feraligatr it isn't considered at all.
+- **How it plays:** the first TM goes on Wailord, the copy and everything else on the smallest Pokémon that stays. With 6 Pokémon out it rerolls past what gives no card to use.
+
+**Ceiling.** Six scripted turns from turn 11 at Badge 6: the size N at which the grown field draws with seven textless N/N Pokémon.
+
+| Field | N |
+|---|---|
+| First guess: 2 Feraligatr, Wailord, Oranguru, Alomomola, Cloyster | 39 |
+| 2 Feraligatr, Oranguru, Terapagos, Wailord, Froakie | 109 |
+| … the same without Feraligatr | 24 |
+| 2 Feraligatr, Oranguru, Golduck, Terapagos, Froakie | 176 |
+| … the same without Feraligatr | 85 |
+| 2 Feraligatr, 2 Golduck, Oranguru, Terapagos, with Muddy Water and Exp. Share every turn | 335 |
+
+**When to start.** From the same turn-8 field, new bots against those of 6d47d92: with one Feraligatr, playing for the build lost places (+0.36, 60 games, seeds 65001–65030); with two it gained 1.27 (place 3.86 to 5.14, 48 games, seeds 78001–78024).
+
+**Against other builds.** The same bots on both sides, both fields raised to the same total stats, Water and the other type in. Places are this build's minus the other's, so below 0 it is stronger (standard error 0.1 to 0.4).
+
+| Start | Stronger than | About even | Weaker than |
+|---|---|---|---|
+| Turn 8, two Feraligatr, no Oranguru or Golduck (28 games each, seeds 67001–67014) | `bucks` −1.14 | `martbuff` −0.07, `lucario` +0.18, `selfburn` +0.32 | `okidogi` +0.68, `wishiwashi` +1.13, `shopbuff` +1.21, `feathers` +1.64, `blast` +1.68, `swarm` +1.89, `eternal` +2.89, `debuts` +2.95, `salamence` +3.38, `attack` +3.64 |
+| Turn 11, every piece (18 games each, seeds 68001–68009) | `handbuff` −1.11, `shopbuff` −1.06, `bucks` −0.67, `selfburn` −0.50 | `wishiwashi` −0.28, `swarm` +0.14, `suicune` +0.19, `lucario` +0.22, `okidogi` +0.47 | `surge` +0.64, `martbuff` +0.86, `blast` +0.94, `tide` +1.08, `feathers` +1.58 |
+
+On new seeds (72001–72012, 24 games each): `handbuff` −1.42, `shopbuff` −0.98, `bucks` −0.83, `wishiwashi` −0.65, `selfburn` −0.35. Not played from turn 11: `attack`, `eternal`, `debuts`, `salamence`, `overflow`, `apm`, `dragonite`, `garchomp`, `aftermath`, `slitherwing`, `gems-annihilape`, `dracozolt`, `rabsca`.
+
+**Whole games,** Water always in, against `main` with `dracozolt` and `rabsca` (seeds 73001–73050, 77001–77050, 77501–77550): place 4.50 each over 300 games. Only 8 of 1200 bots finished it. A version that already leaned to it on one Feraligatr was finished by 14 of 400, and lost places (4.66 to 4.34, 100 games).
 
 ## Open
 
