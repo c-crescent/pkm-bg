@@ -83,6 +83,10 @@ export const RULES = {
   hackTimes: 2,
   /** Mallow: Mart Pokémon in the pot for each Discover (BG Stir the Pot: 3). */
   potSize: 3,
+  /** Whitney: Pokémon bought for each copy (BG Glaive Ricochet: 3). */
+  bargainBuys: 3,
+  /** Acerola: the turn Premonition opens. Nobody has fought on turn 1. */
+  premonitionTurn: 2,
   /** Drasna: the turn At That Age opens (user, 2026-12-21). */
   atThatAgeTurn: 3,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */

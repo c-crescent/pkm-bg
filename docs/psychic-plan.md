@@ -135,7 +135,7 @@ They help early and in Tentacles, and don't push the strongest fields higher. Oo
 
 ## Trainers
 
-> **The two Psychic trainers are settled (user, 2026-12-23). The user picks the 3 neutral ones.** Each copies a Battlegrounds hero power and has that hero's armor. Both are in the game.
+> **The two Psychic trainers are settled (user, 2026-12-23). So are the 3 neutral ones: Hilda, Whitney and Acerola.** Each copies a Battlegrounds hero power and has that hero's armor. All five are in the game.
 
 | Trainer | Kind | Skill | Text | Armor | Copied from |
 |---|---|---|---|---|---|
@@ -292,7 +292,7 @@ They have a first draft of each build. They discard Solosis and the items above 
 
 ## To settle
 
-1. **The 3 neutral trainers:** the user picks them.
+1. ~~The 3 neutral trainers:~~ Hilda, Whitney and Acerola (user, 2026-12-23), built ([GDD.md](GDD.md) §4.1).
 2. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
 3. **Rules 54–59** in prototype.md, the engine's readings.
 

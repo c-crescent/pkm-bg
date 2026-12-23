@@ -429,7 +429,7 @@ const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : 
 const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, lvl, n);
 
 /**
- * A trainer skill's text. Elesa's "(5 left!)", Canari's "(20 left!)", Geeta's "(60 left!)", Mallow's "(3 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
+ * A trainer skill's text. Elesa's "(5 left!)", Canari's "(20 left!)", Geeta's "(60 left!)", Mallow's and Whitney's "(3 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
  * Pokédex, choosing a trainer) the count has no meaning, so it is left off. Geeta's also names the Pokémon you chose, until it arrives.
  */
 function skillText(name: string, p?: Player) {
@@ -445,7 +445,8 @@ function skillText(name: string, p?: Player) {
     return t.replace(left, n ? ` (${n} left!)` : '') + (mine ? ` You chose ${mine.card}${n ? '' : ', which arrives once your bench has room'}.` : '');
   }
   if (name === 'Mallow') return t.replace(left, ` (${ui.game.potLeft(p)} left!)`) + (p.pot.length ? ` In the pot: ${p.pot.join(' and ')}.` : '');
-  const n = name === 'Rosa' ? ui.game.encourageLeft(p) : name === 'Canari' ? ui.game.followerLeft(p) : RULES.highwaySells - ui.game.highway(p);
+  if (name === 'Whitney' && ui.game.bargainDone(p)) return t.replace(left, ' (Done for this turn.)');
+  const n = name === 'Whitney' ? ui.game.bargainLeft(p) : name === 'Rosa' ? ui.game.encourageLeft(p) : name === 'Canari' ? ui.game.followerLeft(p) : RULES.highwaySells - ui.game.highway(p);
   return t.replace(left, ` (${n}${name === 'Rosa' ? ` turn${n === 1 ? '' : 's'}` : ''} left!)`);
 }
 
@@ -1438,6 +1439,7 @@ function skillLock(p: Player): string | null {
     case 'Bea': return p.badge >= RULES.crossroadsBadge ? null : `Badge ${RULES.crossroadsBadge}`;
     case 'Agatha': return p.badge >= RULES.unnaturalBadge ? null : `Badge ${RULES.unnaturalBadge}`;
     case 'Kahili': return game.turn >= RULES.onTargetTurn ? null : `Turn ${RULES.onTargetTurn}`;
+    case 'Acerola': return game.turn >= RULES.premonitionTurn ? null : `Turn ${RULES.premonitionTurn}`;
     case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
     case 'Iono': return game.turn >= RULES.streamerTurn ? null : `Turn ${RULES.streamerTurn}`;
     case 'Iris': return p.badge >= RULES.fightingSpiritBadge ? null : `Badge ${RULES.fightingSpiritBadge}`;
@@ -3012,6 +3014,8 @@ function finishPick() {
   comboOrigin = null;
   for (const c of me().hand) if (!before.has(c) && !isEvolving(c)) ui.arrived.set(c, { at: Date.now(), gained: false, fresh: false });
   act(result);
+  // Acerola: whether the guess was right, or which of the two it was.
+  if (pd?.kind === 'option' && pd.cards) announce(me().log[me().log.length - 1].includes('Premonition: right') ? 'Right!' : `It was ${pd.options[1 - i]}`);
 }
 /** Keeps a CSS animation going across re-renders. */
 const since = (at: number) => `animation-delay:${at - Date.now()}ms;--d:${at - Date.now()}ms`;
@@ -3073,7 +3077,7 @@ function pendingModal(p: Player) {
   const pd = p.pending[0];
   if (!pd || pd.kind === 'incinerate' || peeking()) return null; // A Pokémon to Incinerate is picked from the shop itself.
   return pickModal(pd, pd.kind === 'option' || pd.kind === 'form' ? pd.title : 'Choose one', pd.options.map((n, i) => {
-    const d: Detail = pd.kind === 'option' ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
+    const d: Detail = pd.kind === 'option' && !pd.cards ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined, shiny: pd.kind === 'form' && pd.shinies[i] };
     // A Pokémon that would complete a triple glows, as it does in the Mart.
     return option(d, i, `pick-${i}-${n}`, pd.kind === 'discover' && pd.what === 'pokemon' && g().wouldEvolve(p, n) ? 'evo-ready' : '');
@@ -3163,6 +3167,7 @@ function recruitScreen() {
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
     : p.skill === 'Elesa' ? `${game.highway(p)}/${RULES.highwaySells}`
+    : p.skill === 'Whitney' ? (game.bargainDone(p) ? 'Done' : `${p.bargain.length}/${RULES.bargainBuys}`)
     : p.skill === 'Mallow' ? `${p.pot.length}/${RULES.potSize}`
     : p.skill === 'Rosa' ? `${RULES.encourageTurns - game.encourageLeft(p)}/${RULES.encourageTurns}`
     : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);

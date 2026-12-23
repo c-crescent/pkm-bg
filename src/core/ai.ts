@@ -437,7 +437,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name);
   if (name === 'Klefki') s += magnetText(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
@@ -489,6 +489,23 @@ function passiveValue(g: Game, p: Player, name: string): number {
 function followerValue(g: Game, p: Player, badge: number): number {
   if (p.skill !== 'Canari') return 0;
   return badge >= g.followerLeft(p) ? 7 + 0.4 * badge : 0.4 * badge;
+}
+
+/** Whitney: the buy that lands her copy is worth about half another card, since the copy is a random one of the 3. */
+function bargainValue(g: Game, p: Player): number {
+  if (p.skill !== 'Whitney' || g.bargainDone(p)) return 0;
+  return g.bargainLeft(p) === 1 && p.hand.length < RULES.handSize - 1 ? 5 : 1;
+}
+
+/** Acerola guesses every turn: it is free. A bot knows the answer only if it fought that opponent last combat, as you would; otherwise it's a coin flip. */
+function premonition(g: Game, p: Player): boolean {
+  if (!g.skillInfo(p).usable) return false;
+  const foe = g.premonitionFoe(p)!, met = foe.id !== null && p.lastOpponents[p.lastOpponents.length - 1] === foe.id;
+  if (!g.useSkill(p.id).ok) return false;
+  const pd = p.pending[0];
+  const known = met && pd?.kind === 'option' ? pd.options.findIndex(n => foe.had.includes(n)) : -1;
+  g.choose(p.id, known >= 0 ? known : g.rng.int(2));
+  return true;
 }
 
 /** Slither Wing on the field: each item used on it gives +3/+3 to every Bug (doubled when it's Shiny), for the rest of the game. */
@@ -1877,6 +1894,7 @@ function skillsFirst(g: Game, p: Player) {
     if (!info.usable) return;
     let r;
     if (p.skill === 'Iono') { streamer(g, p); return; }
+    if (p.skill === 'Acerola') { premonition(g, p); return; }
     switch (p.skill) {
       case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
       case 'Ariana': if (!rouseWorth(g, p)) return; r = g.useSkill(p.id); break;
@@ -2282,7 +2300,7 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Perrin') { const u = retakeTarget(g, p); if (u && g.useSkill(p.id, u.uid).ok) { resolvePending(g, p); continue; } }
     if (p.skill === 'Mallow') { const s = potSlot(g, p); if (s && g.useSkill(p.id, undefined, undefined, s.id).ok) { resolvePending(g, p); continue; } }
     const invest = ['Maylene', 'Bea', 'Iris', 'Poppy', 'Olympia'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow', 'Acerola'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

@@ -344,6 +344,11 @@ Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.
 
 **To do:** tune each with games, keep a card to discard, and value the Emissary.
 
+**The neutral trainers of 0.10** (2026-12-23), first pass, not measured:
+- **Hilda** is passive, and the bots don't place Pokémon for her yet: a strong one on each end would gain the most.
+- **Whitney:** the buy that lands her copy counts for 5 more, any other buy toward it for 1.
+- **Acerola** guesses every turn, as it is free. A bot knows the answer only if it fought that opponent last combat. Otherwise it guesses at random: it doesn't look.
+
 ### Normal (2026-12-18)
 
 Normal has no build of its own: its cards are helpers for the other builds (Ditto, Terapagos, Oranguru, Type: Null, Castform, and each lobby-gated Badge 4 card for its type) and tempo.

@@ -139,7 +139,7 @@ Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psych
 - [x] **Cards** (2026-12-23): 21 Mart cards, Mew at Badge 7, and the Unown and Solosis tokens ([types-bg.md](types-bg.md), Psychic).
 - [x] **Items** (2026-12-23): Twisted Spoon and Sparkling Stone, next to Odd Keystone ([items.md](items.md)).
 - [x] **Type trainers** (2026-12-23): Sabrina and Olympia ([GDD.md](GDD.md) §4.1).
-- [ ] **3 neutral trainers:** the user picks them.
+- [x] **3 neutral trainers** (user, 2026-12-23): Hilda, Whitney and Acerola ([GDD.md](GDD.md) §4.1).
 - [ ] **Bot builds:** three first drafts (`solosis`, `emissary`, `unown`), not tuned with games yet ([ai-plan.md](ai-plan.md), Psychic).
 - [ ] **Runaway animations** for Abra, Girafarig and Farigiraf: the user decides ([animations-todo.md](animations-todo.md) §4).
 - [ ] **Review** by the user of the engine's readings: prototype.md rules 54 and 56–59, and types-bg.md, Psychic rules.

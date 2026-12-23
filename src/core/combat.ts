@@ -54,6 +54,8 @@ export interface CombatSide {
   viola?: boolean;
   /** Katy's Secret Ingredient: before every other Prankster, the Pokémon with the lowest Atk gets an Aftermath. */
   katy?: boolean;
+  /** Hilda's Triple Battle: before every other Prankster, the left-most and right-most Pokémon get +2/+1 and attack. */
+  hilda?: boolean;
   /** The player's game-long and this turn's counters, only read here. */
   counters?: Record<string, number>;
   turn?: Record<string, number>;
@@ -336,6 +338,19 @@ export class Combat {
       c.buff(c.others(), me.atk, hp);
     });
     this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
+  }
+
+  /** Hilda's Triple Battle: both are picked and buffed first, then attack, the left one first. A lone Pokémon is both, and attacks once. */
+  private tripleBattle(side: 0 | 1) {
+    const live = this.living(side);
+    if (!live.length) return;
+    this.turnSide = side;
+    const ends = [...new Set([live[0], live[live.length - 1]])];
+    for (const u of ends) {
+      this.buff(u, 2, 1);
+      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Triple Battle: ${this.name(u)} gets +2/+1`);
+    }
+    for (const u of ends) this.attackOnce(u);
   }
 
   // ───── the Deity (deity.ts) ─────
@@ -763,7 +778,10 @@ export class Combat {
     const [a, b] = [this.boards[0].length, this.boards[1].length];
     let first: 0 | 1 = a > b ? 0 : b > a ? 1 : (this.rng.int(2) as 0 | 1);
     // Trainer skills with a Prankster go before every other Prankster, the first attacker's first (prototype.md, rule 7).
-    for (const s of [first, (1 - first) as 0 | 1]) if (this.sides[s].katy) this.secretIngredient(s);
+    for (const s of [first, (1 - first) as 0 | 1]) {
+      if (this.sides[s].katy) this.secretIngredient(s);
+      if (this.sides[s].hilda) this.tripleBattle(s);
+    }
     // Prankster (Start of Combat): the first attacker's side resolves first: its items, then its Pokémon left to right.
     for (const s of [first, (1 - first) as 0 | 1]) {
       this.turnSide = s;

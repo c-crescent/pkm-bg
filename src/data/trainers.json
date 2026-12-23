@@ -458,5 +458,35 @@
   "text": "Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your badge or lower). (3 left!)",
   "armor": 8,
   "mvp": true
+ },
+ {
+  "name": "Hilda",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Triple Battle",
+  "text": "Prankster: your left-most and right-most Pokémon get +2/+1 and attack immediately.",
+  "armor": 18,
+  "mvp": true
+ },
+ {
+  "name": "Whitney",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Goldenrod Bargain",
+  "text": "Once per turn, after you buy 3 Pokémon, get a plain copy of one of them. (3 left!)",
+  "armor": 16,
+  "mvp": true
+ },
+ {
+  "name": "Acerola",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Premonition",
+  "text": "Opens on turn 2: look at 2 Pokémon. Guess which one your next opponent had last combat to get a Pearl.",
+  "armor": 12,
+  "mvp": true
  }
 ]
