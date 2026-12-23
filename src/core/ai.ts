@@ -2429,6 +2429,9 @@ function useOutlet(g: Game, p: Player): boolean {
   const next = outlets(g, p).map(u => ({ u, near: CARD_FX[u.card].activateDiscard === 'near' })).sort((a, b) => Number(a.near) - Number(b.near));
   for (const { u, near } of next) {
     const i = aiDiscard(g, p, near);
+    // Gothita's Sturdy goes to the left-most: a Duosion, whose Aftermath comes twice then. The field is put in order at the end of the turn.
+    const bud = u.card === 'Gothita' && i !== null ? p.board.findIndex(x => x.card === 'Duosion' && !sturdy(x)) : -1;
+    if (bud > 0) g.move(p.id, bud, 0);
     if (i !== null && g.activate(p.id, u.uid, undefined, i).ok) { resolvePending(g, p); return true; }
   }
   return false;
