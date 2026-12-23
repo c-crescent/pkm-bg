@@ -212,9 +212,9 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Cycles** what gives cards for it (`WING_CARDS`): Mankey, Hawlucha, Snorlax, Riolu, the Water Pokémon with a TM for a Pokémon, Morpeko, Pikachu, Tauros, Delibird, Yamper.
 - **Any build:** Slither Wing itself is worth more with 3 or more other Bugs on the field (`wingValue`).
 
-**Swarm** (`swarm`)
-- **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
-- **Helpers:** Heracross, the summoners, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
+**Swarm** (`swarm`; reworked 2026-12-23, "Build review: `swarm`")
+- **Core:** Golisopod and two more: one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca), then a second one, Ditto or Ninjask. **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. It starts on Golisopod or 2 Wimpod; a summoner counts for nothing before.
+- **Helpers:** the summoners, Ninjask, Ditto.
 
 **Every Bug board** values Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 
@@ -945,6 +945,58 @@ Tried and dropped: starting the build on 4 Bugs before Slither Wing is there. 13
 Together with `aftermath`, against 1624902: even in whole games, 81 to 81 wins with Bug always in (162 games, seeds 52001–52081; place 4.55 to 4.45) and 95 to 103 in ordinary lobbies (198 games, seeds 53001–53099; 4.50 each). From a turn-10 field with a Vikavolt, 25 to 23 (48 games, seeds 51001–51024; 4.38 to 4.62).
 
 **Reaching Slither Wing** is still the limit: bots with 4 Bugs get to Badge 6 on turns 11 to 13. Tried and dropped: going straight to Badge 6 with 4 Bugs and no build running. From a turn-9 Bug field without Slither Wing it won 38 to 10, then only 36 to 24 with a worse place on fresh seeds (4.64 to 4.36), and in whole games it lost 79 to 89. Also dropped: passing over Pokémon that give a single card (22 to 26).
+
+### Build review: `swarm` (2026-12-23)
+
+30 all-new games (seeds 30001–30030, Bug always in): 13 of 240 bots finished it, at place 2.38, and 19 ever had a Golisopod.
+
+**One summoner is too few.** Trial fights against bot fields of turn 10 (400 a row, 101 fields; the other places are plain bodies, at the foes' average stats unless noted, and Golisopod has seen 5 summons):
+
+| Field | Wins |
+|---|---|
+| Seven plain bodies | 25% |
+| A fresh 3/9 Golisopod and Vespiquen | 19% |
+| Golisopod, Beedrill, Vespiquen | 59% |
+| … with a fresh 4/6 Beedrill | 77% |
+| … with a fresh Vespiquen | 69% |
+| … with a fresh Ditto | 68% |
+| … with a fresh Ninjask, third | 67% |
+| … with a second, fresh Golisopod | 65% |
+| … with a fresh Heracross | 61% |
+
+By turn 14 the same fresh cards add little until Golisopod has seen about 20 summons. Order, on turn 12: Golisopod left-most wins 40% against 58–60% near the right end; Ninjask third 70%, first 63%. Sturdy on Beedrill or Golisopod adds about 10 points; Taunt on Golisopod costs 20 (35% against 56%).
+
+- **Core, 3 slots:** Golisopod; a summoner; a second one (a copy counts), Ditto or Ninjask. A second Beedrill goes in whatever its stats, and Wimpod and Kakuna are collected for their triples.
+- **Start:** Golisopod, or 2 Wimpod. One Wimpod with a summoner made bots hold small bodies for turns.
+- **Helpers:** Heracross, Nincada, Accelgor and Wimpod are out: in the trial fights Heracross, Nincada and Accelgor added 0 to 5 points, and as helpers they kept 1/3 bodies on the field.
+- **Worth** (`swarmValue`), unless another build runs: Golisopod by the Bugs the field summons, a summoner beside it by its own, Ditto and Ninjask by those they repeat.
+- **Order:** Golisopod right of its summoners, Heracross behind it, Ninjask third. Sturdy goes on the summoner with the most Bugs (`sturdyBug`, shared with `aftermath`), and Taunt on anything but Golisopod.
+- The turn 8 limit for Golisopod (user) stays. `early` marks it, as a `distinct` build lost it (`gems-okidogi`, the other one with a `lead`, has never had it).
+
+Against the bots of `main` (1624902, with the `aftermath` review), on seeds it wasn't chosen on:
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Same turn-9 field: Golisopod, Kakuna, Vespiquen, Snorlax, Pinsir, Volbeat (seeds 36001–36030) | 60 | 4.26 / 4.74 | 35 / 25 |
+| Whole games, Bug always in (seeds 37001–37099) | 198 | 4.46 / 4.54 | 102 / 96 |
+| Ordinary lobbies (seeds 38001–38099) | 198 | 4.49 / 4.51 | 103 / 95 |
+
+Whole games are within noise, as the build stays rare: about 1 bot in 13 gets a Golisopod with Bug in, on turn 11 on average. Bots that leaned to it placed 3.04 against 3.79 with Bug in, and 3.13 against 4.29 in ordinary lobbies. Judged by the new core, they finished it about as often: 30 bots against 29, and 16 against 10.
+
+Before `aftermath` was merged, the same changes were stronger from that field (41 to 19 wins, seeds 33001–33030) but slightly behind in whole games (95 to 103 with Bug in, seeds 34001–34099; 92 to 106 in ordinary lobbies, seeds 35001–35099).
+
+**With all four reviews of 2026-12-23 together** (`aftermath`, `slitherwing`, `apm`), swarm took over from a Vikavolt field: 17 to 31 wins (48 games). Now it `yields` to a finished `aftermath` or `slitherwing`, however much of its core is in place. Against `main` with the other three (5851d84), on new seeds:
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Golisopod field, turn 9 (seeds 50001–50024) | 48 | 4.11 / 4.89 | 39 / 9 |
+| Slither Wing field, turn 10 (seeds 50101–50124) | 48 | 4.50 / 4.50 | 25 / 23 |
+| Vikavolt field, turn 10 (seeds 50101–50124) | 48 | 4.53 / 4.47 | 21 / 27 |
+| Whole games, Bug always in (seeds 50201–50260) | 120 | 4.46 / 4.54 | 69 / 51 |
+
+The Vikavolt field is level: 25 to 23 on the seeds before (40101–40124).
+
+Three other versions (committing with one summoner, or starting on one Wimpod) measured the same within noise over 120 games each. The strictest one was kept because one summoner loses to plain bodies.
 
 ## Open
 

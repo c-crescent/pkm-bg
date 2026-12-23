@@ -35,6 +35,8 @@ export interface Build {
   commit?: number;
   /** The first slot leads: the others count for nothing until its card, or a stage of it, is there. */
   lead?: boolean;
+  /** That first card has to come early (`leadTurns`), in a `distinct` build too. */
+  early?: boolean;
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
   /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the first core card. */
@@ -59,6 +61,8 @@ export interface Build {
   gate?: (owned: Unit[]) => boolean;
   /** Strong early, not late: any other finished build takes over from it. */
   tempo?: boolean;
+  /** Builds that lead over it once they are finished, however much of its core is in place: their growth lasts, and its cards help them. */
+  yields?: string[];
 }
 
 /** Cheap items that set off Charizard, Ho-Oh and Lilligant, and items that pay for themselves. */
@@ -74,6 +78,8 @@ export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', '
 
 /** Pokémon whose Aftermath summons two or more, the best first: what Spectrier overflows with. */
 export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mienshao'];
+/** Bugs whose Aftermath summons Bugs, the best first: what Golisopod grows on. */
+export const SWARMERS = ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch'];
 /** They trigger Vikavolt's Aftermath again. */
 const REPEATERS = ['Ninjask', 'Accelgor', 'Ditto'];
 /** Pokémon that hand you Mart items when played or sold. */
@@ -240,9 +246,12 @@ export const BUILDS: Build[] = [
     gate: owned => owned.some(u => u.card === 'Slither Wing') && owned.filter(u => u.card !== 'Slither Wing' && isType(u.card, 'Bug')).length >= 2,
     helpers: ['Beedrill', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Kakuna', 'Vikavolt', 'Oranguru', 'Ninjask', 'Wimpod', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', 'Silver Powder', 'Poké Radar', 'Dire Hit', ...CHEAP_ITEMS] },
   // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
+  // One summoner alone is no better than seven plain bodies: a second one, Ditto or Ninjask stays worth finding, and Beedrill's four Bugs most (docs/ai-plan.md).
   { id: 'swarm', type: 'Bug', style: 'reroll',
-    core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], lead: true,
-    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
+    core: [['Golisopod'], SWARMERS, [...SWARMERS, 'Ditto', 'Ninjask']], distinct: true, copies: SWARMERS, lead: true, early: true, yields: ['aftermath', 'slitherwing'],
+    many: ['Beedrill'], best: ['Beedrill'], triple: ['Golisopod', 'Beedrill'],
+    start: owned => owned.some(u => u.card === 'Golisopod') || owned.filter(u => u.card === 'Wimpod').length >= 2,
+    helpers: ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Ninjask', 'Ditto'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -324,7 +333,7 @@ function forecast(b: Build, owned: Unit[], odds: Odds): { chance: number; outloo
   let sum = 0, last = 0;
   for (let t = 0; t < odds.turns; t++) {
     last = open.reduce((all, slot) => {
-      const by = b.lead && slot === b.core[0] ? Math.min(t, odds.leadTurns - 1) : t;
+      const by = b.lead && (slot === b.core[0] || (b.early && slot.includes(b.core[0][0]))) ? Math.min(t, odds.leadTurns - 1) : t;
       if (by < 0) return 0; // Too late for it.
       return all * (1 - slot.reduce((none, n) => {
         const pre = card(n).from;
@@ -370,6 +379,10 @@ export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = ()
   // Of two finished builds, the one with more of its core in place leads: a lone Suicune doesn't take over a field built for another.
   const all = BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
     .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? Number(!!a.build.tempo) - Number(!!b.build.tempo) || inPlace(b.build, owned) - inPlace(a.build, owned) : 0) || b.outlook - a.outlook || b.progress - a.progress);
+  if (all[0]?.done && all[0].build.yields) {
+    const i = all.findIndex(s => s.done && all[0].build.yields!.includes(s.build.id));
+    if (i > 0) all.unshift(...all.splice(i, 1));
+  }
   // One barely started never goes before one well under way that can still be finished (user, 2026-12-22).
   if (all.length && !all[0].done && all[0].progress < LEAN) {
     const i = all.findIndex(s => s.progress >= UNDER_WAY && s.chance >= FORCE_CHANCE);

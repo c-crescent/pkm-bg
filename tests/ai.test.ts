@@ -799,10 +799,42 @@ describe('AI builds (docs/ai-plan.md)', () => {
     put(g, p, 'Vespiquen');
     expect(at().progress).toBe(0);
     put(g, p, 'Wimpod');
-    expect(at().progress).toBeGreaterThan(0.5);
-    expect(at().done).toBe(false);
+    expect(at().progress).toBeGreaterThan(0);
+    expect(at().progress).toBeLessThan(0.5); // One Wimpod starts nothing.
+    put(g, p, 'Wimpod');
+    expect(at().progress).toBeGreaterThanOrEqual(0.5);
     put(g, p, 'Golisopod');
-    expect(at().done).toBe(true);
+    expect(at().done).toBe(false); // One summoner is too few.
+    put(g, p, 'Vespiquen');
+    expect(at().done).toBe(true); // A second copy counts.
+  });
+
+  it('lets Vikavolt lead over a finished swarm', () => {
+    const { g, p } = newGame(1, 'Cynthia', BUG);
+    for (const n of ['Golisopod', 'Beedrill', 'Vespiquen']) put(g, p, n);
+    expect(planOf(g, p)!.build.id).toBe('swarm');
+    put(g, p, 'Vikavolt');
+    expect(planOf(g, p)!.build.id).toBe('aftermath');
+  });
+
+  it('values what a swarm summons beside Golisopod', () => {
+    const { g, p } = newGame(1, 'Cynthia', BUG);
+    const kakuna = cardScore(g, p, 'Kakuna'), ditto = cardScore(g, p, 'Ditto');
+    put(g, p, 'Golisopod'); put(g, p, 'Beedrill');
+    expect(cardScore(g, p, 'Kakuna')).toBeGreaterThan(kakuna);
+    expect(cardScore(g, p, 'Ditto')).toBeGreaterThan(ditto + 8);
+  });
+
+  it('keeps Golisopod right of its summoners, Heracross behind it, and has Ninjask attack third', () => {
+    const { g, p } = newGame(1, 'Cynthia', BUG);
+    p.gold = 0; p.hand = [];
+    for (const n of ['Golisopod', 'Heracross', 'Ninjask', 'Kakuna', 'Snorlax', 'Beedrill']) put(g, p, n);
+    aiTurn(g, p);
+    const at = (n: string) => p.board.findIndex(u => u.card === n);
+    expect(at('Ninjask')).toBe(2);
+    expect(at('Golisopod')).toBeGreaterThan(at('Beedrill'));
+    expect(at('Golisopod')).toBeGreaterThan(at('Kakuna'));
+    expect(at('Heracross')).toBeGreaterThan(at('Golisopod'));
   });
 
   describe('Venusaur', () => {

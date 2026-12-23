@@ -80,7 +80,7 @@ const SWITCH_OUTLOOK = 1.25, SWITCH_PROGRESS = 0.2;
 /** Puts last turn's build first again, unless another is done or clearly better. Of finished ones, unless another has more of its core in place. */
 function stay(p: Player, all: BuildState[], owned: Unit[]) {
   const i = all.findIndex(s => s.build === BUILDS[(p.counters.aiPlan ?? 0) - 1]), was = all[i], top = all[0];
-  if (i > 0 && was.done && !was.build.tempo && inPlace(was.build, owned) === inPlace(top.build, owned)) { all.unshift(...all.splice(i, 1)); return; }
+  if (i > 0 && was.done && !was.build.tempo && !was.build.yields?.includes(top.build.id) && inPlace(was.build, owned) === inPlace(top.build, owned)) { all.unshift(...all.splice(i, 1)); return; }
   if (i <= 0 || top.done || was.progress < 0.5 || was.chance < FORCE_CHANCE) return;
   if (top.outlook > SWITCH_OUTLOOK * was.outlook || top.progress >= was.progress + SWITCH_PROGRESS) return;
   all.unshift(...all.splice(i, 1));
@@ -434,7 +434,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -557,7 +557,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1232,6 +1232,21 @@ function keywordValue(g: Game, p: Player, name: string, u?: Unit): number {
   const gets = (name === 'Elekid' || name === 'Electabuzz') && !(u && p.board.includes(u)) && there.size < 5 ? 1 : 0;
   return keywordWorth(g, p) * Math.max(own, gets);
 }
+const hasGolisopod = (p: Player): boolean => p.board.some(u => u.card === 'Golisopod');
+/** The most the swarm adds to a card's worth. */
+const SWARM_MOST = 20;
+/** What a swarm adds to a card: Golisopod counts the Bugs the field summons; beside it, a summoner counts its own, more as the gift grows, and Ditto and Ninjask the ones they repeat. */
+function swarmValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!BUG_BODIES[name] && !['Golisopod', 'Ditto', 'Ninjask'].includes(name)) return 0;
+  const top = planOf(g, p);
+  if (top?.done && top.build.id !== 'swarm') return 0; // Another build runs: it has better uses for the slots.
+  const bugs = p.board.reduce((n, x) => n + (x === u ? 0 : BUG_BODIES[x.card] ?? 0), 0);
+  if (name === 'Golisopod') return Math.min(SWARM_MOST, 3 * bugs);
+  if (!hasGolisopod(p)) return 0;
+  const grown = Math.max(...p.board.filter(x => x.card === 'Golisopod').map(x => x.prog.lurk ?? 0));
+  if (BUG_BODIES[name]) return Math.min(SWARM_MOST, BUG_BODIES[name] * (3 + grown / 10));
+  return name === 'Ditto' || name === 'Ninjask' ? Math.min(SWARM_MOST, 2 * bugs) : 0;
+}
 /** Hoopa and Aegislash summon an Alolan Rattata, which has all that its line has grown this game. */
 function rattataValue(p: Player, name: string): number {
   const grown = p.cardBuff['Alolan Rattata'];
@@ -1244,21 +1259,23 @@ function sturdyRattata(g: Game, p: Player, ok: (u: Unit) => boolean = () => true
 }
 /** Whether Vikavolt's build leads. */
 const onAftermath = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'aftermath' && (top.done || top.progress >= 0.5); };
+/** Whether Golisopod is on the field with no other build running. */
+const onSwarm = (g: Game, p: Player): boolean => { const top = planOf(g, p); return hasGolisopod(p) && (!top?.done || top.build.id === 'swarm'); };
 /** From this lasting Bug Atk on, a Bug's body is worth more than cycling another type through its slot. */
 const GROWN = 12;
 /** Whether every slot is worth a Bug in Vikavolt's build: only Bugs are cycled then, as they bring the buff along. */
 const grownBugs = (g: Game, p: Player): boolean => (p.typeBuff.Bug?.[0] ?? 0) >= GROWN && onAftermath(g, p);
-/** What Sturdy gives this Bug in Vikavolt's build: a second Aftermath, for the whole field from Vikavolt itself, else the bodies it summons again. */
+/** What Sturdy gives this Bug in Vikavolt's build or beside Golisopod: a second Aftermath, for the whole field from Vikavolt itself, else the bodies it summons again. */
 const sturdyWorth = (p: Player, u?: Unit): number =>
   !u ? 0 : u.card === 'Vikavolt' ? 40 : (1 + (BUG_BODIES[u.card] ?? 0)) * (4 + (p.typeBuff.Bug?.[0] ?? 0) / 3);
-/** While Vikavolt's build is on: the Bug without Sturdy that gains the most from it. */
+/** While Vikavolt's build is on, or Golisopod is out: the Bug without Sturdy that gains the most from it. */
 function sturdyBug(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined {
-  if (!onAftermath(g, p)) return undefined;
+  if (!onAftermath(g, p) && !onSwarm(g, p)) return undefined;
   return p.board.filter(u => isType(u.card, 'Bug') && u.card !== 'Shelmet' && !sturdy(u) && ok(u) && (u.card === 'Vikavolt' || BUG_BODIES[u.card]))
     .sort((a, b) => sturdyWorth(p, b) - sturdyWorth(p, a) || b.atk + b.hp - a.atk - a.hp)[0];
 }
-/** Whether Taunt would hurt this Pokémon in Vikavolt's build: knocked out first, Ninjask and Accelgor trigger nothing, nor do they find a Vikavolt that won't come back. */
-const noTaunt = (g: Game, p: Player, u: Unit): boolean => onAftermath(g, p)
+/** Whether Taunt would hurt this Pokémon: Golisopod has to outlast the summoners. In Vikavolt's build, knocked out first, Ninjask and Accelgor trigger nothing, nor do they find a Vikavolt that won't come back. */
+const noTaunt = (g: Game, p: Player, u: Unit): boolean => u.card === 'Golisopod' || onAftermath(g, p)
   && (u.card === 'Ninjask' || u.card === 'Accelgor' || (u.card === 'Vikavolt' && !sturdy(u) && p.board.some(x => x.card === 'Ninjask')));
 /** What the summons of this field that find no room are worth to it each fight, for a Spectrier. */
 function overflowValue(p: Player, name: string): number {
@@ -1364,7 +1381,7 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   if (first && gives === 'revive' && !sturdy(first)) return first;
   const rattata = gives === 'revive' ? sturdyRattata(g, p) ?? sturdyBug(g, p) : undefined;
   if (rattata) return rattata;
-  if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => u !== first || sturdy(u) || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
+  if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => (u !== first || sturdy(u)) && u.card !== 'Golisopod' || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
 }
 
@@ -1390,7 +1407,7 @@ function playHand(g: Game, p: Player): boolean {
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
     const gen = slitherWing(p);
-    // Garchomp has to attack first: no Taunt for it while anything else can take the item.
+    // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
     const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
     // The type of its target decides what these grow in the Mart.
@@ -1512,9 +1529,12 @@ function arrange(g: Game, p: Player) {
   const first = summoner(p), ninjask = first && p.board.find(u => u.card === 'Ninjask');
   // Vikavolt attacks first, or right behind Ninjask, which triggers it first: the sooner its buff comes, the more of the fight has it (trial fights in docs/ai-plan.md).
   const volts = onAftermath(g, p) && p.board.some(u => u.card === 'Vikavolt');
-  const rank = (u: Unit) => (volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
+  const rank = (u: Unit) => (volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u) !== 4 ? arrangeRank(u) : u.card === 'Heracross' ? 4.2 : u.card === 'Golisopod' ? 4.1 : 4);
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
+  // A swarm needs room for its Bugs, so Ninjask attacks third there, once the field has thinned.
+  const waits = !first && !early && !volts && hasGolisopod(p) ? want.findIndex(u => u.card === 'Ninjask' && arrangeRank(u) === 0) : -1;
+  if (waits >= 0 && waits < 2) want.splice(Math.min(2, want.length - 1), 0, ...want.splice(waits, 1));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
