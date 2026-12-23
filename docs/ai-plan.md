@@ -179,9 +179,9 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 - **Helpers:** Electabuzz, and any Pokémon with a keyword the field lacks: worth 5 for each time Raichu's Debut is triggered a turn, up to 15 (`keywordValue`). Poké Doll, Poké Toy and Assault Vest count the same while nothing has Taunt. Mareep, Yamper, Pikachu and the other Debuts are cycled, not kept. Raichu is played last.
 
 **APM cycling** (`apm`)
-- **Core:** Bellibolt (an item for every 3 Pokémon played) and Ampharos (+4/+4 to every Electric Pokémon for each card of Badge 3 or lower played).
+- **Core:** Bellibolt (an item for every 3 Pokémon played) and Ampharos (+4/+4 to every Electric Pokémon for each card of Badge 3 or lower played), with 4 other Electric Pokémon. Reviewed 2026-12-23 (Build review: `apm`).
 - **How it plays:** the existing cycle slot. With an Ampharos on the field a cheap card (Badge 3 or lower) is worth cycling for the growth it gives each Electric Pokémon. Pichu (a free Electric Pokémon) and Tadbulb (better Mart items) are cycle cards, and sell fodder once played on any Electric board.
-- **Helpers:** Tadbulb, Pichu, Boltund, Mareep, Flaaffy, Elekid, Yamper, Morpeko, Pikachu, Terapagos, the cheap items.
+- **Helpers:** Tadbulb, Pichu, Boltund, Mareep, Flaaffy, Elekid, Yamper, Morpeko, Pikachu, Tapu Koko, Pincurchin, Electabuzz, Terapagos, the cheap items.
 
 **Timing** (all three)
 - **Raikou** waits for the end of the turn, and the Mart items in the hand are used before it: each one adds +4/+4. Items are worth a little more with a Raikou waiting.
@@ -885,6 +885,36 @@ Even in whole games, as the build stays rare: 30 of 640 new bots finished it wit
 
 Tried and dropped (wins of 64 from the same field, against the version without it): rerolling for its Bugs before items (`digs`, 33 and 35), collecting Nincada for Ninjask (32), levelling to Badge 6 for Accelgor (`late`, 29), starting only on Vikavolt (29), no cycling of Shelmet and Volbeat (31), and a higher value for Bugs that summon (34).
 
+### Build review: `apm` (2026-12-23)
+
+30 all-new games (seeds 30101–30130, Electric always in): 1 of 240 bots finished it, at place 2; 4 ever had an Ampharos.
+
+Replays, with Ampharos out: the bot gave no value to what a cheap **item** does for it, cycled Pokémon above Badge 3, which Ampharos doesn't count, kept Pokémon that aren't Electric on the field, and held cheap Pokémon in the hand for Pincurchin.
+
+**Built** (all of it but the build's own list works in any build, with Ampharos and 3 other Electric Pokémon on the field: `onApm`):
+
+- **Core:** Bellibolt and Ampharos as before, now with 4 other Electric Pokémon (`needs`). A second Ampharos goes in whatever its stats, and Flaaffy is collected for the triple.
+- **Cheap items first** (`ampItem`): an item of Badge 3 or lower for ₽1 or ₽2 is one play, as a Pokémon is for ₽2 after its sale. Every such item counts what it gives the field, up to +20.
+- **Rerolls past** Pokémon above Badge 3 that aren't Electric, unless they score 24.
+- **Nothing is kept in the hand,** and Luxio and Pincurchin are bought without a target.
+- **Ampharos is bought first,** before the hand is used (`beaconFirst`), and valued by the Electric Pokémon on the field (`ampValue`).
+
+Against the bots of `main` (1624902):
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Same turn-10 field with an Ampharos (seeds 36001–36020) | 40 | 4.13 / 4.88 | 24 / 16 |
+| Whole games, Electric always in (seeds 36101–36180) | 160 | 4.47 / 4.53 | 81 / 79 |
+| Ordinary lobbies (seeds 36301–36380) | 160 | 4.50 / 4.50 | 78 / 82 |
+
+Before `aftermath` was merged, against 5dcecb6: 3.92 to 5.08 and 29 to 11 wins from that field (40 games, seeds 32401–32420), and 197 to 203 wins with Electric always in (400 games, seeds 34001–34100 and 35001–35100). It stays rare: in the 160 Electric games, 14 of 640 new bots had an Ampharos (place 2.07) and 2 finished the build.
+
+Tried and dropped:
+
+- **Ampharos as the lead of the core,** with no way in through Bellibolt: about as good from the same field (3.83 to 5.17), but fewer first places in whole games (233 to 287 over 520 games). Bots stopped picking up Tadbulb and Bellibolt early.
+- **Lure Ball and the like on a full field,** as two plays (16 to 24 wins, 40 games).
+- **No levelling while Ampharos runs,** on top of that (17 to 23, 40 games).
+
 ### Build review: `slitherwing` (2026-12-23)
 
 60 all-new games (seeds 31001–31060, Bug always in): 34 of 480 bots fielded Slither Wing, at place 2.12. They used 1.9 cards a turn on it, with 4.1 Bugs out. They bought Jungle Healing, Tea and Exp. Candy XL, which don't count for it, and used Gems and TMs on other Pokémon. The build counted as finished with a Shelmet or Dunsparce and no other Bugs.
@@ -954,6 +984,17 @@ Against the bots of `main` (1624902, with the `aftermath` review), on seeds it w
 Whole games are within noise, as the build stays rare: about 1 bot in 13 gets a Golisopod with Bug in, on turn 11 on average. Bots that leaned to it placed 3.04 against 3.79 with Bug in, and 3.13 against 4.29 in ordinary lobbies. Judged by the new core, they finished it about as often: 30 bots against 29, and 16 against 10.
 
 Before `aftermath` was merged, the same changes were stronger from that field (41 to 19 wins, seeds 33001–33030) but slightly behind in whole games (95 to 103 with Bug in, seeds 34001–34099; 92 to 106 in ordinary lobbies, seeds 35001–35099).
+
+**With all four reviews of 2026-12-23 together** (`aftermath`, `slitherwing`, `apm`), swarm took over from a Vikavolt field: 17 to 31 wins (48 games). Now it `yields` to a finished `aftermath` or `slitherwing`, however much of its core is in place. Against `main` with the other three (5851d84), on new seeds:
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Golisopod field, turn 9 (seeds 50001–50024) | 48 | 4.11 / 4.89 | 39 / 9 |
+| Slither Wing field, turn 10 (seeds 50101–50124) | 48 | 4.50 / 4.50 | 25 / 23 |
+| Vikavolt field, turn 10 (seeds 50101–50124) | 48 | 4.53 / 4.47 | 21 / 27 |
+| Whole games, Bug always in (seeds 50201–50260) | 120 | 4.46 / 4.54 | 69 / 51 |
+
+The Vikavolt field is level: 25 to 23 on the seeds before (40101–40124).
 
 Three other versions (committing with one summoner, or starting on one Wimpod) measured the same within noise over 120 games each. The strictest one was kept because one summoner loses to plain bodies.
 

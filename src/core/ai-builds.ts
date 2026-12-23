@@ -61,6 +61,8 @@ export interface Build {
   gate?: (owned: Unit[]) => boolean;
   /** Strong early, not late: any other finished build takes over from it. */
   tempo?: boolean;
+  /** Builds that lead over it once they are finished, however much of its core is in place: their growth lasts, and its cards help them. */
+  yields?: string[];
 }
 
 /** Cheap items that set off Charizard, Ho-Oh and Lilligant, and items that pay for themselves. */
@@ -211,10 +213,10 @@ export const BUILDS: Build[] = [
     core: [['Raichu'], ['Electivire', 'Audino']], lead: true, many: ['Raichu'], best: ['Raichu', 'Electivire', 'Terapagos', 'Castform'], single: ['Electivire'], only: { Castform: 'Electivire' },
     // Mareep, Yamper, Pikachu and the rest are cycled: once played they add nothing. Any Pokémon with a keyword the field lacks helps (`keywordValue` in ai.ts).
     helpers: ['Electivire', 'Audino', 'Terapagos', 'Castform', 'Electabuzz', 'Cell Battery', ...CHEAP_ITEMS] },
-  // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
+  // APM cycling: Ampharos grows every Electric Pokémon on each card of Badge 3 or lower, items included, so the field is Electric; Bellibolt pays one more such item for every 3 Pokémon played.
   { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Bellibolt', 'Ampharos'], fuel: { any: true },
-    core: [['Bellibolt'], ['Ampharos']],
-    helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
+    core: [['Bellibolt'], ['Ampharos']], many: ['Ampharos'], best: ['Ampharos'], triple: ['Ampharos'], needs: { type: 'Electric', n: 4 },
+    helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Tapu Koko', 'Pincurchin', 'Electabuzz', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
   // ── Dragon ── (docs/ai-plan.md, Dragon)
   // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
   { id: 'salamence', type: 'Dragon', style: 'cycle', engine: ['Salamence'], fuel: { debuts: true },
@@ -246,7 +248,7 @@ export const BUILDS: Build[] = [
   // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
   // One summoner alone is no better than seven plain bodies: a second one, Ditto or Ninjask stays worth finding, and Beedrill's four Bugs most (docs/ai-plan.md).
   { id: 'swarm', type: 'Bug', style: 'reroll',
-    core: [['Golisopod'], SWARMERS, [...SWARMERS, 'Ditto', 'Ninjask']], distinct: true, copies: SWARMERS, lead: true, early: true,
+    core: [['Golisopod'], SWARMERS, [...SWARMERS, 'Ditto', 'Ninjask']], distinct: true, copies: SWARMERS, lead: true, early: true, yields: ['aftermath', 'slitherwing'],
     many: ['Beedrill'], best: ['Beedrill'], triple: ['Golisopod', 'Beedrill'],
     start: owned => owned.some(u => u.card === 'Golisopod') || owned.filter(u => u.card === 'Wimpod').length >= 2,
     helpers: ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Ninjask', 'Ditto'] },
@@ -377,6 +379,10 @@ export function buildStates(owned: Unit[], reachable: (b: Build) => boolean = ()
   // Of two finished builds, the one with more of its core in place leads: a lone Suicune doesn't take over a field built for another.
   const all = BUILDS.filter(b => (!b.gate || b.gate(owned)) && reachable(b)).map(b => buildState(b, owned, odds?.(b)))
     .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? Number(!!a.build.tempo) - Number(!!b.build.tempo) || inPlace(b.build, owned) - inPlace(a.build, owned) : 0) || b.outlook - a.outlook || b.progress - a.progress);
+  if (all[0]?.done && all[0].build.yields) {
+    const i = all.findIndex(s => s.done && all[0].build.yields!.includes(s.build.id));
+    if (i > 0) all.unshift(...all.splice(i, 1));
+  }
   // One barely started never goes before one well under way that can still be finished (user, 2026-12-22).
   if (all.length && !all[0].done && all[0].progress < LEAN) {
     const i = all.findIndex(s => s.progress >= UNDER_WAY && s.chance >= FORCE_CHANCE);

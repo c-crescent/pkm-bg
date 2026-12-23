@@ -678,7 +678,31 @@ describe('Electric builds', () => {
     const part = buildStates(p.board).find(s => s.build.id === 'apm')!;
     expect([part.done, part.progress > 0]).toEqual([false, true]);
     put(g, p, 'Ampharos'); put(g, p, 'Bellibolt');
+    expect(planOf(g, p)?.done).toBe(false); // 4 other Electric Pokémon, for Ampharos to grow.
+    put(g, p, 'Electabuzz');
     expect([planOf(g, p)?.build.id, planOf(g, p)?.done]).toEqual(['apm', true]);
+  });
+  describe('with Ampharos on an Electric field', () => {
+    const amped = (first = 'Ampharos') => setup([first, 'Pikachu', 'Electabuzz', 'Flaaffy', 'Boltund', 'Mareep']);
+    it('buys cheap items first, whatever they do: each one grows every Electric Pokémon', () => {
+      const { g, p } = amped();
+      p.gold = 1; p.itemShop = [{ item: 'Poffin', frozen: false, id: 901 }];
+      aiTurn(g, p);
+      expect(p.board.find(u => u.card === 'Boltund')!.atk).toBe(card('Boltund').atk + 4);
+    });
+    it('buys Ampharos before it uses the cards in its hand, so they count', () => {
+      const { g, p } = amped('Machamp');
+      g.turn = 11; // Cynthia's skill would take ₽1 on turns 1 to 3.
+      p.gold = 3; p.shop = [{ card: 'Ampharos', atk: 0, hp: 0, frozen: false, id: 900 }];
+      p.hand.push({ kind: 'item', item: 'Poffin', id: 902 });
+      aiTurn(g, p);
+      expect(fieldNames(p)).toContain('Ampharos');
+      expect(p.board.find(u => u.card === 'Boltund')!.atk).toBe(card('Boltund').atk + 4);
+    });
+    it('plays Shinx instead of keeping it in the hand', () => {
+      const kept = (first: string) => { const { g, p } = setup([first, 'Luxio', 'Electabuzz', 'Flaaffy', 'Boltund'], ['Shinx']); aiTurn(g, p); return inHand(g, p).includes('Shinx'); };
+      expect([kept('Machamp'), kept('Ampharos')]).toEqual([true, false]);
+    });
   });
 });
 

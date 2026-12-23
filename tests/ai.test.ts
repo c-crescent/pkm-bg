@@ -809,6 +809,14 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect(at().done).toBe(true); // A second copy counts.
   });
 
+  it('lets Vikavolt lead over a finished swarm', () => {
+    const { g, p } = newGame(1, 'Cynthia', BUG);
+    for (const n of ['Golisopod', 'Beedrill', 'Vespiquen']) put(g, p, n);
+    expect(planOf(g, p)!.build.id).toBe('swarm');
+    put(g, p, 'Vikavolt');
+    expect(planOf(g, p)!.build.id).toBe('aftermath');
+  });
+
   it('values what a swarm summons beside Golisopod', () => {
     const { g, p } = newGame(1, 'Cynthia', BUG);
     const kakuna = cardScore(g, p, 'Kakuna'), ditto = cardScore(g, p, 'Ditto');
