@@ -430,7 +430,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -527,7 +527,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -565,7 +565,7 @@ function summonTargets(g: Game, p: Player): Unit[] {
   return rest.length ? rest : all.slice(0, 1);
 }
 /** Whether a card may be bought: a summoner only with enough targets in the hand for it as well (user, 2026-12-22). The third copy of a triple adds no summoner. */
-const supported = (g: Game, p: Player, name: string): boolean => !HAND_SUMMONERS.includes(name)
+const supported = (g: Game, p: Player, name: string): boolean => !HAND_SUMMONERS.includes(name) || onApm(g, p)
   || ownedUnits(g, p).filter(u => u.card === name && !u.shiny).length >= 2 || summonTargets(g, p).length > summonDemand(g, p);
 /** Whether the Mart holds a summoner the hand build could still buy this turn: it wants a target waiting too. */
 const summonerInMart = (g: Game, p: Player): boolean => !ending.has(p) && p.gold >= RULES.buyCost
@@ -585,7 +585,7 @@ const NOTHING_KEPT = { hard: new Set<Unit>(), soft: new Set<Unit>() };
  */
 function keptInHand(g: Game, p: Player): { hard: Set<Unit>; soft: Set<Unit> } {
   const coming = Number(summonerInMart(g, p));
-  if (p.hand.length >= RULES.handSize - 2) return NOTHING_KEPT;
+  if (p.hand.length >= RULES.handSize - 2 || onApm(g, p)) return NOTHING_KEPT; // With Ampharos out, a card played is worth more than one kept.
   const hand = g.readyUnits(p), readers = hasReader(p);
   if (!coming && !handBuild(g, p)) {
     // Before the build starts, Shinx is the target the first summoner needs. Its copy fights either way, once something else is on the field.
@@ -747,6 +747,36 @@ function besideDragonair(g: Game, p: Player, want: Unit[]): Unit[] {
   return [...rest.slice(0, at), ...row, ...rest.slice(at)];
 }
 
+/** Ampharos reacts to cards of this badge or lower. */
+const AMP_BADGE = 3;
+/** The most a play is worth for what Ampharos makes of it. */
+const AMP_MOST = 20;
+/** Every Ampharos on the field, a Shiny one twice. */
+const beacons = (p: Player): number => p.board.filter(u => u.card === 'Ampharos').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+/** The Atk and HP one card of Badge 3 or lower gives the field through Ampharos: +4/+4 on each Electric Pokémon. */
+const ampGain = (p: Player): number => 8 * beacons(p) * p.board.filter(u => isType(u.card, 'Electric')).length;
+/** What Ampharos adds to a field beyond its body (0 for any other card): the cheap cards of a turn, on each Electric Pokémon. */
+function ampValue(p: Player, name: string): number {
+  if (name !== 'Ampharos') return 0;
+  const others = Math.min(6, p.board.filter(u => u.card !== name && isType(u.card, 'Electric')).length);
+  return others < 2 ? 0 : 4 * others;
+}
+/** Whether the cheap cards of a turn are what grows the field: Ampharos is out and its build leads. */
+const onApm = (g: Game, p: Player): boolean => beacons(p) > 0 && planOf(g, p)?.build.id === 'apm';
+/** An Ampharos in the Mart is bought before the cards in the hand are used, with 2 Electric Pokémon to grow: each of them counts. */
+function beaconFirst(g: Game, p: Player): boolean {
+  if (p.hand.length >= RULES.handSize || (!p.rival && p.hp + p.armor <= DESPERATE) || ampValue(p, 'Ampharos') === 0) return false;
+  const at = p.shop.findIndex(s => s?.card === 'Ampharos' && !g.buysWithRecoil(s) && g.buyCost(p, s) <= p.gold);
+  return at >= 0 && g.buy(p.id, at).ok;
+}
+/** With Ampharos on the field, the cheapest Mart item of Badge 3 or lower: one play for ₽1 or ₽2, where a Pokémon takes ₽3 and gives ₽1 back. */
+function ampItem(g: Game, p: Player): boolean {
+  if (p.hand.length >= RULES.handSize || ampGain(p) < 8 * 3) return false;
+  const at = p.itemShop.map((s, i) => ({ s, i })).filter(({ s }) => s && item(s.item).badge <= AMP_BADGE && !g.itemBuysWithRecoil(s.item)
+    && g.itemCost(p, s.item) <= Math.min(2, p.gold) && itemScore(g, p, s.item) > -50).sort((a, b) => g.itemCost(p, a.s!.item) - g.itemCost(p, b.s!.item))[0];
+  return !!at && g.buyItem(p.id, at.i).ok;
+}
+
 /** Audino: Activate (₽0) triggers the Debut that is worth the most to repeat. Raikou's and Boltund's questions are answered like any other. */
 function audinos(g: Game, p: Player) {
   for (let i = 0; i < 4; i++) {
@@ -814,6 +844,7 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
   if (collecting(g, p).has(name)) return false; // Petilil, on its way to a Lilligant.
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
+    if (b.id === 'apm' && card(name).badge > AMP_BADGE && !ANY_CYCLE.has(name)) return false; // Ampharos doesn't count it: a reroll finds a cheap one.
     if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
     if (KNOCKS_OUT.includes(name) && !darkGain(g, p, name)) return false; // Nothing on the field to knock out for gain.
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
@@ -1027,7 +1058,9 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
-  return base + power + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
+  const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
+  return base + power + amped + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1760,6 +1793,7 @@ export function aiTurn(g: Game, p: Player) {
   const hunt = hunting(g, p);
   for (let guard = 0; guard < 60; guard++) {
     evokerFirst(g, p);
+    beaconFirst(g, p);
     playHand(g, p);
     if (!p.alive) return;
     if (recycleKomala(g, p)) continue;
@@ -1819,7 +1853,9 @@ export function aiTurn(g: Game, p: Player) {
     const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
     const digsGems = digNow && running(g, p)[0]?.id === 'lucario';
-    const past = (o: (typeof opts)[number]) => digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
+    // Ampharos the same: past what it doesn't count, unless that is an Electric Pokémon for the field.
+    const amps = onApm(g, p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
+    const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     let tried = 0;
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
@@ -1840,6 +1876,7 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Fuel for a running build is bought for slot 7, whatever its body. A `cycle` build buys it before items and small upgrades, an `items` build after them.
     const runs = running(g, p);
+    if (!huntNow && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && ampItem(g, p)) continue;
     if (runs.length && keepersFull(p) && !(aim && pick === aim) && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && !(pick && runs.every(b => b.style === 'items'))) {
       const fuel = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && fuels(g, p, p.shop[o.i]!.card, runs) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .map(o => ({ o, v: fuelWorth(g, p, p.shop[o.i]!.card) - 2 * o.cost })).sort((a, b) => b.v - a.v)[0];

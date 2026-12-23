@@ -200,10 +200,11 @@ export const BUILDS: Build[] = [
     core: [['Raichu'], ['Electivire', 'Audino']], lead: true, many: ['Raichu'], best: ['Raichu', 'Electivire', 'Terapagos', 'Castform'], single: ['Electivire'], only: { Castform: 'Electivire' },
     // Mareep, Yamper, Pikachu and the rest are cycled: once played they add nothing. Any Pokémon with a keyword the field lacks helps (`keywordValue` in ai.ts).
     helpers: ['Electivire', 'Audino', 'Terapagos', 'Castform', 'Electabuzz', 'Cell Battery', ...CHEAP_ITEMS] },
-  // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
-  { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Bellibolt', 'Ampharos'], fuel: { any: true },
-    core: [['Bellibolt'], ['Ampharos']],
-    helpers: ['Tadbulb', 'Pichu', 'Boltund', 'Mareep', 'Flaaffy', 'Elekid', 'Yamper', 'Morpeko', 'Pikachu', 'Terapagos', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
+  // APM cycling: Ampharos grows every Electric Pokémon on each card of Badge 3 or lower, items included, so it leads and the field is Electric; Bellibolt pays one more such item for every 3 Pokémon played.
+  { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Ampharos'], fuel: { any: true },
+    core: [['Ampharos'], ['Bellibolt']], lead: true, commit: 1, many: ['Ampharos'], best: ['Ampharos'], triple: ['Ampharos'], needs: { type: 'Electric', n: 4 },
+    start: owned => owned.some(u => u.card === 'Ampharos') || (owned.filter(u => u.card === 'Flaaffy').length >= 2 && owned.filter(u => isType(u.card, 'Electric')).length >= 4),
+    helpers: ['Bellibolt', 'Tapu Koko', 'Pincurchin', 'Electabuzz', 'Flaaffy', 'Electric Memory', 'Cell Battery', ...CHEAP_ITEMS] },
   // ── Dragon ── (docs/ai-plan.md, Dragon)
   // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
   { id: 'salamence', type: 'Dragon', style: 'cycle', engine: ['Salamence'], fuel: { debuts: true },
