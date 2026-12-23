@@ -154,7 +154,7 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | 4 | Solrock | 5/6 | Rest: give your Pokémon +2/+2. Shiny ones get +6/+6 instead. | Excavate | Yorik Smite (T5, legacy) |
 | 4 | Armor Fossil | – | Revive (1): Shieldon. | Fossils | – |
 | 5 | Excadrill | 7/5 | After you spend ₽5, Excavate. | Excavate | Enterprising Escapee (T5, legacy) |
-| 5 | Golurk | 8/10 | Clay. Charge: give a friendly Pokémon of each type +4/+4 permanently. Improves by +2/+2 each time, permanently. | Clay | The Last One Standing (T7) |
+| 5 | Golurk | 5/6 | Clay. Whenever you use a Mart item, give a friendly Pokémon of each type +4/+3. | Clay | Nalaa the Redeemer (T5, legacy) |
 | 5 | Relicanth | 6/9 | After you revive a fossil, give your Pokémon +7/+7. | Fossils | – |
 | 5 | Old Amber | – | Revive (2): Aerodactyl. | Fossils | – |
 | 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | Excavate | – |
@@ -162,6 +162,14 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | 6 | Runerigus | 10/10 | Clay. Whenever you use an item on this, use Tea. | Clay | Gatekeeper Amalgam (T6) |
 
 "After you revive a fossil" means when its Pokémon arrives.
+
+**Badge 7, on top of the 21** (user, 2026-12-23: The Last One Standing is the Badge 7 card):
+
+| Badge | Pokémon | Atk/HP | Text | Borrowed from |
+|---|---|---|---|---|
+| 7 | Diancie | 8/8 | Clay. Charge: give a friendly Pokémon of each type +8/+8 permanently. Improves by +8/+8 each time, permanently. | The Last One Standing (T7) |
+
+It is Clay because its original has the type "All". Battlegrounds only says "improve this"; the +8/+8 step is a proposal. A Shiny does the whole effect twice, as the Golden one does. Like every Badge 7 card, it is never in the Mart.
 
 **Lines:** Diglett → Dugtrio; Baltoy → Claydol; Drilbur → Excadrill; Cubone → Marowak; Onix → Steelix; Golett → Golurk. The rest don't evolve. All of them follow the cycle rule and never lose stats.
 
@@ -186,7 +194,8 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | *Ampharos (Electric, 6)* | *56* | *224, with 4 cards* |
 | Claydol | 28, then 42, 56, 70 | Once. It was 28 every turn |
 | Solrock, with 2 Shinies | 44 | Once. It was 12 |
-| Golurk | 56, then 84, 112 | Once per attack. It was 42 |
+| Golurk | 49 | 147, with 3 Mart items |
+| Diancie (Badge 7) | 112, then 224, 336 | Once per attack |
 | Relicanth | 98 | 98 to 196, with 1 or 2 fossils. It was 42 each |
 | Groudon | 84 for each Shiny | 168 when a Site opens. It gave no stats |
 | Kabutops | 42 for each hit | 84. It was 28 at most |
@@ -199,13 +208,14 @@ How often each happens in a normal turn is my estimate, not a measurement.
 **The three builds:**
 - **Excavate:** Drilbur, Dugtrio and Excadrill open Sites; Solrock, Steelix and Groudon reward the Shinies. The Shinies can be any type.
 - **Fossils:** Onix and Lunatone speed them up, Relicanth pays for each one, and the Fossil Pokémon do the fighting.
-- **Clay:** Claydol, Golurk and Runerigus buff one Pokémon of each type. Every Clay is always one of them, and they also fit into other types' builds.
+- **Clay:** Claydol, Golurk and Runerigus buff one Pokémon of each type, the last two whenever you use items. Every Clay is always one of them, and they also fit into other types' builds.
 
 Cubone and Marowak link the first two, as specific cards (user, 2026-12-23).
 
 **To watch first in testing:**
 - Marowak and Lunatone together: a fossil a turn is also an Excavate a turn.
-- Golurk with Double Hit: its Charge is permanent and grows each time.
+- Diancie with Double Hit: its Charge is permanent and grows each time.
+- Golurk and Runerigus together: a Mart item used on Runerigus sets off both, for 91 stats. The Tea Runerigus uses must not count as an item you used, or Golurk would react to it too.
 - Groudon with other ways to get a Shiny, such as tripling, Shiny Charm and Lugia. Each one is 84 stats.
 - Five cards Excavate, which is the most that 5 turns can carry.
 
@@ -241,6 +251,6 @@ Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Bo
 ## Next steps
 
 1. The user reviews the 21 cards and the Fossil Pokémon, and confirms the fossil slots.
-2. Items, a Normal support card, Rika and a second trainer, Diancie, and bot builds.
+2. Items, a Normal support card, Rika and a second trainer, and bot builds.
 3. Shiny texts.
 4. Code, once 0.10 is tuned.
