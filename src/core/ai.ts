@@ -2277,7 +2277,7 @@ export function aiTurn(g: Game, p: Player) {
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
-    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
+    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs && !(onBuds(g, p) && !openSlots(planOf(g, p)!.build, ownedUnits(g, p)).length); // Only for the build that leads. Solosis's, only until it has every piece.
     const lily = p.board.some(u => u.card === 'Lilligant'); // Each item grows the Mart, so items are fuel too.
     const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
