@@ -1026,6 +1026,14 @@ describe('AI builds (docs/ai-plan.md)', () => {
       put(g, p, 'Cloyster');
       expect(first - taunt()).toBeGreaterThanOrEqual(4);
     });
+    it('buys the card that finishes the build, however unlikely it was to turn up', () => {
+      const { g, p } = field(['Raichu', 'Machamp', 'Machamp', 'Cloyster', 'Cloyster', 'Snorlax', 'Snorlax']);
+      for (const u of p.board) { u.atk += 40; u.hp += 40; }
+      p.gold = 3; p.shop = [g.shopSlot(p, 'Audino')]; g.pool.Audino = 1; g.pool.Electivire = 0;
+      expect(states(g, p).find(s => s.build.id === 'debuts')!.chance).toBeLessThan(0.25);
+      aiTurn(g, p);
+      expect(p.board.map(u => u.card)).toEqual(expect.arrayContaining(['Raichu', 'Audino']));
+    });
     it('plays Raichu after the rest of the hand', () => {
       const { g, p } = field(['Machamp', 'Machamp', 'Machamp', 'Machamp', 'Machamp']);
       p.hand = [{ kind: 'unit', unit: g.newUnit('Raichu') }, { kind: 'unit', unit: g.newUnit('Gurdurr') }];

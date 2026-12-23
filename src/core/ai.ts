@@ -301,6 +301,14 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   if (!top || (!p.rival && p.hp + p.armor <= DESPERATE)) return false;
   return openSlots(top.build, owned).some(s => s.includes(name));
 }
+/** Whether this card finishes a build while none runs: its odds of turning up no longer matter once it is there (an Audino, beside Raichu). */
+function finishes(g: Game, p: Player, name: string, owned: Unit[]): boolean {
+  if (!p.rival && p.hp + p.armor <= DESPERATE) return false;
+  const st = states(g, p);
+  if (st.some(s => s.done)) return false;
+  const near = new Set(st.filter(s => !s.build.tempo && s.progress >= 0.5 && s.build.core.some(slot => slot.includes(name))).map(s => s.build));
+  return near.size > 0 && buildStates([...owned, { uid: -1, card: name, atk: 0, hp: 0, shiny: false, kw: [], taught: [] } as unknown as Unit]).some(s => s.done && near.has(s.build));
+}
 /** How many of a build's `best` card it wants whatever their stats: one helper, two of a core card. */
 const bestCount = (p: Player, b: Build, name: string): number => (!isBest(p, b, name) ? 0 : coreCards(b).has(name) && !b.single?.includes(name) ? 2 : 1);
 const isBest = (p: Player, b: Build, name: string): boolean => !!b.best?.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
@@ -1765,7 +1773,7 @@ export function aiTurn(g: Game, p: Player) {
       if (free >= 0 && g.buyItem(p.id, free).ok) continue;
     }
     // A core piece in the Mart is bought before anything else, a badge included.
-    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || bestHelper(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
+    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || finishes(g, p, s.card, ownedUnits(g, p)) || bestHelper(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
     if (p.hand.length < RULES.handSize) {
       const at = p.shop.findIndex(s => wants(s) && g.buyCost(p, s) <= p.gold);
       if (at >= 0 && g.buy(p.id, at).ok) continue;

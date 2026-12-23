@@ -845,6 +845,10 @@ Together against `main`: 3.98 to 5.02 and 39 to 21 wins from that field (seeds 2
 
 **Second pass (2026-12-23).** Replays: once the build ran, its field grew no faster than the others' from turn 13 on. It kept Mareep, Yamper and Pikachu as helpers, sold Machamp, and had fewer different keywords than the other bots (1.6 to 2.0). With only useful helpers, and any new keyword one of them, it has 3.2. Against the version above, 4.33 to 4.67 and 39 to 21 wins from the same field (30 games, seeds 24701–24730). Against the `main` before both passes: 4.18 to 4.82 and 36 to 24 from that field (seeds 24801–24830), 4.44 to 4.56 and 111 to 87 with Electric always in (198 games, seeds 24901–24999), 107 to 91 in ordinary lobbies (198 games, seeds 25001–25099).
 
+**Third pass (2026-12-23).** From a field with a Raichu, 34 of 144 bots found a repeater in time. The rest often saw one and left it: a missing core piece was bought first only when the build had a 25% chance of being finished, even with that piece in the Mart. Now a card that finishes a build is bought whatever the chance was, in every build, while no build runs (`finishes`): 48 of 144 (seeds 25501–25518). Against the second pass, 4.31 to 4.69 and 36 to 24 wins from that field (seeds 25601–25630); no difference in ordinary lobbies, where it seldom comes up (202 to 200 wins, 402 games, seeds 25701–25901). Against the `main` before the three passes: 3.95 to 5.05 and 41 to 19 from that field (seeds 25901–25930), and even with Electric always in (4.49 to 4.51, 49 to 53 wins, 102 games, seeds 26001–26051).
+
+Tried and dropped: rerolling for its Debuts before items (`digs`, 32 to 28), collecting Pikachu for a triple (30 to 30), and a third core slot for a second repeater or Terapagos (32 to 28, then 55 to 65 on new seeds).
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
