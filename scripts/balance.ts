@@ -21,10 +21,10 @@ import { Combat, type CombatSide } from '../src/core/combat';
 import { CARDS, LOBBY_POOL, LOBBY_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item } from '../src/core/data';
 import { CARD_FX, type CardFx, type GameEvent } from '../src/core/effects';
 import { Game } from '../src/core/game';
-import { aiPickTrainer, aiTurn, planOf } from '../src/core/ai';
+import { LOSES_TARGET, aiPickTrainer, aiTurn, planOf } from '../src/core/ai';
 import { lastingEffects } from '../src/core/lasting';
 import { Rng } from '../src/core/rng';
-import type { Player, Unit } from '../src/core/types';
+import type { HandCard, Player, Unit } from '../src/core/types';
 import { baseStats } from '../src/core/units';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -216,7 +216,7 @@ say();
 interface Plan { field: string[]; cycle: string[]; items: string[]; on: string; rerolls?: number }
 const PLANS: Record<string, Plan> = {
   blast: { field: ['Volcarona', 'Blacephalon', 'Darmanitan', 'Ditto', 'Ninjask', 'Houndour'], cycle: ['Numel'], items: ['Potion', 'X Attack'], on: 'Darmanitan' },
-  selfburn: { field: ['Ninetales', 'Charizard', 'Larvesta', 'Ho-Oh', 'Camerupt', 'Reshiram'], cycle: ['Litleo', 'Numel'], items: ['Potion', 'Pearl'], on: 'Charizard', rerolls: 2 },
+  selfburn: { field: ['Vulpix', 'Ninetales', 'Charizard', 'Larvesta', 'Ho-Oh', 'Camerupt'], cycle: ['Litleo', 'Numel'], items: ['Potion', 'Pearl'], on: 'Charizard', rerolls: 2 },
   martbuff: { field: ['Ho-Oh', 'Oricorio (Baile Style)', 'Oranguru', 'Larvesta', 'Heatmor', 'Reshiram'], cycle: ['Numel'], items: ['Potion', 'Potion', 'Honey'], on: 'Oricorio (Baile Style)' },
   tide: { field: ['Tapu Fini', 'Kyogre', 'Greninja', 'Croconaw', 'Quaxwell', 'Cloyster'], cycle: ['Frogadier', 'Shellder'], items: ['Potion'], on: 'Greninja' },
   suicune: { field: ['Suicune', 'Quaquaval', 'Golduck', 'Wailord', 'Terapagos'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Suicune' },
@@ -224,8 +224,8 @@ const PLANS: Record<string, Plan> = {
   bucks: { field: ['Minior', 'Dratini', 'Bagon', 'Type: Null', 'Ivysaur'], cycle: ['Deerling (Summer Form)', 'Deerling (Winter Form)', 'Sawsbuck', 'Petilil'], items: [], on: 'Dratini' },
   surge: { field: ['Venusaur', 'Ogerpon', 'Tropius', 'Ferrothorn', 'Sunflora'], cycle: ['Bulbasaur', 'Maractus', 'Capsakid'], items: ['Potion'], on: 'Venusaur' },
   shopbuff: { field: ['Tapu Bulu', 'Lilligant', 'Indeedee', 'Tropius', 'Scovillain'], cycle: ['Capsakid', 'Bulbasaur', 'Sunflora'], items: ['Potion', 'Pearl'], on: 'Tapu Bulu' },
-  'gems-okidogi': { field: ['Okidogi', 'Machamp', 'Primeape', 'Conkeldurr', 'Miltank', 'Toxicroak'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
-  'gems-annihilape': { field: ['Toxicroak', 'Annihilape', 'Machamp', 'Primeape', 'Conkeldurr', 'Miltank'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
+  'gems-okidogi': { field: ['Okidogi', 'Machamp', 'Primeape', 'Conkeldurr', 'Kyogre', 'Toxicroak'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
+  'gems-annihilape': { field: ['Toxicroak', 'Annihilape', 'Machamp', 'Primeape', 'Conkeldurr', 'Kyogre'], cycle: ['Riolu', 'Timburr'], items: ['Gem Day'], on: 'Machamp' },
   lucario: { field: ['Lucario', 'Oranguru', 'Iron Hands', 'Miltank', 'Conkeldurr'], cycle: ['Riolu', 'Hawlucha'], items: ['Gem Day'], on: 'Lucario' },
   overflow: { field: ['Ninjask', 'Houndoom', 'Spectrier', 'Ditto', 'Doublade', 'Hoopa'], cycle: ['Murkrow', 'Gastly'], items: ['Potion'], on: 'Spectrier' },
   attack: { field: ['Absol', 'Honchkrow', 'Houndoom', 'Hoopa', 'Honedge', 'Rotom'], cycle: ['Murkrow', 'Gastly'], items: ['X Attack'], on: 'Honchkrow' },
@@ -295,7 +295,7 @@ const TURNS = 6, RUNS = Math.max(1, Math.min(40, Math.ceil(FIGHTS / 50)));
 say('## 4. Builds over six turns');
 say();
 say(`Scripted turns in the real engine, averaged over ${RUNS} runs. Each build starts turn 11 at Badge 6 with its field at base stats. Every turn it buys and uses the same items, buys, plays and sells the same Pokémon with that turn's own money, and uses whatever Gems, TMs and items its cards give it. ` +
-  'Then Rest triggers, and it fights seven text-less Pokémon with the average Atk and HP of its own field. Pokémon it gets along the way are let go, Recoil never knocks it out, and money left over is lost.');
+  'Then Rest triggers, and it fights seven text-less Pokémon with the average Atk and HP of its own field. Pokémon it gets along the way are let go, as are Rare Candy, Baton Pass and Metronome, which could take a Pokémon off the field. Recoil never knocks it out, and money left over is lost.');
 say();
 say('"Without" rows play the same turns with that core card missing, so the gap to the first row is what the card is worth to the build\'s growth. A card that works within a fight (Toxicroak, Greninja) shows little here, or even less than nothing when the fights end sooner with it: §3 has those. The numbers are Atk+HP on the field, without its starting stats. What a build puts on Mart Pokémon shows only as far as its cards Incinerate or copy them; the rest is in the last column.');
 say();
@@ -317,11 +317,13 @@ function grow(b: Build, seed: number, missing?: string): Growth {
   /** Pokémon and Presents from effects aren't part of the script. */
   const letGo = () => { p.hand = p.hand.filter(h => { if (h.kind === 'unit') g.returnCopies(h.unit); return h.kind !== 'unit' && h.kind !== 'present'; }); };
   const aim = () => ({ target: (p.board.find(u => u.card === plan.on) ?? p.board[0])?.uid });
+  /** Items that would take the script's own Pokémon off the field. Metronome can roll them. */
+  const breaksField = (h: HandCard) => h.kind === 'item' && (LOSES_TARGET.includes(h.item) || h.item === 'Metronome');
   const useUp = () => {
     for (let i = 0; i < 60; i++) {
       letGo();
       if (!p.hand.length) return;
-      if (!g.play(0, 0, aim()).ok) p.hand.shift(); // Nothing it can be used on.
+      if (breaksField(p.hand[0]) || !g.play(0, 0, aim()).ok) p.hand.shift(); // Left out, or nothing it can be used on.
       choose();
     }
     throw new Error(`Balance: ${b.id} never runs out of cards to use`);

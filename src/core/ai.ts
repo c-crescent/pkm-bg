@@ -455,7 +455,7 @@ function soniaLine(p: Player): string[] {
 
 const DANCER = 'Oricorio (Baile Style)';
 /** Cards that sell their target or turn it into another Pokémon, so never for Oricorio. */
-const LOSES_TARGET = ['Baton Pass', 'Rare Candy'];
+export const LOSES_TARGET = ['Baton Pass', 'Rare Candy'];
 /** The Oricorio on the field to use a card on, a Shiny one first. */
 const dancer = (p: Player, f: (u: Unit) => boolean = () => true): Unit | undefined =>
   p.board.filter(u => u.card === DANCER && f(u)).sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
