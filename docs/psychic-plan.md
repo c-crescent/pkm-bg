@@ -16,7 +16,7 @@
 8. **Girafarig evolves into Farigiraf, with no exception to the cycle card rule.** To fit that, Faceless Operative is 4/3 (from 4/2), because Girafarig is a 1/3.
 9. **The Pokémon for all 21 cards, Sha of Fear, the tokens and the Deities are locked** (see "Pokémon").
 10. **The Deity is called Emissary,** the items are Odd Keystone, Twisted Spoon and Sparkling Stone, and the type trainers are Sabrina and Olympia.
-11. **Playing a Pokémon from the hand doesn't count as summoning it,** as in the rest of the game.
+11. **Playing a Psychic Pokémon from the hand counts as summoning it, as in Battlegrounds** (Erupting Eyestalk, Tainted Tormentor). The tests below didn't count it. In a recheck, counting it changed the finished Tentacles fields little; a field still being built wasn't tested.
 
 ## The 21 cards
 
@@ -293,8 +293,9 @@ They only pick a card they can spare, and don't plan discards. They need to know
 ## To settle
 
 1. **The 3 neutral trainers:** the user picks them.
-2. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
-3. **Rules 54–59** in prototype.md, the engine's readings.
+2. **Golisopod** has the same wording ("Whenever you summon a Bug") but ignores Pokémon you play, unlike its original, Lurking Leviathan. Change it too, or reword it? Asked.
+3. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
+4. **Rules 54–59** in prototype.md, the engine's readings.
 
 ## How it was tested
 
