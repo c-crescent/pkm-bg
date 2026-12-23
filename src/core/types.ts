@@ -1,3 +1,4 @@
+import type { DeityName } from './deity';
 import type { Secret } from './secrets';
 
 export type PType =
@@ -100,10 +101,11 @@ export interface Unit {
   magnets?: Magnet[];
 }
 
+/** `pair`: two linked cards share a number. Playing one discards the other (Game.getPair). */
 export type HandCard =
   /** `boxed`: the turn it opens. Until then it only takes up a hand slot (see Game.isBoxed). */
-  | { kind: 'unit'; unit: Unit; boxed?: number }
-  | { kind: 'item'; item: string; id: number }
+  | { kind: 'unit'; unit: Unit; boxed?: number; pair?: number }
+  | { kind: 'item'; item: string; id: number; pair?: number }
   | { kind: 'gem'; id: number }
   /** A TM, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
   | { kind: 'move'; from: string; m: number; lvl?: number; id: number }
@@ -217,6 +219,8 @@ export interface Player {
   cardBuff: Record<string, [number, number]>;
   /** Dark Pokémon have +X/+Y wherever they are: board, hand, shop and combat tokens. */
   darkBuff: [number, number];
+  /** The Atk and HP of the player's own Deity, for the whole game. Null when the lobby has none. */
+  deity: [number, number] | null;
   /** Pokémon of a type have +X/+Y wherever they are (Silver Powder). Dark uses `darkBuff`. */
   typeBuff: Partial<Record<PType, [number, number]>>;
   /** Mart Pokémon sharing a type with these have +X/+Y for the rest of the game (Pokéblock). */
@@ -232,9 +236,9 @@ export interface Player {
   gemBonus: [number, number];
   /** Extra +X/+Y from each shop item that gives stats. */
   itemBonus: [number, number];
-  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `grassBought`, `skillMoney` (the maximum ₽ from Cynthia's skill)… */
+  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `grassBought`, `skillMoney` (the maximum ₽ from Cynthia's skill), `discards` (cards discarded, whatever did it)… */
   counters: Record<string, number>;
-  /** Counters that reset every turn: `moves`, `items`, `discards`, `recoilRerolls`, `dampRock`… */
+  /** Counters that reset every turn: `moves`, `items`, `recoilRerolls`, `dampRock`… */
   turn: Record<string, number>;
   skillUses: number;
   lastOpponents: number[];
@@ -266,8 +270,10 @@ export type CombatEvent =
   | { t: 'shield'; uid: number }
   | { t: 'faint'; uid: number }
   | { t: 'revive'; uid: number }
-  /** `by`: the Pokémon it comes from, which may have fainted. `ascent`: Zinnia's copy. `hand`: summoned from the owner's hand, so `by` is a card in the hand, not on the field. */
-  | { t: 'summon'; uid: number; by: number; ascent?: boolean; hand?: boolean }
+  /** `by`: the Pokémon it comes from, which may have fainted. `ascent`: Zinnia's copy. `hand`: summoned from the owner's hand, so `by` is a card in the hand, not on the field. `awaken`: a Deity, where `by` fainted. */
+  | { t: 'summon'; uid: number; by: number; ascent?: boolean; hand?: boolean; awaken?: boolean }
+  /** A side's Deity changed while it is off the field: it grew by this much, or it went back to sleep (`sleep`). */
+  | { t: 'deity'; side: 0 | 1; atk: number; hp: number; sleep?: boolean }
   | { t: 'trigger'; uid: number; what: string }
   /** `by`, which has fainted, takes this one down with it (Bouffalant). */
   | { t: 'destroy'; uid: number; by: number }
@@ -281,10 +287,15 @@ export interface CombatUnitView {
   uid: number; card: string; atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[]; magnets?: Magnet[];
 }
 
+/** A side's Deity at one moment of a fight. `waiting`: it is due, but the field is full. `left`: how many more have to faint before it awakens. */
+export interface DeityView { name: DeityName; atk: number; hp: number; state: 'asleep' | 'waiting' | 'awake' | 'fainted'; left: number }
+
 export interface CombatFrame {
   ev: CombatEvent;
   text: string;
   boards: [CombatUnitView[], CombatUnitView[]];
+  /** Each side's Deity. Left out when neither has one. */
+  deities?: [DeityView | null, DeityView | null];
 }
 
 export interface CombatResult {

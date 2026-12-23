@@ -5,6 +5,7 @@ import cardsJson from '../src/data/cards.json';
 import itemsJson from '../src/data/items.json';
 import trainersJson from '../src/data/trainers.json';
 import { CARDS, ITEMS, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
+import { isDeity } from '../src/core/deity';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
 import { SHINY_TEXT } from '../src/core/shiny';
 
@@ -86,7 +87,7 @@ describe('stats', () => {
 describe('cards', () => {
   it('has an effect entry for every card', () => {
     for (const c of CARDS) expect(CARD_FX[c.name], c.name).toBeDefined();
-    for (const k of Object.keys(CARD_FX)) expect(CARDS.some(c => c.name === k), k).toBe(true);
+    for (const k of Object.keys(CARD_FX)) expect(CARDS.some(c => c.name === k) || isDeity(k), k).toBe(true);
   });
   it('gives the keyword cards their keywords', () => {
     const kw = (n: string) => CARD_FX[n].kw ?? [];

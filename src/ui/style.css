@@ -215,6 +215,20 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .prank-strip.turn { background: #3fae6a22; border-color: #3fae6a88; } .turn .prank-label { color: #8fe0ad; }
 .lasting .prank-label { color: #a9c6ff; }
 /* Chips that don't fit wrap out of sight; the count says how many there are, and the details list them all. */
+/* A Deity, off the field: picture, stats, and a dot for each Pokémon that has to faint. */
+.prank-strip.deity { flex: none; padding-inline: 3px 8px; background: #c85fa722; border-color: #e58bc988; color: var(--text, #fff); font-weight: 700; cursor: help; }
+.deity .sprite { flex: none; width: 20px; height: 20px; object-fit: contain; } .deity .sprite.missing { font-size: 10px; display: grid; place-items: center; }
+.deity b { color: #ffb8e6; }
+.deity-dots { display: inline-flex; gap: 3px; } .deity-dots i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid #ffb8e6; box-sizing: border-box; } .deity-dots i.on { background: #ffb8e6; }
+.deity.asleep .sprite { filter: saturate(.35) brightness(.8); }
+.deity.waiting { animation: deity-due 1s ease-in-out infinite alternate; } @keyframes deity-due { to { box-shadow: 0 0 10px #ff9ad5; } }
+.deity.awake .deity-dots, .deity.fainted .deity-dots { display: none; } .deity.fainted { opacity: .5; }
+.deity.lit { animation: deity-lit .9s ease-out; } @keyframes deity-lit { 0%, 30% { background: #e06bbd; box-shadow: 0 0 8px #ffb8e6; } }
+/* Two linked bench cards: playing one discards the other. */
+.card .link { position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; z-index: 3; pointer-events: none; } .link svg { display: block; width: 100%; height: 100%; }
+/* A discard that takes its neighbours shows all three. */
+.row.near .pickable:hover + .pickable, .row.near .pickable:has(+ .pickable:hover) { translate: 0 -6px; box-shadow: 0 0 0 3px #ff9ad5; }
+@media (prefers-reduced-motion: reduce) { .deity.lit, .deity.waiting { animation: none; } }
 .lasting-chips { display: flex; flex-wrap: wrap; gap: 4px; min-inline-size: 0; block-size: 18px; overflow: hidden; }
 .lasting .prank-chip { flex: none; padding-inline-start: 7px; cursor: help; border: 1px solid var(--c, transparent); }
 .lasting .prank-chip .sprite { margin-left: -4px; }
@@ -910,6 +924,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   /* No room for their names: yellow is the next combat, green the next turn. Many pictures stack up like coins. */
   .prank-strip:not(.lasting) .prank-label { display: none; }
   .prank-strip { gap: 1px; }
+  .prank-strip.deity { gap: 2px; padding-inline: 2px 4px; } .deity-name { display: none; } .deity .sprite { width: 14px; height: 14px; transform: rotate(90deg); } .deity-dots { gap: 1px; } .deity-dots i { width: 5px; height: 5px; }
   .prank-chip { flex: 0 1 14px; min-inline-size: 0; block-size: 14px; padding-inline: 0; background: none; } .prank-chip .sprite { width: 14px; height: 14px; transform: rotate(90deg); }
   .row.fit { --gap: 12px; }
   .row.board-row { gap: 3px; }
