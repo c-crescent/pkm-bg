@@ -51,7 +51,7 @@
 ### Bug
 - [ ] `aftermath`
 - [ ] `slitherwing`
-- [ ] `swarm`: Golisopod is Badge 5, which the bots reach only around turn 8.
+- [x] `swarm` (2026-12-23): Golisopod, a summoner, then a second one, Ditto or Ninjask; it starts on Golisopod or 2 Wimpod. Golisopod stands right of its summoners (`ai-plan.md`).
 
 ### Dragon
 - [x] `salamence` (2026-12-22): the core is Salamence and Terapagos, it needs 3 other Dragons, it rerolls for Debuts, and Ninjask helps with Zygarde (`ai-plan.md`).

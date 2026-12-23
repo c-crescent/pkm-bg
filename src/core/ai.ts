@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, SWARMERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -430,7 +430,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -527,7 +527,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1161,6 +1161,26 @@ function keywordValue(g: Game, p: Player, name: string, u?: Unit): number {
   const gets = (name === 'Elekid' || name === 'Electabuzz') && !(u && p.board.includes(u)) && there.size < 5 ? 1 : 0;
   return keywordWorth(g, p) * Math.max(own, gets);
 }
+/** The Bugs each summoner brings to a fight, the ones its summons leave included (Beedrill: two Kakuna, each with a Weedle). */
+const SWARM_BUGS: Record<string, number> = { Beedrill: 4, Vespiquen: 2, Centiskorch: 2, Kakuna: 1, Wimpod: 1, Rabsca: 1 };
+const hasGolisopod = (p: Player): boolean => p.board.some(u => u.card === 'Golisopod');
+/** The most the swarm adds to a card's worth. */
+const SWARM_MOST = 20;
+/** What a swarm adds to a card: Golisopod counts the Bugs the field summons; beside it, a summoner counts its own, more as the gift grows, and Ditto and Ninjask the ones they repeat. */
+function swarmValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!SWARM_BUGS[name] && !['Golisopod', 'Ditto', 'Ninjask'].includes(name)) return 0;
+  const top = planOf(g, p);
+  if (top?.done && top.build.id !== 'swarm') return 0; // Another build runs: it has better uses for the slots.
+  const bugs = p.board.reduce((n, x) => n + (x === u ? 0 : SWARM_BUGS[x.card] ?? 0), 0);
+  if (name === 'Golisopod') return Math.min(SWARM_MOST, 3 * bugs);
+  if (!hasGolisopod(p)) return 0;
+  const grown = Math.max(...p.board.filter(x => x.card === 'Golisopod').map(x => x.prog.lurk ?? 0));
+  if (SWARM_BUGS[name]) return Math.min(SWARM_MOST, SWARM_BUGS[name] * (3 + grown / 10));
+  return name === 'Ditto' || name === 'Ninjask' ? Math.min(SWARM_MOST, 2 * bugs) : 0;
+}
+/** The summoner of Golisopod's field to give Sturdy: the one that brings the most Bugs, twice then. */
+const sturdySwarmer = (p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined =>
+  !hasGolisopod(p) ? undefined : p.board.filter(u => SWARMERS.includes(u.card) && !sturdy(u) && ok(u)).sort((a, b) => SWARM_BUGS[b.card] - SWARM_BUGS[a.card])[0];
 /** Hoopa and Aegislash summon an Alolan Rattata, which has all that its line has grown this game. */
 function rattataValue(p: Player, name: string): number {
   const grown = p.cardBuff['Alolan Rattata'];
@@ -1272,7 +1292,9 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   if (first && gives === 'revive' && !sturdy(first)) return first;
   const rattata = gives === 'revive' ? sturdyRattata(g, p) : undefined;
   if (rattata) return rattata;
-  if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => u !== first || sturdy(u) || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
+  const swarmer = gives === 'revive' ? sturdySwarmer(p) : undefined;
+  if (swarmer) return swarmer;
+  if (fx.name === 'Withdraw' || fx.name === 'Protect') return p.board.filter(u => (u !== first || sturdy(u)) && u.card !== 'Golisopod' || p.board.length < 2).sort((a, b) => b.hp - a.hp)[0];
   return water ?? bestTarget(g, p, () => true);
 }
 
@@ -1298,14 +1320,14 @@ function playHand(g: Game, p: Player): boolean {
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
     const gen = slitherWing(p);
-    // Garchomp has to attack first: no Taunt for it while anything else can take the item.
+    // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
     const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
     // The type of its target decides what these grow in the Mart.
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
     // Taunt on the summoner beside Ninjask has it knocked out before Ninjask attacks: not before it has Sturdy (user, 2026-12-22). Poké Toy takes a Taunt off again.
     const open = summoner(p), early = open && !sturdy(open) && p.board.length > 1 && (GIVES_TAUNT.includes(h.item) || (h.item === 'Poké Toy' && !unitKeywords(open).includes('taunt'))) ? open : undefined;
-    const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && u.card === 'Garchomp' && p.board.some(x => x.card !== 'Garchomp' && fx.target!(c, x)));
+    const fits = (u: Unit) => u !== early && !!fx.target?.(c, u) && !(grass && !isType(u.card, 'Grass')) && !(spare && core!.has(u)) && !(GIVES_TAUNT.includes(h.item) && ['Garchomp', 'Golisopod'].includes(u.card) && p.board.some(x => x.card !== u.card && fx.target!(c, x)));
     const lucario = h.item === 'Expert Belt' ? p.board.find(u => u.card === 'Lucario') : undefined; // It passes each of the 3 Gems on.
     const t = !fx.target ? undefined : lucario ?? (gen && !LOSES_TARGET.includes(h.item) && fits(gen) ? gen : h.item === 'Baton Pass' ? byLeastKept(g, p, p.board.filter(u => fits(u)))[0] : (LOSES_TARGET.includes(h.item) ? bestTarget(g, p, u => u.card !== DANCER && fits(u)) : dancer(p, u => fits(u))) ?? (g.readyUnits(p).length ? p.board.find(u => u.card === 'Flaaffy' && fits(u)) : undefined) ?? bestTarget(g, p, u => fits(u)));
     return g.play(p.id, ii, { target: t?.uid }).ok; // Unusable now: it stays in the hand.
@@ -1418,9 +1440,12 @@ function arrange(g: Game, p: Player) {
   const early = p.board.some(u => u.card === 'Okidogi');
   // Spectrier: the left-most Ninjask attacks first, then its summoner stands right of it, so the summons meet a full field (user, 2026-12-22).
   const first = summoner(p), ninjask = first && p.board.find(u => u.card === 'Ninjask');
-  const rank = (u: Unit) => (u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u));
+  const rank = (u: Unit) => (u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u) !== 4 ? arrangeRank(u) : u.card === 'Heracross' ? 4.2 : u.card === 'Golisopod' ? 4.1 : 4);
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
+  // A swarm needs room for its Bugs, so Ninjask attacks third there, once the field has thinned.
+  const waits = !first && !early && hasGolisopod(p) ? want.findIndex(u => u.card === 'Ninjask' && arrangeRank(u) === 0) : -1;
+  if (waits >= 0 && waits < 2) want.splice(Math.min(2, want.length - 1), 0, ...want.splice(waits, 1));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
@@ -1461,6 +1486,8 @@ function karenTarget(g: Game, p: Player): Unit | undefined {
   if (first && ok.includes(first)) return first;
   const rattata = sturdyRattata(g, p, u => ok.includes(u));
   if (rattata) return rattata;
+  const swarmer = sturdySwarmer(p, u => ok.includes(u));
+  if (swarmer) return swarmer;
   return ok.filter(u => unitKeywords(u).includes('taunt')).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0] ?? ok[0];
 }
 

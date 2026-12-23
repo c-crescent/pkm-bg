@@ -35,6 +35,8 @@ export interface Build {
   commit?: number;
   /** The first slot leads: the others count for nothing until its card, or a stage of it, is there. */
   lead?: boolean;
+  /** That first card has to come early (`leadTurns`), in a `distinct` build too. */
+  early?: boolean;
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
   /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the first core card. */
@@ -72,6 +74,8 @@ export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', '
 
 /** Pokémon whose Aftermath summons two or more, the best first: what Spectrier overflows with. */
 export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mienshao'];
+/** Bugs whose Aftermath summons Bugs, the best first: what Golisopod grows on. */
+export const SWARMERS = ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch'];
 /** Pokémon that hand you Mart items when played or sold. */
 /** They grow the Grass Pokémon in the Mart for the rest of the game: with every Grass Pokémon played, or every item used. */
 export const GROWERS = ['Indeedee', 'Lilligant'];
@@ -230,9 +234,12 @@ export const BUILDS: Build[] = [
     core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
     helpers: ['Ninjask', 'Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
   // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
+  // One summoner alone is no better than seven plain bodies: a second one, Ditto or Ninjask stays worth finding, and Beedrill's four Bugs most (docs/ai-plan.md).
   { id: 'swarm', type: 'Bug', style: 'reroll',
-    core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], lead: true,
-    helpers: ['Heracross', 'Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Nincada', 'Wimpod', 'Ninjask', 'Accelgor', 'Ditto'] },
+    core: [['Golisopod'], SWARMERS, [...SWARMERS, 'Ditto', 'Ninjask']], distinct: true, copies: SWARMERS, lead: true, early: true,
+    many: ['Beedrill'], best: ['Beedrill'], triple: ['Golisopod', 'Beedrill'],
+    start: owned => owned.some(u => u.card === 'Golisopod') || owned.filter(u => u.card === 'Wimpod').length >= 2,
+    helpers: ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Ninjask', 'Ditto'] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -314,7 +321,7 @@ function forecast(b: Build, owned: Unit[], odds: Odds): { chance: number; outloo
   let sum = 0, last = 0;
   for (let t = 0; t < odds.turns; t++) {
     last = open.reduce((all, slot) => {
-      const by = b.lead && slot === b.core[0] ? Math.min(t, odds.leadTurns - 1) : t;
+      const by = b.lead && (slot === b.core[0] || (b.early && slot.includes(b.core[0][0]))) ? Math.min(t, odds.leadTurns - 1) : t;
       if (by < 0) return 0; // Too late for it.
       return all * (1 - slot.reduce((none, n) => {
         const pre = card(n).from;

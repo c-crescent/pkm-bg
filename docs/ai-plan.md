@@ -210,9 +210,9 @@ Three builds written with the cards (0.6). No balance run yet.
 - **How it plays** (2026-12-20): it uses every item it can on Slither Wing, except Baton Pass and Rare Candy, which sell or evolve their target. An item that can go on Slither Wing is worth up to +15 more: 3 for each Bug on the field (doubled for a Shiny Slither Wing), times the uses it gets.
 - **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
 
-**Swarm** (`swarm`)
-- **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
-- **Helpers:** Heracross, the summoners, Nincada, Wimpod, Ninjask, Accelgor, Ditto.
+**Swarm** (`swarm`; reworked 2026-12-23, "Build review: `swarm`")
+- **Core:** Golisopod and two more: one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca), then a second one, Ditto or Ninjask. **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. It starts on Golisopod or 2 Wimpod; a summoner counts for nothing before.
+- **Helpers:** the summoners, Ninjask, Ditto.
 
 **Every Bug board** values Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 
@@ -848,6 +848,37 @@ Together against `main`: 3.98 to 5.02 and 39 to 21 wins from that field (seeds 2
 **Third pass (2026-12-23).** From a field with a Raichu, 34 of 144 bots found a repeater in time. The rest often saw one and left it: a missing core piece was bought first only when the build had a 25% chance of being finished, even with that piece in the Mart. Now a card that finishes a build is bought whatever the chance was, in every build, while no build runs (`finishes`): 48 of 144 (seeds 25501–25518). Against the second pass, 4.31 to 4.69 and 36 to 24 wins from that field (seeds 25601–25630); no difference in ordinary lobbies, where it seldom comes up (202 to 200 wins, 402 games, seeds 25701–25901). Against the `main` before the three passes: 3.95 to 5.05 and 41 to 19 from that field (seeds 25901–25930), and even with Electric always in (4.49 to 4.51, 49 to 53 wins, 102 games, seeds 26001–26051).
 
 Tried and dropped: rerolling for its Debuts before items (`digs`, 32 to 28), collecting Pikachu for a triple (30 to 30), and a third core slot for a second repeater or Terapagos (32 to 28, then 55 to 65 on new seeds).
+
+### Build review: `swarm` (2026-12-23)
+
+30 all-new games (seeds 30001–30030, Bug always in): 13 of 240 bots finished it, at place 2.38, and 19 ever had a Golisopod.
+
+**One summoner is too few.** Trial fights against bot fields of turn 10 (400 a row, 101 fields; the other places are plain bodies, at the foes' average stats unless noted, and Golisopod has seen 5 summons):
+
+| Field | Wins |
+|---|---|
+| Seven plain bodies | 25% |
+| A fresh 3/9 Golisopod and Vespiquen | 19% |
+| Golisopod, Beedrill, Vespiquen | 59% |
+| … with a fresh 4/6 Beedrill | 77% |
+| … with a fresh Vespiquen | 69% |
+| … with a fresh Ditto | 68% |
+| … with a fresh Ninjask, third | 67% |
+| … with a second, fresh Golisopod | 65% |
+| … with a fresh Heracross | 61% |
+
+By turn 14 the same fresh cards add little until Golisopod has seen about 20 summons. Order, on turn 12: Golisopod left-most wins 40% against 58–60% near the right end; Ninjask third 70%, first 63%. Sturdy on Beedrill or Golisopod adds about 10 points; Taunt on Golisopod costs 20 (35% against 56%).
+
+- **Core, 3 slots:** Golisopod; a summoner; a second one (a copy counts), Ditto or Ninjask. A second Beedrill goes in whatever its stats, and Wimpod and Kakuna are collected for their triples.
+- **Start:** Golisopod, or 2 Wimpod. One Wimpod with a summoner made bots hold small bodies for turns.
+- **Helpers:** Heracross, Nincada, Accelgor and Wimpod are out: they added 0 to 3 points, and kept 1/3 bodies on the field.
+- **Worth** (`swarmValue`), unless another build runs: Golisopod by the Bugs the field summons, a summoner beside it by its own, Ditto and Ninjask by those they repeat.
+- **Order:** Golisopod right of its summoners, Heracross behind it, Ninjask third. Sturdy goes on the summoner with the most Bugs, and Taunt on anything but Golisopod.
+- The turn 8 limit for Golisopod (user) stays. `early` marks it, as a `distinct` build lost it (`gems-okidogi`, the other one with a `lead`, has never had it).
+
+Against the bots of `main` before it, from the same turn-9 field (Golisopod, Kakuna, Vespiquen, Snorlax, Pinsir, Volbeat): 4.32 to 4.68 and 41 to 19 wins (60 games, seeds 33001–33030). In whole games it is level or slightly behind: 4.54 to 4.46 and 95 to 103 wins with Bug always in (198 games, seeds 34001–34099), 4.51 to 4.49 and 92 to 106 in ordinary lobbies (198 games, seeds 35001–35099). Judged by the new core, 32 bots finished it in the Bug games against 21 (place 3.03 and 3.00), and 23 against 13 in ordinary lobbies (2.70 and 2.92). It stays rare: about 1 bot in 12 gets a Golisopod with Bug in, on turn 11 on average.
+
+Tried and dropped: committing with one summoner (54 to 66 wins with Bug in, against 53 to 67 without the start rule; seeds 32001–32060).
 
 ## Open
 
