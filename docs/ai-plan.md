@@ -321,6 +321,15 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
   - **Geeta** (2026-12-23) picks her Badge 7 Pokémon before there is a field to fit it to, so the bots go by how each does for them (`MYTHICAL_TIER`), size breaking ties. From 300 games with a random pick, average place: Victini 3.61, Meloetta 4.16, Genesect 4.16, Rayquaza 4.24, Pecharunt 4.57, Zeraora 4.70, Lugia 4.77, Manaphy 4.93, Keldeo 4.95, Shaymin 5.29. Each has 22–38 games, so these are good to about 0.4 and only used in coarse steps. With them she places 4.27 over 240 games (even is 4.5), and her Pokémon comes on turn 8 or 9. Manaphy's Heart Swap copies the Mart Pokémon the bot wants most.
+  - **The Steel release** (2026-12-23), first pass. 16 games each in a Steel lobby (seeds 100–115), average place with the skill, then without it. That is few games: about 0.6 places either way.
+
+    | Trainer | How the bots play it | With | Without |
+    |---|---|---|---|
+    | Poppy | With ₽ left after buying, as Iris | 5.69 | 6.56 |
+    | Jasmine | A Secret every turn: Toxic Spikes, Double Team, Iron Defense, Endure, by the damage each added in trial fights (2.7, 1.9, 1.8 and 1.3) | 5.25 | 6.44 |
+    | Penny | Counts the keywords given in a Mart Pokémon's worth, and in its worth on the field | 3.44 | 5.19 |
+    | Perrin | Swaps a Pokémon outside the build when the likely Discover scores up to 4 less than it. Asking for 1 more gave 6.25, and 4 more 6.19 | 5.19 | 6.44 |
+    | Mallow | Throws in what is left once nothing is worth buying, the field's main type first | 4.13 | 6.38 |
   - Skyla prefers Flying Pokémon, since each one bought refunds ₽1 (2026-12-19). Kahili buys her Feather with ₽ left after buying.
   - Flannery and Lana follow from the builds in step 2. Gloria and Zinnia need nothing.
 - [x] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and Silvally by the next opponent's build.

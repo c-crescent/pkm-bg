@@ -267,6 +267,7 @@ export const SHINY_TEXT: Record<string, string> = {
   // Tokens
   Mienfoo: 'Taunt.',
   Greavard: 'Sturdy.',
+  Ekans: 'Toxic.',
   Combee: 'Taunt.',
   Weedle: 'Taunt.',
   Hydrapple: 'Debut: your Mart items give an extra +2 HP for the rest of the game.',

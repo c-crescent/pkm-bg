@@ -4,6 +4,10 @@
 
 ### Added
 - Steel, a new lobby type modeled on Battlegrounds' Mechs. A lobby now draws 5 of 10 types. It has 19 new Mart Pokémon next to Ferroseed and Dhelmise: Klang, Klinklang, Magnemite, Magneton, Magnezone, Beldum, Metang, Metagross, Tinkatink, Tinkatuff, Tinkaton, Varoom, Revavroom, Durant, Klefki, Orthworm, Zamazenta, Zacian and Registeel. Klink is its token.
+- Two Steel trainers. Poppy: from Badge 4, Discover a Pokémon with Magnet Pull for ₽1. Jasmine: set a Secret each turn for free. There are four (Iron Defense, Double Team, Toxic Spikes and Endure); each happens once in combat, and waits until it does.
+- Three neutral trainers. Penny: after every refresh, two random combat keywords go to random Mart Pokémon. Perrin: remove a Pokémon and Discover one a badge lower. Mallow: throw Mart Pokémon into a pot, and after 3, Discover one of their types.
+- Ekans, a Dark token with Toxic, from Toxic Spikes.
+- Keywords a Mart Pokémon has gained show on its card.
 - Porygon, Normal's support card for Steel at Badge 4. Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat.
 - Geeta can offer Magearna, now that Steel can be in the lobby.
 - The bots play three Steel builds: Metagross's Metal Coats, Magnet Pull with Tinkaton and Registeel, and Durant. They also choose whether to merge a card or play it.

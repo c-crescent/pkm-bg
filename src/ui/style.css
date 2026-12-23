@@ -138,7 +138,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 /* The text sign stays for copying and screen readers, out of sight. */
 .rub-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skill .coin { position: absolute; z-index: 1; top: -11px; right: -9px; font-size: 14px; }
-.skill-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border: 1.5px solid var(--gold); border-radius: 1em; background: #1b2233; color: #ffe08a; font-size: 12px; line-height: 1.15; z-index: 1; }
+.skill-tag { position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); padding: 2px 8px; border: 1.5px solid var(--gold); border-radius: 1em; background: #1b2233; color: #ffe08a; font-size: 12px; line-height: 1.15; white-space: nowrap; z-index: 1; }
 .you-col { display: flex; flex-direction: column; gap: var(--g); min-width: 0; min-height: 0; }
 .you-col > .you { flex: 1; min-height: 0; }
 /* The money strip: ten coins in a row, and the count under them. */
@@ -389,6 +389,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .opt-reload svg, .opt-later svg { display: block; width: 100%; height: 100%; }
 .opt-coin { display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; color: #7a5200; font-style: normal; background: radial-gradient(circle at 35% 30%, #fff2bd, var(--gold) 42%, #c98a12 95%); border: .3em solid #7a5200; box-shadow: inset 0 0 0 .25em #ffe48a88; }
 .opt-coin .rub { width: 2.2em; height: 2.9em; }
+.opt-art .edge-icon.mini { --w: 4.4em; }
 .opt-art > .stats { position: absolute; inset: auto 0 -.5em; display: flex; justify-content: center; gap: 2.4em; }
 .opt-art > .stats span { font-size: 1.55em; width: 2em; height: 2em; }
 .opt-art > .opt-times { position: absolute; right: .35em; top: .1em; font-size: 2em; line-height: 1.1; color: #fff; -webkit-text-stroke: .18em #10131c; paint-order: stroke fill; }

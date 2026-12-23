@@ -398,5 +398,55 @@
   "text": "At the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. (60 left!)",
   "armor": 15,
   "mvp": true
+ },
+ {
+  "name": "Poppy",
+  "type": "Steel",
+  "kind": "active",
+  "cost": 1,
+  "skill": "Tinker Time",
+  "text": "Opens at Badge 4: Discover a Pokémon with Magnet Pull (at your badge or lower).",
+  "armor": 15,
+  "mvp": true
+ },
+ {
+  "name": "Jasmine",
+  "type": "Steel",
+  "kind": "active",
+  "cost": 0,
+  "skill": "Steel-Clad Defense",
+  "text": "Choose a Secret to set.",
+  "armor": 12,
+  "mvp": true
+ },
+ {
+  "name": "Penny",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "System Hack",
+  "text": "After the Mart is refreshed, give a random Pokémon in it a random combat keyword, twice.",
+  "armor": 14,
+  "mvp": true
+ },
+ {
+  "name": "Perrin",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Retake",
+  "text": "Remove a friendly Pokémon, then Discover one a badge lower.",
+  "armor": 14,
+  "mvp": true
+ },
+ {
+  "name": "Mallow",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Mallow's Kitchen",
+  "text": "Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your badge or lower). (3 left!)",
+  "armor": 8,
+  "mvp": true
  }
 ]
