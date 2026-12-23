@@ -824,7 +824,7 @@ Each change on its own, from the same turn-8 field with 2 Rattata (30 games each
 | Karen's Sturdy and Aqua Ring on the biggest Rattata, Haunter +6 | the new core | 4.49 to 4.51 | 36 to 24 |
 | Levelling to Badge 5 for Hoopa (`rush`), dropped | the new core | 4.56 to 4.44 | 28 to 32 |
 
-The first four together against `main`: 4.42 to 4.58 and 32 to 28 wins from that field (seeds 23201–23230); 79 finished it, against 23. In whole games 91 to 71 wins with Dark always in (162 games, seeds 23301–23381; place 4.50 each) and 98 to 100 in ordinary lobbies (198 games, seeds 23401–23499).
+The first four together against `main`: 4.42 to 4.58 and 32 to 28 wins from that field (seeds 23201–23230); 103 of 240 found a Hoopa, against 73. (Finished counts don't compare: 79 to 23, but the old core also needed Aegislash.) In whole games 91 to 71 wins with Dark always in (162 games, seeds 23301–23381; place 4.50 each) and 98 to 100 in ordinary lobbies (198 games, seeds 23401–23499).
 
 ### Build review: `debuts` (2026-12-23)
 
@@ -841,7 +841,7 @@ Each change on its own, from the same turn-9 field with a Raichu (30 games each,
 | Raichu valued by the Pokémon and keywords on the field (`raichuValue`) | the new core | 4.41 to 4.59 | 29 to 31 |
 | New keywords valued (`keywordValue`), Raichu played last | the new core | 4.34 to 4.66 | 37 to 23 |
 
-Together against `main`: 3.98 to 5.02 and 39 to 21 wins from that field (seeds 24201–24230); 82 finished it, against 28. In whole games with Electric always in, 125 to 145 wins and place 4.53 to 4.47 (270 games in two runs, 52 to 68 and 73 to 77, seeds 24301–24360 and 24361–24435); 95 to 103 and 4.50 each in ordinary lobbies (198 games, seeds 24501–24599). Valuing Raichu only while its build is on made no difference (74 to 76).
+Together against `main`: 3.98 to 5.02 and 39 to 21 wins from that field (seeds 24201–24230); 51 of 240 found an Audino, against 22. (Finished counts don't compare: 82 to 28, but the old core also needed Electivire.) In whole games with Electric always in, 125 to 145 wins and place 4.53 to 4.47 (270 games in two runs, 52 to 68 and 73 to 77, seeds 24301–24360 and 24361–24435); 95 to 103 and 4.50 each in ordinary lobbies (198 games, seeds 24501–24599). Valuing Raichu only while its build is on made no difference (74 to 76).
 
 ## Open
 
