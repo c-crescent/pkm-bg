@@ -1042,7 +1042,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   } else if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
   // Each of these is a card to discard: Duosion's Solosis, Abra's Unown, and the one of a pair that isn't played.
-  if (DISCARDS.includes(name) && (!!CARD_FX[name]?.runaway && name !== 'Abra' || p.board.some(u => CARD_FX[u.card]?.activateDiscard))) v += Math.min(DISCARD_MOST, discardWorth(p) + (name === 'Duosion' ? solosisWorth(p) * (1 + g.extraTimes(p, 'debut')) : 0));
+  if (DISCARDS.includes(name) && (!!CARD_FX[name]?.runaway && name !== 'Abra' || p.board.some(u => CARD_FX[u.card]?.activateDiscard))) v += Math.min(DISCARD_MOST, discardWorth(p)) + (name === 'Duosion' ? solosisWorth(p) * (1 + g.extraTimes(p, 'debut')) : 0);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
   if (name === 'Frogadier') v += p.board.filter(u => u.card === 'Greninja').length * (p.board.some(u => u.card === 'Kyogre') ? 24 : 12);
@@ -1704,7 +1704,7 @@ function playHand(g: Game, p: Player): boolean {
     const gen = slitherWing(p) ?? metagross(p);
     // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
-    const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
+    const core = h.item === 'Rare Candy' ? new Set(onBuds(g, p) ? p.board.filter(u => buildRank(g, p, u) > 0) : pieces(g, p)) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
     // The type of its target decides what these grow in the Mart.
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
     // Taunt on the summoner beside Ninjask has it knocked out before Ninjask attacks: not before it has Sturdy (user, 2026-12-22). Poké Toy takes a Taunt off again.
