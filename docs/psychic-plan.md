@@ -13,6 +13,7 @@
 5. **Tainted Tormentor moves to Tier 6 as a 6/11** (from Tier 5, 4/9), and its bonus goes from +3 to +5 Attack. "+5 attack" has to be the effect, since 6/11 already gives its own stats.
 6. **Improving adds the same bonus again** for each discard: Growing Ooze +2/+1 (each one makes the next stronger), Harbinger Aph'lass +1/+1, Tainted Tormentor +5 Attack.
 7. **The 21 cards below are locked.**
+8. **Faceless Operative is 5/2** (from 4/2), so that Girafarig (5/1) can evolve into Farigiraf without losing Attack.
 
 ## The 21 cards
 
@@ -30,7 +31,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 3 | Erupting Eyestalk | 1/6 | Whenever you summon an Aberration, give this and your Deity +2/+1. | T |
 | 3 | Faceless Necromancer | 5/1 | Reborn. Activate (0): Discard a card to give your left-most Aberration Reborn until next turn. | O, D, T |
 | 4 | Cutthroat K'Thir | 4/4 | Whenever you discard a card, give this and your Deity +4/+4. | D, T |
-| 4 | Faceless Operative | 4/2 | When you sell this, get 2 random Aberrations. When you play one, discard the other. | G |
+| 4 | **Faceless Operative** | **5/2** | When you sell this, get 2 random Aberrations. When you play one, discard the other. | G |
 | 4 | Mindbending Recruiter | 6/2 | Activate (0): Discard a card to get a random Aberration. | G |
 | 4 | Sickly Ooze | 4/6 | Rally: Get a Growing Ooze. | O |
 | 4 | Underrot Infestor | 6/4 | Deathrattle: Summon two 1/1 Tentacles. Give them this minion's Attack. | T |
@@ -46,7 +47,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 ## Pokémon
 
-> **Proposal, for the user to review.** Stats are unchanged from the table above. None of these is in the game yet.
+> **Proposal, for the user to review.** Stats are the ones in the table above. None of these is in the game yet.
 
 | Badge | Battlegrounds card | Stats | Pokémon | Why |
 |---|---|---|---|---|
@@ -58,12 +59,12 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 3 | Abyssal Envoy | 2/2 | Elgyem | An alien visitor. |
 | 3 | Drifting Sacrifice | 2/1 | Veluza | It sheds its own flesh and keeps going, which fits Sturdy and a gift to the Deity. |
 | 3 | Erupting Eyestalk | 1/6 | Gothorita | Draws others in and controls them; it grows with each one that arrives. |
-| 3 | Faceless Necromancer | 5/1 | Girafarig | **Line settled (user).** Its tail never sleeps, so it keeps watch and brings a friend back. |
+| 3 | Faceless Necromancer | 5/1 | Girafarig | **Settled (user).** Its tail never sleeps, so it keeps watch and brings a friend back. |
 | 4 | Cutthroat K'Thir | 4/4 | Kadabra | Its power rises with every card thrown away. |
-| 4 | Faceless Operative | 4/2 | Sigilyph | Covered in glyphs like Unown: it offers two and keeps one. |
-| 4 | Mindbending Recruiter | 6/2 | Farigiraf | **Line settled (user).** Two heads, one mind: one lets a card go, the other takes a new one. |
+| 4 | Faceless Operative | **5/2** | Farigiraf | **Settled (user).** Two heads, two cards, and only one gets its way. |
+| 4 | Mindbending Recruiter | 6/2 | Malamar | The hypnotist: it bends others to its side. |
 | 4 | Sickly Ooze | 4/6 | Beheeyem | An alien that brings back specimens: a Solosis each time it attacks. |
-| 4 | Underrot Infestor | 6/4 | Malamar | Inkay leaves one Unown behind, and Malamar leaves two. |
+| 4 | Underrot Infestor | 6/4 | Sigilyph | Covered in glyphs like Unown; two of them break loose when it faints. |
 | 5 | Harbinger Aph'lass | 3/6 | Cosmog | A small nebula that gathers stardust, and the Deity grows with it. |
 | 5 | Mindbender Ghur'sha | 3/9 | Gardevoir | Protects everyone else. It had this same effect before the rebase. |
 | 5 | Ominous Ooze | 5/3 | Duosion | A cell that divides into Solosis. |
@@ -84,7 +85,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 **Checked against the rules:**
 - No stage has less Atk or HP than the one before, and no earlier stage is missing.
-- No Pokémon that stays on the field evolves into a cycle card.
+- No Pokémon that stays on the field evolves into a cycle card, except Girafarig → Farigiraf (user).
 - No Mart Legendary is below Badge 5.
 - Deoxys and Jirachi, the spare Mythicals, stay free. Nothing here is part Ground or part Rock, so Lunatone, Solrock, Claydol and Iron Boulder stay with Ground.
 - All are Psychic only (types-bg.md, rule 10), whatever their real types are.
@@ -93,7 +94,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 **Good to know:**
 - **Three Kadabra make an Alakazam,** a second way to the card every build leans on.
 - **Three Cosmoem make a Shiny Cosmoem,** never a Solgaleo or Lunala: those are only Deities (proposal). Three Cosmog make a Cosmoem.
-- **Farigiraf is Mindbending Recruiter (6/2), not Faceless Operative (4/2).** Girafarig is 5/1, so it would lose Attack, and Faceless Operative is a card you sell.
+- **Farigiraf is a card you sell,** while Girafarig stays on the field. Three Girafarig can make a Shiny Girafarig instead, since tripling is a choice (rule 13).
 - **Gothitelle is out,** because Cosmog took its card. Three Gothorita make a Shiny.
 - **Solosis can't be tripled,** as in Battlegrounds, so it never becomes a Duosion.
 - **Three Unown make a Shiny Unown,** since Unown doesn't evolve (types-bg.md, rule 13). No cheap route from tokens to a Badge 4 card.
