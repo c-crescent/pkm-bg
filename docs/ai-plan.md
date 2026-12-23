@@ -1409,7 +1409,22 @@ Field a is Kadabra, Gothita, Kirlia, Elgyem and Inkay; field b has Snorlax in pl
 - **Levelling straight to Badge 5 for Gardevoir:** 0.41 ± 0.27 worse. **Never levelling to Badge 6:** 0.11 ± 0.15 worse, then 0.11 ± 0.17 better.
 - **No change:** a worth for each card by the discards and Emissary growth it brings (0.06 ± 0.22 better, and in two earlier tests 0.09 ± 0.12 and 0.08 ± 0.17 worse), a second Cosmog or Alakazam whatever its stats (0.02 and 0.05 ± 0.11 worse), giving way to any other finished build (0.01 ± 0.01), the weakest Pokémon attacking first (0.05 ± 0.13 worse), and holding on to a grown Pokémon in slot 7 as Solosis does (0.04 ± 0.15 better, 0.02 ± 0.09 worse).
 
-@@FINAL@@
+- **What the Emissary counts for in a discard, at 0.4 instead of 1:** 0.32 ± 0.22 worse from field b, and no change from the Solosis field on turn 7 (0.06 ± 0.15 better).
+- **Beside the tuned Solosis and Unown bots:** making way for those two builds once they are finished changed little (0.06 ± 0.05 worse in 108 whole games). Three pieces to commit, Gardevoir the third, was 0.77 ± 0.26 worse from field b (42 games), and even in whole games (0.21 ± 0.15 better, then 0.04 ± 0.15 worse, 108 each).
+
+**Against the bots of `main`** (0eeef5f, with the tuned Solosis and Unown builds), on new seeds:
+
+| Start | Games | Place, new / before |
+|---|---|---|
+| Field b on turn 7, Badge 4 (seeds 71001–71008) | 48 | 2.52 / 3.59 (1.07 ± 0.21) |
+| Cosmog, Alakazam, Mewtwo, Kadabra, Gothita and Kirlia on turn 9, Badge 5 (seeds 71101–71106) | 36 | 2.90 / 3.54 (0.64 ± 0.19) |
+| Whole games, Psychic always in (seeds 71501, 72501 and 73501 on, 14 each) | 252 | 4.48 / 4.52 (0.05 ± 0.10) |
+
+- **Bots now play the build, but whole games show no clear gain.** 126 of 1008 ended on it finished, against 8 before, and placed 3.94. Those with Gardevoir at some point placed 2.75 (55), the others 4.86 (71).
+- In the same games, finished `solosis` placed 2.55 (135) and `unown` 3.37 (75).
+- From the Solosis field on turn 7 the new bots were 0.26 ± 0.27 worse (42 games), which is too few to tell.
+
+**Open:** a bot that starts on Kadabra around turns 7 to 9 and never finds Gardevoir does no better than an average one.
 
 ## Open
 
