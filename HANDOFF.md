@@ -31,7 +31,7 @@
      - After it runs: a second Raichu, a second repeater and Terapagos seldom turn up, at about one reroll a turn.
      - The guesses in `src/core/ai.ts`: `raichuValue` (0.15 a stat, at most 20) and `keywordWorth` (5 a trigger, at most 15).
      - Dropped, so don't repeat: `digs`, collecting Pikachu for a triple, a third core slot for a second repeater or Terapagos.
-  0d. **The build review goes on with `apm`** ([docs/build-review.md](docs/build-review.md)).
+  0d. **The build review goes on with the Bug builds** ([docs/build-review.md](docs/build-review.md)). `apm` is done; it stays rare, as few bots ever find an Ampharos.
   1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
   2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
