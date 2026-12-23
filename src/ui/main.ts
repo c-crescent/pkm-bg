@@ -67,7 +67,8 @@ const ui = {
   seed: Math.floor(Math.random() * 1e9),
   flow: null as Flow | null,
   toast: '',
-  timerOn: localStorage.getItem('pkm-timer') !== 'off',
+  /** Hard mode, for the next game started. A game under way keeps its own. */
+  hard: localStorage.getItem('pkm-hard') === 'on',
   timerEnd: 0,
   mine: null as Pairing | null,
   frame: 0,
@@ -118,8 +119,8 @@ function persist() {
   if (!keepable(game)) return clearSave();
   const p = game.players[0];
   writeSave({
-    seed: journal!.seed, name: journal!.name, steps: journal!.steps, check: checksum(game),
-    label: game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`,
+    seed: journal!.seed, name: journal!.name, hard: journal!.hard, steps: journal!.steps, check: checksum(game),
+    label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : ''),
     timerLeft: ui.view === 'recruit' && !game.rested ? Math.max(0, ui.timerEnd - Date.now()) : null,
   });
 }
@@ -2728,8 +2729,8 @@ function titleScreen() {
       h('div', { class: 'title-chips' },
         h('label', { class: 'chip' }, h('span', {}, 'Trainer name'),
           h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
-        h('label', { class: 'chip', title: '45s, +5s a turn, max 90s' }, h('span', {}, 'Turn timer'),
-          h('input', { type: 'checkbox', class: 'toggle', checked: ui.timerOn, onchange: (e: Event) => { ui.timerOn = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.timerOn ? 'on' : 'off'); } })),
+        h('label', { class: 'chip', title: `From turn ${RULES.hardGold.from}, the other trainers' money grows by ₽${RULES.hardGold.step} a turn, up to ₽${RULES.hardGold.cap}` }, h('span', {}, 'Hard mode'),
+          h('input', { type: 'checkbox', class: 'toggle', checked: ui.hard, onchange: (e: Event) => { ui.hard = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-hard', ui.hard ? 'on' : 'off'); } })),
         h('label', { class: 'chip' }, h('span', {}, 'Seed'),
           h('input', { class: 'seed', value: ui.seed, type: 'number', oninput: (e: Event) => { ui.seed = +(e.target as HTMLInputElement).value; } }),
           h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = Math.floor(Math.random() * 1e9); render(); } }, '⟳'))),
@@ -2760,7 +2761,7 @@ function howToModal() {
 function newGame() {
   clearSave();
   ui.saved = null;
-  journal = Journal.start(ui.seed, ui.name || 'You');
+  journal = Journal.start(ui.seed, ui.name || 'You', ui.hard);
   setUp(journal);
   ui.view = 'trainer';
   render();
@@ -2778,7 +2779,7 @@ function continueGame() {
   render();
   setTimeout(() => { // Lets "Restoring…" show: a long game takes a moment to replay.
     let j: Journal | null = null;
-    try { j = Journal.replay(s.seed, s.name, s.steps); } catch { j = null; }
+    try { j = Journal.replay(s.seed, s.name, s.steps, s.hard); } catch { j = null; }
     ui.restoring = false;
     if (!j || checksum(j.game) !== s.check || !keepable(j.game)) {
       clearSave();
@@ -2993,7 +2994,7 @@ function peekToggle(): HTMLElement | null {
   if (!pd || pd.kind === 'incinerate' || ui.picked) return null;
   const on = peeking(), wait = still() || on ? 0 : ui.opening.at - Date.now();
   return h('button', { class: `peek ${on ? 'on' : ''}`, 'aria-pressed': String(on), style: `--d:${wait}ms`, onclick: () => peekAt(on ? null : pd) }, h('i', { class: 'switch' }), 'View board',
-    ui.timerOn ? h('span', { class: 'peek-time' }) : null); // The End turn button's timer is under it.
+    h('span', { class: 'peek-time' })); // The End turn button's timer is under it.
 }
 
 /** Lays the toggle over the End turn button, which can't be used until the choice is made, whatever the size of the screen. */
@@ -3186,7 +3187,7 @@ function recruitScreen() {
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), ui.timerOn ? h('span', { class: 'time', id: 'timer' }) : null));
+    h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), h('span', { class: 'time', id: 'timer' })));
 
   const hand = h('div', { class: 'hand' },
     h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play'), lastingStrip(p)),
@@ -3799,7 +3800,7 @@ function updateTimer() {
 }
 
 setInterval(() => {
-  if (ui.view !== 'recruit' || !ui.timerOn || !ui.game || ui.game.rested) return;
+  if (ui.view !== 'recruit' || !ui.game || ui.game.rested) return;
   updateTimer();
   if (Date.now() >= ui.timerEnd) {
     if (holding()) return letGo();

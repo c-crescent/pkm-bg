@@ -47,6 +47,7 @@ Choose Trainer (1 of 4)
 | Board slots | 7 |
 | Hand size | 10 |
 | Money per turn | 3 on turn 1, +1 per turn, **cap 12** (reached on turn 10) |
+| Hard mode (optional, off by default) | From turn 5 the AI trainers' money grows by 2 per turn: 8 on turn 5, **cap 24** (reached on turn 13). Yours doesn't change |
 | Pokémon buy / sell | ₽3 / ₽1 |
 | Reroll | ₽1 |
 | Freeze | Free; keeps the current shop for the next turn |

@@ -37,6 +37,15 @@ describe('journal', () => {
     expect(r.game.players[0].board.map(u => u.uid)).toEqual(j.game.players[0].board.map(u => u.uid));
   });
 
+  it('replays a hard game as a hard game', () => {
+    const j = Journal.start(7, 'You', true), g = j.game;
+    j.act(['trainer', g.offers[0][0]]);
+    for (let t = 0; t < 6 && g.phase === 'recruit'; t++) { j.act(['open']); j.act(['endShop']); j.fight(); }
+    expect(g.turn).toBeGreaterThan(5);
+    expect(checksum(Journal.replay(j.seed, j.name, stored(j), j.hard).game)).toBe(checksum(g));
+    expect(checksum(Journal.replay(j.seed, j.name, stored(j)).game)).not.toBe(checksum(g));
+  });
+
   it('replays to a question still open, with the same options', () => {
     let checked = 0;
     // Seed 29 asks early: a Discover on turn 1 and a form choice on turn 5. If the cards change, a later seed steps in (and this gets slow: pick a new one).
