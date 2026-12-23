@@ -761,8 +761,9 @@ function ampValue(p: Player, name: string): number {
   const others = Math.min(6, p.board.filter(u => u.card !== name && isType(u.card, 'Electric')).length);
   return others < 2 ? 0 : 4 * others;
 }
-/** Whether the cheap cards of a turn are what grows the field: Ampharos is out and its build leads. */
-const onApm = (g: Game, p: Player): boolean => beacons(p) > 0 && planOf(g, p)?.build.id === 'apm';
+/** The Electric Pokémon beside Ampharos from which on the cheap cards of a turn are what grows the field, whatever build leads. */
+const AMP_FIELD = 3;
+const onApm = (_g: Game, p: Player): boolean => beacons(p) > 0 && p.board.filter(u => u.card !== 'Ampharos' && isType(u.card, 'Electric')).length >= AMP_FIELD;
 /** An Ampharos in the Mart is bought before the cards in the hand are used, with 2 Electric Pokémon to grow: each of them counts. */
 function beaconFirst(g: Game, p: Player): boolean {
   if (p.hand.length >= RULES.handSize || (!p.rival && p.hp + p.armor <= DESPERATE) || ampValue(p, 'Ampharos') === 0) return false;
@@ -844,7 +845,7 @@ function fuels(g: Game, p: Player, name: string, runs = running(g, p)): boolean 
   if (collecting(g, p).has(name)) return false; // Petilil, on its way to a Lilligant.
   return sideFuel(g, p, name) || runs.some(b => {
     if (!isFuel(b, name, g.handUnits(p), p.board)) return false;
-    if (b.id === 'apm' && card(name).badge > AMP_BADGE && !ANY_CYCLE.has(name)) return false; // Ampharos doesn't count it: a reroll finds a cheap one.
+    if (b.id === 'apm' && beacons(p) && card(name).badge > AMP_BADGE && !ANY_CYCLE.has(name)) return false; // Ampharos doesn't count it: a reroll finds a cheap one.
     if (b.id === 'wishiwashi' && FAINT_TMS.includes(name) && !p.board.some(u => u.card === name)) return false; // The first one stays, for its TM every turn.
     if (KNOCKS_OUT.includes(name) && !darkGain(g, p, name)) return false; // Nothing on the field to knock out for gain.
     if (name === 'Terapagos' && b.helpers.includes(name) && !p.board.some(u => u.card === name)) return false; // It works from the field.
