@@ -1,6 +1,6 @@
 # Psychic plan (0.10)
 
-> **The 21 cards and the rules under "Settled" are locked by the user, 2026-12-23.** The Pokémon and everything else are proposals. Nothing is built. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
+> **The 21 cards, their Pokémon and the rules under "Settled" are locked by the user, 2026-12-23.** Everything else is a proposal. Nothing is built. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
 
 **In short:** Psychic copies the Aberrations: discard cards for power, and wake a Deity in combat. 21 cards on 2-3-4-5-4-3, all from the current Battlegrounds pool, with three builds: **Oozes**, **Big Deity** and **Tentacles**. Oozes and Tentacles hold up under all three Deities. Big Deity is only at its best with C'Thun.
 
