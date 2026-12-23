@@ -25,7 +25,7 @@ import { LOSES_TARGET, aiPickTrainer, aiTurn, planOf } from '../src/core/ai';
 import { lastingEffects } from '../src/core/lasting';
 import { Rng } from '../src/core/rng';
 import type { HandCard, Player, Unit } from '../src/core/types';
-import { baseStats } from '../src/core/units';
+import { baseStats, hasTrigger } from '../src/core/units';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k: string, d: number) => { const i = process.argv.indexOf(`--${k}`); return i >= 0 ? +process.argv[i + 1] : d; };
@@ -212,6 +212,7 @@ say();
 /**
  * How a build is played in sections 3 and 4. `field` stays in play. Every turn the player buys and uses `items`, rerolls
  * `rerolls` times, then buys, plays and sells each of `cycle`, all with the turn's own money. Items, TMs and Gems aim at `on`.
+ * A Tyrantrum on the field is Activated last, on a Charge: `on`'s if it has one.
  */
 interface Plan { field: string[]; cycle: string[]; items: string[]; on: string; rerolls?: number }
 const PLANS: Record<string, Plan> = {
@@ -296,7 +297,7 @@ say();
 const TURNS = 6, RUNS = Math.max(1, Math.min(40, Math.ceil(FIGHTS / 50)));
 say('## 4. Builds over six turns');
 say();
-say(`Scripted turns in the real engine, averaged over ${RUNS} runs. Each build starts turn 11 at Badge 6 with its field at base stats. Every turn it buys and uses the same items, buys, plays and sells the same Pokémon with that turn's own money, and uses whatever Gems, TMs and items its cards give it. ` +
+say(`Scripted turns in the real engine, averaged over ${RUNS} runs. Each build starts turn 11 at Badge 6 with its field at base stats. Every turn it buys and uses the same items, buys, plays and sells the same Pokémon with that turn's own money, and uses whatever Gems, TMs and items its cards give it. Tyrantrum triggers a Charge on its field, if there is one. ` +
   'Then Rest triggers, and it fights seven text-less Pokémon with the average Atk and HP of its own field. Pokémon it gets along the way are let go, as are Rare Candy, Baton Pass and Metronome, which could take a Pokémon off the field. Recoil never knocks it out, and money left over is lost.');
 say();
 say('"Without" rows play the same turns with that core card missing, so the gap to the first row is what the card is worth to the build\'s growth. A card that works within a fight (Toxicroak, Greninja) shows little here, or even less than nothing when the fights end sooner with it: §3 has those. The numbers are Atk+HP on the field, without its starting stats. What a build puts on Mart Pokémon shows only as far as its cards Incinerate or copy them; the rest is in the last column.');
@@ -361,6 +362,12 @@ function grow(b: Build, seed: number, missing?: string): Growth {
       if (u?.kind !== 'unit') throw new Error(`Balance: ${b.id} bought ${n} and it isn't on the bench`);
       step(`playing ${n}`, g.play(0, at));
       if (p.board.includes(u.unit)) step(`selling ${n}`, g.sell(0, u.unit.uid));
+      useUp();
+    }
+    // Tyrantrum comes last, so its Charge has the turn's item power.
+    const tyrantrum = p.board.find(u => u.card === 'Tyrantrum'), chargers = p.board.filter(u => hasTrigger(u.card, u.taught, 'strike'));
+    if (tyrantrum && chargers.length) {
+      step('activating Tyrantrum', g.activate(0, tyrantrum.uid, (chargers.find(u => u.card === plan.on) ?? chargers[0]).uid));
       useUp();
     }
     g.endShop();
