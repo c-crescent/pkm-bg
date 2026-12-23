@@ -7,13 +7,11 @@
 > - **Revive (X)** (called Dig before) is the Fossil mechanic. It starts by itself whenever you get a fossil, from the Mart or a Discover. More copies of that fossil shorten the time. Fossil Pokémon can't be Discovered. They can become Shiny, and they evolve like any Pokémon.
 > - **The card you get is the fossil itself** (Dome Fossil), not the Pokémon.
 > - **Excavate doesn't speed up Revive.** Specific cards will link the two.
-> - **Quake is out.** The user will rethink it.
+> - **Clay** is the third mechanic, in Quake's place. It works like Battlegrounds' "All" minion type: a Clay Pokémon counts as every type, and appears only when Ground is in the lobby.
 >
 > The exact rules below fill in the rest and are proposals. The example effects only show the wording; they are not a card list. Names and numbers are placeholders.
 
-**In short:** Excavate counts down to a random Shiny. Revive turns a fossil into a strong Pokémon you can't get any other way, some turns later, or at once if you find enough copies.
-
-**Still missing:** nothing here happens in a fight yet. That was Quake's part.
+**In short:** Excavate counts down to a random Shiny. Revive turns a fossil into a strong Pokémon you can't get any other way, some turns later, or at once if you find enough copies. Clay Pokémon fit into any field, because they count as every type.
 
 ## Excavate
 
@@ -104,6 +102,93 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 
 **For the code:** `revive` is already the internal name of Sturdy, so this needs another one.
 
+## Clay
+
+> **Clay:** this is every type.
+
+**The original.** Battlegrounds has minions whose type is "All", such as Mishmash, Gatekeeper Amalgam and Motley Phalanx. They count for every tribe. Many of them say "a friendly minion of each type", which is where Clay fits best.
+
+**Exact rules:**
+1. **It counts as all 12 types and Normal,** everywhere a card, item or trainer looks at a type: on the field, on the bench, in the Mart and in a fight. The type doesn't have to be in the lobby.
+2. **It is in the lobby only with Ground,** although it counts as other types that may be in. The game can already do this: Audino needs Electric, and Porygon needs Steel.
+3. **"A friendly Pokémon of each type"** picks each Pokémon once, for one type. A Clay fills one type that nobody else covers, so it is always picked. Tea already works this way.
+4. **"Shares a type with it"** is true for every Pokémon if you choose a Clay.
+5. **Effects that find a type can find a Clay:** a Discover, "get a random Fire Pokémon", a refresh with Flying Pokémon. I read this as part of "acts the same as All". It means other types' finds are mixed with Clay when Ground is in the lobby.
+6. **Lasting buffs for a type add up on it.** With +3 Atk for Dark and +2/+2 for Bug, a Clay has +5/+2.
+7. **Your most common type:** a Clay adds one to every type in the lobby and to Normal, so it never decides which is ahead.
+8. **Tripling is not changed:** 3 of the same card, as always. Ogerpon triples with any Grass Pokémon, so it can stand in for a Clay.
+9. **It shows one Clay badge,** not 13 type badges.
+
+**What the game has today:** a few cards with two types (Scovillain, Dracovish, Yveltal and others), which count as both everywhere. A Clay is the same thing with every type, so most of it needs no new rule. Rule 7 and the badge do.
+
+**Existing cards to watch:**
+
+| Card | With Clay |
+|---|---|
+| Pokéblock, Nature Power on a Clay | Buffs every Pokémon in the Mart (Nature Power: your field too) |
+| Poké Flute, Friend Ball on a Clay | No filter: any type can come |
+| Skyla, Erika, Flamigo | Every Clay you buy, play or get counts |
+| Vikavolt, Slither Wing, Honchkrow, Absol | Their lasting Bug or Dark buffs reach every Clay |
+| Magnet Pull | Every card with it can merge onto a Clay |
+| The Emissary | A Clay that faints counts toward waking it |
+| Lava Cookie, Big Root, Audino's and Agatha's targets | A Clay is allowed |
+
+## The 21 cards (first draft)
+
+> A draft for the user to change. Pokémon are suggestions, all of them unused so far. Texts marked with a Battlegrounds card borrow from it; the rest are new. Nothing has been tested.
+
+| Badge | Pokémon | Atk/HP | Text | For | Borrowed from |
+|---|---|---|---|---|---|
+| 1 | Diglett | 2/3 | After you Excavate or get a fossil, gain +1/+1. | Both | – |
+| 1 | Baltoy | 2/2 | Clay. Debut: give a friendly Pokémon of each type +1/+1. | Clay | Menagerie Mug (T2) |
+| 2 | Drilbur | 3/2 | Debut: Excavate. | Excavate | Bilgewater Breakout (T2) |
+| 2 | Dome Fossil | – | Revive (1): Kabuto. | Fossils | – |
+| 2 | Cubone | 3/3 | Debut: if you're reviving a fossil, Excavate. | Link | – |
+| 3 | Dugtrio | 6/3 | Aftermath: Excavate. | Excavate | Locked-up Mutineer (T3) |
+| 3 | Onix | 2/4 | Debut: get a random fossil. | Fossils | – |
+| 3 | Golett | 3/3 | Clay. Taunt. Aftermath: give a friendly Pokémon of each type +2/+2 permanently. | Clay | Motley Phalanx (T4, legacy) |
+| 3 | Skull Fossil | – | Revive (1): Cranidos. | Fossils | – |
+| 4 | Claydol | 4/6 | Clay. Rest: give a friendly Pokémon of each type +2/+2. | Clay | Lightfang Enforcer (T5, legacy) |
+| 4 | Marowak | 5/5 | After you revive a fossil, Excavate. | Link | – |
+| 4 | Lunatone | 4/4 | Activate (₽1): your fossils revive 1 turn sooner. | Fossils | – |
+| 4 | Solrock | 4/4 | Rest: give your Shiny Pokémon +3/+3. | Excavate | – |
+| 4 | Armor Fossil | – | Revive (1): Shieldon. | Fossils | – |
+| 5 | Excadrill | 7/5 | After you spend ₽5, Excavate. | Excavate | Enterprising Escapee (T5, legacy) |
+| 5 | Golurk | 5/7 | Clay. Charge: give a friendly Pokémon of each type +3/+3 permanently. | Clay | The Last One Standing (T7) |
+| 5 | Relicanth | 5/7 | After you revive a fossil, give your Pokémon +3/+3. | Fossils | – |
+| 5 | Old Amber | – | Revive (2): Aerodactyl. | Fossils | – |
+| 6 | Groudon | 8/8 | Your Excavation Sites give you an extra Shiny Pokémon. | Excavate | – |
+| 6 | Steelix | 6/12 | Taunt. Prankster: gain the Atk and HP of your left-most other Shiny Pokémon. | Excavate | – |
+| 6 | Runerigus | 6/6 | Clay. Whenever you use an item on this, use Tea. | Clay | Gatekeeper Amalgam (T6) |
+
+"After you revive a fossil" means when its Pokémon arrives.
+
+**Lines:** Diglett → Dugtrio; Baltoy → Claydol; Drilbur → Excadrill; Cubone → Marowak; Onix → Steelix; Golett → Golurk. The rest don't evolve. All of them follow the cycle rule and never lose stats.
+
+**The Fossil Pokémon,** on top of the 21. They are stronger than other cards of their badge, because you waited for them, and they are Ground's fighters:
+
+| Badge | Pokémon | Atk/HP | Text | From |
+|---|---|---|---|---|
+| 2 | Kabuto | 4/5 | Charge: gain +2/+1 permanently. | Dome Fossil |
+| 4 | Kabutops | 8/8 | Double Hit. Charge: give your Fossil Pokémon +2/+2 permanently. | 3 Kabuto |
+| 3 | Cranidos | 7/4 | Debut: give a friendly Pokémon +4 Atk. | Skull Fossil |
+| 5 | Rampardos | 14/6 | Moxie: give your Pokémon +3 Atk. | 3 Cranidos |
+| 4 | Shieldon | 3/10 | Taunt. Resilient. | Armor Fossil |
+| 6 | Bastiodon | 6/18 | Taunt. Resilient. Whenever this is attacked, give your other Pokémon +2/+2. | 3 Shieldon |
+| 5 | Aerodactyl | 10/8 | Stalwart. Prankster: attack immediately. | Old Amber |
+
+**The three builds:**
+- **Excavate:** Drilbur, Dugtrio and Excadrill open Sites; Solrock, Steelix and Groudon reward the Shinies. The Shinies can be any type.
+- **Fossils:** Onix and Lunatone speed them up, Relicanth pays for each one, and the Fossil Pokémon do the fighting.
+- **Clay:** Claydol, Golurk and Runerigus buff one Pokémon of each type. Every Clay is always one of them, and they also fit into other types' builds.
+
+Cubone and Marowak link the first two, as specific cards (user, 2026-12-23).
+
+**To watch first in testing:**
+- Marowak and Lunatone together: a fossil a turn is also an Excavate a turn.
+- Golurk with Double Hit, since its Charge is permanent.
+- Five cards Excavate, which is the most that 5 turns can carry.
+
 ## How fossils fit into the 21 cards
 
 Each type has 21 Mart cards, on 2-3-4-5-4-3. A fossil is a Mart card, so it takes one slot. Its Pokémon are never in the Mart, so they don't have to. That is how Dragon does it: 21 cards, and the five Apple Dragons on top.
@@ -116,15 +201,15 @@ Each type has 21 Mart cards, on 2-3-4-5-4-3. A fossil is a Mart card, so it take
 
 The last row keeps the total at 21, but only 15 Ground cards would then be in the Mart, so Ground would be harder to collect than any other type.
 
-**To confirm:** 4 fossils inside the 21, with their 7 Pokémon on top.
+**Still open:** the user hasn't confirmed this yet. The draft above uses the recommendation: 4 fossils inside the 21, with their 7 Pokémon on top.
 
-**Not measured yet:** both mechanics change your turns, so testing them needs the real cards and bots.
+**Not measured yet:** Excavate and Revive change your turns, so testing them needs the real cards and bots. The same goes for the card numbers.
 
 ## Proposed but not chosen (user, 2026-12-23)
 
-**Quake** (removed by the user, who will rethink it; the versions tried and their test results are in this file's git history).
+**Quake** (replaced by Clay; the versions tried and their test results are in this file's git history).
 
-Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history. Rika's benched skill is still called *Sandstorm*, so it needs a new name or a new idea that fits Excavate or Revive.
+Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history. Rika's benched skill is still called *Sandstorm*, so it needs a new name or a new idea that fits Excavate, Revive or Clay.
 
 ## Already fixed for Ground
 
@@ -135,7 +220,7 @@ Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Bo
 
 ## Next steps
 
-1. The user confirms how fossils fit into the 21, and rethinks Quake.
-2. Draft the 21 card texts and the Fossil Pokémon.
-3. Items, trainers and bot builds.
+1. The user reviews the 21 cards and the Fossil Pokémon, and confirms the fossil slots.
+2. Items, a Normal support card, Rika and a second trainer, Diancie, and bot builds.
+3. Shiny texts.
 4. Code, once 0.10 is tuned.

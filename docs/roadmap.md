@@ -151,7 +151,7 @@ Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psych
 
 Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
-- [ ] **Mechanics:** Excavate and Revive (user, 2026-12-23); Quake is out until the user has rethought it. The exact rules are proposed in [ground-plan.md](ground-plan.md), for the user to confirm.
+- [ ] **Mechanics:** Excavate, Revive and Clay (user, 2026-12-23). The exact rules and a first draft of the 21 cards are in [ground-plan.md](ground-plan.md), for the user to review.
 - [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
 
 ## 0.12: Release candidate
