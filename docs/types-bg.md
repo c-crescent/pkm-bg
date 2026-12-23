@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.8.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.9 in progress.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -44,7 +44,7 @@ The game's names for Battlegrounds mechanics:
 | Fighting | Quilboar | 23 | Blood Gem 21, Rally 7 | Make Blood Gems and raise what they give | Built |
 | Dark | Undead | 37 | Deathrattle 13, summon 10, Reborn 7, "this game" 5 | Reborn, Deathrattles, and Attack for the rest of the game | Built |
 | Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | Built |
-| Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | 0.9 |
+| Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | Built |
 | Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
 | Ground | None: only in this game | – | – | To be designed | 0.11 |
 | Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | Built |
@@ -62,16 +62,16 @@ The game's names for Battlegrounds mechanics:
 5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
 6. **The currency is Flying's** (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"; user, 2026-12-18). The strip shows one coin for each ₽. In the code it is still `gold`.
-8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, and Bug's Kricketot, Combee, Weedle and Rellor) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
+8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, Bug's Kricketot, Combee, Weedle and Rellor, and Steel's Klink) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and Klink and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
-10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel follows the same rule: Ferroseed and Dhelmise are the only Steel Pokémon. Dragon's own cards are Dragon only, except Dracovish (Water/Dragon, Firescale Hoarder is a Naga/Dragon); Reshiram and Noibat stay Fire/Dragon and Flying/Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
-11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Steel doesn't count until it is a lobby type; Dragon is one since 0.7.
+10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel follows the same rule: its own cards are Steel only, and Ferroseed and Dhelmise are Steel too. Dragon's own cards are Dragon only, except Dracovish (Water/Dragon, Firescale Hoarder is a Naga/Dragon); Reshiram and Noibat stay Fire/Dragon and Flying/Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
+11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Dragon is a lobby type since 0.7, Steel since 0.9.
 12. **Where the tribes go** (user, 2026-12-19 and 2026-12-20): Electric is Murlocs, Dragon becomes its own type modeled on Battlegrounds' Dragons, and Ground becomes a type that is only in this game. **Rock counts as Ground** (user, 2026-12-21), as Ghost and Poison count as Dark.
 13. **Tripling is a choice** (user, 2026-12-20): 3 copies of a Pokémon that can evolve become its next stage (or one of its forms) or its Shiny self. A Pokémon that doesn't evolve becomes Shiny. Rules: [GDD.md](GDD.md) §8.5.
 
 ## Normal (neutral minions)
 
-27 cards at 2-3-4-10-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+28 cards at 2-3-4-11-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21; Porygon at Badge 4, user, 2026-12-23). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -93,6 +93,7 @@ The game's names for Battlegrounds mechanics:
 | 4 | Audino | 5/5 | Activate (₽0): trigger a friendly Electric Pokémon's Debut. | Kelp Keeper (T4, 5/5, legacy), at ₽0 and for Electric Debuts only (user). Only when Electric is in the lobby |
 | 4 | Dunsparce | 2/6 | Retaliate (3): your Mart items give an extra +2/+1 for the rest of the game. | Ribbiting Magician (T5, 3/9), at 2/6 (user). Only when Bug is in the lobby |
 | 4 | Drampa | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. | Nadina the Red (T6, legacy), at Badge 4 and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby |
+| 4 | Porygon | 3/6 | Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat. | Kangor's Apprentice (T5), at Badge 4 (user, 2026-12-23). Only when Steel is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
 | 5 | Terapagos | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5). Drampa's card until 0.7 (user, 2026-12-21) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -103,7 +104,7 @@ The game's names for Battlegrounds mechanics:
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | Archaedas (T6) |
 
-**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out).
+**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out; Porygon too: Porygon2 and Porygon-Z stay out).
 
 **Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type. Squawkabilly still appears only with Flying in the lobby.
 
@@ -264,7 +265,7 @@ The game's names for Battlegrounds mechanics:
 **Rules:**
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. They are Grass only.
 2. **Tapu Bulu repeats** every 3 Grass Pokémon (user).
-3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Until Steel is built (0.9), Dhelmise is the only other Steel Pokémon.
+3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Steel's own Magnet Pull cards merge onto Steel only.
    - The Pokémon it joins gains its stats, keywords and **text**: Rest, start of turn, Runaway, Prankster, Aftermath, Charge, Moxie, "whenever" and "after" effects, and "your Mart items give an extra". Debut, Choose One, Activate, Retaliate, Training and TMs don't work once merged, so a card with Magnet Pull can't have them (`tests/magnet.test.ts`).
    - Each merged card's text works separately, after the Pokémon's own, and doubles only if the **merged card** was Shiny. "Extra time" cards repeat it.
    - It stays through a triple, with every copy's merged cards, and exact copies have it. A plain copy doesn't.
@@ -555,6 +556,56 @@ How they work:
 9. **Tyrantrum** asks for a friendly Pokémon with a Charge and triggers it in the recruit phase, where what needs an enemy does nothing. **Druddigon's** Activate is ₽2, Tyrantrum's ₽1, each once a turn, again once it becomes Shiny.
 10. **Deino** gives +1/+1 to your other Dragons when played (for good) and at the start of combat (that combat). **Shelgon** picks another friendly Dragon at random.
 11. **Hydreigon** gets 2 random Mart items of the lobby at your badge or lower (4 on a Shiny).
+
+## Steel (Mechs)
+
+21 cards at 2-3-4-5-4-3 (user, 2026-12-23): the user chose the cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms; where the Battlegrounds card is legacy, the original is the legacy one. Ferroseed (Badge 3, Grass/Steel, Technical Element) and Dhelmise (Badge 3, Dark/Steel, Prosthetic Hand) are two of the 21 and stay listed with Grass and Dark. Porygon (Normal) is Steel's support card, and Magearna its Badge 7 card. The builds are in [ai-plan.md](ai-plan.md), Steel.
+
+| Badge | Pokémon | Atk/HP | Text | Copied from |
+|---|---|---|---|---|
+| 1 | Klang | 1/1 | Stalwart. Aftermath: summon a 1/1 Klink. | Cord Puller (T1) |
+| 1 | Magnemite | 2/2 | Magnet Pull. Rest: gain +1 HP. | Lullabot (T1) |
+| 2 | Durant | 3/4 | Has +4/+2 for each other Durant you've summoned this game, wherever this is. | Ancestral Automaton (T2) |
+| 2 | Beldum | 2/4 | Magnet Pull. Stalwart. Taunt. | Annoy-o-Module (T2) |
+| 2 | Tinkatink | 3/1 | Whenever you play or Magnet Pull a Steel Pokémon, give it +3/+1. | Mechagnome Interpreter (T2) |
+| 3 | Magneton | 2/2 | Magnet Pull. Aftermath: summon a Durant. | Auto Assembler (T3) |
+| 3 | Klefki | 3/3 | Magnet Pull. At the start of your turn, gain ₽1. | Accord-o-Tron (T3) |
+| 4 | Varoom | 4/1 | Taunt. Stalwart. Aftermath: get a Metal Coat. | Divine Sparkbot (T4) |
+| 4 | Tinkatuff | 4/4 | After a friendly Pokémon loses Stalwart, give your Pokémon +1/+1. Improves by +1/+1 for good after you Magnet Pull. | Hammer Hero (T4) |
+| 4 | Orthworm | 3/4 | Debut: choose another friendly Steel Pokémon. Discover a Pokémon to Magnet Pull onto it. | Clunker Junker (T4) |
+| 4 | Klinklang | 2/6 | Once you have room each combat, summon a Durant with this Pokémon's combat keywords. | Prototype Builder (T4) |
+| 4 | Magnezone | 3/5 | Magnet Pull. Your Mart items give an extra +1/+1. | Enchanted Sentinel (T4) |
+| 5 | Tinkaton | 5/5 | After you Magnet Pull, give your Pokémon +5/+5. | Junk Jouster (T5) |
+| 5 | Revavroom | 6/5 | Aftermath: get a random Pokémon with Magnet Pull. | Scrap Scraper (T5) |
+| 5 | Metang | 4/6 | Stalwart. Charge: get a random Pokémon with Magnet Pull. | Holo Rover (T5, legacy) |
+| 5 | Zamazenta | 3/10 | Taunt. Whenever this is attacked, give another friendly Pokémon Stalwart. | Defense Mechanism (T5) |
+| 6 | Metagross | 4/8 | Stalwart. Whenever you use an item on this, use Metal Coat. | Surging Sanctifier (T6) |
+| 6 | Zacian | 6/6 | After a friendly Pokémon loses Stalwart, your Mart items give an extra +2 Atk for the rest of the game. | Light Generator (T6) |
+| 6 | Registeel | 4/5 | Rest: give your Pokémon +4/+5 for each card merged onto them. | Utility Drone (T6, legacy) |
+
+**Lines:** Klink (token) → Klang → Klinklang; Magnemite → Magneton → Magnezone; Beldum → Metang → Metagross; Tinkatink → Tinkatuff → Tinkaton; Varoom → Revavroom. The rest don't evolve. Zamazenta, Zacian and Registeel are Steel's legendaries; there are no legendaries below Badge 5.
+
+**Types:** All are Steel only, the token included (rule 10 above): every original is only a Mech.
+
+**Kept free:** the Pokémon that are part Ground or part Rock (Steelix, Excadrill, Aggron, Bastiodon, Probopass, Stakataka, Iron Treads) for the Ground type, and Melmetal for Badge 7 (user, 2026-12-23).
+
+**Art:** Zacian and Zamazenta use the art of their Crowned forms, the only ones that are Steel.
+
+**Token** (rule 8 above; Steel, never in the Mart): **Klink** 1/1 (Cord Puller's Microbot). 3 of them evolve into a Klang.
+
+**Rules** (the engine's readings):
+1. **Magnet Pull** works as in Grass rule 3. A card that names no types merges onto Steel Pokémon only.
+2. **Durant** counts every Durant you summon this game: played from the hand, or summoned by an effect, in combat or on your turn. Each one has the bonus for all the others, on the field, in the hand and in the Mart, for good. Coming back with Sturdy isn't a summon, and one that evolved counts again when it is played. A Shiny has +8/+4 for each.
+3. **Losing Stalwart** triggers Tinkatuff and Zacian once the attack's damage is done, once for each Pokémon that lost it, themselves included. A Pokémon that fainted in the same attack doesn't react and isn't buffed.
+4. **Tinkatuff** gives +1/+1, plus +1/+1 for each Magnet Pull while it was on your field (doubled on a Shiny). The count stays with the card, as Golisopod's does. Battlegrounds doesn't print the step.
+5. **Tinkatink** buffs what you play, but not itself. With Magnet Pull, the Pokémon it joins gets the +3/+1.
+6. **Orthworm's** Discover offers the lobby's cards with Magnet Pull that can merge onto the chosen Pokémon, at your badge or lower, and it counts as your Magnet Pull. A Shiny Discovers 2. With no other Steel Pokémon, nothing happens.
+7. **Klinklang** acts once each combat, the first time its field has room, as Luxio does. The Durant gets every combat keyword Klinklang has at that moment. A Shiny summons a Shiny Durant.
+8. **"A random Pokémon with Magnet Pull"** (Revavroom, Metang) is one in the lobby at your badge or lower: Ferroseed and Dhelmise count.
+9. **Zamazenta** reacts before the damage, to each attack on it, and picks a Pokémon without Stalwart. A Shiny picks 2.
+10. **Metagross** counts the items you use on it from your hand, as Slither Wing does. **Its Metal Coat** gets your Mart items' extra stats, but doesn't count as an item you used, as Garchomp's Dragon Fang.
+11. **Registeel** counts every card merged onto the Pokémon, by you or by Magearna, and the ones it kept through evolving.
+12. **Porygon** summons plain copies, in the order they fainted, tokens included. A Shiny summons 4. Outside combat it does nothing.
 
 ## Badge 7 (Mythicals)
 

@@ -3,7 +3,11 @@
 ## Unreleased
 
 ### Added
-- Magnet Pull carries a card's text as well as its stats and keywords, for the Steel cards of 0.9. No card in the game has such a text yet.
+- Steel, a new lobby type modeled on Battlegrounds' Mechs. A lobby now draws 5 of 10 types. It has 19 new Mart Pokémon next to Ferroseed and Dhelmise: Klang, Klinklang, Magnemite, Magneton, Magnezone, Beldum, Metang, Metagross, Tinkatink, Tinkatuff, Tinkaton, Varoom, Revavroom, Durant, Klefki, Orthworm, Zamazenta, Zacian and Registeel. Klink is its token.
+- Porygon, Normal's support card for Steel at Badge 4. Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat.
+- Geeta can offer Magearna, now that Steel can be in the lobby.
+- The bots play three Steel builds: Metagross's Metal Coats, Magnet Pull with Tinkaton and Registeel, and Durant. They also choose whether to merge a card or play it.
+- Magnet Pull carries a card's text as well as its stats and keywords.
 - A Pokémon's popup lists the cards merged onto it, and what their text does.
 
 ### Fixed

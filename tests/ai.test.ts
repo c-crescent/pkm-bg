@@ -20,7 +20,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect(SHOP_CARDS.some(c => isFuel(b, c.name)), b.id).toBe(true);
       for (const n of b.engine!) expect([...b.core.flat(), ...b.helpers].includes(n), `${b.id}: ${n}`).toBe(true);
     }
-    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['overflow', 'eternal', 'garchomp', 'swarm']);
+    expect(BUILDS.filter(b => b.style === 'reroll').map(b => b.id)).toEqual(['overflow', 'eternal', 'garchomp', 'durant', 'swarm']);
   });
 
   it('cycles any Electric Pokémon for hand buffing while Tapu Koko waits in the hand', () => {
@@ -831,7 +831,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 
   it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {
-    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm', 'rabsca', 'salamence'];
+    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm', 'rabsca', 'salamence', 'durant'];
     expect(BUILDS.filter(b => [...b.core.flat(), ...b.helpers].includes('Ninjask')).map(b => b.id).sort()).toEqual([...uses].sort());
   });
 

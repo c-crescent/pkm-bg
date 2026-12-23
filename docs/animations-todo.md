@@ -24,7 +24,7 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 - [x] **Choose One**: the choice opens but the card doesn't react. It has no emblem, so it needs a cue of its own. *Farfetch'd, Mankey, Hawlucha, Throh*
 - [x] **Shiny Charm**: stats bump, but there is no Shiny flash.
 - [x] **Badge 7** (seen in the browser 2026-12-23, with Geeta): Keldeo's Falinks arrives and attacks first; Pecharunt's knock-out (Bouffalant's shot, from the `destroy` frame); Lugia's Shiny flash (Shiny Charm's); Zeraora's Rest on the hand. Geeta's Pokémon arrives in the hand as any gained card does.
-- [ ] **Magearna's second merge** (a stat bump): not watched. Geeta offers Magearna only once Steel is a lobby type.
+- [x] **Magearna's second merge** (a stat bump; seen in the browser 2026-12-23): Magearna takes the merged card's keyword edges and shows its gain together with the Pokémon you merged onto.
 
 ## 3. Hard: a new animation, or the card has already left the screen
 

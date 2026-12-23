@@ -43,6 +43,10 @@ export type GameEvent =
   /** A summon found the board full. */
   | { type: 'summonFull' }
   | { type: 'faint'; unit: FxUnit }
+  /** Combat: a friendly Pokémon's Stalwart blocked a hit, and is gone. After the whole attack's damage. */
+  | { type: 'shieldLost'; unit: FxUnit }
+  /** Combat: an enemy attacks this friendly Pokémon, before the damage. */
+  | { type: 'attacked'; unit: FxUnit }
   /** It came back through Sturdy. */
   | { type: 'revived'; unit: FxUnit }
   /** A friendly Pokémon attacks (after its Charge). */
@@ -173,6 +177,8 @@ export interface Ctx {
   /** Combat: summons a copy of a Pokémon in the hand (the card stays in the hand, whatever happens to the copy) at the right end of the field. `times`: the copy has its stats this many times over. */
   summonFromHand(u: FxUnit | undefined, o?: { once?: boolean; times?: number }): FxUnit | undefined;
   hasTrigger(u: FxUnit, kind: TriggerKind): boolean;
+  /** Combat: the player's Pokémon of this type that fainted so far, in order, by name. None in the recruit phase. */
+  fallen(type: PType): string[];
   /** How many extra times this kind triggers for this side. */
   extra(kind: ExtraKind): number;
   /** Per-unit persistent progress. */
@@ -235,8 +241,8 @@ export interface CardFx {
   activateTarget?: (c: Ctx, u: FxUnit) => boolean;
   /** Prankster, but only from the hand: the card is not on the field (Shinx). */
   handPrankster?: Fx;
-  /** "Once you have room each combat": it acts the first time its side has room, once (Luxio). */
-  room?: Fx;
+  /** "Once you have room each combat": it acts the first time its side has room, once (Luxio). It returns false while it has nothing to summon, and waits. */
+  room?: (c: Ctx) => boolean;
   /** Reacts to events while it is in the hand (Tapu Koko). Boxed cards don't. */
   hand?: Handlers;
   /** "Whenever this gains Atk from another source": the HP it gains, as lasting as the Atk. Twice that for a Shiny. */
@@ -254,7 +260,7 @@ export interface CardFx {
   /** Why its Activate can't be used, when no friendly Pokémon passes `activateTarget`. */
   activateNone?: string;
 
-  /** Its `on.cast` counts only cards used on this Pokémon itself, not on its friends. */
+  /** Its `on.cast` and `on.attacked` hear only of this Pokémon itself, not of its friends. */
   onSelf?: boolean;
   on?: Handlers;
   /** "Your X trigger an extra time." */
@@ -271,6 +277,8 @@ export interface CardFx {
   magnet?: PType[];
   /** "Your Mart items give an extra +X/+Y" while this is on the field, merged or not. Twice that for a Shiny. */
   itemAura?: [number, number];
+  /** Every one of these has +X/+Y for each other one its player summoned this game, wherever it is (Durant). */
+  summonBuff?: [number, number];
   /** Whenever one of these is knocked out, every one of them has +X/+Y for the rest of the game (Alolan Rattata). */
   koBuff?: [number, number];
   /** Which friendly Pokémon the player picks for this card's play effect, if any. */
@@ -308,6 +316,10 @@ export const APPLE_DRAGONS = ['Hydrapple', 'Dipplin', 'Flapple', 'Appletun', 'Ap
 const getAppleDragon: Fx = c => times(c.m, () => c.addCard(c.random(APPLE_DRAGONS)!));
 /** "Get a random Dragon": a lobby Dragon at your badge or lower, never itself (dragon rule 5). */
 const getDragon: Fx = c => times(c.m, () => c.randomPokemon({ types: ['Dragon'], not: [c.self.card] }));
+/** "Get a random Pokémon with Magnet Pull": one in the lobby, at your badge or lower. */
+const getMagnet: Fx = c => times(c.m, () => c.randomPokemon({ magnet: true, not: [c.self.card] }));
+/** Tinkatuff: +1/+1, and 1 more of each for every Magnet Pull while it was on the field. */
+const hammered = (n: number) => 1 + n;
 /** Dragonite: +2/+2, and 2 more of each for every Mart item used while it was on the field. */
 const evoke = (n: number) => 2 + 2 * n;
 const bought: Training['count'] = (_c, ev) => (ev.type === 'buy' ? 1 : 0);
@@ -438,6 +450,7 @@ export const CARD_FX: Record<string, CardFx> = {
       if (u) times(c.m, () => c.trigger(u, 'debut'));
     },
   },
+  Porygon: { aftermath: c => { for (const n of c.fallen('Steel').slice(0, 2 * c.m)) c.summon(plainCopy(n), { plain: true }); } },
   Dunsparce: { retaliateN: 3, retaliate: c => c.itemBonus(2 * c.m, c.m) },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────
@@ -701,7 +714,13 @@ export const CARD_FX: Record<string, CardFx> = {
   Tadbulb: { runaway: c => c.itemBonus(c.m, c.m) },
   Mareep: { debut: c => c.buff(rest(c, 'Electric'), 0, 2 * c.m) },
   Pincurchin: { aftermath: c => times(c.m, () => c.summonFromHand(mostIn(c.hand(true).filter(u => c.is(u, 'Electric')), u => u.hp))) },
-  Luxio: { room: c => times(c.m, () => c.summonFromHand(mostIn(c.hand(true).filter(u => c.is(u, 'Electric')), u => u.atk))) },
+  Luxio: {
+    room: c => {
+      const from = c.hand(true).filter(u => c.is(u, 'Electric')).length;
+      times(c.m, () => c.summonFromHand(mostIn(c.hand(true).filter(u => c.is(u, 'Electric')), u => u.atk)));
+      return from > 0;
+    },
+  },
   Morpeko: { kw: ['taunt'], debut: getItem('Big Malasada'), aftermath: getItem('Big Malasada') },
   Yamper: { debut: c => c.randomItem(c.m, false, 1), aftermath: c => c.randomItem(c.m, false, 1) },
   'Tapu Koko': { hand: { play: (c, ev) => { if (c.is(ev.unit, 'Electric')) c.buffPerm(c.self, 6 * c.m, 6 * c.m); } } },
@@ -840,6 +859,49 @@ export const CARD_FX: Record<string, CardFx> = {
   Flapple: { debut: c => c.buff(rest(c, 'Dragon'), 3 * c.m, c.m) },
   Appletun: { debut: c => c.buff(rest(c, 'Dragon'), c.m, 3 * c.m) },
   Applin: { debut: c => c.itemBonus(c.m, 0) },
+
+  // ───────────── Steel: Magnet Pull and Stalwart ─────────────
+  Klink: {},
+  Klang: { kw: ['shield'], aftermath: c => { c.summon('Klink'); } },
+  Klinklang: { room: c => !!c.summon('Durant', { kw: ALL_KEYWORDS.filter(k => c.has(c.self, k)) }) },
+  Magnemite: { magnet: ['Steel'], rest: gain(0, 1) },
+  Magneton: { magnet: ['Steel'], aftermath: c => { c.summon('Durant'); } },
+  Magnezone: { magnet: ['Steel'], itemAura: [1, 1] },
+  Durant: { summonBuff: [4, 2] },
+  Beldum: { magnet: ['Steel'], kw: ['shield', 'taunt'] },
+  Metang: { kw: ['shield'], strike: getMagnet },
+  // Its Metal Coat is a Mart item the card uses, as Garchomp's Dragon Fang.
+  Metagross: { kw: ['shield'], onSelf: true, on: { cast: c => times(c.m, () => c.useItem('Metal Coat')) } },
+  Tinkatink: {
+    on: {
+      play: (c, ev) => { if (ev.unit.uid !== c.self.uid && c.is(ev.unit, 'Steel')) c.buff(ev.unit, 3 * c.m, c.m); },
+      magnet: (c, ev) => { if (c.is(ev.unit, 'Steel')) c.buff(ev.onto, 3 * c.m, c.m); },
+    },
+  },
+  Tinkatuff: {
+    on: {
+      shieldLost: c => { const k = hammered(c.progress(c.self, 'lvl', 0)) * c.m; c.buff(c.friends(), k, k); },
+      magnet: c => { c.progress(c.self, 'lvl', 1); },
+    },
+    now: (_c, prog, m) => { const k = hammered(prog('lvl')) * m; return `Now +${k}/+${k}.`; },
+  },
+  Tinkaton: { on: { magnet: c => c.buff(c.friends(), 5 * c.m, 5 * c.m) } },
+  Klefki: { magnet: ['Steel'], anticipation: c => c.goldNow(c.m) },
+  Varoom: { kw: ['taunt', 'shield'], aftermath: getItem('Metal Coat') },
+  Revavroom: { aftermath: getMagnet },
+  Orthworm: {
+    target: (c, u) => c.is(u, 'Steel') && u.uid !== c.self.uid,
+    debut: c => {
+      const u = c.target(x => c.is(x, 'Steel') && x.uid !== c.self.uid);
+      if (u) times(c.m, () => c.discoverMagnet(u, `Orthworm: Discover a Pokémon to Magnet Pull onto ${u.card}`));
+    },
+  },
+  Zamazenta: {
+    kw: ['taunt'], onSelf: true,
+    on: { attacked: c => times(c.m, () => c.give(c.random(c.others(u => !c.has(u, 'shield'))), 'shield')) },
+  },
+  Zacian: { on: { shieldLost: c => c.itemBonus(2 * c.m, 0) } },
+  Registeel: { rest: c => { for (const u of c.friends()) { const k = c.magnets(u) * c.m; if (k) c.buff(u, 4 * k, 5 * k); } } },
 
   // ───────────── Badge 7: Mythicals, never in the Mart (docs/badge7-plan.md) ─────────────
   Victini: { debut: c => c.martBuff(12 * c.m, 12 * c.m), aftermath: c => c.martBuff(12 * c.m, 12 * c.m) },

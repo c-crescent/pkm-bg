@@ -1,6 +1,6 @@
 # Steel plan (0.9)
 
-> **Cards and Pokémon locked by the user, 2026-12-23.** Items, trainers and the open gaps below are not settled. Nothing is built. Everything outside the Pokémon section uses Battlegrounds names. Card text and stats are from `docs/reference/` (patch 37.2.2, legacy marked).
+> **Cards and Pokémon locked by the user, 2026-12-23.** The Pokémon are built ([types-bg.md](types-bg.md), Steel, is the source of truth now). Items, trainers and the open gaps below are not settled. Everything outside the Pokémon section uses Battlegrounds names. Card text and stats are from `docs/reference/` (patch 37.2.2, legacy marked).
 
 **In short:** 21 cards on the 2-3-4-5-4-3 layout, with three builds: **Sanctify** (late game), **Magnetize** (mid to late) and **Automatons** (early to mid). Technical Element and Prosthetic Hand are already in the game and take two of the four Tier 3 slots, so 19 cards are new.
 
@@ -36,7 +36,7 @@ S = Sanctify, M = Magnetize, A = Automatons, G = generic. The first letter is wh
 
 ## Pokémon
 
-> **Locked (user, 2026-12-23).** Melmetal is kept for Badge 7, and Solgaleo is out because it is an evolution. None of these is in the game yet. Technical Element stays Ferroseed, Prosthetic Hand stays Dhelmise, and Polarizing Beatboxer stays Magearna.
+> **Locked (user, 2026-12-23).** Melmetal is kept for Badge 7, and Solgaleo is out because it is an evolution. Technical Element stays Ferroseed, Prosthetic Hand stays Dhelmise, and Polarizing Beatboxer stays Magearna.
 
 | Badge | Battlegrounds card | Stats | Pokémon | Why |
 |---|---|---|---|---|
