@@ -1,6 +1,6 @@
 # Psychic plan (0.10)
 
-> **Draft, 2026-12-23.** Settled by the user: the rules under "Settled" and the changes to Vindictive Preacher and Tainted Tormentor. The rest is a proposal. Nothing is built. Battlegrounds names throughout; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
+> **The 21 cards and the rules under "Settled" are locked by the user, 2026-12-23.** The Pokémon and everything else are proposals. Nothing is built. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
 
 **In short:** Psychic copies the Aberrations: discard cards for power, and wake a Deity in combat. 21 cards on 2-3-4-5-4-3, all from the current Battlegrounds pool, with three builds: **Oozes**, **Big Deity** and **Tentacles**. Oozes and Tentacles hold up under all three Deities. Big Deity is only at its best with C'Thun.
 
@@ -11,6 +11,8 @@
 3. **With a full field, the Deity waits** and awakens in the next empty slot.
 4. **Vindictive Preacher is out.**
 5. **Tainted Tormentor moves to Tier 6 as a 6/11** (from Tier 5, 4/9), and its bonus goes from +3 to +5 Attack. "+5 attack" has to be the effect, since 6/11 already gives its own stats.
+6. **Improving adds the same bonus again** for each discard: Growing Ooze +2/+1 (each one makes the next stronger), Harbinger Aph'lass +1/+1, Tainted Tormentor +5 Attack.
+7. **The 21 cards below are locked.**
 
 ## The 21 cards
 
@@ -41,6 +43,61 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 6 | The Shadow of Doubt | 10/10 | Whenever a card is added to your hand, give your Deity +5/+5. | D |
 
 **Tokens:** Tentacle (1/1), Growing Ooze (2/1) and the three Deities. **Tier 7:** Sha of Fear (10/13), the only Tier 7 Aberration: "Whenever you cast a Tavern spell, give your minions and Deity +3/+3."
+
+## Pokémon
+
+> **Proposal, for the user to review.** Stats are unchanged from the table above. None of these is in the game yet.
+
+| Badge | Battlegrounds card | Stats | Pokémon | Why |
+|---|---|---|---|---|
+| 1 | Joyous | 2/3 | Ralts | It picks up the feelings of others, and good moods bring it out. |
+| 1 | Zoatroid | 3/2 | Abra | It teleports away when sold and leaves an Exeggcute behind. |
+| 2 | Brain Rotter | 3/4 | Kirlia | Turns what you give up into power for the Deity. |
+| 2 | Underrot Spawn | 2/1 | Inkay | Small and tentacled, like the original. |
+| 2 | Wandering Willbreaker | 1/3 | Gothita | Stares at two things and settles on one. |
+| 3 | Abyssal Envoy | 2/2 | Elgyem | An alien visitor. |
+| 3 | Drifting Sacrifice | 2/1 | Veluza | It sheds its own flesh and keeps going, which fits Sturdy and a gift to the Deity. |
+| 3 | Erupting Eyestalk | 1/6 | Gothorita | Draws others in and controls them; it grows with each one that arrives. |
+| 3 | Faceless Necromancer | 5/1 | Sigilyph | The guardian of an ancient city, still flying the same route. |
+| 4 | Cutthroat K'Thir | 4/4 | Kadabra | Its power rises with every card thrown away. |
+| 4 | Faceless Operative | 4/2 | Girafarig | Two heads, two cards, and only one gets its way. |
+| 4 | Mindbending Recruiter | 6/2 | Malamar | The hypnotist: it bends others to its side. |
+| 4 | Sickly Ooze | 4/6 | Beheeyem | An alien that brings back specimens: a Solosis each time it attacks. |
+| 4 | Underrot Infestor | 6/4 | Exeggutor | Its heads drop off and become Exeggcute. |
+| 5 | Harbinger Aph'lass | 3/6 | Gothitelle | It sees the future, so it is the harbinger. |
+| 5 | Mindbender Ghur'sha | 3/9 | Gardevoir | Protects everyone else. It had this same effect before the rebase. |
+| 5 | Ominous Ooze | 5/3 | Duosion | A cell that divides into Solosis. |
+| 5 | Shambling Shadowfiend | 4/8 | Alakazam | The mind that makes the most of three cards at once. |
+| 6 | Merciless Warden | 5/11 | Necrozma | Fires its light at the biggest enemy. |
+| 6 | Tainted Tormentor | 6/11 | Reuniclus | Huge psychic arms that lend their strength to every arrival. |
+| 6 | The Shadow of Doubt | 10/10 | Mewtwo | The biggest body in the type goes to its most famous Legendary. |
+| 7 | Sha of Fear | 10/13 | Mew | Already reserved. |
+| Token | Tentacle | 1/1 | Exeggcute | A cluster that comes in numbers. |
+| Token | Growing Ooze | 2/1 | Solosis | A single cell. |
+| Deity | C'Thun | 1/1 | Azelf | The being of willpower: it gives its strength to the others. |
+| Deity | Y'Shaarj | 1/1 | Uxie | The being of knowledge: it remembers the first to fall, exactly as they were. |
+| Deity | N'Zoth | 1/1 | Mesprit | The being of emotion: it goes back to sleep and wakes again. |
+
+**The Deities** are the lake guardians, a set of three that sleep at the bottom of their lakes until they are needed.
+
+**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita → Gothitelle (2, 3, 5); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4); Exeggcute (token) → Exeggutor (4). Veluza, Sigilyph, Girafarig, Necrozma and Mewtwo don't evolve.
+
+**Checked against the rules:**
+- No stage has less Atk or HP than the one before, and no earlier stage is missing.
+- No Pokémon that stays on the field evolves into a cycle card.
+- No Mart Legendary is below Badge 6.
+- Deoxys and Jirachi, the spare Mythicals, stay free. Nothing here is part Ground or part Rock, so Lunatone, Solrock, Claydol and Iron Boulder stay with Ground.
+- All are Psychic only (types-bg.md, rule 10), whatever their real types are.
+- **Art:** the game's large renders exist for all 27, Shiny included, and I looked at each: `psychic/psychic-pokemon.png` in the project files.
+
+**Good to know:**
+- **Three Kadabra make an Alakazam,** a second way to the card every build leans on.
+- **Three Gothorita make a Gothitelle,** so pairs of Harbinger Aph'lass get easier too (see "Watch").
+- **Solosis can't be tripled,** as in Battlegrounds, so it never becomes a Duosion.
+- **Exeggcute is a fast route:** under the token rule, three of them make an Exeggutor, a Badge 4 card, and give a Present. Three Abra bought and sold cost ₽6 in all. If that is too fast, three could make a Shiny Exeggcute instead, as Zubat does.
+- **The Deities are Legendaries,** but tokens at 1/1. The Badge 5 rule for Legendaries is about Mart cards, as I read it.
+
+**Swaps that also fit:** Hatenna → Hattrem → Hatterene for the Gothita line (same stats, showier art); Wynaut for Veluza (Taunt suits it); Cresselia for Necrozma.
 
 ## Builds
 
@@ -117,7 +174,7 @@ A current Dragon field held 36 here, and Ancestral Automatons 32. Cutthroat K'Th
 ## Watch
 
 - **Pairs of Harbinger Aph'lass.** Two of them with two Shambling Shadowfiends and two Faceless Necromancers hold 790 / 393 / 785 (C'Thun / Y'Shaarj / N'Zoth), above every current build under C'Thun and N'Zoth. Its bonus grows with every discard and has no limit.
-- **Tainted Tormentor's step.** Battlegrounds doesn't print how much each discard adds. At +1 it adds almost nothing except under N'Zoth, so I used +5, its own bonus, as you did for Golisopod.
+- **Tainted Tormentor** needs its +5 step: at +1 it adds almost nothing except under N'Zoth.
 
 ## The Deity in Battlegrounds
 
@@ -144,7 +201,7 @@ A Deity is a token that waits off the field. "Deity (X)": after X of your Aberra
 - **Outlets** pay with a card: "Activate (0): Discard a card to…". Five shop Aberrations have it, once per turn each.
 - **Choose and discard:** two cards give you a pair when sold; using one discards the other.
 - **Payoffs** trigger on every discard: Cutthroat K'Thir, Harbinger Aph'lass and Mindbender Ghur'sha. Tainted Tormentor counts every discard this game.
-- **Fodder** wants to be discarded. **Growing Ooze** (2/1): "If you discard this, give your minions and Deity +2/+1. Improve future Growing Oozes. (Can't be tripled.)" It only comes from other cards; the wiki leaves it off the list of buyable minions. How much each one improves the next isn't stated.
+- **Fodder** wants to be discarded. **Growing Ooze** (2/1): "If you discard this, give your minions and Deity +2/+1. Improve future Growing Oozes. (Can't be tripled.)" It only comes from other cards; the wiki leaves it off the list of buyable minions. How much each one improves the next isn't stated; ours adds +2/+1 (user).
 - **Corrupted Coin** (spell, 2 Gold): "Gain 2 Gold. If you discard this, increase your maximum Gold by 2."
 
 ## What we left out
@@ -201,11 +258,10 @@ The other Aberration hero in Battlegrounds is Kith'ix: "Dark Ritual (2 Gold): Ge
 
 ## To settle
 
-1. **How much each discard improves** Growing Ooze, Harbinger Aph'lass and Tainted Tormentor. Battlegrounds doesn't print it. The tests add the printed amount again each time (+2/+1, +1/+1, +5). At half that step for Growing Ooze, Oozes holds 183 / 253 / 163; at double, 395 / 552 / 386.
-2. **Does playing an Aberration count as summoning it?** In our game it doesn't (Golisopod's rule), and the tests follow that. It matters for Erupting Eyestalk and Tainted Tormentor.
-3. **When Psychic isn't in the lobby,** I assume there is no Deity.
-4. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
-5. **Pokémon, a name for the Deity keyword, items and trainers.**
+1. **Does playing an Aberration count as summoning it?** In our game it doesn't (Golisopod's rule), and the tests follow that. It matters for Erupting Eyestalk and Tainted Tormentor.
+2. **When Psychic isn't in the lobby,** I assume there is no Deity.
+3. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
+4. **The Pokémon** above, then a name for the Deity keyword, items and trainers.
 
 ## How it was tested
 
