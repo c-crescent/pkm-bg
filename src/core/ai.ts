@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, itemExtra, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, follows, inPlace, stalwart, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -269,10 +269,10 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (isBest(p, top.build, u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
   // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
   const { needs } = top.build;
-  if (needs && follows(top.build, u.card, u.taught)) {
+  if (needs && follows(top.build, u.card, u.taught, stalwart(u))) {
     const field = followers(top.build, p.board).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, needs.n);
     if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
-    if (field.length >= needs.n) return otherCore(g, p, top, u) ? 1 : 0;
+    if (field.length >= needs.n) return (needs.shield && metagross(p)) || otherCore(g, p, top, u) ? 1 : 0; // Each Metal Coat is for all of them.
   }
   if (top.build.id === 'aftermath' && isType(u.card, 'Bug') && grownBugs(g, p)) return 1; // Its growth is on every one of them.
   if (helps(p, top.build, u.card) && !spent(p, u.card)) return 1;
@@ -434,7 +434,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -499,6 +499,19 @@ function coatGain(g: Game, p: Player): number {
   return Math.min(COAT_MOST, STAT_WORTH * (6 + a + h) * shields * (m.shiny ? 2 : 1) * (1 + g.extraTimes(p, 'use')));
 }
 const COAT_MOST = 40;
+/** Whether Metagross's build leads, with it on the field. */
+const onCoat = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'metalcoat' && (top.done || top.progress >= 0.5) && !!metagross(p); };
+/** The cards a turn Metagross is expected to get at least, the turns a Pokémon with Stalwart gains from them, and the most that counts for. */
+const COAT_USES = 3, COAT_TURNS = 2, COAT_BODY = 30;
+/** What +1 on every Mart item gives the field through the Metal Coats to come. */
+const coatPoint = (g: Game, p: Player): number => (onCoat(g, p)
+  ? STAT_WORTH * p.board.filter(stalwart).length * (metagross(p)!.shiny ? 2 : 1) * Math.max(COAT_USES, p.counters.aiCasts ?? 0) * Math.max(1, Math.min(POWER_TURNS, LAST_TURN + 1 - g.turn)) : 0);
+/** What the Metal Coats to come give a Pokémon with Stalwart, while Metagross's build leads. */
+function coatValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!(u ? stalwart(u) : cardKeywords(name).includes('shield')) || !onCoat(g, p)) return 0;
+  const [a, h] = itemExtra(p), uses = Math.max(COAT_USES, p.counters.aiCasts ?? 0);
+  return Math.min(COAT_BODY, STAT_WORTH * (6 + a + h) * (metagross(p)!.shiny ? 2 : 1) * uses * COAT_TURNS);
+}
 const bugs = (p: Player): number => p.board.filter(u => isType(u.card, 'Bug')).length;
 /** Whether Slither Wing's build leads, with it on the field. */
 const onWing = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'slitherwing' && (top.done || top.progress >= 0.5) && !!slitherWing(p); };
@@ -540,7 +553,7 @@ function rellorValue(g: Game, p: Player, name: string, u?: Unit): number {
   return Math.min(RELLOR_MOST, one * (name === 'Ditto' ? rabscas(p) : Math.min(1, rabscas(p)))) * (p.board.some(x => x !== u && x.card === name) ? 0 : 1);
 }
 /** Items worth buying for it though they aren't used on it: they give such items, rerolls to find them, or the same buff. */
-const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder'];
+const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder', 'Metal Coat', 'Dragon Fang'];
 /** Whether an item is one Slither Wing's build spends its ₽ on. */
 const feedsWing = (name: string): boolean => name in PAYS_BACK || WING_ITEMS.includes(name) || (!!ITEM_FX[name]?.target && !LOSES_TARGET.includes(name));
 
@@ -612,7 +625,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   s += mergedValue(g, p, u);
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -631,7 +644,7 @@ function magnetText(g: Game, p: Player, name: string, m = 1): number {
     // The Durant it summons has all that Durants have grown this game.
     case 'Magneton': { const [a, h] = p.cardBuff.Durant ?? [0, 0]; return Math.min(MERGED_MOST, 0.4 * m * (card('Durant').atk + card('Durant').hp + a + h)); }
     // +1/+1 on each Mart item used, by how many the last turn had.
-    case 'Magnezone': return Math.min(MERGED_MOST, 2 * m * turnsToPay(g) * Math.max(1, p.counters.aiItems ?? 0));
+    case 'Magnezone': return Math.min(MERGED_MOST, 2 * m * coatPoint(g, p) + 2 * m * turnsToPay(g) * Math.max(1, p.counters.aiItems ?? 0));
     default: return 0;
   }
 }
@@ -990,6 +1003,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (name === 'Shelmet') v += sturdyWorth(p, sturdyBug(g, p));
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
   if (WING_CARDS[name] && onWing(g, p)) v += wingCards(g, p, name) * wingGain(g, p);
+  if (onCoat(g, p)) v += (WING_CARDS[name] ? wingCards(g, p, name) * coatGain(g, p) : 0) + (name === 'Magnezone' ? 2 : ITEM_POWER[name] ?? 0) * coatPoint(g, p);
   if (WING_CARDS[name] && onCards(g, p)) v += wingCards(g, p, name) * castGain(g, p);
   if (ITEM_CARDS[name]) v += ITEM_CARDS[name] * (CARD_FX[name]?.debut ? 1 + g.extraTimes(p, 'debut') : 1) * rellorGain(g, p);
   if (hasLucario(p)) {
@@ -1456,7 +1470,9 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
 const MERGE_PAYS = ['Tinkaton', 'Registeel', 'Magearna'], MERGE_FROM = 4;
 /** The Pokémon a card with Magnet Pull should join now, if any. */
 function mergeTarget(g: Game, p: Player, u: Unit): Unit | undefined {
-  if (p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
+  // Beldum gives a Pokémon beside Metagross the Stalwart its Metal Coats need.
+  const coats = cardKeywords(u.card).includes('shield') && onCoat(g, p) && g.magnetTargets(p, u).some(x => !stalwart(x));
+  if (!coats && p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
   return bestHost(g, p, g.magnetTargets(p, u), cardKeywords(u.card));
 }
 /**
@@ -2079,7 +2095,8 @@ export function aiTurn(g: Game, p: Player) {
     const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     // Slither Wing grows on what is used on it: other items, and Pokémon that neither give any nor bring the Bugs it lacks, are left (cycle cards too) while there is ₽ to reroll.
     // Feraligatr's build the same: only what gives cards to use on a Pokémon.
-    const cardsOn = onCards(g, p) && keepersFull(p), wing = (onWing(g, p) && keepersFull(p)) || cardsOn;
+    // Metagross's build too, and Pokémon with Stalwart while any other is on the field.
+    const cardsOn = onCards(g, p) && keepersFull(p), coats = onCoat(g, p) && keepersFull(p), wing = (onWing(g, p) && keepersFull(p)) || cardsOn || coats;
     // Rabsca's build the same, but any cheap Mart item counts, and Pokémon that give one.
     const rolls = onRabsca(g, p) && keepersFull(p);
     const idle = (o: (typeof opts)[number]) => {
@@ -2091,6 +2108,7 @@ export function aiTurn(g: Game, p: Player) {
       if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
       if (o.kind === 'item') return !feedsWing(p.itemShop[o.i]!.item);
       const name = p.shop[o.i]!.card;
+      if (coats) return o.score < KEY_SCORE + worst && !WING_CARDS[name] && !ITEM_POWER[name] && name !== 'Magnezone' && !wants(p.shop[o.i]) && !(cardKeywords(name).includes('shield') && p.board.some(u => !stalwart(u)));
       if (cardsOn) return o.score < KEY_SCORE + worst && !WING_CARDS[name] && !wants(p.shop[o.i]);
       return o.score < KEY_SCORE + worst && !(isType(name, 'Bug') && (bugs(p) < KEEP || BUG_BODIES[name])) && !WING_CARDS[name] && !wants(p.shop[o.i]);
     };
