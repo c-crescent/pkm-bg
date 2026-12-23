@@ -216,6 +216,13 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Core:** Golisopod and two more: one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca), then a second one, Ditto or Ninjask. **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. It starts on Golisopod or 2 Wimpod; a summoner counts for nothing before.
 - **Helpers:** the summoners, Ninjask, Ditto.
 
+**Mart items** (`rabsca`, on trial, 2026-12-23; numbers under "New build: `rabsca`")
+- **Core:** Rabsca (U'cha the Mighty; its Rellor has +2/+2 for each Mart item used this game), then Ditto (Titus Rivendare), Ninjask (Monstrous Macaw) or Accelgor for more Rellor, then Sizzlipede, whose Potions are items for next turn. It runs with the first two.
+- **Helpers:** a second Rabsca and Oranguru (each aimed item counts twice) go in whatever their stats; then Heracross, Golisopod, the Bugs that summon, Pheromosa and Pinsir.
+- **How it plays:** cheap items first, rerolling past dear ones and past Pokémon that give no item. It cycles Snorlax, Shellder, Tauros and the like.
+- **Order:** Rabsca behind the other Aftermaths and before Ditto and Heracross, Ninjask third, so its Rellor find room.
+- It yields to a finished `aftermath` or `slitherwing`.
+
 **Every Bug board** values Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 
 **Trainers**
@@ -1005,6 +1012,37 @@ Before `aftermath` was merged, the same changes were stronger from that field (4
 The Vikavolt field is level: 25 to 23 on the seeds before (40101–40124).
 
 Three other versions (committing with one summoner, or starting on one Wimpod) measured the same within noise over 120 games each. The strictest one was kept because one summoner loses to plain bodies.
+
+### New build: `rabsca` (2026-12-23)
+
+**Ceiling.** Six scripted turns from turn 11 at Badge 6, no items used before: the size N at which the grown field draws with seven textless N/N Pokémon.
+
+| Field | N |
+|---|---|
+| First guess: Ninjask, 2 Rabsca, Heracross, Ditto, Beedrill | 61 |
+| 2 Sizzlipede, 2 Rabsca, Ditto, Ninjask | 136 |
+| Sizzlipede, Ninjask, 2 Rabsca, Oranguru, Ditto (the script in `balance.ts`) | 201 |
+| 2 Sizzlipede, 2 Rabsca, Ditto, Oranguru | 281 |
+| 2 Oranguru, 2 Sizzlipede, Rabsca with Sturdy, Ditto | 409 |
+
+For scale, with the scripts in `balance.ts`: `aftermath` 408, `slitherwing` 142, `swarm` 20. Those fields weren't searched for a better version.
+
+**Order** (trial fights with 7 Pokémon against turn-12 fields, 600 each): the two Rabsca after Ninjask in third place win 57% to 65%; Rabsca first 20%, as its Rellor find no room.
+
+**Against the bots of `main`** (6d47d92):
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Same turn-9 field: Rabsca, Ninjask, Sizzlipede, Vespiquen, Pinsir, Volbeat (seeds 61001–61015, 67001–67020, 70001–70015) | 100 | 3.92 / 5.08 | 67 / 33 |
+| Vikavolt field, turn 10 (seeds 63001–63015) | 30 | 4.47 / 4.53 | 18 / 12 |
+| Slither Wing field, turn 10 (seeds 63101–63115) | 30 | 4.54 / 4.46 | 13 / 17 |
+| Whole games, Bug always in (seeds 68001–68036) | 72 | 4.53 / 4.47 | 36 / 36 |
+| Ordinary lobbies (seeds 69001–69030) | 60 | 4.48 / 4.52 | 30 / 30 |
+| Bug and Dragon in, against `main` with `dracozolt` (284466a, seeds 71001–71024) | 48 | 4.52 / 4.48 | 26 / 22 |
+
+**How often it comes together:** in 60 all-new games with Bug in, 72 of 480 bots finished it (15%), on turn 10.7, place 3.62. `aftermath` 18 (place 2.17), `slitherwing` 18 (2.33), `swarm` 12 (4.83).
+
+Tried and dropped: keeping Taunt off Rabsca (3.90 to 5.10 without the rule, 4.23 to 4.77 with it, on 61001–61015 and 67001–67020), and starting only on Rabsca with a second piece (same place, fewer finished).
 
 ## Open
 
