@@ -1083,7 +1083,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   return v + (p.skill === 'Lusamine' ? 2 : 1);
 }
 /** Pokémon that bring a card to discard when they are played or sold, and the most that counts for. */
-const DISCARDS = ['Duosion', 'Abra', 'Girafarig', 'Farigiraf'], DISCARD_MOST = 40;
+const DISCARDS = ['Duosion', 'Abra', 'Girafarig', 'Farigiraf'], DISCARD_MOST = 60;
 /** The most cards in the hand while a build's fuel is still held for a triple. */
 const HOLD_COPIES = 4;
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
@@ -1105,8 +1105,8 @@ const SPARE_HAND = 2;
 
 /** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
 function nextCycle(g: Game, p: Player): Unit | undefined {
-  // In Magnetize the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
-  const slot = onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? slot.atk + slot.hp : 0;
+  // In Magnetize and the Solosis build, the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
+  const buds = onBuds(g, p), slot = buds || onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? (slot.atk + slot.hp) * (buds ? STAT_WORTH : 1) : 0;
   const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
   const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
@@ -1546,6 +1546,8 @@ function heldFodder(g: Game, p: Player): HandCard[] {
   return p.hand.map((h, i) => ({ h, v: g.canDiscard(p, i) ? discardGain(g, p, h) : null })).filter((x): x is { h: HandCard; v: number } => x.v !== null && x.v + each > 0)
     .sort((a, b) => b.v - a.v).slice(0, room).map(x => x.h);
 }
+/** Whether the Solosis build leads: every Pokémon on its field has grown. */
+const onBuds = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'solosis' && top.done; };
 /** What discarding the card at `i` gives in all, with its neighbours for `near`. Null when one of them can't be spared. */
 function discardValue(g: Game, p: Player, i: number, near: boolean): number | null {
   const each = discardWorth(p) + (near ? GOLD_WORTH : 0);
@@ -2342,7 +2344,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && onMagnets(g, p)) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && (onMagnets(g, p) || onBuds(g, p))) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
