@@ -2,13 +2,13 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23; the user hasn't playtested it yet. 0.9, Steel, is in progress: its cards and trainers are in** (moved from 0.8 by the user, 2026-12-23; [docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
+> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23. 0.9, Steel, is in progress: its cards, trainers and hard mode are in, and the user is to review its three bot builds** ([docs/roadmap.md](docs/roadmap.md)). Playtests come after a release and don't hold one back (user, 2026-12-23); 0.8's is still to do. What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
 
 ## Where we are
 
-- **Built:** 9 types plus Normal, the items, the trainers and the economy (all first-pass numbers), a seeded combat simulator, the browser UI, auto-save, Endless mode, the Build Planner ([docs/build-planner.md](docs/build-planner.md)) and a smarter Normal AI ([docs/ai-plan.md](docs/ai-plan.md)). How it is built: [docs/prototype.md](docs/prototype.md).
+- **Built:** every type up to Steel, plus Normal (the list is in [docs/GDD.md](docs/GDD.md) §3.3), the items, the trainers and the economy (all first-pass numbers), a seeded combat simulator, the browser UI, auto-save, Endless mode, an optional hard mode (the bots get more money from turn 5; GDD §3), the Build Planner ([docs/build-planner.md](docs/build-planner.md)) and a smarter Normal AI ([docs/ai-plan.md](docs/ai-plan.md)). How it is built: [docs/prototype.md](docs/prototype.md).
 - **AI:** `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`); the latest result is in [docs/ai-plan.md](docs/ai-plan.md). Per-trainer results need more games than one duel runs. The AI always picks its trainer at random (user, 2026-12-18).
-- **Trainers:** 2 per type and 3 new neutral ones per release (0.8 brought one, Geeta; [docs/GDD.md](docs/GDD.md) §4.1). Sabrina (Psychic, 0.10) and Rika (Ground, 0.11) are benched until their types arrive. Armor copies the Battlegrounds heroes (user, 2026-12-19); it is set in 0.12.
+- **Trainers:** 2 per type and 3 new neutral ones per release (0.8 brought one, Geeta; 0.9's five are in: Poppy and Jasmine for Steel, and Penny, Perrin and Mallow; [docs/GDD.md](docs/GDD.md) §4.1). Sabrina (Psychic, 0.10) and Rika (Ground, 0.11) are benched until their types arrive. Armor copies the Battlegrounds heroes (user, 2026-12-19); it is set in 0.12.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
 - **Balance script:** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. **No balance report until 0.12** (user, 2026-12-19).
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
@@ -116,8 +116,8 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 ## Next work (suggested)
 
 0. Bots finishing builds, if the user wants to go on with it (above).
-1. **0.9: Steel** ([docs/roadmap.md](docs/roadmap.md)). The cards and three bot builds are in. Left: the trainers (the user gives them), the open gaps in `docs/steel-plan.md`, and a review of the bot builds. Delete the plan once Steel is released (roadmap, "What a type release contains").
-2. User playtest, then a round of rule and number decisions.
+1. **0.9: Steel** ([docs/roadmap.md](docs/roadmap.md)). The cards, the trainers and three bot builds are in. The user accepted the open gaps as they are (2026-12-23). Left: tuning `metalcoat` and `magnets` (under way; `durant` is done), the user's review of the three builds, and the release itself, which the user calls: the version number, the CHANGELOG heading and the status lines in the docs. Delete `docs/steel-plan.md` once Steel is released (roadmap, "What a type release contains").
+2. User playtest of 0.8 and 0.9, after the 0.9 release, then a round of rule and number decisions.
 3. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
 
 ## How the user works

@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.8.0, released 2026-12-23.
+> **Status:** current with `main`: 0.8.0 (released 2026-12-23) plus what is in for 0.9, Steel.
 > **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
@@ -20,7 +20,7 @@ A single-player, browser-based auto battler modeled on *Hearthstone Battleground
 - **Platform:** Web (desktop, and phones in landscape). No backend.
 - **Mode:** 1 human + 7 AI opponents.
 - **Art:** Official sprites loaded from PokeAPI's sprite repository, shown in a custom card frame. Shiny sprites are used for Shiny forms.
-- **Roster:** 170 Mart Pokémon and 4 tokens (127 in the MVP, then Flying's and Electric's cards with their support cards, Squawkabilly and Audino; full evolution lines), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
+- **Roster:** Mart Pokémon in full evolution lines, plus tokens and Badge 7 (the counts are in the README), hand-picked from all generations so every type and badge tier has enough depth. Types are in §6.2.
 
 ---
 
@@ -76,9 +76,9 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon, so a lobby has 5 of those 9 (Electric since 0.5, Bug since 0.6, Dragon since 0.7).
-- Dragon is a rolled type since 0.7. Reshiram (Fire/Dragon), Noibat (Flying/Dragon) and Dracovish (Water/Dragon) appear with either of their types.
-- A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying, Audino with Electric) still needs it.
+- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel, so a lobby has 5 of those 10 (Electric since 0.5, Bug since 0.6, Dragon since 0.7, Steel since 0.9).
+- Cards with two types appear with either of them: Reshiram (Fire/Dragon), Noibat (Flying/Dragon) and Dracovish (Water/Dragon) with Dragon, and Ferroseed (Grass/Steel) and Dhelmise (Dark/Steel) with Steel.
+- A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying, Audino with Electric, Porygon with Steel) still needs it.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
 
 ---
@@ -87,7 +87,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
 - **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
-- **Skill mix:** 24 active, 16 passive and 4 start-of-game. Type trainers buff or find their type.
+- **Skill mix:** mostly active, then passive, and a few start-of-game (listed in §4.1, Mix). Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Skyla — Skyliner*).
@@ -211,7 +211,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 5.1 Card anatomy
 - **Name, sprite, badge tier**
-- **Type(s):** one, or two for a few cards (6 now, user, 2026-12-19). A dual-type counts as **both** types for every effect ("friendly Dark Pokémon" includes Yveltal).
+- **Type(s):** one, or two for a few cards (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). A dual-type counts as **both** types for every effect ("friendly Dark Pokémon" includes Yveltal).
 - **Attack / HP**
 - **Keyword Abilities** (§6.3) and/or **unique card text**
 - **Evolution info:** the next stage
@@ -252,7 +252,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 6.2 Types
 
-There is no type chart: attacks deal their plain Atk. Types are families of cards, 11 of them plus Normal, each modeled on a Battlegrounds tribe. The list is in [types-bg.md](types-bg.md), "Types".
+There is no type chart: attacks deal their plain Atk. Types are families of cards, 12 planned plus Normal, each modeled on a Battlegrounds tribe (except Ground). The list is in [types-bg.md](types-bg.md), "Types".
 
 ### 6.3 Keyword & effect glossary (working terms, before theming)
 
@@ -455,7 +455,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 5. 20 trainers
 6. Normal-difficulty AI
 
-**Since the MVP:** a type per release, lobby rotation, auto-save, the choice when you triple and Endless mode ([CHANGELOG](../CHANGELOG.md)).
+**Since the MVP:** a type per release, lobby rotation, auto-save, the choice when you triple, Endless mode, Badge 7 and an optional hard mode ([CHANGELOG](../CHANGELOG.md)).
 
 Later ([roadmap.md](roadmap.md)): the other types, Easy and Hard AI, stats screen and run history.
 

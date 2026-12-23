@@ -1,6 +1,6 @@
 # Steel plan (0.9)
 
-> **Cards and Pokémon locked by the user, 2026-12-23.** The Pokémon are built ([types-bg.md](types-bg.md), Steel, is the source of truth now). Items, trainers and the open gaps below are not settled. Everything outside the Pokémon section uses Battlegrounds names. Card text and stats are from `docs/reference/` (patch 37.2.2, legacy marked).
+> **Cards and Pokémon locked by the user, 2026-12-23.** The Pokémon are built ([types-bg.md](types-bg.md), Steel, is the source of truth now). The trainers are built too (GDD §4.1), and the user accepted the open gaps below as they are for 0.9 (2026-12-23). Everything outside the Pokémon section uses Battlegrounds names. Card text and stats are from `docs/reference/` (patch 37.2.2, legacy marked).
 
 **In short:** 21 cards on the 2-3-4-5-4-3 layout, with three builds: **Sanctify** (late game), **Magnetize** (mid to late) and **Automatons** (early to mid). Technical Element and Prosthetic Hand are already in the game and take two of the four Tier 3 slots, so 19 cards are new.
 
@@ -142,7 +142,7 @@ By your bar for a new build: Sanctify passes on ceiling. Magnetize passes agains
 
 - **Normal's support card:** Kangor's Apprentice (Tier 5, 3/6): "Deathrattle: Summon plain copies of your first 2 Mechs that died this combat." It moves to Tier 4 (user, 2026-12-23), only when Steel is in the lobby, like the other support cards. Automatons drops from 45 to 26 in the mid test without it.
 
-**Still open**
+**Left as they are for 0.9** (user, 2026-12-23)
 
 - **No general Mech finder.** Clunker Junker, Scrap Scraper and Holo Rover only find Magnetic Mechs, so nothing in Steel looks for Surging Sanctifier or Light Generator.
 - **No Windfury or cleave.** Frantic Alarm-o-Bot (legacy, Tier 2, 4/4, Magnetic, Windfury) would fit, in place of Mechagnome Interpreter.
@@ -158,13 +158,12 @@ By your bar for a new build: Sanctify passes on ceiling. Magnetize passes agains
 | Moonsteel Juggernaut (legacy, Tier 6) | Close to Utility Drone in strength, but needs a token, and the data doesn't say how much it improves. |
 | The Volumizers (legacy) | A second Magnetic build with three more tokens. |
 
-## Engine work these cards need
+## Engine work these cards need (all built 2026-12-23)
 
-1. **Magnetic has to carry text.** Today a merge passes on stats and keywords only. Lullabot, Accord-o-Tron, Auto Assembler and Enchanted Sentinel do nothing once merged without this.
+1. **Magnetic has to carry text.** Before, a merge passed on stats and keywords only. Lullabot, Accord-o-Tron, Auto Assembler and Enchanted Sentinel did nothing once merged.
 2. Two new combat triggers: a friendly minion **loses Divine Shield**, and this minion **is attacked**.
 3. A game-long count of Ancestral Automatons summoned.
 
 ## Still to settle
 
 - **Sanctify's strength:** it tops every current build on paper. Suggested: keep the printed numbers and check with real games once the bots can play it.
-- The gaps under "Still open" above.
