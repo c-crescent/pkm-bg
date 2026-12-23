@@ -304,6 +304,21 @@ Three builds written with the cards (0.9), each tuned with games.
 - **Helpers:** Ditto, Dhelmise (its Sturdy goes on the Pokémon with Magneton) and Ninjask.
 - **Moves on:** any other finished build takes over, and while it runs the bot still values the first pieces of other builds. `metalcoat` and `magnets` always lead over it.
 
+**Tested together** (2026-12-23): `metalcoat` and `magnets` were tuned apart, so the bots with both were played against bots with one or neither. Two bots a game of each kind were given the same field; average place, less is better.
+
+| Given | Against | Games | Both | Other | Difference |
+|---|---|---|---|---|---|
+| Metagross, turn 10 | `magnets` tuned only | 80 | 3.26 | 3.90 | -0.64 ± 0.15 |
+| Tinkaton, turn 8 | `metalcoat` tuned only | 60 | 2.19 | 3.73 | -1.53 ± 0.28 |
+| Metagross and Tinkaton, turn 10 | `magnets` tuned only | 120 | 3.57 | 3.52 | +0.05 ± 0.07 |
+| Metagross and Tinkaton, turn 10 | `metalcoat` tuned only | 48 | 3.33 | 3.48 | -0.15 ± 0.18 |
+| Metagross and Registeel, turn 10 | neither | 48 | 3.14 | 3.57 | -0.44 ± 0.19 |
+| Durant field, Metagross and Tinkaton, turn 10 | neither | 48 | 3.23 | 3.90 | -0.67 ± 0.17 |
+| Two Durants, turn 5 | neither | 48 | 3.26 | 3.06 | +0.20 ± 0.26 |
+| Nothing: whole games with Steel in, 4 bots a side | neither | 80 | 4.52 | 4.48 | +0.03 ± 0.11 |
+
+With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `metalcoat` lead there instead placed the same (0.05 ± 0.16 worse, 60 games), so the order stays.
+
 **Merge or play:** a card with Magnet Pull is played as its own Pokémon while the field is small. The bot merges from 4 Pokémon on with Tinkaton, Registeel or Magearna, and otherwise from 6. Beldum goes onto a Pokémon without Stalwart.
 
 **What merged text is worth** (2026-12-23): `unitScore` counts the text of the cards merged onto a Pokémon as well as their stats, so one with good text isn't sold or replaced like a plain body. Klefki's ₽1 a turn, Magnemite's HP, Magneton's Durant at its current size, Magnezone by the items used last turn, Stalwart and Sturdy that came from a merge, and Registeel's +4/+5 for each merged card, over up to 3 turns. A merge goes to a Pokémon the build keeps, then to the strongest, and never sells slot 7. Planted at turn 8 on the same Steel field, bots with it beat bots without it: 0.29 ± 0.13 places with Tinkaton, 0.14 ± 0.10 with Registeel (256 bots a side each).
