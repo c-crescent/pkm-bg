@@ -66,6 +66,8 @@ export const RULES = {
   rampingGold: 2,
   /** Canari: badges' worth bought for each Present (BG Natural Balance: 20 Tiers). */
   followerBadges: 20,
+  /** Geeta: ₽ to spend before the Badge 7 Pokémon she chose arrives (BG Choose Your Champion: 60). */
+  assessmentSpend: 60,
   /** Rosa: Encouragement works at the end of every this many turns (BG Upbeat Harmony: 3). */
   encourageTurns: 3,
   /** Gloria: attacks her Pokémon must make before Champion Time opens (BG Demon Hunter Training: 14). */

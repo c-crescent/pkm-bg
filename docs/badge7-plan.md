@@ -1,6 +1,6 @@
 # Badge 7 Pokémon: plan
 
-> **Approved (user, 2026-12-21). The cards are in** (2026-12-21): [types-bg.md](types-bg.md), Badge 7, has them and their rules, and the Mart swaps are done. They stay locked out: the Badge 7 trainer is still to be designed. Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
+> **Approved (user, 2026-12-21). The cards are in** (2026-12-21): [types-bg.md](types-bg.md), Badge 7, has them and their rules, and the Mart swaps are done. **The trainer that brings them in is Geeta** (2026-12-23, GDD §4.1). Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
 
 ## What the user set (2026-12-21)
 
@@ -89,7 +89,7 @@ The replacements' second types are left out, as the game does elsewhere (Fairy, 
 - Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, and Zinnia's summon copy.
 - **Copycat offers a Badge 7 Pokémon too** (user, 2026-12-21). Badge 7 cards have no copies in the pool, so a Badge 7 copy is the exception. It is made fresh, as Lyra's copy is: it takes no card from the pool, and selling it returns none.
 
-**New ways in (user, 2026-12-21): a trainer, added later in 0.8.** Its skill is designed then. Battlegrounds' Choose Your Champion ("At the start of the game, Discover a Tier 7 minion to get after you spend 60 Gold") is one model. Until that trainer exists, only copies of a Badge 7 card already in a game can bring one in.
+**New ways in (user, 2026-12-21): a trainer, added later in 0.8.** Its skill is designed then. Battlegrounds' Choose Your Champion ("At the start of the game, Discover a Tier 7 minion to get after you spend 60 Gold") is one model. **Built 2026-12-23:** Geeta's *Champion Assessment* copies it, ₽60 included (GDD §4.1).
 
 ## Out of scope for now (user, 2026-12-21)
 

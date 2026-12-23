@@ -68,7 +68,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - The shop also shows **1 item slot**, which becomes **2 item slots from Badge 5** (see §7).
 - **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Electivire and Ampharos. Legendary Shinies can happen but should be rare (7 copies each).
 - **Badges 4–5:** where most final stages sit.
-- **Badge 7 (cards only):** one Mythical per type, never in the Mart or the pool, so players still earn up to Badge 6. Only a copy of one already in the game brings one in, until a 0.8 trainer does ([types-bg.md](types-bg.md), Badge 7; [badge7-plan.md](badge7-plan.md)).
+- **Badge 7 (cards only):** one Mythical per type, never in the Mart or the pool, so players still earn up to Badge 6. Geeta's skill brings one in (§4.1), and effects that copy a Pokémon can copy it ([types-bg.md](types-bg.md), Badge 7; [badge7-plan.md](badge7-plan.md)).
 
 ### 3.2 The shared pool
 - The whole lobby draws from one shared pool. Buying removes a copy; selling, or being eliminated, returns copies.
@@ -86,7 +86,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
 - **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
-- **Skill mix:** 19 active, 15 passive and 3 start-of-game. Type trainers buff or find their type.
+- **Skill mix:** 19 active, 15 passive and 4 start-of-game. Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Skyla — Skyliner*).
@@ -140,9 +140,10 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Lyra** (Neutral) | Active · 0g | *How It's Done* | Once per game, summon an exact copy of a friendly Pokémon. | 12 |
 | **Serena** (Neutral) | Active · 1g | *Upgrades, People!* | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it. | 16 |
 | **Drasna** (Neutral) | Active · 0g | *At That Age* | Opens on turn 3: trigger a friendly Pokémon's Debut. | 10 |
+| **Geeta** (Neutral, champion) | Start-of-game | *Champion Assessment* | At the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. (60 left!) | 15 |
 
 **Design notes:**
-- **Mix:** 20 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna), 16 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari), 3 start-of-game (Dawn, Taunie, Sonia).
+- **Mix:** 20 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna), 16 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari), 4 start-of-game (Dawn, Taunie, Sonia, Geeta).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
@@ -168,6 +169,10 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **Lyra** copies Zerek, Master Cloner (Cloning Gallery): ₽0, once per game. The copy takes the Pokémon's place beside it, with its stats, keywords, taught effects and Shiny; it is a summon, so it needs room on the field. The copy is free: it takes no card from the pool, and selling it returns none (user, 2026-12-21). It has no Debut.
   - **Serena** copies Galakrond (Galakrond's Greed): ₽1, once a turn. As with Iono, you choose a Mart Pokémon, then Discover one of exactly one badge higher (even above your badge); it takes the slot and the one it replaces goes back to the pool. A Badge 6 Pokémon Discovers another Badge 6, as Rare Candy does (user, 2026-12-21).
   - **Drasna** copies Shudderwock (Snicker-snack): ₽0, once a turn, from turn 3. As Audino does, it triggers the Debut of a friendly Pokémon you pick that has one; Terapagos doubles it, and Salamence reacts.
+- **Neutral, 0.8 (user, 2026-12-23):** **Geeta** copies Thorim, Stormlord (Choose Your Champion), armor included. She picks from 3 of the Badge 7 Pokémon that fit the lobby, one for each of its types plus Normal's.
+  - Every ₽ paid counts: Pokémon, items, rerolls, badges, Activates and skills. Free buys and Recoil don't.
+  - The Pokémon arrives as soon as the action that reaches ₽60 is over, after the card it bought. With a full bench it waits for room (Dawn's are lost), and an open choice comes first.
+  - It is made fresh, as every Badge 7 copy is. It comes once per game, even if Ability Capsule changed her skill; Ability Capsule never offers this one.
 - **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**

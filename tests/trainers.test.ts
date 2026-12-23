@@ -715,3 +715,104 @@ describe('AI: Canari and Roxie', () => {
     expect(roxie.p.badge).toBeGreaterThanOrEqual(other.p.badge);
   });
 });
+
+describe('Geeta: Champion Assessment', () => {
+  /** She has chosen `pick` (or the first offer) and has `left` ₽ to spend. */
+  const geeta = (left: number, pick?: string, seed = 1) => {
+    const { g, p } = newGame(seed, 'Geeta');
+    g.choose(0, 0);
+    if (pick) p.festival[0].card = pick;
+    p.counters.assessed = RULES.assessmentSpend - left;
+    p.gold = 50;
+    return { g, p, mine: p.festival[0].card };
+  };
+  const has = (p: Player, name: string) => p.hand.some(h => h.kind === 'unit' && h.unit.card === name);
+  const fill = (p: Player, n: number) => { while (p.hand.length < n) p.hand.push({ kind: 'gem', id: 8000 + p.hand.length }); };
+
+  it('Discovers a Badge 7 Pokémon of the lobby\'s types or Normal, and takes no copy from the pool', () => {
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) {
+      const { g, p } = newGame(seed, 'Geeta');
+      const pd = p.pending[0] as { kind: string; options: string[] };
+      expect(pd.kind).toBe('discover');
+      expect(new Set(pd.options).size).toBe(3);
+      for (const n of pd.options) { expect(card(n).badge).toBe(7); seen.add(n); }
+      const pool = poolTotal(g);
+      g.choose(0, 0);
+      expect(p.hand).toHaveLength(0);
+      expect(p.festival).toEqual([{ badge: 7, card: pd.options[0] }]);
+      expect(poolTotal(g)).toBe(pool);
+      expect(g.skipping(p)).toBe(false);
+    }
+    expect([...seen].sort()).toEqual(['Keldeo', 'Manaphy', 'Meloetta', 'Pecharunt', 'Shaymin', 'Victini']);
+  });
+  it('counts what buys, items, rerolls and badges cost, and gives it once ₽60 is spent, after the card bought', () => {
+    const { g, p, mine } = geeta(60);
+    const paid = (run: () => { ok: boolean }) => { const gold = p.gold, left = g.assessmentLeft(p); expect(run().ok).toBe(true); expect(left - g.assessmentLeft(p)).toBe(gold - p.gold); };
+    paid(() => g.buy(0, p.shop.findIndex(Boolean)));
+    paid(() => g.buyItem(0, p.itemShop.findIndex(Boolean)));
+    paid(() => g.reroll(0));
+    paid(() => g.buyBadge(0));
+    expect(has(p, mine)).toBe(false);
+    p.counters.assessed = RULES.assessmentSpend - RULES.buyCost;
+    p.hand = [];
+    const bought = p.shop.find(Boolean)!.card;
+    expect(g.buy(0, p.shop.findIndex(Boolean)).ok).toBe(true);
+    expect(g.handUnits(p).map(u => u.card)).toEqual([bought, mine]);
+    p.hand = [];
+    g.reroll(0);
+    expect(has(p, mine)).toBe(false); // Once per game.
+  });
+  it('doesn\'t count free rerolls', () => {
+    const { g, p } = geeta(10);
+    p.counters.freeRerolls = 1;
+    g.reroll(0);
+    expect(g.assessmentLeft(p)).toBe(10);
+  });
+  it('waits for room on a full bench, and comes when a card is played', () => {
+    const { g, p, mine } = geeta(1);
+    fill(p, RULES.handSize);
+    put(g, p, 'Sunkern');
+    g.reroll(0);
+    expect([g.assessmentLeft(p), has(p, mine)]).toEqual([0, false]);
+    expect(g.play(0, 0, { target: p.board[0].uid }).ok).toBe(true);
+    expect(has(p, mine)).toBe(true);
+  });
+  it('waits for an open Discover, whose card comes first', () => {
+    const { g, p, mine } = geeta(RULES.rerollCost);
+    fill(p, RULES.handSize - 1);
+    g.pushDiscover(p, ['Sunkern'], 'test');
+    g.reroll(0);
+    expect(has(p, mine)).toBe(false);
+    g.choose(0, 0);
+    expect([has(p, 'Sunkern'), has(p, mine)]).toEqual([true, false]);
+    p.hand.shift();
+    g.reroll(0);
+    expect(has(p, mine)).toBe(true);
+  });
+  it('comes even after Ability Capsule changed her skill, which never offers this one', () => {
+    const { g, p, mine } = geeta(1);
+    p.skill = 'Cynthia';
+    g.reroll(0);
+    expect(has(p, mine)).toBe(true);
+    for (let i = 0; i < 40; i++) {
+      p.hand = []; use(g, p, 'Ability Capsule');
+      expect((p.pending[0] as { options: string[] }).options.some(o => o.includes('Geeta'))).toBe(false);
+      p.pending.length = 0;
+    }
+  });
+  it('bots pick by how well each does for them, not by size', () => {
+    const { g, p } = bugAiGame('Geeta', []);
+    (p.pending[0] as { options: string[] }).options.splice(0, 3, 'Keldeo', 'Shaymin', 'Meloetta');
+    aiTurn(g, p);
+    expect(p.festival[0].card).toBe('Meloetta');
+  });
+  it('bots copy a Mart Pokémon with Manaphy\'s Heart Swap, not one at random', () => {
+    const { g, p } = bugAiGame('Geeta', ['Manaphy']);
+    p.pending.length = 0;
+    setShop(p, 'Sunkern', 'Slither Wing');
+    g.giveMove(p, p.board[0]);
+    aiTurn(g, p);
+    expect([...p.board, ...g.handUnits(p)].some(u => u.card === 'Slither Wing')).toBe(true);
+  });
+});
