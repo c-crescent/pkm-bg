@@ -255,7 +255,7 @@ export const BUILDS: Build[] = [
   // ── Steel ── (docs/ai-plan.md, Steel)
   // Every item used on Metagross is a Metal Coat for the whole field, and each Stalwart lost in a fight makes the later ones bigger with Zacian.
   { id: 'metalcoat', type: 'Steel', style: 'items', engine: ['Metagross'], fuel: { cards: [...WING_FUEL, ...ITEM_BOOSTS, 'Magnezone'] },
-    core: [['Metagross'], ['Zacian']], commit: 1, many: ['Zacian'], best: ['Oranguru', 'Zacian'], single: ['Metagross'], triple: ['Metagross'], needs: { shield: true, n: 3 }, late: { card: 'Zacian', badge: 6 },
+    core: [['Metagross'], ['Zacian']], commit: 1, many: ['Zacian'], best: ['Oranguru', 'Zacian'], single: ['Metagross'], triple: ['Metagross'], needs: { shield: true, n: 2 },
     start: owned => owned.some(u => u.card === 'Metagross') || owned.filter(u => u.card === 'Metang').length >= 2,
     helpers: ['Oranguru', 'Beldum', 'Varoom', 'Metang', 'Zamazenta', 'Klang', 'Magnezone', 'Type: Null', 'Shelgon', 'Metal Coat', 'Dragon Fang', 'Dire Hit', ...CHEAP_ITEMS] },
   // Every Magnet Pull is +5/+5 for the field with Tinkaton, and pays again each turn with Registeel. Metang and Revavroom bring more of them.

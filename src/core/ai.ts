@@ -502,6 +502,8 @@ function coatGain(g: Game, p: Player): number {
 const COAT_MOST = 40;
 /** Whether Metagross's build leads, with it on the field. */
 const onCoat = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'metalcoat' && (top.done || top.progress >= 0.5) && !!metagross(p); };
+/** Items worth buying for its field though they aren't used on it: they grow the Pokémon with Stalwart themselves. */
+const COAT_ITEMS = ['Metal Coat', 'Dragon Fang'];
 /** The cards a turn Metagross is expected to get at least, the turns a Pokémon with Stalwart gains from them, and the most that counts for. */
 const COAT_USES = 3, COAT_TURNS = 2, COAT_BODY = 30;
 /** What +1 on every Mart item gives the field through the Metal Coats to come. */
@@ -554,7 +556,7 @@ function rellorValue(g: Game, p: Player, name: string, u?: Unit): number {
   return Math.min(RELLOR_MOST, one * (name === 'Ditto' ? rabscas(p) : Math.min(1, rabscas(p)))) * (p.board.some(x => x !== u && x.card === name) ? 0 : 1);
 }
 /** Items worth buying for it though they aren't used on it: they give such items, rerolls to find them, or the same buff. */
-const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder', 'Metal Coat', 'Dragon Fang'];
+const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder'];
 /** Whether an item is one Slither Wing's build spends its ₽ on. */
 const feedsWing = (name: string): boolean => name in PAYS_BACK || WING_ITEMS.includes(name) || (!!ITEM_FX[name]?.target && !LOSES_TARGET.includes(name));
 
@@ -2152,7 +2154,7 @@ export function aiTurn(g: Game, p: Player) {
         return o.score < KEY_SCORE + worst && !ITEM_CARDS[name] && !wants(p.shop[o.i]);
       }
       if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
-      if (o.kind === 'item') return !feedsWing(p.itemShop[o.i]!.item);
+      if (o.kind === 'item') { const n = p.itemShop[o.i]!.item; return !feedsWing(n) && !(coats && COAT_ITEMS.includes(n)); }
       const name = p.shop[o.i]!.card;
       if (coats) return o.score < KEY_SCORE + worst && !WING_CARDS[name] && !ITEM_POWER[name] && name !== 'Magnezone' && !wants(p.shop[o.i]) && !(cardKeywords(name).includes('shield') && p.board.some(u => !stalwart(u)));
       if (cardsOn) return o.score < KEY_SCORE + worst && !WING_CARDS[name] && !wants(p.shop[o.i]);
