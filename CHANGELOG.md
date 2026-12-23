@@ -1,16 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.8.0 (2026-12-23)
 
 ### Added
 - A card that names other cards shows them in its popup, small, after its keywords: the Pokémon it summons or gets (Houndoom's Zubat, Gardenia's Ogerpon) and the items it uses or gets (Garchomp's Dragon Fang). Their keywords are explained too, and the names are bold in the card's text.
-
 - Badge 7: eleven Mythicals, one per type, with Battlegrounds Tier 7 effects: Victini, Manaphy, Shaymin, Keldeo, Pecharunt, Lugia, Zeraora, Genesect, Rayquaza, Meloetta and Magearna. They are never in the Mart. Geeta brings one into a game, and effects that copy a Pokémon can copy it.
 - Geeta, a neutral trainer. Champion Assessment: at the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. It waits if your bench is full.
 - Nemona's Copycat can offer a Badge 7 Pokémon. Rare Candy and Serena's upgrade can't target one.
 
 ### Changed
 - Mart items come from a pool the whole lobby shares, as Battlegrounds' Tavern spells do: 5/7/9/11/9/7 copies of each Badge 1–6 item. A copy is back as soon as the item leaves the Mart, so buying never uses it up. Badge 4 and 5 items show up more often, Badge 1 items less.
+- The pool has 15 copies of each Badge 1 Pokémon, down from 18, and 7 of each Badge 6 Pokémon, up from 6, as in Battlegrounds.
 - Tapu Bulu, Spectrier, Tapu Koko and Slither Wing replace Shaymin, Pecharunt, Zeraora and Genesect in the Mart. They are the same cards, at the same badge; the four moved up to Badge 7.
 - Muddy Water and Jungle Healing are no longer explained as keywords: their item cards show instead.
 - Briar's Educated Guess choices show her skill portrait instead of her name.
@@ -28,6 +28,7 @@
 - The bots cycle: they keep their build's core cards and helpers, and always have a slot open for the rest, and once a build that grows from plays is running they buy cheap Pokémon to play and sell for it.
 - The bots level toward the badge their build's missing piece needs, and reroll for it once they are there, so their builds come together sooner.
 - The bots play the Electric hand build better: they collect Luxio to make Luxray, keep looking until they have a Pokémon that grows the hand, don't start the build on a single Luxio or Pincurchin, and only buy one with an Electric Pokémon in the hand for it to summon.
+- The bots play all their other builds better too. Each was reviewed on its own: which cards start it, which it needs, what is worth cycling, and where its Pokémon stand. Vikavolt attacks early, Golisopod waits behind two Pokémon that summon, Slither Wing gets the items, and Ampharos is played for with every cheap card.
 - The bots have a new Dragon build: Dracozolt, whose Exp. Shares grow with every bonus to Mart items, beside a Dragonair or Tyrunt that keeps the gains.
 - The bots have a new Bug build: Rabsca, whose Rellor grow with every Mart item used this game, with Ditto, Ninjask or Accelgor to bring more of them.
 - The bots have a new Water build: two Feraligatr, which grow the field with every card used on a Pokémon, with Oranguru to use each card twice and Golduck to make Mart items stronger.

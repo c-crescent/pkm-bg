@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.7.0, released 2026-12-21.
+> **Status:** current as of 0.8.0, released 2026-12-23.
 > **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
@@ -391,7 +391,7 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 
 ## 9. AI Opponents
 
-- Heuristic, rule-based bots. **Normal is built**: it plays 19 builds, Electric's three included, tries close choices in trial fights, and uses each trainer's skill its own way ([ai-plan.md](ai-plan.md)). **Easy and Hard** come in 0.11.
+- Heuristic, rule-based bots. **Normal is built**: it plays builds for every type, tries close choices in trial fights, and uses each trainer's skill its own way ([ai-plan.md](ai-plan.md)). **Easy and Hard** come in 0.12.
 - Each shop option is scored by:
   - Type synergy with the current board
   - Tempo (raw stats for the current badge)

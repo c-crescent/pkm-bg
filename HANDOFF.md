@@ -2,15 +2,15 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.7.0 (Dragon) is released and playtested. Next: 0.8, Steel**, which also brings Badge 7 Pokémon cards ([docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
+> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23; the user hasn't playtested it yet. Next: 0.9, Steel** (moved from 0.8 by the user, 2026-12-23; [docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
 
 ## Where we are
 
 - **Built:** 9 types plus Normal, the items, the trainers and the economy (all first-pass numbers), a seeded combat simulator, the browser UI, auto-save, Endless mode, the Build Planner ([docs/build-planner.md](docs/build-planner.md)) and a smarter Normal AI ([docs/ai-plan.md](docs/ai-plan.md)). How it is built: [docs/prototype.md](docs/prototype.md).
 - **AI:** `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`); the latest result is in [docs/ai-plan.md](docs/ai-plan.md). Per-trainer results need more games than one duel runs. The AI always picks its trainer at random (user, 2026-12-18).
-- **Trainers:** 2 per type and 3 new neutral ones per release ([docs/GDD.md](docs/GDD.md) §4.1). Sabrina (Psychic, 0.9) and Rika (Ground, 0.10) are benched until their types arrive. Armor copies the Battlegrounds heroes (user, 2026-12-19); it is set in 0.11.
+- **Trainers:** 2 per type and 3 new neutral ones per release (0.8 brought one, Geeta; [docs/GDD.md](docs/GDD.md) §4.1). Sabrina (Psychic, 0.10) and Rika (Ground, 0.11) are benched until their types arrive. Armor copies the Battlegrounds heroes (user, 2026-12-19); it is set in 0.12.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
-- **Balance script:** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. **No balance report until 0.11** (user, 2026-12-19).
+- **Balance script:** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. **No balance report until 0.12** (user, 2026-12-19).
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **To review:** rules 31–45 in `docs/prototype.md` §3, which the rework added, after playtesting.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).
@@ -31,7 +31,7 @@
      - After it runs: a second Raichu, a second repeater and Terapagos seldom turn up, at about one reroll a turn.
      - The guesses in `src/core/ai.ts`: `raichuValue` (0.15 a stat, at most 20) and `keywordWorth` (5 a trigger, at most 15).
      - Dropped, so don't repeat: `digs`, collecting Pikachu for a triple, a third core slot for a second repeater or Terapagos.
-  0d. **The build review goes on with the Bug builds** ([docs/build-review.md](docs/build-review.md)). `apm` is done; it stays rare, as few bots ever find an Ampharos.
+  0d. **The build review is done** (2026-12-23): all 25 builds, then three new ones, `dracozolt`, `rabsca` and `cardplay` (docs/ai-plan.md, "Builds reviewed one by one"). A Yveltal build was tried and left out. `apm` stays rare, as few bots ever find an Ampharos.
   1. Pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
   2. `swarm` is rare now: 31 of 800 players in the last run (seeds 1–100). It is given up when Golisopod hasn't come by turn 8 (user), but the badge curve reaches its Badge 5 only on turn 8. A bot with an early Wimpod could level faster, or save up for a triple of it.
   3. Tune the guesses in `src/core/ai.ts`: `RIVAL_SHARE`, `FORCE_CHANCE`, `HUNT_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`. Only the whole of step 4 was measured in the direct match, not each part.
@@ -105,7 +105,7 @@ None right now.
 
 ## Balance
 
-There is no balance report. Everything measured before the 0.2 rebase no longer applies. `npm run balance` writes `docs/balance-report.md`; it is next run in 0.11.
+There is no balance report in the repository. Everything measured before the 0.2 rebase no longer applies. `npm run balance` writes `docs/balance-report.md`; it is next run in 0.12.
 
 ## Decisions from the 0.2 rebase
 
@@ -116,11 +116,10 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 ## Next work (suggested)
 
 0. Bots finishing builds, if the user wants to go on with it (above).
-   **Before 0.8, remind the user:** review the builds one by one ([docs/build-review.md](docs/build-review.md)).
-1. **0.8: Steel**, with Badge 7 Pokémon cards ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/steel-plan.md`; delete the plan once Steel is released (roadmap, "What a type release contains").
+1. **0.9: Steel** ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/steel-plan.md`; delete the plan once Steel is released (roadmap, "What a type release contains").
 2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
 3. User playtest, then a round of rule and number decisions.
-4. 0.11: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
+4. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
 
 ## How the user works
 

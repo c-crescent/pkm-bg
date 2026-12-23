@@ -1,6 +1,6 @@
 # Plan: a smarter Normal AI
 
-Started 2026-12-18. **Built, and current as of 0.5** (2026-12-20): 19 builds, Electric's three included, against a baseline frozen on 2026-12-18. The latest `ai-duel`: 3.49 against 5.51 (Electric, below). It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
+Started 2026-12-18. **Built, and current as of 0.8** (2026-12-23), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
 
 ## Decisions (user, 2026-12-18)
 
@@ -536,7 +536,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 
 ## Pass 6: levelling and hunting for the missing piece (built 2026-12-22)
 
-**What the bots are for** (user, 2026-12-22): a stronger late-game opponent for a real player. A change that brings builds together sooner may place slightly worse against the older bots. Tuning the builds themselves ([build-review.md](build-review.md)) is what makes the bots play them better.
+**What the bots are for** (user, 2026-12-22): a stronger late-game opponent for a real player. A change that brings builds together sooner may place slightly worse against the older bots. Tuning the builds themselves (below) is what makes the bots play them better.
 
 **What was wrong** (200 games, seeds 1–100, before Pass 5): on turns 6–9, a bot whose build needed a card above its badge levelled on only 29–49% of its turns, most often at Badge 3 with a Badge 5 piece missing. Once it had the badge, it didn't look: hunting asked for a 6% chance a refresh, and a single Badge 5 card has 3.3%, a Badge 6 card 2.4%.
 
@@ -558,7 +558,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 
 **Result:** a small gain that costs nothing in place: a few more builds finished, about 0.15 turns sooner, not the 0.6 of the 80-game run it was chosen on. Levelling alone does little, and levelling harder places worse. Slots still open most often at the end: Xurkitree or Luxray (`handbuff`, 72 of 800 players), Charizard (`selfburn`, 37), a generator (`feathers`, 32), Salamence (28).
 
-## Builds reviewed one by one ([build-review.md](build-review.md))
+## Builds reviewed one by one (all 25 done, 2026-12-23)
 
 **How to judge them** (user, 2026-12-22): replay a few games turn by turn and look for gaps, rather than only counting. **A build being played less often is fine:** every lobby has about 15 builds to choose from. What counts is how well it is played.
 

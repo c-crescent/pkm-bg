@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.7.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.8.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -40,13 +40,13 @@ The game's names for Battlegrounds mechanics:
 | Fire | Demons | 25 | Tavern minions 7, hero damage 6, Deathrattle 5, Battlecry 5 | Damage your own hero for power, and eat Tavern minions | Built |
 | Water | Naga | 2 in this patch | Spellcraft (classic Naga) | Spellcraft, and a game-long count of spells cast | Built |
 | Grass | Elementals | 33 | Battlecry 7, sell 6, Tavern minions 4 | Buff Elementals in the Tavern, payoffs for playing and selling them | Built |
-| Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power; the Deity is decided when we reach Psychic | 0.9 |
+| Psychic | Aberrations | 28 | Deity 13, discard 12 | Discard for power; the Deity is decided when we reach Psychic | 0.10 |
 | Fighting | Quilboar | 23 | Blood Gem 21, Rally 7 | Make Blood Gems and raise what they give | Built |
 | Dark | Undead | 37 | Deathrattle 13, summon 10, Reborn 7, "this game" 5 | Reborn, Deathrattles, and Attack for the rest of the game | Built |
 | Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | Built |
-| Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | 0.8 |
+| Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | 0.9 |
 | Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
-| Ground | None: only in this game | – | – | To be designed | 0.10 |
+| Ground | None: only in this game | – | – | To be designed | 0.11 |
 | Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | Built |
 | Dragon | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells | Built |
 | Normal | Neutral | 88 | Every mechanic, in small doses | Trigger doublers, generic payoffs, and cards that feed each tribe | Built |
@@ -56,7 +56,7 @@ The game's names for Battlegrounds mechanics:
 ## Decided
 
 1. **Consume is Fire's** (Demons eat Tavern minions), as Incinerate.
-2. **Psychic comes later** (0.9). The Deity question waits until then.
+2. **Psychic comes later** (0.10). The Deity question waits until then.
 3. **Toxic has no type of its own.** It went to Ground when Ground was Murlocs. Murlocs are now Electric (rule 12), and none of Electric's cards has Toxic. Today only Zangoose (Normal) has it.
 4. **Normal is modeled on Battlegrounds' neutral minions:** the trigger doublers, generic payoffs, and cards that support each type.
 5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
@@ -264,7 +264,7 @@ The game's names for Battlegrounds mechanics:
 **Rules:**
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. They are Grass only.
 2. **Tapu Bulu repeats** every 3 Grass Pokémon (user).
-3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Until Steel is built (0.8), Dhelmise is the only other Steel Pokémon.
+3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Until Steel is built (0.9), Dhelmise is the only other Steel Pokémon.
 
 ## Fighting (Quilboar)
 

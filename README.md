@@ -1,6 +1,6 @@
 # Pokémon Auto Battler (fan-made prototype)
 
-A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.7.0, which added Dragon: 9 types plus Normal, 212 Pokémon, 66 items and 37 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.8.0, which added Badge 7 and Geeta: 9 types plus Normal, 212 Pokémon in the Mart, 11 Badge 7 Pokémon, 66 items and 38 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
 
 ## Run it
 
@@ -11,7 +11,7 @@ npm install
 ```
 
 ```bash
-npm run sprites   # optional: caches the 415 images as webp in public/sprites (otherwise larger PNGs load from GitHub)
+npm run sprites   # optional: caches the 541 images as webp in public/sprites (otherwise larger PNGs load from GitHub)
 ```
 
 ```bash

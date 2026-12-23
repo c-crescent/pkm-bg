@@ -5,10 +5,10 @@
 ## How releases work
 
 - **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
-- **Each type is its own minor version.** A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
+- **Each type is its own minor version.** 0.8 is the exception: it has no new type. A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
 - **Every release adds 3 new neutral trainers** (user, 2026-12-20), on top of the type's own two.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
-- **No balance report until 0.11** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.11 balance pass.
+- **No balance report until 0.12** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.12 balance pass.
 - Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current. **Counts** (types, Pokémon, tokens, items, trainers) are written only in the README and the CHANGELOG (user, 2026-12-21); no other doc quotes them.
 
 ### What a type release contains
@@ -21,14 +21,14 @@
 - [ ] Second types: only where the Battlegrounds original has two tribes (user, 2026-12-19; [types-bg.md](types-bg.md), rule 10). Dragon only where the original is a Dragon.
 - [ ] Lobby: the type joins the pool the 5 lobby types are drawn from.
 - [ ] Plan: the type is drafted in `docs/<type>-plan.md` (cards with their Battlegrounds originals, items, trainers, builds, rules). Once everything in it is in its home (types-bg.md, items.md, GDD §4.1, ai-plan.md), and the type is released, **delete the plan** and point its links at those homes (user, 2026-12-21). It stays in git history.
-- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.11 run can use it. No balance report until 0.11 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
+- [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.12 run can use it. No balance report until 0.12 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.7.0 released)
+## Where we are (0.8.0 released)
 
-- Released (0.7.0, Dragon): 9 types (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal, the combat simulator, the browser UI and a smarter AI. Counts are in the README.
-- Before it (0.6.0): Bug.
-- **Before the next type:** the user reviews the bots' builds one by one ([build-review.md](build-review.md); user, 2026-12-22).
-- Next: Steel (0.8).
+- Released (0.8.0): Badge 7, Geeta and stronger bots. The lobby types are still 9 (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal. Counts are in the README.
+- Before it (0.7.0): Dragon.
+- The bots' 25 builds were reviewed one by one before the next type, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
+- Next: Steel (0.9).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -100,24 +100,34 @@ The plan (locked 2026-12-21) was deleted on release; it is in git history at 8ad
 - [x] **Bot builds** (first pass, 2026-12-21): `salamence`, `dragonite` and `garchomp` ([ai-plan.md](ai-plan.md), Dragon), with their `PLANS` in `scripts/balance.ts`.
 - [x] **Playtest** (user, 2026-12-21).
 
-## 0.8: Steel
+## 0.8: Badge 7 and stronger bots
 
-Modeled on Battlegrounds' Mechs; two new trainers.
+No new type: Steel moved to 0.9 (user, 2026-12-23), and every later version moved up by one. One neutral trainer instead of three. **Released 2026-12-23.**
 
 - [x] **Badge 7 Pokémon cards** (user, 2026-12-21). The 11 cards are in ([types-bg.md](types-bg.md), Badge 7).
-- [x] **Geeta** (user, 2026-12-23), the first of the release's 3 neutral trainers: her *Champion Assessment* brings a Badge 7 Pokémon into the game ([GDD.md](GDD.md) §4.1).
+- [x] **Geeta** (user, 2026-12-23): her *Champion Assessment* brings a Badge 7 Pokémon into the game ([GDD.md](GDD.md) §4.1).
+- [x] **Shinies** do what their Battlegrounds originals' golden cards do (CHANGELOG).
+- [x] **Pools:** Mart items come from a shared pool, and Badge 1 and 6 Pokémon have Battlegrounds' number of copies ([GDD.md](GDD.md) §3.1).
+- [x] **Bots:** they cycle, level and reroll for their build's missing pieces; all 25 builds were reviewed one by one, and three are new: `dracozolt`, `rabsca` and `cardplay` ([ai-plan.md](ai-plan.md)).
+- [ ] **Playtest** by the user.
 
-## 0.9: Psychic
+## 0.9: Steel
+
+Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved from 0.8 (user, 2026-12-23).
+
+- [ ] Magearna, Steel's Badge 7 Pokémon, is built, but Geeta offers it only once Steel is a lobby type. Watch its second merge then ([animations-todo.md](animations-todo.md)).
+
+## 0.10: Psychic
 
 Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
 
-## 0.10: Ground (the last type)
+## 0.11: Ground (the last type)
 
 Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
 - [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
 
-## 0.11: Release candidate
+## 0.12: Release candidate
 
 No new types. The cross-cutting work that doesn't belong to any one type:
 
@@ -137,5 +147,5 @@ All 12 types plus Normal playable, with the balance report current and the docs 
 The order of the types is settled (user, 2026-12-20): Electric, Bug, Dragon, Steel, Psychic, Ground.
 
 1. Is every type in scope for 1.0, or should some wait until after it?
-2. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.11, or earlier in the run (for example between types)?
+2. Do Easy/Hard AI, the stats screen and the ending summary belong in 0.12, or earlier in the run (for example between types)?
 3. Are sound and multiplayer wanted at all? Neither is in the GDD; the roadmap leaves out multiplayer.

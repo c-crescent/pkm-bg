@@ -1,6 +1,6 @@
 # Badge 7 Pokémon: plan
 
-> **Approved (user, 2026-12-21). The cards are in** (2026-12-21): [types-bg.md](types-bg.md), Badge 7, has them and their rules, and the Mart swaps are done. **The trainer that brings them in is Geeta** (2026-12-23, GDD §4.1). Part of 0.8 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
+> **Approved (user, 2026-12-21). The cards are in** (2026-12-21): [types-bg.md](types-bg.md), Badge 7, has them and their rules, and the Mart swaps are done. **The trainer that brings them in is Geeta** (2026-12-23, GDD §4.1). Released in 0.8.0 ([roadmap.md](roadmap.md)). It reopens the locked "6 badges" (HANDOFF, Locked decisions) for cards only: players still earn up to Badge 6. Once everything here is in its home (types-bg.md, GDD §3.1 and §4.1, ai-plan.md), delete this plan.
 
 ## What the user set (2026-12-21)
 
@@ -31,9 +31,9 @@ Each type copies one of its tribe's Tier 7 cards. **The user chose every origina
 | Bug | Beasts | Stalwart Kodo | After you summon another Pokémon in combat, give it double this one's maximum stats (3 times per combat). | 15/30 | Genesect (moved up) |
 | Dragon | Dragons | Obsidian Ravager | Charge: deal damage equal to its Atk to the target and a Pokémon next to it. | 11/11 | Rayquaza (Legendary) |
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
-| Steel (0.8) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
-| Psychic (0.9) | Aberrations | Decided when Psychic is added | – | – | Mew |
-| Ground (0.10) | None | Decided when Ground is added | – | – | Diancie |
+| Steel (0.9) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
+| Psychic (0.10) | Aberrations | Decided when Psychic is added | – | – | Mew |
+| Ground (0.11) | None | Decided when Ground is added | – | – | Diancie |
 
 ## Are there enough Mythicals?
 
