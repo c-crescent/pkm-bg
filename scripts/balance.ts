@@ -247,7 +247,7 @@ const PLANS: Record<string, Plan> = {
   dracozolt: { field: ['Dracozolt', 'Dragonair', 'Tyrunt', 'Hydreigon', 'Reshiram', 'Castform'], cycle: ["Farfetch'd"], items: ['Exp. Share', 'Potion'], on: 'Dracozolt' },
   metalcoat: { field: ['Metagross', 'Zacian', 'Metang', 'Varoom', 'Zamazenta', 'Tinkatuff'], cycle: ['Snorlax'], items: ['Potion', 'Potion'], on: 'Metagross' },
   magnets: { field: ['Registeel', 'Tinkaton', 'Metang', 'Revavroom', 'Tinkatink', 'Orthworm'], cycle: ['Magnemite', 'Beldum'], items: ['Potion'], on: 'Tinkaton' },
-  durant: { field: ['Klinklang', 'Magneton', 'Durant', 'Porygon', 'Ditto', 'Klang'], cycle: ['Durant'], items: ['Potion'], on: 'Durant' },
+  durant: { field: ['Klinklang', 'Magneton', 'Magneton', 'Durant', 'Ditto', 'Porygon'], cycle: ['Durant'], items: ['Potion'], on: 'Durant' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Nincada', 'Grubbin'], items: ['Potion'], on: 'Golisopod' },
 };
 
