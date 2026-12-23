@@ -129,6 +129,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 57. **N'Zoth** asleep again counts from 0, and Pokémon that faint together with it don't count. Sturdy and Endure can't bring it back as well.
 58. A **discard that pays for an Activate** comes first, so its slot is free for what the effect gives. Neighbours go left to right, and a Boxed one stays.
 59. **Linked cards:** the other one is discarded once the played card has done its work. With bench room for only one, it comes alone and isn't linked. If one is discarded or evolves, the other is an ordinary card.
+60. **(decided)** **Playing a Pokémon summons it** (user, 2026-12-23), as in Battlegrounds: "whenever you summon" reacts before its Debut (Golisopod; Durant counts it too). A card that says "in combat" doesn't, and merging with Magnet Pull isn't a summon.
 
 ## 4. Not in this prototype
 

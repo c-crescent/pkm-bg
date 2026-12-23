@@ -1282,6 +1282,7 @@ export class Game {
     this.log(p, `Played ${u.card}`);
     this.args = args;
     this.giveMove(p, u);
+    this.emit(p, { type: 'summon', unit: u }); // Playing a Pokémon summons it, as in Battlegrounds, before its Debut.
     try {
       this.runTrigger(p, u, 'debut');
       if (!p.alive) return ok;

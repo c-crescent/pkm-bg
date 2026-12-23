@@ -1080,6 +1080,12 @@ The Vikavolt field is level: 25 to 23 on the seeds before (40101–40124).
 
 Three other versions (committing with one summoner, or starting on one Wimpod) measured the same within noise over 120 games each. The strictest one was kept because one summoner loses to plain bodies.
 
+**Golisopod counts the Bugs you play** (user, 2026-12-23; prototype.md, rule 60), measured with four seats under the new rule and four under the old one:
+
+- **Whole games** (320, seeds 1–40, 101–140, 201–240 and 301–340, each played twice with the seats swapped, Bug always in): even, 160 wins each, place 4.50 each. The bots who had a Golisopod placed 3.13 with the new rule (126) and 3.16 with the old one (114), and it had reacted 8.6 times against 7.6.
+- **Scripted** (Beedrill, Vespiquen, Beedrill, Golisopod, Ditto, playing and selling two Bugs a turn): the field draws with seven textless 193/193 instead of 158/158 after six turns from turn 11, and 102 instead of 84 after three from turn 8.
+- The bots don't play Bugs for it yet: `swarm` is still a `reroll` build.
+
 ### New build: `rabsca` (2026-12-23)
 
 **Ceiling.** Six scripted turns from turn 11 at Badge 6, no items used before: the size N at which the grown field draws with seven textless N/N Pokémon.

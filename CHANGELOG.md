@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Golisopod also reacts to the Bugs you play, as its Battlegrounds original does: each gets the Atk for good, and Golisopod improves.
+
 ## 0.9.0 (2026-12-23)
 
 ### Added

@@ -97,6 +97,21 @@ describe('Bug: buffs in combat', () => {
     const attack = d.frames.find(f => f.ev.t === 'attack' && f.boards[0].some(u => u.card === 'Combee'))!;
     expect(attack.boards[0].filter(u => u.card === 'Combee').map(u => u.atk).sort()).toEqual([3, 6]);
   });
+  it('Golisopod reacts to the Bugs you play, before their Debut, and keeps what it learned', () => {
+    const { g, p } = bug();
+    const golisopod = put(g, p, 'Golisopod');
+    p.hand = ['Grubbin', 'Snorlax', 'Kricketune', 'Golisopod'].map(n => ({ kind: 'unit', unit: g.newUnit(n) }));
+    const base = Object.fromEntries(['Grubbin', 'Snorlax', 'Kricketune', 'Kricketot', 'Golisopod'].map(n => [n, g.newUnit(n).atk]));
+    const atk = (name: string) => p.board.filter(u => u.card === name).at(-1)!.atk - base[name];
+    for (let i = 0; i < 4; i++) expect(g.play(0, 0).ok).toBe(true);
+    expect(atk('Grubbin')).toBe(3);
+    expect(atk('Snorlax')).toBe(0); // Not a Bug.
+    expect(atk('Kricketune')).toBe(6);
+    expect(atk('Kricketot')).toBe(9); // Summoned by its Debut, so after it.
+    expect(atk('Golisopod')).toBe(12); // The second one: the first reacts to it, and it doesn't react to itself.
+    expect(golisopod.prog.lurk).toBe(4);
+    expect(p.board.at(-1)!.prog.lurk ?? 0).toBe(0);
+  });
   it('Charjabug gives your other Pokémon +4/+1 when it attacks', () => {
     const c = fight([unit('Charjabug', { hp: 90 }), blank(1, 5)], [blank(0, 500)]);
     c.run();
