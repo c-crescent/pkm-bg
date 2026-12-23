@@ -50,7 +50,7 @@
 
 ### Bug
 - [x] `aftermath` (2026-12-23): Vikavolt with 3 other Bugs, then two of Ninjask, Accelgor and Ditto. Vikavolt attacks first or right behind Ninjask, Shelmet is played for its Sturdy, and grown Bugs aren't sold to cycle (`ai-plan.md`).
-- [ ] `slitherwing`
+- [x] `slitherwing` (2026-12-23): Slither Wing with 3 other Bugs, then a Bug that summons. Items, TMs and Gems go on it, and it rerolls past what gives none (`ai-plan.md`).
 - [x] `swarm` (2026-12-23): Golisopod, a summoner, then a second one, Ditto or Ninjask; it starts on Golisopod or 2 Wimpod. Golisopod stands right of its summoners (`ai-plan.md`).
 
 ### Dragon
