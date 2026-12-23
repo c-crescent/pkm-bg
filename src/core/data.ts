@@ -76,6 +76,12 @@ export const RULES = {
   championAttacks: 14,
   /** Iris: the badge that opens Fighting Spirit (worded like Bea's Crossroads, user, 2026-12-21). */
   fightingSpiritBadge: 4,
+  /** Poppy: the badge that opens Tinker Time (BG Tinker: Tier 4). */
+  tinkerBadge: 4,
+  /** Penny: random keywords System Hack gives after each refresh (BG Enhancification: twice). */
+  hackTimes: 2,
+  /** Mallow: Mart Pokémon in the pot for each Discover (BG Stir the Pot: 3). */
+  potSize: 3,
   /** Drasna: the turn At That Age opens (user, 2026-12-21). */
   atThatAgeTurn: 3,
   /** Zinnia: the turn Dragon Ascent opens (BG Stormpike Strength: turn 7). */

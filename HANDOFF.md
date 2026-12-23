@@ -2,7 +2,7 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23; the user hasn't playtested it yet. 0.9, Steel, is in progress: its cards are in, its trainers are not** (moved from 0.8 by the user, 2026-12-23; [docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
+> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23; the user hasn't playtested it yet. 0.9, Steel, is in progress: its cards and trainers are in** (moved from 0.8 by the user, 2026-12-23; [docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
 
 ## Where we are
 

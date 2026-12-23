@@ -62,7 +62,7 @@ The game's names for Battlegrounds mechanics:
 5. **One type at a time.** For each type the user gives the draft card mapping first; no card suggestions before that, unless the user asks for them.
 6. **The currency is Flying's** (Pirates). **Skeleton tokens stay with Dark** (Undead), not Bug (user).
 7. **The currency is Pokédollars, written ₽** ("gain ₽2", "costs ₽3"; user, 2026-12-18). The strip shows one coin for each ₽. In the code it is still `gold`.
-8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, Bug's Kricketot, Combee, Weedle and Rellor, and Steel's Klink) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and Klink and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
+8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, Bug's Kricketot, Combee, Weedle and Rellor, Steel's Klink, and Jasmine's Ekans) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and Klink and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat. Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
 10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel follows the same rule: its own cards are Steel only, and Ferroseed and Dhelmise are Steel too. Dragon's own cards are Dragon only, except Dracovish (Water/Dragon, Firescale Hoarder is a Naga/Dragon); Reshiram and Noibat stay Fire/Dragon and Flying/Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
 11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Dragon is a lobby type since 0.7, Steel since 0.9.
@@ -342,6 +342,7 @@ The game's names for Battlegrounds mechanics:
 | 6 | Yveltal | 4/5 | Charge: give 4 other friendly Pokémon this Pokémon's Atk. | Dead Sea Ravager (T6, legacy). Dark/Flying, in Flying's list too |
 
 **Tokens:**
+- **Ekans** is a 2/3 with Toxic, from Jasmine's Toxic Spikes ([GDD.md](GDD.md) §4.1). A lasting Dark buff reaches it. It doesn't evolve.
 - **Zubat** is a 1/1 (Battlegrounds' Skeleton). It doesn't evolve, and any card may summon it.
 - **Greavard** is a 2/1 with Sturdy (Battlegrounds' Hand). 3 Greavard evolve into a Houndstone, like Sunkern → Sunflora.
 

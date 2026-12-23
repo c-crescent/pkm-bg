@@ -5,7 +5,8 @@
 import { RULES, SHOP_CARDS, card, item } from './data';
 import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
-import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
+import type { Secret } from './secrets';
+import type { HandCard, Keyword, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, itemExtra, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
 import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
@@ -611,6 +612,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
+  if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
   s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
@@ -1656,6 +1658,50 @@ function likelierWinner(g: Game, a: Player, b: Player): 0 | 1 {
 }
 const TRIALS = 12;
 
+/** What a keyword Penny's System Hack gave is worth on a body this size, beside the stats. */
+function hackValue(kw: readonly Keyword[] | undefined, atk: number, badge: number): number {
+  let v = 0;
+  for (const k of kw ?? []) v += k === 'doubleAttack' ? 0.8 * atk : k === 'poisonous' ? 3 + 1.5 * badge : k === 'shield' ? 2 + badge : k === 'revive' ? 2 + 0.5 * badge : k === 'resilient' ? 2 : 1;
+  return v;
+}
+
+/** Jasmine sets a Secret every turn: it is free, and one that doesn't happen stays. The one worth the most in a fight first. */
+const SECRET_ORDER: Secret[] = ['Toxic Spikes', 'Double Team', 'Iron Defense', 'Endure'];
+function setSecret(g: Game, p: Player): boolean {
+  if (!g.skillInfo(p).usable) return false;
+  const options = g.unsetSecrets(p);
+  if (!g.useSkill(p.id).ok) return false;
+  g.choose(p.id, options.indexOf(SECRET_ORDER.find(s => options.includes(s))!));
+  return true;
+}
+
+/** What a Discover from these cards is likely worth: the best of 3 is about the top quarter, by copies in the pool. */
+function discoverWorth(g: Game, p: Player, f: (name: string) => boolean): number {
+  const all = SHOP_CARDS.filter(c => (g.pool[c.name] ?? 0) > 0 && f(c.name)).map(c => ({ n: g.pool[c.name], v: cardScore(g, p, c.name) })).sort((a, b) => b.v - a.v);
+  let left = all.reduce((s, x) => s + x.n, 0) / 4;
+  for (const x of all) if ((left -= x.n) <= 0) return x.v;
+  return -Infinity;
+}
+/** Perrin removes a Pokémon outside the build when what replaces it is likely about as good: choosing from 3 also finds pieces and copies, which the estimate misses (measured in docs/ai-plan.md). */
+function retakeTarget(g: Game, p: Player): Unit | undefined {
+  if (!g.skillInfo(p).usable) return undefined;
+  const keep = pieces(g, p), worth = new Map<number, number>();
+  const gain = (u: Unit) => {
+    const b = Math.max(1, card(u.card).badge - 1);
+    if (!worth.has(b)) worth.set(b, discoverWorth(g, p, n => card(n).badge === b));
+    return worth.get(b)! - unitScore(p, u, g);
+  };
+  const best = p.board.filter(u => g.canTarget(p, u) && buildRank(g, p, u, keep) === 0).map(u => ({ u, v: gain(u) })).sort((a, b) => b.v - a.v)[0];
+  return best && best.v > -4 ? best.u : undefined;
+}
+/** Mallow throws in what is left once nothing in the Mart is worth buying: the type the field has most of, then the Pokémon worth the least. */
+function potSlot(g: Game, p: Player): ShopSlot | undefined {
+  if (!g.skillInfo(p).usable) return undefined;
+  const types = boardTypes(p), fit = (s: ShopSlot) => Math.max(...card(s.card).types.map(t => (t === 'Normal' ? 0.5 : types.get(t) ?? 0)));
+  return p.shop.filter((s): s is ShopSlot => !!s && !fillsCore(g, p, s.card, ownedUnits(g, p)) && !g.wouldEvolve(p, s.card))
+    .map(s => ({ s, f: fit(s), v: cardScore(g, p, s.card, [s.atk, s.hp]) })).sort((a, b) => b.f - a.f || a.v - b.v)[0]?.s;
+}
+
 /** Briar's bet: ₽1 for 3 Pearls if right, worth it on any fight. The fight is random; she picks the likelier winner. */
 function briarBet(g: Game, p: Player): boolean {
   if (!g.skillInfo(p).usable || !g.useSkill(p.id).ok) return false;
@@ -2008,7 +2054,7 @@ export function aiTurn(g: Game, p: Player) {
       if (!s || !supported(g, p, s.card)) return;
       // Volcanion costs Recoil, not ₽.
       if (g.buysWithRecoil(s)) { if (safeRecoil(p, g.buyCost(p, s))) opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]), cost: 0 }); return; }
-      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]) + (aims(s.card) ? TARGET_WORTH : 0), cost: g.buyCost(p, s) });
+      opts.push({ kind: 'unit', i, score: cardScore(g, p, s.card, [s.atk, s.hp]) + (p.skill === 'Penny' ? hackValue(s.kw, card(s.card).atk + s.atk, card(s.card).badge) : 0) + (aims(s.card) ? TARGET_WORTH : 0), cost: g.buyCost(p, s) });
     });
     p.itemShop.forEach((s, i) => { if (s) opts.push({ kind: 'item', i, score: itemScore(g, p, s.item) + 6, cost: g.itemBuysWithRecoil(s.item) ? 0 : g.itemCost(p, s.item) }); });
     // Briar holds ₽1 for her bet once her field is set up: ₽1 for a fair chance at 3 Pearls.
@@ -2107,8 +2153,11 @@ export function aiTurn(g: Game, p: Player) {
       if (t && t.v > 0 && g.useSkill(p.id, t.u.uid).ok) { resolvePending(g, p); if (!p.alive) return; continue; }
     }
     const pw = g.skillInfo(p);
-    const invest = ['Maylene', 'Bea', 'Iris'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    if (p.skill === 'Jasmine' && setSecret(g, p)) continue;
+    if (p.skill === 'Perrin') { const u = retakeTarget(g, p); if (u && g.useSkill(p.id, u.uid).ok) { resolvePending(g, p); continue; } }
+    if (p.skill === 'Mallow') { const s = potSlot(g, p); if (s && g.useSkill(p.id, undefined, undefined, s.id).ok) { resolvePending(g, p); continue; } }
+    const invest = ['Maylene', 'Bea', 'Iris', 'Poppy'].includes(p.skill);
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

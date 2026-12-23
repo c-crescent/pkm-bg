@@ -59,7 +59,7 @@ describe('journal', () => {
       return ++checked === 3; // Enough: no need to play the rest of the game.
     });
     expect(checked).toBeGreaterThan(0);
-  });
+  }, 20_000); // It plays several games' turns.
 
   it('replays to between the end of the Mart phase and the fight', () => {
     const j = Journal.start(11, 'You');

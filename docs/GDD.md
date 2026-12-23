@@ -87,7 +87,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
 - **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Sabrina (Psychic) and Rika (Ground) are benched until their types arrive. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
-- **Skill mix:** 19 active, 15 passive and 4 start-of-game. Type trainers buff or find their type.
+- **Skill mix:** 24 active, 16 passive and 4 start-of-game. Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
   - **Passive:** always on (e.g. *Skyla — Skyliner*).
@@ -142,9 +142,14 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Serena** (Neutral) | Active · 1g | *Upgrades, People!* | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it. | 16 |
 | **Drasna** (Neutral) | Active · 0g | *At That Age* | Opens on turn 3: trigger a friendly Pokémon's Debut. | 10 |
 | **Geeta** (Neutral, champion) | Start-of-game | *Champion Assessment* | At the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. (60 left!) | 15 |
+| **Poppy** (Steel) | Active · 1g | *Tinker Time* | Opens at Badge 4: Discover a Pokémon with Magnet Pull (at your badge or lower). | 15 |
+| **Jasmine** (Steel) | Active · 0g | *Steel-Clad Defense* | Choose a Secret to set. | 12 |
+| **Penny** (Neutral) | Passive | *System Hack* | After the Mart is refreshed, give a random Pokémon in it a random combat keyword, twice. | 14 |
+| **Perrin** (Neutral) | Active · 0g | *Retake* | Remove a friendly Pokémon, then Discover one a badge lower. | 14 |
+| **Mallow** (Neutral) | Active · 0g | *Mallow's Kitchen* | Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your badge or lower). (3 left!) | 8 |
 
 **Design notes:**
-- **Mix:** 20 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna), 16 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari), 4 start-of-game (Dawn, Taunie, Sonia, Geeta).
+- **Mix:** 24 active (Mela, Nessa, Sabrina, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow), 17 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny), 4 start-of-game (Dawn, Taunie, Sonia, Geeta).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
@@ -174,6 +179,24 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - Every ₽ paid counts: Pokémon, items, rerolls, badges, Activates and skills. Free buys and Recoil don't.
   - The Pokémon arrives as soon as the action that reaches ₽60 is over, after the card it bought. With a full bench it waits for room (Dawn's are lost), and an open choice comes first.
   - It is made fresh, as every Badge 7 copy is. It comes once per game, even if Ability Capsule changed her skill; Ability Capsule never offers this one.
+- **Steel and neutral, 0.9 (user, 2026-12-23):** each copies a Battlegrounds hero power and has that hero's armor. Poppy and Jasmine need Steel in the lobby.
+  - **Poppy** copies Millificent Manastorm (Tinker): ₽1, once a turn, from Badge 4. Ferroseed and Dhelmise count, as they have Magnet Pull.
+  - **Jasmine** copies The Great Akazamzarak (Prestidigitation): ₽0, once a turn. She chooses from the same four **Secrets** each time (`src/core/secrets.ts`), minus the ones already set:
+
+    | Secret | Text | Battlegrounds |
+    |---|---|---|
+    | Iron Defense | When one of your Pokémon is attacked, give it Stalwart. | Autodefense Matrix |
+    | Double Team | When one of your Pokémon is attacked, summon a 3/3 copy of it. | Pack Tactics |
+    | Toxic Spikes | When one of your Pokémon is attacked, summon a 2/3 Ekans with Toxic. | Venomstrike Trap |
+    | Endure | When one of your Pokémon faints, bring it back with 1 HP. | Redemption |
+
+    - Each works once, then is gone; one that didn't happen stays for the next fight, even if Ability Capsule changes the skill. Opponents see how many she has, not which.
+    - One attack can set off several, in the order she set them, before its damage. The two that summon wait while the field is full, and Iron Defense waits for a Pokémon without Stalwart.
+    - Endure comes after every Aftermath and Sturdy, and only for a Pokémon that stayed down, if there is room. It loses the stats and effects it gained, and has its printed ones plus what lasts on your side (Dark's Atk, Durant's bonus). A Sturdy already used this combat doesn't work again. It isn't a summon.
+    - **Ekans** is a Dark token (Poison counts as Dark), so lasting Dark buffs reach it. It is never Shiny.
+  - **Penny** copies Enhance-o Mechano (Enhancification): every time the Mart's Pokémon are refreshed (a reroll, the refresh at the start of your turn, Poké Flute, Squawkabilly), a random Mart Pokémon gets one of Electric's six random keywords that it doesn't have, and then again. Both can land on the same Pokémon. The keywords stay when it is bought. A frozen Mart isn't refreshed.
+  - **Perrin** copies Captain Hooktusk (Trash for Treasure): ₽0, once a turn. Removing isn't selling or a knock-out, so nothing triggers. The Discover is of exactly one badge lower; a Badge 1 Pokémon gives a different Badge 1, and a Badge 7 one a Badge 6.
+  - **Mallow** copies Cookie the Cook (Stir the Pot): ₽0, once a turn. The Pokémon thrown in goes back to the pool, with what was used on it. The third opens the Discover, of any type in the pot. Normal counts as a type here, unlike Battlegrounds' typeless minions, so the pot is never wasted.
 - **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**

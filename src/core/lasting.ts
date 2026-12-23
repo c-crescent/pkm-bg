@@ -1,3 +1,4 @@
+import { SECRETS } from './secrets';
 import type { PType, Player } from './types';
 import { gemStats } from './units';
 
@@ -14,6 +15,8 @@ export function lastingEffects(p: Player, uses = false): Lasting[] {
   const stat = (key: string, name: string, b: readonly [number, number] | undefined, text: (v: string) => string, types?: PType[]) => {
     if (b && (b[0] || b[1])) out.push({ key, name, value: plus(b), text: text(plus(b)), types });
   };
+  // Jasmine's Secrets last until they happen.
+  if (p.secrets.length) out.push({ key: 'secrets', name: 'Secrets', value: `${p.secrets.length}`, text: `Set until each happens once in combat. ${p.secrets.map(s => `${s}: ${SECRETS[s].text}`).join(' ')}` });
   if (p.gemBonus.some(Boolean)) out.push({ key: 'gem', name: 'Gems', value: plus(gemStats(p.gemBonus)), text: `Your Gems give ${plus(gemStats(p.gemBonus))}: an extra ${plus(p.gemBonus)}.` });
   stat('items', 'Mart items', p.itemBonus, v => `Your Mart items that give stats give an extra ${v}.`);
   stat('mart', 'Mart', p.martBuff, v => `Every Pokémon in the Mart has ${v}.`);

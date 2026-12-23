@@ -3,10 +3,11 @@
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
 import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
-import { CARD_FX, FEATHERS, ITEM_FX, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
-import type { CombatResult, HandCard, ItemSlot, Keyword, Magnet, PType, Pending, Player, ShopSlot, Unit } from './types';
+import { SECRETS, SECRET_NAMES, type Secret } from './secrets';
+import { KEYWORD_NAMES, type CombatResult, type HandCard, type ItemSlot, type Keyword, type Magnet, type PType, type Pending, type Player, type ShopSlot, type Unit } from './types';
 import { addGems, alwaysShiny, baseStats, cardKeywords, gemStats, hasTrigger, isType, itemExtra, magnetsWith, textsOf, unitKeywords } from './units';
 
 export interface PlayArgs {
@@ -85,7 +86,7 @@ export class Game {
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
-        lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], starter: null, fights: [], pending: [],
+        lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], secrets: [], pot: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
       });
@@ -692,6 +693,7 @@ export class Game {
       prank: p.prank.map(x => ({ ...x })),
       ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
       viola: p.skill === 'Viola', katy: p.skill === 'Katy',
+      secrets: [...p.secrets], // Set ones stay, even if Ability Capsule changes the skill.
     };
   }
 
@@ -741,6 +743,9 @@ export class Game {
       if (b !== 'ghost') { b.lastOpponents = [...b.lastOpponents, a.id].slice(-2); b.lastOpponentBoard = a.board.map(u => u.card); }
       a.lastFainted = res.fainted[0];
       if (b !== 'ghost') b.lastFainted = res.fainted[1];
+      a.secrets = res.secrets[0];
+      if (b !== 'ghost') b.secrets = res.secrets[1];
+      else this.ghost!.side.secrets = res.secrets[1];
       this.addAttacks(a, res.attacksBy[0]);
       if (b !== 'ghost') this.addAttacks(b, res.attacksBy[1]);
       this.afterCombat(a, res.winner === null ? null : res.winner === 0, res.dealt[0]);
@@ -863,6 +868,7 @@ export class Game {
       const f = this.slotFilter(p, false);
       p.shop.push(this.rollCard(p, n => f(n) && isType(n, ...types)));
     }
+    this.systemHack(p);
   }
 
   /** Takes a random Mart Pokémon to the hand for free, if there is one and room for it. */
@@ -883,6 +889,21 @@ export class Game {
     p.itemShop = [];
     this.fillShop(p, exactBadge);
     if (p.skill === 'Clair') this.risingCurrent(p);
+    this.systemHack(p);
+  }
+
+  /** Penny's System Hack: after the Mart's Pokémon are refreshed, a random one gets a random combat keyword it lacks, twice (it can be the same one). */
+  private systemHack(p: Player) {
+    if (p.skill !== 'Penny') return;
+    const lacks = (s: ShopSlot) => { const has = [...cardKeywords(s.card), ...s.kw ?? []]; return RANDOM_KEYWORDS.filter(k => !has.includes(k)); };
+    for (let i = 0; i < RULES.hackTimes; i++) {
+      const s = this.rng.pick(p.shop.filter((x): x is ShopSlot => !!x && lacks(x).length > 0));
+      if (!s) return;
+      const kw = this.rng.pick(lacks(s))!;
+      s.kw = [...s.kw ?? [], kw];
+      this.passive(p, 'Penny');
+      this.log(p, `System Hack: ${s.card} in the Mart got ${KEYWORD_NAMES[kw]}`);
+    }
   }
 
   /** Clair's Rising Current: every refresh adds one more slot, a random Dragon at your badge or lower (while the pool has one). */
@@ -2165,13 +2186,16 @@ export class Game {
     const t = trainer(p.skill);
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
-    const needsSlot = p.skill === 'Mela' || p.skill === 'Iono' || p.skill === 'Serena';
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena'].includes(p.skill);
+    const needsSlot = ['Mela', 'Iono', 'Serena', 'Mallow'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena', 'Poppy', 'Jasmine', 'Mallow'].includes(p.skill);
     const cost = this.skillCost(p);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
     else if (p.skill === 'Iris' && p.badge < RULES.fightingSpiritBadge) reason = `Opens at Badge ${RULES.fightingSpiritBadge}`;
     else if (p.skill === 'Iris' && !this.discoverCands({ types: ['Dragon'], maxBadge: p.badge }).length) reason = 'No Dragon left';
+    else if (p.skill === 'Poppy' && p.badge < RULES.tinkerBadge) reason = `Opens at Badge ${RULES.tinkerBadge}`;
+    else if (p.skill === 'Poppy' && !this.discoverCands({ magnet: true, maxBadge: p.badge }).length) reason = 'No Pokémon with Magnet Pull left';
+    else if (p.skill === 'Jasmine' && !this.unsetSecrets(p).length) reason = 'Every Secret is set';
     else if (p.skill === 'Drasna' && this.turn < RULES.atThatAgeTurn) reason = `Opens on turn ${RULES.atThatAgeTurn}`;
     else if (p.skill === 'Lyra' && p.counters.cloned) reason = 'Already used this game';
     else if (p.skill === 'Lyra' && p.board.length >= RULES.boardSize) reason = 'Your field is full';
@@ -2179,7 +2203,7 @@ export class Game {
     else if (p.skill === 'Sada' && this.turn < RULES.paradoxTurn) reason = `Opens on turn ${RULES.paradoxTurn}`;
     else if (p.skill === 'Kahili' && this.turn < RULES.onTargetTurn) reason = `Opens on turn ${RULES.onTargetTurn}`;
     else if (p.skill === 'Iono' && this.turn < RULES.streamerTurn) reason = `Opens on turn ${RULES.streamerTurn}`;
-    else if (p.skill === 'Iono' && !p.shop.some(Boolean)) reason = 'No Pokémon in the Mart';
+    else if ((p.skill === 'Iono' || p.skill === 'Mallow') && !p.shop.some(Boolean)) reason = 'No Pokémon in the Mart';
     else if (p.skill === 'Iono' && !this.discoverCands({ types: ['Electric'], maxBadge: p.badge }).length) reason = 'No Electric Pokémon left to Discover';
     else if (p.skill === 'Sada' && !this.paradoxOptions(p).length) reason = 'No Pokémon fainted last combat';
     else if (p.skill === 'Briar' && !this.wagerFights(p).length) reason = 'No other fight to bet on';
@@ -2190,12 +2214,13 @@ export class Game {
     else if (p.skill === 'Emma' && p.counters.solved) reason = 'Already used this game';
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris', 'Poppy', 'Perrin'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (p.skill === 'Mallow' && p.pot.length === RULES.potSize - 1 && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : p.skill === 'Drasna' ? 'No Pokémon with a Debut on your field' : 'No Pokémon on your field';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : p.skill === 'Drasna' ? 'No Pokémon with a Debut on your field' : p.skill === 'Perrin' && p.board.length ? 'No Pokémon a badge lower left' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => fresh(n) || this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
-    return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: p.skill === 'Iono' || p.skill === 'Serena', reason };
+    return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: needsSlot && p.skill !== 'Mela', reason };
   }
 
   /** Whether the player's trainer skill may be aimed at this Pokémon. */
@@ -2204,7 +2229,38 @@ export class Game {
     if (p.skill === 'Agatha') return isType(u.card, 'Dark');
     if (p.skill === 'Emma') return !u.shiny;
     if (p.skill === 'Drasna') return hasTrigger(u.card, u.taught, 'debut');
+    if (p.skill === 'Perrin') return this.discoverCands(this.retakeFilter(u)).length > 0;
     return true;
+  }
+
+  /** Jasmine's Secrets she can still set: one of each at a time. */
+  unsetSecrets(p: Player): Secret[] { return SECRET_NAMES.filter(s => !p.secrets.includes(s)); }
+
+  /** Perrin's Retake: what replaces a Pokémon, exactly one badge lower. A Badge 1 Pokémon gives a different Badge 1. */
+  private retakeFilter(u: Unit): Filter { return { badge: Math.max(1, card(u.card).badge - 1), not: [u.card] }; }
+  /** The Pokémon goes back to the pool. It isn't sold or knocked out, so nothing triggers. */
+  private retake(p: Player, u: Unit) {
+    p.board.splice(p.board.indexOf(u), 1);
+    this.returnCopies(u);
+    this.log(p, `Retake: removed ${u.card}`);
+    const f = this.retakeFilter(u);
+    this.pushDiscover(p, this.discoverOptions(f), `Retake: Discover a Badge ${f.badge} Pokémon`);
+  }
+
+  /** Mallow's Kitchen: Pokémon still to throw in before the next Discover. */
+  potLeft(p: Player): number { return RULES.potSize - p.pot.length; }
+  /** A Mart Pokémon (by slot id, else a random one) goes back to the pool, and its types into the pot. The last one Discovers. */
+  private stirPot(p: Player, slotId?: number) {
+    const slots = p.shop.filter((s): s is ShopSlot => !!s);
+    const s = slots.find(x => x.id === slotId) ?? this.rng.pick(slots)!;
+    p.shop[p.shop.indexOf(s)] = null;
+    this.unpool(s.card);
+    p.pot = [...p.pot, s.card];
+    this.log(p, `Mallow's Kitchen: ${s.card} went into the pot`);
+    if (this.potLeft(p) > 0) return;
+    const types = [...new Set(p.pot.flatMap(n => card(n).types))];
+    p.pot = [];
+    this.discover(p, 'pokemon', { types }, `Mallow's Kitchen: Discover a ${types.join(', ').replace(/, ([^,]+)$/, ' or $1')} Pokémon`);
   }
 
   /** Serena's Upgrades, People!: the badge a Mart Pokémon upgrades to, one higher (Badge 6 stays 6, as with Rare Candy). */
@@ -2343,6 +2399,17 @@ export class Game {
       }
       case 'Iris': this.discover(p, 'pokemon', { types: ['Dragon'] }, 'Fighting Spirit: Discover a Dragon'); break;
       case 'Serena': this.upgrade(p, slotId); break;
+      case 'Poppy': this.discover(p, 'pokemon', { magnet: true }, 'Tinker Time: Discover a Pokémon with Magnet Pull'); break;
+      case 'Perrin': this.retake(p, pick()); break;
+      case 'Mallow': this.stirPot(p, slotId); break;
+      case 'Jasmine': {
+        const options = this.unsetSecrets(p);
+        p.pending.push({
+          kind: 'option', title: 'Steel-Clad Defense: choose a Secret to set', card: 'Jasmine', options: options.map(s => SECRETS[s].text), art: options.map(s => ({ ...SECRETS[s].art, name: s })),
+          resolve: i => { const s = options[i] ?? options[0]; p.secrets = [...p.secrets, s]; this.log(p, `Steel-Clad Defense: set ${s}`); },
+        });
+        break;
+      }
       case 'Lyra': this.clone(p, pick()); break;
       case 'Drasna': {
         const u = pick();

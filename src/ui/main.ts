@@ -397,19 +397,30 @@ const nowText = (name: string, d: Detail) => (d.kind === 'card' && d.now ? '' : 
 const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, lvl, n);
 
 /**
- * A trainer skill's text. Elesa's "(5 left!)", Canari's "(20 left!)", Geeta's "(60 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
+ * A trainer skill's text. Elesa's "(5 left!)", Canari's "(20 left!)", Geeta's "(60 left!)", Mallow's "(3 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
  * Pokédex, choosing a trainer) the count has no meaning, so it is left off. Geeta's also names the Pokémon you chose, until it arrives.
  */
 function skillText(name: string, p?: Player) {
   const t = trainer(name).text, left = /\s*\(\d+ (turns )?left!\)/;
+  if (name === 'Jasmine' && p?.skill === name && ui.game) {
+    const n = secretsNow(p), list = p.secrets.join(', ').replace(/, ([^,]+)$/, ' and $1');
+    return p === me() && p.secrets.length ? `${t} Set: ${list}.` : p !== me() && n ? `${t} ${n} set.` : t;
+  }
   if (!left.test(t)) return t;
   if (!p || p.skill !== name || !ui.game) return t.replace(left, '');
   if (name === 'Geeta') {
     const n = ui.game.assessmentLeft(p), mine = p === me() ? p.festival.find(f => f.badge === 7) : undefined;
     return t.replace(left, n ? ` (${n} left!)` : '') + (mine ? ` You chose ${mine.card}${n ? '' : ', which arrives once your bench has room'}.` : '');
   }
+  if (name === 'Mallow') return t.replace(left, ` (${ui.game.potLeft(p)} left!)`) + (p.pot.length ? ` In the pot: ${p.pot.join(' and ')}.` : '');
   const n = name === 'Rosa' ? ui.game.encourageLeft(p) : name === 'Canari' ? ui.game.followerLeft(p) : RULES.highwaySells - ui.game.highway(p);
   return t.replace(left, ` (${n}${name === 'Rosa' ? ` turn${n === 1 ? '' : 's'}` : ''} left!)`);
+}
+
+/** How many Secrets a player has set (Jasmine). In a fight, the ones still to happen after the frame shown: the player already has only what the whole fight left. */
+function secretsNow(p: Player): number {
+  const pr = ui.view === 'combat' ? ui.mine : null, side = pr?.a === p.id ? 0 : pr?.b === p.id ? 1 : null;
+  return p.secrets.length + (pr && side !== null ? pr.result.frames.slice(ui.frame + 1).filter(f => f.ev.t === 'secret' && f.ev.side === side).length : 0);
 }
 
 /** What a skill costs this player now, if it is still theirs (Ability Capsule swaps it). */
@@ -506,6 +517,8 @@ function optionArt(a: OptionArt): HTMLElement {
   const main = a.of === 'gem' ? itemArt(GEM)
     : a.of === 'item' ? itemArt(a.item!)
     : a.of === 'items' ? trio(['X Attack', 'Potion', 'Poké Doll'].map(itemArt))
+    : a.of === 'keyword' ? edgeIcon(KEYWORD_NAMES[a.keyword!])!
+    : a.of === 'token' ? sprite(card(a.token!).dex, false, a.token!)
     : a.of === 'field' ? (field.length ? trio(field) : ball())
     : a.of === 'target' ? (target ? sprite(card(target.name).dex, target.shiny, target.name) : ball())
     : a.of === 'reroll' ? h('i', { class: 'opt-reload', html: RELOAD })
@@ -537,7 +550,8 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   }
   if (d.kind === 'option' && d.art) {
     const c = isCard(d.from) ? card(d.from) : null, i = c ? null : ITEMS.find(x => x.name === d.from);
-    const look = d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${c.types[0]} ${sceneClass(c.types)}` : i ? itemClass(i) : '';
+    const trained = TRAINERS.find(t => t.name === d.from)?.type; // A trainer's skill: Jasmine's Secrets.
+    const look = trained ? `tb-${trained}` : d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${c.types[0]} ${sceneClass(c.types)}` : i ? itemClass(i) : '';
     return h('div', { class: `full opt ${look} ${cls}`, ...props }, optionArt(d.art), body);
   }
   const skillSrc = d.kind === 'option' ? skillArt(d.from) : undefined;
@@ -1384,6 +1398,7 @@ function skillLock(p: Player): string | null {
     case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
     case 'Iono': return game.turn >= RULES.streamerTurn ? null : `Turn ${RULES.streamerTurn}`;
     case 'Iris': return p.badge >= RULES.fightingSpiritBadge ? null : `Badge ${RULES.fightingSpiritBadge}`;
+    case 'Poppy': return p.badge >= RULES.tinkerBadge ? null : `Badge ${RULES.tinkerBadge}`;
     case 'Drasna': return game.turn >= RULES.atThatAgeTurn ? null : `Turn ${RULES.atThatAgeTurn}`;
     default: return null;
   }
@@ -3060,6 +3075,12 @@ const youColumn = (you: Kid, money: Kid) => h('div', { class: 'you-col' }, you, 
 /** Whether the player has a Pokémon that grows with the items they have used. */
 const countsUses = (p: Player) => [...p.board, ...g().handUnits(p)].some(u => /items you've used/.test(card(u.card).text + (CARD_FX[u.card]?.move?.text(myCounter, 0, 1) ?? '')));
 
+/** A Mart Pokémon as it is now, with what it has gained. */
+function cardNow(s: ShopSlot) {
+  const atk = card(s.card).atk + s.atk, hp = card(s.card).hp + s.hp;
+  return { atk, hp, maxHp: hp, shiny: alwaysShiny(s.card), kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] };
+}
+
 function recruitScreen() {
   const game = g(), p = me();
   noticeSkill(p);
@@ -3099,6 +3120,7 @@ function recruitScreen() {
   const growth = p.skill === 'Erika' ? `${game.overgrowth(p)}/${RULES.overgrowthGrass}`
     : p.skill === 'Gardenia' ? `${game.solarPower(p)}/${RULES.solarPowerBuys}`
     : p.skill === 'Elesa' ? `${game.highway(p)}/${RULES.highwaySells}`
+    : p.skill === 'Mallow' ? `${p.pot.length}/${RULES.potSize}`
     : p.skill === 'Rosa' ? `${RULES.encourageTurns - game.encourageLeft(p)}/${RULES.encourageTurns}`
     : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
@@ -3120,9 +3142,10 @@ function recruitScreen() {
         ? pokemonCard({
           name: s.card, atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp,
           cls: `${step === 'shop' || (step === 'mart' && (f?.martOk?.(s) ?? true)) || (step === 'target' && f?.mart?.(s)) ? 'pickable' : step === 'target' || step === 'mart' ? 'dim' : ''} ${s.frozen ? 'iced' : ''} ${!unfilled && game.completesEvolution(p, 'shop', i) ? 'evo-ready' : ''} ${wanted(s.card) ? 'bp-want' : ''}`,
+          kw: s.kw && cardNow(s).kw, taught: s.taught,
           key: `shop-${i}-${s.card}`,
           info: { detail: { kind: 'card', name: s.card, bonus: [s.atk, s.hp], gems: s.gems,
-            now: s.kw || s.taught ? { atk: card(s.card).atk + s.atk, hp: card(s.card).hp + s.hp, maxHp: card(s.card).hp + s.hp, shiny: alwaysShiny(s.card), kw: [...(CARD_FX[s.card]?.kw ?? []), ...(s.kw ?? [])].filter(k => !s.lost?.includes(k)), taught: s.taught ?? [] } : undefined } },
+            now: s.kw || s.taught ? cardNow(s) : undefined } },
           extra: [wanted(s.card) ? [h('i', { class: 'bp-glow' }), ribbon()] : null, gemChip(s.gems), game.buysWithRecoil(s) ? h('div', { class: 'cost recoil-cost', title: `Costs Recoil ${game.buyCost(p, s)} instead of ₽` }, `−${game.buyCost(p, s)}`) : costCoin(game.buyCost(p, s))],
           props: { 'data-deal': `slot-${s.id}`, ...(step || peeks ? {} : draggable({ from: 'shop', idx: i })), onclick: () => { if (step === 'shop') flowPick('shop', i); else if (step === 'mart' && (f?.martOk?.(s) ?? true)) flowPick('mart', s.id); else if (step === 'target' && f?.mart?.(s)) pickMart(s.id); } },
         })
@@ -3430,6 +3453,14 @@ function playNext() {
       if (away) struck(ev.uid, away);
       later(away ? 480 : 320, playNext);
     });
+  } else if (ev.t === 'secret') {
+    // One of Jasmine's Secrets: the ribbon names it, her skill beats, and what it does follows.
+    ui.frame = i;
+    render();
+    announce(ev.name);
+    if (!still()) skillCues.push({ kind: 'fire', who: (ui.mine!.a === 0) === (ev.side === 0) ? 'you' : 'foe', at: Date.now(), ms: CUES.fire.ms / ui.speed, made: 0, fresh: false });
+    paintSkill();
+    later(1000, playNext);
   } else if (ev.t === 'gain') {
     ui.frame = i;
     render();
@@ -3654,7 +3685,7 @@ function combatScreen() {
     // The ghost has no health to lose, but a win against it still shows what it was worth.
     theirs ? vitals(theirs, hit(won)) : h('div', { class: `hp-now ${hit(won) ? 'struck' : ''}`, style: `--d:${ui.blow - Date.now()}ms` },
       hit(won) ? h('div', { class: 'dmg', style: `animation-delay:${ui.blow - Date.now()}ms` }, h('span', {}, `-${pr.damage}`)) : null),
-    foe ? inspectable(skillTile(foe.trainer, { show: true, cost: priceNow(foe, foe.trainer) }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer, player: foe } }) : null, '☠');
+    foe ? inspectable(skillTile(foe.trainer, { show: true, cost: priceNow(foe, foe.trainer), tag: secretsNow(foe) ? `${secretsNow(foe)} set` : null }), 'foe-skill', { detail: { kind: 'trainer', name: foe.trainer, player: foe } }) : null, '☠');
 
   const playback = h('div', { class: 'ctrl' },
     h('div', { class: 'speeds' }, [1, 2, 4].map((s, i) => h('button', { class: ui.speed === s ? 'on' : '', disabled: done, 'aria-label': `Speed ×${s}`, onclick: () => { ui.speed = s; if (ui.playing !== null) playCombat(); render(); } },
