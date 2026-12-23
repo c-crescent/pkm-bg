@@ -104,7 +104,8 @@ The plan (locked 2026-12-21) was deleted on release; it is in git history at 8ad
 
 Modeled on Battlegrounds' Mechs; two new trainers.
 
-- [ ] **Badge 7 Pokémon cards** (user, 2026-12-21). The 11 cards are in, locked out ([types-bg.md](types-bg.md), Badge 7). Still to do: the trainer that brings them in ([badge7-plan.md](badge7-plan.md)).
+- [x] **Badge 7 Pokémon cards** (user, 2026-12-21). The 11 cards are in ([types-bg.md](types-bg.md), Badge 7).
+- [x] **Geeta** (user, 2026-12-23), the first of the release's 3 neutral trainers: her *Champion Assessment* brings a Badge 7 Pokémon into the game ([GDD.md](GDD.md) §4.1).
 
 ## 0.9: Psychic
 

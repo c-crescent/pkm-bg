@@ -1166,6 +1166,12 @@ function chooseOne(g: Game, p: Player, title: string, target?: Unit): number | u
   }
 }
 
+/**
+ * How good each Badge 7 Pokémon is in a bot's hands, for Geeta's Discover: she picks before there is a field to fit it to, and size alone
+ * misleads. From 300 bot games with a random pick (docs/ai-plan.md, Geeta), in coarse steps, as the averages are only good to about 0.4 places.
+ */
+const MYTHICAL_TIER: Record<string, number> = { Victini: 3, Meloetta: 3, Genesect: 3, Rayquaza: 3, Pecharunt: 2, Zeraora: 2, Lugia: 2, Manaphy: 1, Keldeo: 1, Shaymin: 0 };
+
 function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
@@ -1173,7 +1179,7 @@ function resolvePending(g: Game, p: Player) {
       g.choose(p.id, null); // The one with the most stats.
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
-      pd.options.forEach((n, i) => { const s = cardScore(g, p, n); if (s > bs) { bs = s; best = i; } });
+      pd.options.forEach((n, i) => { const s = cardScore(g, p, n) + 100 * (MYTHICAL_TIER[n] ?? 0); if (s > bs) { bs = s; best = i; } });
       g.choose(p.id, best);
     } else if (pd.kind === 'discover') {
       let best = 0, bs = -Infinity;
@@ -1408,9 +1414,13 @@ function moveTarget(g: Game, p: Player, fx: NonNullable<CardFx['move']>): Unit |
   return water ?? bestTarget(g, p, () => true);
 }
 
+/** The Mart Pokémon to copy with Manaphy's Heart Swap: the one the AI wants most. */
+const bestMart = (g: Game, p: Player): ShopSlot | undefined =>
+  p.shop.filter((s): s is ShopSlot => !!s && s.card !== 'Manaphy').sort((a, b) => cardScore(g, p, b.card) - cardScore(g, p, a.card))[0];
+
 /** The TM to use next. One that will be kept for good (Wailmer) comes first: a keyword it lacks, else Echoed Voice, which grows all game. */
 function nextMove(g: Game, p: Player): number {
-  const at = p.hand.flatMap((h, i) => (h.kind === 'move' ? [{ i, name: CARD_FX[h.from].move!.name }] : []));
+  const at = p.hand.flatMap((h, i) => (h.kind === 'move' && (!CARD_FX[h.from].move!.mart || bestMart(g, p)) ? [{ i, name: CARD_FX[h.from].move!.name }] : []));
   const keeper = dancer(p) ? undefined : bestTarget(g, p, u => g.keepsMoves(p, u));
   if (!at.length || !keeper) return at[0]?.i ?? -1;
   const gives: Record<string, Unit['kw'][number]> = { Brine: 'doubleAttack', 'Aqua Ring': 'revive' };
@@ -1447,6 +1457,7 @@ function playHand(g: Game, p: Player): boolean {
     const mi = nextMove(g, p);
     if (mi < 0) return false;
     const fx = CARD_FX[(p.hand[mi] as Extract<HandCard, { kind: 'move' }>).from].move!;
+    if (fx.mart) return g.play(p.id, mi, { mart: bestMart(g, p)!.id }).ok;
     return g.play(p.id, mi, { target: moveTarget(g, p, fx)?.uid }).ok;
   };
   const useGem = (): boolean => {

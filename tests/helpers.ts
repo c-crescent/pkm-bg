@@ -14,9 +14,9 @@ export const BUG: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Bug'];
 /** A lobby with Dragon. */
 export const DRAGON: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dragon'];
 
-/** A one-human game with every bot's trainer picked, and the human on `trainer`. */
-export function newGame(seed = 1, trainer = 'Cynthia', rotation: PType[] = OLD_FIVE): { g: Game; p: Player } {
-  const g = new Game({ seed, humans: 1, trainers: [trainer], rotation });
+/** A one-human game with every bot's trainer picked, and the human on `trainer`. `bot`: the first bot's trainer, for a test that plays its turns. */
+export function newGame(seed = 1, trainer = 'Cynthia', rotation: PType[] = OLD_FIVE, bot?: string): { g: Game; p: Player } {
+  const g = new Game({ seed, humans: 1, trainers: bot ? [trainer, bot] : [trainer], rotation });
   for (const pl of g.players) if (!pl.human) aiPickTrainer(g, pl.id);
   g.pickTrainer(0, trainer);
   return { g, p: g.players[0] };

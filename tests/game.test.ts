@@ -9,7 +9,7 @@ import { lastingEffects } from '../src/core/lasting';
 import type { Player, Unit } from '../src/core/types';
 import { unitKeywords } from '../src/core/units';
 import { GEM, itemRemote } from '../src/ui/sprites';
-import { INITIAL, LOBBY_CARDS, give, newGame, poolTotal, put, settle, stats, use } from './helpers';
+import { OLD_FIVE, INITIAL, LOBBY_CARDS, give, newGame, poolTotal, put, settle, stats, use } from './helpers';
 
 describe('setup and economy (GDD §3)', () => {
   it('fills the pool from every Mart card, and keeps every copy', () => {
@@ -208,7 +208,7 @@ describe('every card and item', () => {
 
 describe('the computer player', () => {
   it('uses its TMs and Gems and answers questions', () => {
-    const { g } = newGame(5);
+    const { g } = newGame(5, 'Cynthia', OLD_FIVE, 'Lyra');
     const p = g.players[1];
     p.shop = []; p.itemShop = []; p.gold = 0; p.board = []; p.hand = []; p.pending = [];
     put(g, p, 'Wailmer');
@@ -219,7 +219,7 @@ describe('the computer player', () => {
     expect(p.counters.used).toBeGreaterThan(0);
   });
   it("Cynthia's AI takes Amulet Coin first on turns 1, 2 and 3", () => {
-    const { g } = newGame(5);
+    const { g } = newGame(5, 'Cynthia', OLD_FIVE, 'Lyra');
     const p = g.players[1];
     p.skill = 'Cynthia';
     for (let t = 1; t <= 3; t++) {
@@ -231,7 +231,7 @@ describe('the computer player', () => {
     }
   });
   it('knocks out only Sturdy Pokémon outside combat (Spiritomb, Spell Tag, Agatha)', () => {
-    const { g } = newGame(5);
+    const { g } = newGame(5, 'Cynthia', OLD_FIVE, 'Lyra');
     const p = g.players[1];
     p.skill = 'Cynthia'; // A skill that leaves the field alone (Lyra would copy the Rattata).
     const bare = () => { p.shop = []; p.itemShop = []; p.gold = 0; p.pending = []; };

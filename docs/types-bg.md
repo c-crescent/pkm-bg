@@ -554,7 +554,7 @@ How they work:
 
 ## Badge 7 (Mythicals)
 
-**The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, Normal included. Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **Locked out for now:** a trainer added later in 0.8 brings them in. Until then only a copy of one already in a game can (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
+**The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, Normal included. Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|

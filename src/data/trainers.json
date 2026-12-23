@@ -388,5 +388,15 @@
   "text": "Opens on turn 3: trigger a friendly Pokémon's Debut.",
   "armor": 10,
   "mvp": true
+ },
+ {
+  "name": "Geeta",
+  "type": null,
+  "kind": "start",
+  "cost": 0,
+  "skill": "Champion Assessment",
+  "text": "At the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. (60 left!)",
+  "armor": 15,
+  "mvp": true
  }
 ]

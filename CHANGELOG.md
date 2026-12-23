@@ -5,7 +5,8 @@
 ### Added
 - A card that names other cards shows them in its popup, small, after its keywords: the Pokémon it summons or gets (Houndoom's Zubat, Gardenia's Ogerpon) and the items it uses or gets (Garchomp's Dragon Fang). Their keywords are explained too, and the names are bold in the card's text.
 
-- Badge 7: eleven Mythicals, one per type, with Battlegrounds Tier 7 effects: Victini, Manaphy, Shaymin, Keldeo, Pecharunt, Lugia, Zeraora, Genesect, Rayquaza, Meloetta and Magearna. They are never in the Mart. For now the only way to get one is to copy one already in a game, which no game has yet, so they show only in the Pokédex. A trainer will bring them in later in 0.8.
+- Badge 7: eleven Mythicals, one per type, with Battlegrounds Tier 7 effects: Victini, Manaphy, Shaymin, Keldeo, Pecharunt, Lugia, Zeraora, Genesect, Rayquaza, Meloetta and Magearna. They are never in the Mart. Geeta brings one into a game, and effects that copy a Pokémon can copy it.
+- Geeta, a neutral trainer. Champion Assessment: at the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. It waits if your bench is full.
 - Nemona's Copycat can offer a Badge 7 Pokémon. Rare Candy and Serena's upgrade can't target one.
 
 ### Changed

@@ -241,6 +241,22 @@ export class Game {
     }
   }
 
+  /** Geeta's offer: the Badge 7 Pokémon of the lobby's types, and Normal's. */
+  mythicals(): string[] { return CARDS.filter(c => c.badge === 7 && this.inRotation(c.name)).map(c => c.name); }
+
+  /** Geeta's Champion Assessment: the ₽ still to spend, 0 once it is done. */
+  assessmentLeft(p: Player): number { return Math.max(0, RULES.assessmentSpend - (p.counters.assessed ?? 0)); }
+
+  /** Geeta: the Pokémon she chose, once she has spent enough. It waits for room on the bench, and for any open choice, whose card comes first. */
+  private assess(p: Player) {
+    const f = p.festival.find(x => x.badge === 7);
+    if (!f || !p.alive || this.assessmentLeft(p) || p.pending.length || p.hand.length >= RULES.handSize) return;
+    p.festival.splice(p.festival.indexOf(f), 1);
+    this.passive(p, 'Geeta');
+    this.addCard(p, f.card);
+    this.log(p, `Champion Assessment: got ${f.card}`);
+  }
+
   extraTimes(p: Player, kind: ExtraKind): number {
     let n = 0;
     for (const u of p.board) if (CARD_FX[u.card]?.extra === kind) n += u.shiny ? 2 : 1;
@@ -280,6 +296,10 @@ export class Game {
         }
       }
       if (p.trainer === 'Taunie') p.counters.skipThrough = 2;
+      if (p.trainer === 'Geeta') {
+        this.pushDiscover(p, this.rng.sample(this.mythicals(), 3), `Champion Assessment: Discover a Badge 7 Pokémon to get after you spend ₽${RULES.assessmentSpend}`, undefined,
+          name => { p.festival.push({ badge: 7, card: name }); });
+      }
       if (p.trainer === 'Sonia') {
         const opts = this.rng.sample(this.starterLines().filter(n => this.pool[n] > 0), 3);
         this.pushDiscover(p, opts, 'Lucky Egg: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; this.starterCopy(p); });
@@ -313,6 +333,7 @@ export class Game {
         delete h.boxed;
         this.log(p, `${h.unit.card} is unboxed`);
       }
+      this.assess(p); // It found no room last turn.
       if (p.skill === 'Flannery' && this.flameOpen(p)) this.flameCharge(p);
       if (p.skill === 'Lana') this.lanasAid(p);
       if (p.trainer === 'Taunie' && this.turn === (p.counters.skipThrough ?? 0) + 1) {
@@ -455,7 +476,7 @@ export class Game {
       while (p.pending.length) this.choose(p.id, null);
     }
     // TMs left in the hand wash away first, so Rest effects have room for what they give.
-    for (const p of this.alive()) p.hand = p.hand.filter(h => h.kind !== 'move');
+    for (const p of this.alive()) { p.hand = p.hand.filter(h => h.kind !== 'move'); this.assess(p); }
     // End of Turn (Rest)
     for (const p of this.alive()) {
       if (p.skill === 'Rosa' && this.encourageLeft(p) === 1) this.encourage(p);
@@ -896,6 +917,7 @@ export class Game {
     if (n <= 0) return;
     p.gold -= n;
     p.turn.spent = (p.turn.spent ?? 0) + n;
+    if (p.festival.some(f => f.badge === 7)) p.counters.assessed = (p.counters.assessed ?? 0) + n;
     this.emit(p, { type: 'spend', amount: n });
   }
 
@@ -934,6 +956,7 @@ export class Game {
     this.solarBuy(p);
     this.followerBuy(p, card(s.card).badge);
     this.checkEvolutions(p);
+    this.assess(p);
     return ok;
   }
 
@@ -953,6 +976,7 @@ export class Game {
     this.solarBuy(p);
     this.followerBuy(p, item(s.item).badge);
     this.checkEvolutions(p);
+    this.assess(p);
     return ok;
   }
 
@@ -962,6 +986,7 @@ export class Game {
     if (idx < 0) return fail('Not on your field');
     this.sellUnit(p, p.board[idx]);
     this.checkEvolutions(p);
+    this.assess(p);
     return ok;
   }
 
@@ -1019,6 +1044,7 @@ export class Game {
     this.args = { target };
     try { this.runTrigger(p, u, 'activate'); } finally { this.args = {}; }
     this.checkEvolutions(p);
+    this.assess(p);
     return ok;
   }
 
@@ -1037,6 +1063,7 @@ export class Game {
       if (s) { this.onHealing?.(p, s); s.atk += a; s.hp += h; }
     }
     this.emit(p, { type: 'reroll' });
+    this.assess(p);
     return ok;
   }
 
@@ -1078,6 +1105,7 @@ export class Game {
       this.addCard(p, f.card);
       this.log(p, `Grand Festival: got ${f.card}`);
     }
+    this.assess(p);
     return ok;
   }
 
@@ -1092,6 +1120,12 @@ export class Game {
   /** Plays a card from the hand: a Pokémon to the board, an item, a Gem, a TM or a Present. */
   play(pid: number, handIdx: number, args: PlayArgs = {}): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
+    const r = this.playCard(p, handIdx, args);
+    this.assess(p); // The card played may have made room.
+    return r;
+  }
+
+  private playCard(p: Player, handIdx: number, args: PlayArgs): Result {
     const h = p.hand[handIdx]; if (!h) return fail('No such card');
     if (h.kind === 'unit' && h.boxed) return fail(`${h.unit.card} is Boxed until turn ${h.boxed}`);
     if (h.kind === 'unit') return this.playUnit(p, handIdx, args);
@@ -1920,6 +1954,7 @@ export class Game {
     if (pd.kind === 'incinerate') pd.resolve(choice);
     else pd.resolve?.(choice ?? 0);
     this.checkEvolutions(p);
+    this.assess(p);
     return ok;
   }
 
@@ -2312,6 +2347,7 @@ export class Game {
     if (p.skill === 'Mela') this.recoil(p, 2);
     if (!p.alive) return ok;
     this.checkEvolutions(p);
+    this.assess(p);
     return ok;
   }
 

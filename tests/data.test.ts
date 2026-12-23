@@ -139,12 +139,12 @@ describe('items (docs/items.md)', () => {
 });
 
 describe('trainers', () => {
-  it('has 38 trainers: 20 active, 15 passive, 3 start-of-game', () => {
+  it('has 39 trainers: 20 active, 15 passive, 4 start-of-game', () => {
     expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Mela', 'Nessa', 'Lana', 'Erika', 'Gardenia', 'Sabrina', 'Maylene', 'Bea', 'Karen', 'Agatha', 'Skyla', 'Kahili', 'Elesa', 'Iono',
       'Viola', 'Katy', 'Nemona', 'Cynthia', 'Dawn', 'Taunie', 'Briar', 'Sada', 'Gloria', 'Zinnia', 'Lusamine', 'Sonia', 'Ariana', 'Rosa', 'Gwynn', 'Emma', 'Roxie', 'Canari',
-      'Iris', 'Clair', 'Lyra', 'Serena', 'Drasna']);
+      'Iris', 'Clair', 'Lyra', 'Serena', 'Drasna', 'Geeta']);
     expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(20);
     expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(15);
-    expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(3);
+    expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(4);
   });
 });

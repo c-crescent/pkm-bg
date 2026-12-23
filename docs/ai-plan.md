@@ -297,6 +297,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
   - Lusamine is happier to sell and replace Pokémon, since each sale refunds ₽1.
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
+  - **Geeta** (2026-12-23) picks her Badge 7 Pokémon before there is a field to fit it to, so the bots go by how each does for them (`MYTHICAL_TIER`), size breaking ties. From 300 games with a random pick, average place: Victini 3.61, Meloetta 4.16, Genesect 4.16, Rayquaza 4.24, Pecharunt 4.57, Zeraora 4.70, Lugia 4.77, Manaphy 4.93, Keldeo 4.95, Shaymin 5.29. Each has 22–38 games, so these are good to about 0.4 and only used in coarse steps. With them she places 4.27 over 240 games (even is 4.5), and her Pokémon comes on turn 8 or 9. Manaphy's Heart Swap copies the Mart Pokémon the bot wants most.
   - Skyla prefers Flying Pokémon, since each one bought refunds ₽1 (2026-12-19). Kahili buys her Feather with ₽ left after buying.
   - Flannery and Lana follow from the builds in step 2. Gloria and Zinnia need nothing.
 - [x] **4b. Counters against the next opponent.** Draw the next fights at the start of every turn; score Zangoose, Bouffalant and Silvally by the next opponent's build.

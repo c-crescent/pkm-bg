@@ -55,6 +55,8 @@ export const CROPS: Crop[] = [
   ['skills', 'lyra', 'A4-157', 155, 135, 445, 425], // How It's Done: Lyra's standard printing
   ['skills', 'serena', 'swsh12-164', 145, 138, 435, 428], // Upgrades, People!: Serena's standard printing
   ['skills', 'drasna', 'sv08-173', 165, 135, 465, 435], // At That Age: Drasna's standard printing
+  ['portraits', 'geeta', 'sv03-218', 42, 118, 442, 368],
+  ['skills', 'geeta', 'sv03-226', 130, 150, 490, 510], // Champion Assessment: Geeta reading (user)
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 
