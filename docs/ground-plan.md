@@ -2,159 +2,116 @@
 
 > **ON HOLD: do not code this before 0.10 (Psychic) is tuned** (user, 2026-12-23). Planning can go on.
 >
-> **Everything below is a proposal** (2026-12-23). The user picks the mechanics first; cards, Pokémon, items and trainers come after. The effects quoted here only show what a mechanic can do. They are not a card list, and their numbers are placeholders.
+> **Decided (user, 2026-12-23): Ground is built on Dig, Bury and Quake.** The exact rules below are proposals for the user to correct. The example effects only show the wording; they are not a card list. Numbers are placeholders.
 
-**In short:** no Battlegrounds tribe is left to copy, so Ground needs mechanics of its own. There are nine here: five that can carry a type and four smaller ones to go with them. The recommendation is **Terrain** (you build up the places on your field, not the Pokémon) with **Sandstorm** (a storm wears down everything that isn't Ground), and a little **Body Press**.
+**In short:** **Dig** finds treasures, a better one each time, and every fourth is a Fossil. **Bury** sends a Pokémon underground: it misses a fight, digs while it's away, and comes back to your bench so you can play it again. **Quake** hits one enemy and spreads outward, half as hard each step.
 
-## What is still free
+## How they work together
 
-From reading every card's text and the combat code:
+1. Burying a Pokémon digs up treasure.
+2. Treasure gives Atk and HP, and Fossils give Pokémon you can't get any other way.
+3. Quakes use the Atk you built up.
+4. A Pokémon that comes back is played again, so its Debut happens again. That can be another Dig or another Bury.
 
-- **Places.** Cards care about neighbours and the left-most Pokémon, but no effect belongs to a place on the field.
-- **Taking hits.** Only Zamazenta reacts to being attacked, and nothing reacts to surviving damage.
-- **The other side of the field.** Almost every effect helps your own side. No Pokémon lowers an enemy's stats.
-- **Patience.** Most builds want you to play and sell all the time. Only a few cards reward staying, such as Kecleon and Quaquaval.
-- **HP.** It keeps a Pokémon alive, but it is never a weapon.
+That gives three builds to aim for: **digging** as often as you can for Fossils, **burying** Pokémon with strong Debuts (of any type), and a few high-Atk Pokémon that **quake**.
 
-**How fights go today** (60 bot games, 0.10 with its Psychic bots untuned):
+## Dig
 
-| Turn | Attacks in a fight, both sides together (median) | HP of a Pokémon (median) | HP, top tenth |
+> **Dig:** get the next treasure. Every fourth one is a Fossil, then it starts over.
+
+| Dig | Treasure | What it does |
+|---|---|---|
+| 1st | Hard Stone | Give a Pokémon +2/+2. Improves by +2/+2 for each Fossil you've found this game. |
+| 2nd | Star Piece | Gain ₽2. |
+| 3rd | Rare Bone | Give your Ground Pokémon +1/+1. Improves by +1/+1 for each Fossil you've found this game. |
+| 4th | Fossil | Discover a Fossil Pokémon. |
+
+**Exact rules:**
+1. **The order is fixed,** and you always see which treasure is next. Your place in it carries over from turn to turn, for the whole game.
+2. **Treasures are free items, like Gems.** They go to your bench, take up a slot and stay until used. They count as items you use, but not as Mart items: the extra stats your Mart items give don't apply.
+3. **With a full bench, a Dig does nothing** and you keep your place, so a Fossil is never lost.
+4. **Digging in a fight** works. The treasure reaches your bench at once, and you use it next turn.
+5. **"Found" counts when you Dig up the Fossil,** not when you open it. Hard Stone and Rare Bone look at the count when they are used.
+6. **A Shiny Digs twice:** two treasures, two steps.
+7. **Copying a treasure** (Rosa) doesn't move you forward.
+
+**Fossil Pokémon** are a small group of their own, about six, that only come from Fossils:
+- They are Rock Pokémon, so they count as Ground. Unused so far: Kabutops, Omastar, Aerodactyl, Cradily, Armaldo, Rampardos, Carracosta, Archeops and Aurorus.
+- Like the Apple Dragons, they are never in the Mart or the pool, they sell for ₽1, and 3 of the same make a Shiny.
+- Each arrives with +3/+3 for every Fossil you found before it, so late ones still matter.
+- You open a Fossil like a Present: the 3 options are drawn when you play it.
+
+**Wording on cards:** *Debut: Dig.* · *Aftermath: Dig.* · *After you Dig, give your Ground Pokémon +1 Atk.*
+
+## Bury
+
+> **Bury (n):** this Pokémon goes underground for n turns. You Dig at the start of each of them, and then it comes back to your bench.
+
+**Example:** on turn 5 you Bury (1) a Pokémon. It misses turn 5's fight. At the start of turn 6 it is back on your bench and you Dig once. You play it again for free, and its Debut happens again.
+
+**Exact rules:**
+1. **Only from your field, and only on your turn.** You choose which Pokémon, unless the card buries itself. Any type can be buried, tokens too.
+2. **It leaves the field at once,** so its place is free this turn. It doesn't use a bench slot, and any number can be underground.
+3. **It keeps everything:** stats, keywords, Shiny, Gems, merged cards and Training progress. What only lasts until your next turn ends as usual.
+4. **It isn't sold, discarded or knocked out,** so no Runaway, Teleport or Aftermath.
+5. **While underground,** nothing can choose it, and it doesn't count toward a triple until it's back. Buffs that reach Pokémon "wherever they are" reach it too.
+6. **Coming back is the first thing in your turn:** the Pokémon first, then the Dig. With a full bench it waits underground until there is room, without digging any more.
+7. **It counts as a card added to your bench** (Mewtwo), and playing it counts as playing and summoning a Pokémon.
+8. **A Shiny that buries** gives two Digs a turn instead of one. The turns stay the same.
+9. **If you are knocked out of the game,** its copies go back to the pool.
+10. **n is 1 or 2.** Missing a fight is the price, and a Pokémon only stays on the field about 3 turns anyway.
+
+**Wording on cards:** *Activate (₽1): Bury (1) a friendly Pokémon.* · *Debut: Bury (2) another friendly Pokémon.* · *Rest: Bury (1) this.*
+
+## Quake
+
+> **Quake:** deal damage equal to half this Pokémon's Atk to an enemy, half of that to its neighbours, and so on outward.
+
+**Example:** a Pokémon with 16 Atk quakes under the fourth of seven enemies.
+
+| Enemy | 1st | 2nd | 3rd | **4th** | 5th | 6th | 7th |
+|---|---|---|---|---|---|---|---|
+| Damage | 1 | 2 | 4 | **8** | 4 | 2 | 1 |
+
+**Exact rules:**
+1. **Where it starts:** under a random enemy, ignoring Taunt. On a Charge, it starts under the enemy being attacked.
+2. **Rounding:** the first hit is rounded up, the ones after it down. It stops at 0 or at the end of the row.
+3. **The Atk is what it has at that moment,** with everything it gained in the fight.
+4. **All hits land together,** then everyone at 0 HP faints together. The places don't shift in between.
+5. **It is damage, not an attack:** nobody hits back, Resilient doesn't halve it, Toxic isn't used, and Moxie, Zamazenta and Jasmine's Secrets don't react to it.
+6. **Stalwart blocks it** and is used up, even by 1 damage.
+7. **On a Charge, the Quake comes before the attack.** If it knocks out the target, the attack is over and the attacker takes nothing back. Rayquaza works like this today.
+8. **It never hurts your own side,** and does nothing outside a fight.
+9. **A Shiny quakes twice.** The second starts somewhere new, or on a Charge under the same enemy if it is still there.
+
+**Wording on cards:** *Charge: Quake.* · *Aftermath: Quake.*
+
+**Why half the Atk and not a fixed number:** I tried both on the fields bots had in 24 games (0.10, Psychic bots untuned). Each figure is one Quake from a Pokémon with that turn's median Atk, against a field of 4 or more.
+
+| Turn | A fixed Quake (8) removes | Half the Atk removes (about) |
+|---|---|---|
+| 8 | 30% of the field's HP | 11% (3 damage) |
+| 10 | 17% | 15% (7 damage) |
+| 12 | 10% | 15% (14 damage) |
+| 14 | 5% | 15% (28 damage) |
+
+A fixed Quake is far too strong early and useless late. Half the Atk stays about the same all game. The danger is a Pokémon with several times the usual Atk, so I'd **never put Quake on a Prankster**: it could empty a field before the first attack.
+
+## Choices to confirm
+
+| # | Question | Recommended | The other way |
 |---|---|---|---|
-| 6 | 10 | 4 | 8 |
-| 9 | 12 | 9 | 26 |
-| 12 | 11 | 24 | 86 |
-| 15 | 13 | 49 | 215 |
+| 1 | Are treasures fixed or random? | Fixed, so you can plan for the Fossil | A random one from a few per step: more variety, less planning |
+| 2 | What does a Fossil give? | Its own group of Fossil Pokémon | Any Ground Pokémon from the pool: less work, less special |
+| 3 | Where does a buried Pokémon return? | Your bench, so its Debut happens again | Its old place on the field: simpler, but no replay |
+| 4 | Which Pokémon can be buried? | Any type, so Ground mixes with other types | Ground only: easier to balance |
+| 5 | What sets a Quake's strength? | Half the Pokémon's Atk | A number on the card that grows during the game, as Gems do |
 
-Three things follow:
+**To watch in testing:** burying the same strong Debut every turn (Regigigas gets a random Badge 5 Pokémon each time). Drasna already repeats a Debut every turn without losing the Pokémon, so it should be fine. If not, Ground only (choice 4) is the fix.
 
-1. **Fights are short.** With 7 against 7, most end before everyone has attacked once. Anything that waits for "each round" would hardly ever happen, so a clock has to count attacks.
-2. **Small fixed damage stops mattering around turn 9.** Damage effects have to grow during the game, as Gems do.
-3. **A Pokémon doesn't stay long:** around turn 10, over half of those on the field have been there 3 turns or less.
+## Proposed but not chosen (user, 2026-12-23)
 
-## Mechanics that can carry a type
-
-### 1. Terrain: the place keeps the power
-
-**Rule:** your field has 7 places, counted from the left. An effect can build up a place for the rest of the game, and whoever stands there when a fight starts has what the place gives. Sell the Pokémon and the ground stays.
-
-- *Debut: this place gets +2/+2.*
-- *Aftermath: this place gets +1/+1 for good.*
-- *Rest: the places beside this get +1/+2.*
-- *Runaway: move this place's Terrain one to the left.*
-- *Your left-most place gives Stalwart.*
-- *Whenever you build up a place, build up the opposite end too.*
-
-**How it plays:** you choose between one huge place and seven good ones, and between attacking first (left) and being safe. You can swap Pokémon freely, because the investment isn't in them. It also helps Pokémon of other types, so Ground can be a small part of a mixed field.
-
-**Builds:** one place stacked high; all seven built up evenly; a few Ground Pokémon preparing the field for another type.
-
-**Watch out for:**
-- Tyrunt and Dragonair keep what they gain in combat. Terrain must not count as a combat gain, or it would be added for good after every fight.
-- Copies (Lyra, Escape Rope) and Baton Pass shouldn't carry it, since it belongs to the place.
-- Pokémon summoned during a fight get nothing by default. A high-badge card could change that.
-
-**Cost to build: high.** The field is centred and its cards shift as you play and sell, so the places have to become visible and fixed. The bots have to learn who stands where.
-
-### 2. Sandstorm: a clock for the fight
-
-**Rule:** *Sandstorm (n)*: after every 3 attacks in this fight, by either side, every Pokémon that isn't Ground takes n damage. Yours too. Several Sandstorms add up into one storm.
-
-- *Prankster: Sandstorm (1).*
-- *Debut: your Sandstorms deal 1 more damage for the rest of the game.*
-- *Whenever the Sandstorm hits, give your Ground Pokémon +2/+2.*
-- *Taunt. Has Resilient during a Sandstorm.*
-- *Aftermath: the Sandstorm hits right away.*
-
-**How it plays:** a typical fight gets about 4 gusts. You want walls that make it last, and a field that is mostly Ground. It breaks Stalwart and finishes Pokémon that came back with Sturdy.
-
-**Builds:** long fights with a growing storm; Ground Pokémon that grow with every gust.
-
-**Watch out for:** it is strong against Steel (Stalwart) and against small tokens (Bug, Dark), and does nothing to another Ground player. Whether that swings too far has to be tested.
-
-**Cost to build: medium.** Combat already counts attacks and has effect damage. It needs a storm in the fight view. Rika's benched skill is already called *Sandstorm*, so the name fits her.
-
-### 3. Dig: find something better each time
-
-**Rule:** *Dig*: get a treasure. Each Dig goes one layer deeper (Pearl, then a Rare Bone, then a Star Piece), and the fourth finds a Fossil. Then you start again at the top. The idea is Hearthstone's [Excavate](https://hearthstone.wiki.gg/wiki/Excavate), which isn't in the Battlegrounds cards we have on file.
-
-- *Debut: Dig.*
-- *Aftermath: Dig.*
-- *Whenever you Dig, give your Ground Pokémon +1/+1.*
-- *Fossil: Discover a Rock Pokémon. It arrives with +4/+4.*
-- *Your next Dig skips a layer.*
-
-**How it plays:** the easiest to understand and the most Pokémon-like. You always know what the next Dig gives, so you can time the Fossil.
-
-**Builds:** digging as often as possible; saving up Fossils for one big turn.
-
-**Watch out for:** it's the least new. Water, Flying, Electric and Dragon already fill your hand with free cards, and this rewards playing and selling fast, as many builds do.
-
-**Cost to build: low to medium.** It works like TMs and Gems.
-
-### 4. Spikes: traps on the enemy's side
-
-**Rule:** *Spikes (n)*: for this fight, each enemy takes n damage when it attacks, and when it is summoned.
-
-- *Prankster: Spikes (1).*
-- *Aftermath: Spikes (2).*
-- *Your Spikes deal 1 more damage for the rest of the game.*
-- *Whenever an enemy faints to your Spikes, this gains +2/+2 permanently.*
-
-**How it plays:** like Sandstorm, but only the enemy is hurt and a mixed field costs you nothing.
-
-**Builds:** stacked Spikes behind Taunt; growing from what the Spikes knock out.
-
-**Watch out for:** in the games, Spikes hurt Pokémon that switch in. Hardly anything switches in here, so the attack part is my addition. It overlaps with Sandstorm, so I'd take one of the two. Jasmine already has a Secret called Toxic Spikes. It punishes Bug and Dark tokens the hardest.
-
-**Cost to build: medium.**
-
-### 5. Rage: stronger when hit
-
-**Rule:** *Rage*: happens whenever this takes damage and survives. The name is already approved and unused; it used to mean only the first hit in a fight.
-
-- *Rage: gain +3 Atk.*
-- *Rage: give your other Ground Pokémon +1/+1 permanently (3 times per combat).*
-- *Taunt. Rage: get a Gem.*
-- *Prankster: deal 1 damage to your Pokémon.*
-
-**How it plays:** you want big HP, Taunt and Resilient. Poké Doll and other HP items finally become a plan. In the bot games, Pokémon survive a hit about 9 times per fight from turn 11 on, counting both sides, so it would trigger often enough.
-
-**Builds:** one giant wall that feeds the team; hurting your own Pokémon a little to start everything.
-
-**Watch out for:** old Battlegrounds cards did this (Imp Gang Boss, Security Rover, Bristling Buffoon), so it is less our own. Stalwart works against it, since a blocked hit isn't damage. Permanent rewards need a limit per fight.
-
-**Cost to build: low.**
-
-## Smaller mechanics, to go with one of those
-
-| Mechanic | Rule | Example | Goes with | Cost |
-|---|---|---|---|---|
-| **6. Quake (n)** | Hits a random enemy for n, its neighbours for half, theirs for half again, until nothing is left. | *Charge: Quake (4).* | Rage, Spikes | Low |
-| **7. Body Press** | This attacks with its HP instead of its Atk. | *Taunt. Body Press.* | Terrain, Rage | Low. Every +1 HP counts twice, so few cards should have it |
-| **8. Settle (n)** | Happens each time this has been on your field for n turns in a row. | *Settle (2): this place gets +4/+4.* | Terrain | Low. Only a fifth of the Pokémon on the field at turn 10 have been there 6 turns or more, so n should be 2 or 3 |
-| **9. Bury (n)** | A Pokémon leaves your field for n turns and comes back stronger. | *Activate (₽1): Bury a friendly Pokémon for 2 turns. It returns with +8/+8.* | Dig | Low. Boxed cards already wait in the hand like this |
-
-## Three ways to combine them
-
-| | Mechanics | Feels like | New to the game | Cost | Main risk |
-|---|---|---|---|---|---|
-| **A (recommended)** | Terrain + Sandstorm, with Body Press on one or two cards | Owning the battlefield | Most | High | The field has to show its places clearly, on phones too |
-| **B** | Dig + Bury | Digging up fossils | Some | Low to medium | Plays like the other types that fill your hand |
-| **C** | Rage + Quake, with Body Press | A mountain that hits back | Some | Low | Close to old Battlegrounds cards |
-
-**Why A:**
-- Terrain is the only idea here that no other type comes near, and it fits the name Ground.
-- The two halves cover both phases: Terrain is what you do on your turn, Sandstorm is what happens in the fight.
-- They pull in different directions. Terrain likes a mixed field and Sandstorm wants a pure one, which gives at least three builds: one stacked place, all seven places, and the storm.
-
-If the field work for A is too much, C is the cheapest that still feels different from the other types.
-
-## Left out, and why
-
-- **Lowering enemy stats** (Sand Attack, Mud-Slap): a fixed −2 Atk means nothing late, and the Intimidate keyword was already cut.
-- **Hiding underground in combat** (can't be attacked until it attacks): this is Battlegrounds' Stealth, which the GDD leaves out.
-- **Random strength** (Magnitude): it adds luck and no decision.
-- **Immunity to Electric:** the game has no type chart.
+Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history. Rika's benched skill is still called *Sandstorm*, so it needs a new name or a new idea that fits Dig, Bury or Quake.
 
 ## Already fixed for Ground
 
@@ -165,8 +122,7 @@ If the field work for A is too much, C is the cheapest that still feels differen
 
 ## Next steps
 
-1. The user picks the mechanics (A, B, C or a mix).
-2. Settle their exact rules and names.
-3. Draft the 21 card texts, then the Pokémon.
-4. Items, trainers and bot builds.
-5. Code, once 0.10 is tuned.
+1. The user confirms or corrects the rules above.
+2. Draft the 21 card texts and the Fossil Pokémon, then choose the Pokémon.
+3. Items, trainers and bot builds.
+4. Code, once 0.10 is tuned.
