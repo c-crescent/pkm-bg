@@ -610,11 +610,44 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if ((u.shiny && !alwaysShiny(u.card)) || c.special) s += 6;
   for (const t of c.types) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
   if (!g) return s;
+  s += mergedValue(g, p, u);
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
   s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
+}
+
+// ───────────── Magnet Pull: the text of the cards merged onto a Pokémon ─────────────
+
+/** The turns a text that pays every turn is expected to go on for: at most this many, up to LAST_TURN. */
+const MERGED_TURNS = 3;
+const turnsToPay = (g: Game): number => Math.max(1, Math.min(MERGED_TURNS, LAST_TURN + 1 - g.turn));
+/** What one text counts for at most, and ₽1 in Atk and HP (as in `itemScore`). */
+const MERGED_MOST = 25, GOLD_WORTH = 2.5;
+/** What the text of a card with Magnet Pull is worth from the Pokémon it is on, beyond the stats it brought. Its keywords: `mergedKeyword`. */
+function magnetText(g: Game, p: Player, name: string, m = 1): number {
+  switch (name) {
+    case 'Klefki': return GOLD_WORTH * m * turnsToPay(g); // ₽1 a turn.
+    case 'Magnemite': return m * turnsToPay(g);
+    // The Durant it summons has all that Durants have grown this game.
+    case 'Magneton': { const [a, h] = p.cardBuff.Durant ?? [0, 0]; return Math.min(MERGED_MOST, 0.4 * m * (card('Durant').atk + card('Durant').hp + a + h)); }
+    // +1/+1 on each Mart item used, by how many the last turn had.
+    case 'Magnezone': return Math.min(MERGED_MOST, 2 * m * turnsToPay(g) * Math.max(1, p.counters.aiItems ?? 0));
+    default: return 0;
+  }
+}
+/** Stalwart and Sturdy a Pokémon has only from a merge: worth part of the body they protect. */
+function mergedKeywords(u: Unit): number {
+  const has = (k: Unit['kw'][number]) => u.kw.includes(k) && !cardKeywords(u.card).includes(k) && u.magnets!.some(x => cardKeywords(x.card).includes(k));
+  return Math.min(MERGED_MOST, (has('shield') ? 0.25 * (u.atk + u.hp) : 0) + (has('revive') ? 0.25 * u.atk : 0));
+}
+/** What Registeel gives each turn for one merged card: +4/+5, for each of them on the field. */
+const registeelPay = (p: Player): number => 9 * p.board.reduce((n, u) => n + (u.card === 'Registeel' ? (u.shiny ? 2 : 1) : 0), 0);
+/** What the cards merged onto a Pokémon are worth beyond the Atk and HP they gave it: lost with it when it is sold. */
+function mergedValue(g: Game, p: Player, u: Unit): number {
+  if (!u.magnets?.length) return 0;
+  return u.magnets.reduce((n, x) => n + magnetText(g, p, x.card, x.shiny ? 2 : 1), 0) + mergedKeywords(u) + registeelPay(p) * u.magnets.length * turnsToPay(g);
 }
 
 // ───────────── Electric (docs/ai-plan.md, Electric) ─────────────
@@ -1037,6 +1070,10 @@ function nextCycle(g: Game, p: Player): Unit | undefined {
 
 /** Plays a hand Pokémon into the cycle slot, selling what is there first. The slot is always open for it (user, 2026-12-22). */
 function playInSlot(g: Game, p: Player, u: Unit, cycled = true): boolean {
+  if (mergeTarget(g, p, u)) { // It takes no slot, so nothing is sold for it.
+    const at = p.hand.findIndex(h => h.kind === 'unit' && h.unit === u);
+    return at >= 0 && g.play(p.id, at, playArgsFor(g, p, u)).ok;
+  }
   if (p.board.length >= RULES.boardSize) {
     const s = slotUnit(g, p);
     if (!s || !g.sell(p.id, s.uid).ok) return false;
@@ -1057,7 +1094,7 @@ function fillSlot(g: Game, p: Player) {
     .sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g))[0];
   if (!best) return;
   const s = slotUnit(g, p);
-  if (s && !beats(g, p, best, s)) return;
+  if (s && !mergeTarget(g, p, best) && !beats(g, p, best, s)) return;
   playInSlot(g, p, best, false);
   resolvePending(g, p);
 }
@@ -1419,12 +1456,20 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
 
 /** They pay for every Magnet Pull. With one of them, the AI merges from this many Pokémon on. */
 const MERGE_PAYS = ['Tinkaton', 'Registeel', 'Magearna'], MERGE_FROM = 4;
-/** The Pokémon a card with Magnet Pull should join now, if any: the best one, and one without Stalwart for a card that brings it. */
+/** The Pokémon a card with Magnet Pull should join now, if any. */
 function mergeTarget(g: Game, p: Player, u: Unit): Unit | undefined {
-  const can = g.magnetTargets(p, u);
-  if (!can.length || p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
-  const bare = unitKeywords(u).includes('shield') ? bestTarget(g, p, x => can.includes(x) && !unitKeywords(x).includes('shield')) : undefined;
-  return bare ?? bestTarget(g, p, x => can.includes(x));
+  if (p.board.length < (p.board.some(x => MERGE_PAYS.includes(x.card)) ? MERGE_FROM : RULES.boardSize - 1)) return undefined;
+  return bestHost(g, p, g.magnetTargets(p, u), cardKeywords(u.card));
+}
+/**
+ * The best Pokémon for a merged card: one the build keeps, as the card is lost when it is sold, then the strongest. A card that brings Stalwart
+ * or Sturdy goes to one without it, and Taunt not to a Pokémon that has to attack first.
+ */
+function bestHost(g: Game, p: Player, can: Unit[], brings: Unit['kw']): Unit | undefined {
+  const keep = pieces(g, p);
+  const fit = (x: Unit): number => brings.reduce((n, k) => n + (k === 'taunt' ? (hasTrigger(x.card, x.taught, 'strike') || noTaunt(g, p, x) ? -2 : 0) : unitKeywords(x).includes(k) ? -1 : 0), 0);
+  return can.map(x => ({ x, fit: fit(x), rank: buildRank(g, p, x, keep), v: unitScore(p, x, g) }))
+    .sort((a, b) => b.fit - a.fit || Number(b.rank >= 2) - Number(a.rank >= 2) || b.v - a.v)[0]?.x;
 }
 
 function playArgsFor(g: Game, p: Player, u: Unit): PlayArgs {

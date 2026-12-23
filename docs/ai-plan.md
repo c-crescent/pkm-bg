@@ -291,6 +291,8 @@ Three builds written with the cards (0.9), not yet reviewed with the user. No du
 
 **Merge or play:** a card with Magnet Pull is played as its own Pokémon while the field is small. The bot merges from 4 Pokémon on with Tinkaton, Registeel or Magearna, and otherwise from 6. Beldum goes onto a Pokémon without Stalwart.
 
+**What merged text is worth** (2026-12-23): `unitScore` counts the text of the cards merged onto a Pokémon as well as their stats, so one with good text isn't sold or replaced like a plain body. Klefki's ₽1 a turn, Magnemite's HP, Magneton's Durant at its current size, Magnezone by the items used last turn, Stalwart and Sturdy that came from a merge, and Registeel's +4/+5 for each merged card, over up to 3 turns. A merge goes to a Pokémon the build keeps, then to the strongest, and never sells slot 7. Planted at turn 8 on the same Steel field, bots with it beat bots without it: 0.29 ± 0.13 places with Tinkaton, 0.14 ± 0.10 with Registeel (256 bots a side each).
+
 **Measured** (`npm run ai-duel`, 40 seeds, 80 games, 2026-12-23, any lobby): the new AI places 3.13 to 3.45 in the four runs of 10 seeds, against the baseline's 5.55 to 5.88, and reaches all three Steel builds. Too few games to compare the builds.
 
 ### Normal (2026-12-18)
