@@ -62,7 +62,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
     b.triple = was;
     expect(hunts[0]).toBeGreaterThan(plain[0]);
     expect(hunts[1]).toBeGreaterThan(plain[1]);
-  });
+  }, 30_000); // 163 AI turns: over the default 5 s on a busy machine.
 
   /** A late turn of the hand build: this field and hand, this Mart, and nothing else to buy. */
   const handTurn = (field: [string, number, number][], hand: [string, number, number][], shop: string[] = [], gold = 0) => {
