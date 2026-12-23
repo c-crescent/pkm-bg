@@ -216,7 +216,7 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Core:** Golisopod and two more: one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca), then a second one, Ditto or Ninjask. **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. It starts on Golisopod or 2 Wimpod; a summoner counts for nothing before.
 - **Helpers:** the summoners, Ninjask, Ditto.
 
-**Mart items** (`rabsca`, on trial, 2026-12-23; numbers under "New build: `rabsca`")
+**Mart items** (`rabsca`, 2026-12-23; numbers under "New build: `rabsca`")
 - **Core:** Rabsca (U'cha the Mighty; its Rellor has +2/+2 for each Mart item used this game), then Ditto (Titus Rivendare), Ninjask (Monstrous Macaw) or Accelgor for more Rellor, then Sizzlipede, whose Potions are items for next turn. It runs with the first two.
 - **Helpers:** a second Rabsca and Oranguru (each aimed item counts twice) go in whatever their stats; then Heracross, Golisopod, the Bugs that summon, Pheromosa and Pinsir.
 - **How it plays:** cheap items first, rerolling past dear ones and past Pokémon that give no item. It cycles Snorlax, Shellder, Tauros and the like.
@@ -504,6 +504,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `dracozolt` | Dracozolt | Pokémon that raise what every Mart item gives |
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `martbuff` | Oricorio | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
+| items | `rabsca` | Rabsca | item givers |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey, Water Pokémon with a TM |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
