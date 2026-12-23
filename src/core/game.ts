@@ -3,6 +3,7 @@
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
 import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
+import { DEITIES, DEITY_NAMES, type DeityName } from './deity';
 import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
@@ -47,6 +48,8 @@ export interface GameOptions {
   trainers?: (string | undefined)[];
   /** The lobby's types, next to Normal. Without it, 5 are drawn from the pool. */
   rotation?: PType[];
+  /** The lobby's Deity, when Psychic is in it. Without it, one is drawn. */
+  deity?: DeityName;
   /** Hard mode: the bots' money grows faster, to a higher cap (`RULES.hardGold`). */
   hard?: boolean;
 }
@@ -59,6 +62,8 @@ export class Game {
   pool: Record<string, number> = {};
   /** The types in this lobby, next to Normal. */
   rotation: PType[];
+  /** The Deity everyone in this lobby has, each their own. Null without Psychic. */
+  readonly deity: DeityName | null;
   phase: 'trainer' | 'recruit' | 'over' = 'trainer';
   ghost: { board: Unit[]; badge: number; side: Omit<CombatSide, 'units' | 'owner' | 'badge' | 'name'>; name: string } | null = null;
   offers: string[][] = [];
@@ -77,6 +82,8 @@ export class Game {
     // Drawn apart from the game's own dice, and listed in the pool's order.
     const drawn = new Rng(opts.seed ^ 0x5f3759df).sample(LOBBY_POOL, LOBBY_TYPES);
     this.rotation = opts.rotation ? [...opts.rotation] : LOBBY_POOL.filter(t => drawn.includes(t)); // Its own list: the AI keeps its plans by it.
+    // Its own dice too, so a lobby without Psychic plays as it always did.
+    this.deity = this.rotation.includes('Psychic') ? opts.deity ?? new Rng(opts.seed ^ 0x2e1d71e5).pick(DEITY_NAMES)! : null;
     for (const c of SHOP_CARDS) if (this.inRotation(c.name)) this.pool[c.name] = RULES.copies[c.badge - 1];
     const humans = opts.humans ?? 1;
     for (let i = 0; i < RULES.players; i++) {
@@ -85,7 +92,7 @@ export class Game {
         id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
-        shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
+        shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], deity: this.deity && [DEITIES[this.deity].atk, DEITIES[this.deity].hp], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
         lastOpponents: [], lastOpponentBoard: [], lastFainted: [], festival: [], secrets: [], pot: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
@@ -194,6 +201,9 @@ export class Game {
   /** Reports it, unless Ability Capsule gave the player another skill. */
   private passive(p: Player, name: string) { if (p.skill === name) this.onPassive?.(p); }
 
+  /** A fight is running: what an effect in it adds to the hand is told to the Pokémon still fighting (Combat.gaining), not here. */
+  private fighting = false;
+
   /** Adds a card to the hand if there is room. Returns false if it fizzles. */
   addToHand(p: Player, h: HandCard): boolean {
     if (p.hand.length >= RULES.handSize || !p.alive) {
@@ -202,6 +212,7 @@ export class Game {
     }
     p.hand.push(h);
     if (h.kind === 'unit') this.emit(p, { type: 'get', unit: h.unit });
+    if (!this.fighting) this.emit(p, { type: 'bench' });
     return true;
   }
 
@@ -398,7 +409,7 @@ export class Game {
     if (!h || p.hand.length >= RULES.handSize) return;
     this.passive(p, 'Rosa');
     if (h.kind === 'unit') this.addCard(p, plainCopy(h.unit.card));
-    else this.addToHand(p, { ...h, id: this.newId() });
+    else this.addToHand(p, { ...h, id: this.newId(), ...('pair' in h ? { pair: undefined } : {}) });
     this.log(p, `Encouragement: got a copy of ${h.kind === 'unit' ? plainCopy(h.unit.card) : h.kind === 'item' ? h.item : h.kind === 'gem' ? 'a Gem' : 'a Present'}`);
   }
 
@@ -689,7 +700,7 @@ export class Game {
   side(p: Player): CombatSide {
     return {
       units: p.board, badge: p.badge, owner: this.owner(p), gemBonus: [...p.gemBonus], itemBonus: [...p.itemBonus],
-      darkBuff: [...p.darkBuff], cardBuff: { ...p.cardBuff }, typeBuff: { ...p.typeBuff }, counters: p.counters, turn: p.turn, name: p.name,
+      darkBuff: [...p.darkBuff], ...(this.deity && p.deity ? { deity: { name: this.deity, atk: p.deity[0], hp: p.deity[1] } } : {}), cardBuff: { ...p.cardBuff }, typeBuff: { ...p.typeBuff }, counters: p.counters, turn: p.turn, name: p.name,
       prank: p.prank.map(x => ({ ...x })),
       ascent: p.skill === 'Zinnia' && this.turn >= RULES.ascentTurn,
       viola: p.skill === 'Viola', katy: p.skill === 'Katy',
@@ -702,6 +713,7 @@ export class Game {
       hand: () => p.hand,
       gems: n => { for (let i = 0; i < n; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); },
       darkBuff: (a, h) => this.applyDarkBuff(p, a, h),
+      deity: (a, h) => this.growDeity(p, a, h),
       typeBuff: (t, a, h) => this.applyTypeBuff(p, t, a, h),
       gemBonus: (a, h) => { p.gemBonus = [p.gemBonus[0] + a, p.gemBonus[1] + h]; },
       itemBonus: (a, h) => { p.itemBonus = [p.itemBonus[0] + a, p.itemBonus[1] + h]; },
@@ -729,7 +741,9 @@ export class Game {
         const g = this.ghost!;
         sideB = { ...g.side, units: g.board, badge: g.badge, owner: null, name: g.name };
       } else sideB = this.side(b);
-      const res = new Combat([this.side(a), sideB], this.rng.fork(), { record }).run();
+      this.fighting = true;
+      let res: CombatResult;
+      try { res = new Combat([this.side(a), sideB], this.rng.fork(), { record }).run(); } finally { this.fighting = false; }
       const loser = res.winner === 0 ? b : res.winner === 1 ? a : null;
       const dmg = loser && loser !== 'ghost' && loser.rival ? 0 : Math.min(cap, res.damage);
       let damageTo: number | null = null;
@@ -1000,7 +1014,7 @@ export class Game {
     if (!recoil && p.gold < cost) return fail('Not enough ₽');
     p.itemShop[i] = null;
     if (recoil) { this.recoil(p, cost); if (!p.alive) return ok; } else { delete p.counters.itemDiscount; this.spend(p, cost); }
-    p.hand.push({ kind: 'item', item: s.item, id: this.newId() });
+    this.addToHand(p, { kind: 'item', item: s.item, id: this.newId() });
     p.stats.itemsBought++;
     this.log(p, `Bought ${s.item}`);
     this.emit(p, { type: 'buy', what: 'item' });
@@ -1058,22 +1072,32 @@ export class Game {
     if (!fx?.activate) return null;
     const cost = fx.activateCost ?? 0;
     const probe = this.ctx(p, u, 1);
+    const noCard = !!fx.activateDiscard && !p.hand.some((_, i) => this.canDiscard(p, i));
     const reason = !p.board.includes(u) ? 'Not on your field' : p.turn[`activated${u.uid}`] ? 'Already used this turn' : p.gold < cost ? 'Not enough ₽'
+      : noCard ? 'No card to discard'
       : fx.activateTarget && !p.board.some(x => fx.activateTarget!(probe, x)) ? fx.activateNone ?? 'No Electric Pokémon with a Debut' : undefined;
     return { cost, usable: !reason, reason };
   }
 
-  /** Activate (₽n): the player uses a Pokémon's ability, once a turn. `target`: the friendly Pokémon picked, if it asks for one (Audino); else a random valid one. */
-  activate(pid: number, uid: number, target?: number): Result {
+  /**
+   * Activate (₽n): the player uses a Pokémon's ability, once a turn. `target`: the friendly Pokémon picked, if it asks for one (Audino); else a random valid one.
+   * `discard`: the hand index of the card to discard, for one that asks (`activateDiscard`). It goes first, so its slot is free for what the effect gives.
+   */
+  activate(pid: number, uid: number, target?: number, discard?: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const u = this.findUnit(p, uid), info = u && this.activateInfo(p, u);
     if (!u || !info) return fail('Nothing to Activate');
     if (!info.usable) return fail(info.reason!);
+    const pays = CARD_FX[u.card].activateDiscard;
+    if (pays && !this.canDiscard(p, discard)) return fail('Choose a card to discard');
     p.turn[`activated${uid}`] = 1;
     this.spend(p, info.cost);
     this.log(p, `Activated ${u.card}`);
     this.args = { target };
-    try { this.runTrigger(p, u, 'activate'); } finally { this.args = {}; }
+    try {
+      this.discarded = pays ? this.discardFor(p, discard!, pays === 'near') : 0;
+      this.runTrigger(p, u, 'activate');
+    } finally { this.args = {}; this.discarded = 0; }
     this.checkEvolutions(p);
     this.assess(p);
     return ok;
@@ -1151,7 +1175,9 @@ export class Game {
   /** Plays a card from the hand: a Pokémon to the board, an item, a Gem, a TM or a Present. */
   play(pid: number, handIdx: number, args: PlayArgs = {}): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
+    const h = p.hand[handIdx], pair = h && 'pair' in h ? h.pair : undefined;
     const r = this.playCard(p, handIdx, args);
+    if (r.ok && pair !== undefined) this.dropPair(p, pair);
     this.assess(p); // The card played may have made room.
     return r;
   }
@@ -1766,10 +1792,58 @@ export class Game {
     return this.rng.sample(cands, 3);
   }
 
+  /** Buffs the player's own Deity, for the rest of the game. */
+  growDeity(p: Player, atk: number, hp: number) {
+    if (p.deity) p.deity = [p.deity[0] + atk, p.deity[1] + hp];
+  }
+
+  /** 2 random cards linked to each other: playing one discards the other. A lone one, with no room for both, is an ordinary card. */
+  getPair(p: Player, kind: 'pokemon' | 'item', f: Filter = {}) {
+    const got: HandCard[] = [];
+    for (let i = 0; i < 2; i++) {
+      const at = p.hand.length;
+      if (kind === 'pokemon') this.randomPokemon(p, f); else this.randomItem(p, 1, false, f.badge);
+      if (p.hand.length > at) got.push(p.hand[at]); // What answers it lands after it.
+    }
+    if (got.length < 2) return;
+    const pair = this.newId();
+    for (const h of got) if (h.kind === 'unit' || h.kind === 'item') h.pair = pair;
+  }
+  /** The card linked to one in the hand, while both are there. */
+  linkedTo(p: Player, h: HandCard): HandCard | undefined {
+    return 'pair' in h && h.pair !== undefined ? p.hand.find(x => x !== h && 'pair' in x && x.pair === h.pair) : undefined;
+  }
+  /** One of two linked cards was played: the other is discarded, if it is still in the hand. */
+  private dropPair(p: Player, pair: number) {
+    const i = p.hand.findIndex(x => 'pair' in x && x.pair === pair);
+    if (i < 0 || !p.alive) return;
+    this.discard(p, i);
+    this.checkEvolutions(p);
+  }
+
+  /** How many cards the Activate now running discarded. */
+  private discarded = 0;
+  /** The hand indexes a discard takes: the card, and with `near` the ones on both sides that can go. */
+  discardSet(p: Player, i: number, near: boolean): number[] {
+    return (near ? [i - 1, i, i + 1] : [i]).filter(j => this.canDiscard(p, j));
+  }
+  /** Discards a card to pay for an effect, left to right with its neighbours. Returns how many went. */
+  private discardFor(p: Player, handIdx: number, near: boolean): number {
+    // By the card, not its place: what a discard sets off can move the rest.
+    const cards = this.discardSet(p, handIdx, near).map(i => p.hand[i]);
+    let n = 0;
+    for (const h of cards) {
+      const i = p.hand.indexOf(h);
+      if (i >= 0 && p.alive) { this.discard(p, i); n++; }
+    }
+    return n;
+  }
+
   /** Discards from the hand. */
   discard(p: Player, handIdx: number) {
     const [h] = p.hand.splice(handIdx, 1);
     if (!h) return;
+    p.counters.discards = (p.counters.discards ?? 0) + 1;
     if (h.kind === 'unit') {
       this.log(p, `Discarded ${h.unit.card}`);
       this.runTrigger(p, h.unit, 'teleport');
@@ -2603,6 +2677,7 @@ export class Game {
       buffShop: (types, a, h) => g.buffShop(p, types, a, h),
       raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, from.card); },
       martMostHp: () => { const i = g.mostHpSlot(p), s = p.shop[i]; return s ? [card(s.card).atk + s.atk, card(s.card).hp + s.hp] : undefined; },
+      deity: (a, h) => g.growDeity(p, a, h),
       darkBuff: (a, h) => g.applyDarkBuff(p, a, h),
       typeBuff: (t, a, h) => g.applyTypeBuff(p, t, a, h),
       aura: () => {},
@@ -2628,6 +2703,8 @@ export class Game {
       randomItem: (n, stats, badge, cost) => g.randomItem(p, n, stats, badge, cost),
       useItem: name => ITEM_FX[name]?.use(g.itemCtx(p, g.pseudoUnit()), undefined),
       randomPokemon: f => { const n = g.randomPokemon(p, f); g.checkEvolutions(p); return n; },
+      getPair: (kind, f) => { g.getPair(p, kind, f); g.checkEvolutions(p); },
+      discarded: () => g.discarded,
       lobbyCards: () => g.lobbyCards(),
       attackNow: () => {},
       attackTarget: () => undefined,
@@ -2642,6 +2719,8 @@ export class Game {
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as Unit).taught ?? [], kind, (u as Unit).magnets),
       extra: kind => g.extraTimes(p, kind),
       fallen: () => [],
+      returnFallen: () => {},
+      sleepAgain: () => {},
       progress: (u, key, d) => { const x = u as Unit; x.prog[key] = (x.prog[key] ?? 0) + d; return x.prog[key]; },
       teach: (u, t) => { const x = u as Unit; if (!x.taught.includes(t)) x.taught.push(t); },
       magnets: u => (u as Unit).magnets?.length ?? 0,

@@ -27,6 +27,8 @@ export type GameEvent =
   | { type: 'gain'; amount: number }
   /** A card was Discovered, whatever offered it (a Pokémon, an item, a Present or a trainer skill). */
   | { type: 'discover' }
+  /** Any card reached the bench, whatever its kind and however it came. In combat, the Pokémon still fighting hear of it. */
+  | { type: 'bench' }
   /** A Pokémon reached the bench: bought, found, given or evolved. */
   | { type: 'get'; unit: FxUnit }
   | { type: 'sell'; unit: FxUnit }
@@ -117,6 +119,8 @@ export interface Ctx {
   /** The Atk and HP of the Mart Pokémon with the most HP. */
   martMostHp(): [number, number] | undefined;
   darkBuff(atk: number, hp: number): void;
+  /** The player's Deity has +X/+Y for the rest of the game, asleep or awake. Nothing in a lobby without one. */
+  deity(atk: number, hp: number): void;
   /** Pokémon of this type have +X/+Y for the rest of the game, wherever they are (Silver Powder, Vikavolt). In combat, so do the ones summoned later. */
   typeBuff(type: PType, atk: number, hp: number): void;
   /** Combat: your Pokémon have +X/+Y for the rest of this combat, the ones summoned later too (Nincada). Nothing in the recruit phase. */
@@ -155,6 +159,10 @@ export interface Ctx {
   useItem(name: string): void;
   /** A random Pokémon from the pool, at the player's badge or lower unless the filter says. Returns its name if it reached the hand. */
   randomPokemon(f: PType | Filter): string | undefined;
+  /** Recruit: gets 2 random cards linked to each other: when the player plays one, the other is discarded. With room for only one, it comes alone. */
+  getPair(kind: 'pokemon' | 'item', f?: Filter): void;
+  /** How many cards the Activate now running discarded to pay for itself (`activateDiscard`). */
+  discarded(): number;
   /** The Mart cards in this lobby. */
   lobbyCards(): string[];
   /** Combat: the Pokémon attacks now; with `target`, its first hit goes there (nowhere if that one has fainted). */
@@ -179,6 +187,10 @@ export interface Ctx {
   hasTrigger(u: FxUnit, kind: TriggerKind): boolean;
   /** Combat: the player's Pokémon of this type that fainted so far, in order, by name. None in the recruit phase. */
   fallen(type: PType): string[];
+  /** Combat: summons the first `n` of the player's Psychic Pokémon that fainted this fight, each as printed but with the full stats it had (never a Deity). */
+  returnFallen(n: number): void;
+  /** Combat: this Deity, which has fainted, goes back to sleep and counts from 0 again. */
+  sleepAgain(): void;
   /** How many extra times this kind triggers for this side. */
   extra(kind: ExtraKind): number;
   /** Per-unit persistent progress. */
@@ -239,6 +251,13 @@ export interface CardFx {
   activateCost?: number;
   /** Which friendly Pokémon the player picks for its Activate, if any (Audino). */
   activateTarget?: (c: Ctx, u: FxUnit) => boolean;
+  /**
+   * "Discard a card to…": its Activate asks which card in the hand to discard first, and can't be used without one.
+   * `near`: the cards on both sides of it go too, the ones that can (never a Boxed one).
+   */
+  activateDiscard?: 'one' | 'near';
+  /** A Deity: "After this awakens". */
+  awaken?: Fx;
   /** Prankster, but only from the hand: the card is not on the field (Shinx). */
   handPrankster?: Fx;
   /** "Once you have room each combat": it acts the first time its side has room, once (Luxio). It returns false while it has nothing to summon, and waits. */
@@ -289,6 +308,12 @@ export interface CardFx {
   engine?: string;
 }
 
+/** Shares out this Pokémon's stats among the others, evenly. What doesn't divide goes to the left-most ones, a point each. */
+const splitStats: Fx = c => {
+  const others = c.others(), n = others.length, atk = c.self.atk * c.m, hp = c.self.hp * c.m;
+  const part = (total: number, i: number) => Math.floor(total / n) + (i < total % n ? 1 : 0);
+  others.forEach((u, i) => c.buff(u, part(atk, i), part(hp, i)));
+};
 const ours = (c: Ctx, ...types: PType[]) => c.friends(u => c.is(u, ...types));
 const rest = (c: Ctx, ...types: PType[]) => c.others(u => c.is(u, ...types));
 const times = (n: number, f: () => void) => { for (let i = 0; i < n; i++) f(); };
@@ -972,6 +997,11 @@ export const CARD_FX: Record<string, CardFx> = {
     },
   },
   Falinks: {},
+
+  // ───────────── The Deities (deity.ts; placeholder names). They count, awaken and grow in combat.ts. ─────────────
+  "C'Thun": { awaken: splitStats },
+  "Y'Shaarj": { aftermath: c => c.returnFallen(2 * c.m) },
+  "N'Zoth": { kw: ['taunt'], aftermath: c => c.sleepAgain() },
 };
 
 /** Pecharunt: the exact copies its Prankster took, for its Aftermath. Kept by the combat unit, so each fight starts empty. */

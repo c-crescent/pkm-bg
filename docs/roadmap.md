@@ -135,6 +135,8 @@ The plan (locked 2026-12-23) was deleted on release; it is in git history at 60a
 
 Sabrina (benched) and a second Psychic trainer. Psychic was cut in 0.2, so its Mart cards, items and the Pokédex entry come back. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
 
+- [x] **Engine** (2026-12-23): the Deity and the discards, with placeholder names and no cards ([prototype.md](prototype.md) §2 and rules 51–59).
+
 ## 0.11: Ground (the last type)
 
 Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.

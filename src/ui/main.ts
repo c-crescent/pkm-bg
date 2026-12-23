@@ -9,7 +9,8 @@ import { clearSave, loadSave, writeSave, type Save } from './save';
 import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText, magnetText } from '../core/shiny';
-import { KEYWORD_NAMES, type CombatEvent, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CombatEvent, type DeityView, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { DEITIES, isDeity } from '../core/deity';
 import { lastingEffects, type Lasting } from '../core/lasting';
 import { alwaysShiny, baseStats, itemExtra, unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
@@ -42,6 +43,8 @@ interface Flow {
   pokemonOnly?: boolean;
   /** The Mart Pokémon a Mart step can take (Serena: below Badge 6). */
   martOk?: (s: ShopSlot) => boolean;
+  /** A discard takes the cards on both sides too. */
+  near?: boolean;
 }
 type Detail =
   | { kind: 'unit'; unit: Unit; where: 'board' | 'hand'; boxed?: number }
@@ -54,7 +57,7 @@ type Detail =
   | { kind: 'trainer'; name: string; /** Whose skill it is, in this game: a count in its text then reads live. */ player?: Player }
   | { kind: 'lasting'; list: Lasting[] };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** Another player's Deity, as it stands between fights. */ deity?: DeityView & { /** What it is doing, on its own card. */ text?: string }; /** The other of two linked cards on the bench. */ linked?: HandCard; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 document.head.append(h('style', {}, backdropCss(CARDS.map(c => c.types)), statCss()));
@@ -254,6 +257,33 @@ function lastingStrip(p: Player): HTMLElement | null {
     }))), 'lasting', { detail: { kind: 'lasting', list } });
 }
 
+/** What each Deity chip showed last, so one that grew can light. In a fight, a side's own chips are apart from yours in the Mart. */
+let deitySeen: { game: Game | null; was: Map<string, string>; lit: Map<string, number> } = { game: null, was: new Map(), lit: new Map() };
+const DEITY_LIT = 900;
+/** A player's Deity between fights: asleep, with nothing counted. */
+const deityAtRest = (p: Player): DeityView | null => {
+  const name = g().deity;
+  return name && p.deity ? { name, atk: p.deity[0], hp: p.deity[1], state: 'asleep', left: DEITIES[name].need } : null;
+};
+const deityState = (d: DeityView, mine: boolean) => (d.state === 'awake' ? 'On the field.' : d.state === 'fainted' ? 'Fainted this combat.' : d.state === 'waiting' ? 'Awake, and waiting for an empty slot on the field.'
+  : `Asleep. It joins the fight after ${d.left} ${d.left < DEITIES[d.name].need ? 'more ' : ''}of ${mine ? 'your' : 'their'} Psychic Pokémon faint${d.left === 1 ? 's' : ''}.`);
+/**
+ * A Deity off the field, on its side's label: its picture, its stats and a dot for each Pokémon that still has to faint.
+ * `key` tells the chips apart: yours in the Mart, and each side's in a fight.
+ */
+function deityChip(d: DeityView | null | undefined, key: string): HTMLElement | null {
+  if (!d) return null;
+  if (deitySeen.game !== g()) deitySeen = { game: g(), was: new Map(), lit: new Map() };
+  const { was, lit } = deitySeen, now = Date.now(), value = `${d.atk}/${d.hp}`;
+  if (was.has(key) && was.get(key) !== value) lit.set(key, now);
+  was.set(key, value);
+  const at = lit.get(key) ?? 0, on = now - at < DEITY_LIT, { need } = DEITIES[d.name], mine = key !== 'fight-foe';
+  const el = h('span', { class: `prank-strip deity ${d.state} ${on ? 'lit' : ''}`, role: 'img', 'aria-label': `${d.name}, ${value}. ${deityState(d, mine)}`, style: on ? `animation-delay:${at - now}ms` : null },
+    sprite(card(d.name).dex, false, d.name), h('span', { class: 'deity-name' }, d.name), h('b', {}, `${crunch(d.atk)}/${crunch(d.hp)}`),
+    h('span', { class: 'deity-dots' }, Array.from({ length: need }, (_, i) => h('i', { class: i < need - d.left ? 'on' : '' }))));
+  return inspectable(el, `deity-${key}`, { detail: { kind: 'card', name: d.name, now: { atk: d.atk, hp: d.hp, maxHp: d.hp, shiny: false, kw: CARD_FX[d.name].kw ?? [], taught: [] } }, deity: { ...d, text: deityState(d, mine) } });
+}
+
 /** An amount of Pokédollars, for buttons. */
 /**
  * The ₽ sign, drawn: system fonts at heavy weights (Segoe UI Black on Windows) have no ₽ glyph, and the
@@ -369,6 +399,7 @@ function presentCard(p: Extract<HandCard, { kind: 'present' }>, key: string, cls
 // ───────────────────────── full card ─────────────────────────
 function evoLines(name: string): string[] {
   const c = card(name);
+  if (isDeity(name)) return [];
   if (alwaysShiny(name)) return ['Already Shiny: it doesn\'t evolve.'];
   const out: string[] = [];
   for (const e of c.evolutions) if (e.method !== 'triple') out.push(`Pair + ${e.method} → ${e.to}`);
@@ -506,6 +537,7 @@ function whereIs(uid: number | undefined): { name: string; shiny: boolean; at: L
 }
 
 const RELOAD = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#10131c" stroke-width="12"/><path d="M52 26A21 21 0 0 0 14 20M12 38a21 21 0 0 0 38 6M14 8v13h13M50 56V43H37" stroke="#7fd4ff" stroke-width="6.5"/></g></svg>';
+const CHAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.2 1.2M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.2-1.2" stroke="#10131c" stroke-width="5.5"/><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1.2 1.2M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1.2-1.2" stroke="#ff9ad5" stroke-width="2.4"/></g></svg>';
 const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#f2f5fa" stroke="#10131c" stroke-width="2.5"/><path d="M12 6.5V12l4 2.5" fill="none" stroke="#10131c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 /** The picture of one option of a Choose One: what it acts on, and over it what that gets. */
@@ -943,6 +975,9 @@ function noteText(d: Exclude<Detail, { kind: 'gem' | 'lasting' }>): string {
   ].join('. ');
 }
 
+/** What a bench card is called. */
+const handName = (hc: HandCard) => (hc.kind === 'unit' ? hc.unit.card : hc.kind === 'item' ? hc.item : hc.kind === 'gem' ? 'a Gem' : hc.kind === 'move' ? moveOf(hc.from).name : 'a Present');
+
 const EDGE = 6, GAP = 12;
 const clamp = (v: number, size: number, max: number) => Math.max(EDGE, Math.min(v, max - size - EDGE));
 function moveTo(el: HTMLElement, x: number, y: number) {
@@ -967,6 +1002,8 @@ function openPop(el: HTMLElement, pinned: boolean) {
     addTrainerHead(shown, info.detail.name, [tierGem(badge), h('span', {}, title)], health, info.detail.player && priceNow(info.detail.player, info.detail.name));
   }
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
+  if (info.deity) shown?.querySelector('.full-body')?.append(h('p', { class: 'deity-line' }, info.deity.text ?? [h('b', {}, `${info.deity.name}: `), `${info.deity.atk}/${info.deity.hp}`]));
+  if (info.linked) shown?.querySelector('.full-body')?.append(h('p', { class: 'linked-line' }, h('b', {}, 'Linked: '), `when you play this or ${handName(info.linked)}, the other is discarded.`));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
   const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
     ? h('div', { class: 'pop-actions' }, info.actions.map(a => h('button', { class: a.main ? 'main-action' : '', onclick: () => { closePop(); a.run(); } }, a.label))) : null);
@@ -2276,7 +2313,7 @@ function runFlow(f: Flow) {
 function finishFlow(f: Flow) {
   ui.flow = null;
   if (f.kind === 'skill') return act(take(['skill', f.args.target ?? null, f.args.discard ?? null, f.args.mart ?? null]));
-  if (f.kind === 'activate') return act(take(['activate', f.source!, f.args.target ?? null]));
+  if (f.kind === 'activate') return act(take(['activate', f.source!, f.args.target ?? null, f.args.discard ?? null]));
   const hc = me().hand[f.handIdx];
   const from = liftCard(f.source === undefined ? app.querySelectorAll('.hand .row > *')[f.handIdx] : landingEl(f.source));
   const before = new Set(me().board.map(u => u.uid));
@@ -2337,7 +2374,7 @@ function flowBanner(): HTMLElement | null {
   const f = currentFlow();
   if (!f) return null;
   const step = f.steps[0];
-  const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: choose a card on your bench to discard.`
+  const text = f.kind === 'pending' ? f.label : step === 'discard' ? `${f.label}: choose a card on your bench to discard.${f.near ? ' The cards on both sides of it go too.' : ''}`
     : step === 'mart' ? `${f.label}: choose a ${f.pokemonOnly ? 'Pokémon' : 'card'} in the Mart.`
     : `${f.label}: choose a Pokémon on your field${f.mart ? ' or in the Mart' : ''}.`;
   return h('div', { class: `flow-banner ${step === 'shop' ? 'low' : ''}` }, text,
@@ -2873,7 +2910,7 @@ function lobby() {
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'next: ghost' : 'next') : null),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}${g().endlessGold(p) ? ` · +₽${g().endlessGold(p)}` : ''}`),
     h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer, player: p }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), fights: [...p.fights] })),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer, player: p }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), deity: deityAtRest(p) ?? undefined, fights: [...p.fights] })),
   );
   markLog(el);
   return el;
@@ -3173,8 +3210,9 @@ function recruitScreen() {
     // Activate: a button on the card; on a touch screen, in its details.
     const ability = game.activateInfo(p, u), canUse = !!ability?.usable && !locked && !step;
     // Audino asks which Electric Pokémon's Debut to trigger.
-    const aim = CARD_FX[u.card]?.activateTarget;
-    const use = () => (aim ? runFlow({ kind: 'activate', handIdx: -1, source: u.uid, args: {}, steps: ['target'], label: u.card, valid: x => aim(game.ctx(p, u, 1), x) }) : act(take(['activate', u.uid])));
+    const aim = CARD_FX[u.card]?.activateTarget, pays = CARD_FX[u.card]?.activateDiscard;
+    const asks: Step[] = [...(pays ? ['discard' as const] : []), ...(aim ? ['target' as const] : [])];
+    const use = () => (asks.length ? runFlow({ kind: 'activate', handIdx: -1, source: u.uid, args: {}, steps: asks, label: u.card, valid: x => !!aim?.(game.ctx(p, u, 1), x), near: pays === 'near' }) : act(take(['activate', u.uid])));
     const button = ability ? h('button', { class: 'activate', disabled: !canUse, title: ability.reason, onpointerdown: (e: Event) => { if (!pointer.touch) e.stopPropagation(); }, onclick: use }, 'Activate', coin(ability.cost)) : undefined;
     boardSlots.push(unitCard(u, 'board', props, `${source ? 'active' : valid ? 'pickable' : step === 'target' ? 'dim' : ''} ${inFlight.has(u.uid) ? 'inflight' : ''}`,
       canUse ? [{ label: 'Activate', run: use, main: true }] : undefined, undefined, false, button));
@@ -3183,7 +3221,7 @@ function recruitScreen() {
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
-      ...waitingStrips(p)),
+      deityChip(ui.view === 'over' ? null : deityAtRest(p), 'mine'), ...waitingStrips(p)),
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
@@ -3191,7 +3229,7 @@ function recruitScreen() {
 
   const hand = h('div', { class: 'hand' },
     h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play'), lastingStrip(p)),
-    h('div', { class: 'row fit', style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
+    h('div', { class: `row fit ${step === 'discard' && f?.near ? 'near' : ''}`, style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
       const isActive = f && f.handIdx === i && f.kind !== 'skill';
       const boxed = game.isBoxed(hc);
       const discardable = step === 'discard' && !isActive && !boxed;
@@ -3199,12 +3237,14 @@ function recruitScreen() {
       else if (ui.boxes.get(hc) === 0) ui.boxes.set(hc, Date.now());
       const openedAt = ui.boxes.get(hc) ?? 0;
       const opening = !boxed && Date.now() - openedAt < UNBOX;
-      const isNew = ui.arrived.get(hc);
-      return handCardEl(hc, i, {
+      const isNew = ui.arrived.get(hc), linked = game.linkedTo(p, hc);
+      const el = handCardEl(hc, i, {
         style: opening ? since(openedAt) : isNew ? since(isNew.at) : null,
         ...(step || boxed || peeks ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
-      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''}`, undefined, opening);
+      }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''} ${linked ? 'linked' : ''}`, undefined, opening);
+      if (linked) { infos.get(el)!.linked = linked; el.append(h('i', { class: 'link', 'aria-label': `Linked with ${handName(linked)}`, html: CHAIN })); }
+      return el;
     })));
 
   const side = h('div', { class: 'side' }, lobby(), gameTypes(), menu());
@@ -3436,7 +3476,8 @@ function playNext() {
     ui.frame = i;
     parting = 0;
     render();
-    const ascent = ev.t === 'summon' && ev.ascent;
+    const ascent = ev.t === 'summon' && ev.ascent, awaken = ev.t === 'summon' && ev.awaken;
+    if (awaken) announce(`${frames[i].boards.flat().find(u => u.uid === ev.uid)!.card} awakens`);
     if (ascent) {
       announce('Dragon Ascent');
       const mine = frames[i].boards[ui.mine!.a === 0 ? 0 : 1].some(u => u.uid === ev.uid), now = Date.now();
@@ -3444,7 +3485,7 @@ function playNext() {
       paintSkill();
     }
     // Several from one Pokémon come out in quick succession.
-    later(ascent ? 1200 : frames[i + 1]?.ev.t === 'summon' ? BIRTH_GAP : BIRTH + 60, playNext);
+    later(ascent || awaken ? 1200 : frames[i + 1]?.ev.t === 'summon' ? BIRTH_GAP : BIRTH + 60, playNext);
   } else if (ev.t === 'destroy') {
     const away = shoot(ev.by, ev.uid, i);
     later(away ? SHOT : 0, () => {
@@ -3671,7 +3712,7 @@ function combatScreen() {
   }));
   const done = ui.frame >= frames.length - 1;
   const lost = pr.result.winner === foeSide, won = pr.result.winner === mySide;
-  const zone = (cls: string, label: Kid, s: number) => h('div', { class: cls }, h('div', { class: 'zone-label' }, label), row(s));
+  const zone = (cls: string, label: Kid, s: number) => h('div', { class: cls }, h('div', { class: 'zone-label' }, label, deityChip(fr.deities?.[s], s === mySide ? 'fight-mine' : 'fight-foe')), row(s));
   const [side, hand, you, money] = kept;
   resumeDealt();
 

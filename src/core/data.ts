@@ -1,6 +1,7 @@
 import cardsJson from '../data/cards.json';
 import itemsJson from '../data/items.json';
 import trainersJson from '../data/trainers.json';
+import { DEITY_CARDS } from './deity';
 import type { CardDef, ItemDef, PType, TrainerDef } from './types';
 
 export const CARDS = cardsJson as CardDef[];
@@ -8,7 +9,7 @@ export const ITEMS = itemsJson as ItemDef[];
 export const ALL_TRAINERS = trainersJson as TrainerDef[];
 export const TRAINERS = ALL_TRAINERS.filter(t => t.mvp);
 
-const cardMap = new Map(CARDS.map(c => [c.name, c]));
+const cardMap = new Map([...CARDS, ...DEITY_CARDS].map(c => [c.name, c]));
 const itemMap = new Map(ITEMS.map(i => [i.name, i]));
 const trainerMap = new Map(ALL_TRAINERS.map(t => [t.name, t]));
 
