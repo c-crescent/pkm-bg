@@ -95,6 +95,8 @@ const ITEM_BOOSTS = ["Farfetch'd", 'Rookidee', 'Tadbulb'];
 const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
 /** Pokémon that give cards to use on Slither Wing when played: Mart items, TMs and Gems all count, and how many each gives. */
 export const WING_CARDS: Record<string, number> = { Mankey: 4, Hawlucha: 3, Snorlax: 2, Riolu: 2, Froakie: 1, Totodile: 1, Quaxly: 1, Frogadier: 1, Croconaw: 1, Alomomola: 1, Morpeko: 1, Pikachu: 1, Tauros: 1, Delibird: 1, Yamper: 0.5 };
+/** The Mart items a Pokémon gives when played, for Rabsca. */
+export const ITEM_CARDS: Record<string, number> = { Snorlax: 2, Shellder: 1, Tauros: 1, Yamper: 1, Morpeko: 1, Pikachu: 1, Dracovish: 1, Bombirdier: 1 };
 const WING_FUEL = Object.keys(WING_CARDS);
 /** Pokémon that hand you Gems, or raise what each gives, when played. */
 /** They make Okidogi's Gems count for more: twice the stats, every combat Gem again, or its Aftermath again. */
@@ -252,6 +254,11 @@ export const BUILDS: Build[] = [
     many: ['Beedrill'], best: ['Beedrill'], triple: ['Golisopod', 'Beedrill'],
     start: owned => owned.some(u => u.card === 'Golisopod') || owned.filter(u => u.card === 'Wimpod').length >= 2,
     helpers: ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Ninjask', 'Ditto'] },
+  // Mart items: Rabsca's Rellor has +2/+2 for each one used this game, and Ditto, Ninjask and Accelgor bring more of them. Sizzlipede's Potions come back as items next turn, Oranguru counts each item twice.
+  { id: 'rabsca', type: 'Bug', style: 'items', engine: ['Rabsca'], fuel: { cards: ITEM_GIVERS },
+    core: [['Rabsca'], REPEATERS, ['Sizzlipede']], commit: 2, lead: true, yields: ['aftermath', 'slitherwing'],
+    many: ['Rabsca'], best: ['Rabsca', 'Ditto', 'Oranguru'], single: ['Ditto'],
+    helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
