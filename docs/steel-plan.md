@@ -36,7 +36,7 @@ S = Sanctify, M = Magnetize, A = Automatons, G = generic. The first letter is wh
 
 ## Pokémon
 
-> **Suggested, 2026-12-23, for review.** None of these is in the game yet. Technical Element stays Ferroseed, Prosthetic Hand stays Dhelmise, and Polarizing Beatboxer stays Magearna.
+> **Suggested, 2026-12-23, for review.** Decided so far (user, 2026-12-23): the Beldum line and Registeel are in, Melmetal is kept for Badge 7, and Solgaleo is out because it is an evolution. None of these is in the game yet. Technical Element stays Ferroseed, Prosthetic Hand stays Dhelmise, and Polarizing Beatboxer stays Magearna.
 
 | Badge | Battlegrounds card | Stats | Pokémon | Why |
 |---|---|---|---|---|
@@ -46,10 +46,10 @@ S = Sanctify, M = Magnetize, A = Automatons, G = generic. The first letter is wh
 | 2 | Annoy-o-Module | 2/4 | Beldum | Its body is a magnet, and Beldum join together to become the next stage. |
 | 2 | Mechagnome Interpreter | 3/1 | Tinkatink | Works on every bit of metal that comes in. |
 | 3 | Auto Assembler | 2/2 | Magneton | Three Magnemite linked together. |
-| 3 | Accord-o-Tron | 3/3 | Gholdengo | A body of coins, for the card that gives money. Gimmighoul stays out. |
+| 3 | Accord-o-Tron | 3/3 | Klefki | Holds on to metal, and keeps the keys to the vault. |
 | 4 | Divine Sparkbot | 4/1 | Varoom | An engine that goes off when it breaks. |
 | 4 | Hammer Hero | 4/4 | Tinkatuff | Carries a hammer. |
-| 4 | Clunker Junker | 3/4 | Klefki | Collects metal and holds on to it. |
+| 4 | Clunker Junker | 3/4 | Orthworm | Eats its way through the ground and brings up iron. |
 | 4 | Prototype Builder | 2/6 | Klinklang | A full set of gears that turns out Durant. |
 | 4 | Enchanted Sentinel | 3/5 | Magnezone | Ends the Magnemite line, still Magnetic. |
 | 5 | Junk Jouster | 5/5 | Tinkaton | The big hammer: every merge hits the whole field. |
@@ -57,8 +57,8 @@ S = Sanctify, M = Magnetize, A = Automatons, G = generic. The first letter is wh
 | 5 | Holo Rover | 4/6 | Metang | Pulls metal in with magnetism as it attacks. |
 | 5 | Defense Mechanism | 3/10 | Zamazenta | The shield Legendary, giving shields to the others. |
 | 6 | Surging Sanctifier | 4/8 | Metagross | The computer that turns each item into a Sanctify. |
-| 6 | Light Generator | 6/6 | Solgaleo | The Legendary that gives off light like the sun. |
-| 6 | Utility Drone | 4/5 | Melmetal | Grows from many pieces of metal joined together. Meltan stays out. |
+| 6 | Light Generator | 6/6 | Zacian | The sword Legendary, beside Zamazenta: lost shields become Attack. |
+| 6 | Utility Drone | 4/5 | Registeel | A Legendary body of solid metal that gets harder with every piece added (user, 2026-12-23). |
 | Token | Microbot | 1/1 | Klink | One gear. 3 Klink evolve into a Klang, as 3 Kricketot do into a Kricketune. |
 | 4 (Normal) | Kangor's Apprentice | 3/6 | Porygon | Made of data, so it can restore plain copies. Porygon2 and Porygon-Z stay out. |
 
@@ -66,15 +66,15 @@ S = Sanctify, M = Magnetize, A = Automatons, G = generic. The first letter is wh
 
 **Checked against the rules:**
 - No stage has less Atk or HP than the one before.
-- No Pokémon that stays on the field evolves into a cycle card. Klefki is the only new one played for its Debut, and it has no line.
-- No Legendary or Mythical is below Badge 5: Zamazenta is Badge 5, Solgaleo and Melmetal are Badge 6.
+- No Pokémon that stays on the field evolves into a cycle card. Orthworm is the only new one played for its Debut, and it has no line.
+- No Legendary or Mythical is below Badge 5: Zamazenta is Badge 5, Registeel and Zacian are Badge 6.
+- No Pokémon is an evolution whose earlier stage is missing, as in the rest of the game. That also rules out Gholdengo (from Gimmighoul).
 - Every new card is Steel only (types-bg.md, rule 10), whatever the Pokémon's real types are.
 
 **Kept free for later types:** the Steel Pokémon that are also Ground or Rock (Steelix, Excadrill, Aggron, Bastiodon, Probopass, Stakataka, Iron Treads) are left for Ground.
 
-**Picks to look at:**
-- **Solgaleo and the Beldum line** are part Psychic, so Psychic (0.10) can't have them. Archaludon could be Light Generator instead of Solgaleo, but Duraludon would then have to stay out.
-- **Melmetal** is one of the spare Mythicals in the Badge 7 plan. Registeel could take its place.
+**Good to know:**
+- **Zacian and Zamazenta** are Steel only in their Crowned forms, so the art should use those.
 - **Magneton** is a core card for Automatons, and 3 of them can become a Magnezone, which summons no Durant. The player can choose the Shiny Magneton instead.
 
 ## Builds
