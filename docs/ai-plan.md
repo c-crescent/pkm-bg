@@ -325,9 +325,9 @@ With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `me
 
 **Measured** (`npm run ai-duel`, 40 seeds, 80 games, 2026-12-23, any lobby): the new AI places 3.13 to 3.45 in the four runs of 10 seeds, against the baseline's 5.55 to 5.88, and reaches all three Steel builds. Too few games to compare the builds.
 
-### Psychic (2026-12-23, first drafts)
+### Psychic (2026-12-23)
 
-Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). `solosis` and `emissary` are tuned (see their build reviews). **`unown` is not:** checked only for playing on without a fault.
+Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10), each tuned with games (see their build reviews).
 
 **Solosis** (`solosis`)
 - **Core:** Beheeyem or Duosion to get Solosis, and Gothita or Alakazam to discard them. It is up and running with one of each, so it can start at Badge 4. Then Alakazam (three discards at once, paid back in ₽), Duosion and Gardevoir, which it rerolls for until it has them all.
@@ -340,7 +340,10 @@ Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.
 - It plays the same with each Emissary.
 
 **Unown** (`unown`)
-- **Core:** Malamar, Reuniclus, then Alakazam or Gardevoir. **Cycles** Farigiraf, Abra, Duosion.
+- **Core:** Malamar, then a second Malamar or Reuniclus, then Reuniclus, Alakazam or Gardevoir. It is up and running with the first two, and a Shiny Malamar counts as both. Inkay is collected for it.
+- **Cycles** Farigiraf, Abra, Duosion.
+- **What Malamar is worth** (`psychicValue`), in every build: each Unown counts for 0.6 of an average Pokémon on the other fields, and 0.7 for each Atk it has, up to about what knocks such a Pokémon out. So items that go to the best Pokémon mostly go to Malamar.
+- **What Reuniclus is worth:** the Atk it adds to those Unown. While it is out, a Psychic Pokémon still to be played counts half the Atk it will get, and a fresh Malamar can replace one played before it.
 
 **Discards** (every build)
 - **Worth** (`discardWorth`): what one discard gives through Kadabra, Gardevoir and Reuniclus, in half Atk and HP. What Kadabra and Cosmog give the Emissary counts as much as the same on the field, less with fewer than 4 Psychic Pokémon there to awaken it.
@@ -348,13 +351,11 @@ Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.
 - **Order:** Pokémon that discard one card go first. Alakazam goes last, on the best three cards beside each other. They wait until the hand has all the cards they can take, or ₽1 or less is left.
 - **Cards bought to discard:** while there is room for more, the cheapest card in the Mart, if a discard is worth its price. Alakazam gives ₽1 of it back.
 - **Kept in the hand:** cards worth more discarded than used, for this turn's discards. A Solosis also waits for next turn's, with up to 7 cards in the hand.
-- **Gothita's** Sturdy goes to the left-most Psychic Pokémon, so a Duosion is moved there first: its Aftermath then comes twice.
+- **Gothita's** Sturdy goes to the left-most Psychic Pokémon, so the one that gains the most is moved there first (`gothitaFirst`): a Malamar or a Duosion, whose Aftermath then comes twice. The Duosion goes first in the Solosis build, the Malamar in any other. Without either, it is the one with the most Atk.
 - Olympia uses her skill every turn she can pay for it.
 
-**To do:** tune `unown` with games.
-
-**The neutral trainers of 0.10** (2026-12-23), first pass, not measured:
-- **Hilda** is passive, and the bots don't place Pokémon for her yet: a strong one on each end would gain the most.
+**The neutral trainers of 0.10** (2026-12-23), first pass. Only Hilda is measured:
+- **Hilda** (`hildaEnds`): at the end of the turn, the bot tries every pair on the ends in trial fights against its next opponent, the others keeping their order: 4 fights each, then 12 more for the best 6. It takes about 0.04 seconds. As with swaps, it reads the opponent's field as it stands at that moment.
 - **Whitney:** the buy that lands her copy counts for 5 more, any other buy toward it for 1.
 - **Acerola** guesses every turn, as it is free. A bot knows the answer only if it fought that opponent last combat. Otherwise it guesses at random: it doesn't look.
 
@@ -1284,7 +1285,54 @@ Over all bots the gain in whole games is small, as about 1 in 14 finishes this b
 
 **Beside `durant`.** A finished Magnetize leads over a finished Durant field, and that is right: bots that stayed on Durant instead placed 1.63 ± 0.16 worse from two Durants, Magneton, Klinklang, Porygon and Tinkaton on turn 8, and 0.63 ± 0.13 worse with Registeel on turn 10 (80 games each). In the 160 games, 38 bots moved from Durant to Magnetize and none went back.
 
-### Build review: `solosis` (2026-12-23)
+### Build review: `unown` (2026-12-23)
+
+**Before:** none of 192 bots in 24 Psychic games got it going. It asked for Reuniclus or Alakazam beside Malamar before it counted as started.
+
+**Trial fights** (500 each, against bot fields of turns 11 and 13, seven Pokémon a side, all three Emissaries). Win share, lowest and highest of the three:
+
+| Field | Turn 11 | Turn 13 |
+|---|---|---|
+| 7 plain Pokémon a little below average | 14% | 13% |
+| 5 of them, 2 Malamar at their printed 6 Atk | 25–39% | 25–30% |
+| 5 of them, 2 Malamar at 40 Atk | 61–86% | 46–69% |
+| 4 of them, 2 Malamar at 6 Atk, Reuniclus | 48–70% | 38–52% |
+| 3 Psychic Pokémon, 4 Malamar at 40 Atk | 89–96% | 74–84% |
+
+- So a second Malamar, and Atk on Malamar, are worth more than anything else, and Reuniclus is worth the Atk it adds.
+- **Sturdy** gains the most on Malamar: 12 points of win share less loss share on average, against 5 to 11 on the others (1,500 fights each).
+- **Order:** where Malamar stands hardly matters. Reuniclus in front is clearly worse (-10). The usual order stays.
+
+**Measured in games.** "Given" bots get the cards on turn 9, the others play as in 0.10, and each version plays the same games. Less is better.
+
+| Given | Bots each | 0.10 bots | Tuned | Difference |
+|---|---|---|---|---|
+| Malamar and Reuniclus | 96 | 2.80 | 2.39 | -0.42 ± 0.14 |
+| The same, with the tuned `solosis` in too | 96 | 2.80 | 2.52 | -0.28 ± 0.14 |
+| Two Malamar | 96 | 3.38 | 3.14 | -0.24 ± 0.17 |
+| Nothing: 4 bots a game, from turn 2 | 192 | 4.53 | 4.60 | +0.07 ± 0.11 |
+| Nothing: 4 bots a game, from turn 3 | 240 | 4.34 | 4.34 | 0.00 ± 0.13 |
+
+- **How often:** in the last two rows, 49 of 432 bots finished it (11%), placing 2.65 and 2.85. That doesn't lift the average of all bots: those that lean toward it and never finish do a little worse.
+- **With `solosis` in:** about a quarter of the given bots move on to it, and place 1.7.
+
+**Tried, and left out:**
+- Letting any other build lead until this one has started: 0.17 ± 0.11 worse than the 0.10 bots over 240 bots, where the version without it was even.
+- Needing 3 more Psychic Pokémon, rerolling instead of cycling, always fielding Malamar and Gardevoir, a fourth core slot: none better (84 bots each).
+- Valuing the cards that discard, and Kadabra and Gardevoir, by the discards to come; buying a card to discard for what the Activate itself gives; Gems on Malamar: no difference.
+
+**Hilda.** Net win share (wins less losses) in 1,233 fights of bots on her, on the field as it was and with her line-up:
+
+| Turns | Opponent already done | Opponent still to play |
+|---|---|---|
+| 3–6 | 28 → 38 | 13 → 16 |
+| 7–9 | 0 → 13 | -13 → -8 |
+| 10–13 | -11 → 1 | -5 → -1 |
+
+- Nine fixed rules (the most Atk on the ends, the biggest, Charge first and so on) gained at most a third of what trying every pair did.
+- In 60 whole games her average place didn't move (4.05 against 4.04, ± 0.23), which is too few to see a gain of this size.
+
+## Build review: `solosis` (2026-12-23)
 
 Battlegrounds plan name: Growing Oozes (Ominous Ooze, Sickly Ooze, Shambling Shadowfiend, Mindbender Ghur'sha).
 
