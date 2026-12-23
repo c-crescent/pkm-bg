@@ -296,7 +296,7 @@ export const BUILDS: Build[] = [
     core: [['Rabsca'], REPEATERS, ['Sizzlipede']], commit: 2, lead: true, yields: ['aftermath', 'slitherwing'],
     many: ['Rabsca'], best: ['Rabsca', 'Ditto', 'Oranguru'], single: ['Ditto'],
     helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
-  // ── Psychic ── (docs/ai-plan.md, Psychic: `solosis` and `emissary` are first drafts, not tuned with games)
+  // ── Psychic ── (docs/ai-plan.md, Psychic: `emissary` is a first draft, not tuned with games)
   // Every Solosis discarded grows the field and the Emissary, and makes the next one bigger. Alakazam discards three cards at once, and pays for the next Duosion.
   { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam', 'Gothita'], fuel: { cards: ['Duosion'] },
     core: [['Beheeyem', 'Duosion'], ['Gothita', 'Alakazam'], ['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'], digs: true,
