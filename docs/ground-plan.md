@@ -3,15 +3,16 @@
 > **ON HOLD: do not code this before 0.10 (Psychic) is tuned** (user, 2026-12-23). Planning can go on.
 >
 > **Decided (user, 2026-12-23):**
-> - The first mechanic is **Excavate**. It works like Battlegrounds' Lockbox.
-> - The second is **Dig (X)**, the Fossil mechanic. It happens when you buy the card.
+> - **Excavate** works like Battlegrounds' Lockbox and gives a Shiny of any type.
+> - **Revive (X)** (called Dig before) is the Fossil mechanic. It starts by itself whenever you get a fossil, from the Mart or a Discover. More copies of that fossil shorten the time. Fossil Pokémon can't be Discovered.
+> - **Excavate doesn't speed up Revive.** Specific cards will link the two.
 > - **Quake is out.** The user will rethink it.
 >
-> Everything else here is a proposal. The example effects only show the wording; they are not a card list. Names and numbers are placeholders.
+> The exact rules below fill in the rest and are proposals. The example effects only show the wording; they are not a card list. Names and numbers are placeholders.
 
-**In short:** Excavate counts down to a random Shiny. Dig turns a small fossil you buy into a strong Pokémon you can't get any other way, some turns later.
+**In short:** Excavate counts down to a random Shiny. Revive turns a fossil into a strong Pokémon you can't get any other way, some turns later, or at once if you find enough copies.
 
-**Still missing:** both mechanics are about waiting on your turn. Nothing here happens in a fight yet. That was Quake's part.
+**Still missing:** nothing here happens in a fight yet. That was Quake's part.
 
 ## Excavate
 
@@ -28,12 +29,12 @@ A Golden version of these cards makes it open 2 turns sooner. No source I found 
 
 > **Excavate:** get an Excavation Site. If you already have one, it opens 1 turn sooner instead.
 >
-> **Excavation Site:** can't be played. In 5 turns, this opens and you get a random Shiny Ground Pokémon.
+> **Excavation Site:** can't be played. In 5 turns, this opens and you get a random Shiny Pokémon.
 
 **Exact rules:**
 1. **You have one Excavation Site at most.** It takes up a bench slot. With a full bench and no Excavation Site, an Excavate does nothing.
 2. **It counts down at the start of each of your turns.** When it reaches 0 it opens at once, on your turn too, and the Pokémon takes its slot. The next Excavate starts a new one.
-3. **The Pokémon** is a Shiny Ground Pokémon of your badge or lower. It is made fresh: it takes no copies from the pool, selling it returns none, and it gives no Present. Never a Fossil Pokémon from Dig.
+3. **The Pokémon** is a Shiny of any type in the lobby, Normal included, of your badge or lower. It is made fresh: it takes no copies from the pool, selling it returns none, and it gives no Present. Never a fossil or a Fossil Pokémon, and not Minior, which is always Shiny anyway.
 4. **Excavating in a fight** counts. If that brings it to 0, it opens at the start of your next turn.
 5. **A Shiny** makes it open 2 turns sooner, as in Battlegrounds. If you have none, it only gets you an Excavation Site.
 6. **It can't be discarded,** as a Boxed card can't, and Rosa's skill passes over it.
@@ -51,41 +52,47 @@ An Excavate from a Debut costs about ₽2 (buy for ₽3, sell for ₽1), so a Sh
 
 **Wording on cards:** *Debut: Excavate.* · *Aftermath: Excavate.* · *After you spend ₽5, Excavate.*
 
-## Dig
+## Revive
 
-> **Dig (X):** when you buy this, it goes underground. After X turns, it comes to your bench as its Fossil Pokémon.
+> **Revive (X):** when you get this fossil, it starts to revive. After X turns, it comes to your bench as its Fossil Pokémon. If you are already reviving one, a copy makes it 1 turn sooner instead.
 
-**Example:** Kabuto has Dig (2). You buy it on turn 5 and it is gone at once. At the start of turn 7, Kabutops is on your bench.
+**Example** with Revive (2), and Kabutops as the Fossil Pokémon:
+- **One copy:** you buy it on turn 5, and Kabutops is on your bench at the start of turn 7.
+- **Two copies:** you get another on turn 5 or 6, and it comes at the start of turn 6, or at once if turn 6 has already started.
+- **Three copies on turn 5:** Kabutops comes at once.
 
-**What the buy trigger changes:**
-- **A bought fossil never reaches your bench or field.** Its own Atk, HP and text only matter for copies you get without buying.
-- **You no longer miss a fight with it,** and it takes no place while you wait. The price is ₽3 now for a Pokémon later. That makes X, and how strong the Fossil Pokémon is, the only things that balance it.
-- **3 bought copies never meet as Kabuto.** They come back as 3 Kabutops, which make a Shiny Kabutops.
-- **There is no choice left after buying,** so it's simple for players and bots. The decision is whether you can spare ₽3 this turn.
-- **It gets worse late,** when there may not be X turns left.
+So X + 1 copies in one turn give the Fossil Pokémon right away. With X = 2 that is 3 copies for ₽9, the price of any triple. Waiting replaces the copies you don't find.
+
+| X | One copy (₽3) | Two copies (₽6) | Three copies (₽9) | Four copies (₽12) |
+|---|---|---|---|---|
+| 2 | 2 turns | 1 turn | At once | – |
+| 3 | 3 turns | 2 turns | 1 turn | At once |
 
 **Exact rules:**
-1. **Only buying starts it.** Getting the card any other way (a Discover, "get a random Pokémon", Lure Ball, Mela) puts the small fossil on your bench as an ordinary Pokémon. You can play it, and 3 of them still make its Fossil Pokémon or its Shiny, with a Present.
-2. **It is a normal buy** for everything that counts buys or ₽ spent: Munchlax, Tropius, Gardenia, Canari, Whitney, and Gloria's free one. The plain copy Whitney gets isn't bought, so it doesn't Dig.
-3. **You can buy it with a full bench,** since it doesn't need a slot. Other Pokémon can't be bought then.
-4. **Each fossil has its own result,** printed on the card, never a random one.
-5. **It keeps what it had in the Mart:** the stats and keywords it was given there go to the Fossil Pokémon.
-6. **Any number can be underground together.** Nothing can choose them there. They need a place on the screen where you can see each one and its turns left.
-7. **It comes back at the start of your turn,** before anything else. With a full bench it waits until there is room. That is when it counts as a card added to your bench. Playing it triggers its Debut.
-8. **It gives no Present** when it comes back.
-9. **Fossil Pokémon are never in the Mart, the pool or a Discover.** The small fossils are ordinary Mart cards, and one is one copy from the pool. Selling the Fossil Pokémon, or being knocked out of the game, returns that copy.
+1. **Any way of getting a fossil starts it:** buying, a Discover, "get a random Pokémon", Lure Ball, Mela, or the plain copy from Whitney. In a fight too.
+2. **It never reaches your bench or field as a fossil,** so it takes no slot, and you can get one with a full bench. It needs a place on the screen that shows each fossil and its turns left.
+3. **One of each fossil at a time,** but different fossils revive side by side. A copy you get after the Fossil Pokémon has arrived starts a new one.
+4. **It counts down at the start of each of your turns.** At 0 the Fossil Pokémon comes at once. If a copy you got in a fight brings it to 0, it comes at the start of your next turn. With a full bench it waits for room.
+5. **What the copies had is added up:** stats and keywords a fossil was given in the Mart go to the Fossil Pokémon, as in any evolution.
+6. **Buying one is a normal buy** for everything that counts buys or ₽ spent. The Fossil Pokémon counts as a card added to your bench when it arrives, and playing it triggers its Debut.
+7. **It gives no Present** when it arrives.
+8. **Fossil Pokémon come only from Revive:** never from the Mart, the pool, a Discover, "get a random Pokémon" or an Excavation Site.
+9. **The pool:** fossils are in it like any Mart Pokémon. The Fossil Pokémon stands for every copy that went into it, and they go back when you sell it or are knocked out of the game.
 
-**X is 2 or 3** as a first pass. It should be higher the stronger the Fossil Pokémon is.
+**X is 2 or 3** as a first pass, higher for a stronger Fossil Pokémon.
 
 **The pairs, all unused:** Omanyte → Omastar, Kabuto → Kabutops, Lileep → Cradily, Anorith → Armaldo, Cranidos → Rampardos, Shieldon → Bastiodon, Tirtouga → Carracosta, Archen → Archeops, Amaura → Aurorus. Four or five are enough.
 
-## Choices to confirm
+**Cards that link the two** (user, 2026-12-23: on specific cards only), as wording examples: *Debut: Excavate. Your fossils revive 1 turn sooner.* · *After you revive a fossil, Excavate.*
+
+**For the code:** `revive` is already the internal name of Sturdy, so this needs another one.
+
+## Still open
 
 | # | Question | Recommended | The other way |
 |---|---|---|---|
-| 1 | What does an Excavation Site give? | A random Shiny **Ground** Pokémon | A Shiny of any type in the lobby, as Lockbox does |
-| 2 | Does an Excavate also bring your longest-buried fossil up 1 turn sooner? | Yes, so the two mechanics are one plan. X then has to be on the high side | No: simpler, and Dig is easier to balance |
-| 3 | What does a small fossil do if you didn't buy it? | It is an ordinary weak Pokémon (Dig rule 1) | It Digs as well, however you got it |
+| 1 | Can a Fossil Pokémon become Shiny? | Yes, from 3 of the same Fossil Pokémon, with a Present, like any triple. It will be rare, since only one of each revives at a time | No: like Solosis, it can't be tripled |
+| 2 | What is the fossil card? | The fossil itself, such as Dome Fossil, sold in a Pokémon slot for ₽3 with no Atk or HP, since it is never played | The small Pokémon, such as Kabuto, with stats that never matter |
 
 **Not measured yet:** both mechanics change your turns, so testing them needs the real cards and bots.
 
@@ -93,7 +100,7 @@ An Excavate from a Debut costs about ₽2 (buy for ₽3, sell for ₽1), so a Sh
 
 **Quake** (removed by the user, who will rethink it; the versions tried and their test results are in this file's git history).
 
-Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history. Rika's benched skill is still called *Sandstorm*, so it needs a new name or a new idea that fits Excavate or Dig.
+Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history. Rika's benched skill is still called *Sandstorm*, so it needs a new name or a new idea that fits Excavate or Revive.
 
 ## Already fixed for Ground
 
@@ -104,7 +111,7 @@ Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Bo
 
 ## Next steps
 
-1. The user confirms or corrects the rules above, and rethinks Quake.
+1. The user answers what is still open, and rethinks Quake.
 2. Draft the 21 card texts and the Fossil Pokémon.
 3. Items, trainers and bot builds.
 4. Code, once 0.10 is tuned.
