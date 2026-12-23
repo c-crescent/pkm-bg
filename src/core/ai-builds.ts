@@ -298,9 +298,9 @@ export const BUILDS: Build[] = [
     helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
   // ── Psychic ── (docs/ai-plan.md, Psychic: `solosis` and `emissary` are first drafts, not tuned with games)
   // Every Solosis discarded grows the field and the Emissary, and makes the next one bigger. Alakazam discards three cards at once, and pays for the next Duosion.
-  { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam'], fuel: { cards: ['Duosion'] },
-    core: [['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'],
-    start: owned => owned.some(u => u.card === 'Alakazam'),
+  { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam', 'Gothita'], fuel: { cards: ['Duosion'] },
+    core: [['Beheeyem', 'Duosion'], ['Gothita', 'Alakazam'], ['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'], digs: true,
+    start: owned => owned.some(u => ['Alakazam', 'Beheeyem', 'Duosion'].includes(u.card)),
     helpers: ['Beheeyem', 'Gothita', 'Ditto', 'Terapagos', 'Kadabra', 'Kirlia', 'Gothorita', 'Reuniclus', 'Twisted Spoon', 'Odd Keystone', 'Premier Ball'] },
   // Every discard, and every card added to the hand, goes into one Emissary. Best with Solgaleo, which shares its stats with the field.
   { id: 'emissary', type: 'Psychic', style: 'cycle', engine: ['Mewtwo', 'Alakazam'], fuel: { cards: ['Farigiraf', 'Girafarig', 'Abra', 'Duosion'] },
