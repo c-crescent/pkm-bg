@@ -1,6 +1,6 @@
 # Steel plan (0.9)
 
-> **Draft for review, 2026-12-23. Battlegrounds names only; no Pokémon picked yet.** Nothing is built. Card text and stats are from `docs/reference/` (patch 37.2.2, legacy marked).
+> **Draft for review, 2026-12-23. Battlegrounds names only; no Pokémon picked yet.** The 21 cards' open Tier 3 slot (Accord-o-Tron) and the support card (Kangor's Apprentice) are decided (user, 2026-12-23). Nothing is built. Card text and stats are from `docs/reference/` (patch 37.2.2, legacy marked).
 
 **In short:** 21 cards on the 2-3-4-5-4-3 layout, with three builds: **Sanctify** (late game), **Magnetize** (mid to late) and **Automatons** (early to mid). Technical Element and Prosthetic Hand are already in the game and take two of the four Tier 3 slots, so 19 cards are new.
 
@@ -91,13 +91,13 @@ By your bar for a new build: Sanctify passes on ceiling. Magnetize passes agains
 
 **Filled in the list above**
 
-- **Economy:** no build card gives Gold, so Accord-o-Tron takes the last open Tier 3 slot. It is also a merge for Magnetize.
+- **Economy:** no build card gives Gold, so Accord-o-Tron takes the last open Tier 3 slot (user, 2026-12-23). It is also a merge for Magnetize.
 - **Mid-game glue:** Hammer Hero suits both Sanctify and Magnetize before Tier 5. Swapping it out took their shared Tier 4 field from 39 to 26.
 - **Spell stats for other types:** Enchanted Sentinel. Sanctify itself doesn't need it.
 
-**Needs a card outside the 21**
+**Filled outside the 21**
 
-- **Normal's support card:** Kangor's Apprentice (Tier 5, 3/6): "Deathrattle: Summon plain copies of your first 2 Mechs that died this combat." Use it at Tier 4, only when Steel is in the lobby, like the other support cards. Automatons drops from 45 to 26 in the mid test without it.
+- **Normal's support card:** Kangor's Apprentice (Tier 5, 3/6): "Deathrattle: Summon plain copies of your first 2 Mechs that died this combat." It moves to Tier 4 (user, 2026-12-23), only when Steel is in the lobby, like the other support cards. Automatons drops from 45 to 26 in the mid test without it.
 
 **Still open**
 
@@ -109,7 +109,7 @@ By your bar for a new build: Sanctify passes on ceiling. Magnetize passes agains
 
 | Card | Why |
 |---|---|
-| Deflect-o-Bot, Bot Launcher (Tier 3) | Only one slot was open. Deflect-o-Bot is the first alternative to Accord-o-Tron. |
+| Deflect-o-Bot, Bot Launcher (Tier 3) | Only one slot was open. Accord-o-Tron took it. |
 | Rescue Bot (Tier 4) | No build needs it. |
 | Annoy-o-Troupe (legacy, Tier 5) | Holo Rover serves two builds and needs no extra token. |
 | Moonsteel Juggernaut (legacy, Tier 6) | Close to Utility Drone in strength, but needs a token, and the data doesn't say how much it improves. |
@@ -121,8 +121,7 @@ By your bar for a new build: Sanctify passes on ceiling. Magnetize passes agains
 2. Two new combat triggers: a friendly minion **loses Divine Shield**, and this minion **is attacked**.
 3. A game-long count of Ancestral Automatons summoned.
 
-## To decide
+## Still to settle
 
-1. **The open Tier 3 slot:** Accord-o-Tron (suggested), Deflect-o-Bot or Bot Launcher.
-2. **Kangor's Apprentice** as the support card at Tier 4.
-3. **Sanctify's strength:** it tops every current build on paper. Suggested: keep the printed numbers and check with real games once the bots can play it.
+- **Sanctify's strength:** it tops every current build on paper. Suggested: keep the printed numbers and check with real games once the bots can play it.
+- The gaps under "Still open" above.
