@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0 (2026-12-23)
 
 ### Added
 - Hard mode, a switch on the title screen, off by default. From turn 5, the other trainers' money grows by ₽2 a turn instead of ₽1, up to ₽24 instead of ₽12. Yours stays the same. A saved game keeps the mode it was started in.

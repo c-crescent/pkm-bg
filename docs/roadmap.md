@@ -23,12 +23,12 @@
 - [ ] Plan: the type is drafted in `docs/<type>-plan.md` (cards with their Battlegrounds originals, items, trainers, builds, rules). Once everything in it is in its home (types-bg.md, items.md, GDD §4.1, ai-plan.md), and the type is released, **delete the plan** and point its links at those homes (user, 2026-12-21). It stays in git history.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.12 run can use it. No balance report until 0.12 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.8.0 released)
+## Where we are (0.9.0 released)
 
-- Released (0.8.0): Badge 7, Geeta and stronger bots.
-- Before it (0.7.0): Dragon.
-- The bots' 25 builds were reviewed one by one before the next type, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
-- In progress: Steel (0.9). Its cards, trainers, lobby type and hard mode are on `main`. Left: the release. The lobby types are now Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel, plus Normal. Counts are in the README.
+- Released (0.9.0): Steel, its five trainers and an optional hard mode. The lobby types are now Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel, plus Normal. Counts are in the README.
+- Before it (0.8.0): Badge 7, Geeta and stronger bots.
+- The bots' 25 builds from before Steel were reviewed one by one, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
+- Next: Psychic (0.10).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -113,7 +113,9 @@ No new type: Steel moved to 0.9 (user, 2026-12-23), and every later version move
 
 ## 0.9: Steel
 
-Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved from 0.8 (user, 2026-12-23).
+Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved from 0.8 (user, 2026-12-23). **Released 2026-12-23.**
+
+The plan (locked 2026-12-23) was deleted on release; it is in git history at 60a61fd.
 
 - [x] Magnet Pull carries text, and the engine has what Steel's Magnetic cards need (types-bg.md, Grass rule 3): a count of merged cards, a Discover that merges, random cards with Magnet Pull, and extra Mart item stats while a card is on the field.
 - [x] **Steel cards** (user, 2026-12-23): 19 new Pokémon, with Ferroseed and Dhelmise as the other two of its 21 ([types-bg.md](types-bg.md), Steel).
@@ -123,10 +125,10 @@ Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved
 - [x] **Bot builds** (first pass, 2026-12-23): `metalcoat`, `magnets` and `durant` ([ai-plan.md](ai-plan.md), Steel), with their `PLANS` in `scripts/balance.ts`.
 - [x] **Trainers** (user, 2026-12-23): Poppy and Jasmine for Steel; Penny, Perrin and Mallow, neutral ([GDD.md](GDD.md) §4.1). The bots play them (first pass, [ai-plan.md](ai-plan.md)).
 - [x] **Hard mode** (2026-12-23): an optional switch on the title screen that gives the bots more money from turn 5 ([GDD.md](GDD.md) §3). The switch that turned the turn timer off is gone.
-- [x] **Open gaps accepted as they are for 0.9** (user, 2026-12-23; [steel-plan.md](steel-plan.md)): no card finds the Steel Pokémon without Magnet Pull, none gives an extra attack or hits neighbors, and Steel has one item.
+- [x] **Open gaps accepted as they are for 0.9** (user, 2026-12-23): no card finds the Steel Pokémon without Magnet Pull, none gives an extra attack or hits neighbors, and Steel has one item. The plan names Battlegrounds cards that could fill the last two (Frantic Alarm-o-Bot, Scavenge for Parts).
 - [x] **Tuned the bot builds** with games (2026-12-23): `durant`, `magnets` and `metalcoat` ([ai-plan.md](ai-plan.md), Steel, and "Build review").
 - [x] **Reviewed the bot builds** (user, 2026-12-23).
-- [ ] **Release 0.9.0**, when the user says so.
+- [x] **Released 0.9.0** (2026-12-23).
 - [ ] **Playtest** by the user, after the release.
 
 ## 0.10: Psychic

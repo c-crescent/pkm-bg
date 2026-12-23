@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.9 in progress.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.9.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 

@@ -2,7 +2,7 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23. 0.9, Steel, is in progress: its cards, trainers and hard mode are in, and its three bot builds are tuned and reviewed (user, 2026-12-23)** ([docs/roadmap.md](docs/roadmap.md)). Playtests come after a release and don't hold one back (user, 2026-12-23); 0.8's is still to do. What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
+> **0.9.0 (Steel and hard mode) is released, 2026-12-23. Next: 0.10, Psychic** ([docs/roadmap.md](docs/roadmap.md)). Playtests come after a release and don't hold one back (user, 2026-12-23); 0.8's and 0.9's are still to do. What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
 
 ## Where we are
 
@@ -116,8 +116,8 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 ## Next work (suggested)
 
 0. Bots finishing builds, if the user wants to go on with it (above).
-1. **0.9: Steel** ([docs/roadmap.md](docs/roadmap.md)). The cards, the trainers and three bot builds are in. The user accepted the open gaps as they are (2026-12-23). The three builds are tuned with games and the user has reviewed them. Left: the release itself, which the user called on 2026-12-23: the version number, the CHANGELOG heading and the status lines in the docs. Delete `docs/steel-plan.md` once Steel is released (roadmap, "What a type release contains").
-2. User playtest of 0.8 and 0.9, after the 0.9 release, then a round of rule and number decisions.
+1. **0.10: Psychic** ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/psychic-plan.md`; delete the plan once Psychic is released (roadmap, "What a type release contains").
+2. User playtest of 0.8 and 0.9, then a round of rule and number decisions.
 3. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
 
 ## How the user works
