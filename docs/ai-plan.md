@@ -202,8 +202,8 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 Three builds written with the cards (0.6). No balance run yet.
 
 **Aftermaths** (`aftermath`)
-- **Core:** Vikavolt (+6/+6 to every Bug for the rest of the game) and something that triggers it again (Ninjask, Accelgor or Ditto). It commits at both.
-- **Helpers:** Beedrill, Kakuna, Vespiquen, Rabsca, Centiskorch, Wimpod, Sizzlipede, Pheromosa, Charjabug.
+- **Core:** Vikavolt (+6/+6 to every Bug for the rest of the game), then two of Ninjask, Accelgor and Ditto, which trigger it again. It runs on Vikavolt with 3 other Bugs (reviewed 2026-12-23, below).
+- **Helpers:** Beedrill, Vespiquen, Centiskorch, Rabsca, Kakuna, Golisopod, Heracross, Slither Wing, Wimpod.
 
 **Items on Slither Wing** (`slitherwing`)
 - **Core:** Slither Wing (each item used on it: +3/+3 to every Bug for the rest of the game) and Rabsca, Shelmet or Dunsparce. It commits at both.
@@ -493,7 +493,8 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | items | `dragonite` | Dragonite | item givers and boosts |
 | items | `slitherwing` | Slither Wing | item givers and boosts |
 | cycle | `tide` | Kyogre, Greninja | Frogadier |
-| reroll | `overflow`, `eternal`, `garchomp`, `aftermath`, `swarm` | – | They grow in combat, not from plays |
+| cycle | `aftermath` | Vikavolt | Shelmet while a Bug worth it lacks Sturdy, Volbeat |
+| reroll | `overflow`, `eternal`, `garchomp`, `swarm` | – | They grow in combat, not from plays |
 
 - **Item givers:** Shellder, Snorlax, Tauros, Yamper, Morpeko, Pikachu, Dracovish, Bombirdier. **Item boosts:** Farfetch'd, Rookidee, Tadbulb. **Gem cards:** Riolu, Timburr, Mankey, Hawlucha, Virizion, Buzzwole.
 - **`cycle`** builds buy fuel before items and small upgrades; **`items`** builds buy Mart items first, then cycle with the ₽ left. A missing core piece or a triple still comes before both.
@@ -848,6 +849,39 @@ Together against `main`: 3.98 to 5.02 and 39 to 21 wins from that field (seeds 2
 **Third pass (2026-12-23).** From a field with a Raichu, 34 of 144 bots found a repeater in time. The rest often saw one and left it: a missing core piece was bought first only when the build had a 25% chance of being finished, even with that piece in the Mart. Now a card that finishes a build is bought whatever the chance was, in every build, while no build runs (`finishes`): 48 of 144 (seeds 25501–25518). Against the second pass, 4.31 to 4.69 and 36 to 24 wins from that field (seeds 25601–25630); no difference in ordinary lobbies, where it seldom comes up (202 to 200 wins, 402 games, seeds 25701–25901). Against the `main` before the three passes: 3.95 to 5.05 and 41 to 19 from that field (seeds 25901–25930), and even with Electric always in (4.49 to 4.51, 49 to 53 wins, 102 games, seeds 26001–26051).
 
 Tried and dropped: rerolling for its Debuts before items (`digs`, 32 to 28), collecting Pikachu for a triple (30 to 30), and a third core slot for a second repeater or Terapagos (32 to 28, then 55 to 65 on new seeds).
+
+### Build review: `aftermath` (2026-12-23)
+
+30 all-new games (seeds 26101–26130, Bug always in): 8 of 240 bots finished it, at place 2.75; 20 ever had a Vikavolt.
+
+Trial fights (300 to 400 each) against plain bodies, by what the lasting buff gains in a fight:
+
+- **Vikavolt has to be knocked out early.** Without a repeater it gains +6 wherever it stands, but at the far left the field won 91% of fights, against 59% on the right, where bots put it. With Accelgor it wins 100% on the left. Behind Ninjask is best (+11); in front of Ninjask it is gone before Ninjask attacks (+6).
+- **Repeaters:** +11 with Ninjask, +12 with Accelgor or Ditto, +14 to +17 with Ninjask and Accelgor, +15 to +20 with Ninjask and Ditto, about +30 with all three.
+- **Sturdy on Vikavolt** (Shelmet): +11 without a repeater, +17 with Ninjask.
+- **Taunt** on Ninjask, or on Vikavolt beside Ninjask, costs the second trigger.
+- **Bugs that summon** gain the most, since every body has the buff: in the last slot of a grown field, Beedrill won 100%, Vespiquen 89%, Rabsca 86%, Centiskorch 73%, against 26% to 30% for Pinsir, Charjabug, Sizzlipede and Pheromosa.
+
+**Built:**
+
+- **Core:** Vikavolt leads and is enough to run, with 3 other Bugs (`needs`). It starts on Vikavolt or 2 Charjabug, and Charjabug is collected for the triple.
+- **Best:** a second Vikavolt, Ninjask or Accelgor goes in whatever its stats. Nincada and Shelmet are judged by their stats (`exact`).
+- **Order:** Ninjask, then Vikavolt, then the rest.
+- **Shelmet** is played for its Sturdy and sold: Vikavolt first, then the Bug that summons the most. Karen's skill and Aqua Ring go the same way.
+- **Grown Bugs stay:** from +12 Atk on, only Bugs are cycled. Bots sold a 200/200 Bug to play a small Pokémon in its slot.
+
+Against the bots of `main` (5dcecb6):
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Same turn-10 field with a Vikavolt (seeds 28001–28032) | 64 | 3.91 / 5.09 | 49 / 15 |
+| Same turn-8 field with 2 Charjabug (seeds 28101–28132) | 64 | 4.35 / 4.65 | 39 / 25 |
+| Whole games, Bug always in (seeds 28201–28280) | 160 | 4.57 / 4.43 | 82 / 78 |
+| Ordinary lobbies (seeds 28401–28500) | 200 | 4.53 / 4.47 | 107 / 93 |
+
+Even in whole games, as the build stays rare: 30 of 640 new bots finished it with Bug always in (place 2.37), 20 of the old ones (2.25). In the 30 review games, 15 of 240 finished it, at place 2.07. (Finished counts don't compare fully: the old core also needed a repeater.)
+
+Tried and dropped (wins of 64 from the same field, against the version without it): rerolling for its Bugs before items (`digs`, 33 and 35), collecting Nincada for Ninjask (32), levelling to Badge 6 for Accelgor (`late`, 29), starting only on Vikavolt (29), no cycling of Shelmet and Volbeat (31), and a higher value for Bugs that summon (34).
 
 ## Open
 
