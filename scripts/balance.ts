@@ -249,7 +249,7 @@ const PLANS: Record<string, Plan> = {
   magnets: { field: ['Registeel', 'Tinkaton', 'Metang', 'Revavroom', 'Tinkatink', 'Orthworm'], cycle: ['Magnemite', 'Beldum'], items: ['Potion'], on: 'Tinkaton' },
   durant: { field: ['Klinklang', 'Magneton', 'Magneton', 'Durant', 'Ditto', 'Porygon'], cycle: ['Durant'], items: ['Potion'], on: 'Durant' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Nincada', 'Grubbin'], items: ['Potion'], on: 'Golisopod' },
-  solosis: { field: ['Alakazam', 'Gardevoir', 'Beheeyem', 'Gothita', 'Kadabra', 'Ditto'], cycle: ['Duosion'], items: ['Twisted Spoon'], on: 'Gardevoir' },
+  solosis: { field: ['Gothita', 'Alakazam', 'Gardevoir', 'Beheeyem', 'Kadabra', 'Ditto'], cycle: ['Duosion'], items: ['Twisted Spoon'], on: 'Gardevoir' },
   emissary: { field: ['Cosmog', 'Alakazam', 'Mewtwo', 'Kadabra', 'Gothita', 'Kirlia'], cycle: ['Farigiraf'], items: ['Sparkling Stone'], on: 'Mewtwo' },
   unown: { field: ['Malamar', 'Reuniclus', 'Alakazam', 'Gardevoir', 'Kadabra', 'Gothita'], cycle: ['Farigiraf'], items: ['Twisted Spoon'], on: 'Malamar' },
 };

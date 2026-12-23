@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel, openSlots } from '../src/core/ai-builds';
 import { aiTurn, cardScore, unitScore, nextFoe, planOf, states } from '../src/core/ai';
 import { ITEMS, RULES, SHOP_CARDS, isCard } from '../src/core/data';
-import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put, setShop } from './helpers';
+import { BUG, DRAGON, ELEC, OLD_FIVE, PSYCHIC, give, newGame, put, setShop } from './helpers';
 import { isType, unitKeywords } from '../src/core/units';
 import type { Game } from '../src/core/game';
 import type { PType, Player, Unit } from '../src/core/types';
@@ -1691,6 +1691,38 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     };
     expect(swarm(8).chance).toBeGreaterThan(0);
     expect(swarm(9).chance).toBe(0);
+  });
+});
+
+describe('AI discards (docs/ai-plan.md, Psychic)', () => {
+  const field = (...names: string[]) => {
+    const { g, p } = newGame(1, 'Gloria', PSYCHIC);
+    g.turn = 10; p.badge = 6; p.gold = 0; p.hand = [];
+    const units = names.map(n => put(g, p, n));
+    return { g, p, units };
+  };
+  it('discards every Solosis it can, one on Gothita and three on Alakazam', () => {
+    const { g, p } = field('Alakazam', 'Gothita', 'Beheeyem', 'Gardevoir', 'Kadabra', 'Duosion');
+    for (let i = 0; i < 4; i++) give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(p.counters.solosis).toBe(4);
+  });
+  it('keeps a Solosis it can no longer discard for next turn', () => {
+    const { g, p, units } = field('Gothita', 'Beheeyem', 'Kadabra', 'Snorlax', 'Tauros');
+    p.turn[`activated${units[0].uid}`] = 1;
+    give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(p.hand.map(h => (h.kind === 'unit' ? h.unit.card : h.kind))).toEqual(['Solosis']);
+  });
+  it("gives Gothita's Sturdy to a Duosion", () => {
+    const { g, p, units } = field('Beheeyem', 'Alakazam', 'Gothita', 'Duosion');
+    give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(unitKeywords(units[3])).toContain('revive');
+  });
+  it('starts the Solosis build on Beheeyem and Gothita', () => {
+    const { g, p } = field('Beheeyem', 'Gothita');
+    expect(planOf(g, p)).toMatchObject({ build: { id: 'solosis' }, done: true });
   });
 });
 

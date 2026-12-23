@@ -1042,7 +1042,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   } else if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
   // Each of these is a card to discard: Duosion's Solosis, Abra's Unown, and the one of a pair that isn't played.
-  if (DISCARDS.includes(name) && (!!CARD_FX[name]?.runaway && name !== 'Abra' || p.board.some(u => CARD_FX[u.card]?.activateDiscard))) v += Math.min(DISCARD_MOST, discardWorth(p) + (name === 'Duosion' ? solosisWorth(p) * (1 + g.extraTimes(p, 'debut')) : 0));
+  if (DISCARDS.includes(name) && (!!CARD_FX[name]?.runaway && name !== 'Abra' || p.board.some(u => CARD_FX[u.card]?.activateDiscard))) v += Math.min(DISCARD_MOST, discardWorth(p)) + (name === 'Duosion' ? solosisWorth(p) * (1 + g.extraTimes(p, 'debut')) : 0);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
   if (name === 'Frogadier') v += p.board.filter(u => u.card === 'Greninja').length * (p.board.some(u => u.card === 'Kyogre') ? 24 : 12);
@@ -1083,7 +1083,7 @@ function cycleValue(g: Game, p: Player, name: string): number {
   return v + (p.skill === 'Lusamine' ? 2 : 1);
 }
 /** Pokémon that bring a card to discard when they are played or sold, and the most that counts for. */
-const DISCARDS = ['Duosion', 'Abra', 'Girafarig', 'Farigiraf'], DISCARD_MOST = 40;
+const DISCARDS = ['Duosion', 'Abra', 'Girafarig', 'Farigiraf'], DISCARD_MOST = 60;
 /** The most cards in the hand while a build's fuel is still held for a triple. */
 const HOLD_COPIES = 4;
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
@@ -1105,8 +1105,8 @@ const SPARE_HAND = 2;
 
 /** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
 function nextCycle(g: Game, p: Player): Unit | undefined {
-  // In Magnetize the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
-  const slot = onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? slot.atk + slot.hp : 0;
+  // In Magnetize and the Solosis build, the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
+  const buds = onBuds(g, p), slot = buds || onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? (slot.atk + slot.hp) * (buds ? STAT_WORTH : 1) : 0;
   const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
   const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
@@ -1551,6 +1551,8 @@ function heldFodder(g: Game, p: Player): HandCard[] {
   return p.hand.map((h, i) => ({ h, v: g.canDiscard(p, i) ? discardGain(g, p, h) : null })).filter((x): x is { h: HandCard; v: number } => x.v !== null && x.v + each > 0)
     .sort((a, b) => b.v - a.v).slice(0, room).map(x => x.h);
 }
+/** Whether the Solosis build leads: every Pokémon on its field has grown. */
+const onBuds = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'solosis' && top.done; };
 /** What discarding the card at `i` gives in all, with its neighbours for `near`. Null when one of them can't be spared. */
 function discardValue(g: Game, p: Player, i: number, near: boolean): number | null {
   const each = discardWorth(p) + (near ? GOLD_WORTH : 0);
@@ -1707,7 +1709,7 @@ function playHand(g: Game, p: Player): boolean {
     const gen = slitherWing(p) ?? metagross(p);
     // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
-    const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
+    const core = h.item === 'Rare Candy' ? new Set(onBuds(g, p) ? p.board.filter(u => buildRank(g, p, u) > 0) : pieces(g, p)) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
     // The type of its target decides what these grow in the Mart.
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
     // Taunt on the summoner beside Ninjask has it knocked out before Ninjask attacks: not before it has Sturdy (user, 2026-12-22). Poké Toy takes a Taunt off again.
@@ -2280,7 +2282,7 @@ export function aiTurn(g: Game, p: Player) {
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
-    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
+    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs && !(onBuds(g, p) && !openSlots(planOf(g, p)!.build, ownedUnits(g, p)).length); // Only for the build that leads. Solosis's, only until it has every piece.
     const lily = p.board.some(u => u.card === 'Lilligant'); // Each item grows the Mart, so items are fuel too.
     const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
@@ -2347,7 +2349,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && onMagnets(g, p)) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && (onMagnets(g, p) || onBuds(g, p))) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
@@ -2434,6 +2436,9 @@ function useOutlet(g: Game, p: Player): boolean {
   const next = outlets(g, p).map(u => ({ u, near: CARD_FX[u.card].activateDiscard === 'near' })).sort((a, b) => Number(a.near) - Number(b.near));
   for (const { u, near } of next) {
     const i = aiDiscard(g, p, near);
+    // Gothita's Sturdy goes to the left-most: a Duosion, whose Aftermath comes twice then. The field is put in order at the end of the turn.
+    const bud = u.card === 'Gothita' && i !== null ? p.board.findIndex(x => x.card === 'Duosion' && !sturdy(x)) : -1;
+    if (bud > 0) g.move(p.id, bud, 0);
     if (i !== null && g.activate(p.id, u.uid, undefined, i).ok) { resolvePending(g, p); return true; }
   }
   return false;
