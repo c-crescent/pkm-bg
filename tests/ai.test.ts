@@ -1724,6 +1724,40 @@ describe('AI discards (docs/ai-plan.md, Psychic)', () => {
     const { g, p } = field('Beheeyem', 'Gothita');
     expect(planOf(g, p)).toMatchObject({ build: { id: 'solosis' }, done: true });
   });
+  it('starts the Emissary build on Kadabra and any Pokémon that discards, not on Kadabra alone', () => {
+    for (const other of ['Kirlia', 'Gothita', 'Elgyem', 'Gothorita', 'Alakazam']) {
+      const { g, p } = field('Kadabra', other);
+      expect(planOf(g, p)).toMatchObject({ build: { id: 'emissary' }, done: true });
+    }
+    const { g, p } = field('Kadabra', 'Snorlax');
+    expect(states(g, p).find(s => s.build.id === 'emissary')!.progress).toBeLessThan(0.5);
+  });
+  it('buys a Pokémon only to discard it once Cosmog has grown enough', () => {
+    const discards = (lvl: number) => {
+      const { g, p, units } = field('Cosmog', 'Elgyem', 'Reuniclus', 'Mewtwo', 'Cosmoem', 'Malamar', 'Sigilyph');
+      for (const u of units) { u.atk = 30; u.hp = 30; }
+      units[0].prog.lvl = lvl;
+      p.gold = 3;
+      setShop(p, 'Totodile');
+      p.itemShop = [];
+      g.reroll = () => ({ ok: false, error: 'No reroll in this test' });
+      aiTurn(g, p);
+      return p.counters.discards ?? 0;
+    };
+    expect(discards(0)).toBe(0);
+    expect(discards(30)).toBe(1);
+  });
+  it('rerolls for Gardevoir before it buys an ordinary Pokémon', () => {
+    const { g, p } = field('Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Veluza', 'Snorlax', 'Tauros');
+    p.gold = 4;
+    setShop(p, 'Conkeldurr');
+    p.itemShop = p.itemShop.map(() => null);
+    const first: string[] = [], { buy, reroll } = g;
+    g.buy = (pid, i) => { first.push(p.shop[i]!.card); return buy.call(g, pid, i); };
+    g.reroll = pid => { first.push('reroll'); return reroll.call(g, pid); };
+    aiTurn(g, p);
+    expect(first[0]).toBe('reroll');
+  });
 });
 
 describe('AI opening', () => {

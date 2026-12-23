@@ -1503,6 +1503,21 @@ const outletReady = (g: Game, p: Player): boolean => p.board.some(u => !!CARD_FX
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
 
+// ───────────── The Emissary (deity.ts; docs/ai-plan.md, Build review: `emissary`) ─────────────
+/** Whether the Emissary's build is being played, with a card that feeds it on the field. */
+const onEmissary = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'emissary' && (top.done || top.progress >= 0.5) && emissaryGift(p) > 0; };
+
+/** What each card discarded gives the Emissary, in Atk and in HP: Cosmog more each time, and Kadabra. */
+const emissaryGift = (p: Player): number => p.board.reduce((n, u) => n + (u.shiny ? 2 : 1) * (u.card === 'Cosmog' ? 1 + (u.prog.lvl ?? 0) : u.card === 'Kadabra' ? 4 : 0), 0);
+/** The Psychic Pokémon it takes for the Emissary to awaken in most fights. */
+const AWAKENS = 4;
+/** What +1/+1 on the Emissary is worth, against 1 for the same on the field: as much, whichever Emissary the lobby has (trial fights in docs/ai-plan.md), and less with too few Psychic Pokémon to awaken it. */
+function emissaryPoint(p: Player): number {
+  if (!p.deity) return 0;
+  const n = p.board.filter(u => isType(u.card, 'Psychic')).length;
+  return Math.min(1, n / AWAKENS);
+}
+
 // ───────────── Discarding (Psychic; docs/ai-plan.md) ─────────────
 
 /** The most cards in the hand while a Solosis is kept for next turn's discards. */
@@ -1516,7 +1531,7 @@ function discardWorth(p: Player): number {
     if (u.card === 'Gardevoir') v += 8 * m * (p.board.length - 1);
     if (u.card === 'Reuniclus') v += 5 * m * REUNICLUS_SUMMONS;
   }
-  return STAT_WORTH * v;
+  return STAT_WORTH * v + emissaryPoint(p) * emissaryGift(p);
 }
 /** The Psychic Pokémon a Reuniclus is expected to see summoned from here on. */
 const REUNICLUS_SUMMONS = 3;
@@ -2300,7 +2315,10 @@ export function aiTurn(g: Game, p: Player) {
     const rolls = onRabsca(g, p) && keepersFull(p);
     // Durant's build looks for its own cards while it can pay for a reroll and a buy: nothing else grows it.
     const ants = onAnts(g, p) && keepersFull(p);
+    // The Emissary's build rerolls for the core cards it lacks from Badge 5 on, where most of them are, past everything but items for ₽1, which it can discard.
+    const seeks = onEmissary(g, p) && keepersFull(p) && p.badge >= card('Gardevoir').badge && openSlots(planOf(g, p)!.build, ownedUnits(g, p)).length > 0;
     const idle = (o: (typeof opts)[number]) => {
+      if (seeks && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && (o.kind === 'item' ? o.cost > 1 : !wants(p.shop[o.i]));
       if (ants) return rerolls < 10 && p.gold > RULES.buyCost && o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (feedsAnts(p.shop[o.i]!.card) || wants(p.shop[o.i])));
       if (rolls && rerolls < 10 && p.gold >= RULES.rerollCost + 1) {
         if (o.kind === 'item') return o.cost > 2 && o.score < KEY_SCORE;

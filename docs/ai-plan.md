@@ -327,21 +327,23 @@ With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `me
 
 ### Psychic (2026-12-23, first drafts)
 
-Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). `solosis` is tuned (see its build review). **`emissary` and `unown` are not:** checked only for playing on without a fault.
+Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). `solosis` and `emissary` are tuned (see their build reviews). **`unown` is not:** checked only for playing on without a fault.
 
 **Solosis** (`solosis`)
 - **Core:** Beheeyem or Duosion to get Solosis, and Gothita or Alakazam to discard them. It is up and running with one of each, so it can start at Badge 4. Then Alakazam (three discards at once, paid back in ₽), Duosion and Gardevoir, which it rerolls for until it has them all.
 - **Cycles** Duosion, for its Solosis.
 
 **Emissary** (`emissary`)
-- **Core:** Cosmog, Alakazam, Mewtwo. **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
-- The bots don't look at which Emissary the lobby has, though the build is only at its best with Solgaleo.
+- **Core:** Kadabra, Cosmog or Mewtwo to grow the Emissary, and any Pokémon that discards (Kirlia, Gothita, Elgyem, Gothorita, Alakazam). It is up and running with one of each, so it can start at Badge 4. Then Gardevoir, Cosmog and Alakazam. Three Kirlia make a Gardevoir, and a second Gardevoir goes in whatever its stats.
+- **Rerolls** for those three from Badge 5 on, past everything but items for ₽1, which it can discard.
+- **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
+- It plays the same with each Emissary.
 
 **Unown** (`unown`)
 - **Core:** Malamar, Reuniclus, then Alakazam or Gardevoir. **Cycles** Farigiraf, Abra, Duosion.
 
 **Discards** (every build)
-- **Worth** (`discardWorth`): what one discard gives through Kadabra, Gardevoir and Reuniclus, in half Atk and HP.
+- **Worth** (`discardWorth`): what one discard gives through Kadabra, Gardevoir and Reuniclus, in half Atk and HP. What Kadabra and Cosmog give the Emissary counts as much as the same on the field, less with fewer than 4 Psychic Pokémon there to awaken it.
 - **What goes:** the cards that gain the most, or lose the least, by being discarded. A Solosis first, then an item that does more when discarded (Twisted Spoon, Sparkling Stone, Odd Keystone). Never one of a pair, nor a core card the field lacks. A Pokémon that would replace a weaker one counts for what it would add on the field.
 - **Order:** Pokémon that discard one card go first. Alakazam goes last, on the best three cards beside each other. They wait until the hand has all the cards they can take, or ₽1 or less is left.
 - **Cards bought to discard:** while there is room for more, the cheapest card in the Mart, if a discard is worth its price. Alakazam gives ₽1 of it back.
@@ -349,7 +351,7 @@ Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.
 - **Gothita's** Sturdy goes to the left-most Psychic Pokémon, so a Duosion is moved there first: its Aftermath then comes twice.
 - Olympia uses her skill every turn she can pay for it.
 
-**To do:** tune `emissary` and `unown` with games, and value the Emissary.
+**To do:** tune `unown` with games.
 
 **The neutral trainers of 0.10** (2026-12-23), first pass, not measured:
 - **Hilda** is passive, and the bots don't place Pokémon for her yet: a strong one on each end would gain the most.
@@ -1320,6 +1322,46 @@ The turn-7 field is Beheeyem, Gothita, Kadabra, Conkeldurr and Tauros at Badge 4
 In the whole games the new bots won 122 of 200. 96 of 800 had the build's first two pieces on the field at some point, and placed 2.80; of the old bots, 23 did. The bots that ended on it (95) placed 2.78, beside 2.14 for `magnets` and `aftermath` (21 each) and 3.03 for `rabsca` (35).
 
 **Not looked at:** which Emissary the lobby has, and how the build does beside tuned `emissary` and `unown` bots.
+
+### Build review: `emissary` (2026-12-23)
+
+Battlegrounds plan name: Big Deity (Harbinger Aph'lass, The Shadow of Doubt, Shambling Shadowfiend).
+
+**What was wrong.** The build waited for Cosmog, at Badge 5, so 8 of 240 bots leaned toward it and 6 finished it. The bots gave the Emissary no worth, and spent what they had left on ordinary cards.
+
+**What an Emissary is worth.** Trial fights (400 a row) against bot fields of that turn, from 24 games: Cosmog, Alakazam, Mewtwo, Kadabra, Gothita, Kirlia and Elgyem, raised to the average field.
+
+| Emissary | Turn 10, Solgaleo / Lunala / Necrozma | Turn 12 |
+|---|---|---|
+| None | 25% | 27% |
+| None, with a field half as big again | 61% | 56% |
+| 50/50 | 66 / 67 / 68% | 50 / 59 / 53% |
+| 100/100 | 85 / 76 / 80% | 66 / 65 / 65% |
+| 200/200 | 96 / 85 / 89% | 83 / 71 / 78% |
+| 400/400 | 100 / 96 / 95% | 94 / 85 / 86% |
+
+- On turn 10 the average field has 255 Atk and HP, so half as much again is 128 more, and a 50/50 Emissary does as well with 100. So **+1/+1 on it counts like +1/+1 on the field, whichever Emissary it is.** The scripted fields in [psychic-plan.md](psychic-plan.md) had this build far ahead with Solgaleo; there the Emissary grew to about 890/890, which few games reach.
+- With three Pokémon of other types in place of Gothita, Kirlia and Elgyem, a 150/150 Necrozma wins 71% on turn 10, against 80% with two.
+
+**What changed,** 4 new and 4 old bots a game, or 2 of each on the same given field, split evenly between the three Emissaries. Each row is against the version before it, except where it says otherwise:
+
+| Change | Field | Games | Places better |
+|---|---|---|---|
+| Starts on Kadabra and any Pokémon that discards | Badge 4, turn 7, a | 36 | 0.82 ± 0.24 |
+| A Pokémon that belongs on the field isn't discarded | Turn 7, b | 48 | 0.47 ± 0.27 |
+| Rerolls for the core cards it lacks (without the row above) | Turn 7, b | 48 | 0.40 ± 0.15 |
+| Three Kirlia for a Gardevoir | Turn 7, b | 48 | 0.15 ± 0.13 |
+
+Field a is Kadabra, Gothita, Kirlia, Elgyem and Inkay; field b has Snorlax in place of Elgyem.
+
+**Gardevoir decides it.** In 60 whole games, the bots that finished the build and had Gardevoir at some point placed 2.09 (33 bots), and the others 4.46. With Alakazam it was 2.06 (32) against 4.42. Part of that is that bots who last longer find more.
+
+**Tried and dropped**
+- **Waiting for Cosmog, with any Pokémon that discards:** 0.18 ± 0.15 worse in whole games than starting on Kadabra. **Three pieces to commit** instead of two: no change (0.02 ± 0.15 worse). **Starting on Kadabra alone:** 0.05 ± 0.07 worse.
+- **Levelling straight to Badge 5 for Gardevoir:** 0.41 ± 0.27 worse. **Never levelling to Badge 6:** 0.11 ± 0.15 worse, then 0.11 ± 0.17 better.
+- **No change:** a worth for each card by the discards and Emissary growth it brings (0.06 ± 0.22 better, and in two earlier tests 0.09 ± 0.12 and 0.08 ± 0.17 worse), a second Cosmog or Alakazam whatever its stats (0.02 and 0.05 ± 0.11 worse), giving way to any other finished build (0.01 ± 0.01), the weakest Pokémon attacking first (0.05 ± 0.13 worse), and holding on to a grown Pokémon in slot 7 as Solosis does (0.04 ± 0.15 better, 0.02 ± 0.09 worse).
+
+@@FINAL@@
 
 ## Open
 

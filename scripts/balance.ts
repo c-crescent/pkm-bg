@@ -250,7 +250,7 @@ const PLANS: Record<string, Plan> = {
   durant: { field: ['Klinklang', 'Magneton', 'Magneton', 'Durant', 'Ditto', 'Porygon'], cycle: ['Durant'], items: ['Potion'], on: 'Durant' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Nincada', 'Grubbin'], items: ['Potion'], on: 'Golisopod' },
   solosis: { field: ['Gothita', 'Alakazam', 'Gardevoir', 'Beheeyem', 'Kadabra', 'Ditto'], cycle: ['Duosion'], items: ['Twisted Spoon'], on: 'Gardevoir' },
-  emissary: { field: ['Cosmog', 'Alakazam', 'Mewtwo', 'Kadabra', 'Gothita', 'Kirlia'], cycle: ['Farigiraf'], items: ['Sparkling Stone'], on: 'Mewtwo' },
+  emissary: { field: ['Kadabra', 'Gothita', 'Gardevoir', 'Cosmog', 'Alakazam', 'Mewtwo'], cycle: ['Farigiraf'], items: ['Sparkling Stone'], on: 'Gardevoir' },
   unown: { field: ['Malamar', 'Reuniclus', 'Alakazam', 'Gardevoir', 'Kadabra', 'Gothita'], cycle: ['Farigiraf'], items: ['Twisted Spoon'], on: 'Malamar' },
 };
 
