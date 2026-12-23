@@ -10,7 +10,7 @@
 - Two Psychic trainers. Sabrina: discard a card for a random Psychic Pokémon. Olympia: get 2 random Pokémon, of which you play one.
 - Three neutral trainers. Hilda: your left-most and right-most Pokémon get +2/+1 and attack as each combat starts. Whitney: once per turn, after you buy 3 Pokémon, get a plain copy of one of them. Acerola: guess which of 2 Pokémon your next opponent had last combat to get a Pearl.
 - Mew, Psychic's Badge 7 Pokémon.
-- The bots play Psychic, with first drafts of three builds.
+- The bots play three Psychic builds, and plan what to discard: Alakazam gets three cards at once, and cheap cards are bought to discard.
 
 ### Changed
 - Golisopod also reacts to the Bugs you play, as its Battlegrounds original does: each gets the Atk for good, and Golisopod improves.
