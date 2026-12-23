@@ -49,6 +49,9 @@ export const DEX: Record<string, number> = {
   Applin: 840, Flapple: 841, Appletun: 842, Dipplin: 1011, Hydrapple: 1019,
   Victini: 494, Manaphy: 490, Shaymin: 492, Keldeo: 647, Pecharunt: 1025, Lugia: 249, Zeraora: 807, Genesect: 649, Rayquaza: 384, Meloetta: 648,
   Magearna: 801, Falinks: 870,
+  Klink: 599, Klang: 600, Klinklang: 601, Magnemite: 81, Magneton: 82, Magnezone: 462, Durant: 632, Beldum: 374, Metang: 375, Metagross: 376,
+  Tinkatink: 957, Tinkatuff: 958, Tinkaton: 959, Klefki: 707, Varoom: 965, Revavroom: 966, Orthworm: 968, Registeel: 379, Porygon: 137,
+  Zacian: 10188, Zamazenta: 10189, // Their Crowned forms.
 };
 
 /** Legendary, mythical and paradox Pokémon. */
@@ -57,6 +60,7 @@ const LEGENDARY = new Set([
   'Tapu Bulu', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Spectrier', 'Yveltal', 'Tornadus',
   'Raikou', 'Tapu Koko', 'Xurkitree', 'Pheromosa', 'Slither Wing', 'Zygarde', 'Terapagos',
   'Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna',
+  'Zamazenta', 'Zacian', 'Registeel',
 ]);
 
 /**
@@ -74,6 +78,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Combee', section: 'Bug', atk: 0, hp: 1, text: 'Taunt.', triple: 'Vespiquen' },
   { name: 'Weedle', section: 'Bug', atk: 2, hp: 2, text: 'Taunt.', triple: 'Kakuna' },
   { name: 'Rellor', section: 'Bug', atk: 2, hp: 2, text: '', triple: 'Rabsca' },
+  { name: 'Klink', section: 'Steel', atk: 1, hp: 1, text: '', triple: 'Klang' },
   { name: 'Hydrapple', section: 'Dragon', atk: 4, hp: 6, text: 'Debut: your Mart items give an extra +1 HP for the rest of the game.', triple: null, badge: 3 },
   { name: 'Dipplin', section: 'Dragon', atk: 4, hp: 4, text: 'Debut: get a random ₽2 Mart item.', triple: null, badge: 3 },
   { name: 'Flapple', section: 'Dragon', atk: 5, hp: 3, text: 'Debut: give your other Dragons +3/+1.', triple: null, badge: 3 },
@@ -82,7 +87,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
 ];
 
 /** `Badge 7` holds one card of each type (docs/badge7-plan.md): each one's section is its type. */
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Badge 7'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Badge 7'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();

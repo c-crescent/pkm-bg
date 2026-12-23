@@ -185,21 +185,21 @@ export class Combat {
     c.maxHp = c.hp;
     this.put(c, this.boards[side].length);
     this.frame({ t: 'summon', uid: c.uid, by: u.uid, hand: true }, `${this.sides[side].name} summons ${this.name(c)} from the hand`);
+    this.summonBuff(c, true);
     this.arrive(c);
     this.emit(side, { type: 'summon', unit: c });
     return c;
   }
 
-  /** Luxio: the first time its side has room, once each combat. Like Dragon Ascent, it is checked at the start and whenever the fainted have gone. */
+  /** Luxio, Klinklang: the first time its side has room, once each combat. Like Dragon Ascent, it is checked at the start and whenever the fainted have gone. */
   private room() {
     for (const s of [0, 1] as const) {
       for (const u of [...this.living(s)]) {
         const f = CARD_FX[u.card]?.room;
         if (!f || u.dead || u.uses.room || this.mute.has(u.uid) || this.boards[s].length >= RULES.boardSize) continue;
-        // With nothing to summon yet it waits: a card may still reach the hand.
-        const had = this.fromHand[s].size;
-        f(this.ctx(u, u.shiny ? 2 : 1));
-        if (this.fromHand[s].size > had) u.uses.room = 1;
+        // With nothing to summon yet it waits: a card may still reach the hand. Marked first: what it summons can set off this check again.
+        u.uses.room = 1;
+        if (!f(this.ctx(u, u.shiny ? 2 : 1))) u.uses.room = 0;
       }
     }
   }
@@ -218,6 +218,7 @@ export class Combat {
       };
       this.put(u, this.spot(top));
       this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
+      this.summonBuff(u, false);
       this.arrive(u);
       this.emit(s, { type: 'summon', unit: u });
     }
@@ -243,6 +244,7 @@ export class Combat {
     };
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
+    this.summonBuff(u, true);
     this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
     return u;
@@ -266,6 +268,7 @@ export class Combat {
     u.maxHp = Math.max(u.maxHp, u.hp);
     this.put(u, this.spot(by));
     this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons a copy of ${of.card}`);
+    this.summonBuff(u, false);
     this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
     return u;
@@ -381,8 +384,8 @@ export class Combat {
       const fx = CARD_FX[u.card];
       type On = ((c: Ctx, e: GameEvent) => void) | undefined;
       for (const t of textsOf(u)) {
-        const h = CARD_FX[t.card]?.on?.[ev.type] as On;
-        if (!h) continue;
+        const f = CARD_FX[t.card], h = f?.on?.[ev.type] as On;
+        if (!h || (f.onSelf && ev.type === 'attacked' && ev.unit !== u)) continue;
         this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
         h(this.ctx(u, t.shiny ? 2 : 1, t), ev);
       }
@@ -426,11 +429,15 @@ export class Combat {
   }
 
   // ───── damage ─────
+  /** The Pokémon that lost Stalwart in the attack whose damage is being dealt: their side reacts when it is all done. */
+  private shieldless?: CUnit[];
   dealDamage(u: CUnit, n: number, src: CUnit | null, effect: boolean): number {
     if (n <= 0 || u.dead || u.hp <= 0) return 0;
     if (u.kw.has('shield')) {
       u.kw.delete('shield');
       this.frame({ t: 'shield', uid: u.uid }, `${this.name(u)}'s Stalwart blocks the damage`);
+      if (this.shieldless) this.shieldless.push(u);
+      else this.emit(u.side, { type: 'shieldLost', unit: u });
       return 0;
     }
     u.hp -= n;
@@ -503,11 +510,23 @@ export class Combat {
   private koBuff(u: CUnit) {
     const b = CARD_FX[u.card]?.koBuff;
     if (!b || this.mute.has(u.uid)) return;
-    const side = this.sides[u.side];
-    side.owner?.cardBuff(u.card, b[0], b[1]);
-    const had = side.cardBuff?.[u.card] ?? [0, 0];
-    side.cardBuff = { ...side.cardBuff, [u.card]: [had[0] + b[0], had[1] + b[1]] };
-    for (const x of this.living(u.side)) if (x.card === u.card) this.buff(x, b[0] * (x.shiny ? 2 : 1), b[1] * (x.shiny ? 2 : 1), !side.owner);
+    this.cardBuff(u.side, u.card, b);
+  }
+  /**
+   * Durant: a new one gives every other one +4/+2 for the rest of the game. `fresh`: it comes with the bonus for all the ones
+   * before it. A copy of one on the field has only that one's, so it gets this too.
+   */
+  private summonBuff(u: CUnit, fresh: boolean) {
+    const b = CARD_FX[u.card]?.summonBuff;
+    if (b) this.cardBuff(u.side, u.card, b, fresh ? u : undefined);
+  }
+  /** Every one of this card the side has, but `not`, and the ones to come, have +X/+Y for the rest of the game. */
+  private cardBuff(s: 0 | 1, name: string, b: [number, number], not?: CUnit) {
+    const side = this.sides[s];
+    side.owner?.cardBuff(name, b[0], b[1]);
+    const had = side.cardBuff?.[name] ?? [0, 0];
+    side.cardBuff = { ...side.cardBuff, [name]: [had[0] + b[0], had[1] + b[1]] };
+    for (const x of this.living(s)) if (x.card === name && x !== not) this.buff(x, b[0] * (x.shiny ? 2 : 1), b[1] * (x.shiny ? 2 : 1), !side.owner);
   }
 
   /** Retaliate (n): every n friendly Pokémon knocked out. */
@@ -539,6 +558,7 @@ export class Combat {
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     this.emit(att.side, { type: 'attack', unit: att });
     this.attacksBy[att.side]++;
+    this.emit(def.side, { type: 'attacked', unit: def });
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     const foeBoard = this.boards[def.side];
     const i = foeBoard.indexOf(def);
@@ -547,12 +567,15 @@ export class Combat {
     this.frame({ t: 'attack', side: att.side, from: att.uid, to: def.uid, spread: adj.map(u => u.uid) }, `${this.name(att)} attacks ${this.name(def)}`);
     // Resilient: a Pokémon that is attacked takes half the damage, rounded up.
     const attacked = (u: CUnit) => (u.kw.has('resilient') ? Math.ceil(att.atk / 2) : att.atk);
+    const lost: CUnit[] = this.shieldless = [];
     this.dealDamage(def, attacked(def), att, false);
     this.dealDamage(att, def.atk, def, false);
     // Spread: neighbours take the same damage as the target, and don't hit back.
     for (const a of adj) this.dealDamage(a, attacked(a), att, false);
+    this.shieldless = undefined;
     att.excess = def.hp < 0 ? { n: -def.hp, near } : { n: 0, near };
     const killed = [def, ...adj].some(u => u.hp <= 0 && !u.dead);
+    for (const u of lost) this.emit(u.side, { type: 'shieldLost', unit: u });
     this.processDeaths();
     if (killed && !att.dead && att.hp > 0) this.runTrigger(att, 'moxie');
     this.processDeaths();
@@ -790,6 +813,7 @@ export class Combat {
       summonFromHand: (u, o) => cb.summonFromHand(side, cb.handUnits(side).find(x => x.uid === u?.uid), o?.once ?? true, o?.times),
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind, (u as CUnit).magnets) || (kind === 'aftermath' && !!(u as CUnit).granted?.length),
       extra: kind => cb.extraTimes(side, kind),
+      fallen: type => cb.fainted[side].filter(n => isType(n, type)),
       progress: (u, key, d) => {
         const cu = u as CUnit, s = cu.src;
         if (s && owner) { s.prog[key] = (s.prog[key] ?? 0) + d; return s.prog[key]; }

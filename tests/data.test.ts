@@ -21,9 +21,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 212 Mart cards, 20/30/39/54/41/28 per badge', () => {
-    expect(roster.length).toBe(212);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([20, 30, 39, 54, 41, 28]);
+  it('has 232 Mart cards, 22/33/41/60/45/31 per badge', () => {
+    expect(roster.length).toBe(232);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([22, 33, 41, 60, 45, 31]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -37,16 +37,16 @@ describe('roster (docs/types-bg.md)', () => {
   it('gives each evolving Pokémon at most one triple branch', () => {
     for (const c of roster) expect(c.evolutions.filter(e => e.method === 'triple').length, c.name).toBeLessThanOrEqual(1);
   });
-  it('has 12 legendaries or mythicals among the 28 Badge 6 cards', () => {
+  it('has 14 legendaries or mythicals among the 31 Badge 6 cards', () => {
     const b6 = roster.filter(c => c.badge === 6);
-    expect(b6.length).toBe(28);
-    expect(b6.filter(c => c.legendary).length).toBe(12);
+    expect(b6.length).toBe(31);
+    expect(b6.filter(c => c.legendary).length).toBe(14);
     // Raikou and Tapu Koko are legendary too, at Badge 4.
     expect(roster.filter(c => c.legendary && c.badge === 4).map(c => c.name).sort()).toContain('Raikou');
   });
   it('gates the Normal type-support cards on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Spinda:Dark', 'Squawkabilly:Flying']);
+    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying']);
   });
   it('has no Psychic cards', () => {
     expect(CARDS.filter(c => c.types.includes('Psychic') && c.types[0] === 'Psychic')).toEqual([]);
@@ -62,9 +62,9 @@ describe('stats', () => {
       expect(c.hp, c.name).toBeGreaterThanOrEqual(prev.hp);
     }
   });
-  it('has 14 tokens, none of them in the Mart', () => {
-    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Appletun', 'Applin', 'Combee', 'Dipplin', 'Falinks', 'Flapple', 'Greavard', 'Hydrapple', 'Kricketot', 'Mienfoo', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(212);
+  it('has 15 tokens, none of them in the Mart', () => {
+    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Appletun', 'Applin', 'Combee', 'Dipplin', 'Falinks', 'Flapple', 'Greavard', 'Hydrapple', 'Klink', 'Kricketot', 'Mienfoo', 'Rellor', 'Sunkern', 'Weedle', 'Zubat']);
+    expect(SHOP_CARDS.length).toBe(232);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
@@ -107,7 +107,7 @@ describe('cards', () => {
     expect(Object.keys(SHINY_TEXT).sort()).toEqual([...withText].sort());
     // Keywords only, TM cards (the TM has its own Shiny text), and effects whose golden card reads the same.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
-    expect(same).toEqual(['Bagon', 'Bouffalant', 'Combee', 'Dratini', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
+    expect(same).toEqual(['Bagon', 'Beldum', 'Bouffalant', 'Combee', 'Dratini', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
       'Frogadier', 'Gastly', 'Greavard', 'Golduck', 'Alomomola', 'Manaphy', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
       'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Volcanion', 'Zangoose'].sort());
   });

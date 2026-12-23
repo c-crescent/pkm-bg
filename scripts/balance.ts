@@ -212,6 +212,7 @@ say();
 /**
  * How a build is played in sections 3 and 4. `field` stays in play. Every turn the player buys and uses `items`, rerolls
  * `rerolls` times, then buys, plays and sells each of `cycle`, all with the turn's own money. Items, TMs and Gems aim at `on`.
+ * A card with Magnet Pull merges onto `on` if it can.
  * A Tyrantrum on the field is Activated last, on a Charge: `on`'s if it has one.
  */
 interface Plan { field: string[]; cycle: string[]; items: string[]; on: string; rerolls?: number }
@@ -244,6 +245,9 @@ const PLANS: Record<string, Plan> = {
   dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Snorlax'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },
   garchomp: { field: ['Garchomp', 'Dragonair', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Drampa'], cycle: ["Farfetch'd"], items: ['Dragon Fang'], on: 'Garchomp' },
   dracozolt: { field: ['Dracozolt', 'Dragonair', 'Tyrunt', 'Hydreigon', 'Reshiram', 'Castform'], cycle: ["Farfetch'd"], items: ['Exp. Share', 'Potion'], on: 'Dracozolt' },
+  metalcoat: { field: ['Metagross', 'Zacian', 'Metang', 'Varoom', 'Zamazenta', 'Tinkatuff'], cycle: ['Snorlax'], items: ['Potion', 'Potion'], on: 'Metagross' },
+  magnets: { field: ['Registeel', 'Tinkaton', 'Metang', 'Revavroom', 'Tinkatink', 'Orthworm'], cycle: ['Magnemite', 'Beldum'], items: ['Potion'], on: 'Tinkaton' },
+  durant: { field: ['Klinklang', 'Magneton', 'Durant', 'Porygon', 'Ditto', 'Klang'], cycle: ['Durant'], items: ['Potion'], on: 'Durant' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Nincada', 'Grubbin'], items: ['Potion'], on: 'Golisopod' },
 };
 
@@ -361,7 +365,7 @@ function grow(b: Build, seed: number, missing?: string): Growth {
       step(`buying ${n}`, g.buy(0, 0));
       const at = p.hand.findIndex(h => h.kind === 'unit' && h.unit.card === n), u = p.hand[at];
       if (u?.kind !== 'unit') throw new Error(`Balance: ${b.id} bought ${n} and it isn't on the bench`);
-      step(`playing ${n}`, g.play(0, at));
+      step(`playing ${n}`, g.play(0, at, g.magnetTargets(p, u.unit).some(x => x.uid === aim().target) ? aim() : {}));
       if (p.board.includes(u.unit)) step(`selling ${n}`, g.sell(0, u.unit.uid));
       useUp();
     }

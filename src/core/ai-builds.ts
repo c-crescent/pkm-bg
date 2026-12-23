@@ -82,6 +82,8 @@ export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', '
 export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mienshao'];
 /** Bugs whose Aftermath summons Bugs, the best first: what Golisopod grows on. */
 export const SWARMERS = ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch'];
+/** The cards with Magnet Pull. */
+export const MAGNETS = ['Magnemite', 'Beldum', 'Magneton', 'Klefki', 'Ferroseed', 'Dhelmise', 'Magnezone'];
 /** They trigger Vikavolt's Aftermath again. */
 const REPEATERS = ['Ninjask', 'Accelgor', 'Ditto'];
 /** Pokémon that hand you Mart items when played or sold. */
@@ -250,6 +252,22 @@ export const BUILDS: Build[] = [
     core: [['Garchomp'], ['Tyrantrum', 'Dragonair']], commit: 1, many: ['Garchomp'], needs: { type: 'Dragon', n: 3 },
     start: owned => owned.some(u => u.card === 'Garchomp') || owned.filter(u => u.card === 'Gabite').length >= 2,
     helpers: ["Farfetch'd", 'Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
+  // ── Steel ── (docs/ai-plan.md, Steel)
+  // Every item used on Metagross is a Metal Coat for the whole field, and each Stalwart lost in a fight makes the later ones bigger with Zacian.
+  { id: 'metalcoat', type: 'Steel', style: 'items', engine: ['Metagross'], fuel: { cards: ITEM_FUEL },
+    core: [['Metagross'], ['Zacian']], commit: 1, many: ['Metagross'], best: ['Metagross', 'Zacian'], triple: ['Metagross'], needs: { type: 'Steel', n: 3 },
+    start: owned => owned.some(u => u.card === 'Metagross') || owned.filter(u => u.card === 'Metang').length >= 2,
+    helpers: ['Oranguru', 'Beldum', 'Varoom', 'Metang', 'Zamazenta', 'Tinkatuff', 'Klang', 'Magnezone', 'Type: Null', 'Metal Coat', 'Dragon Fang', 'Dire Hit', ...CHEAP_ITEMS] },
+  // Every Magnet Pull is +5/+5 for the field with Tinkaton, and pays again each turn with Registeel. Metang and Revavroom bring more of them.
+  { id: 'magnets', type: 'Steel', style: 'cycle', engine: ['Tinkaton', 'Registeel'], fuel: { cards: MAGNETS },
+    core: [['Tinkaton', 'Registeel'], ['Tinkaton', 'Registeel'], ['Metang', 'Revavroom']], distinct: true, commit: 1, best: ['Tinkaton', 'Registeel'], triple: ['Tinkaton'], needs: { type: 'Steel', n: 2 }, digs: true,
+    start: owned => owned.some(u => u.card === 'Tinkaton' || u.card === 'Registeel'),
+    helpers: ['Tinkatink', 'Tinkatuff', 'Orthworm', 'Metang', 'Revavroom', 'Castform', ...MAGNETS], only: { Castform: 'Registeel' } },
+  // Every Durant summoned makes all of them bigger. Strong early; the other two outgrow it.
+  { id: 'durant', type: 'Steel', style: 'reroll',
+    core: [['Durant'], ['Magneton'], ['Klinklang']], commit: 2, tempo: true, yields: ['metalcoat', 'magnets'], many: ['Durant', 'Magneton'],
+    gate: owned => owned.filter(u => u.card === 'Durant').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) + owned.filter(u => u.card === 'Magneton' || u.card === 'Klinklang').length >= 2,
+    helpers: ['Porygon', 'Ditto', 'Ninjask', 'Klang', 'Magnemite'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
   // Aftermaths: Vikavolt's lasting buff, once each fight on its own, again with each of REPEATERS, and again after Sturdy (Shelmet). Every summoned Bug has it too.
   { id: 'aftermath', type: 'Bug', style: 'cycle', engine: ['Vikavolt'], fuel: { cards: ['Shelmet', 'Volbeat'] },
@@ -285,6 +303,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
   Electric: ['Pichu', 'Tadbulb', 'Elekid', 'Mareep'],
   Bug: ['Nincada', 'Grubbin', 'Charjabug', 'Volbeat', 'Pinsir'],
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
+  Steel: ['Klang', 'Magnemite', 'Durant', 'Beldum', 'Tinkatink', 'Klefki'],
   Dragon: ['Bagon', 'Dratini', 'Druddigon', 'Dragon Fang'],
 };
 

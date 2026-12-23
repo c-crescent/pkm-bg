@@ -2,7 +2,7 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23; the user hasn't playtested it yet. Next: 0.9, Steel** (moved from 0.8 by the user, 2026-12-23; [docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
+> **0.8.0 (Badge 7, Geeta and stronger bots) is released, 2026-12-23; the user hasn't playtested it yet. 0.9, Steel, is in progress: its cards are in, its trainers are not** (moved from 0.8 by the user, 2026-12-23; [docs/roadmap.md](docs/roadmap.md)). What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
 
 ## Where we are
 
@@ -89,7 +89,7 @@ npm run dev
 
 ## Locked decisions (unchanged; don't reopen without the user)
 
-Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is 25 at 2-3-4-8-5-3, with a support card for each type; Dragon is no longer a type's boss: only Reshiram and Noibat have it, 2026-12-19); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 2 trainers per type and 3 new neutral ones per release. Full detail is in the GDD.
+Lobby and economy (8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges); ~~9+2 types with ×2 weakness only~~ (reopened by 0.2: no type chart, 11 + Normal); the type identities in `docs/types-bg.md`; final keyword names; evolution rules; 21 cards per type at 2-3-4-5-4-3 (Normal is larger, with a support card for each type; Dragon is no longer a type's boss: only Reshiram and Noibat have it, 2026-12-19); one Eeveelution per type; the 137-card MVP; the full-lines rule; Sturdy and Discard wording; copies 18/15/13/11/9/6; the item layout and which items can appear; Moxie once per attack; Arceus is out (don't mention it); 2 trainers per type and 3 new neutral ones per release. Full detail is in the GDD.
 
 ## Names (user, 2026-12-18)
 
@@ -116,10 +116,9 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 ## Next work (suggested)
 
 0. Bots finishing builds, if the user wants to go on with it (above).
-1. **0.9: Steel** ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/steel-plan.md`; delete the plan once Steel is released (roadmap, "What a type release contains").
-2. Later: Magnet Pull by dragging a card onto a friendly Pokémon (today you play the card, then pick the Pokémon).
-3. User playtest, then a round of rule and number decisions.
-4. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
+1. **0.9: Steel** ([docs/roadmap.md](docs/roadmap.md)). The cards and three bot builds are in. Left: the trainers (the user gives them), the open gaps in `docs/steel-plan.md`, and a review of the bot builds. Delete the plan once Steel is released (roadmap, "What a type release contains").
+2. User playtest, then a round of rule and number decisions.
+3. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
 
 ## How the user works
 

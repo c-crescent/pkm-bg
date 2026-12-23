@@ -2,22 +2,24 @@
 import { describe, expect, it } from 'vitest';
 import { aiTurn, playAiGame } from '../src/core/ai';
 import { Game } from '../src/core/game';
-import { INITIAL, poolTotal } from './helpers';
+import { STEEL, poolTotal } from './helpers';
 
 describe('a whole game', () => {
   it('is played to a winner and on into endless mode, conserving pool copies', () => {
-    const g = playAiGame(new Game({ seed: 3, humans: 0 }));
+    const g = new Game({ seed: 3, humans: 0, rotation: STEEL }); // With Steel: a merged card's copies go to the Pokémon it joins.
+    const initial = poolTotal(g);
+    playAiGame(g);
     expect(g.phase).toBe('over');
     expect(g.players.filter(p => p.placement === 1).length).toBe(1);
-    expect(poolTotal(g)).toBe(INITIAL);
+    expect(poolTotal(g)).toBe(initial);
 
     const champ = g.players.find(p => p.placement === 1)!;
     expect(g.keepGoing(champ.id).ok).toBe(true);
     const held = () => g.players.flatMap(p => [...p.board, ...g.handUnits(p)]).reduce((n, u) => n + Object.values(u.copies).reduce((x, y) => x + y, 0), 0)
       + g.players.flatMap(p => p.shop).filter(Boolean).length + Object.values(g.pool).reduce((x, y) => x + y, 0);
-    expect(held()).toBe(INITIAL);
+    expect(held()).toBe(initial);
     for (let i = 0; i < 5 && g.phase === 'recruit'; i++) g.endTurn(aiTurn);
-    expect(held()).toBe(INITIAL);
+    expect(held()).toBe(initial);
     expect(Math.min(...Object.values(g.pool))).toBeGreaterThanOrEqual(0);
   }, 20_000); // A whole game with every bot's trial turns: about 3 s here, 5 s on GitHub's machine.
 });
@@ -31,11 +33,13 @@ describe.runIf(process.env.AI_GAMES)('full games', () => {
   });
   it('runs 20 AI games to a winner, conserving pool copies', () => {
     for (let s = 1; s <= 20; s++) {
-      const g = playAiGame(new Game({ seed: s, humans: 0 }));
+      const g = new Game({ seed: s, humans: 0 });
+      const initial = poolTotal(g);
+      playAiGame(g);
       expect(g.phase).toBe('over');
       expect(g.players.filter(p => p.placement === 1).length).toBe(1);
       expect(new Set(g.players.map(p => p.placement)).size).toBe(8);
-      expect(poolTotal(g)).toBe(INITIAL);
+      expect(poolTotal(g)).toBe(initial);
       expect(g.turn).toBeGreaterThan(8);
     }
   });
