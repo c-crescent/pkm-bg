@@ -272,7 +272,7 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 
 ### Steel (2026-12-23, first pass)
 
-Three builds written with the cards (0.9), not yet reviewed with the user. No duel numbers per build yet.
+Three builds written with the cards (0.9), not yet reviewed with the user. `durant` has been tuned with games.
 
 **Metal Coat** (`metalcoat`)
 - **Core:** Metagross (every item used on it is a Metal Coat too), then Zacian (each Stalwart lost makes your Mart items bigger). It is up and running with Metagross and 3 other Steel Pokémon, and starts on Metagross or 2 Metang.
@@ -284,12 +284,15 @@ Three builds written with the cards (0.9), not yet reviewed with the user. No du
 - **Cycles** every card with Magnet Pull: merged cards take no slot.
 - **Helpers:** Tinkatink, Tinkatuff, Orthworm, Metang, Revavroom, and Castform only beside Registeel.
 
-**Durant** (`durant`)
-- **Core:** Durant, Magneton and Klinklang: every Durant summoned makes all of them bigger. It rerolls at a low badge, once it has two Durants, or one with Magneton or Klinklang.
-- **Helpers:** Porygon, Ditto, Ninjask, Klang, Magnemite.
-- **Yields** to `metalcoat` and `magnets`, which outgrow it.
+**Durant** (`durant`; reviewed 2026-12-23, "Build review: `durant`" below)
+- **Core:** Durant, then two of Magneton and Klinklang (two of the same count), then Porygon. A Magneton merged onto a Pokémon counts too. It starts on two Durants, or one with Magneton or Klinklang, and runs on Durant with one of the two.
+- **Rerolls** for Durant, Magneton, Klinklang and Porygon before it buys anything ordinary.
+- **Helpers:** Ditto, Dhelmise (its Sturdy goes on the Pokémon with Magneton) and Ninjask.
+- **Moves on:** any other finished build takes over, and while it runs the bot still values the first pieces of other builds. `metalcoat` and `magnets` always lead over it.
 
 **Merge or play:** a card with Magnet Pull is played as its own Pokémon while the field is small. The bot merges from 4 Pokémon on with Tinkaton, Registeel or Magearna, and otherwise from 6. Beldum goes onto a Pokémon without Stalwart.
+
+**What merged text is worth** (2026-12-23): `unitScore` counts the text of the cards merged onto a Pokémon as well as their stats, so one with good text isn't sold or replaced like a plain body. Klefki's ₽1 a turn, Magnemite's HP, Magneton's Durant at its current size, Magnezone by the items used last turn, Stalwart and Sturdy that came from a merge, and Registeel's +4/+5 for each merged card, over up to 3 turns. A merge goes to a Pokémon the build keeps, then to the strongest, and never sells slot 7. Planted at turn 8 on the same Steel field, bots with it beat bots without it: 0.29 ± 0.13 places with Tinkaton, 0.14 ± 0.10 with Registeel (256 bots a side each).
 
 **Measured** (`npm run ai-duel`, 40 seeds, 80 games, 2026-12-23, any lobby): the new AI places 3.13 to 3.45 in the four runs of 10 seeds, against the baseline's 5.55 to 5.88, and reaches all three Steel builds. Too few games to compare the builds.
 
@@ -1109,6 +1112,60 @@ Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraliga
 On new seeds (72001–72012, 24 games each): `handbuff` −1.42, `shopbuff` −0.98, `bucks` −0.83, `wishiwashi` −0.65, `selfburn` −0.35. Not played from turn 11: `attack`, `eternal`, `debuts`, `salamence`, `overflow`, `apm`, `dragonite`, `garchomp`, `aftermath`, `slitherwing`, `gems-annihilape`, `dracozolt`, `rabsca`.
 
 **Whole games,** Water always in, against `main` with `dracozolt` and `rabsca` (seeds 73001–73050, 77001–77050, 77501–77550): place 4.50 each over 300 games. Only 8 of 1200 bots finished it. A version that already leaned to it on one Feraligatr was finished by 14 of 400, and lost places (4.66 to 4.34, 100 games).
+
+### Build review: `durant` (2026-12-23)
+
+Battlegrounds plan name: Automatons (Ancestral Automaton, Auto Assembler, Prototype Builder, Kangor's Apprentice).
+
+**What was wrong.** A Magneton merged onto a Pokémon no longer counted as a core card, so the build hardly ever counted as finished and bots drifted off it. They bought ordinary items and Pokémon where a ₽1 reroll could show another piece, and gave Porygon no special worth.
+
+**Trial fights** (800 a row, against bot fields of that turn; the other places are plain bodies of the foes' average size; 5, 9 and 18 Durants summoned before):
+
+| Field | Turn 8 | Turn 10 | Turn 12 |
+|---|---|---|---|
+| 2 Durant | 42% | 31% | 23% |
+| … with Porygon | 52% | 34% | 27% |
+| … with Magneton and Porygon | 74% | 49% | 39% |
+| … with Magneton, Klinklang and Porygon | 88% | 62% | 47% |
+| … with that Magneton merged onto a Durant | 90% | 66% | 53% |
+| … not merged, with a second Porygon | 96% | 79% | 65% |
+| … not merged, with Sturdy on Porygon | 97% | 85% | 70% |
+| … not merged, with Ditto | 94% | 69% | 53% |
+| … not merged, with Ninjask | 88% | 60% | 42% |
+| … not merged, with Klang | 86% | 55% | 38% |
+| … not merged, Porygon left-most | 72% | 44% | 30% |
+| … not merged, Porygon with Taunt | 70% | 39% | 27% |
+
+- **Porygon** goes in whatever its stats, a second one too, stands behind the Steel Pokémon it brings back, and gets no Taunt while something else can take it. Sturdy goes to it first, then to a Pokémon with Magneton.
+- **Worth** (`antValue`): Magneton, Klinklang and Porygon by the Durants they bring, at the size Durants have now. One more Durant by what it gives the others (`antPlay`).
+- **Three Magneton** become a Shiny Magneton while the build leads: a Magnezone summons no Durant.
+- **Klang and Magnemite are out** as helpers: Porygon would bring back the small bodies. Ninjask adds nothing here, but stays by the user's rule (Pass 5).
+- **Tried and dropped:** up to 20 rerolls a turn instead of 10 (0.15 ± 0.14 places better), valuing the summons higher (0.04 ± 0.13 better), keeping spare Durants past turn 8 (0.06 ± 0.12 worse), rerolling before six Pokémon are out (0.46 ± 0.28 worse).
+- Still valuing other builds' first pieces while it runs changed no places (0.02 ± 0.17), but fewer bots ended on Durant (56 against 76 of 160).
+
+**Against the bots of `main`** (249346f, without the merged-text change, so part of the gain is that), on new seeds:
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Two bots of each kind on the same turn-5 field: 2 Durant, Machoke, Passimian, Tinkatink (seeds 64001–64060) | 120 | 3.00 / 3.89 (0.90 ± 0.17) | 77 / 16 |
+| Whole games, Steel always in (seeds 65001–65099) | 198 | 4.42 / 4.58 (0.16 ± 0.09) | 109 / 89 |
+| Ordinary lobbies (seeds 66001–66099) | 198 | 4.46 / 4.54 (0.09 ± 0.06) | 107 / 91 |
+
+With Steel in, bots that finished it placed 3.03 against 3.56, and 127 of 792 did, against 100. Rerolling for the pieces alone was worth 0.63 ± 0.23 places from the turn-5 field.
+
+**When it is strong.** 75 all-new games, Steel always in (seeds 67001–67075): fights won on the turns each finished build led. Only bots still in the game count, so later columns are harder.
+
+| Build | Bots, first finished | Place | Turns 5–6 | 7–8 | 9–10 | 11–12 | 13 on |
+|---|---|---|---|---|---|---|---|
+| `durant` | 82, turn 8.5 | 2.82 | 76% | 71% | 72% | 67% | 64% |
+| `magnets` | 35, turn 11.7 | 2.83 | – | – | 40% | 55% | 72% |
+| `rabsca` | 37, turn 10.5 | 3.76 | – | 62% | 58% | 48% | 43% |
+| `blast` | 28, turn 9.1 | 3.96 | – | 81% | 60% | 52% | 48% |
+| `garchomp` | 18, turn 9.9 | 1.44 | 100% | 100% | 95% | 92% | 72% |
+| `salamence` | 18, turn 9.9 | 2.94 | – | 83% | 78% | 58% | 52% |
+| `aftermath` | 16, turn 10.2 | 1.75 | – | 83% | 87% | 70% | 67% |
+
+It comes together earlier and more often than the others, wins about 7 fights in 10 until turn 10, and fades slowly from turn 11. `magnets` passes it from turn 13. Moving on is not forced by a turn: a bot leaves when another build is finished. Those that left on turns 9 to 13 placed about as well as those that stayed (1.57 to 2.32 against 1.85 to 2.53).
 
 ## Open
 
