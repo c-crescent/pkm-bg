@@ -53,6 +53,8 @@ export interface Build {
   late?: { card: string; badge: number };
   /** Core cards to get by a triple of the stage before: that stage is collected from its first copy on, instead of levelling for the card. */
   triple?: string[];
+  /** Once it runs, a stage before one of its core cards is no core card: it is judged like any other Pokémon (Nincada, for Ninjask). */
+  exact?: boolean;
   /** Taken only when this holds (Bucks: at least 2 cheap Stalwart Pokémon; `bucksOpen` in ai.ts has the rest). */
   gate?: (owned: Unit[]) => boolean;
   /** Strong early, not late: any other finished build takes over from it. */
@@ -72,6 +74,8 @@ export const SHIELDS = ['Minior', 'Bagon', 'Dratini', 'Type: Null', 'Shelgon', '
 
 /** Pokémon whose Aftermath summons two or more, the best first: what Spectrier overflows with. */
 export const SUMMONERS = ['Houndoom', 'Houndour', 'Beedrill', 'Vespiquen', 'Mienshao'];
+/** They trigger Vikavolt's Aftermath again. */
+const REPEATERS = ['Ninjask', 'Accelgor', 'Ditto'];
 /** Pokémon that hand you Mart items when played or sold. */
 /** They grow the Grass Pokémon in the Mart for the rest of the game: with every Grass Pokémon played, or every item used. */
 export const GROWERS = ['Indeedee', 'Lilligant'];
@@ -86,8 +90,6 @@ const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
 /** Pokémon that give cards to use on Slither Wing when played: Mart items, TMs and Gems all count, and how many each gives. */
 export const WING_CARDS: Record<string, number> = { Mankey: 4, Hawlucha: 3, Snorlax: 2, Riolu: 2, Froakie: 1, Totodile: 1, Quaxly: 1, Frogadier: 1, Croconaw: 1, Alomomola: 1, Morpeko: 1, Pikachu: 1, Tauros: 1, Delibird: 1, Yamper: 0.5 };
 const WING_FUEL = Object.keys(WING_CARDS);
-/** The Bugs each brings to a fight besides itself; every one has the lasting Bug buff. */
-export const BUG_BODIES: Record<string, number> = { Beedrill: 4, Vespiquen: 2, Rabsca: 1.5, Centiskorch: 1.5, Kakuna: 1, Wimpod: 1 };
 /** Pokémon that hand you Gems, or raise what each gives, when played. */
 /** They make Okidogi's Gems count for more: twice the stats, every combat Gem again, or its Aftermath again. */
 const GEM_BOOSTS = ['Toxicroak', 'Kyogre', 'Ditto'];
@@ -226,10 +228,11 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Garchomp') || owned.filter(u => u.card === 'Gabite').length >= 2,
     helpers: ["Farfetch'd", 'Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
   // ── Bug ── (docs/ai-plan.md, Bug)
-  // Aftermaths: Vikavolt's lasting buff, triggered again by Ninjask and Accelgor, three times with Ditto.
-  { id: 'aftermath', type: 'Bug', style: 'reroll',
-    core: [['Vikavolt'], ['Ninjask', 'Accelgor', 'Ditto']], commit: 2,
-    helpers: ['Ninjask', 'Accelgor', 'Ditto', 'Beedrill', 'Kakuna', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Wimpod', 'Sizzlipede', 'Pheromosa', 'Charjabug'] },
+  // Aftermaths: Vikavolt's lasting buff, once each fight on its own, again with each of REPEATERS, and again after Sturdy (Shelmet). Every summoned Bug has it too.
+  { id: 'aftermath', type: 'Bug', style: 'cycle', engine: ['Vikavolt'], fuel: { cards: ['Shelmet', 'Volbeat'] },
+    core: [['Vikavolt'], REPEATERS, REPEATERS], distinct: true, lead: true, commit: 1, exact: true, best: ['Vikavolt', ...REPEATERS], single: ['Ditto'], triple: ['Vikavolt'], needs: { type: 'Bug', n: 3 },
+    start: owned => owned.some(u => u.card === 'Vikavolt') || owned.filter(u => u.card === 'Charjabug').length >= 2,
+    helpers: ['Beedrill', 'Vespiquen', 'Centiskorch', 'Rabsca', 'Kakuna', 'Golisopod', 'Heracross', 'Slither Wing', 'Wimpod'] },
   // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff. The Bugs summoned in combat have it too, so those that bring several bodies gain the most from it.
   { id: 'slitherwing', type: 'Bug', style: 'items', engine: ['Slither Wing'], fuel: { cards: WING_FUEL },
     core: [['Slither Wing'], ['Beedrill', 'Vespiquen', 'Rabsca', 'Centiskorch']], lead: true, commit: 1, needs: { type: 'Bug', n: 3 }, single: ['Slither Wing'], best: ['Oranguru', 'Beedrill'],

@@ -49,7 +49,7 @@
 - [ ] `apm`: rarely finished.
 
 ### Bug
-- [ ] `aftermath`
+- [x] `aftermath` (2026-12-23): Vikavolt with 3 other Bugs, then two of Ninjask, Accelgor and Ditto. Vikavolt attacks first or right behind Ninjask, Shelmet is played for its Sturdy, and grown Bugs aren't sold to cycle (`ai-plan.md`).
 - [ ] `slitherwing`: revised 2026-12-23 (`ai-plan.md`), waiting for the user's review.
 - [ ] `swarm`: Golisopod is Badge 5, which the bots reach only around turn 8.
 
