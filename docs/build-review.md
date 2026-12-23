@@ -50,7 +50,7 @@
 
 ### Bug
 - [x] `aftermath` (2026-12-23): Vikavolt with 3 other Bugs, then two of Ninjask, Accelgor and Ditto. Vikavolt attacks first or right behind Ninjask, Shelmet is played for its Sturdy, and grown Bugs aren't sold to cycle (`ai-plan.md`).
-- [ ] `slitherwing`
+- [x] `slitherwing` (2026-12-23): Slither Wing with 3 other Bugs, then a Bug that summons. Items, TMs and Gems go on it, and it rerolls past what gives none (`ai-plan.md`).
 - [ ] `swarm`: Golisopod is Badge 5, which the bots reach only around turn 8.
 
 ### Dragon

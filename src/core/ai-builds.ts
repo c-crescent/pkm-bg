@@ -87,6 +87,9 @@ const WATER_TMS = ['Froakie', 'Totodile', 'Quaxly', 'Frogadier', 'Croconaw', 'Ps
 /** Pokémon that raise what every Mart item gives, for the rest of the game. */
 const ITEM_BOOSTS = ["Farfetch'd", 'Rookidee', 'Tadbulb'];
 const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
+/** Pokémon that give cards to use on Slither Wing when played: Mart items, TMs and Gems all count, and how many each gives. */
+export const WING_CARDS: Record<string, number> = { Mankey: 4, Hawlucha: 3, Snorlax: 2, Riolu: 2, Froakie: 1, Totodile: 1, Quaxly: 1, Frogadier: 1, Croconaw: 1, Alomomola: 1, Morpeko: 1, Pikachu: 1, Tauros: 1, Delibird: 1, Yamper: 0.5 };
+const WING_FUEL = Object.keys(WING_CARDS);
 /** Pokémon that hand you Gems, or raise what each gives, when played. */
 /** They make Okidogi's Gems count for more: twice the stats, every combat Gem again, or its Aftermath again. */
 const GEM_BOOSTS = ['Toxicroak', 'Kyogre', 'Ditto'];
@@ -230,10 +233,12 @@ export const BUILDS: Build[] = [
     core: [['Vikavolt'], REPEATERS, REPEATERS], distinct: true, lead: true, commit: 1, exact: true, best: ['Vikavolt', ...REPEATERS], single: ['Ditto'], triple: ['Vikavolt'], needs: { type: 'Bug', n: 3 },
     start: owned => owned.some(u => u.card === 'Vikavolt') || owned.filter(u => u.card === 'Charjabug').length >= 2,
     helpers: ['Beedrill', 'Vespiquen', 'Centiskorch', 'Rabsca', 'Kakuna', 'Golisopod', 'Heracross', 'Slither Wing', 'Wimpod'] },
-  // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff, Rabsca's Rellor counts them.
-  { id: 'slitherwing', type: 'Bug', style: 'items', engine: ['Slither Wing'], fuel: { cards: ITEM_FUEL },
-    core: [['Slither Wing'], ['Rabsca', 'Shelmet', 'Dunsparce']], commit: 2,
-    helpers: ['Ninjask', 'Rabsca', 'Shelmet', 'Dunsparce', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', ...CHEAP_ITEMS] },
+  // Items on one Pokémon: Slither Wing turns each into a lasting Bug buff. The Bugs summoned in combat have it too, so those that bring several bodies gain the most from it.
+  { id: 'slitherwing', type: 'Bug', style: 'items', engine: ['Slither Wing'], fuel: { cards: WING_FUEL },
+    core: [['Slither Wing'], ['Beedrill', 'Vespiquen', 'Rabsca', 'Centiskorch']], lead: true, commit: 1, needs: { type: 'Bug', n: 3 }, single: ['Slither Wing'], best: ['Oranguru', 'Beedrill'],
+    // One Slither Wing on another type's field is no reason to play it.
+    gate: owned => owned.some(u => u.card === 'Slither Wing') && owned.filter(u => u.card !== 'Slither Wing' && isType(u.card, 'Bug')).length >= 2,
+    helpers: ['Beedrill', 'Vespiquen', 'Rabsca', 'Centiskorch', 'Kakuna', 'Vikavolt', 'Oranguru', 'Ninjask', 'Wimpod', 'Pheromosa', 'Sizzlipede', 'Volbeat', 'Pinsir', 'Silver Powder', 'Poké Radar', 'Dire Hit', ...CHEAP_ITEMS] },
   // Tokens: Golisopod's gift to every summoned Bug improves for good with each one, so it comes first, and early; then any summoner (user, 2026-12-22).
   { id: 'swarm', type: 'Bug', style: 'reroll',
     core: [['Golisopod'], ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch']], lead: true,

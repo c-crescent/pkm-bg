@@ -206,9 +206,11 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Helpers:** Beedrill, Vespiquen, Centiskorch, Rabsca, Kakuna, Golisopod, Heracross, Slither Wing, Wimpod.
 
 **Items on Slither Wing** (`slitherwing`)
-- **Core:** Slither Wing (each item used on it: +3/+3 to every Bug for the rest of the game) and Rabsca, Shelmet or Dunsparce. It commits at both.
-- **How it plays** (2026-12-20): it uses every item it can on Slither Wing, except Baton Pass and Rare Candy, which sell or evolve their target. An item that can go on Slither Wing is worth up to +15 more: 3 for each Bug on the field (doubled for a Shiny Slither Wing), times the uses it gets.
-- **Helpers:** Pheromosa and Sizzlipede (items), Volbeat, Pinsir, the cheap items.
+- **Core** (2026-12-23): Slither Wing (each item used on it: +3/+3 to every Bug for the rest of the game), then a Bug that brings bodies (Beedrill, Vespiquen, Rabsca or Centiskorch). It starts on Slither Wing with 2 other Bugs, and runs with 3.
+- **How it plays:** every Mart item, TM and Gem that can go on Slither Wing does, except Baton Pass and Rare Candy, which sell or evolve their target. Such an item is worth 3 more for each Bug on the field (doubled for a Shiny Slither Wing and with Oranguru); Dire Hit counts three times. With 6 Pokémon out, it rerolls past other items, and past Pokémon that neither give cards to use nor bring bodies (small Bugs and cycle cards such as Kecleon too).
+- **Bodies:** while it leads, a Bug that summons is worth the lasting buff its bodies have (`BUG_BODIES`, shared with `aftermath`), and two Beedrill go in whatever their stats, as does Oranguru.
+- **Cycles** what gives cards for it (`WING_CARDS`): Mankey, Hawlucha, Snorlax, Riolu, the Water Pokémon with a TM for a Pokémon, Morpeko, Pikachu, Tauros, Delibird, Yamper.
+- **Any build:** Slither Wing itself is worth more with 3 or more other Bugs on the field (`wingValue`).
 
 **Swarm** (`swarm`)
 - **Core:** Golisopod and one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca). **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. A summoner counts for nothing until Golisopod or its Wimpod is there; before, a Badge 1 Vespiquen made the build look half done.
@@ -491,7 +493,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
 | items | `dragonite` | Dragonite | item givers and boosts |
-| items | `slitherwing` | Slither Wing | item givers and boosts |
+| items | `slitherwing` | Slither Wing | what gives items, TMs or Gems to use on it |
 | cycle | `tide` | Kyogre, Greninja | Frogadier |
 | cycle | `aftermath` | Vikavolt | Shelmet while a Bug worth it lacks Sturdy, Volbeat |
 | reroll | `overflow`, `eternal`, `garchomp`, `swarm` | – | They grow in combat, not from plays |
@@ -912,6 +914,37 @@ Tried and dropped:
 - **Ampharos as the lead of the core,** with no way in through Bellibolt: about as good from the same field (3.83 to 5.17), but fewer first places in whole games (233 to 287 over 520 games). Bots stopped picking up Tadbulb and Bellibolt early.
 - **Lure Ball and the like on a full field,** as two plays (16 to 24 wins, 40 games).
 - **No levelling while Ampharos runs,** on top of that (17 to 23, 40 games).
+
+### Build review: `slitherwing` (2026-12-23)
+
+60 all-new games (seeds 31001–31060, Bug always in): 34 of 480 bots fielded Slither Wing, at place 2.12. They used 1.9 cards a turn on it, with 4.1 Bugs out. They bought Jungle Healing, Tea and Exp. Candy XL, which don't count for it, and used Gems and TMs on other Pokémon. The build counted as finished with a Shelmet or Dunsparce and no other Bugs.
+
+**It wants bodies.** 700 trial fights with Slither Wing, Shelmet, Pinsir, Rabsca, Beedrill, Vespiquen and one more, every Bug at +60/+60, against turn-14 fields at 1.4 times their size: a second Beedrill 72% wins, Vespiquen 61%, Rabsca 59%, Centiskorch 58%, Ninjask 57%, Kakuna 55%, Vikavolt 54%, Pinsir 49%, Accelgor 49%, Ditto 47%. So Ditto and Accelgor are no longer helpers. At +30/+30, six Pinsir won 1%, and Beedrill, Vespiquen, Rabsca and Ditto together 41%.
+
+From the same turn-11 field at Badge 6 (Slither Wing, Rabsca, Pinsir, Shelmet, Kakuna, Machamp; 60 games each):
+
+| Change | Against | Place | Wins |
+|---|---|---|---|
+| Core, fuel, items, TMs and Gems on Slither Wing, bodies valued (seeds 32001–32030) | `main` | 4.17 to 4.83 | 43 to 17 |
+| Two Beedrill whatever their stats, no Ditto or Accelgor, rerolls past other Pokémon (33001–33030) | the line above | 4.40 to 4.60 | 34 to 26 |
+| Rerolling past small Bugs too once 6 are out, dropped (36001–36030) | both | 4.54 to 4.46 | 29 to 31 |
+| Both that were kept (38001–38030) | `main` | 3.92 to 5.08 | 54 to 6 |
+
+In whole games it is even, as the build is rare: 79 to 83 wins with Bug always in (162 games, seeds 34001–34081; place 4.51 to 4.49) and 98 to 100 in ordinary lobbies (198 games, seeds 35001–35099; 4.48 to 4.52). In the Bug games fewer bots fielded Slither Wing (34 against 59), at a better place (2.26 against 2.78); in ordinary lobbies as many did (28 against 32). A Rabsca or Shelmet alone no longer leans to it: those bots placed 4.33 when they never found Slither Wing.
+
+Tried and dropped: starting the build on 4 Bugs before Slither Wing is there. 13 of 480 bots finished it against 14 without (the same 60 games).
+
+**Second pass (2026-12-23).** Replays: with its field full, the bot still bought 6 Pokémon a turn, most of them cycle cards and small Bugs that give nothing to use on Slither Wing. Now it rerolls past those too (the small Bugs had been tried alone above, without effect, as the cycle cards took the ₽). From the same turn-11 field, 4.2 cards a turn go on Slither Wing instead of 3.6, and the lasting buff ends at +86 instead of +63.
+
+| From the same turn-11 field | Games | Place | Wins |
+|---|---|---|---|
+| Against the first pass (seeds 46001–46030) | 60 | 4.24 to 4.76 | 40 to 20 |
+| Both passes against 5dcecb6 (47001–47030) | 60 | 3.89 to 5.11 | 59 to 1 |
+| With the new `aftermath`, against `main` with it (1624902, 50001–50024) | 48 | 3.87 to 5.13 | 42 to 6 |
+
+Together with `aftermath`, against 1624902: even in whole games, 81 to 81 wins with Bug always in (162 games, seeds 52001–52081; place 4.55 to 4.45) and 95 to 103 in ordinary lobbies (198 games, seeds 53001–53099; 4.50 each). From a turn-10 field with a Vikavolt, 25 to 23 (48 games, seeds 51001–51024; 4.38 to 4.62).
+
+**Reaching Slither Wing** is still the limit: bots with 4 Bugs get to Badge 6 on turns 11 to 13. Tried and dropped: going straight to Badge 6 with 4 Bugs and no build running. From a turn-9 Bug field without Slither Wing it won 38 to 10, then only 36 to 24 with a worse place on fresh seeds (4.64 to 4.36), and in whole games it lost 79 to 89. Also dropped: passing over Pokémon that give a single card (22 to 26).
 
 ## Open
 
