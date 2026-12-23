@@ -3,8 +3,12 @@
 ## Unreleased
 
 ### Added
+- Hard mode, a switch on the title screen, off by default. From turn 5, the other trainers' money grows by ₽2 a turn instead of ₽1, up to ₽24 instead of ₽12. Yours stays the same. A saved game keeps the mode it was started in.
 - Magnet Pull carries a card's text as well as its stats and keywords, for the Steel cards of 0.9. No card in the game has such a text yet.
 - A Pokémon's popup lists the cards merged onto it, and what their text does.
+
+### Removed
+- The switch that turned the turn timer off. Every game now has the timer.
 
 ### Fixed
 - Stats a TM gave a Ferroseed or Dhelmise in the Mart no longer become permanent when it merges: they end on your next turn, as the TM says.

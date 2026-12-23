@@ -32,7 +32,7 @@
 
 ## 2. Built and tested
 
-- **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, damage cap of 5, then 10 from turn 4 and 15 from turn 8 (none once 4 or fewer players are left), hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s; can be switched off on the title screen).
+- **Core loop (GDD §2–3):** 8 players, 30 HP plus armor, money 3→12, shop slots 3/4/4/5/5/6, item slots 1→2 at Badge 5, buy 3, sell 1, reroll 1, freeze, badge costs 5/7/8/9/10 dropping by 1 a turn, damage cap of 5, then 10 from turn 4 and 15 from turn 8 (none once 4 or fewer players are left), hand of 10, board of 7, recruit timer (45s +5s a turn, max 90s). Hard mode, a switch on the title screen, makes the bots' money grow by 2 a turn from turn 5, up to 24 (`RULES.hardGold`).
 - **Lobby types:** 5 of the built types, drawn from the game's seed, plus Normal.
 - **Shared pool:** copies per card at 15/15/13/11/9/7 by badge, for the cards of the lobby's types. Tests check that no copy is ever created or lost. `npm test` plays one full AI game; `AI_GAMES=1 npm test` plays 22 more.
 - **Combat (§6.1):** more Pokémon attack first, left to right, random targets, simultaneous damage, all keywords and triggers, tokens, ghosts, player damage = badge + surviving badges.

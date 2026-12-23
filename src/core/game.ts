@@ -46,6 +46,8 @@ export interface GameOptions {
   trainers?: (string | undefined)[];
   /** The lobby's types, next to Normal. Without it, 5 are drawn from the pool. */
   rotation?: PType[];
+  /** Hard mode: the bots' money grows faster, to a higher cap (`RULES.hardGold`). */
+  hard?: boolean;
 }
 
 
@@ -311,7 +313,9 @@ export class Game {
   // ───────────────────────── turn flow ─────────────────────────
   /** The money a player starts this turn with, not counting what was banked from last turn (`goldNext`). */
   moneyMax(p: Player): number {
-    return Math.min(RULES.goldCap, RULES.startGold + Math.max(1, this.turn) - 1) + p.maxGoldBonus + this.endlessGold(p);
+    const turn = Math.max(1, this.turn), { from, step, cap } = RULES.hardGold, hard = !!this.opts.hard && !p.human;
+    const faster = hard ? (step - 1) * Math.max(0, turn - from + 1) : 0;
+    return Math.min(hard ? cap : RULES.goldCap, RULES.startGold + turn - 1 + faster) + p.maxGoldBonus + this.endlessGold(p);
   }
 
   startTurn() {
