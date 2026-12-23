@@ -51,19 +51,19 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | Badge | Battlegrounds card | Stats | Pokémon | Why |
 |---|---|---|---|---|
 | 1 | Joyous | 2/3 | Ralts | It picks up the feelings of others, and good moods bring it out. |
-| 1 | Zoatroid | 3/2 | Abra | It teleports away when sold and leaves an Exeggcute behind. |
+| 1 | Zoatroid | 3/2 | Abra | It teleports away when sold and leaves an Unown behind. |
 | 2 | Brain Rotter | 3/4 | Kirlia | Turns what you give up into power for the Deity. |
 | 2 | Underrot Spawn | 2/1 | Inkay | Small and tentacled, like the original. |
 | 2 | Wandering Willbreaker | 1/3 | Gothita | Stares at two things and settles on one. |
 | 3 | Abyssal Envoy | 2/2 | Elgyem | An alien visitor. |
 | 3 | Drifting Sacrifice | 2/1 | Veluza | It sheds its own flesh and keeps going, which fits Sturdy and a gift to the Deity. |
 | 3 | Erupting Eyestalk | 1/6 | Gothorita | Draws others in and controls them; it grows with each one that arrives. |
-| 3 | Faceless Necromancer | 5/1 | Sigilyph | The guardian of an ancient city, still flying the same route. |
+| 3 | Faceless Necromancer | 5/1 | Natu | It stares at past and future alike, so it can call back what is gone. |
 | 4 | Cutthroat K'Thir | 4/4 | Kadabra | Its power rises with every card thrown away. |
 | 4 | Faceless Operative | 4/2 | Girafarig | Two heads, two cards, and only one gets its way. |
 | 4 | Mindbending Recruiter | 6/2 | Malamar | The hypnotist: it bends others to its side. |
 | 4 | Sickly Ooze | 4/6 | Beheeyem | An alien that brings back specimens: a Solosis each time it attacks. |
-| 4 | Underrot Infestor | 6/4 | Exeggutor | Its heads drop off and become Exeggcute. |
+| 4 | Underrot Infestor | 6/4 | Sigilyph | Covered in glyphs like Unown; two of them break loose when it faints. |
 | 5 | Harbinger Aph'lass | 3/6 | Gothitelle | It sees the future, so it is the harbinger. |
 | 5 | Mindbender Ghur'sha | 3/9 | Gardevoir | Protects everyone else. It had this same effect before the rebase. |
 | 5 | Ominous Ooze | 5/3 | Duosion | A cell that divides into Solosis. |
@@ -72,7 +72,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 | 6 | Tainted Tormentor | 6/11 | Reuniclus | Huge psychic arms that lend their strength to every arrival. |
 | 6 | The Shadow of Doubt | 10/10 | Mewtwo | The biggest body in the type goes to its most famous Legendary. |
 | 7 | Sha of Fear | 10/13 | Mew | Already reserved. |
-| Token | Tentacle | 1/1 | Exeggcute | A cluster that comes in numbers. |
+| Token | Tentacle | 1/1 | Unown | **Settled (user).** A swarm of living letters. |
 | Token | Growing Ooze | 2/1 | Solosis | A single cell. |
 | Deity | C'Thun | 1/1 | Azelf | The being of willpower: it gives its strength to the others. |
 | Deity | Y'Shaarj | 1/1 | Uxie | The being of knowledge: it remembers the first to fall, exactly as they were. |
@@ -80,7 +80,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 
 **The Deities** are the lake guardians, a set of three that sleep at the bottom of their lakes until they are needed.
 
-**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita → Gothitelle (2, 3, 5); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4); Exeggcute (token) → Exeggutor (4). Veluza, Sigilyph, Girafarig, Necrozma and Mewtwo don't evolve.
+**Lines:** Ralts → Kirlia → Gardevoir (Badges 1, 2, 5); Abra → Kadabra → Alakazam (1, 4, 5); Gothita → Gothorita → Gothitelle (2, 3, 5); Solosis (token) → Duosion → Reuniclus (5, 6); Inkay → Malamar (2, 4); Elgyem → Beheeyem (3, 4). Unown, Veluza, Natu, Sigilyph, Girafarig, Necrozma and Mewtwo don't evolve here.
 
 **Checked against the rules:**
 - No stage has less Atk or HP than the one before, and no earlier stage is missing.
@@ -94,7 +94,7 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 - **Three Kadabra make an Alakazam,** a second way to the card every build leans on.
 - **Three Gothorita make a Gothitelle,** so pairs of Harbinger Aph'lass get easier too (see "Watch").
 - **Solosis can't be tripled,** as in Battlegrounds, so it never becomes a Duosion.
-- **Exeggcute is a fast route:** under the token rule, three of them make an Exeggutor, a Badge 4 card, and give a Present. Three Abra bought and sold cost ₽6 in all. If that is too fast, three could make a Shiny Exeggcute instead, as Zubat does.
+- **Three Unown make a Shiny Unown,** since Unown doesn't evolve (types-bg.md, rule 13). No cheap route from tokens to a Badge 4 card.
 - **The Deities are Legendaries,** but tokens at 1/1. The Badge 5 rule for Legendaries is about Mart cards, as I read it.
 
 **Swaps that also fit:** Hatenna → Hattrem → Hatterene for the Gothita line (same stats, showier art); Wynaut for Veluza (Taunt suits it); Cresselia for Necrozma.
