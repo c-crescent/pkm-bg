@@ -6,7 +6,7 @@
 import { card, isCard } from './data';
 import { CARD_FX } from './effects';
 import type { PType, Unit } from './types';
-import { hasTrigger, isType } from './units';
+import { cardKeywords, hasTrigger, isType } from './units';
 
 /**
  * How a build spends its turns once it runs (docs/ai-plan.md, "Cycling"; user, 2026-12-22). Cycling through slot 7 is the default:
@@ -40,7 +40,7 @@ export interface Build {
   /** Leaned toward only once this holds, however far along the slots are (hand buffing: one summoner alone starts nothing). */
   start?: (owned: Unit[]) => boolean;
   /** Pokémon of a type its core pays off on: it is finished only with this many of them besides the first core card. */
-  needs?: { type?: PType; /** Or Pokémon with Charge, of any type (Annihilape). */ charge?: boolean; n: number };
+  needs?: { type?: PType; /** Or Pokémon with Charge, of any type (Annihilape). */ charge?: boolean; /** Those with Stalwart count as well as the type, their own or merged (Metagross). */ shield?: boolean; n: number };
   /** Core cards that can fill two slots of a `distinct` build: a second copy counts as another card (Annihilape). */
   copies?: string[];
   /** A Shiny one of its `copies` fills two slots: it does what two do (Feraligatr). */
@@ -255,11 +255,12 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Garchomp') || owned.filter(u => u.card === 'Gabite').length >= 2,
     helpers: ["Farfetch'd", 'Gabite', 'Gible', 'Zweilous', 'Tyrunt', 'Tyrantrum', 'Dragonair', 'Druddigon', 'Bagon', 'Dragon Fang', 'Drampa'] },
   // ── Steel ── (docs/ai-plan.md, Steel)
-  // Every item used on Metagross is a Metal Coat for the whole field, and each Stalwart lost in a fight makes the later ones bigger with Zacian.
-  { id: 'metalcoat', type: 'Steel', style: 'items', engine: ['Metagross'], fuel: { cards: ITEM_FUEL },
-    core: [['Metagross'], ['Zacian']], commit: 1, many: ['Metagross'], best: ['Metagross', 'Zacian'], triple: ['Metagross'], needs: { type: 'Steel', n: 3 },
+  // Every item used on Metagross is a Metal Coat for each Pokémon with Stalwart, of any type, and each Stalwart lost in a fight makes the later ones bigger with Zacian.
+  // Steel Pokémon count too: Beldum gives them Stalwart. An earlier start, and a rush to Badge 6 for Zacian, measured no better (docs/ai-plan.md).
+  { id: 'metalcoat', type: 'Steel', style: 'items', engine: ['Metagross'], fuel: { cards: [...WING_FUEL, ...ITEM_BOOSTS, 'Magnezone'] },
+    core: [['Metagross'], ['Zacian']], commit: 1, many: ['Zacian'], best: ['Oranguru', 'Zacian'], single: ['Metagross'], triple: ['Metagross'], needs: { type: 'Steel', shield: true, n: 2 },
     start: owned => owned.some(u => u.card === 'Metagross') || owned.filter(u => u.card === 'Metang').length >= 2,
-    helpers: ['Oranguru', 'Beldum', 'Varoom', 'Metang', 'Zamazenta', 'Tinkatuff', 'Klang', 'Magnezone', 'Type: Null', 'Metal Coat', 'Dragon Fang', 'Dire Hit', ...CHEAP_ITEMS] },
+    helpers: ['Oranguru', 'Beldum', 'Varoom', 'Metang', 'Zamazenta', 'Klang', 'Magnezone', 'Type: Null', 'Shelgon', 'Metal Coat', 'Dragon Fang', 'Dire Hit', ...CHEAP_ITEMS] },
   // Every Magnet Pull is +5/+5 for the field with Tinkaton, and pays again each turn with Registeel. Metang and Revavroom bring more of them.
   // Two Tinkatuff, or one with two cards to merge, are on the way to a Tinkaton.
   { id: 'magnets', type: 'Steel', style: 'cycle', engine: ['Tinkaton', 'Registeel'], fuel: { cards: [...MAGNETS, 'Orthworm'] },
@@ -407,10 +408,12 @@ export const tripling = (b: Build, slot: string[], owned: Unit[]): string[] =>
 /** The most progress a build has with too few Pokémon for its core to pay off on: half with none of them, up to this with nearly enough. */
 const ALMOST = 0.9;
 /** The Pokémon a build's core pays off on (`needs`), its first core card left out. */
-export const followers = (b: Build, units: Unit[]): Unit[] => units.filter(u => follows(b, u.card, u.taught) && !b.core[0].includes(u.card));
-/** Whether a card is one the build `needs`: of its type, or with Charge. */
-export const follows = (b: Build, name: string, taught: Unit['taught'] = []): boolean =>
-  !!b.needs && (b.needs.charge ? hasTrigger(name, taught ?? [], 'strike') : isType(name, b.needs.type!));
+export const followers = (b: Build, units: Unit[]): Unit[] => units.filter(u => follows(b, u.card, u.taught, stalwart(u)) && !b.core[0].includes(u.card));
+/** Whether a Pokémon has Stalwart for good. (Some are looked at by name alone.) */
+export const stalwart = (u: Unit): boolean => !u.lost?.includes('shield') && (cardKeywords(u.card).includes('shield') || !!u.kw?.includes('shield'));
+/** Whether a card is one the build `needs`: of its type, with Charge, or with Stalwart. */
+export const follows = (b: Build, name: string, taught: Unit['taught'] = [], shield = cardKeywords(name).includes('shield')): boolean =>
+  !!b.needs && (b.needs.charge ? hasTrigger(name, taught ?? [], 'strike') : isType(name, b.needs.type!) || (!!b.needs.shield && shield));
 
 /** One build's progress with these Pokémon. Without `odds`, its progress stands in for its chance. */
 export function buildState(build: Build, owned: Unit[], odds?: Odds): BuildState {
