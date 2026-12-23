@@ -216,6 +216,13 @@ Three builds written with the cards (0.6). No balance run yet.
 - **Core:** Golisopod and two more: one Bug that summons Bugs in combat (Beedrill, Vespiquen, Kakuna or Centiskorch; not Wimpod or Rabsca), then a second one, Ditto or Ninjask. **Golisopod comes first, and early** (user, 2026-12-22): its gift improves for good with every summon. It starts on Golisopod or 2 Wimpod; a summoner counts for nothing before.
 - **Helpers:** the summoners, Ninjask, Ditto.
 
+**Mart items** (`rabsca`, 2026-12-23; numbers under "New build: `rabsca`")
+- **Core:** Rabsca (U'cha the Mighty; its Rellor has +2/+2 for each Mart item used this game), then Ditto (Titus Rivendare), Ninjask (Monstrous Macaw) or Accelgor for more Rellor, then Sizzlipede, whose Potions are items for next turn. It runs with the first two.
+- **Helpers:** a second Rabsca and Oranguru (each aimed item counts twice) go in whatever their stats; then Heracross, Golisopod, the Bugs that summon, Pheromosa and Pinsir.
+- **How it plays:** cheap items first, rerolling past dear ones and past Pokémon that give no item. It cycles Snorlax, Shellder, Tauros and the like.
+- **Order:** Rabsca behind the other Aftermaths and before Ditto and Heracross, Ninjask third, so its Rellor find room.
+- It yields to a finished `aftermath` or `slitherwing`.
+
 **Every Bug board** values Nincada, Grubbin, Charjabug, Volbeat and Pinsir.
 
 **Trainers**
@@ -497,6 +504,8 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `dracozolt` | Dracozolt | Pokémon that raise what every Mart item gives |
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `martbuff` | Oricorio | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
+| items | `rabsca` | Rabsca | item givers |
+| items | `cardplay` | Feraligatr | what gives items, TMs or Gems to use on a Pokémon, Farfetch'd |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey, Water Pokémon with a TM |
 | cycle | `feathers` | Tornadus, Pelipper, Braviary, Drifblim | anything (they pay for ₽ spent and gained) |
 | items | `blast` | Blacephalon | Numel (Litleo's gain is sold with it) |
@@ -1005,6 +1014,68 @@ Before `aftermath` was merged, the same changes were stronger from that field (4
 The Vikavolt field is level: 25 to 23 on the seeds before (40101–40124).
 
 Three other versions (committing with one summoner, or starting on one Wimpod) measured the same within noise over 120 games each. The strictest one was kept because one summoner loses to plain bodies.
+
+### New build: `rabsca` (2026-12-23)
+
+**Ceiling.** Six scripted turns from turn 11 at Badge 6, no items used before: the size N at which the grown field draws with seven textless N/N Pokémon.
+
+| Field | N |
+|---|---|
+| First guess: Ninjask, 2 Rabsca, Heracross, Ditto, Beedrill | 61 |
+| 2 Sizzlipede, 2 Rabsca, Ditto, Ninjask | 136 |
+| Sizzlipede, Ninjask, 2 Rabsca, Oranguru, Ditto (the script in `balance.ts`) | 201 |
+| 2 Sizzlipede, 2 Rabsca, Ditto, Oranguru | 281 |
+| 2 Oranguru, 2 Sizzlipede, Rabsca with Sturdy, Ditto | 409 |
+
+For scale, with the scripts in `balance.ts`: `aftermath` 408, `slitherwing` 142, `swarm` 20. Those fields weren't searched for a better version.
+
+**Order** (trial fights with 7 Pokémon against turn-12 fields, 600 each): the two Rabsca after Ninjask in third place win 57% to 65%; Rabsca first 20%, as its Rellor find no room.
+
+**Against the bots of `main`** (6d47d92):
+
+| Start | Games | Place, new / before | Wins, new / before |
+|---|---|---|---|
+| Same turn-9 field: Rabsca, Ninjask, Sizzlipede, Vespiquen, Pinsir, Volbeat (seeds 61001–61015, 67001–67020, 70001–70015) | 100 | 3.92 / 5.08 | 67 / 33 |
+| Vikavolt field, turn 10 (seeds 63001–63015) | 30 | 4.47 / 4.53 | 18 / 12 |
+| Slither Wing field, turn 10 (seeds 63101–63115) | 30 | 4.54 / 4.46 | 13 / 17 |
+| Whole games, Bug always in (seeds 68001–68036) | 72 | 4.53 / 4.47 | 36 / 36 |
+| Ordinary lobbies (seeds 69001–69030) | 60 | 4.48 / 4.52 | 30 / 30 |
+| Bug and Dragon in, against `main` with `dracozolt` (284466a, seeds 71001–71024) | 48 | 4.52 / 4.48 | 26 / 22 |
+
+**How often it comes together:** in 60 all-new games with Bug in, 72 of 480 bots finished it (15%), on turn 10.7, place 3.62. `aftermath` 18 (place 2.17), `slitherwing` 18 (2.33), `swarm` 12 (4.83).
+
+Tried and dropped: keeping Taunt off Rabsca (3.90 to 5.10 without the rule, 4.23 to 4.77 with it, on 61001–61015 and 67001–67020), and starting only on Rabsca with a second piece (same place, fewer finished).
+
+### New build: `cardplay` (2026-12-23, on a branch, waiting for the user)
+
+Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr (Critter Wrangler). Oranguru (Balinda Stonehearth) uses each card twice, Golduck (Tranquil Meditative) raises every Mart item, and Wailord (Zesty Shaker) gives a TM back each turn.
+
+- **Core:** two Feraligatr (or a Shiny one, `shinyTwice`), then Oranguru and Golduck. With one Feraligatr it isn't considered at all.
+- **How it plays:** the first TM goes on Wailord, the copy and everything else on the smallest Pokémon that stays. With 6 Pokémon out it rerolls past what gives no card to use.
+
+**Ceiling.** Six scripted turns from turn 11 at Badge 6: the size N at which the grown field draws with seven textless N/N Pokémon.
+
+| Field | N |
+|---|---|
+| First guess: 2 Feraligatr, Wailord, Oranguru, Alomomola, Cloyster | 39 |
+| 2 Feraligatr, Oranguru, Terapagos, Wailord, Froakie | 109 |
+| … the same without Feraligatr | 24 |
+| 2 Feraligatr, Oranguru, Golduck, Terapagos, Froakie | 176 |
+| … the same without Feraligatr | 85 |
+| 2 Feraligatr, 2 Golduck, Oranguru, Terapagos, with Muddy Water and Exp. Share every turn | 335 |
+
+**When to start.** From the same turn-8 field, new bots against those of 6d47d92: with one Feraligatr, playing for the build lost places (+0.36, 60 games, seeds 65001–65030); with two it gained 1.27 (place 3.86 to 5.14, 48 games, seeds 78001–78024).
+
+**Against other builds.** The same bots on both sides, both fields raised to the same total stats, Water and the other type in. Places are this build's minus the other's, so below 0 it is stronger (standard error 0.1 to 0.4).
+
+| Start | Stronger than | About even | Weaker than |
+|---|---|---|---|
+| Turn 8, two Feraligatr, no Oranguru or Golduck (28 games each, seeds 67001–67014) | `bucks` −1.14 | `martbuff` −0.07, `lucario` +0.18, `selfburn` +0.32 | `okidogi` +0.68, `wishiwashi` +1.13, `shopbuff` +1.21, `feathers` +1.64, `blast` +1.68, `swarm` +1.89, `eternal` +2.89, `debuts` +2.95, `salamence` +3.38, `attack` +3.64 |
+| Turn 11, every piece (18 games each, seeds 68001–68009) | `handbuff` −1.11, `shopbuff` −1.06, `bucks` −0.67, `selfburn` −0.50 | `wishiwashi` −0.28, `swarm` +0.14, `suicune` +0.19, `lucario` +0.22, `okidogi` +0.47 | `surge` +0.64, `martbuff` +0.86, `blast` +0.94, `tide` +1.08, `feathers` +1.58 |
+
+On new seeds (72001–72012, 24 games each): `handbuff` −1.42, `shopbuff` −0.98, `bucks` −0.83, `wishiwashi` −0.65, `selfburn` −0.35. Not played from turn 11: `attack`, `eternal`, `debuts`, `salamence`, `overflow`, `apm`, `dragonite`, `garchomp`, `aftermath`, `slitherwing`, `gems-annihilape`, `dracozolt`, `rabsca`.
+
+**Whole games,** Water always in, against `main` with `dracozolt` and `rabsca` (seeds 73001–73050, 77001–77050, 77501–77550): place 4.50 each over 300 games. Only 8 of 1200 bots finished it. A version that already leaned to it on one Feraligatr was finished by 14 of 400, and lost places (4.66 to 4.34, 100 games).
 
 ## Open
 

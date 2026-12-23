@@ -221,7 +221,7 @@ const PLANS: Record<string, Plan> = {
   tide: { field: ['Tapu Fini', 'Kyogre', 'Greninja', 'Croconaw', 'Quaxwell', 'Cloyster'], cycle: ['Frogadier', 'Shellder'], items: ['Potion'], on: 'Greninja' },
   suicune: { field: ['Suicune', 'Quaquaval', 'Golduck', 'Wailord', 'Terapagos'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Suicune' },
   wishiwashi: { field: ['Wishiwashi', 'Ditto', 'Alomomola', 'Golduck', 'Wailord'], cycle: ['Froakie', 'Shellder'], items: ['Potion', 'Pearl'], on: 'Alomomola' },
-  cardplay: { field: ['Feraligatr', 'Oranguru', 'Golduck', 'Terapagos', 'Wailord', 'Froakie'], cycle: ['Snorlax', 'Snorlax'], items: ['Potion', 'Potion'], on: 'Wailord' },
+  cardplay: { field: ['Feraligatr', 'Feraligatr', 'Oranguru', 'Golduck', 'Terapagos', 'Wailord'], cycle: ['Snorlax', 'Snorlax'], items: ['Potion', 'Potion'], on: 'Wailord' },
   bucks: { field: ['Minior', 'Dratini', 'Bagon', 'Type: Null', 'Ivysaur'], cycle: ['Deerling (Summer Form)', 'Deerling (Winter Form)', 'Sawsbuck', 'Petilil'], items: [], on: 'Dratini' },
   surge: { field: ['Venusaur', 'Ogerpon', 'Tropius', 'Ferrothorn', 'Sunflora'], cycle: ['Bulbasaur', 'Maractus', 'Capsakid'], items: ['Potion'], on: 'Venusaur' },
   shopbuff: { field: ['Tapu Bulu', 'Lilligant', 'Indeedee', 'Tropius', 'Scovillain'], cycle: ['Capsakid', 'Bulbasaur', 'Sunflora'], items: ['Potion', 'Pearl'], on: 'Tapu Bulu' },
@@ -238,6 +238,7 @@ const PLANS: Record<string, Plan> = {
   apm: { field: ['Bellibolt', 'Ampharos', 'Electabuzz', 'Flaaffy', 'Pikachu'], cycle: ['Pichu', 'Tadbulb', 'Elekid', 'Yamper'], items: ['Potion', 'Pearl'], on: 'Ampharos' },
   aftermath: { field: ['Vikavolt', 'Ninjask', 'Accelgor', 'Beedrill', 'Rabsca', 'Ditto'], cycle: ['Shelmet', 'Kakuna'], items: ['Potion'], on: 'Vikavolt' },
   slitherwing: { field: ['Slither Wing', 'Rabsca', 'Golisopod', 'Heracross', 'Pheromosa'], cycle: ['Snorlax', 'Shelmet'], items: ['Potion', 'Potion', 'Pearl'], on: 'Slither Wing' },
+  rabsca: { field: ['Sizzlipede', 'Ninjask', 'Rabsca', 'Rabsca', 'Oranguru', 'Ditto'], cycle: ['Snorlax', 'Shellder'], items: ['Potion', 'Potion', 'Pearl'], on: 'Rabsca' },
   salamence: { field: ['Salamence', 'Terapagos', 'Zygarde', 'Hydreigon', 'Dragonair'], cycle: ['Tatsugiri', 'Deino'], items: ['Dragon Fang'], on: 'Salamence' },
   dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Snorlax'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },
   garchomp: { field: ['Garchomp', 'Dragonair', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Drampa'], cycle: ["Farfetch'd"], items: ['Dragon Fang'], on: 'Garchomp' },
@@ -255,7 +256,7 @@ function coreOf(b: Build): string[] {
   if (plan.field.length >= RULES.boardSize || !plan.field.includes(plan.on)) throw new Error(`Balance: "${b.id}" needs a free place to play cards, and its target on the field`);
   if (b.style !== 'reroll' && !plan.cycle.some(n => isFuel(b, n))) throw new Error(`Balance: the script for "${b.id}" cycles nothing the build is tagged to cycle`);
   for (const slot of b.core) {
-    const n = all.find(x => slot.includes(x) && !used.includes(x)); // The field's cards before the ones only played.
+    const n = all.find(x => slot.includes(x) && used.filter(y => y === x).length < (b.copies?.includes(x) ? all.filter(y => y === x).length : 1)); // The field's cards before the ones only played.
     if (!n) throw new Error(`Balance: the script for "${b.id}" fills no core slot of ${slot.join(' / ')}`);
     used.push(n);
   }
@@ -390,7 +391,7 @@ for (const b of BUILDS) {
   say();
   say('| Setup | Atk+HP gained each turn | After six turns | For the rest of the game (first run) |');
   say('|---|---|---|---|');
-  for (const missing of [undefined, ...CORES.get(b.id)!]) {
+  for (const missing of [undefined, ...new Set(CORES.get(b.id)!)]) {
     const runs = Array.from({ length: RUNS }, (_, i) => grow(b, 700 + i, missing));
     const total = mean(runs.map(r => r.total));
     if (!missing) growth.push({ id: b.id, total, ends: runs });

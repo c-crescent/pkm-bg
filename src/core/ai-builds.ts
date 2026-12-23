@@ -97,6 +97,8 @@ const ITEM_BOOSTS = ["Farfetch'd", 'Rookidee', 'Tadbulb'];
 const ITEM_FUEL = [...ITEM_GIVERS, ...ITEM_BOOSTS];
 /** Pokémon that give cards to use on Slither Wing when played: Mart items, TMs and Gems all count, and how many each gives. */
 export const WING_CARDS: Record<string, number> = { Mankey: 4, Hawlucha: 3, Snorlax: 2, Riolu: 2, Froakie: 1, Totodile: 1, Quaxly: 1, Frogadier: 1, Croconaw: 1, Alomomola: 1, Morpeko: 1, Pikachu: 1, Tauros: 1, Delibird: 1, Yamper: 0.5 };
+/** The Mart items a Pokémon gives when played, for Rabsca. */
+export const ITEM_CARDS: Record<string, number> = { Snorlax: 2, Shellder: 1, Tauros: 1, Yamper: 1, Morpeko: 1, Pikachu: 1, Dracovish: 1, Bombirdier: 1 };
 const WING_FUEL = Object.keys(WING_CARDS);
 /** Pokémon that hand you Gems, or raise what each gives, when played. */
 /** They make Okidogi's Gems count for more: twice the stats, every combat Gem again, or its Aftermath again. */
@@ -154,7 +156,8 @@ export const BUILDS: Build[] = [
   // Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr. Oranguru uses each card twice; Golduck's bonus is on every Mart item used.
   { id: 'cardplay', type: 'Water', style: 'items', engine: ['Feraligatr'], fuel: { cards: [...WING_FUEL, "Farfetch'd"] },
     core: [['Feraligatr'], ['Feraligatr', 'Oranguru', 'Golduck'], ['Oranguru'], ['Golduck']], distinct: true, copies: ['Feraligatr'], shinyTwice: true, lead: true, commit: 2, many: ['Feraligatr'], best: ['Feraligatr', 'Oranguru'],
-    start: owned => owned.reduce((n, u) => n + (u.card !== 'Feraligatr' ? 0 : u.shiny ? 2 : 1), 0) >= 2,
+    // With one, it isn't considered at all: bots that waited for the second passed up better builds.
+    gate: owned => owned.reduce((n, u) => n + (u.card !== 'Feraligatr' ? 0 : u.shiny ? 2 : 1), 0) >= 2,
     helpers: ['Terapagos', 'Wailord', 'Delibird', 'Croconaw', 'Alomomola', 'Snorlax', 'Dire Hit', 'Assault Vest', 'Enigma Berry', 'Potion', 'X Attack', 'Poké Doll', 'Super Potion'] },
   // ── Grass ──
   { id: 'bucks', type: 'Grass', style: 'cycle', engine: SHIELDS, fuel: { cards: [...BALLERS, 'Petilil'] },
@@ -266,6 +269,11 @@ export const BUILDS: Build[] = [
     many: ['Beedrill'], best: ['Beedrill'], triple: ['Golisopod', 'Beedrill'],
     start: owned => owned.some(u => u.card === 'Golisopod') || owned.filter(u => u.card === 'Wimpod').length >= 2,
     helpers: ['Beedrill', 'Vespiquen', 'Kakuna', 'Centiskorch', 'Ninjask', 'Ditto'] },
+  // Mart items: Rabsca's Rellor has +2/+2 for each one used this game, and Ditto, Ninjask and Accelgor bring more of them. Sizzlipede's Potions come back as items next turn, Oranguru counts each item twice.
+  { id: 'rabsca', type: 'Bug', style: 'items', engine: ['Rabsca'], fuel: { cards: ITEM_GIVERS },
+    core: [['Rabsca'], REPEATERS, ['Sizzlipede']], commit: 2, lead: true, yields: ['aftermath', 'slitherwing'],
+    many: ['Rabsca'], best: ['Rabsca', 'Ditto', 'Oranguru'], single: ['Ditto'],
+    helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */

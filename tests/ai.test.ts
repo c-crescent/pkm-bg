@@ -626,6 +626,64 @@ describe('AI builds (docs/ai-plan.md)', () => {
     });
   });
 
+  describe('Feraligatr', () => {
+    const SEA: PType[] = ['Water', 'Fire', 'Grass', 'Electric', 'Fighting'];
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', SEA); return buildStates(names.map(n => g.newUnit(n.replace('*', ''), { shiny: n.startsWith('*') }))).find(s => s.build.id === 'cardplay'); };
+    it('starts on two Feraligatr, or a Shiny one, and not on one', () => {
+      expect(at('Feraligatr', 'Wailord', 'Froakie')).toBeUndefined();
+      expect(at('Feraligatr', 'Feraligatr')?.done).toBe(true);
+      expect(at('*Feraligatr')?.done).toBe(true);
+    });
+    it('uses its first TM on Wailord, and the copy on the smallest Pokémon', () => {
+      const { g, p } = newGame(1, 'Gloria', SEA);
+      g.turn = 9; p.badge = 4; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      const units = ['Feraligatr', 'Feraligatr', 'Wailord', 'Machamp', 'Kangaskhan'].map(n => { const u = put(g, p, n); u.atk = u.hp = 30; return u; });
+      units[4].atk = units[4].hp = 10;
+      p.hand = [{ kind: 'move', from: 'Totodile', m: 1, lvl: 0, id: 990 }];
+      aiTurn(g, p);
+      expect(units.map(u => u.hp)).toEqual([30, 30, 34, 30, 14]); // +2/+2 from each Feraligatr.
+    });
+  });
+
+  describe('Rabsca', () => {
+    const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', BUG); return buildStates(names.map(n => g.newUnit(n))); };
+    const turn = (field: string[], set: (g: Game, p: Player) => void) => {
+      const { g, p } = newGame(1, 'Gloria', BUG);
+      g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of field) { const u = put(g, p, n); u.atk = u.hp = 15; }
+      set(g, p);
+      const did: string[] = [], item = g.buyItem;
+      g.buyItem = function (this: Game, id, i) { const n = this.players[id].itemShop[i]?.item, r = item.call(this, id, i); if (this === g && r.ok) did.push(n!); return r; };
+      aiTurn(g, p);
+      return { p, did, field: p.board.map(u => u.card) };
+    };
+    const FIELD = ['Rabsca', 'Ninjask', 'Sizzlipede', 'Pinsir', 'Ditto'];
+    const items = (...names: string[]) => names.map((item, i) => ({ item, id: 950 + i, frozen: false })) as Player['itemShop'];
+
+    it('starts on Rabsca, and runs with what brings more Rellor', () => {
+      const own = (...names: string[]) => at(...names).find(s => s.build.id === 'rabsca')!;
+      expect(own('Ninjask', 'Ditto', 'Sizzlipede').progress).toBe(0);
+      expect(own('Rabsca')).toMatchObject({ done: false, progress: 0.5 });
+      for (const n of ['Ditto', 'Ninjask', 'Accelgor']) expect(own('Rabsca', n).done, n).toBe(true);
+    });
+    it('leaves the field to a finished Vikavolt or Slither Wing build', () => {
+      expect(at(...FIELD, 'Rabsca')[0].build.id).toBe('rabsca');
+      expect(at(...FIELD, 'Kakuna', 'Vikavolt')[0].build.id).toBe('aftermath');
+      expect(at(...FIELD, 'Kakuna', 'Slither Wing')[0].build.id).toBe('slitherwing');
+    });
+    it('buys cheap items before a dear one: each counts the same', () => {
+      const { did } = turn(FIELD, (_, p) => { p.gold = 4; p.itemShop = items('Scope Lens', 'Potion', 'X Attack'); });
+      expect(did.slice(0, 2).sort()).toEqual(['Potion', 'X Attack']);
+    });
+    it('stands behind the other Aftermaths and before Ditto, with Ninjask third', () => {
+      expect(turn([...FIELD, 'Rabsca', 'Vespiquen'], () => {}).field).toEqual(['Pinsir', 'Sizzlipede', 'Ninjask', 'Vespiquen', 'Rabsca', 'Rabsca', 'Ditto']);
+    });
+    it('is worth more the more items were used', () => {
+      const score = (used: number) => { const { g, p } = newGame(1, 'Gloria', BUG); p.counters.martUsed = used; put(g, p, 'Pinsir'); return cardScore(g, p, 'Rabsca'); };
+      expect(score(10)).toBeGreaterThan(score(0) + 15);
+    });
+  });
+
   describe('Slither Wing', () => {
     const at = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', BUG); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'slitherwing'); };
     const turn = (field: string[], set: (g: Game, p: Player) => void) => {
@@ -773,7 +831,7 @@ describe('AI builds (docs/ai-plan.md)', () => {
   });
 
   it('values Ninjask (Monstrous Macaw) in every build whose own Aftermaths it repeats', () => {
-    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm', 'salamence'];
+    const uses = ['blast', 'tide', 'wishiwashi', 'gems-okidogi', 'overflow', 'attack', 'eternal', 'handbuff', 'aftermath', 'slitherwing', 'swarm', 'rabsca', 'salamence'];
     expect(BUILDS.filter(b => [...b.core.flat(), ...b.helpers].includes('Ninjask')).map(b => b.id).sort()).toEqual([...uses].sort());
   });
 

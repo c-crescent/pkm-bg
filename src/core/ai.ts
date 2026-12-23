@@ -8,7 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
-import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
+import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
@@ -434,7 +434,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + castValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -509,6 +509,26 @@ function wingValue(g: Game, p: Player, name: string, u?: Unit): number {
 }
 /** The cards for Slither Wing that playing this Pokémon gives. */
 const wingCards = (g: Game, p: Player, name: string): number => (WING_CARDS[name] ?? 0) * (CARD_FX[name]?.debut ? 1 + g.extraTimes(p, 'debut') : 1);
+// Rabsca: its Rellor has +2/+2 for each Mart item used this game.
+/** Whether Rabsca's build leads, with it on the field. */
+const onRabsca = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'rabsca' && (top.done || top.progress >= 0.5) && p.board.some(u => u.card === 'Rabsca'); };
+/** Every Rabsca on the field, a Shiny one twice. */
+const rabscas = (p: Player, not?: Unit): number => p.board.filter(u => u.card === 'Rabsca' && u !== not).reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
+/** The Rellor a fight brings: one from each Rabsca, one more from Ninjask and Accelgor, all again with Ditto. */
+const rellors = (g: Game, p: Player): number =>
+  !rabscas(p) ? 0 : (rabscas(p) + p.board.filter(u => u.card === 'Ninjask' || u.card === 'Accelgor').length) * (1 + g.extraTimes(p, 'aftermath'));
+/** Half the Atk and HP one more item gives them, and the most it counts for: as much as for Slither Wing. */
+const rellorGain = (g: Game, p: Player): number => (onRabsca(g, p) ? Math.min(RELLOR_ITEM, 2 * rellors(g, p)) : 0);
+const RELLOR_ITEM = 15, RELLOR_MOST = 30;
+/** What Rabsca, and the cards that bring more Rellor, are worth by the items used so far, unless another build runs. */
+function rellorValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!['Rabsca', 'Ditto', 'Ninjask', 'Accelgor'].includes(name)) return 0;
+  const top = planOf(g, p);
+  if (top?.done && top.build.id !== 'rabsca') return 0;
+  const one = 2 + 2 * (p.counters.martUsed ?? 0);
+  if (name === 'Rabsca') return Math.min(RELLOR_MOST, one * (1 + g.extraTimes(p, 'aftermath')));
+  return Math.min(RELLOR_MOST, one * (name === 'Ditto' ? rabscas(p) : Math.min(1, rabscas(p)))) * (p.board.some(x => x !== u && x.card === name) ? 0 : 1);
+}
 /** Items worth buying for it though they aren't used on it: they give such items, rerolls to find them, or the same buff. */
 const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder'];
 /** Whether an item is one Slither Wing's build spends its ₽ on. */
@@ -524,7 +544,7 @@ const onCards = (g: Game, p: Player): boolean => { const top = planOf(g, p); ret
 const CAST_TURNS = 3, CASTS = 3, CAST_MOST = 40;
 /** What a Pokémon adds to the build beyond its body: Feraligatr by the cards used in a turn, a Pokémon with an aimed TM by its card each turn, Wailord by the TM it gives back. */
 function castValue(g: Game, p: Player, name: string, u?: Unit): number {
-  if (!onCards(g, p) && !(name === 'Feraligatr' && planOf(g, p)?.build.id === 'cardplay')) return 0;
+  if (!onCards(g, p)) return 0;
   const repeat = 1 + g.extraTimes(p, 'use');
   if (name === 'Feraligatr') return Math.min(CAST_MOST, 2 * repeat * CAST_TURNS * Math.max(CASTS, p.counters.aiCasts ?? 0));
   const tms = p.board.filter(x => x !== u && CARD_FX[x.card]?.move?.aimed).length;
@@ -581,7 +601,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + castValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -928,6 +948,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
   if (WING_CARDS[name] && onWing(g, p)) v += wingCards(g, p, name) * wingGain(g, p);
   if (WING_CARDS[name] && onCards(g, p)) v += wingCards(g, p, name) * castGain(g, p);
+  if (ITEM_CARDS[name]) v += ITEM_CARDS[name] * (CARD_FX[name]?.debut ? 1 + g.extraTimes(p, 'debut') : 1) * rellorGain(g, p);
   if (hasLucario(p)) {
     v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
     if (name === 'Virizion') v += 2 * (2 + p.gemBonus[0] + p.gemBonus[1]) * p.board.length * (1 + g.extraTimes(p, 'debut'));
@@ -1113,8 +1134,11 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   // Slither Wing: every item used on it buffs each Bug on the field, so the more Bugs, the more an item is worth. Dire Hit gives three.
   const gen = slitherWing(p);
   const buffs = !gen ? 0 : name === 'Dire Hit' ? 3 * wingGain(g, p) : fx.target && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, gen, 1), gen) ? wingGain(g, p) * (1 + feather) : 0;
+  // Rabsca: every item used is +2/+2 for each Rellor in every fight to come. Above ₽2, the same as for Dragonite.
+  const rolled = (name === 'Dire Hit' ? 3 : times) * rellorGain(g, p) * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost)));
+  // Feraligatr: three cards to use in one.
+  const casts = name === 'Dire Hit' && onCards(g, p) ? 3 * castGain(g, p) : 0;
   // Dragonite: every item used is +2/+2 for each Dragon in every fight to come. Above ₽2, the same ₽ would have paid for more items.
-  const casts = name === 'Dire Hit' && onCards(g, p) ? 3 * castGain(g, p) : 0; // Three cards in one.
   const evokers = p.board.filter(u => u.card === 'Dragonite').reduce((k, u) => k + (u.shiny ? 2 : 1), 0);
   const evoked = evokers ? Math.min(EVOKE_MOST, 3 * of('Dragon') * evokers) * times * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost))) : 0;
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
@@ -1122,7 +1146,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
-  return base + power + amped + liked + danced + helped + solar + electric + buffs + casts + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  return base + power + amped + liked + danced + helped + solar + electric + buffs + evoked + rolled + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1296,7 +1320,7 @@ const sturdyWorth = (p: Player, u?: Unit): number =>
   !u ? 0 : u.card === 'Vikavolt' ? 40 : (1 + (BUG_BODIES[u.card] ?? 0)) * (4 + (p.typeBuff.Bug?.[0] ?? 0) / 3);
 /** While Vikavolt's build is on, or Golisopod is out: the Bug without Sturdy that gains the most from it. */
 function sturdyBug(g: Game, p: Player, ok: (u: Unit) => boolean = () => true): Unit | undefined {
-  if (!onAftermath(g, p) && !onSwarm(g, p)) return undefined;
+  if (!onAftermath(g, p) && !onSwarm(g, p) && !onRabsca(g, p)) return undefined;
   return p.board.filter(u => isType(u.card, 'Bug') && u.card !== 'Shelmet' && !sturdy(u) && ok(u) && (u.card === 'Vikavolt' || BUG_BODIES[u.card]))
     .sort((a, b) => sturdyWorth(p, b) - sturdyWorth(p, a) || b.atk + b.hp - a.atk - a.hp)[0];
 }
@@ -1560,11 +1584,14 @@ function arrange(g: Game, p: Player) {
   const first = summoner(p), ninjask = first && p.board.find(u => u.card === 'Ninjask');
   // Vikavolt attacks first, or right behind Ninjask, which triggers it first: the sooner its buff comes, the more of the fight has it (trial fights in docs/ai-plan.md).
   const volts = onAftermath(g, p) && p.board.some(u => u.card === 'Vikavolt');
-  const rank = (u: Unit) => (volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u) !== 4 ? arrangeRank(u) : u.card === 'Heracross' ? 4.2 : u.card === 'Golisopod' ? 4.1 : 4);
+  // Rabsca stands behind the other Aftermaths, so its Rellor find room, and before what strengthens the field (trial fights in docs/ai-plan.md).
+  const rolls = onRabsca(g, p) && !volts;
+  const rank = (u: Unit) => (rolls && u.card === 'Rabsca' ? 3.5 : volts && u.card === 'Ninjask' ? -5 : volts && u.card === 'Vikavolt' ? -4 : u === ninjask ? -3 : u === first ? -2 : early && u.card === 'Ninjask' ? -0.7 : walls && ends(u) && !keep.has(u) ? 6 : arrangeRank(u) !== 4 ? arrangeRank(u) : u.card === 'Heracross' ? 4.2 : u.card === 'Golisopod' ? 4.1 : 4);
   // A stable sort: otherwise, within a rank, the field keeps its order.
   const want = besideDragonair(g, p, beside(g, p, p.board.map((u, i) => ({ u, i })).sort((a, b) => rank(a.u) - rank(b.u) || lead(b.u) - lead(a.u) || a.i - b.i).map(x => x.u)));
   // A swarm needs room for its Bugs, so Ninjask attacks third there, once the field has thinned.
-  const waits = !first && !early && !volts && hasGolisopod(p) ? want.findIndex(u => u.card === 'Ninjask' && arrangeRank(u) === 0) : -1;
+  // Rabsca's build too: its Rellor needs the room.
+  const waits = !first && !early && !volts && (hasGolisopod(p) || rolls) ? want.findIndex(u => u.card === 'Ninjask' && arrangeRank(u) === 0) : -1;
   if (waits >= 0 && waits < 2) want.splice(Math.min(2, want.length - 1), 0, ...want.splice(waits, 1));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
@@ -1969,8 +1996,16 @@ export function aiTurn(g: Game, p: Player) {
     const amps = onApm(p) && keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost;
     const past = (o: (typeof opts)[number]) => amps && o.kind === 'unit' && o.score < 24 && card(p.shop[o.i]!.card).badge > AMP_BADGE && !isType(p.shop[o.i]!.card, 'Electric') && !wants(p.shop[o.i]) || digsGems && o.kind === 'unit' && o.score < 24 && !fuels(g, p, p.shop[o.i]!.card) && !wants(p.shop[o.i]);
     // Slither Wing grows on what is used on it: other items, and Pokémon that neither give any nor bring the Bugs it lacks, are left (cycle cards too) while there is ₽ to reroll.
+    // Feraligatr's build the same: only what gives cards to use on a Pokémon.
     const cardsOn = onCards(g, p) && keepersFull(p), wing = (onWing(g, p) && keepersFull(p)) || cardsOn;
+    // Rabsca's build the same, but any cheap Mart item counts, and Pokémon that give one.
+    const rolls = onRabsca(g, p) && keepersFull(p);
     const idle = (o: (typeof opts)[number]) => {
+      if (rolls && rerolls < 10 && p.gold >= RULES.rerollCost + 1) {
+        if (o.kind === 'item') return o.cost > 2 && o.score < KEY_SCORE;
+        const name = p.shop[o.i]!.card;
+        return o.score < KEY_SCORE + worst && !ITEM_CARDS[name] && !wants(p.shop[o.i]);
+      }
       if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
       if (o.kind === 'item') return !feedsWing(p.itemShop[o.i]!.item);
       const name = p.shop[o.i]!.card;
@@ -2046,7 +2081,7 @@ export function aiTurn(g: Game, p: Player) {
     const price = g.rerollPrice(p);
     const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
     if (price === 'recoil' && !burns) break;
-    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= (wing ? RULES.rerollCost + 1 : RULES.buyCost + 1) || (burns && p.gold >= RULES.buyCost))) {
+    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= (wing || rolls ? RULES.rerollCost + 1 : RULES.buyCost + 1) || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }
