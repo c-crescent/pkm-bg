@@ -1,6 +1,6 @@
 import { card } from './data';
 import { CARD_FX, TAUGHT_FX, type TriggerKind } from './effects';
-import type { Gems, Keyword, PType, Taught, Unit } from './types';
+import type { Gems, Keyword, Magnet, Player, PType, Taught, Unit } from './types';
 
 /** Minior: every one is Shiny, the Mart's included. */
 export const alwaysShiny = (name: string): boolean => !!CARD_FX[name]?.alwaysShiny;
@@ -28,8 +28,32 @@ export function isType(name: string, ...types: PType[]): boolean {
   return types.some(t => ts.includes(t));
 }
 
-export function hasTrigger(name: string, taught: readonly Taught[], kind: TriggerKind): boolean {
-  if (CARD_FX[name]?.[kind]) return true;
+/** The triggers a card merged with Magnet Pull still has. The rest belong to a card that is played, used or in the hand. */
+const MAGNET_TRIGGERS: readonly TriggerKind[] = ['rest', 'anticipation', 'runaway', 'prankster', 'aftermath', 'strike', 'moxie'];
+/** The cards merged onto a Pokémon whose text has this trigger. */
+export const magnetsWith = (magnets: readonly Magnet[] | undefined, kind: TriggerKind): Magnet[] =>
+  (magnets && MAGNET_TRIGGERS.includes(kind) ? magnets.filter(x => CARD_FX[x.card]?.[kind]) : []);
+
+/** The cards whose text works on a Pokémon: its own, then the ones merged onto it. */
+export const textsOf = (u: Magnet & { magnets?: Magnet[] }): Magnet[] => (u.magnets ? [u, ...u.magnets] : [u]);
+
+/** What these Pokémon add to the player's Mart items while they are on the field, merged cards included. */
+export function itemAura(units: readonly (Magnet & { magnets?: Magnet[] })[]): [number, number] {
+  const sum: [number, number] = [0, 0];
+  for (const u of units) for (const t of textsOf(u)) {
+    const b = CARD_FX[t.card]?.itemAura;
+    if (b) { sum[0] += b[0] * (t.shiny ? 2 : 1); sum[1] += b[1] * (t.shiny ? 2 : 1); }
+  }
+  return sum;
+}
+/** The extra each of the player's Mart items gives now: what lasts for the game, and what their field adds. */
+export function itemExtra(p: Player): [number, number] {
+  const [a, h] = itemAura(p.board);
+  return [p.itemBonus[0] + a, p.itemBonus[1] + h];
+}
+
+export function hasTrigger(name: string, taught: readonly Taught[], kind: TriggerKind, magnets?: readonly Magnet[]): boolean {
+  if (CARD_FX[name]?.[kind] || magnetsWith(magnets, kind).length) return true;
   return (kind === 'strike' || kind === 'moxie' || kind === 'rest') && taught.some(t => TAUGHT_FX[t][kind]);
 }
 

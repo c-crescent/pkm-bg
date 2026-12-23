@@ -265,6 +265,10 @@ The game's names for Battlegrounds mechanics:
 1. **Ballers** are one family of their own (user): Deerling's Summer and Winter Forms and Sawsbuck. Each sale improves future Ballers by +1 (user). Each form is its own card for tripling, and 3 of either form evolve into Sawsbuck. They are Grass only.
 2. **Tapu Bulu repeats** every 3 Grass Pokémon (user).
 3. **Magnet Pull** (Magnetic): Ferroseed merges onto Steel and Grass Pokémon. Until Steel is built (0.9), Dhelmise is the only other Steel Pokémon.
+   - The Pokémon it joins gains its stats, keywords and **text**: Rest, start of turn, Runaway, Prankster, Aftermath, Charge, Moxie, "whenever" and "after" effects, and "your Mart items give an extra". Debut, Choose One, Activate, Retaliate, Training and TMs don't work once merged, so a card with Magnet Pull can't have them (`tests/magnet.test.ts`).
+   - Each merged card's text works separately, after the Pokémon's own, and doubles only if the **merged card** was Shiny. "Extra time" cards repeat it.
+   - It stays through a triple, with every copy's merged cards, and exact copies have it. A plain copy doesn't.
+   - What a TM gave the merged card still ends next turn.
 
 ## Fighting (Quilboar)
 
@@ -587,4 +591,4 @@ How they work:
 6. **Keldeo's Falinks** attacks the target Keldeo picked, before Keldeo does. If that target has already fainted, the Falinks doesn't attack.
 7. **Pecharunt** knocks out the Pokémon to its left whatever protects it (Stalwart, Sturdy still brings it back), and its Aftermath triggers. The copy is exact: the stats and keywords it had then.
 8. **Genesect** counts summons in combat only, the Pokémon summoned from the hand too, and not itself. "Maximum" is its Atk and its full HP.
-9. **Magearna** gains the merged card's Atk, HP and keywords, not its Gems. A card merged onto Magearna itself doesn't count.
+9. **Magearna** gains the merged card's Atk, HP, keywords and text, not its Gems. It counts as a card merged onto Magearna, but not as another Magnet Pull of yours. A card merged onto Magearna itself doesn't count.
