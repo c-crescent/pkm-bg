@@ -437,7 +437,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name) + psychicValue(g, p, name);
   if (name === 'Klefki') s += magnetText(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
@@ -649,7 +649,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1500,6 +1500,34 @@ function darkGain(g: Game, p: Player, name: string): number {
 }
 /** Whether something can still discard a card this turn: "Activate: discard a card to…", or Sabrina. */
 const outletReady = (g: Game, p: Player): boolean => p.board.some(u => !!CARD_FX[u.card]?.activateDiscard && !!g.activateInfo(p, u)?.usable) || (p.skill === 'Sabrina' && g.skillInfo(p).usable);
+
+// ───────────── Unown (docs/ai-plan.md, `unown`) ─────────────
+
+/** The Atk every Psychic Pokémon gets as it is summoned, played ones included: Reuniclus's, improved by each discard this game. */
+const reuniclusGift = (p: Player): number => 5 * (1 + (p.counters.discards ?? 0)) * p.board.reduce((n, u) => n + (u.card === 'Reuniclus' ? (u.shiny ? 2 : 1) : 0), 0);
+/** The average Atk and HP of a Pokémon on the other fields, together. */
+const foeBody = (g: Game, p: Player): number => {
+  const all = g.alive().filter(q => q !== p).flatMap(q => q.board);
+  return all.length ? all.reduce((n, u) => n + u.atk + u.hp, 0) / all.length : 0;
+};
+/**
+ * What an Unown is worth in a fight, from trial fights (docs/ai-plan.md, `unown`): a share of an average Pokémon on the other fields just for being
+ * there, and more for each Atk it has, up to about what knocks such a Pokémon out. And a point of Atk on a Pokémon still to be played.
+ */
+const UNOWN_BODY = 0.6, UNOWN_ATK = 0.7, ATK_ENOUGH = 0.7, PLAYED_ATK = 0.5;
+/** Beyond a Pokémon's own stats: the Unown a Malamar leaves with its Atk, and what Reuniclus adds to them and to a Pokémon still to be played. */
+function psychicValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!isType(name, 'Psychic')) return 0;
+  const on = !!u && p.board.includes(u), gift = reuniclusGift(p), foe = foeBody(g, p), enough = ATK_ENOUGH * foe, m = u?.shiny ? 2 : 1;
+  let v = on ? 0 : PLAYED_ATK * Math.min(enough, gift);
+  // Played with Reuniclus there, it gets the Atk itself, and its Unown get it once more.
+  if (name === 'Malamar') v += 2 * m * (UNOWN_BODY * foe + UNOWN_ATK * Math.min(enough, (u?.atk ?? card(name).atk) + (on ? gift : 2 * gift)));
+  if (name === 'Reuniclus') {
+    const own = 5 * (1 + (p.counters.discards ?? 0)) * m, rest = on ? gift - own : gift;
+    for (const x of p.board) if (x.card === 'Malamar') v += 2 * (x.shiny ? 2 : 1) * UNOWN_ATK * (Math.min(enough, x.atk + rest + own) - Math.min(enough, x.atk + rest));
+  }
+  return v;
+}
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
 
@@ -1843,6 +1871,31 @@ function arrange(g: Game, p: Player) {
   const waits = !first && !early && !volts && (hasGolisopod(p) || rolls) ? want.findIndex(u => u.card === 'Ninjask' && arrangeRank(u) === 0) : -1;
   if (waits >= 0 && waits < 2) want.splice(Math.min(2, want.length - 1), 0, ...want.splice(waits, 1));
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
+}
+
+/** The trial fights each line-up of Hilda's gets, the line-ups that get more, and how many more. */
+const ENDS_TRIES = 4, ENDS_BEST = 6, ENDS_MORE = 12;
+/**
+ * Hilda's left-most and right-most Pokémon attack before the fight starts. No rule for who should go there came close to trying them
+ * (docs/ai-plan.md, Hilda): every pair is put on the ends in trial fights against the next opponent, the others keeping their order.
+ */
+function hildaEnds(g: Game, p: Player) {
+  const foe = trialFoes(g, p)[0], field = [...p.board];
+  if (p.skill !== 'Hilda' || forks > 0 || field.length < 2 || !foe) return;
+  /** The damage dealt, less the damage taken, over some fights. */
+  const fights = (order: Unit[], from: number, n: number) => {
+    let sum = 0;
+    for (let i = from; i < from + n; i++) {
+      const side = g.trialSide(p), units = order.map(u => side.units[field.indexOf(u)]);
+      const r = simulate({ ...side, units }, g.trialSide(foe), (g.turn * 7919 + p.id * 131 + i * 1009) >>> 0);
+      sum += r.winner === 0 ? r.damage : r.winner === 1 ? -r.damage : 0;
+    }
+    return sum;
+  };
+  const orders = field.flatMap(l => field.filter(r => r !== l).map(r => [l, ...field.filter(u => u !== l && u !== r), r]));
+  const best = orders.map(order => ({ order, v: fights(order, 0, ENDS_TRIES) })).sort((a, b) => b.v - a.v).slice(0, ENDS_BEST)
+    .map(x => ({ ...x, v: x.v + fights(x.order, ENDS_TRIES, ENDS_MORE) })).sort((a, b) => b.v - a.v)[0];
+  best.order.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
 // ───────────── Trainer skills (docs/ai-plan.md, step 3) ─────────────
@@ -2410,6 +2463,7 @@ export function aiTurn(g: Game, p: Player) {
   if (playHand(g, p)) fillSlot(g, p);
   makeRoom(g, p);
   arrange(g, p);
+  hildaEnds(g, p);
   const top = planOf(g, p);
   if (p.badge > badge0) p.counters.aiLevelled = g.turn;
   p.counters.aiItems = p.turn.items ?? 0;
@@ -2431,14 +2485,22 @@ function aiDiscard(g: Game, p: Player, near = false): number | null {
   const three = outlets(g, p).some(u => CARD_FX[u.card].activateDiscard === 'near') ? best(true)[0] : undefined, kept = three ? g.discardSet(p, three.i, true) : [];
   return (all.find(x => !kept.includes(x.i) && x.v > 0) ?? all[0]).i;
 }
+/**
+ * Gothita gives Sturdy to the left-most Psychic Pokémon without it, so the one that gains the most goes there first: a Malamar or a Duosion, whose
+ * Aftermath comes twice then (the Duosion first in the Solosis build), or else the one with the most Atk. The field is put in order at the end of the turn.
+ */
+function gothitaFirst(g: Game, p: Player) {
+  const buds = planOf(g, p)?.build.id === 'solosis';
+  const worth = (u: Unit) => (u.card === (buds ? 'Duosion' : 'Malamar') ? 2 : u.card === (buds ? 'Malamar' : 'Duosion') ? 1 : 0);
+  const best = p.board.filter(u => isType(u.card, 'Psychic') && !sturdy(u)).sort((a, b) => worth(b) - worth(a) || Number(b.shiny) - Number(a.shiny) || b.atk - a.atk)[0];
+  if (best && p.board[0] !== best) g.move(p.id, p.board.indexOf(best), 0);
+}
 /** Uses the next "Activate: discard a card to…" that has a card to spare: those that take one card first, and Alakazam last, for the three that are left. */
 function useOutlet(g: Game, p: Player): boolean {
   const next = outlets(g, p).map(u => ({ u, near: CARD_FX[u.card].activateDiscard === 'near' })).sort((a, b) => Number(a.near) - Number(b.near));
   for (const { u, near } of next) {
     const i = aiDiscard(g, p, near);
-    // Gothita's Sturdy goes to the left-most: a Duosion, whose Aftermath comes twice then. The field is put in order at the end of the turn.
-    const bud = u.card === 'Gothita' && i !== null ? p.board.findIndex(x => x.card === 'Duosion' && !sturdy(x)) : -1;
-    if (bud > 0) g.move(p.id, bud, 0);
+    if (u.card === 'Gothita' && i !== null) gothitaFirst(g, p);
     if (i !== null && g.activate(p.id, u.uid, undefined, i).ok) { resolvePending(g, p); return true; }
   }
   return false;
