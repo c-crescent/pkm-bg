@@ -240,6 +240,13 @@ Three builds written with the cards (0.7). No duel numbers per build yet.
 - **Core:** Dragonite (Prankster: +2/+2 to your Dragons, +2/+2 more for every Mart item used while it is on the field) and Dragonair or Tyrunt, which keep what it gives. It starts on Dragonite, and is up and running with 3 other Dragons (user, 2026-12-22).
 - **Helpers:** Dragonair, Tyrunt, Shelgon, Deino, Dracozolt, Hydreigon, Dragon Fang, Drampa, the cheap items, and Tyrantrum only while Garchomp is on the field.
 
+**Item power** (`dracozolt`; user, 2026-12-23)
+- **Core:** Dracozolt (Prankster: use Exp. Share twice, each with all the extra stats your Mart items give), Dragonair or Tyrunt to keep the gains, then Reshiram or Gabite to raise them. It starts on Dracozolt, and is up and running with a keeper and 3 other Dragons. It wants every Dracozolt.
+- **Cycles** Farfetch'd, Rookidee and Tadbulb.
+- **Helpers:** Kyogre, Castform (only beside Reshiram), Hydreigon, Golduck, Dunsparce, Druddigon, Zygarde, Tatsugiri, Deino, Shelgon, Exp. Share, Dragon Fang.
+- **Yields** to `dragonite` and `garchomp` once they are finished: they outgrow it, and it leads into them.
+- **Measured** (340 games, Dragon always in, 2026-12-23): bots with it place 4.42 against 4.58 without. 12% of them got it running, at 2.89 average place.
+
 **Charge** (`garchomp`)
 - **Core:** Garchomp (Charge: use a Dragon Fang) and Tyrantrum or Dragonair. It is up and running with Garchomp and 3 other Dragons, and starts on Garchomp or 2 Gabite (user, 2026-12-22).
 - **Helpers:** Farfetch'd (a bigger Dragon Fang), Gabite, Gible, Zweilous, Tyrunt, Tyrantrum, Dragonair, Druddigon, Bagon, Dragon Fang, Drampa.
@@ -487,6 +494,7 @@ On a full field a Pokémon was bought only when it beat the weakest one there, s
 | cycle | `debuts` | Electivire, Raichu | Electric Debuts, Pichu, Tadbulb |
 | cycle | `apm` | Bellibolt, Ampharos | anything (Badge 3 or lower first, with Ampharos) |
 | cycle | `salamence` | Salamence | any Debut |
+| cycle | `dracozolt` | Dracozolt | Pokémon that raise what every Mart item gives |
 | items | `selfburn` | Charizard | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `martbuff` | Oricorio | item givers and boosts, Litleo, Numel; any Fire with Larvesta or Charmander on the field |
 | items | `wishiwashi` | Wishiwashi | item givers, Riolu, Hawlucha, Mankey, Water Pokémon with a TM |
