@@ -1,6 +1,6 @@
 # Psychic plan (0.10)
 
-> **The 21 cards, their Pokémon and the rules under "Settled" are locked by the user, 2026-12-23.** Everything else is a proposal. Nothing is built. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
+> **The 21 cards, their Pokémon and the rules under "Settled" are locked by the user, 2026-12-23.** Everything else is a proposal. The engine for the Deity and the discards is built (PR 15; rules 51–59 in [prototype.md](prototype.md)); no card, item or trainer is. Everything outside the Pokémon section uses Battlegrounds names; card text is from `docs/reference/` (patch 37.2.2) unless a line says otherwise.
 
 **In short:** Psychic copies the Aberrations: discard cards for power, and wake a Deity in combat. 21 cards on 2-3-4-5-4-3, all from the current Battlegrounds pool, with three builds: **Oozes**, **Big Deity** and **Tentacles**. Oozes and Tentacles hold up under all three Deities. Big Deity is only at its best with C'Thun.
 
@@ -100,6 +100,55 @@ O = Oozes, D = Big Deity, T = Tentacles, G = generic.
 - **Three Unown make a Shiny Unown,** since Unown doesn't evolve (types-bg.md, rule 13). No cheap route from tokens to a Badge 4 card.
 - **The Deities are Legendaries,** but tokens at 1/1. The Badge 5 rule for Legendaries is about Mart cards, as I read it.
 
+## The Deity's name
+
+> **Proposal, for the user to review.**
+
+**Emissary.** In the games' lore, Solgaleo is an emissary of the sun and Lunala an emissary of the moon ([Bulbapedia][trio]). Necrozma isn't called one: it is "the Blinding One".
+
+- **On the Deity:** "Emissary (4): awakens after 4 of your Psychic Pokémon faint in a combat." Necrozma's is Emissary (3).
+- **On other cards:** "Give your Emissary +2/+1."
+- **Also considered:** Guardian (plainer, but Alola's guardians are the Tapu) and Legend (too close to Legendary).
+
+## Items
+
+> **Proposal, for the user to review.** Only with Psychic in the lobby.
+
+| Item | Badge | Cost | Text | Copied from |
+|---|---|---|---|---|
+| Odd Keystone | 5 | 2 | Gain ₽2. If you discard this, your maximum ₽ goes up by 2. | Corrupted Coin (already in the game's data) |
+| Twisted Spoon | 4 | 1 | Give your Pokémon +1/+1. If you discard this, use it twice. | Sludge Corrosion (T4, legacy) |
+| Sparkling Stone | 5 | 1 | Give your Emissary +7/+7. If you discard this, use it twice. | Energizing Chamber (T5, legacy) |
+
+- Corrupted Coin is the only discard spell in the current Battlegrounds pool. The other two are cheap cards to discard, which the type is short of.
+- **Tested** with one of them discarded every turn, in place of a Potion. This is a ceiling, since the Mart won't offer one each turn. "Mid" is the Badge 4 discard field.
+
+| Holds (C'Thun / Y'Shaarj / N'Zoth) | With Potions | Twisted Spoon | Sparkling Stone |
+|---|---|---|---|
+| Mid | 37 / 23 / 59 | 43 / 32 / 62 | 52 / 27 / 59 |
+| Tentacles | 146 / 205 / 196 | 158 / 229 / 208 | 180 / 205 / 196 |
+| Oozes | 262 / 373 / 244 | 272 / 380 / 252 | 267 / 342 / 254 |
+| Big Deity, with Mindbender Ghur'sha | 292 / 196 / 196 | 292 / 196 / 198 | 292 / 196 / 196 |
+
+They help early and in Tentacles, and don't push the strongest fields higher. Oozes' drop to 342 is probably luck in the draws, since the item only adds stats.
+
+## Trainers
+
+> **Proposal, for the user to review.** Each copies a Battlegrounds hero power and has that hero's armor. None is in the game yet, except Sabrina, who is benched.
+
+| Trainer | Kind | Skill | Text | Armor | Copied from |
+|---|---|---|---|---|---|
+| **Sabrina** (Psychic) | Active · ₽1 | *Future Sight* | Discard a card, then get a random Psychic Pokémon (at your badge or lower). | 10 | Drest'agath (Incubate) |
+| **Olympia** (Psychic) | Active · ₽2 | *Twist of Fate* | Get 2 random Pokémon (at your badge or lower). When you play one, discard the other. | 8 | Kith'ix (Dark Ritual) |
+| **Lillie** (Neutral) | Active · ₽2 | *Get in the Bag!* | Choose a Pokémon in the Mart. Set its Atk and HP to 2 and get it. | 14 | Xyrella (See the Light) |
+| **Burnet** (Neutral) | Active · ₽1 | *Ultra Wormhole* | Refresh the Mart. It includes 2 Pokémon from a badge above yours. | 15 | Infinite Toki (Temporal Tavern) |
+| **Acerola** (Neutral) | Active · ₽2 | *Acerola's Premonition* | Discover a plain copy of a Pokémon from your next opponent's field. | 18 | Scabbs Cutterbutter (I Spy) |
+
+- **Olympia** is Kalos's Psychic Gym Leader, who sees the future and speaks of fate ([Bulbapedia][olympia]). She sees two futures, and only one happens. Her 2 Pokémon can be of any type, as in Battlegrounds. She needs Psychic in the lobby, and the engine already links cards this way (prototype.md, rule 59).
+- **The three neutral ones** go with the Deities, all from Alola: Lillie looks after Cosmog, Burnet studies Ultra Wormholes, and Acerola is a trial captain.
+- **All three neutral ones are active.** For a passive one, Lillie could copy Loh instead: *Lillie's Full Force*, "After 15 friendly Pokémon attack, get a Present" (armor 19).
+- **Art:** TCGdex has cards of all four. Olympia and Burnet have one printing each there, so their skill art needs another card (Ultra Space for Burnet).
+
 ## Builds
 
 Tested in a throwaway copy of the engine. "Holds N" means the grown field draws with seven textless N/N minions.
@@ -168,7 +217,7 @@ A current Dragon field held 36 here, and Ancestral Automatons 32. Cutthroat K'Th
 **Open**
 
 - **One card carries every build.** Without Shambling Shadowfiend, Oozes drops from 262 to 59 under C'Thun. It is the only card that discards more than one a turn, and it is Tier 5.
-- **Nothing makes fodder before Tier 4** except Zoatroid's Tentacle. Two removed spells would fit: Sludge Corrosion (Tier 4) and Energizing Chamber (Tier 5). Both cost 1 Gold and are cast twice if discarded. Not tested.
+- **Nothing makes fodder before Tier 4** except Zoatroid's Tentacle. The two extra items proposed above start at Badges 4 and 5, so they help the middle of the game, not the start.
 - **No Divine Shield, Windfury, Venomous or cleave.**
 - **No Normal support card yet.** The other types each have one at Tier 4. Khadgar (legacy, Tier 3, 2/2: "Your cards that summon minions summon twice as many") would suit Tentacles. Not tested.
 
@@ -239,30 +288,17 @@ The other Aberration hero in Battlegrounds is Kith'ix: "Dark Ritual (2 Gold): Ge
 
 ## New engine work
 
-**Deity (the big part)**
-
-1. One Deity drawn per lobby, and each player's own Atk and HP for it. Both have to be saved and carried into combat, and combat buffs written back.
-2. In combat: count Aberration deaths, awaken it where the last one fell, and hold it back while the field is full.
-3. One effect each: C'Thun's split, Y'Shaarj's return of the fallen, N'Zoth going back to sleep.
-4. A place on screen for your sleeping Deity and its count, and a way to see an opponent's.
-
-**Discard (smaller)**
-
-5. Activate has to ask which card to discard. Today it can only ask for a Pokémon on the field.
-6. A count of cards discarded this game (Tainted Tormentor).
-7. Linked pairs, where using one card discards the other (two cards, and Kith'ix).
-8. "Whenever a card is added to your hand" for every kind of card, in combat too. Today only Pokémon trigger it (The Shadow of Doubt).
+The Deity and the discards are built (PR 15). Its rules 54–59 are readings for the user to review. The Deities still use their Battlegrounds names and Unown's picture there.
 
 **Bots**
 
-9. They don't plan discards at all. They need to know what to throw away, and to value a Deity they can't see on the field.
+They only pick a card they can spare, and don't plan discards. They need to know what to throw away, and to value a Deity they can't see on the field.
 
 ## To settle
 
-1. **Does playing an Aberration count as summoning it?** In our game it doesn't (Golisopod's rule), and the tests follow that. It matters for Erupting Eyestalk and Tainted Tormentor.
-2. **When Psychic isn't in the lobby,** I assume there is no Deity.
-3. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
-4. **A name for the Deity keyword,** then items and trainers.
+1. **Does playing an Aberration count as summoning it?** Working assumption: no, as in our game today (Golisopod's rule), and the tests follow that. It is the user's to change. It matters for Erupting Eyestalk and Tainted Tormentor.
+2. **The open gaps** above, and Harbinger Aph'lass if pairs prove too strong.
+3. **The Deity's name, the items and the trainers** proposed above.
 
 ## How it was tested
 
@@ -271,6 +307,8 @@ The scripts are in the project files, `psychic/lab/`. The prototype splits C'Thu
 [b372]: https://hearthstone.blizzard.com/en-us/news/24316976/an-early-look-at-patch-372-battlegrounds-season-15-2v2-tavern-brawl-and-more
 [b366]: https://hearthstone.blizzard.com/en-us/news/24302091
 [deity]: https://hearthstone.wiki.gg/wiki/Battlegrounds/Deity
+[trio]: https://bulbapedia.bulbagarden.net/wiki/Light%20trio
+[olympia]: https://bulbapedia.bulbagarden.net/wiki/Olympia
 [bw]: https://blizzardwatch.com/2026/09/12/hearthstone-battlegrounds-aberrations/
 [lab]: https://bg-lab.jp/en/decks/deck-89
 [bb]: https://battlebytes.net/comps/aberration/
