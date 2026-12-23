@@ -13,6 +13,9 @@
 - Geeta can offer Magearna, now that Steel can be in the lobby.
 - The bots play three Steel builds: Metagross's Metal Coats, Magnet Pull with Tinkaton and Registeel, and Durant. They also choose whether to merge a card or play it.
 - With Tinkaton or Registeel out, the bots look for cards with Magnet Pull before anything else, and merge them once the turn's Pokémon are on the field.
+- With Metagross out, the bots look for Pokémon with Stalwart of any type, and for more to use on it.
+- The bots count the text of the cards merged onto a Pokémon when they decide what to keep, and reroll for the Durant build's missing pieces before they buy ordinary cards.
+- The bots play the five new trainers' skills.
 - Magnet Pull carries a card's text as well as its stats and keywords.
 - A Pokémon's popup lists the cards merged onto it, and what their text does.
 

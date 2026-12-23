@@ -4,12 +4,12 @@
 
 ## How releases work
 
-- **Every release is playtested**, not one in particular. Playtesting is already under way and doesn't get a milestone of its own.
+- **Every release is playtested, after it is out** (user, 2026-12-23). A playtest doesn't hold a release back. Playtesting doesn't get a milestone of its own.
 - **Each type is its own minor version.** 0.8 is the exception: it has no new type. A type release ships the whole type: its cards, its items, its trainers and skills, and the bot builds that play it. Nothing about a type waits for a later release.
 - **Every release adds 3 new neutral trainers** (user, 2026-12-20), on top of the type's own two.
 - **Animations:** a card that makes other effects trigger again gets no effect of its own and no bolt (user; docs/animations-todo.md).
 - **No balance report until 0.12** (user, 2026-12-19). Types are added without one; `npm run balance` is next run in the 0.12 balance pass.
-- Every release ends the same way: tests pass, a playtest turns up nothing blocking, and the CHANGELOG, docs and HANDOFF are current. **Counts** (types, Pokémon, tokens, items, trainers) are written only in the README and the CHANGELOG (user, 2026-12-21); no other doc quotes them.
+- Every release ends the same way: tests pass, and the CHANGELOG, docs and HANDOFF are current. **Counts** (types, Pokémon, tokens, items, trainers) are written only in the README and the CHANGELOG (user, 2026-12-21); no other doc quotes them.
 
 ### What a type release contains
 
@@ -25,10 +25,10 @@
 
 ## Where we are (0.8.0 released)
 
-- Released (0.8.0): Badge 7, Geeta and stronger bots. The lobby types are still 9 (Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug and Dragon) plus Normal. Counts are in the README.
+- Released (0.8.0): Badge 7, Geeta and stronger bots.
 - Before it (0.7.0): Dragon.
 - The bots' 25 builds were reviewed one by one before the next type, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
-- Next: Steel (0.9).
+- In progress: Steel (0.9). Its cards, trainers, lobby type and hard mode are on `main`. Left: the release. The lobby types are now Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel, plus Normal. Counts are in the README.
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -109,7 +109,7 @@ No new type: Steel moved to 0.9 (user, 2026-12-23), and every later version move
 - [x] **Shinies** do what their Battlegrounds originals' golden cards do (CHANGELOG).
 - [x] **Pools:** Mart items come from a shared pool, and Badge 1 and 6 Pokémon have Battlegrounds' number of copies ([GDD.md](GDD.md) §3.1).
 - [x] **Bots:** they cycle, level and reroll for their build's missing pieces; all 25 builds were reviewed one by one, and three are new: `dracozolt`, `rabsca` and `cardplay` ([ai-plan.md](ai-plan.md)).
-- [ ] **Playtest** by the user.
+- [ ] **Playtest** by the user, after the release.
 
 ## 0.9: Steel
 
@@ -122,9 +122,12 @@ Modeled on Battlegrounds' Mechs; two new trainers, and 3 new neutral ones. Moved
 - [x] **Magearna**, Steel's Badge 7 Pokémon: Geeta offers it now that Steel is a lobby type.
 - [x] **Bot builds** (first pass, 2026-12-23): `metalcoat`, `magnets` and `durant` ([ai-plan.md](ai-plan.md), Steel), with their `PLANS` in `scripts/balance.ts`.
 - [x] **Trainers** (user, 2026-12-23): Poppy and Jasmine for Steel; Penny, Perrin and Mallow, neutral ([GDD.md](GDD.md) §4.1). The bots play them (first pass, [ai-plan.md](ai-plan.md)).
-- [ ] **Open gaps** ([steel-plan.md](steel-plan.md)): a card that finds the Steel Pokémon without Magnet Pull, one that gives an extra attack or hits neighbors, and a second Steel item. The user decides.
-- [ ] **Review the bot builds** with the user, one by one.
-- [ ] **Playtest** by the user.
+- [x] **Hard mode** (2026-12-23): an optional switch on the title screen that gives the bots more money from turn 5 ([GDD.md](GDD.md) §3). The switch that turned the turn timer off is gone.
+- [x] **Open gaps accepted as they are for 0.9** (user, 2026-12-23; [steel-plan.md](steel-plan.md)): no card finds the Steel Pokémon without Magnet Pull, none gives an extra attack or hits neighbors, and Steel has one item.
+- [x] **Tuned the bot builds** with games (2026-12-23): `durant`, `magnets` and `metalcoat` ([ai-plan.md](ai-plan.md), Steel, and "Build review").
+- [x] **Reviewed the bot builds** (user, 2026-12-23).
+- [ ] **Release 0.9.0**, when the user says so.
+- [ ] **Playtest** by the user, after the release.
 
 ## 0.10: Psychic
 
@@ -140,7 +143,7 @@ Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to th
 
 No new types. The cross-cutting work that doesn't belong to any one type:
 
-- [ ] Easy, Normal and Hard AI chosen on the menu (GDD §11 "Later").
+- [ ] Easy, Normal and Hard AI chosen on the menu (GDD §11 "Later"). The hard mode from 0.9 gives the same bots more money; it isn't a better AI.
 - [ ] A new ending summary (user), shown when a game is over.
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.
