@@ -272,6 +272,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
     if (field.length >= needs.n) return otherCore(g, p, top, u) ? 1 : 0;
   }
   if (helps(p, top.build, u.card) && !spent(p, u.card)) return 1;
+  if (keywordValue(g, p, u.card, u) > 0) return 1; // Raichu counts it.
   return otherCore(g, p, top, u) ? 1 : 0;
 }
 /** Whether this is the best copy of a core card of another build that runs: it stays like a helper, so a lone Suicune doesn't cost the field its Wishiwashi. */
@@ -1018,7 +1019,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const base = (map[name] ?? 2) * (1 + feather) * (gives === 'random' && full ? 0.5 : 1);
   // The player's extra item stats, each time the item gives any. Corviknight's repeat is in `times`.
   const power = STAT_WORTH * (p.itemBonus[0] + p.itemBonus[1]) * itemHits(p, name) * times;
-  return base + power + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) - d.cost * 2.5;
+  return base + power + liked + danced + helped + solar + electric + buffs + evoked + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1026,6 +1027,9 @@ const EVOKE_MOST = 15;
 const PAYS_BACK: Record<string, number> = { Pearl: 1, 'Pretty Feather': 2, 'Odd Keystone': 2 };
 /** Items that work on the Mart Pokémon of their target's type. */
 const MART_BY_TYPE = ['Pokéblock', 'Nature Power', 'Poké Flute'];
+/** Taunt from an item, when Raichu's field has none. */
+const tauntWorth = (g: Game, p: Player, name: string): number =>
+  (GIVES_TAUNT.includes(name) || name === 'Poké Toy') && onDebuts(g, p) && !p.board.some(u => unitKeywords(u).includes('taunt')) ? keywordWorth(g, p) : 0;
 /** Items that give their target Taunt. */
 const GIVES_TAUNT = ['Poké Doll', 'Assault Vest'];
 /** Items that hand you a random Badge 1 Pokémon, or one from the Mart. */
@@ -1130,14 +1134,24 @@ function raichuValue(g: Game, p: Player, name: string, onField: boolean): number
   const again = p.board.some(u => u.card === 'Electivire' || u.card === 'Audino');
   return onField && !again ? 0 : Math.min(20, 0.15 * raichuGain(g, p, Math.max(0, Math.min(p.board.length, RULES.boardSize) - 1)));
 }
-/** While Raichu's build is on: a keyword no other Pokémon on the field has is one more round of every Raichu Debut. */
+/** How often Raichu's Debut is triggered each turn on this field (1 at least, while its build still looks for the pieces). */
+function raichuTurns(g: Game, p: Player): number {
+  const n = (card: string) => p.board.filter(u => u.card === card).length;
+  const sides = n('Electivire') ? Math.min(2, n('Raichu')) * (1 + g.extraTimes(p, 'rest')) : 0;
+  return Math.max(1, (sides + n('Audino')) * (1 + g.extraTimes(p, 'debut')));
+}
+/** Whether Raichu's build leads. */
+const onDebuts = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'debuts' && (top.done || top.progress >= 0.5); };
+/** What one more keyword on the field is worth to Raichu's build: a round of +3/+2 for every Raichu Debut. */
+const keywordWorth = (g: Game, p: Player): number => 5 * Math.min(3, raichuTurns(g, p));
+/** While Raichu's build is on: what the keywords no other Pokémon on the field has are worth. */
 function keywordValue(g: Game, p: Player, name: string, u?: Unit): number {
-  const top = planOf(g, p);
-  if (top?.build.id !== 'debuts' || !(top.done || top.progress >= 0.5)) return 0;
+  if (!onDebuts(g, p)) return 0;
   const there = new Set(p.board.filter(x => x !== u).flatMap(x => unitKeywords(x)));
   const own = (u?.kw ? unitKeywords(u) : cardKeywords(name)).filter(k => !there.has(k)).length;
   // Elekid and Electabuzz get a random one. (A Mart card is compared by its name alone.)
-  return 5 * Math.max(own, !u?.kw && (name === 'Elekid' || name === 'Electabuzz') && there.size < 5 ? 1 : 0);
+  const gets = (name === 'Elekid' || name === 'Electabuzz') && !(u && p.board.includes(u)) && there.size < 5 ? 1 : 0;
+  return keywordWorth(g, p) * Math.max(own, gets);
 }
 /** Hoopa and Aegislash summon an Alolan Rattata, which has all that its line has grown this game. */
 function rattataValue(p: Player, name: string): number {

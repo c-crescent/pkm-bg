@@ -45,7 +45,7 @@
 
 ### Electric
 - [x] `handbuff` (2026-12-22): the buff is required, Luxio is collected for Luxray, one summoner alone doesn't start it, a summoner is bought only with a target in the hand, and Mareep is cycled (not Elekid: its keyword is its own).
-- [x] `debuts` (2026-12-23): Raichu, and Electivire or Audino to repeat it (`ai-plan.md`).
+- [x] `debuts` (2026-12-23): Raichu, and Electivire or Audino to repeat it; any Pokémon with a new keyword helps (`ai-plan.md`).
 - [ ] `apm`: rarely finished.
 
 ### Bug

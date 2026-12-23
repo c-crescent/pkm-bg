@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel, openSlots } from '../src/core/ai-builds';
-import { aiTurn, cardScore, nextFoe, planOf, states } from '../src/core/ai';
+import { aiTurn, cardScore, unitScore, nextFoe, planOf, states } from '../src/core/ai';
 import { ITEMS, SHOP_CARDS, isCard } from '../src/core/data';
 import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put } from './helpers';
 import { isType, unitKeywords } from '../src/core/units';
@@ -1013,6 +1013,18 @@ describe('AI builds (docs/ai-plan.md)', () => {
     it('values Raichu by the Pokémon and keywords on the field', () => {
       const at = (kw: ('shield' | 'poisonous')[]) => { const { g, p } = field(['Machamp', 'Machamp', 'Machamp']); p.board[0].kw.push(...kw); return cardScore(g, p, 'Raichu'); };
       expect(at(['shield', 'poisonous']) - at([])).toBeCloseTo(3); // 2 Pokémon × 5 × 2 keywords × 0.15.
+    });
+    it('keeps a Pokémon with a keyword the field lacks over a Mareep, and wants Taunt once', () => {
+      const { g, p } = field(['Raichu', 'Audino', 'Machamp', 'Mareep']);
+      const [, , machamp, mareep] = p.board;
+      expect(unitScore(p, machamp, g)).toBeGreaterThan(unitScore(p, mareep, g));
+      const alone = unitScore(p, machamp, g);
+      p.board[0].kw.push('doubleAttack'); // No longer the only Double Hit.
+      expect(alone - unitScore(p, machamp, g)).toBeCloseTo(5);
+      const taunt = () => cardScore(g, p, 'Morpeko');
+      const first = taunt();
+      put(g, p, 'Cloyster');
+      expect(first - taunt()).toBeGreaterThanOrEqual(4);
     });
     it('plays Raichu after the rest of the hand', () => {
       const { g, p } = field(['Machamp', 'Machamp', 'Machamp', 'Machamp', 'Machamp']);

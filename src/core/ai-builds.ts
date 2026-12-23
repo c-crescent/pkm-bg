@@ -198,7 +198,8 @@ export const BUILDS: Build[] = [
   // Raichu's Debut again every turn: Electivire repeats it at Rest, Audino from Badge 4 on; a second Raichu, Terapagos and Castform double it, and keywords make it bigger.
   { id: 'debuts', type: 'Electric', style: 'cycle', engine: ['Electivire', 'Raichu'], fuel: { cards: ['Raichu', 'Boltund', 'Raikou', 'Mareep', 'Elekid', 'Pikachu', 'Yamper', 'Morpeko', 'Pichu', 'Tadbulb'] },
     core: [['Raichu'], ['Electivire', 'Audino']], lead: true, many: ['Raichu'], best: ['Raichu', 'Electivire', 'Terapagos', 'Castform'], single: ['Electivire'], only: { Castform: 'Electivire' },
-    helpers: ['Electivire', 'Elekid', 'Electabuzz', 'Audino', 'Terapagos', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
+    // Mareep, Yamper, Pikachu and the rest are cycled: once played they add nothing. Any Pokémon with a keyword the field lacks helps (`keywordValue` in ai.ts).
+    helpers: ['Electivire', 'Audino', 'Terapagos', 'Castform', 'Electabuzz', 'Cell Battery', ...CHEAP_ITEMS] },
   // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
   { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Bellibolt', 'Ampharos'], fuel: { any: true },
     core: [['Bellibolt'], ['Ampharos']],

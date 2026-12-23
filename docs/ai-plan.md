@@ -176,7 +176,7 @@ The user's three builds. The AI commits to each at the slots listed; more cards 
 - **Core:** Raichu, and Electivire or Audino to repeat it (user, 2026-12-23; it was Electivire, Raichu and a third Debut). It starts on Raichu. Once it runs, it wants a second Raichu, Electivire, Terapagos, and Castform beside Electivire.
 - **Field order:** Electivire's two neighbours are the two Debuts worth most to repeat (Raichu counts every other Pokémon and keyword on the field, Raikou the hand and the Mart items used, Boltund a Discover, then Elekid, Pikachu, Morpeko, Yamper, Mareep). They sit ahead of the plain Pokémon; Taunt stays last.
 - **Audino** is activated at the end of the turn, on the same ranking, and its Discover or hand choice is answered like any other.
-- **Helpers:** Elekid and Electabuzz (keywords for Raichu), the other Debut Pokémon. A keyword the field lacks counts for more, and Raichu is played last.
+- **Helpers:** Electabuzz, and any Pokémon with a keyword the field lacks: worth 5 for each time Raichu's Debut is triggered a turn, up to 15 (`keywordValue`). Poké Doll, Poké Toy and Assault Vest count the same while nothing has Taunt. Mareep, Yamper, Pikachu and the other Debuts are cycled, not kept. Raichu is played last.
 
 **APM cycling** (`apm`)
 - **Core:** Bellibolt (an item for every 3 Pokémon played) and Ampharos (+4/+4 to every Electric Pokémon for each card of Badge 3 or lower played).
@@ -842,6 +842,8 @@ Each change on its own, from the same turn-9 field with a Raichu (30 games each,
 | New keywords valued (`keywordValue`), Raichu played last | the new core | 4.34 to 4.66 | 37 to 23 |
 
 Together against `main`: 3.98 to 5.02 and 39 to 21 wins from that field (seeds 24201–24230); 51 of 240 found an Audino, against 22. (Finished counts don't compare: 82 to 28, but the old core also needed Electivire.) In whole games with Electric always in, 125 to 145 wins and place 4.53 to 4.47 (270 games in two runs, 52 to 68 and 73 to 77, seeds 24301–24360 and 24361–24435); 95 to 103 and 4.50 each in ordinary lobbies (198 games, seeds 24501–24599). Valuing Raichu only while its build is on made no difference (74 to 76).
+
+**Second pass (2026-12-23).** Replays: once the build ran, its field grew no faster than the others' from turn 13 on. It kept Mareep, Yamper and Pikachu as helpers, sold Machamp, and had fewer different keywords than the other bots (1.6 to 2.0). With only useful helpers, and any new keyword one of them, it has 3.2. Against the version above, 4.33 to 4.67 and 39 to 21 wins from the same field (30 games, seeds 24701–24730). Against the `main` before both passes: 4.18 to 4.82 and 36 to 24 from that field (seeds 24801–24830), 4.44 to 4.56 and 111 to 87 with Electric always in (198 games, seeds 24901–24999), 107 to 91 in ordinary lobbies (198 games, seeds 25001–25099).
 
 ## Open
 
