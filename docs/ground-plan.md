@@ -4,7 +4,8 @@
 >
 > **Decided (user, 2026-12-23):**
 > - **Excavate** works like Battlegrounds' Lockbox and gives a Shiny of any type.
-> - **Revive (X)** (called Dig before) is the Fossil mechanic. It starts by itself whenever you get a fossil, from the Mart or a Discover. More copies of that fossil shorten the time. Fossil Pokémon can't be Discovered.
+> - **Revive (X)** (called Dig before) is the Fossil mechanic. It starts by itself whenever you get a fossil, from the Mart or a Discover. More copies of that fossil shorten the time. Fossil Pokémon can't be Discovered. They can become Shiny, and they evolve like any Pokémon.
+> - **The card you get is the fossil itself** (Dome Fossil), not the Pokémon.
 > - **Excavate doesn't speed up Revive.** Specific cards will link the two.
 > - **Quake is out.** The user will rethink it.
 >
@@ -56,43 +57,66 @@ An Excavate from a Debut costs about ₽2 (buy for ₽3, sell for ₽1), so a Sh
 
 > **Revive (X):** when you get this fossil, it starts to revive. After X turns, it comes to your bench as its Fossil Pokémon. If you are already reviving one, a copy makes it 1 turn sooner instead.
 
-**Example** with Revive (2), and Kabutops as the Fossil Pokémon:
-- **One copy:** you buy it on turn 5, and Kabutops is on your bench at the start of turn 7.
-- **Two copies:** you get another on turn 5 or 6, and it comes at the start of turn 6, or at once if turn 6 has already started.
-- **Three copies on turn 5:** Kabutops comes at once.
+**The whole line:** Dome Fossil revives into Kabuto. 3 Kabuto make a Kabutops or a Shiny Kabuto, your choice as always, with a Present.
 
-So X + 1 copies in one turn give the Fossil Pokémon right away. With X = 2 that is 3 copies for ₽9, the price of any triple. Waiting replaces the copies you don't find.
+**Example** with Revive (2):
+- **One copy:** you buy a Dome Fossil on turn 5, and Kabuto is on your bench at the start of turn 7.
+- **Two copies:** you get another on turn 5 or 6, and Kabuto comes at the start of turn 6, or at once if turn 6 has already started.
+- **Three copies on turn 5:** Kabuto comes at once.
 
-| X | One copy (₽3) | Two copies (₽6) | Three copies (₽9) | Four copies (₽12) |
+**What evolving costs.** Only one Dome Fossil revives at a time, so the 3 Kabuto come one after the other. Each copy and each turn you wait counts as one step: a Kabuto takes X + 1 steps, and at least one of them is a copy.
+
+| | Steps to a Kabuto | Steps to a Kabutops | Cheapest Kabutops | With twice the copies |
 |---|---|---|---|---|
-| 2 | 2 turns | 1 turn | At once | – |
-| 3 | 3 turns | 2 turns | 1 turn | At once |
+| **Revive (1)** | 2 | 6 | 3 copies (₽9), 3 turns | 6 copies (₽18), at once |
+| **Revive (2)** | 3 | 9 | 3 copies (₽9), 6 turns | 6 copies (₽18), 3 turns |
+| **Revive (3)** | 4 | 12 | 3 copies (₽9), 9 turns | 6 copies (₽18), 6 turns |
+
+Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon evolves**, and 2 or 3 only for one that doesn't, such as Aerodactyl. A Shiny Kabutops takes 9 Kabuto, so it will hardly ever happen.
 
 **Exact rules:**
 1. **Any way of getting a fossil starts it:** buying, a Discover, "get a random Pokémon", Lure Ball, Mela, or the plain copy from Whitney. In a fight too.
 2. **It never reaches your bench or field as a fossil,** so it takes no slot, and you can get one with a full bench. It needs a place on the screen that shows each fossil and its turns left.
 3. **One of each fossil at a time,** but different fossils revive side by side. A copy you get after the Fossil Pokémon has arrived starts a new one.
 4. **It counts down at the start of each of your turns.** At 0 the Fossil Pokémon comes at once. If a copy you got in a fight brings it to 0, it comes at the start of your next turn. With a full bench it waits for room.
-5. **What the copies had is added up:** stats and keywords a fossil was given in the Mart go to the Fossil Pokémon, as in any evolution.
+5. **What the copies had is added up:** stats and keywords a fossil was given in the Mart go to the Fossil Pokémon, as in any evolution. In the Mart, a fossil is a Ground Pokémon with 0 Atk and 0 HP: it takes a Pokémon slot, costs ₽3, and Mart buffs reach it.
 6. **Buying one is a normal buy** for everything that counts buys or ₽ spent. The Fossil Pokémon counts as a card added to your bench when it arrives, and playing it triggers its Debut.
 7. **It gives no Present** when it arrives.
-8. **Fossil Pokémon come only from Revive:** never from the Mart, the pool, a Discover, "get a random Pokémon" or an Excavation Site.
+8. **Fossil Pokémon come only from Revive:** never from the Mart, the pool, a Discover, "get a random Pokémon" or an Excavation Site. The evolved ones only come from 3 of the stage before. Effects that copy a Pokémon already in the game (Lyra, Escape Rope, Nemona) can copy them, as with Badge 7.
 9. **The pool:** fossils are in it like any Mart Pokémon. The Fossil Pokémon stands for every copy that went into it, and they go back when you sell it or are knocked out of the game.
 
-**X is 2 or 3** as a first pass, higher for a stronger Fossil Pokémon.
+**The lines, all unused:**
 
-**The pairs, all unused:** Omanyte → Omastar, Kabuto → Kabutops, Lileep → Cradily, Anorith → Armaldo, Cranidos → Rampardos, Shieldon → Bastiodon, Tirtouga → Carracosta, Archen → Archeops, Amaura → Aurorus. Four or five are enough.
+| Fossil | Revives into | Evolves into |
+|---|---|---|
+| Dome Fossil | Kabuto | Kabutops |
+| Helix Fossil | Omanyte | Omastar |
+| Root Fossil | Lileep | Cradily |
+| Claw Fossil | Anorith | Armaldo |
+| Skull Fossil | Cranidos | Rampardos |
+| Armor Fossil | Shieldon | Bastiodon |
+| Cover Fossil | Tirtouga | Carracosta |
+| Plume Fossil | Archen | Archeops |
+| Sail Fossil | Amaura | Aurorus |
+| Old Amber | Aerodactyl | – |
 
 **Cards that link the two** (user, 2026-12-23: on specific cards only), as wording examples: *Debut: Excavate. Your fossils revive 1 turn sooner.* · *After you revive a fossil, Excavate.*
 
 **For the code:** `revive` is already the internal name of Sturdy, so this needs another one.
 
-## Still open
+## How fossils fit into the 21 cards
 
-| # | Question | Recommended | The other way |
+Each type has 21 Mart cards, on 2-3-4-5-4-3. A fossil is a Mart card, so it takes one slot. Its Pokémon are never in the Mart, so they don't have to. That is how Dragon does it: 21 cards, and the five Apple Dragons on top.
+
+| | Slots used | Slots left for the rest of Ground | Extra cards on top |
 |---|---|---|---|
-| 1 | Can a Fossil Pokémon become Shiny? | Yes, from 3 of the same Fossil Pokémon, with a Present, like any triple. It will be rare, since only one of each revives at a time | No: like Solosis, it can't be tripled |
-| 2 | What is the fossil card? | The fossil itself, such as Dome Fossil, sold in a Pokémon slot for ₽3 with no Atk or HP, since it is never played | The small Pokémon, such as Kabuto, with stats that never matter |
+| **3 lines and Old Amber (recommended)** | 4 | 17 | 7 |
+| 5 lines | 5 | 16 | 10 |
+| 3 lines, with their Pokémon counted in the 21 | 9 | 12 | 0 |
+
+The last row keeps the total at 21, but only 15 Ground cards would then be in the Mart, so Ground would be harder to collect than any other type.
+
+**To confirm:** 4 fossils inside the 21, with their 7 Pokémon on top.
 
 **Not measured yet:** both mechanics change your turns, so testing them needs the real cards and bots.
 
@@ -111,7 +135,7 @@ Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Bo
 
 ## Next steps
 
-1. The user answers what is still open, and rethinks Quake.
+1. The user confirms how fossils fit into the 21, and rethinks Quake.
 2. Draft the 21 card texts and the Fossil Pokémon.
 3. Items, trainers and bot builds.
 4. Code, once 0.10 is tuned.
