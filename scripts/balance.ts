@@ -241,6 +241,7 @@ const PLANS: Record<string, Plan> = {
   salamence: { field: ['Salamence', 'Terapagos', 'Zygarde', 'Hydreigon', 'Dragonair'], cycle: ['Tatsugiri', 'Deino'], items: ['Dragon Fang'], on: 'Salamence' },
   dragonite: { field: ['Dragonite', 'Dragonair', 'Tyrantrum', 'Shelgon', 'Hydreigon', 'Drampa'], cycle: ['Snorlax'], items: ['Potion', 'Pearl', 'Dragon Fang'], on: 'Dragonite' },
   garchomp: { field: ['Garchomp', 'Dragonair', 'Tyrantrum', 'Gabite', 'Tyrunt', 'Drampa'], cycle: ["Farfetch'd"], items: ['Dragon Fang'], on: 'Garchomp' },
+  dracozolt: { field: ['Dracozolt', 'Dragonair', 'Tyrunt', 'Hydreigon', 'Reshiram', 'Castform'], cycle: ["Farfetch'd"], items: ['Exp. Share', 'Potion'], on: 'Dracozolt' },
   swarm: { field: ['Golisopod', 'Heracross', 'Beedrill', 'Vespiquen', 'Centiskorch', 'Kakuna'], cycle: ['Nincada', 'Grubbin'], items: ['Potion'], on: 'Golisopod' },
 };
 
