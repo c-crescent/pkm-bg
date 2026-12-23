@@ -6,7 +6,7 @@ import { RULES, SHOP_CARDS, card, item } from './data';
 import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, ShopSlot, Unit } from './types';
-import { alwaysShiny, hasTrigger, isType, unitKeywords } from './units';
+import { alwaysShiny, hasTrigger, isType, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
 import { followers, follows, inPlace, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
@@ -182,7 +182,7 @@ function buildValue(g: Game, p: Player, name: string, onField: boolean): number 
   const lean = top.done || top.progress >= 0.5;
   if (helps(p, b, name)) v += top.done ? 6 : lean ? 3 : 1;
   // Above another copy of a core card, once the build runs.
-  if (top.done && owned.filter(u => u.card === name && (!onField || !p.board.includes(u))).length < bestCount(b, name)) v += 20;
+  if (top.done && owned.filter(u => u.card === name && (!onField || !p.board.includes(u))).length < bestCount(p, b, name)) v += 20;
   // What the core pays off on (Salamence's Dragons), most while there are too few.
   if (lean && b.needs && follows(b, name) && !inCore(b, name)) v += followers(b, p.board).length < b.needs.n + (onField ? 1 : 0) ? 8 : 2;
   if (TYPE_HELPERS[b.type]?.includes(name) && lean) v += 3;
@@ -263,7 +263,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
     const wanted = (openSlots(top.build, p.board).length > 0 && !(top.build.single?.includes(u.card) && [...keep].some(x => x.card === u.card))) || !(top.build.tempo && g.turn >= BUCKS_LEVELS) && top.build.many?.some(n => n === u.card || earlier(n).includes(u.card));
     if (wanted || collecting(g, p).has(u.card)) return 2;
   }
-  if (top.build.best?.includes(u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
+  if (isBest(p, top.build, u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
   // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
   const { needs } = top.build;
   if (needs && follows(top.build, u.card, u.taught)) {
@@ -301,11 +301,12 @@ function fillsCore(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   return openSlots(top.build, owned).some(s => s.includes(name));
 }
 /** How many of a build's `best` card it wants whatever their stats: one helper, two of a core card. */
-const bestCount = (b: Build, name: string): number => (!b.best?.includes(name) ? 0 : coreCards(b).has(name) ? 2 : 1);
+const bestCount = (p: Player, b: Build, name: string): number => (!isBest(p, b, name) ? 0 : coreCards(b).has(name) && !b.single?.includes(name) ? 2 : 1);
+const isBest = (p: Player, b: Build, name: string): boolean => !!b.best?.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
 /** Whether a build that runs wants this `best` card, and `owned` has too few: it goes in over any Pokémon that isn't a core piece, whatever its stats (Oranguru, for Oricorio; a second Greninja). */
 function bestHelper(g: Game, p: Player, name: string, owned: Unit[]): boolean {
   const top = planOf(g, p);
-  return !!top?.done && (!!p.rival || p.hp + p.armor > DESPERATE) && owned.filter(u => u.card === name).length < bestCount(top.build, name);
+  return !!top?.done && (!!p.rival || p.hp + p.armor > DESPERATE) && owned.filter(u => u.card === name).length < bestCount(p, top.build, name);
 }
 /** Pokémon with Charge the player has, Annihilape's own payoff: on the field, or in the hand too. */
 const chargers = (units: Unit[]): number => units.filter(u => u.card !== 'Annihilape' && hasTrigger(u.card, u.taught, 'strike')).length;
@@ -420,7 +421,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
   if (BALLERS.includes(name) && onBucks(g, p)) s += Math.min(20, saleWorth(g, p, name) / 2);
@@ -517,7 +518,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (!g) return s;
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -826,6 +827,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   // Each Electric Pokémon played gives a Tapu Koko in the hand +6/+6.
   if (isType(name, 'Electric') && name !== 'Tapu Koko') v += 12 * g.readyUnits(p).filter(u => u.card === 'Tapu Koko').reduce((n, u) => n + (u.shiny ? 2 : 1), 0);
   if (running(g, p).some(b => b.id === 'attack')) v += darkGain(g, p, name);
+  if (name === 'Raichu') v += raichuGain(g, p, RULES.boardSize - 1) / 5;
   if (hasLucario(p)) {
     v += Math.max(gemsGiven(g, p, name) * gemFromHand(g, p), name === 'Mankey' ? 2 * gemPoint(g, p) : 0);
     if (name === 'Virizion') v += 2 * (2 + p.gemBonus[0] + p.gemBonus[1]) * p.board.length * (1 + g.extraTimes(p, 'debut'));
@@ -1119,6 +1121,24 @@ function summoner(p: Player): Unit | undefined {
   if (!p.board.some(u => u.card === 'Spectrier')) return undefined;
   return p.board.filter(u => SUMMONERS.includes(u.card)).sort((a, b) => summonsOf(b) - summonsOf(a) || (isType(b.card, 'Dark') ? 1 : 0) - (isType(a.card, 'Dark') ? 1 : 0))[0];
 }
+/** The stats one Raichu Debut gives the field: +3/+2 on each other Pokémon, and again for each different keyword there. */
+const raichuGain = (g: Game, p: Player, others: number): number =>
+  others * 5 * (1 + new Set(p.board.flatMap(x => unitKeywords(x))).size) * (1 + g.extraTimes(p, 'debut'));
+/** Raichu's Debut, spread over the field: once when it is played, and every turn beside Electivire or Audino. */
+function raichuValue(g: Game, p: Player, name: string, onField: boolean): number {
+  if (name !== 'Raichu') return 0;
+  const again = p.board.some(u => u.card === 'Electivire' || u.card === 'Audino');
+  return onField && !again ? 0 : Math.min(20, 0.15 * raichuGain(g, p, Math.max(0, Math.min(p.board.length, RULES.boardSize) - 1)));
+}
+/** While Raichu's build is on: a keyword no other Pokémon on the field has is one more round of every Raichu Debut. */
+function keywordValue(g: Game, p: Player, name: string, u?: Unit): number {
+  const top = planOf(g, p);
+  if (top?.build.id !== 'debuts' || !(top.done || top.progress >= 0.5)) return 0;
+  const there = new Set(p.board.filter(x => x !== u).flatMap(x => unitKeywords(x)));
+  const own = (u?.kw ? unitKeywords(u) : cardKeywords(name)).filter(k => !there.has(k)).length;
+  // Elekid and Electabuzz get a random one. (A Mart card is compared by its name alone.)
+  return 5 * Math.max(own, !u?.kw && (name === 'Elekid' || name === 'Electabuzz') && there.size < 5 ? 1 : 0);
+}
 /** Hoopa and Aegislash summon an Alolan Rattata, which has all that its line has grown this game. */
 function rattataValue(p: Player, name: string): number {
   const grown = p.cardBuff['Alolan Rattata'];
@@ -1187,6 +1207,8 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   if (u.card === 'Raikou' && p.board.length >= THIN && !g.readyUnits(p).some(x => x !== u)) return true;
   // Raikou gives +4/+4 more for each Mart item used this turn, so it waits for the last of them.
   if (u.card === 'Raikou' && !ending.has(p)) return p.gold > 0 || p.hand.some(h => h.kind === 'item' && itemScore(g, p, h.item, true) > -50);
+  // Raichu's Debut counts the Pokémon and keywords on the field, so it is played last.
+  if (u.card === 'Raichu' && !ending.has(p) && p.board.length >= THIN) return true;
   // Tapu Koko grows in the hand with each Electric Pokémon played, so it is played after them.
   if (u.card === 'Tapu Koko' && !ending.has(p)) return g.readyUnits(p).some(x => x !== u && x.card !== 'Tapu Koko' && isType(x.card, 'Electric'));
   if (u.prog.doomed === g.turn) return !comesBack(g, p, u, 1);

@@ -991,6 +991,37 @@ describe('AI builds (docs/ai-plan.md)', () => {
       expect([...big.kw, ...big.temp.kw]).toContain('revive');
     });
   });
+  describe('Debuts', () => {
+    const field = (names: string[]) => {
+      const { g, p } = newGame(1, 'Gloria', ['Electric', 'Bug', 'Water', 'Fire', 'Grass']);
+      g.turn = 10; p.badge = 5; p.badgeCost = 99; p.gold = 0; p.hand = []; p.shop = []; p.itemShop = [];
+      for (const n of names) put(g, p, n);
+      return { g, p };
+    };
+    it('starts on Raichu, and is finished with Electivire or Audino', () => {
+      const { g } = field([]);
+      const at = (...n: string[]) => buildStates(n.map(x => g.newUnit(x))).find(s => s.build.id === 'debuts');
+      expect(at('Audino')?.progress ?? 0).toBe(0);
+      expect(at('Raichu')).toMatchObject({ done: false, progress: 0.5 });
+      expect(at('Raichu', 'Audino')!.done).toBe(true);
+      expect(at('Raichu', 'Electivire')!.done).toBe(true);
+    });
+    it('wants Castform only beside Electivire', () => {
+      const at = (repeater: string) => { const { g, p } = field(['Raichu', repeater, 'Machamp']); return cardScore(g, p, 'Castform'); };
+      expect(at('Electivire') - at('Audino')).toBeGreaterThan(15);
+    });
+    it('values Raichu by the Pokémon and keywords on the field', () => {
+      const at = (kw: ('shield' | 'poisonous')[]) => { const { g, p } = field(['Machamp', 'Machamp', 'Machamp']); p.board[0].kw.push(...kw); return cardScore(g, p, 'Raichu'); };
+      expect(at(['shield', 'poisonous']) - at([])).toBeCloseTo(3); // 2 Pokémon × 5 × 2 keywords × 0.15.
+    });
+    it('plays Raichu after the rest of the hand', () => {
+      const { g, p } = field(['Machamp', 'Machamp', 'Machamp', 'Machamp', 'Machamp']);
+      p.hand = [{ kind: 'unit', unit: g.newUnit('Raichu') }, { kind: 'unit', unit: g.newUnit('Gurdurr') }];
+      const atk = g.newUnit('Gurdurr').atk;
+      aiTurn(g, p);
+      expect(p.board.find(u => u.card === 'Gurdurr')!.atk).toBeGreaterThan(atk);
+    });
+  });
   describe('Bucks', () => {
     const LOBBY: PType[] = ['Grass', 'Dragon', 'Bug', 'Fire', 'Water'];
     const D = 'Deerling (Summer Form)';

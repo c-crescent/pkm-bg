@@ -195,10 +195,10 @@ export const BUILDS: Build[] = [
       return n(HAND_STATS) > 0 || n(['Luxio']) >= 2 || (n(HAND_SUMMONERS) > 0 && n(HAND_BUFFS) > 0);
     },
     helpers: ['Ninjask', 'Shinx', 'Tapu Koko', 'Raikou', 'Flaaffy', 'Electivire', 'Pichu', 'Boltund', 'Cell Battery', 'Electric Memory', 'Audino', 'Terapagos', ...CHEAP_ITEMS] },
-  // End-of-turn Debuts: Electivire repeats the Debut on each side, Raichu is the best of them (keywords from Elekid and Electabuzz make it bigger).
+  // Raichu's Debut again every turn: Electivire repeats it at Rest, Audino from Badge 4 on; a second Raichu, Terapagos and Castform double it, and keywords make it bigger.
   { id: 'debuts', type: 'Electric', style: 'cycle', engine: ['Electivire', 'Raichu'], fuel: { cards: ['Raichu', 'Boltund', 'Raikou', 'Mareep', 'Elekid', 'Pikachu', 'Yamper', 'Morpeko', 'Pichu', 'Tadbulb'] },
-    core: [['Electivire'], ['Raichu'], ['Audino', 'Boltund', 'Raikou', 'Mareep']], commit: 2,
-    helpers: ['Elekid', 'Electabuzz', 'Audino', 'Terapagos', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
+    core: [['Raichu'], ['Electivire', 'Audino']], lead: true, many: ['Raichu'], best: ['Raichu', 'Electivire', 'Terapagos', 'Castform'], single: ['Electivire'], only: { Castform: 'Electivire' },
+    helpers: ['Electivire', 'Elekid', 'Electabuzz', 'Audino', 'Terapagos', 'Castform', 'Boltund', 'Raikou', 'Mareep', 'Pikachu', 'Morpeko', 'Yamper', 'Pichu', 'Cell Battery', ...CHEAP_ITEMS] },
   // APM cycling: play and sell many cheap cards. Bellibolt pays an item for every 3 played, Ampharos grows the field on every cheap card.
   { id: 'apm', type: 'Electric', style: 'cycle', engine: ['Bellibolt', 'Ampharos'], fuel: { any: true },
     core: [['Bellibolt'], ['Ampharos']],
