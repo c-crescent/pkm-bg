@@ -1451,6 +1451,8 @@ From Relicanth, Kabuto, Shieldon and Onix on turn 9 at Badge 5: **0.30 ± 0.10 p
 
 **In whole games nothing changes:** 0.01 ± 0.04 worse than the first drafts (168 normal games). Against the bots without any Ground build (a786eca), all three together are 0.09 ± 0.07 worse (408 games, unclear); the other two builds were still first drafts.
 
+**Merged with the tuned `excavate` and `clay` builds:** 0.25 ± 0.10 better from that field (138 bots), and 0.01 ± 0.01 better in 72 whole games, where 81 bots played differently. With Golurk or Runerigus on the field too, its bots follow the Clay rerolls instead.
+
 **Tried and dropped**
 - **Built around three of one fossil** (Bastiodon, Kabutops, Rampardos), started on one or two of them: 0.01 ± 0.03 worse, and few bots play differently. In 480 bots, 4 evolved a Fossil Pokémon at all.
 - **Paying more for every fossil:** 0.08 ± 0.09 to 0.26 ± 0.10 worse, the more the worse.
@@ -1458,6 +1460,87 @@ From Relicanth, Kabuto, Shieldon and Onix on turn 9 at Badge 5: **0.30 ± 0.10 p
 - **Lunatone as soon as a fossil is on its way,** no copy that only hurries one, buying such copies with Relicanth, evolved fossils and Lunatone whatever their stats, leading over `excavate`: no change.
 
 **What holds it back is the cards, not the play.** Relicanth pays 98 stats for each fossil on a full field, but only about one Mart in five holds a fossil or Onix, so the bots watched got one or two a turn at best. And one fossil of a kind revives at a time, so three of one take too long.
+### New build: `clay` (2026-12-24, on the Ground branch)
+
+Golurk gives a friendly Pokémon of each type +4/+3 for every Mart item, and Runerigus answers each item used on it with a Tea. The log is in [lab/clay.jsonl](lab/clay.jsonl); all lobbies had Ground.
+
+**What was wrong.** Bots sold Pokémon the build had grown to play a fresh one: a 110/90 Meowth for a Pichu. They also stayed with the Excavate plan beside a running Golurk, and once left a second Golurk in the Mart for it.
+
+**What changed**
+- **A grown Pokémon stays** (`grownSlot`): the one in slot 7 is sold only when cycling gives more than half its Atk and HP. 0.33 ± 0.11 places better from a Golurk field on turn 9.
+- **It rerolls for items of ₽2 or less** (`CLAY_PRICE`), and past Pokémon that give none: 0.13 ± 0.10 alone.
+- An item counts for the Pokémon Golurk really reaches, up to 60 points instead of 25 (0.06 ± 0.06), and Excavate yields to Clay (2 bots affected in 12 whole games).
+- All four together: 0.38 ± 0.10 better from that field.
+
+**Whole games show no clear gain:** 0.02 ± 0.02 over the first draft (29 games), and 0.05 ± 0.07 in 520 normal games against the bots from before the Ground builds (a786eca, so the first drafts of all three count). Only about one bot in seven runs the build.
+
+**Tried and dropped**
+- **Going straight to a badge once it runs:** Badge 5 was 0.14 ± 0.05 worse, Badge 6 0.24 ± 0.08 worse. Rushing Badge 5 before it runs, or staying at Badge 4 or 5: no clear change.
+- **Starting only from Golurk, Runerigus or a Golett:** 0.10 ± 0.03 better, then 0.00 ± 0.03 on new seeds. From two Golett: 0.00 ± 0.02.
+- **No change:** more value on Golurk and Runerigus, fewer second copies of them, items for ₽1 only or up to ₽3, and using Poké Balls with a full field for the item alone.
+
+**How strong it is.** In 100 games with Ground (800 bots), 115 ran it and placed 1.93.
+
+| Running a finished build on | Clay: bots, place, field | Every other build: bots, place, field |
+|---|---|---|
+| Turn 10 | 41, 1.80, 2.98 | 284, 3.61, 1.15 |
+| Turn 12 | 68, 1.49, 2.52 | 244, 2.75, 1.08 |
+
+Field is Atk and HP next to the average of the others still in. With Golurk at +2/+2, tried on the same seeds and not kept, 121 ran it and placed 2.04 (2.17 on turn 10, 2.3 times the field).
+
+With the tuned Excavation Sites build merged in, on the same seeds: 126 ran Clay and placed 2.33 (35 bots at 1.91 on turn 10 with 2.62 times the field, others 3.44 with 1.15; 76 at 2.00 on turn 12, others 2.74).
+
+Handed to a bot on turn 9, one card is worth, in places: Golurk 1.21, 1.58 and 0.94 (three lobbies, each ± about 0.3), next to Tinkaton 1.48, Dragonite 1.25 and Slither Wing 1.06; Runerigus 0.89, 0.98 and 0.68; Claydol 0.39.
+
+**Open:** the numbers of Golurk and the build are the user's call. Bots that lean toward it and never run it placed 4.07.
+
+### Build review: `excavate` (2026-12-24)
+
+Ground's Excavation Sites: Excadrill, Groudon and Dugtrio open them, Solrock, Steelix and Groudon make the Shinies count.
+
+**What was wrong with the first draft**
+- **Started too easily:** one Marowak or Dugtrio was enough, and bots then rerolled for pieces they seldom found: 46% leaned toward it, and those that never ran it placed 5.35.
+- **The Shinies were wasted:** bots kept Drilbur, Cubone and Dugtrio as pieces of the build, and left the Shinies in the hand or sold them after a turn. The open third slot (Groudon) made every small Ground Pokémon a missing piece for good.
+
+**What changed**
+- **Core:** two slots, one that opens Sites (Excadrill, Groudon, Dugtrio) and one payoff (Solrock, Steelix, Groudon). Groudon and Solrock are wanted twice.
+- **Start:** Excadrill or Groudon, or Dugtrio beside a payoff. Marowak needs fossils, so it is no longer a piece.
+- **What stays:** a Shiny counts as a helper once the build runs, and is worth more beside Solrock and Steelix (`shinyValue` in `ai.ts`). Stages on the way to a core card are judged by their stats.
+
+**Measured** (Ground always in)
+
+| Test | Games | Places |
+|---|---|---|
+| Against the first draft (42d13e7), normal games | 144 | 0.35 ± 0.11 better |
+| Against bots with no Ground builds (a786eca), normal games; the other two builds are first drafts | 216 | 0.33 ± 0.10 better |
+
+In 60 games, 13% of bots leaned toward it and 12% ran it, from turn 10.8, placing 3.14 (4.19 in the draft's 24 games). Bots that ended on a finished `excavate` placed 3.51, on `clay` 2.11.
+
+**Tried, no gain** (from a turn-8 field at Badge 5: Excadrill, Solrock, Dugtrio, Marowak, Diglett; places against the version it was tried on)
+
+| Idea | Places |
+|---|---|
+| Straight to Badge 6 for Groudon | 0.15 ± 0.15 worse |
+| Reroll for its fuel first | 0.04 ± 0.13 worse |
+| Cycle any Pokémon, for the ₽5 Excadrill counts | 0.76 ± 0.25 worse |
+| Cycle every Debut | 0.46 ± 0.19 worse |
+| Cycle slot 7 only for more than it has grown to | 0.63 ± 0.18 worse |
+| Items before Drilbur; Golurk whatever its stats; no Drilbur; one Solrock; Shinies for 1 or 6 turns of Solrock; only stats count | no difference |
+
+In whole games, starting only on Excadrill or Groudon was as good as the start above (0.01 ± 0.04), but only 6% ran it, against 19%. Counting Ground's texts for half or nothing (`GROUND_MOST`), or a Site's Shiny for half (`SHINY_BODY`), made no difference either.
+
+**What the cards are worth**, handed out on turn 8 at Badge 5 beside Dugtrio, Solrock, Marowak, Golett and Diglett:
+
+| Card | Places better |
+|---|---|
+| Golurk | 1.60 ± 0.37 |
+| Claydol | 0.94 ± 0.24 |
+| Solrock (a second one) | 0.85 ± 0.21 |
+| Groudon | 0.38 ± 0.11 |
+| Excadrill | 0.35 ± 0.11 |
+| Marowak, Lunatone, Steelix | 0.04 to 0.08 ± 0.11 |
+
+Two Clay cards do more for this field than its own Badge 5 and 6 cards. Steelix adds almost nothing: a field seldom has more than 2 or 3 Shinies.
 
 ## Open
 

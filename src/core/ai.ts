@@ -3,7 +3,7 @@
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
 import { FOSSILS, RULES, SHOP_CARDS, card, item } from './data';
-import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, teaPicks, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
 import type { HandCard, Keyword, PType, Player, Reviving, ShopSlot, Unit } from './types';
@@ -312,6 +312,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (isBest(p, top.build, u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
   // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
   const { needs } = top.build;
+  if (top.build.id === 'excavate' && top.done && u.shiny) return 1; // Its payoffs count Shinies, whatever they are.
   if (needs && follows(top.build, u.card, u.taught, stalwart(u))) {
     const field = followers(top.build, p.board).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, needs.n);
     if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
@@ -699,7 +700,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u) + groundValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u) + groundValue(g, p, u.card, u) + shinyValue(g, p, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1157,10 +1158,16 @@ function cycles(g: Game, p: Player, u: Unit): boolean {
 /** Spare Pokémon the hand keeps for swaps and for the slot before combat; past these, dead cards are cycled for ₽1. */
 const SPARE_HAND = 2;
 
+/** What the Pokémon in a full field's slot is worth in cycling terms, while Golurk or Runerigus grows the field: it is sold only for more than that. 0 if it was cycled there this turn. */
+function grownSlot(g: Game, p: Player): number {
+  if (!claysOn(p) || p.board.length < RULES.boardSize) return 0;
+  const s = slotUnit(g, p);
+  return s && !p.turn[`aiCycled${s.uid}`] ? STAT_WORTH * (s.atk + s.hp) : 0;
+}
 /** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
 function nextCycle(g: Game, p: Player): Unit | undefined {
   // In Magnetize and the Solosis build, the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
-  const buds = onBuds(g, p), slot = buds || onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? (slot.atk + slot.hp) * (buds ? STAT_WORTH : 1) : 0;
+  const buds = onBuds(g, p), slot = buds || onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? (slot.atk + slot.hp) * (buds ? STAT_WORTH : 1) : grownSlot(g, p);
   const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
   const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
@@ -1589,8 +1596,9 @@ function psychicValue(g: Game, p: Player, name: string, u?: Unit): number {
 
 /** Every copy of a card on the field but this one, a Shiny one twice. */
 const onField = (p: Player, name: string, not?: Unit): number => p.board.reduce((n, u) => n + (u.card === name && u !== not ? (u.shiny ? 2 : 1) : 0), 0);
-/** The most Pokémon an effect on "a friendly Pokémon of each type" reaches: one of each type in the lobby and Normal, but in practice one for each Pokémon there. */
-const eachType = (p: Player): number => Math.min(EACH_MOST, p.board.length);
+/** The Pokémon an effect on "a friendly Pokémon of each type" reaches now, picked as Tea picks them. */
+const eachType = (p: Player): number => teaPicks(p.board.map(u => card(u.card).types)).length;
+/** The most it is expected to reach, for a card that isn't there yet. */
 const EACH_MOST = 6;
 /** What one turn less on the Excavation Site is worth: a fifth of a Shiny of about this badge, with what Groudon and Solrock add to it. */
 function siteGain(p: Player): number {
@@ -1608,10 +1616,17 @@ function clayGain(g: Game, p: Player, onTarget: boolean): number {
   return Math.min(CLAY_ITEM, STAT_WORTH * eachType(p) * (7 * onField(p, 'Golurk') + (6 + a + h) * tea) * (onTarget ? 1 + g.extraTimes(p, 'use') : 1));
 }
 const runerigus = (p: Player): Unit | undefined => p.board.filter(u => u.card === 'Runerigus').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+/** Whether Golurk or Runerigus is on the field, so Mart items grow it. */
+const claysOn = (p: Player): boolean => p.board.some(u => u.card === 'Golurk' || u.card === 'Runerigus');
+/** The dearest item bought for that alone, while there is ₽ to reroll. */
+const CLAY_PRICE = 2;
 /** The turns a Ground card is expected to pay for, what it counts for at most, and one item. */
-const GROUND_TURNS = 2, GROUND_MOST = 40, CLAY_ITEM = 25;
+const GROUND_TURNS = 2, GROUND_MOST = 40, CLAY_ITEM = 60;
 /** The fossils revived and Mart items used in a turn that a card counts on before there are any. */
 const FOSSILS_TURN = 1, ITEMS_TURN = 2;
+/** What a Shiny is worth on top while the player has what counts them: Solrock's extra stats each turn, and its own again for each Steelix. */
+const shinyValue = (g: Game, p: Player, u: Unit): number => (!u.shiny ? 0 : Math.min(GROUND_MOST, STAT_WORTH * (8 * onField(p, 'Solrock') * Math.max(1, Math.min(SHINY_TURNS, LAST_TURN + 1 - g.turn)) + (u.card === 'Steelix' ? 0 : (u.atk + u.hp) * onField(p, 'Steelix')))));
+const SHINY_TURNS = 3;
 /** What a Ground card gives the field each turn, beyond its body. */
 function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
   const c = card(name);
@@ -2486,7 +2501,9 @@ export function aiTurn(g: Game, p: Player) {
     // From Badge 4 the Emissary's build rerolls past everything but its own cards and items for ₽1, which it can discard: for the core cards it lacks, then for more copies of them.
     const seeks = onEmissary(g, p) && keepersFull(p) && p.badge >= SEEK_BADGE;
     // With Relicanth on the field each fossil that revives is +7/+7 for all of it: its bots reroll past everything else.
-    const revives = onFossils(g, p) && keepersFull(p);
+    const revives = onFossils(g, p) && !claysOn(p) && keepersFull(p); // Golurk's items give more.
+    // Golurk and Runerigus grow the field with every Mart item, a ₽1 one as much as a ₽3 one: it rerolls past dear items and Pokémon that give none.
+    const clays = claysOn(p) && keepersFull(p);
     const idle = (o: (typeof opts)[number]) => {
       if (revives && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (startsFossil(p, p.shop[o.i]!.card) || wants(p.shop[o.i])));
       if (seeks && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && (o.kind === 'item' ? o.cost > 1 : !wants(p.shop[o.i]));
@@ -2495,6 +2512,10 @@ export function aiTurn(g: Game, p: Player) {
         if (o.kind === 'item') return o.cost > 2 && o.score < KEY_SCORE;
         const name = p.shop[o.i]!.card;
         return o.score < KEY_SCORE + worst && !ITEM_CARDS[name] && !wants(p.shop[o.i]);
+      }
+      if (clays && !wing && rerolls < 10 && p.gold >= RULES.rerollCost + 1) {
+        if (o.kind === 'item') return o.cost > CLAY_PRICE && o.score < KEY_SCORE;
+        return o.score < KEY_SCORE + worst && !ITEM_CARDS[p.shop[o.i]!.card] && !wants(p.shop[o.i]);
       }
       if (!wing || rerolls >= 10 || p.gold < RULES.rerollCost + 1) return false;
       if (o.kind === 'item') { const n = p.itemShop[o.i]!.item; return !feedsWing(n) && !(coats && COAT_ITEMS.includes(n)); }
@@ -2523,9 +2544,10 @@ export function aiTurn(g: Game, p: Player) {
     }
     // Fuel for a running build is bought for slot 7, whatever its body. A `cycle` build buys it before items and small upgrades, an `items` build after them.
     const runs = running(g, p);
+    const grown = grownSlot(g, p), sinks = (name: string) => grown > 0 && cycleValue(g, p, name) <= grown;
     if (!huntNow && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && ampItem(g, p)) continue;
     if (runs.length && keepersFull(p) && !(aim && pick === aim) && !(pick?.kind === 'unit' && pick.score >= KEY_SCORE) && !(pick && runs.every(b => b.style === 'items'))) {
-      const fuel = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && fuels(g, p, p.shop[o.i]!.card, runs) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const fuel = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !sinks(p.shop[o.i]!.card) && fuels(g, p, p.shop[o.i]!.card, runs) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .map(o => ({ o, v: fuelWorth(g, p, p.shop[o.i]!.card) - 2 * o.cost })).sort((a, b) => b.v - a.v)[0];
       if (fuel && g.buy(p.id, fuel.o.i).ok) continue;
     }
@@ -2538,7 +2560,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && (onMagnets(g, p) || onBuds(g, p))) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && (onMagnets(g, p) || onBuds(g, p))) && !sinks(p.shop[o.i]!.card) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
@@ -2578,7 +2600,7 @@ export function aiTurn(g: Game, p: Player) {
     const price = g.rerollPrice(p);
     const burns = price === 'free' || (price === 'recoil' && safeRecoil(p, 1));
     if (price === 'recoil' && !burns) break;
-    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= (wing || rolls ? RULES.rerollCost + 1 : RULES.buyCost + 1) || (burns && p.gold >= RULES.buyCost))) {
+    if (!waiting && p.gold >= (burns ? 0 : RULES.rerollCost) && rerolls < (huntNow || (keepersFull(p) && (runs.length > 0 || planOf(g, p)?.done)) ? 10 : maxRerolls) && (p.gold >= (wing || rolls || clays ? RULES.rerollCost + 1 : RULES.buyCost + 1) || (burns && p.gold >= RULES.buyCost))) {
       rerolls++;
       if (g.reroll(p.id).ok) { if (!p.alive) return; continue; }
     }

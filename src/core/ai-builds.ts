@@ -320,10 +320,11 @@ export const BUILDS: Build[] = [
     start: owned => owned.some(u => u.card === 'Malamar' && u.shiny) || owned.filter(u => u.card === 'Malamar').length + Number(owned.some(u => u.card === 'Reuniclus')) >= 2 && owned.some(u => u.card === 'Malamar'),
     helpers: ['Gardevoir', 'Kadabra', 'Gothita', 'Inkay', 'Sigilyph', 'Veluza', 'Cosmoem', 'Ditto', 'Gothorita', 'Beheeyem', 'Twisted Spoon', 'Odd Keystone'] },
   // ── Ground ── (docs/ai-plan.md, Ground)
-  // Sites give Shinies of any type; Solrock, Steelix and Groudon make them count. Excadrill opens one for ₽ spent on anything, so its bots reroll freely.
+  // Sites give Shinies of any type; Solrock, Steelix and Groudon make them count, so those stay over small Ground Pokémon. Marowak alone starts nothing: it needs fossils (docs/ai-plan.md).
   { id: 'excavate', type: 'Ground', style: 'cycle', engine: SITE_PAYOFFS, fuel: { cards: ['Drilbur', 'Cubone'] },
-    core: [['Excadrill', 'Dugtrio', 'Marowak'], SITE_PAYOFFS, ['Groudon']], distinct: true, commit: 2, triple: ['Excadrill', 'Steelix'], best: ['Groudon'],
-    helpers: ['Drilbur', 'Dugtrio', 'Excadrill', 'Marowak', 'Solrock', 'Steelix', 'Cubone', 'Diglett'] },
+    core: [['Excadrill', 'Groudon', 'Dugtrio'], SITE_PAYOFFS], distinct: true, start: owned => owned.some(u => u.card === 'Excadrill' || u.card === 'Groudon') || (owned.some(u => u.card === 'Dugtrio') && owned.some(u => SITE_PAYOFFS.includes(u.card))), triple: ['Excadrill', 'Steelix'], best: ['Groudon', 'Solrock'], exact: true,
+    yields: ['clay'], // Golurk and Runerigus outgrow what the Shinies give.
+    helpers: ['Excadrill', 'Groudon', 'Solrock', 'Steelix', 'Dugtrio', 'Golurk', 'Claydol'] },
   // Every fossil revived pays: +7/+7 for the field with Relicanth, a turn on the Site with Marowak. The Pokémon it brings fights, triples or is sold.
   // It runs from Relicanth on: its bots stay on Badge 5 and reroll past all but fossils (onFossils in ai.ts). Three of one fossil hardly ever come together, so nothing waits for them. Golurk's build outgrows it.
   { id: 'fossils', type: 'Ground', style: 'cycle', engine: ['Relicanth'], fuel: { cards: [...FOSSILS, 'Onix'] },
