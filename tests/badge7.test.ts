@@ -116,7 +116,7 @@ describe('Badge 7 effects', () => {
     expect(playNamed(g, p, 'Meloetta').ok).toBe(true);
     expect(p.hand.map(h => (h.kind === 'unit' ? card(h.unit.card).badge : 0))).toEqual([6]);
   });
-  it('Arceus: Debuts trigger twice, three times from a Shiny, and it adds up with Terapagos', () => {
+  it('Arceus: Debuts trigger twice, three times from a Shiny, and it adds nothing to Terapagos or another Arceus', () => {
     const dolls = (shiny: boolean, ...more: string[]) => {
       const { g, p } = newGame();
       put(g, p, 'Arceus', { shiny });
@@ -125,7 +125,8 @@ describe('Badge 7 effects', () => {
       expect(playNamed(g, p, 'Snorlax').ok).toBe(true);
       return p.hand.filter(h => h.kind === 'item').length;
     };
-    expect([dolls(false), dolls(true), dolls(false, 'Terapagos')]).toEqual([4, 6, 6]);
+    expect([dolls(false), dolls(true)]).toEqual([4, 6]);
+    expect([dolls(false, 'Terapagos'), dolls(false, 'Arceus'), dolls(true, 'Terapagos'), dolls(true, 'Arceus')]).toEqual([4, 4, 6, 6]);
   });
   it('Arceus: Aftermaths trigger twice, three times from a Shiny, while it stands', () => {
     const zubats = (shiny: boolean, hp = 500) => {
@@ -134,6 +135,10 @@ describe('Badge 7 effects', () => {
       return c.frames.filter(f => f.ev.t === 'summon').length;
     };
     expect([zubats(false), zubats(true)]).toEqual([4, 6]);
+    // Ditto says "an extra time", so it adds its own: three times.
+    const d = fight([unit('Houndour', { atk: 0, hp: 1, kw: ['taunt'] }), unit('Arceus', { atk: 0, hp: 500 }), unit('Ditto', { atk: 0, hp: 500 })], [blank(1, 900)]);
+    d.run();
+    expect(d.frames.filter(f => f.text.includes('Houndour: Aftermath')).length).toBe(3);
     // With no Taunt before it, Arceus faints first: Houndour's Aftermath is no longer repeated.
     const c = fight([unit('Arceus', { atk: 0, hp: 1, kw: ['taunt'] }), unit('Houndour', { atk: 0, hp: 1 })], [blank(1, 900)]);
     c.run();

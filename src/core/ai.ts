@@ -200,8 +200,8 @@ function firstPiece(g: Game, p: Player, name: string): number {
 /** The build the AI has committed to (all core cards), or leans toward (the best outlook). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
-/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. Arceus helps wherever Ditto or Terapagos would. */
-const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : name === 'Arceus' ? ['Ditto', 'Terapagos'].some(n => b.helpers.includes(n) || inCore(b, n)) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
+/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. Arceus helps wherever Ditto or Terapagos would, but it adds nothing to a Terapagos. */
+const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : name === 'Arceus' ? ['Ditto', 'Terapagos'].some(n => (b.helpers.includes(n) || inCore(b, n)) && (n === 'Ditto' || !p.board.some(u => u.card === n))) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
 const inCore = (b: Build, name: string): boolean => b.core.some(s => s.includes(name));
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {

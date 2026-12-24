@@ -4,7 +4,7 @@
  */
 import { CARDS, FOSSILS, FOSSIL_POKEMON, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, isCard, item, trainer } from './data';
 import { DEITIES, DEITY_NAMES, type DeityName } from './deity';
-import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, triggersAgain, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, extraTimes, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import { SECRETS, SECRET_NAMES, type Secret } from './secrets';
@@ -426,9 +426,7 @@ export class Game {
   }
 
   extraTimes(p: Player, kind: ExtraKind): number {
-    let n = 0;
-    for (const u of p.board) if (triggersAgain(u.card, kind)) n += u.shiny ? 2 : 1;
-    return n;
+    return extraTimes(p.board, kind);
   }
 
   // ───────────────────────── setup ─────────────────────────

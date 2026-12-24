@@ -307,6 +307,8 @@ export interface CardFx {
   on?: Handlers;
   /** "Your X trigger an extra time." A list repeats each of its kinds (Arceus). */
   extra?: ExtraKind | readonly ExtraKind[];
+  /** It sets how often they trigger, and adds nothing to another card that says "twice" (`extraTimes`). */
+  sets?: boolean;
   move?: MoveFx;
   /** Undoes Recoil damage, with no limit (Game.recoil). Its gain is in `on.recoil`. */
   negates?: boolean;
@@ -1079,7 +1081,7 @@ export const CARD_FX: Record<string, CardFx> = {
     strike: c => times(c.m, () => { const k = 8 * c.progress(c.self, 'lvl', 1); c.buffPerm(ofEachType(c), k, k); }), // A Shiny does it all twice, the improvement too.
     now: (_c, prog) => { const k = 8 * (1 + prog('lvl')); return `Now +${k}/+${k}.`; },
   },
-  Arceus: { extra: ['debut', 'aftermath'] },
+  Arceus: { extra: ['debut', 'aftermath'], sets: true },
   Mew: { on: { itemUsed: c => { c.buff(c.friends(), 3 * c.m, 3 * c.m); c.deity(3 * c.m, 3 * c.m); } } },
 
   // ───────────── Psychic (Aberrations): c.deity is the Emissary ─────────────
@@ -1269,3 +1271,18 @@ export const CHOOSE_ONE_ITEMS = Object.keys(ITEM_FX).filter(n => ITEM_FX[n].choo
 
 /** Whether this card makes these effects trigger an extra time while it is on the field. */
 export const triggersAgain = (name: string, kind: ExtraKind): boolean => { const x = CARD_FX[name]?.extra; return typeof x === 'string' ? x === kind : !!x?.includes(kind); };
+/**
+ * How many extra times a kind triggers with these Pokémon on the field (docs/prototype.md §3, rule 6). "Extra time" cards add up. Arceus sets
+ * the count instead (`sets`): it adds nothing to a Terapagos or another Arceus, while a Ditto still adds its own time.
+ */
+export function extraTimes(units: readonly { card: string; shiny: boolean }[], kind: ExtraKind): number {
+  let twice = 0, set = 0, more = 0;
+  for (const u of units) {
+    if (!triggersAgain(u.card, kind)) continue;
+    const n = u.shiny ? 2 : 1;
+    if (CARD_FX[u.card].sets) set = Math.max(set, n);
+    else if (u.card === 'Terapagos') twice += n;
+    else more += n;
+  }
+  return Math.max(twice, set) + more;
+}

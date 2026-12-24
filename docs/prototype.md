@@ -68,7 +68,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1â€
 **Shiny**
 
 5. **(decided, changed 2026-12-21)** A Shiny does **what its Battlegrounds original's golden card does** (user), in the game's terms; `src/core/shiny.ts` has every Shiny's text. Most golden cards double their numbers, but where golden says otherwise, so does the Shiny: "â€¦, twice" repeats the whole effect, Recoil included (Charizard, Charmander, Grubbin, Blacephalon's two waves); Consume is one Incinerate for double the stats (Litleo, Ho-Oh); token summoners get twice as many plain tokens (Houndour, Vespiquen) or one Shiny token (Aegislash, Kakuna); "another" becomes two targets (Shelgon, Kartana); improvements, Training goals and per-turn or per-combat limits stay as they are (Deerling, Echoed Voice, Wailord's once per turn, Greninja's 3 per combat). "Attack immediately" stays one attack. Before 2026-12-21 the rule was "twice as strong", which 31 cards didn't follow.
-6. **(decided)** "Extra time" cards **stack**: two Dittos make Aftermath effects trigger 3 times, and so do two Terapagos or Castforms, although their text says "twice".
+6. **(decided)** "Extra time" cards **stack**: two Dittos make Aftermath effects trigger 3 times, and so do two Terapagos or Castforms, although their text says "twice". **Arceus doesn't** (user, 2026-12-24): it adds nothing to a Terapagos or another Arceus ([types-bg.md](types-bg.md), Badge 7).
 
 **Combat**
 
