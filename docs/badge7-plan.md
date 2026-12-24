@@ -33,7 +33,7 @@ Each type copies one of its tribe's Tier 7 cards. **The user chose every origina
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
 | Steel (0.9) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
 | Psychic (0.10) | Aberrations | Sha of Fear | Whenever you use a Mart item, give your Pokémon and Emissary +3/+3. | 10/13 | Mew |
-| Ground (0.11) | None (an "All" minion) | The Last One Standing | Charge: give a friendly Pokémon of each type +8/+8 permanently and improve this. | 8/8 | Diancie (user, 2026-12-23; [ground-plan.md](ground-plan.md)) |
+| Ground (0.11) | None (an "All" minion) | The Last One Standing | Charge: give a friendly Pokémon of each type +8/+8 permanently and improve this. | 8/8 | Diancie (user, 2026-12-23) |
 
 ## Are there enough Mythicals?
 

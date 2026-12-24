@@ -1,6 +1,6 @@
 # Plan: a smarter Normal AI
 
-Started 2026-12-18. **Built, and current as of 0.10** (2026-12-24), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
+Started 2026-12-18. **Built, and current as of 0.11** (2026-12-24), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
 
 ## Decisions (user, 2026-12-18)
 

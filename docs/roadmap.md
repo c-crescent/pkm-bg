@@ -23,12 +23,12 @@
 - [ ] Plan: the type is drafted in `docs/<type>-plan.md` (cards with their Battlegrounds originals, items, trainers, builds, rules). Once everything in it is in its home (types-bg.md, items.md, GDD §4.1, ai-plan.md), and the type is released, **delete the plan** and point its links at those homes (user, 2026-12-21). It stays in git history.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.12 run can use it. No balance report until 0.12 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.10.0 released)
+## Where we are (0.11.0 released)
 
-- Released (0.10.0): Psychic, the Emissary and five trainers. The lobby types are now Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel and Psychic, plus Normal. Counts are in the README.
-- Before it (0.9.0): Steel, its five trainers and an optional hard mode.
+- Released (0.11.0): Ground, the last type, with five trainers and the match history. All 12 types plus Normal are in the lobby pool. Counts are in the README.
+- Before it (0.10.0): Psychic, the Emissary and five trainers.
 - The bots' 25 builds from before Steel were reviewed one by one, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
-- Next: Ground (0.11).
+- Next: 0.12, the release candidate.
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -153,17 +153,21 @@ The plan (cards locked 2026-12-23) was deleted on release; it is in git history 
 
 ## 0.11: Ground (the last type)
 
-> **Being tested by the user** on the branch `claude/ground-0.11` (2026-12-24). The design is in [ground-plan.md](ground-plan.md).
+**Released 2026-12-24.** The plan was deleted on release; it is in git history at 140ed1e.
 
 Ground moves to the end (user, 2026-12-20). It has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
 - [x] **Mechanics and cards** (2026-12-24): Excavate, Revive and Clay, 21 cards, 7 Fossil Pokémon and Diancie ([types-bg.md](types-bg.md), Ground).
-- [ ] **The user's review** of the cards and numbers, which are untested.
-- [ ] **Bot builds** for Ground. The bots only know what a fossil turns into.
+- [x] **Bot builds** (2026-12-24): `excavate`, `fossils` and `clay`, each tuned with games, and in `scripts/balance.ts` ([ai-plan.md](ai-plan.md)).
 - [x] **Normal:** Ursaluna is Archdruid Hamuul at Badge 4, only with Ground (user, 2026-12-24).
-- [ ] More items for Ground (it has Light Clay).
+- [x] **Item** (user, 2026-12-24): Light Clay, the old Tea.
+- [ ] **More items** for Ground: open, for the user to decide.
 - [x] **Type trainers** (2026-12-24): Rika copies The Curator and Hapu The Rat King (user), armor included ([GDD.md](GDD.md) §4.1).
 - [x] **3 neutral trainers** (user, 2026-12-24): Marnie copies Mutanus the Devourer, Candice Sindragosa and Lillie Skycap'n Kragg ([GDD.md](GDD.md) §4.1).
+- [x] **Released 0.11.0** (2026-12-24).
+- [ ] **Playtest** by the user, after the release. What it finds goes into patches (user, 2026-12-24).
+- [ ] **To watch in playtests:** Excavation Sites, the weakest of the three builds in bot games; Marowak with Lunatone (a fossil a turn is also an Excavate a turn); Diancie with Double Hit; Golurk with Runerigus; Groudon with other ways to get a Shiny.
+- [ ] **The five trainers' bot play** isn't measured.
 
 ## 0.12: Release candidate
 

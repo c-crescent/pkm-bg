@@ -1,4 +1,4 @@
-/** Ground: Excavate, Revive and Clay, and what each card does (docs/types-bg.md, Ground; docs/ground-plan.md). */
+/** Ground: Excavate, Revive and Clay, and what each card does (docs/types-bg.md, Ground). */
 import { describe, expect, it } from 'vitest';
 import { aiPickTrainer, aiTurn } from '../../src/core/ai';
 import { Combat } from '../../src/core/combat';

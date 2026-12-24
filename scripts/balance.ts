@@ -252,6 +252,10 @@ const PLANS: Record<string, Plan> = {
   solosis: { field: ['Gothita', 'Alakazam', 'Gardevoir', 'Beheeyem', 'Kadabra', 'Ditto'], cycle: ['Duosion'], items: ['Twisted Spoon'], on: 'Gardevoir' },
   emissary: { field: ['Kadabra', 'Gothita', 'Gardevoir', 'Cosmog', 'Alakazam', 'Mewtwo'], cycle: ['Farigiraf'], items: ['Sparkling Stone'], on: 'Gardevoir' },
   unown: { field: ['Malamar', 'Malamar', 'Reuniclus', 'Alakazam', 'Gardevoir', 'Gothita'], cycle: ['Farigiraf'], items: ['Twisted Spoon'], on: 'Malamar' },
+  // The Shinies from Sites are let go, so this measures what Groudon, Solrock and Steelix give the field for them, not the Shinies' own stats.
+  excavate: { field: ['Groudon', 'Solrock', 'Excadrill', 'Steelix', 'Dugtrio'], cycle: ['Drilbur', 'Drilbur'], items: ['Potion'], on: 'Solrock' },
+  fossils: { field: ['Relicanth', 'Bastiodon', 'Kabutops', 'Rampardos', 'Aerodactyl', 'Marowak'], cycle: ['Onix', 'Onix'], items: ['Potion'], on: 'Kabutops' },
+  clay: { field: ['Golurk', 'Claydol', 'Runerigus', 'Oranguru', 'Terapagos'], cycle: ['Snorlax', 'Snorlax'], items: ['Potion', 'Potion'], on: 'Runerigus' },
 };
 
 /** The card in this script for each of the build's core slots. */
@@ -333,8 +337,9 @@ function grow(b: Build, seed: number, missing?: string): Growth {
   const useUp = () => {
     for (let i = 0; i < 60; i++) {
       letGo();
-      if (!p.hand.length) return;
-      if (breaksField(p.hand[0]) || !g.play(0, 0, aim()).ok) p.hand.shift(); // Left out, or nothing it can be used on.
+      const at = p.hand.findIndex(h => h.kind !== 'site'); // An Excavation Site stays and counts down.
+      if (at < 0) return;
+      if (breaksField(p.hand[at]) || !g.play(0, at, aim()).ok) p.hand.splice(at, 1); // Left out, or nothing it can be used on.
       choose();
     }
     throw new Error(`Balance: ${b.id} never runs out of cards to use`);

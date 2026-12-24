@@ -229,7 +229,7 @@ export class Game {
     if (!this.fighting) this.emit(p, { type: 'bench' });
   }
 
-  // ───── Excavate (Battlegrounds' Lockbox) and Revive (fossils): docs/ground-plan.md ─────
+  // ───── Excavate (Battlegrounds' Lockbox) and Revive (fossils): docs/types-bg.md ─────
   /** Told of a fossil that just started to revive, or came a turn closer. */
   onFossil?: (p: Player, r: Reviving) => void;
 

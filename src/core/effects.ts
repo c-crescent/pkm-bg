@@ -966,7 +966,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Zacian: { on: { shieldLost: c => c.itemBonus(2 * c.m, 0) } },
   Registeel: { rest: c => { for (const u of c.friends()) { const k = c.magnets(u) * c.m; if (k) c.buff(u, 4 * k, 5 * k); } } },
 
-  // ───────────── Ground: Excavate, Revive (fossils) and Clay (docs/ground-plan.md) ─────────────
+  // ───────────── Ground: Excavate, Revive (fossils) and Clay (docs/types-bg.md) ─────────────
   Diglett: { on: { excavate: gain(1, 1), fossil: gain(1, 1) } },
   Baltoy: { debut: c => c.buff(ofEachType(c), c.m, c.m) },
   Drilbur: { debut: excavate },

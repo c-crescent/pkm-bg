@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.11.0 (2026-12-24)
 
 ### Added
 - Ground, the last lobby type. A lobby now draws 5 of 12 types. It has 21 new Mart cards, and three mechanics:
-  - Excavate: get an Excavation Site, which opens after 4 turns into a random Shiny Pokémon of any type in the game, with a Present. Excavating again opens it 1 turn sooner.
+  - Excavate: get an Excavation Site, which opens after 4 turns into a random Shiny Pokémon of any type in the lobby, with a Present. Excavating again opens it 1 turn sooner.
   - Revive: buy a fossil and it becomes a Pokémon you can't get any other way, 1 or 2 turns later. Another copy makes it 1 turn sooner. Fossils on their way show beside your bench and take no room on it.
   - Clay: six Pokémon that count as every type. They only appear with Ground in the lobby.
 - Diancie, Ground's Badge 7 Pokémon.
@@ -12,6 +12,7 @@
 - Three neutral trainers. Marnie: sell a Pokémon and give its Atk and HP to a random other one. Candice: Pokémon cost ₽2, but the Mart offers one fewer and freezes at the end of each turn. Lillie: once per game, gain ₽2, which grows by ₽1 each turn.
 - Light Clay, Ground's item: the old Tea, with a new name. It only appears with Ground in the lobby now.
 - Ursaluna, Normal's support card for Ground at Badge 4. Debut: refresh the Mart with Pokémon of your most common type.
+- The bots play three Ground builds: Excavation Sites, fossils with Relicanth, and Clay with Golurk and Runerigus.
 - For testing: `?types=Ground` at the end of the address only draws games with Ground.
 - Match history, on the title screen: your last 50 games, with the trainer, place, turns and final field. Games you leave after the first fight are kept too.
 - Export log, on each game in the history and on the game over screen: a small file that replays the whole game, so the bots can be tuned on it. It doesn't hold your name.

@@ -2,11 +2,11 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.10.0 (Psychic) is released, 2026-12-24. Next: 0.11, Ground** ([docs/roadmap.md](docs/roadmap.md)). Playtests come after a release and don't hold one back (user, 2026-12-23); 0.8's, 0.9's and 0.10's are still to do. What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
+> **0.11.0 (Ground, the last type) is released, 2026-12-24. Next: 0.12, the release candidate** ([docs/roadmap.md](docs/roadmap.md)). Playtests come after a release and don't hold one back (user, 2026-12-23); what they find goes into patches (user, 2026-12-24). 0.8's to 0.11's are still to do. What each release added is in [CHANGELOG.md](CHANGELOG.md); the current counts (types, Pokémon, items, trainers) are in [README.md](README.md). No other doc quotes counts, so they can't drift.
 
 ## Where we are
 
-- **Built:** every type but Ground, plus Normal (the list is in [docs/GDD.md](docs/GDD.md) §3.3), the items, the trainers and the economy (all first-pass numbers), a seeded combat simulator, the browser UI, auto-save, Endless mode, an optional hard mode (the bots get more money from turn 5; GDD §3), the Build Planner ([docs/build-planner.md](docs/build-planner.md)) and a smarter Normal AI ([docs/ai-plan.md](docs/ai-plan.md)). How it is built: [docs/prototype.md](docs/prototype.md).
+- **Built:** every type, plus Normal (the list is in [docs/GDD.md](docs/GDD.md) §3.3), the items, the trainers and the economy (all first-pass numbers), a seeded combat simulator, the browser UI, auto-save, Endless mode, an optional hard mode (the bots get more money from turn 5; GDD §3), the Build Planner ([docs/build-planner.md](docs/build-planner.md)) and a smarter Normal AI ([docs/ai-plan.md](docs/ai-plan.md)). How it is built: [docs/prototype.md](docs/prototype.md).
 - **AI:** `npm run ai-duel` measures it against the frozen baseline (`src/core/ai-baseline.ts`); the latest result is in [docs/ai-plan.md](docs/ai-plan.md). Per-trainer results need more games than one duel runs. The AI always picks its trainer at random (user, 2026-12-18).
 - **Trainers:** 2 per type and 3 new neutral ones per release (0.8 brought one, Geeta; 0.10's five are in: Sabrina and Olympia for Psychic, and Hilda, Whitney and Acerola; [docs/GDD.md](docs/GDD.md) §4.1). 0.11's five are in too: Rika and Hapu for Ground, and Marnie, Candice and Lillie. Armor copies the Battlegrounds heroes (user, 2026-12-19); it is set in 0.12.
 - **Deploy:** `.github/workflows/pages.yml` publishes to GitHub Pages on every push to `main` (README, "Deploy").
@@ -107,9 +107,8 @@ Rebased 2026-12-18 in three rounds. Decided: no type advantage; 11 types + Norma
 ## Next work (suggested)
 
 0. Bots finishing builds, if the user wants to go on with it (above).
-1. **0.11: Ground**, the last type ([docs/roadmap.md](docs/roadmap.md)). Draft it in `docs/ground-plan.md`; delete the plan once Ground is released (roadmap, "What a type release contains").
-2. User playtest of 0.8, 0.9 and 0.10, and Psychic's open points (roadmap, 0.10), then a round of rule and number decisions.
-3. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
+1. User playtest of 0.8 to 0.11, with patches for what it finds, and the open points of Psychic and Ground (roadmap, 0.10 and 0.11), then a round of rule and number decisions.
+2. 0.12: Easy and Hard AI, the stats screen and run history (GDD §11 "Later"), the balance run and armor.
 
 ## How the user works
 

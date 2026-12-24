@@ -1,6 +1,6 @@
 # Types, modeled on Battlegrounds
 
-> **Current as of 0.10.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel and Psychic (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
+> **Current as of 0.11.0.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel, Psychic and Ground (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
 > Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
@@ -48,7 +48,7 @@ The game's names for Battlegrounds mechanics:
 | Bug | Beasts | 49 | Deathrattle 13, Taunt 12, summon 10 | Summon tokens on Deathrattle, and buff what you summon | Built |
 | Steel | Mechs | 35 | Divine Shield 11, Magnetic 9, Deathrattle 8 | Divine Shield and Magnetic | Built |
 | Flying | Pirates | 28 | Gold 10, Battlecry 5 | Extra Gold, and payoffs for buying and spending | Built |
-| Ground | None: only in this game | – | – | To be designed | 0.11 |
+| Ground | None: only in this game | – | – | Dig up Shinies, revive fossils, and Clay Pokémon that count as every type | Built |
 | Electric | Murlocs | 27 | cards in hand 10, Battlecry 8 | Buff and summon cards in your hand, end-of-turn Battlecries, and cycling | Built |
 | Dragon | Dragons | 29 | end of turn 8, Battlecry 7, Tavern spells 5, Start of Combat 4 | Battlecry and end-of-turn growth, and Tavern spells | Built |
 | Normal | Neutral | 88 | Every mechanic, in small doses | Trigger doublers, generic payoffs, and cards that feed each tribe | Built |
@@ -67,7 +67,7 @@ The game's names for Battlegrounds mechanics:
 8. **Tokens** (Sunkern, Greavard, Mienfoo, Zubat, Bug's Kricketot, Combee, Weedle and Rellor, Steel's Klink, Psychic's Unown and Solosis, Jasmine's Ekans and Rika's Paldean Wooper) never appear in the Mart; they come only from effects. They sell for ₽1 like any card, and "Mart Pokémon" buffs never reach them. 3 of a token can evolve into its line's next stage (rule 13; Sunkern → Sunflora, Greavard → Houndstone, Mienfoo → Mienshao, and Klink and each Bug token into the card that makes it); 3 Zubat make a Shiny Zubat, 3 Unown a Shiny Unown, and 3 Paldean Wooper a Shiny one. Solosis can't be tripled (as in Battlegrounds). Sunflora, Houndstone and Mienshao are normal Mart cards at their badge (user, 2026-12-18).
 9. **Keywords kept from before the rebase** (user, 2026-12-18): **Training** (Munchlax, Chatot, Smeargle, Zarude), **Spread** (Battlegrounds' Cleave; Dodrio) and **Moxie** ("after this attacks and knocks out an enemy, if it survives"; Kartana). **Magic Guard is removed.**
 10. **Dual types are rare** (user, 2026-12-19). A card has one type unless its Battlegrounds original is in two tribes: Scovillain (Grass/Fire), Reshiram (Fire/Dragon), Ferroseed (Grass/Steel), Dhelmise (Dark/Steel), Yveltal (Dark/Flying) and Noibat (Flying/Dragon). Normal is never a second type. The Pokémon's real types don't decide it. Steel follows the same rule: its own cards are Steel only, and Ferroseed and Dhelmise are Steel too. Dragon's own cards are Dragon only, except Dracovish (Water/Dragon, Firescale Hoarder is a Naga/Dragon); Reshiram and Noibat stay Fire/Dragon and Flying/Dragon. A line's stages can differ in type (Noibat and Noivern, Ferroseed and Ferrothorn).
-11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Dragon is a lobby type since 0.7, Steel since 0.9, Psychic since 0.10.
+11. **A card is in the lobby when any of its types is** (user, 2026-12-19), plus Normal, which is always in. A card whose row says "Only when X is in the lobby" still needs X. The Pokédex hides nothing. Dragon is a lobby type since 0.7, Steel since 0.9, Psychic since 0.10, Ground since 0.11.
 12. **Where the tribes go** (user, 2026-12-19 and 2026-12-20): Electric is Murlocs, Dragon becomes its own type modeled on Battlegrounds' Dragons, and Ground becomes a type that is only in this game. **Rock counts as Ground** (user, 2026-12-21), as Ghost and Poison count as Dark.
 13. **Tripling is a choice** (user, 2026-12-20): 3 copies of a Pokémon that can evolve become its next stage (or one of its forms) or its Shiny self. A Pokémon that doesn't evolve becomes Shiny. Rules: [GDD.md](GDD.md) §8.5.
 
@@ -667,7 +667,7 @@ How they work:
 
 ## Ground (its own design)
 
-21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The design, its reasons and what is still open: [ground-plan.md](ground-plan.md). Numbers are first drafts, not tuned. There is one Ground item, Light Clay ([items.md](items.md)), and Normal's support card is Ursaluna. There are no trainers yet.
+21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The plan, with the reasons and what was tried, is in git history at 140ed1e; what is still open is in [roadmap.md](roadmap.md), 0.11. There is one Ground item, Light Clay ([items.md](items.md)), and Normal's support card is Ursaluna. Its trainers are Rika and Hapu ([GDD.md](GDD.md) §4.1).
 
 | Badge | Pokémon | Atk/HP | Text | Borrowed from |
 |---|---|---|---|---|
@@ -711,13 +711,13 @@ How they work:
 | Bastiodon | 6 | 12/30 | Taunt. Resilient. Whenever this is attacked, give your other Pokémon +3/+3 permanently. | 3 Shieldon |
 | Aerodactyl | 5 | 10/8 | Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game. | Old Amber |
 
-**Rules** (the engine's readings; the full list is in [ground-plan.md](ground-plan.md)):
+**Rules** (the engine's readings):
 1. **Excavate** gets you an Excavation Site, or brings yours a turn closer. With no Site and a full bench it does nothing, and nothing that reacts to it triggers. A Shiny brings it 2 turns closer, but its first Site is an ordinary one.
-2. **An Excavation Site** takes a bench slot for 4 turns, and can't be played or discarded. At 0 it opens at once in its own slot. **Each Shiny it gives brings a Present** (user, 2026-12-24), for one badge above yours, as a triple does: Groudon's extra one too. On a full bench the Present waits for room. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one.
-3. **A fossil** starts to revive however you got it, with a full bench too. Another copy brings it a turn closer. At 0 its Pokémon comes at once; with a full bench it waits, and a copy you get meanwhile starts a new one.
+2. **An Excavation Site** takes a bench slot for 4 turns, and can't be played or discarded. At 0 it opens at once in its own slot. **Each Shiny it gives brings a Present** (user, 2026-12-24), for one badge above yours, as a triple does: Groudon's extra one too. On a full bench the Present waits for room. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one. You have one Site at most. **The Shiny** is of any type in the lobby, Normal included, at your badge or lower, but never a fossil, a Fossil Pokémon or Minior. It is made fresh: it takes no copy from the pool, and selling it returns none.
+3. **A fossil** starts to revive however you got it, with a full bench too. Another copy brings it a turn closer. At 0 its Pokémon comes at once; with a full bench it waits, and a copy you get meanwhile starts a new one. Different fossils revive side by side. A fossil never takes a bench slot. Buying one is a normal buy, and its Pokémon stands for every copy that went into it, which go back to the pool when it is sold.
 4. **What a fossil was given in the Mart** goes to its Pokémon, except stats that end next turn (a TM's).
 5. **"After you revive a fossil"** happens when its Pokémon reaches the bench. An Aerodactyl counts its own fossil.
-6. **Clay** works as if the card had all 12 types and Normal. For your most common type, it adds one to each type in the lobby and to Normal.
+6. **Clay** works as if the card had all 12 types and Normal, so whatever finds or buffs a type reaches it too. For your most common type, it adds one to each type in the lobby and to Normal.
 7. **"A friendly Pokémon of each type"** picks as Light Clay does.
 8. **Groudon** hears of a Shiny that reaches your bench, however it came (a Minior you buy too), and of one of yours that turns Shiny. Each Groudon on the field adds a Shiny to a Site that opens, while the bench has room.
 9. **Runerigus** hears only of Mart items used on it, not of TMs and Gems. Its Light Clay isn't an item you used.

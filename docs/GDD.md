@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.10.0, released 2026-12-24.
+> **Status:** current as of 0.11.0, released 2026-12-24.
 > **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
@@ -76,7 +76,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - An evolved Pokémon returns **all the copies consumed to make it** when it is sold or its owner is eliminated.
 
 ### 3.3 Type rotation
-- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel and Psychic, so a lobby has 5 of those 11 (Electric since 0.5, Bug since 0.6, Dragon since 0.7, Steel since 0.9, Psychic since 0.10).
+- Each lobby has **5 types, plus Normal**, which is always in. They are drawn at random from the types built so far: Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel, Psychic and Ground, so a lobby has 5 of those 12 (Electric since 0.5, Bug since 0.6, Dragon since 0.7, Steel since 0.9, Psychic since 0.10, Ground since 0.11).
 - Cards with two types appear with either of them: Reshiram (Fire/Dragon), Noibat (Flying/Dragon) and Dracovish (Water/Dragon) with Dragon, and Ferroseed (Grass/Steel) and Dhelmise (Dark/Steel) with Steel.
 - A Pokémon is in the pool if **any of its types** is active, or it is Normal (user, 2026-12-19). Most cards have one type, so this rarely matters: Yveltal (Dark/Flying) and Scovillain (Grass/Fire) appear with either of theirs. A card that is gated on a type being in the lobby (Squawkabilly with Flying, Audino with Electric, Porygon with Steel) still needs it.
 - Pokémon outside the pool can still appear through specific card or trainer effects (not Discovers, see §7).
