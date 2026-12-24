@@ -1,0 +1,2 @@
+# The bot lab's log only grows: two branches' lines are both kept.
+docs/lab/*.jsonl merge=union

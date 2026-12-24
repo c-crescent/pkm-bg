@@ -13,6 +13,7 @@
     "sim": "esbuild scripts/sim.ts --bundle --platform=node --format=esm --outfile=.sims/sim.mjs --log-level=warning && node .sims/sim.mjs",
     "ai-duel": "esbuild scripts/ai-duel.ts --bundle --platform=node --format=esm --outfile=.sims/ai-duel.mjs --log-level=warning && node .sims/ai-duel.mjs",
     "balance": "esbuild scripts/balance.ts --bundle --platform=node --format=esm --outfile=.sims/balance.mjs --log-level=warning && node .sims/balance.mjs",
+    "lab": "tsx scripts/lab/main.ts",
     "sprites": "tsx scripts/fetch-sprites.ts",
     "trainer-art": "tsx scripts/trainer-art.ts",
     "preview": "vite preview"

@@ -9,7 +9,7 @@ Started 2026-12-18. **Built, and current as of 0.10** (2026-12-24), against a ba
    **Before it has a build, the AI plays for tempo:** it buys the cards that give the most stats for the ₽, and it is willing to roll past, or sell, cards that don't help.
    **Leaning and pivoting:** most builds have core cards from Badge 5, so the AI doesn't wait for a full build to act on it. It plays toward the build it is furthest along, so those cards score higher, but it pivots if it finds all the core cards of another build. An earlier stage counts toward its line (Darumaka toward Darmanitan).
    **Copies of core cards:** many builds want several copies of a core card on the field (several Suicune or Wishiwashi). The AI values a second copy of a core card instead of treating it as a duplicate, and it is happy to triple: a third copy of a final becomes a Shiny, which doubles its numbers.
-3. **Measuring:** running AI games for `ai-duel` is allowed (about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
+3. **Measuring:** with the bot lab ([lab.md](lab.md)), up to 10 minutes a test without asking (user, 2026-12-24; before that, `ai-duel` at about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
 ## What the AI got wrong (before this plan)

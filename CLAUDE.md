@@ -15,3 +15,8 @@
 - Whenever a Runaway effect is added (a new card, or Runaway given to an existing one), ask the user whether it gets its own trigger animation. Never decide it for them: some have one, some don't need one.
 - The sold card does not stay on the field to show it. An animation is subtle and made for that card.
 - Record each decision in the Runaway table in `docs/animations-todo.md`.
+
+## Tuning bots
+
+- Follow `docs/lab.md` and use `npm run lab`; don't write new duel scripts. A test may take up to 10 minutes without asking.
+- Commit its log (`docs/lab/`) with the change, ideas that failed included.

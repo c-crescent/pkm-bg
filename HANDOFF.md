@@ -13,7 +13,7 @@
 - **Balance script:** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. **No balance report until 0.12** (user, 2026-12-19).
 - **Boxed cards:** only Sonia's Lucky Egg makes them.
 - **To review:** rules 31–45 in `docs/prototype.md` §3, which the rework added, after playtesting.
-- **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: `npm run ai-duel` (about 200 games per comparison) is allowed for the AI work in [docs/ai-plan.md](docs/ai-plan.md).
+- **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: the bot lab, `npm run lab`, at up to 10 minutes a test (user, 2026-12-24; [docs/lab.md](docs/lab.md)).
 
 ## In progress: bots finishing builds (paused 2026-12-22)
 
@@ -38,16 +38,7 @@
   4. Step 5: trial fights a few turns ahead. The slowest, so last.
 - **Balance scripts:** `npm run balance -- --games 0` runs through at full size again (2026-12-23). The Badge 2 opening was measured: within noise (Pass 5).
 
-**Measuring.** `npm run ai-duel -- 100 1 --builds`, then seeds `100 101`. Runs of about 200 games may go in parallel, and so may anything in a cloud session (user, 2026-12-22): split the seeds over the cores, one process each, leaving one core free (4 cores: 3 × `33`, from seeds 1, 34 and 67), and pool the results weighted by games. Longer runs on the user's own computer go one at a time, never in parallel (user). The frozen baseline is now too weak to show small gains, so play the new bot against an earlier commit (about 10 minutes for 200 games), one that already cycles (Pass 5 or later): cycling is how the bots play, not something to measure away. From the repo, with `REF` the commit to beat:
-
-```bash
-REF=HEAD; H=$(mktemp -d); cp -r src scripts package.json tsconfig.json $H/
-git show $REF:src/core/ai.ts | sed "s#'./ai-builds'#'./ai-builds-prev'#" > $H/src/core/ai-baseline.ts
-git show $REF:src/core/ai-builds.ts > $H/src/core/ai-builds-prev.ts
-npx esbuild $H/scripts/ai-duel.ts --bundle --platform=node --format=esm --outfile=$H/h2h.mjs --log-level=warning && node $H/h2h.mjs 100 1 --builds
-```
-
-"Baseline" in its output is then the bot at `REF`.
+**Measuring.** Use the bot lab ([docs/lab.md](docs/lab.md)): it plays any two versions of the bots against each other, on all cores but one, and stops once the answer is clear. Tests may run in parallel in a cloud session, but on the user's own computer they go one at a time (user, 2026-12-22). The frozen baseline of `npm run ai-duel` is too weak to show small gains, so play against an earlier commit that already cycles (Pass 5 or later): cycling is how the bots play, not something to measure away.
 
 ## Rules for the code
 

@@ -1,0 +1,1 @@
+{"date":"2026-12-24","kind":"check","build":"","idea":"Bots read each other's builds when the turn opens, not partway through it","old":"HEAD","new":"work","commit":"2cfd7a1+edits","lobby":"any","start":"whole games","seed":1001000,"games":132,"affected":1056,"places":0.006,"error":0.045,"verdict":"no difference","minutes":4.9}
