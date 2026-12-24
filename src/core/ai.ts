@@ -124,8 +124,29 @@ function sellBaller(g: Game, p: Player): boolean {
 interface Plans { all: BuildState[]; started: BuildState[]; first: Map<string, number> }
 /** A player's plans this turn, by badge and holdings. The game's `rotation` is shared with its forks, so trial turns reuse them. */
 const planCache = new WeakMap<object, Map<number, { turn: number; odds: Map<number, (b: Build) => Odds>; plans: Map<string, Plans> }>>();
-/** The builds this lobby and the copies left still allow, best outlook first, those not started included. The odds are read once a turn and badge. */
+/** The last answer of `plans` for each player, with all it was read from: it is asked thousands of times a turn, mostly about the same cards. */
+interface LastPlans { rotation: object; turn: number; badge: number; plan: number; ballers: number; units: { u: Unit; card: string; marks: number; magnets: Unit['magnets'] }[]; out: Plans }
+const lastPlans = new WeakMap<Player, LastPlans>();
+const marksOf = (u: Unit): number => (u.shiny ? 1 : 0) + (u.kw?.includes('shield') ? 2 : 0);
+/** Whether the player still has what the last answer was read from. No lists are made: this runs far more often than anything else. */
+function samePlans(l: LastPlans, g: Game, p: Player): boolean {
+  if (l.rotation !== g.rotation || l.turn !== g.turn || l.badge !== p.badge || l.plan !== (p.counters.aiPlan ?? 0) || l.ballers !== (p.counters.ballers ?? 0)) return false;
+  let i = 0;
+  const same = (u: Unit) => { const x = l.units[i++]; return x?.u === u && x.card === u.card && x.marks === marksOf(u) && x.magnets === u.magnets; };
+  for (const u of p.board) if (!same(u)) return false;
+  for (const h of p.hand) if (h.kind === 'unit' && !same(h.unit)) return false;
+  return i === l.units.length;
+}
 function plans(g: Game, p: Player): Plans {
+  const last = lastPlans.get(p);
+  if (last && samePlans(last, g, p)) return last.out;
+  const out = findPlans(g, p);
+  lastPlans.set(p, { rotation: g.rotation, turn: g.turn, badge: p.badge, plan: p.counters.aiPlan ?? 0, ballers: p.counters.ballers ?? 0,
+    units: ownedUnits(g, p).map(u => ({ u, card: u.card, marks: marksOf(u), magnets: u.magnets })), out });
+  return out;
+}
+/** The builds this lobby and the copies left still allow, best outlook first, those not started included. The odds are read once a turn and badge. */
+function findPlans(g: Game, p: Player): Plans {
   let game = planCache.get(g.rotation);
   if (!game) planCache.set(g.rotation, game = new Map());
   let mine = game.get(p.id);
