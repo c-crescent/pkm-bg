@@ -312,6 +312,7 @@ function buildRank(g: Game, p: Player, u: Unit, keep = pieces(g, p)): number {
   if (isBest(p, top.build, u.card) && p.board.every(x => x === u || x.card !== u.card || unitScore(p, x, g) <= unitScore(p, u, g))) return 2.5;
   // The Pokémon the core pays off on count as helpers, as many as the build needs: the strongest on the field.
   const { needs } = top.build;
+  if (top.build.id === 'excavate' && top.done && u.shiny) return 1; // Its payoffs count Shinies, whatever they are.
   if (needs && follows(top.build, u.card, u.taught, stalwart(u))) {
     const field = followers(top.build, p.board).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g)).slice(0, needs.n);
     if (field.includes(u) || (field.length < needs.n && !p.board.includes(u))) return 1;
@@ -699,7 +700,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u) + groundValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u) + groundValue(g, p, u.card, u) + shinyValue(g, p, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1612,6 +1613,9 @@ const runerigus = (p: Player): Unit | undefined => p.board.filter(u => u.card ==
 const GROUND_TURNS = 2, GROUND_MOST = 40, CLAY_ITEM = 25;
 /** The fossils revived and Mart items used in a turn that a card counts on before there are any. */
 const FOSSILS_TURN = 1, ITEMS_TURN = 2;
+/** What a Shiny is worth on top while the player has what counts them: Solrock's extra stats each turn, and its own again for each Steelix. */
+const shinyValue = (g: Game, p: Player, u: Unit): number => (!u.shiny ? 0 : Math.min(GROUND_MOST, STAT_WORTH * (8 * onField(p, 'Solrock') * Math.max(1, Math.min(SHINY_TURNS, LAST_TURN + 1 - g.turn)) + (u.card === 'Steelix' ? 0 : (u.atk + u.hp) * onField(p, 'Steelix')))));
+const SHINY_TURNS = 3;
 /** What a Ground card gives the field each turn, beyond its body. */
 function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
   const c = card(name);
