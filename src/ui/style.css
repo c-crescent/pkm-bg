@@ -75,6 +75,23 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .dex-modal .dex { flex: 1; min-height: 0; border: 0; border-radius: 0; background: none; }
 .dex-modal .dex-close { position: absolute; top: 10px; right: 12px; font-size: 16px; }
 .modal.how-to { max-width: min(640px, 96vw); }
+.modal.history-modal { position: relative; width: min(980px, 96vw); gap: 12px; overflow: hidden; }
+.history-modal > p { margin: 0; text-align: center; font-size: 13px; }
+.history-modal .history-close { position: absolute; top: 10px; right: 12px; font-size: 16px; }
+.history { align-self: stretch; flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.history li { flex: none; display: grid; grid-template-columns: 44px 5.2ch minmax(0, 10em) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 10px 6px 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); text-align: left; }
+.history li.won { border-color: #f5c54288; }
+.history-face { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 8px; overflow: hidden; background: var(--bg); }
+.history-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; }
+.history-place { font-size: 17px; white-space: nowrap; }
+.history .won .history-place { color: var(--gold); }
+.history-what { display: grid; font-weight: 700; }
+.history-what .muted { font-size: 12px; font-weight: 400; white-space: nowrap; }
+.history-field { display: flex; min-width: 0; }
+.history-field > span { flex: 0 1 44px; min-width: 0; }
+.history-field .sprite { display: block; position: static; width: 100%; height: 44px; object-fit: contain; }
+.history-acts { display: flex; gap: 6px; }
+.history-acts .ghost { min-width: 5em; }
 .how-to ul { margin: 0; padding-left: 20px; text-align: left; }
 .how-to li { margin: 6px 0; }
 
@@ -1062,6 +1079,10 @@ button.bp-save:hover:not(:disabled) { background: #378557; border-color: #7be0a1
 .toast.good { background: #1d3a2a; border-color: var(--good); }
 
 @media (max-height: 560px) {
+  .modal.history-modal { padding: 8px 12px 10px; gap: 6px; }
+  .history li { gap: 8px; padding: 3px 8px 3px 4px; grid-template-columns: 36px 5ch minmax(0, 9em) minmax(0, 1fr) auto; }
+  .history-face, .history-field .sprite { height: 36px; }
+  .history-face { width: 36px; }
   .planner { border-radius: 10px 10px 0 0; }
   .bp-head { gap: 6px; padding: 4px 6px; }
   .bp-toggle { font-size: 12px; padding: 2px; }

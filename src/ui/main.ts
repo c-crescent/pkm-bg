@@ -5,7 +5,9 @@ import { trainerArt } from './trainerArt';
 import { aiTurn } from '../core/ai';
 import { Journal, checksum, type Step as GameStep } from '../core/journal';
 import { Builds, MAX_BUILDS, MAX_CARDS, MAX_NAME, canMark, encode, fileName, type Build } from './builds';
-import { clearSave, loadSave, writeSave, type Save } from './save';
+import { logOf, toFile, type GameLog } from '../core/log';
+import { MAX_GAMES, dayOf, keepGame, loadHistory, logFileName, removeGame, resultText } from './history';
+import { BUILD, clearSave, loadSave, writeSave, type Save } from './save';
 import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText, magnetText } from '../core/shiny';
@@ -84,6 +86,8 @@ const ui = {
   dex: false,
   /** The rules, open over the title screen. */
   howTo: false,
+  /** The match history, over the title screen. */
+  history: false,
   dexType: 'All',
   dexTier: 0,
   dexScroll: 0,
@@ -109,6 +113,15 @@ const ui = {
 // ───────────────────────── saving ─────────────────────────
 /** The game and every step taken in it. All the UI's changes to the game go through `take`, so the save can replay them. */
 let journal: Journal | null = null;
+/** When the game started: its id in the match history. */
+let gameId = 0;
+/** The game as the match history keeps it, once it is over. It is taken at the last step: "Simulate the rest" plays on without the journal. */
+let ended: { log: GameLog; steps: number } | null = null;
+function noteEnded() {
+  if (!journal || ended?.steps === journal.steps.length) return;
+  ended = { log: logOf(journal, gameId, BUILD), steps: journal.steps.length };
+  keepGame(ended.log);
+}
 function take(s: Exclude<GameStep, ['fight']>) { const r = journal!.act(s); persist(); return r; }
 function fightStep() { const r = journal!.fight(); persist(); return r; }
 
@@ -119,10 +132,11 @@ const keepable = (game: Game) => { const p = game.players[0]; return game.phase 
 function persist() {
   const game = journal?.game;
   if (!game || game !== ui.game) return;
-  if (!keepable(game)) return clearSave();
   const p = game.players[0];
+  if (!p.alive || game.phase === 'over') noteEnded();
+  if (!keepable(game)) return clearSave();
   writeSave({
-    seed: journal!.seed, name: journal!.name, hard: journal!.hard, steps: journal!.steps, check: checksum(game),
+    ...logOf(journal!, gameId, BUILD), name: journal!.name,
     label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : ''),
     timerLeft: ui.view === 'recruit' && !game.rested ? Math.max(0, ui.timerEnd - Date.now()) : null,
   });
@@ -164,6 +178,14 @@ function esc(s: string) { return s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 /** Card names first, so "Gem Day" is bold as one item, not as the keyword Gem. */
 const BOLD_RE = new RegExp(`${REF_RE.source}|${KEYWORD_RE.source}`, 'g');
 function richText(s: string) { return esc(s).replace(BOLD_RE, '<b>$&</b>'); }
+
+/** Saves text as a file on the player's device. */
+function saveFile(name: string, text: string, type: string) {
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  h('a', { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const exportGames = (games: GameLog[]) => saveFile(games.length === 1 ? logFileName(games[0]) : `pkm-games-${dayOf(Date.now())}.json`, toFile(games), 'application/json');
 
 function toast(msg: string) { ui.toast = msg; render(); setTimeout(() => { if (ui.toast === msg) { ui.toast = ''; render(); } }, 2200); }
 function act(r: { ok: boolean; error?: string }) {
@@ -863,11 +885,7 @@ function planDialog() {
     const code = h('textarea', { readonly: true, rows: 4, 'aria-label': 'Build code', onfocus: (e: Event) => (e.target as HTMLTextAreaElement).select() }, d.code) as HTMLTextAreaElement;
     const byHand = () => { code.focus(); code.select(); note('Copy the selected code.', 'bad'); };
     const copy = () => { if (navigator.clipboard) navigator.clipboard.writeText(d.code).then(() => note('Code copied.'), byHand); else byHand(); };
-    const download = () => {
-      const url = URL.createObjectURL(new Blob([d.code], { type: 'text/plain' }));
-      h('a', { href: url, download: d.file }).click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    };
+    const download = () => saveFile(d.file, d.code, 'text/plain');
     return sheet(d.title, h('p', { class: 'muted' }, 'Paste this code into Import in another browser, or keep it as a file.'), code,
       h('div', { class: 'bp-dialog-acts' }, h('button', { class: 'small bp-save', onclick: copy }, 'Copy code'), h('button', { class: 'small', onclick: download }, 'Save as file'), h('button', { class: 'small ghost bp-close', onclick: close }, 'Close')));
   }
@@ -2805,11 +2823,47 @@ function titleScreen() {
           h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = Math.floor(Math.random() * 1e9); render(); } }, '⟳'))),
       h('div', { class: 'title-links' },
         h('button', { class: 'how', onclick: () => { ui.howTo = true; render(); } }, 'How to play'),
-        h('button', { class: 'how', onclick: () => { ui.dex = true; render(); } }, 'Pokédex'))),
+        h('button', { class: 'how', onclick: () => { ui.dex = true; render(); } }, 'Pokédex'),
+        h('button', { class: 'how', onclick: () => { ui.history = true; render(); } }, 'Match history'))),
     h('p', { class: 'legal' }, 'Fan-made and non-commercial. Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company. Sprites load from the PokeAPI sprite repository.'),
     ui.howTo ? howToModal() : null,
     ui.dex ? dexModal() : null,
+    ui.history ? historyModal() : null,
   );
+}
+
+/** The games kept, newest first. Each can be exported as a log or deleted. */
+function historyModal() {
+  const games = loadHistory(), close = () => { ui.history = false; render(); };
+  return h('div', { class: 'modal-back', onclick: (e: Event) => { if (e.target === e.currentTarget) close(); } },
+    h('div', { class: 'modal history-modal', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Match history' },
+      h('h3', { class: 'ribbon' }, 'Match history'),
+      h('button', { class: 'small ghost history-close', 'aria-label': 'Close', onclick: close }, '✕'),
+      h('p', { class: 'muted' }, games.length ? `Your last ${MAX_GAMES} games are kept in this browser. An exported log replays the whole game, so the bots can be tuned on it.` : 'No games yet. Finish one, or leave one after its first fight, and it shows here.'),
+      games.length ? h('ol', { class: 'history' }, games.map(historyRow)) : null,
+      games.length > 1 ? h('button', { onclick: () => exportGames(games) }, `Export all ${games.length}`) : null));
+}
+function historyRow(l: GameLog) {
+  let armed = 0;
+  const known = TRAINERS.some(t => t.name === l.trainer), turns = `${l.turn} turn${l.turn === 1 ? '' : 's'}`;
+  const del = h('button', { class: 'small ghost', 'aria-label': 'Delete this game', onclick: () => {
+    if (armed) { clearTimeout(armed); removeGame(l.id); keepScroll('.history', render); return; }
+    del.textContent = 'Sure?';
+    armed = window.setTimeout(() => { armed = 0; del.textContent = 'Delete'; }, 3000);
+  } }, 'Delete');
+  return h('li', { class: l.place === 1 ? 'won' : '' },
+    h('div', { class: 'history-face' }, portrait(known ? l.trainer : null)),
+    h('b', { class: 'history-place', title: l.rounds !== null ? `Champion, then ${l.rounds} rounds of Keep going` : l.ended === 'dropped' ? 'The game was updated, or a week went by, before it was finished' : null }, resultText(l)),
+    h('div', { class: 'history-what' }, h('span', {}, l.trainer), h('span', { class: 'muted' }, `${turns} · ${new Date(l.id).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}${l.hard ? ' · Hard' : ''}`)),
+    h('div', { class: 'history-field' }, l.field.map(u => h('span', { title: `${u.shiny ? 'Shiny ' : ''}${u.card} ${u.atk}/${u.hp}` }, isCard(u.card) ? sprite(card(u.card).dex, u.shiny, u.card) : u.card.slice(0, 2)))),
+    h('div', { class: 'history-acts' }, h('button', { class: 'small', onclick: () => exportGames([l]) }, 'Export log'), del));
+}
+/** Runs a render without losing how far a list was scrolled. */
+function keepScroll(sel: string, draw: () => void) {
+  const at = app.querySelector(sel)?.scrollTop ?? 0;
+  draw();
+  const el = app.querySelector(sel);
+  if (el) el.scrollTop = at;
 }
 
 function dexModal() {
@@ -2828,9 +2882,12 @@ function howToModal() {
 }
 
 function newGame() {
+  if (ui.saved) keepGame(ui.saved); // The game it replaces was left unfinished.
   clearSave();
   ui.saved = null;
   journal = Journal.start(ui.seed, ui.name || 'You', ui.hard);
+  gameId = Date.now();
+  ended = null;
   setUp(journal);
   ui.view = 'trainer';
   render();
@@ -2856,6 +2913,8 @@ function continueGame() {
       return toast('The saved game couldn\'t be restored.');
     }
     journal = j;
+    gameId = s.id;
+    ended = null;
     ui.saved = null;
     ui.seed = s.seed;
     setUp(j);
@@ -2979,13 +3038,15 @@ function menu() {
 
 /** Back to the title screen, with a fresh seed and nothing left over from the last game. */
 function leaveGame() {
+  if (journal && !ended) keepGame(logOf(journal, gameId, BUILD)); // Left before the end.
+  else if (journal?.game.endless) noteEnded(); // Left while going on: the rounds so far.
   clearSave();
   journal = null;
   stopCombat();
   hushRibbon();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
-  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, log: false, dex: false, howTo: false, dexScroll: 0, toast: '' });
+  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, log: false, dex: false, howTo: false, history: false, dexScroll: 0, toast: '' });
   ui.money.turn = 0;
   render();
 }
@@ -3812,6 +3873,7 @@ function overScreen() {
       h('div', { class: 'ending-buttons' },
         canGo ? h('button', { class: 'big', onclick: keepGoing }, 'Keep going') : null,
         !finished ? h('button', { onclick: simulate }, 'Simulate the rest') : null,
+        ended?.log.checks.length ? h('button', { onclick: () => exportGames([ended!.log]) }, 'Export log') : null,
         h('button', { class: canGo ? '' : 'big', onclick: leaveGame }, 'New game')))));
 }
 
@@ -3895,7 +3957,7 @@ document.addEventListener('keydown', e => {
   if (holding()) { if (e.key === 'Escape') letGo(); return; }
   if (planKey(e)) return;
   if (ui.view === 'recruit' && ui.dex) { if (e.key === 'Escape') showDex(false); return; }
-  if (ui.view === 'title' && (ui.howTo || ui.dex)) { if (e.key === 'Escape') { closePop(); ui.howTo = ui.dex = false; render(); } return; }
+  if (ui.view === 'title' && (ui.howTo || ui.dex || ui.history)) { if (e.key === 'Escape') { closePop(); ui.howTo = ui.dex = ui.history = false; render(); } return; }
   if (ui.view === 'recruit' && !(e.target instanceof HTMLInputElement)) {
     if (e.key === 'Escape' && peeking()) return peekAt(null);
     const asked = me().pending.length > 0;
