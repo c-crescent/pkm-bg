@@ -1,6 +1,6 @@
 # Ground plan (0.11)
 
-> **ON HOLD: do not code this before 0.10 (Psychic) is tuned** (user, 2026-12-23). Planning can go on.
+> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts.
 >
 > **Decided (user, 2026-12-23):**
 > - **Excavate** works like Battlegrounds' Lockbox and gives a Shiny of any type.

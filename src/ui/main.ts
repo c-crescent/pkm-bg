@@ -222,7 +222,7 @@ function art(sources: string[], alt: string, missing: string, cls = '') {
   img.src = sources[0];
   return img;
 }
-const sprite = (dex: number, shiny: boolean, alt: string) => art(pokemonSprite(dex, shiny), alt, alt.slice(0, 2));
+const sprite = (dex: number, shiny: boolean, alt: string) => art(pokemonSprite(dex, shiny), alt, alt.slice(0, 2), dex < 0 ? 'fossil' : undefined);
 const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '💎' : '🎒', 'item-sprite');
 
 /** The fossils reviving, on the bench's label: each one's picture and the turns left. They take no place on the bench. */
@@ -1388,7 +1388,8 @@ function noticeStats() {
   const sending = !lead && [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
     const was = lastStats.get(id);
-    const is = { atk: Number(badgeOf(el, 'atk').dataset.v), hp: Number(badgeOf(el, 'hp').dataset.v) };
+    const of = (k: Stat) => Number((badgeOf(el, k) as HTMLElement | null)?.dataset.v ?? 0); // A fossil shows none until the Mart gives it some.
+    const is = { atk: of('atk'), hp: of('hp') };
     lastStats.set(id, is);
     const changed = was && !still() ? STATS.filter(k => was[k] !== is[k]) : [];
     const had = lastEdges.get(id), name = el.dataset.poke!, kinds = shownEdges(el);

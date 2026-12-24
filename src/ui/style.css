@@ -229,6 +229,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 /* Fossils on their way (Revive). */
 .prank-strip.reviving { flex: none; background: #c46a4a26; border-color: #d98a6a88; } .reviving .prank-label { color: #f0b79c; }
 .reviving .prank-chip { padding-inline: 2px 6px; cursor: help; } .reviving .prank-chip .sprite { width: 20px; height: 20px; }
+.card .sprite.fossil { width: calc(var(--w) * .74); height: calc(var(--w) * .74); margin-top: calc(var(--w) * .06); }
 .prank-strip.lasting { background: #5b8def1f; border-color: #5b8def66; cursor: help; }
 .hand .zone-label:has(.lasting) .muted { display: none; } /* Its room goes to the chips. */
 .full.wide-list { width: 36em; } .wide-list .lasting-list { columns: 2; column-gap: 1.4em; font-size: .9em; line-height: 1.25; } .wide-list .lasting-list p { break-inside: avoid; margin: 0 0 .45em; }
@@ -962,6 +963,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .prank-strip:not(.lasting) .prank-label { display: none; }
   .prank-strip { gap: 1px; }
   .prank-strip.deity { gap: 2px; padding-inline: 2px 4px; } .deity-name { display: none; } .deity .sprite { width: 14px; height: 14px; transform: rotate(90deg); } .deity-dots { gap: 1px; } .deity-dots i { width: 5px; height: 5px; }
+  .prank-strip.reviving { padding-inline: 2px; } .reviving .prank-chip { flex: none; } .reviving .prank-chip .sprite { width: 14px; height: 14px; }
   .prank-chip { flex: 0 1 14px; min-inline-size: 0; block-size: 14px; padding-inline: 0; background: none; } .prank-chip .sprite { width: 14px; height: 14px; transform: rotate(90deg); }
   .row.fit { --gap: 12px; }
   .row.board-row { gap: 3px; }

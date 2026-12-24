@@ -46,5 +46,5 @@ export interface KeywordNote { name: string; text: string }
 /** Each keyword in the text once, in reading order. */
 export function keywordNotes(text: string, gem: string): KeywordNote[] {
   const names = new Set([...text.matchAll(KEYWORD_RE)].map(m => m[1]));
-  return [...names].map(name => ({ name, text: TEXT[name].replace('{gem}', gem) }));
+  return [...names].map(name => ({ name: name[0].toUpperCase() + name.slice(1), text: TEXT[name].replace('{gem}', gem) }));
 }

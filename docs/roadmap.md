@@ -153,11 +153,14 @@ The plan (cards locked 2026-12-23) was deleted on release; it is in git history 
 
 ## 0.11: Ground (the last type)
 
-> **On hold: no code before 0.10 is tuned** (user, 2026-12-23). Planning goes on in [ground-plan.md](ground-plan.md).
+> **Being tested by the user** on the branch `claude/ground-0.11` (2026-12-24). The design is in [ground-plan.md](ground-plan.md).
 
 Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
-- [ ] **Mechanics:** Excavate, Revive and Clay (user, 2026-12-23). The exact rules and a first draft of the 21 cards are in [ground-plan.md](ground-plan.md), for the user to review.
+- [x] **Mechanics and cards** (2026-12-24): Excavate, Revive and Clay, 21 cards, 7 Fossil Pokémon and Diancie ([types-bg.md](types-bg.md), Ground).
+- [ ] **The user's review** of the cards and numbers, which are untested.
+- [ ] **Bot builds** for Ground. The bots only know what a fossil turns into.
+- [ ] Items for Ground, a Normal card that supports it, and a second trainer.
 - [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
 
 ## 0.12: Release candidate

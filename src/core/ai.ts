@@ -451,9 +451,13 @@ function prisonBuy(g: Game, p: Player): boolean {
   return g.buy(p.id, p.shop.indexOf(big)).ok;
 }
 
+/** Points a fossil loses for each turn until its Pokémon is there. */
+const FOSSIL_WAIT = 3;
 /** How much a Pokémon card is worth to this player right now. */
 export function cardScore(g: Game, p: Player, name: string, bonus: [number, number] = [0, 0]): number {
   const c = card(name);
+  // A fossil is worth the Pokémon it becomes, less for each turn that takes (a copy reviving already saves one).
+  if (c.fossil) return cardScore(g, p, c.fossil.into, bonus) - FOSSIL_WAIT * Math.max(0, c.fossil.turns - Number(p.reviving.some(r => r.fossil === name && r.left > 0)));
   const stats = c.atk + c.hp + bonus[0] + bonus[1];
   let s = stats + textValue(name) * 0.8 + c.badge * 1.5;
   const types = boardTypes(p);
