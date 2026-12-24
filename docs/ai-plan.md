@@ -1433,6 +1433,38 @@ Rerolling on was an accident at first: the build counts Cosmog and Alakazam in t
 
 **Open:** a bot that starts on Kadabra and never finds Gardevoir does no better than an average one.
 
+### New build: `clay` (2026-12-24, on the Ground branch)
+
+Golurk gives a friendly Pokémon of each type +4/+3 for every Mart item, and Runerigus answers each item used on it with a Tea. The log is in [lab/clay.jsonl](lab/clay.jsonl); all lobbies had Ground.
+
+**What was wrong.** Bots sold Pokémon the build had grown to play a fresh one: a 110/90 Meowth for a Pichu. They also stayed with the Excavate plan beside a running Golurk, and once left a second Golurk in the Mart for it.
+
+**What changed**
+- **A grown Pokémon stays** (`grownSlot`): the one in slot 7 is sold only when cycling gives more than half its Atk and HP. 0.33 ± 0.11 places better from a Golurk field on turn 9.
+- **It rerolls for items of ₽2 or less** (`CLAY_PRICE`), and past Pokémon that give none: 0.13 ± 0.10 alone.
+- An item counts for the Pokémon Golurk really reaches, up to 60 points instead of 25 (0.06 ± 0.06), and Excavate yields to Clay (2 bots affected in 12 whole games).
+- All four together: 0.38 ± 0.10 better from that field.
+
+**Whole games show no clear gain:** 0.02 ± 0.02 over the first draft (29 games), and 0.05 ± 0.07 in 520 normal games against the bots from before the Ground builds (a786eca, so the first drafts of all three count). Only about one bot in seven runs the build.
+
+**Tried and dropped**
+- **Going straight to a badge once it runs:** Badge 5 was 0.14 ± 0.05 worse, Badge 6 0.24 ± 0.08 worse. Rushing Badge 5 before it runs, or staying at Badge 4 or 5: no clear change.
+- **Starting only from Golurk, Runerigus or a Golett:** 0.10 ± 0.03 better, then 0.00 ± 0.03 on new seeds. From two Golett: 0.00 ± 0.02.
+- **No change:** more value on Golurk and Runerigus, fewer second copies of them, items for ₽1 only or up to ₽3, and using Poké Balls with a full field for the item alone.
+
+**How strong it is.** In 100 games with Ground (800 bots), 115 ran it and placed 1.93.
+
+| Running a finished build on | Clay: bots, place, field | Every other build: bots, place, field |
+|---|---|---|
+| Turn 10 | 41, 1.80, 2.98 | 284, 3.61, 1.15 |
+| Turn 12 | 68, 1.49, 2.52 | 244, 2.75, 1.08 |
+
+Field is Atk and HP next to the average of the others still in. With Golurk at +2/+2, tried on the same seeds and not kept, 121 ran it and placed 2.04 (2.17 on turn 10, 2.3 times the field).
+
+Handed to a bot on turn 9, one card is worth, in places: Golurk 1.21, 1.58 and 0.94 (three lobbies, each ± about 0.3), next to Tinkaton 1.48, Dragonite 1.25 and Slither Wing 1.06; Runerigus 0.89, 0.98 and 0.68; Claydol 0.39.
+
+**Open:** the numbers of Golurk and the build are the user's call. Bots that lean toward it and never run it placed 4.07.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
