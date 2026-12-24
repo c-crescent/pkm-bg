@@ -146,7 +146,7 @@ it('bots play whole games with all five', () => {
   g.players.forEach((p, i) => { g.offers[p.id] = [names[i]]; g.pickTrainer(p.id, names[i]); });
   const used = new Set<string>();
   while (g.phase === 'recruit' && g.turn < 40) {
-    g.endShop((x, p) => { aiTurn(x, p); if (p.skillUses) used.add(p.trainer); });
+    g.endShop((x, p) => { aiTurn(x, p); if (p.skillUses && p.skill === p.trainer) used.add(p.trainer); });
     g.fight();
   }
   expect(g.phase).toBe('over');

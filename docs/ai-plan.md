@@ -1512,7 +1512,7 @@ Ground's Excavation Sites: Excadrill, Groudon and Dugtrio open them, Solrock, St
 **What changed**
 - **Core:** two slots, one that opens Sites (Excadrill, Groudon, Dugtrio) and one payoff (Solrock, Steelix, Groudon). Groudon and Solrock are wanted twice.
 - **Start:** Excadrill or Groudon, or Dugtrio beside a payoff. Marowak needs fossils, so it is no longer a piece.
-- **What stays:** a Shiny counts as a helper once the build runs, and is worth more beside Solrock and Steelix (`shinyValue` in `ai.ts`). Stages on the way to a core card are judged by their stats.
+- **What stays:** a Shiny counts as a helper once the build runs, and is worth more beside Solrock (`shinyValue` in `ai.ts`). Stages on the way to a core card are judged by their stats.
 
 **Measured** (Ground always in)
 
@@ -1547,7 +1547,7 @@ In whole games, starting only on Excadrill or Groudon was as good as the start a
 | Excadrill | 0.35 ± 0.11 |
 | Marowak, Lunatone, Steelix | 0.04 to 0.08 ± 0.11 |
 
-Two Clay cards do more for this field than its own Badge 5 and 6 cards. Steelix adds almost nothing: a field seldom has more than 2 or 3 Shinies.
+Two Clay cards do more for this field than its own Badge 5 and 6 cards. Steelix added almost nothing, as a field seldom has more than 2 or 3 Shinies (its old text; see below).
 
 ### The three Ground builds together (2026-12-24)
 
@@ -1586,6 +1586,21 @@ The gap from best to worst goes from 1.9 to 1.5 places. Clay came down and fossi
 Places hardly move, partly because every bot with a Dugtrio or Drilbur gets Presents, whatever it builds. Handed over on turn 8 beside Dugtrio, Solrock, Marowak, Golett and Diglett at Badge 5, at 4 and at 5 turns: Excadrill 0.59 ± 0.17 and 0.42 ± 0.14 places, Groudon 0.46 ± 0.15 and 0.39 ± 0.12, Drilbur 0.27 ± 0.08 and -0.02 ± 0.12. Before the Present, at 5 turns: Excadrill 0.35 ± 0.11, Groudon 0.38 ± 0.11.
 
 The bots count a Present as 12 points in a Site's worth (`PRESENT_WORTH`): 0, 12, 30 and 60 play as well as each other.
+
+**Steelix is now Hooktusk, Master Marauder** (user, 2026-12-24): 8/8, each Discover gives the other Ground Pokémon +2/+2, and +2/+2 more for each Shiny played this game.
+
+- **The bots** count what a Discover gives (`steelixGives`, `discoverGain`) in Steelix's worth, in a Site's Present, and in the Pokémon and items that Discover. With Steelix they open Presents after playing what is in the hand, and play spare Shinies through the slot.
+- **Ideas,** Steelix, Excadrill, Solrock, Golett and Dugtrio handed over on turn 9 at Badge 5: counting its worth alone 0.06 ± 0.11 worse; Presents last too 0.25 ± 0.08 better; Shinies through the slot too 0.32 ± 0.09 better (kept). Keeping a small Steelix with Presents last (`best`) 0.31 ± 0.10 better; on top of the rest it added nothing in whole games. In whole games none of it shows (0.01 ± 0.02), as few bots get a Steelix.
+- **Worth of the card,** handed over on turn 8 as in the table above: 0.39 ± 0.12 places, from 0.04 ± 0.11 for the old one.
+
+Old and new Steelix, each with its bots, on the same 100 games (seeds from 3000001):
+
+| `excavate` | Ran it | Place | Field on turns 10, 12, 14, 16, 18 |
+|---|---|---|---|
+| Old Steelix | 17% | 3.71 | 1.13, 1.01, 0.99, 1.03, 1.27 |
+| New Steelix | 18% | 3.86 | 1.16, 1.16, 1.34, 1.40, 1.59 |
+
+The place is the same within luck (about ± 0.2). The build now keeps growing late, where it used to stall.
 
 **Ursaluna** (user, 2026-12-24: Archdruid Hamuul at Badge 4) has no code of its own in the bots: it is bought and played for its Debut like any cycle card. Three ideas were raced in lobbies with Ground, 12 to 18 games each, and none made a difference: cycling it in any build (`ANY_CYCLE`, 0.02 ± 0.03 better), holding it until the Mart has nothing good left and there is ₽ to buy (0.00 ± 0.04), and both (0.02 ± 0.04). Only 2 to 7 bots played differently in each race, so this mostly says it seldom comes up.
 

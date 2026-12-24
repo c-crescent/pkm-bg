@@ -353,6 +353,15 @@ describe('with everything else', () => {
     const f = g.fork(0)!; f.g.excavate(f.p); f.g.hastenFossils(f.p, 1);
     expect([left(p), fossils(p), left(f.p), f.p.reviving.length]).toEqual([[4], [['Dome Fossil', 1]], [3], 0]);
   });
+  it('bots with Steelix play a Shiny before they open a Present', () => {
+    const { g, p } = start({ badge: 6 });
+    for (const n of ['Steelix', 'Diglett', 'Golett']) put(g, p, n);
+    p.gold = 0; p.hand.push({ kind: 'present', badge: 6, from: 'Onix', id: 9500 });
+    give(g, p, 'Tauros', { shiny: true });
+    aiTurn(g, p);
+    const did = p.log.flatMap(l => l.match(/Played Tauros|Opened a Badge 6 Present/) ?? []);
+    expect(did.slice(0, 2)).toEqual(['Played Tauros', 'Opened a Badge 6 Present']);
+  });
   it('bots play whole games with it, and every copy is accounted for', () => {
     for (const seed of [1, 2]) {
       const g = new Game({ seed, humans: 0, rotation: ['Fire', 'Bug', 'Dark', 'Psychic', 'Ground'] });

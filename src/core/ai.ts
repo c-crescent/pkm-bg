@@ -1099,6 +1099,7 @@ function fuelWorth(g: Game, p: Player, name: string): number {
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
   if (card(name).fossil) v += p.reviving.some(r => r.fossil === name && r.left > 0) ? 0 : reviveGain(p);
   if (name === 'Onix') v += reviveGain(p);
+  if (playEffect(name) && discovers(card(name).text)) v += discoverGain(p);
   if (name === 'Drilbur' || (name === 'Cubone' && p.reviving.length)) v += siteGain(p) * (1 + g.extraTimes(p, 'debut'));
   if (ITEM_CARDS[name]) v += ITEM_CARDS[name] * clayGain(g, p, false);
   // Each of these is a card to discard: Duosion's Solosis, Abra's Unown, and the one of a pair that isn't played.
@@ -1148,7 +1149,7 @@ const DISCARDS = ['Duosion', 'Abra', 'Girafarig', 'Farigiraf'], DISCARD_MOST = 6
 const HOLD_COPIES = 4;
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
 function cycles(g: Game, p: Player, u: Unit): boolean {
-  if (u.shiny || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
+  if ((u.shiny && !p.board.some(x => x.card === 'Steelix')) || card(u.card).special || holdBack(g, p, u) || spareKept(g, p, u) || !safeRecoil(p, recoilToPlay(p, u.card))) return false;
   if (!isType(u.card, 'Bug') && grownBugs(g, p)) return false;
   const fodder = cycleFodder(g, p, u), build = fodder || fuels(g, p, u.card);
   // Each Frogadier played is an Echoed Voice, worth more now than a triple later.
@@ -1174,7 +1175,7 @@ function nextCycle(g: Game, p: Player): Unit | undefined {
   // In Magnetize and the Solosis build, the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
   const buds = onBuds(g, p), slot = buds || onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? (slot.atk + slot.hp) * (buds ? STAT_WORTH : 1) : grownSlot(g, p);
   const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
-  const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) + (u.shiny ? shinyPlay(p) : 0) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
   const spares = g.readyUnits(p).sort((a, b) => unitScore(p, b, g) - unitScore(p, a, g));
   return spares.slice(SPARE_HAND).reverse().find(u => units.includes(u));
@@ -1315,7 +1316,9 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const power = STAT_WORTH * (extra[0] + extra[1]) * itemHits(p, name) * times;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
-  return base + power + amped + liked + danced + helped + solar + electric + buffs + coats + evoked + rolled + clay + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  // Steelix: every Discover grows the other Ground Pokémon.
+  const found = discovers(d.text) ? discoverGain(p) * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost))) : 0;
+  return base + found + power + amped + liked + danced + helped + solar + electric + buffs + coats + evoked + rolled + clay + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1608,12 +1611,24 @@ const EACH_MOST = 6;
 /** What one turn less on the Excavation Site is worth: a share of a Shiny of about this badge, with what Groudon and Solrock add to it. */
 function siteGain(p: Player): number {
   const n = p.board.length;
-  return ((SHINY_BODY * (1 + p.badge) + PRESENT_WORTH) * (1 + onField(p, 'Groudon')) + STAT_WORTH * (12 * n * onField(p, 'Groudon') + 8 * onField(p, 'Solrock'))) / RULES.siteTurns;
+  return ((SHINY_BODY * (1 + p.badge) + PRESENT_WORTH + discoverGain(p)) * (1 + onField(p, 'Groudon')) + STAT_WORTH * (12 * n * onField(p, 'Groudon') + 8 * onField(p, 'Solrock'))) / RULES.siteTurns;
 }
 /** The size of a Shiny from a Site, for each badge up to the player's. */
 const SHINY_BODY = 3;
 /** The Present that comes with it: a Pokémon of the next badge, picked from three. */
 const PRESENT_WORTH = 12;
+/** What one Discover gives the field with one Steelix: more for each Shiny played this game, and for each other Ground Pokémon. */
+const steelixGives = (p: Player, not?: Unit): number => STAT_WORTH * 4 * (1 + (p.counters.shinyPlayed ?? 0)) * p.board.filter(u => u !== not && isType(u.card, 'Ground')).length;
+/** And with every Steelix on the field, which give each other theirs. */
+const discoverGain = (p: Player): number => Math.min(GROUND_MOST, p.board.reduce((n, u) => n + (u.card === 'Steelix' ? (u.shiny ? 2 : 1) * steelixGives(p, u) : 0), 0));
+/** What playing a Shiny adds to every Discover still to come, for each Steelix. */
+const shinyPlay = (p: Player): number => discoverGain(p) / (1 + (p.counters.shinyPlayed ?? 0)) * GROUND_TURNS;
+/** Whether a Steelix is on the field, or about to be. */
+const ownsSteelix = (g: Game, p: Player): boolean => p.board.some(u => u.card === 'Steelix') || g.readyUnits(p).some(u => u.card === 'Steelix');
+/** The Discovers in a turn that Steelix counts on. */
+const DISCOVERS_TURN = 1;
+/** Pokémon that Discover when they are played or sold, and items that do. */
+const discovers = (text: string): boolean => /\bDiscover\b/.test(text);
 /** What a fossil that revives gives the field: Relicanth's stats, Aerodactyl's and Marowak's Site. */
 const reviveGain = (p: Player): number => Math.min(GROUND_MOST, STAT_WORTH * (14 * p.board.length * onField(p, 'Relicanth') + 10 * p.board.filter(u => u.card === 'Aerodactyl').length) + siteGain(p) * onField(p, 'Marowak'));
 /** Golurk's Atk and HP for each Pokémon. */
@@ -1633,8 +1648,8 @@ const CLAY_PRICE = 2;
 const GROUND_TURNS = 2, GROUND_MOST = 40, CLAY_ITEM = 60;
 /** The fossils revived and Mart items used in a turn that a card counts on before there are any. */
 const FOSSILS_TURN = 1, ITEMS_TURN = 2;
-/** What a Shiny is worth on top while the player has what counts them: Solrock's extra stats each turn, and its own again for each Steelix. */
-const shinyValue = (g: Game, p: Player, u: Unit): number => (!u.shiny ? 0 : Math.min(GROUND_MOST, STAT_WORTH * (8 * onField(p, 'Solrock') * Math.max(1, Math.min(SHINY_TURNS, LAST_TURN + 1 - g.turn)) + (u.card === 'Steelix' ? 0 : (u.atk + u.hp) * onField(p, 'Steelix')))));
+/** What a Shiny is worth on top while the player has Solrock: its extra stats each turn. */
+const shinyValue = (g: Game, p: Player, u: Unit): number => (!u.shiny ? 0 : Math.min(GROUND_MOST, STAT_WORTH * (8 * onField(p, 'Solrock') * Math.max(1, Math.min(SHINY_TURNS, LAST_TURN + 1 - g.turn)))));
 const SHINY_TURNS = 3;
 /** What a Ground card gives the field each turn, beyond its body. */
 function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
@@ -1653,7 +1668,7 @@ function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
     case 'Excadrill': v = 1.5 * siteGain(p); break;
     case 'Dugtrio': v = siteGain(p); break;
     case 'Groudon': v = STAT_WORTH * 12 * n / 2; break;
-    case 'Steelix': return Math.min(GROUND_MOST, STAT_WORTH * m * shinies.reduce((s, x) => s + x.atk + x.hp, 0));
+    case 'Steelix': v = steelixGives(p, u) * DISCOVERS_TURN; break;
   }
   return Math.min(GROUND_MOST, v * m * turns);
 }
@@ -1921,9 +1936,9 @@ function playHand(g: Game, p: Player): boolean {
     // Mart items first when a Raikou is waiting: each one raises it by +4/+4.
     if (g.readyUnits(p).some(u => u.card === 'Raikou') && useItem()) { acted = true; continue; }
     if (sellBaller(g, p)) { resolvePending(g, p); acted = true; continue; }
-    // Presents: opened at once
-    const pi = p.hand.findIndex(h => h.kind === 'present');
-    if (pi >= 0 && g.play(p.id, pi).ok) { acted = true; continue; }
+    // Presents: opened at once, but after what is in the hand while Steelix counts the Shinies played and the Ground Pokémon on the field.
+    const pi = p.hand.findIndex(h => h.kind === 'present'), openLast = p.hand.length < RULES.handSize && ownsSteelix(g, p);
+    if (pi >= 0 && !openLast && g.play(p.id, pi).ok) { acted = true; continue; }
     // Pokémon
     const units = p.hand.map((h, i) => ({ h, i })).filter(x => x.h.kind === 'unit' && !x.h.boxed) as { h: Extract<HandCard, { kind: 'unit' }>; i: number }[];
     units.sort((a, b) => unitScore(p, b.h.unit, g) - unitScore(p, a.h.unit, g));
@@ -1962,6 +1977,7 @@ function playHand(g: Game, p: Player): boolean {
       const s = slotUnit(g, p);
       if (!c && top && !reserved(g, p) && !spareKept(g, p, top.h.unit) && (!s || beats(g, p, top.h.unit, s)) && playInSlot(g, p, top.h.unit, false)) { acted = true; continue; }
     }
+    if (pi >= 0 && openLast && g.play(p.id, pi).ok) { acted = true; continue; }
     if (useMove() || useGem() || useItem()) { acted = true; continue; }
     break;
   }
