@@ -44,6 +44,26 @@ A result is in places, averaged over all 8 bots of every game: those that never 
 - What a version picks from a choice left over from the last turn (a Discover from Rest) isn't tested: the old bot always picks.
 - "Had it" and "Without" in a report mostly say which bots lasted longer. `worth` measures a card.
 
+## Learning from exported games
+
+A player exports games from **Match history** or the game over screen ([prototype.md](prototype.md) §1). Keep the files in `docs/lab/games/`: they hold no name, but the repository is public.
+
+1. **`npm run lab -- games docs/lab/games`** (seconds) lists the games, and compares you with the seven bots in the same games turn by turn: HP, badge, field, ₽ left, rerolls.
+2. **`npm run lab -- learn docs/lab/games`** (up to 10 minutes, `--minutes`) finds turns played better than the bot would have:
+   - The bot plays each of your turns from the same Mart, field and ₽. Where it ends the same, there is nothing to learn.
+   - Otherwise bots play the game on from both versions, on the same dice. After each look the less promising half drops out.
+   - The best 6 (`--top`) are played on up to 24 more times on new dice. Only those runs count, and only a gain of 2 errors is shown, with both turns told step by step.
+3. **Turn what you see into an idea** and race it with `test`. A find is a hint, never a reason to change the bots by itself.
+
+Each game is replayed with the engine and bots of the commit that played it, and every turn's checksum must match. A game whose commit isn't on `main` (or in this checkout) is left out, and so is one that comes out differently.
+
+**What it can't show**
+- One turn is mostly luck: places after the same turn differ by about 2. Ten or more games give the table by stage some meaning, and patterns across finds matter more than any one.
+- Your rerolls may simply have been luckier than the bot's. Look for the choice behind a find.
+- Bots play the rest, so a plan they can't carry on looks worse than it was. `games` helps there.
+- 10 minutes are enough for a first look at every turn of roughly 8 games on 3 cores. With more, it says how many turns it got to.
+- Lessons are about the bots of that version. Check that the current ones still do it.
+
 ## Files
 
-`scripts/lab/`: `main.ts` (commands, stopping, log), `replay.ts` (the replay test), `track.ts` (records, normal games, one game told), `report.ts`, `stats.ts`, `versions.ts` (bundles versions side by side), `worker.ts`. Raw records go to `.sims/lab/`. The log is `docs/lab/<build>.jsonl`, one line a test; `all.jsonl` is for tests with no build.
+`scripts/lab/`: `main.ts` (commands, stopping, log), `replay.ts` (the replay test), `track.ts` (records, normal games, one game told), `report.ts`, `stats.ts`, `versions.ts` (bundles versions side by side), `worker.ts`. For exported games: `logs.ts` (commands, engines by commit), `log-run.ts` (replays and plays on, on that commit's engine), `log-worker.mjs`. Raw records go to `.sims/lab/`. The log is `docs/lab/<build>.jsonl`, one line a test; `all.jsonl` is for tests with no build.

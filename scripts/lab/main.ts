@@ -8,6 +8,7 @@ import { BUILDS } from '../../src/core/ai-builds';
 import { CARDS, LOBBY_POOL } from '../../src/core/data';
 import type { DeityName } from '../../src/core/deity';
 import type { PType } from '../../src/core/types';
+import { games as sumUp, learn } from './logs';
 import { diffOf, type Arm, type Lobby, type Start, type TestResult } from './replay';
 import { report } from './report';
 import { isLook, mean, summary, trails, verdict, type Verdict } from './stats';
@@ -23,6 +24,8 @@ const HELP = `npm run lab -- <command> [options]     (docs/lab.md)
   check  --new X --idea "…"            the same in normal games, four bots of each: the last check of a tuning
   show   --seed 5 --bot 3              one game told step by step
   log    [--build emissary]            every test so far
+  games  file.json folder …            exported games: how you play next to the bots in them
+  learn  file.json folder …            the turns in them you played better than the bot would have
 
 Versions (--new, --old): work, a git ref, idea.patch, or numbers changed: SEEK_BADGE=3, main:SEEK_BADGE=3,HUNT_CHANCE=0.05
   --new        repeat it to race several                  --old      default HEAD (check: origin/main)
@@ -33,18 +36,19 @@ Size
   --minutes    the limit for one test (10)                --reruns   times each bot plays on (2)
   --games      for report (40)                            --seed     the first seed (default: not used before)
   --margin     a difference that doesn't matter, in places (0.1, or 0.3 with --field)
+  --top        for learn: how many turns to check on new dice (6)
   --cores      default: all but one`;
 
-const { positionals: [command], values: opt } = parseArgs({
+const { positionals: [command, ...files], values: opt } = parseArgs({
   allowPositionals: true,
   options: {
     new: { type: 'string', multiple: true }, old: { type: 'string' }, idea: { type: 'string' }, build: { type: 'string' }, types: { type: 'string' }, deity: { type: 'string' },
     field: { type: 'string' }, turn: { type: 'string' }, badge: { type: 'string' }, focus: { type: 'string' }, cards: { type: 'string' }, minutes: { type: 'string' }, reruns: { type: 'string' },
-    games: { type: 'string' }, seed: { type: 'string' }, bot: { type: 'string' }, margin: { type: 'string' }, cores: { type: 'string' },
+    games: { type: 'string' }, seed: { type: 'string' }, bot: { type: 'string' }, margin: { type: 'string' }, cores: { type: 'string' }, top: { type: 'string' },
   },
 });
 const fail = (why: string): never => { console.error(why); process.exit(1); };
-const num = (k: 'turn' | 'badge' | 'focus' | 'minutes' | 'reruns' | 'games' | 'seed' | 'bot' | 'margin' | 'cores', d: number): number => {
+const num = (k: 'turn' | 'badge' | 'focus' | 'minutes' | 'reruns' | 'games' | 'seed' | 'bot' | 'margin' | 'cores' | 'top', d: number): number => {
   const v = opt[k] === undefined ? d : Number(opt[k]);
   return Number.isFinite(v) ? v : fail(`--${k} isn't a number: ${opt[k]}`);
 };
@@ -201,6 +205,13 @@ switch (command) {
     const mine = entries().filter(e => !build || e.build === build);
     for (const e of mine) console.log(`${e.date}  ${e.build || 'all'}  ${e.kind}  ${e.idea} [${e.new} against ${e.old}, ${e.start}]: ${better(-e.places, e.error)}, ${sure(e.verdict)} (${e.games} seeds from ${e.seed})`);
     if (!mine.length) console.log('No tests yet. Earlier ones are in docs/ai-plan.md, under the build reviews.');
+    break;
+  }
+  case 'games':
+  case 'learn': {
+    if (!files.length) fail(`Which games? npm run lab -- ${command} docs/lab/games`);
+    const done = command === 'games' ? sumUp(files, cores) : learn(files, { cores, minutes, top: num('top', 6) }, s => process.stderr.write(`  ${s}\n`));
+    console.log(await done.catch((e: Error) => fail(e.message)));
     break;
   }
   default: console.log(HELP);
