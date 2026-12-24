@@ -323,6 +323,7 @@ export const BUILDS: Build[] = [
   // Sites give Shinies of any type; Solrock, Steelix and Groudon make them count. Excadrill opens one for ₽ spent on anything, so its bots reroll freely.
   { id: 'excavate', type: 'Ground', style: 'cycle', engine: SITE_PAYOFFS, fuel: { cards: ['Drilbur', 'Cubone'] },
     core: [['Excadrill', 'Dugtrio', 'Marowak'], SITE_PAYOFFS, ['Groudon']], distinct: true, commit: 2, triple: ['Excadrill', 'Steelix'], best: ['Groudon'],
+    yields: ['clay'], // Golurk and Runerigus outgrow what the Shinies give.
     helpers: ['Drilbur', 'Dugtrio', 'Excadrill', 'Marowak', 'Solrock', 'Steelix', 'Cubone', 'Diglett'] },
   // Every fossil revived pays: +7/+7 for the field with Relicanth, a turn on the Site with Marowak. The Pokémon it brings fights, triples or is sold.
   { id: 'fossils', type: 'Ground', style: 'cycle', engine: ['Relicanth'], fuel: { cards: [...FOSSILS, 'Onix'] },
