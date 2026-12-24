@@ -19,8 +19,12 @@ export function itemSlug(name: string): string {
 
 const withLocal = (rel: string, remote: string[]) => (local.has(rel) ? [`./sprites/${rel}`, ...remote] : remote);
 
+/** The fossils' own art. Their cards have a PokeAPI item id below 0 for a dex number (scripts/build-data.ts). */
+const FOSSIL_ART: Record<number, string> = { [-102]: 'dome-fossil', [-103]: 'old-amber', [-104]: 'armor-fossil', [-105]: 'skull-fossil' };
 /** Large renders (512px) first, then the 96px game sprite. */
 export function pokemonRemote(dex: number, shiny: boolean): string[] {
+  const fossil = FOSSIL_ART[dex];
+  if (fossil) return [`items/dream-world/${fossil}.png`, `items/${fossil}.png`].map(p => `${REMOTE}/${p}`);
   const s = shiny ? 'shiny/' : '';
   return [`pokemon/other/home/${s}${dex}.png`, `pokemon/other/official-artwork/${s}${dex}.png`, `pokemon/${s}${dex}.png`].map(p => `${REMOTE}/${p}`);
 }

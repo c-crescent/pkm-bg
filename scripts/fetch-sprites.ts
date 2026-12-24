@@ -11,7 +11,7 @@ const dir = join(root, 'public/sprites');
 /** Cards are drawn up to about 200px wide, so this stays sharp on high-density screens. */
 const SIZE = 384;
 const want: { file: string; from: string[] }[] = [];
-for (const c of CARDS) for (const shiny of [false, true]) want.push({ file: pokemonFile(c.dex, shiny), from: pokemonRemote(c.dex, shiny) });
+for (const c of CARDS) for (const shiny of c.fossil ? [false] : [false, true]) want.push({ file: pokemonFile(c.dex, shiny), from: pokemonRemote(c.dex, shiny) });
 for (const name of [...ITEMS.map(i => i.name), GEM, ...ART_ONLY]) want.push({ file: itemFile(name), from: itemRemote(name) });
 
 const got: string[] = [];

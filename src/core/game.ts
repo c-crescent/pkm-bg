@@ -2,13 +2,13 @@
  * The game: lobby, shared pool, shop, recruit actions, evolution, trainers, turns and matchmaking.
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
-import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, item, trainer } from './data';
+import { CARDS, FOSSILS, FOSSIL_POKEMON, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, isCard, item, trainer } from './data';
 import { DEITIES, DEITY_NAMES, type DeityName } from './deity';
 import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import { SECRETS, SECRET_NAMES, type Secret } from './secrets';
-import { KEYWORD_NAMES, type CombatResult, type HandCard, type ItemSlot, type Keyword, type Magnet, type PType, type Pending, type Player, type ShopSlot, type Unit } from './types';
+import { KEYWORD_NAMES, type CombatResult, type HandCard, type ItemSlot, type Keyword, type Magnet, type PType, type Pending, type Player, type Reviving, type ShopSlot, type Unit } from './types';
 import { addGems, alwaysShiny, baseStats, cardKeywords, gemStats, hasTrigger, isType, itemExtra, magnetsWith, textsOf, unitKeywords } from './units';
 
 export interface PlayArgs {
@@ -25,8 +25,8 @@ export interface PlayArgs {
 export interface Result { ok: boolean; error?: string }
 const ok: Result = { ok: true };
 const fail = (error: string): Result => ({ ok: false, error });
-/** Badge 7 (docs/badge7-plan.md): never in the Mart or the pool, so a copy of one is made fresh. */
-const fresh = (name: string) => card(name).badge === 7;
+/** Badge 7 (docs/badge7-plan.md) and the Fossil Pokémon: never in the Mart or the pool, so a copy of one is made fresh. */
+const fresh = (name: string) => card(name).badge === 7 || FOSSIL_POKEMON.has(name);
 
 export interface Vitals { hp: number; armor: number }
 export interface Pairing {
@@ -54,6 +54,11 @@ export interface GameOptions {
   hard?: boolean;
 }
 
+/** The types a seed's lobby has, next to Normal. Drawn apart from the game's own dice, and listed in the pool's order. */
+export function lobbyTypes(seed: number): PType[] {
+  const drawn = new Rng(seed ^ 0x5f3759df).sample(LOBBY_POOL, LOBBY_TYPES);
+  return LOBBY_POOL.filter(t => drawn.includes(t));
+}
 
 export class Game {
   rng: Rng;
@@ -79,9 +84,7 @@ export class Game {
   constructor(opts: GameOptions) {
     this.opts = opts;
     this.rng = new Rng(opts.seed);
-    // Drawn apart from the game's own dice, and listed in the pool's order.
-    const drawn = new Rng(opts.seed ^ 0x5f3759df).sample(LOBBY_POOL, LOBBY_TYPES);
-    this.rotation = opts.rotation ? [...opts.rotation] : LOBBY_POOL.filter(t => drawn.includes(t)); // Its own list: the AI keeps its plans by it.
+    this.rotation = opts.rotation ? [...opts.rotation] : lobbyTypes(opts.seed); // Its own list: the AI keeps its plans by it.
     // Its own dice too, so a lobby without Psychic plays as it always did.
     this.deity = this.rotation.includes('Psychic') ? opts.deity ?? new Rng(opts.seed ^ 0x2e1d71e5).pick(DEITY_NAMES)! : null;
     for (const c of SHOP_CARDS) if (this.inRotation(c.name)) this.pool[c.name] = RULES.copies[c.badge - 1];
@@ -91,7 +94,7 @@ export class Game {
       this.players.push({
         id: i, name: human ? opts.humanName ?? 'You' : 'Bot', human, trainer: '',
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
-        board: [], hand: [], shop: [], itemShop: [], alive: true, placement: 0,
+        board: [], hand: [], reviving: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], deity: this.deity && [DEITIES[this.deity].atk, DEITIES[this.deity].hp], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
         lastOpponents: [], lastOpponentBoard: [], lastBoard: [], lastFainted: [], festival: [], secrets: [], bargain: [], pot: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
@@ -154,7 +157,8 @@ export class Game {
   handUnits(p: Player): Unit[] { return p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : [])); }
   /** Pokémon in the hand that can be used: a Boxed one can't be played or discarded and doesn't count for evolving. */
   readyUnits(p: Player): Unit[] { return p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])); }
-  isBoxed(h: HandCard | undefined): boolean { return h?.kind === 'unit' && !!h.boxed; }
+  /** Neither can be played or discarded: a Boxed Pokémon, and an Excavation Site. */
+  isBoxed(h: HandCard | undefined): boolean { return h?.kind === 'site' || (h?.kind === 'unit' && !!h.boxed); }
   canDiscard(p: Player, handIdx: number | null | undefined): handIdx is number {
     return handIdx !== null && handIdx !== undefined && !!p.hand[handIdx] && !this.isBoxed(p.hand[handIdx]);
   }
@@ -204,16 +208,129 @@ export class Game {
   /** A fight is running: what an effect in it adds to the hand is told to the Pokémon still fighting (Combat.gaining), not here. */
   private fighting = false;
 
-  /** Adds a card to the hand if there is room. Returns false if it fizzles. */
+  /** Adds a card to the hand if there is room. Returns false if it fizzles. A fossil starts to revive instead, however it was got, and needs no room. */
   addToHand(p: Player, h: HandCard): boolean {
+    if (h.kind === 'unit' && card(h.unit.card).fossil && p.alive) { this.startRevive(p, h.unit); return true; }
     if (p.hand.length >= RULES.handSize || !p.alive) {
       if (h.kind === 'unit') this.returnCopies(h.unit);
       return false;
     }
     p.hand.push(h);
-    if (h.kind === 'unit') this.emit(p, { type: 'get', unit: h.unit });
-    if (!this.fighting) this.emit(p, { type: 'bench' });
+    this.landed(p, h);
     return true;
+  }
+
+  /** A card reached the hand: whatever listens hears of it. */
+  private landed(p: Player, h: HandCard) {
+    if (h.kind === 'unit') {
+      this.emit(p, { type: 'get', unit: h.unit });
+      if (h.unit.shiny) this.emit(p, { type: 'shiny', unit: h.unit });
+    }
+    if (!this.fighting) this.emit(p, { type: 'bench' });
+  }
+
+  // ───── Excavate (Battlegrounds' Lockbox) and Revive (fossils): docs/ground-plan.md ─────
+  /** Told of a fossil that just started to revive, or came a turn closer. */
+  onFossil?: (p: Player, r: Reviving) => void;
+
+  /** The Excavation Site that counts. One that a fight brought to 0 waits for your next turn, and isn't one anymore. */
+  siteOf(p: Player): Extract<HandCard, { kind: 'site' }> | undefined {
+    return p.hand.find((h): h is Extract<HandCard, { kind: 'site' }> => h.kind === 'site' && h.left > 0);
+  }
+
+  /** Excavate: get an Excavation Site, or bring the one you have `n` turns closer. False if it did nothing (no Site, and a full bench). */
+  excavate(p: Player, n = 1): boolean {
+    const s = this.siteOf(p);
+    if (s) {
+      s.left = Math.max(0, s.left - n);
+      this.log(p, `Excavate: the Excavation Site opens in ${s.left}`);
+    } else if (!this.addToHand(p, { kind: 'site', left: RULES.siteTurns, id: this.newId() })) return false;
+    else this.log(p, 'Excavate: got an Excavation Site');
+    if (!this.fighting) { this.emit(p, { type: 'excavate' }); this.openSites(p); }
+    return true;
+  }
+
+  /** The Pokémon a Site can hold: any in the lobby at your badge or lower, but fossils and Minior, which is always Shiny. */
+  siteCands(p: Player): string[] {
+    return SHOP_CARDS.filter(c => c.badge <= p.badge && !c.fossil && !alwaysShiny(c.name) && this.inRotation(c.name)).map(c => c.name);
+  }
+
+  /** Every Site at 0 opens: a random Shiny takes its slot, made fresh. Groudon adds more, while the bench has room. */
+  private openSites(p: Player) {
+    for (const s of p.hand.filter(h => h.kind === 'site' && h.left <= 0)) {
+      const names = this.siteCands(p), n = 1 + p.board.reduce((k, u) => k + (CARD_FX[u.card]?.extraSite ?? 0) * (u.shiny ? 2 : 1), 0);
+      const make = (): HandCard => {
+        const name = this.rng.pick(names)!;
+        this.log(p, `The Excavation Site opened: Shiny ${name}`);
+        return { kind: 'unit', unit: this.newUnit(name, { shiny: true, bonus: this.darkFor(p, name, true) }) };
+      };
+      const first = make(), at = p.hand.indexOf(s);
+      if (at < 0) continue;
+      p.hand[at] = first;
+      this.landed(p, first);
+      for (let i = 1; i < n; i++) if (p.hand.length < RULES.handSize) this.addToHand(p, make());
+      this.checkEvolutions(p);
+    }
+  }
+
+  /** A fossil was got: it starts to revive, or brings the same one that already is a turn closer. */
+  private startRevive(p: Player, u: Unit) {
+    const { turns } = card(u.card).fossil!, [a, h] = this.lastingOf(p, u);
+    // Its lasting buffs are left out: its Pokémon has its own. So is what would end next turn.
+    const had = { atk: Math.max(0, u.atk - u.temp.atk - a), hp: Math.max(0, u.hp - u.temp.hp - h) };
+    let r = p.reviving.find(x => x.fossil === u.card && x.left > 0);
+    if (r) {
+      r.left--;
+      r.atk += had.atk;
+      r.hp += had.hp;
+      r.kw = [...new Set([...r.kw, ...u.kw])];
+      r.taught = [...new Set([...r.taught, ...u.taught])];
+      for (const [n, k] of Object.entries(u.copies)) r.copies[n] = (r.copies[n] ?? 0) + k;
+      r.gems = addGems(r.gems, u.gems);
+      r.uids.push(u.uid);
+    } else {
+      r = { fossil: u.card, left: turns, ...had, kw: [...u.kw], taught: [...u.taught], copies: { ...u.copies }, gems: u.gems, uids: [u.uid] };
+      p.reviving.push(r);
+    }
+    p.counters.fossils = (p.counters.fossils ?? 0) + 1;
+    this.log(p, `${u.card}: ${r.left ? `revives in ${r.left}` : 'revived'}`);
+    this.onFossil?.(p, r);
+    if (this.fighting) return; // The Pokémon still fighting hear of it (Combat.gaining), and nothing comes before your next turn.
+    this.emit(p, { type: 'fossil' });
+    this.arrivals(p);
+  }
+
+  /** Your fossils revive `n` turns sooner. */
+  hastenFossils(p: Player, n: number) {
+    for (const r of p.reviving) r.left = Math.max(0, r.left - n);
+    this.arrivals(p);
+  }
+
+  /** The Pokémon of every fossil that is due comes to the bench, while there is room. */
+  private arrivals(p: Player) {
+    if (this.fighting) return;
+    for (let r; p.alive && p.hand.length < RULES.handSize && (r = p.reviving.find(x => x.left <= 0));) {
+      p.reviving.splice(p.reviving.indexOf(r), 1);
+      const { into } = card(r.fossil).fossil!;
+      p.counters.revived = (p.counters.revived ?? 0) + 1;
+      const each = CARD_FX.Aerodactyl.perFossil!;
+      this.applyCardBuff(p, 'Aerodactyl', each[0], each[1]); // First, so an Aerodactyl counts its own fossil.
+      const [a, h] = this.darkFor(p, into);
+      const u = this.newUnit(into, { bonus: [r.atk + a, r.hp + h], copies: r.copies });
+      Object.assign(u, { uid: r.uids[0], kw: r.kw, taught: r.taught, gems: r.gems });
+      this.log(p, `${r.fossil} revived: ${into}`);
+      this.addToHand(p, { kind: 'unit', unit: u });
+      this.emit(p, { type: 'fossilRevived', unit: u });
+      this.checkEvolutions(p);
+    }
+  }
+
+  /** The start of a turn: fossils and the Excavation Site are a turn closer. */
+  private countDown(p: Player) {
+    for (const r of p.reviving) r.left = Math.max(0, r.left - 1);
+    for (const h of p.hand) if (h.kind === 'site') h.left = Math.max(0, h.left - 1);
+    this.arrivals(p);
+    this.openSites(p);
   }
 
   returnCopies(u: Unit) {
@@ -287,6 +404,7 @@ export class Game {
 
   /** Geeta: the Pokémon she chose, once she has spent enough. It waits for room on the bench, and for any open choice, whose card comes first. */
   private assess(p: Player) {
+    if (p.reviving.length) this.arrivals(p); // One that found no room waits for it the same way.
     const f = p.festival.find(x => x.badge === 7);
     if (!f || !p.alive || this.assessmentLeft(p) || p.pending.length || p.hand.length >= RULES.handSize) return;
     p.festival.splice(p.festival.indexOf(f), 1);
@@ -389,6 +507,7 @@ export class Game {
       } else this.refreshShop(p);
       for (const amount of banked) this.emit(p, { type: 'gain', amount });
       for (const u of [...p.board]) if (p.board.includes(u)) this.runTrigger(p, u, 'anticipation');
+      this.countDown(p);
       for (const u of [...p.board]) this.giveMove(p, u);
       for (const u of [...p.board]) this.checkReach(p, u); // What it kept from combat (Tyrunt, Dragonair) counts now.
       this.checkEvolutions(p);
@@ -644,6 +763,7 @@ export class Game {
     this.ghost = { board: p.board.map(u => ({ ...u, kw: [...u.kw], taught: [...u.taught], prog: { ...u.prog }, done: { ...u.done }, temp: { ...u.temp }, copies: {} })), badge: p.badge, name: `${p.name} (ghost)`, side: { ...rest, counters: { ...p.counters }, turn: { ...p.turn } } };
     for (const u of p.board) this.returnCopies(u);
     for (const u of this.handUnits(p)) this.returnCopies(u);
+    for (const r of p.reviving) { for (const [n, k] of Object.entries(r.copies)) if (n in this.pool) this.pool[n] += k; r.copies = {}; }
     for (const s of p.shop) if (s) this.unpool(s.card);
     p.shop = [];
     p.itemShop = [];
@@ -729,7 +849,7 @@ export class Game {
     f.players = this.players.map(q => (q === p ? fp : q));
     f.pool = { ...this.pool };
     f.rng = copy(this.rng);
-    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onShiny = f.onIncinerate = f.onPassive = undefined;
+    f.onTrigger = f.onReact = f.onEvolve = f.onHealing = f.onTake = f.onKnockOut = f.onEnter = f.onRecoil = f.onGemsMoved = f.onTrained = f.onFossil = f.onShiny = f.onIncinerate = f.onPassive = undefined;
     return { g: f, p: fp };
   }
 
@@ -755,6 +875,8 @@ export class Game {
     return {
       hand: () => p.hand,
       gems: n => { for (let i = 0; i < n; i++) this.addToHand(p, { kind: 'gem', id: this.newId() }); },
+      excavate: n => this.excavate(p, n),
+      fossils: () => p.counters.fossils ?? 0,
       darkBuff: (a, h) => this.applyDarkBuff(p, a, h),
       deity: (a, h) => this.growDeity(p, a, h),
       typeBuff: (t, a, h) => this.applyTypeBuff(p, t, a, h),
@@ -838,6 +960,7 @@ export class Game {
       if (l.kind === 'mintWon') {
         const u = [...p.board, ...this.handUnits(p)].find(x => x.uid === l.uid);
         if (u) this.buffUnit(p, u, l.atk, l.hp);
+        else { const r = p.reviving.find(x => x.uids.includes(l.uid)); if (r) { r.atk += l.atk; r.hp += l.hp; } }
       } else if (l.kind === 'quickClaw') {
         for (let i = 0; i < 2; i++) for (const u of p.board) this.buffUnit(p, u, l.atk, l.hp);
       } else keep.push(l);
@@ -1027,7 +1150,7 @@ export class Game {
   buy(pid: number, i: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     const s = p.shop[i]; if (!s) return fail('Empty slot');
-    if (p.hand.length >= RULES.handSize) return fail('Bench is full');
+    if (p.hand.length >= RULES.handSize && !card(s.card).fossil) return fail('Bench is full');
     const cost = this.buyCost(p, s);
     const recoil = this.buysWithRecoil(s);
     if (!recoil && p.gold < cost) return fail('Not enough ₽');
@@ -1120,6 +1243,8 @@ export class Game {
     const noCard = !!fx.activateDiscard && !p.hand.some((_, i) => this.canDiscard(p, i));
     const reason = !p.board.includes(u) ? 'Not on your field' : p.turn[`activated${u.uid}`] ? 'Already used this turn' : p.gold < cost ? 'Not enough ₽'
       : noCard ? 'No card to discard'
+      
+      : fx.activateIf && !fx.activateIf(probe) ? fx.activateNone
       : fx.activateTarget && !p.board.some(x => fx.activateTarget!(probe, x)) ? fx.activateNone ?? 'No Electric Pokémon with a Debut' : undefined;
     return { cost, usable: !reason, reason };
   }
@@ -1229,6 +1354,7 @@ export class Game {
 
   private playCard(p: Player, handIdx: number, args: PlayArgs): Result {
     const h = p.hand[handIdx]; if (!h) return fail('No such card');
+    if (h.kind === 'site') return fail(`The Excavation Site opens in ${h.left} turn${h.left === 1 ? '' : 's'}`);
     if (h.kind === 'unit' && h.boxed) return fail(`${h.unit.card} is Boxed until turn ${h.boxed}`);
     if (h.kind === 'unit') return this.playUnit(p, handIdx, args);
     if (h.kind === 'gem') {
@@ -1374,8 +1500,8 @@ export class Game {
   private countUse(p: Player) { p.counters.used = (p.counters.used ?? 0) + 1; }
 
   /** A card from the hand was used on a Pokémon, `times` times: a friendly one sets off Feraligatr each time. */
-  private castOn(p: Player, target: Unit | undefined, times: number) {
-    for (let i = 0; i < times && p.alive; i++) if (target && p.board.includes(target)) this.emit(p, { type: 'cast', target });
+  private castOn(p: Player, target: Unit | undefined, times: number, item = false) {
+    for (let i = 0; i < times && p.alive; i++) if (target && p.board.includes(target)) this.emit(p, { type: 'cast', target, item });
   }
 
   private useMove(p: Player, handIdx: number, args: PlayArgs): Result {
@@ -1437,7 +1563,7 @@ export class Game {
     p.turn.items = (p.turn.items ?? 0) + 1;
     p.turn.martUsed = (p.turn.martUsed ?? 0) + times; // Raikou counts every use, Corviknight's repeats too.
     p.counters.martUsed = (p.counters.martUsed ?? 0) + times; // Rabsca: this game.
-    this.castOn(p, target, times);
+    this.castOn(p, target, times, true);
     for (let i = 0; i < times && p.alive; i++) this.emit(p, { type: 'itemUsed' });
   }
 
@@ -1473,8 +1599,8 @@ export class Game {
 
   /** A random Pokémon from the pool: of a type, or by filter; at the player's badge or lower unless a badge is given. */
   randomPokemon(p: Player, f: PType | Filter): string | undefined {
-    if (p.hand.length >= RULES.handSize) return undefined;
     const filter: Filter = typeof f === 'string' ? { types: [f] } : f;
+    if (p.hand.length >= RULES.handSize && !filter.names?.every(n => FOSSILS.includes(n))) return undefined;
     const [name] = this.discoverOptions({ ...filter, maxBadge: filter.maxBadge ?? (filter.badge === undefined ? p.badge : undefined) }, 1);
     if (name) this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, name) });
     return name;
@@ -1579,7 +1705,8 @@ export class Game {
   /** The player's most common type on their field (ties at random). */
   mostCommonType(p: Player): PType | undefined {
     const n = new Map<PType, number>();
-    for (const u of p.board) for (const t of card(u.card).types) n.set(t, (n.get(t) ?? 0) + 1);
+    // A Clay is every type, of which only the lobby's can come out on top.
+    for (const u of p.board) for (const t of card(u.card).clay ? [...this.rotation, ...NEUTRAL_TYPES] : card(u.card).types) n.set(t, (n.get(t) ?? 0) + 1);
     const top = Math.max(0, ...n.values());
     return this.rng.pick([...n].filter(([, k]) => k === top).map(([t]) => t));
   }
@@ -1780,6 +1907,7 @@ export class Game {
     const now = this.lastingOf(p, u);
     u.atk += a + now[0] - had[0];
     u.hp += hp + now[1] - had[1];
+    this.emit(p, { type: 'shiny', unit: u });
   }
 
   /** A Unit for a Mart slot, with what was used on it. */
@@ -1812,7 +1940,7 @@ export class Game {
   private rareCandy(p: Player, u: Unit): Unit {
     // One badge up; a Badge 6 Pokémon becomes a different Badge 6 one.
     const b = Math.min(card(u.card).badge + 1, 6);
-    const options = this.lobbyCards().filter(n => card(n).badge === b && n !== u.card && (this.pool[n] ?? 0) > 0);
+    const options = this.lobbyCards().filter(n => card(n).badge === b && n !== u.card && !card(n).fossil && (this.pool[n] ?? 0) > 0);
     const n = this.rng.pick(options);
     if (!n) return u;
     this.log(p, `Rare Candy turned ${u.card} into ${n}`);
@@ -1901,7 +2029,7 @@ export class Game {
       this.emit(p, { type: 'discard', unit: h.unit });
     } else {
       if (h.kind === 'item') ITEM_FX[h.item]?.discarded?.(this.itemCtx(p, this.pseudoUnit()));
-      this.log(p, `Discarded ${h.kind === 'gem' ? 'a Gem' : h.kind === 'present' ? 'a Present' : h.kind === 'move' ? CARD_FX[h.from].move!.name : h.item}`);
+      this.log(p, `Discarded ${h.kind === 'gem' ? 'a Gem' : h.kind === 'present' ? 'a Present' : h.kind === 'move' ? CARD_FX[h.from].move!.name : h.kind === 'item' ? h.item : 'an Excavation Site'}`);
       this.emit(p, { type: 'discard', unit: null });
     }
   }
@@ -2038,7 +2166,7 @@ export class Game {
 
   buffUnit(p: Player, u: Unit, atk: number, hp: number) {
     u.atk = Math.max(0, u.atk + atk);
-    u.hp = Math.max(1, u.hp + hp);
+    u.hp = Math.max(card(u.card).fossil ? 0 : 1, u.hp + hp); // A fossil in the Mart has no HP of its own.
     const more = atk > 0 && p.board.includes(u) ? CARD_FX[u.card]?.gainAtk : undefined;
     if (more) { this.onReact?.(p, u); this.buffUnit(p, u, 0, more * (u.shiny ? 2 : 1)); }
     if (atk > 0) this.checkReach(p, u);
@@ -2211,6 +2339,8 @@ export class Game {
 
   /** True when one more copy of this card (bought from the Mart, or Discovered) would evolve it right away. */
   wouldEvolve(p: Player, name: string): boolean {
+    const f = isCard(name) ? card(name).fossil : undefined; // It would revive at once, as the third of its Pokémon.
+    if (f) return p.reviving.some(r => r.fossil === name && r.left === 1) && this.evolvable(p, f.into).length >= 2;
     const owned = this.evolvable(p, name).length;
     if (owned >= 2) return true;
     return owned >= 1 && p.hand.some(h => h.kind === 'item' && (item(h.item).evolutions ?? []).some(e => e.from === name));
@@ -2227,7 +2357,7 @@ export class Game {
 
   private placeEvolved(p: Player, u: Unit) {
     if (p.hand.length < RULES.handSize) this.addToHand(p, { kind: 'unit', unit: u });
-    else if (p.board.length < RULES.boardSize) p.board.push(u);
+    else if (p.board.length < RULES.boardSize) { p.board.push(u); if (u.shiny) this.emit(p, { type: 'shiny', unit: u }); }
     else this.returnCopies(u);
   }
 
@@ -2386,7 +2516,7 @@ export class Game {
     if (this.potLeft(p) > 0) return;
     const types = [...new Set(p.pot.flatMap(n => card(n).types))];
     p.pot = [];
-    this.discover(p, 'pokemon', { types }, `Mallow's Kitchen: Discover a ${types.join(', ').replace(/, ([^,]+)$/, ' or $1')} Pokémon`);
+    this.discover(p, 'pokemon', { types }, `Mallow's Kitchen: Discover a ${types.length > 10 ? '' : `${types.join(', ').replace(/, ([^,]+)$/, ' or $1')} `}Pokémon`);
   }
 
   /** Serena's Upgrades, People!: the badge a Mart Pokémon upgrades to, one higher (Badge 6 stays 6, as with Rare Candy). */
@@ -2748,6 +2878,9 @@ export class Game {
       knockOut: u => { if (u) g.knockOut(p, u as Unit); },
       destroy: () => undefined,
       summonCopy: () => undefined,
+      excavate: n => { g.excavate(p, n); },
+      hastenFossils: n => g.hastenFossils(p, n),
+      reviving: () => p.reviving.length,
       shine: u => { const x = u as Unit | undefined; if (x && p.board.includes(x)) g.makeShiny(p, x); },
       discover: (kind, f, title, then) => g.discover(p, kind, f, title, then),
       choose: g.asker(p, from.card, self.uid),

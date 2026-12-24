@@ -54,6 +54,11 @@ export const DEX: Record<string, number> = {
   Ralts: 280, Kirlia: 281, Gardevoir: 282, Abra: 63, Kadabra: 64, Alakazam: 65, Inkay: 686, Malamar: 687, Girafarig: 203, Farigiraf: 981,
   Elgyem: 605, Beheeyem: 606, Veluza: 976, Sigilyph: 561, Gothita: 574, Gothorita: 575, Cosmog: 789, Cosmoem: 790, Solosis: 577, Duosion: 578,
   Reuniclus: 579, Mewtwo: 150, Mew: 151, Unown: 201,
+  Diglett: 50, Dugtrio: 51, Baltoy: 343, Claydol: 344, Drilbur: 529, Excadrill: 530, Cubone: 104, Marowak: 105, Onix: 95, Steelix: 208,
+  Golett: 622, Golurk: 623, Lunatone: 337, Solrock: 338, Relicanth: 369, Groudon: 383, Runerigus: 867, Diancie: 719,
+  Kabuto: 140, Kabutops: 141, Cranidos: 408, Rampardos: 409, Shieldon: 410, Bastiodon: 411, Aerodactyl: 142,
+  // Fossils are items: below 0 is a PokeAPI item id (src/ui/sprites.ts has their files).
+  'Dome Fossil': -102, 'Old Amber': -103, 'Armor Fossil': -104, 'Skull Fossil': -105,
   Zacian: 10188, Zamazenta: 10189, // Their Crowned forms.
 };
 
@@ -63,13 +68,13 @@ const LEGENDARY = new Set([
   'Tapu Bulu', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Spectrier', 'Yveltal', 'Tornadus',
   'Raikou', 'Tapu Koko', 'Xurkitree', 'Pheromosa', 'Slither Wing', 'Zygarde', 'Terapagos',
   'Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna',
-  'Zamazenta', 'Zacian', 'Registeel', 'Cosmog', 'Cosmoem', 'Mewtwo', 'Mew',
+  'Zamazenta', 'Zacian', 'Registeel', 'Cosmog', 'Cosmoem', 'Mewtwo', 'Mew', 'Groudon', 'Diancie',
 ]);
 
 /**
  * Tokens (types-bg.md, Decided 8 and each type's Token notes): never in the Mart, only from effects.
  * `triple` is what three of them evolve into; Zubat has none, so 3 Zubat make a Shiny Zubat (Solosis can't be tripled at all: `single` in effects.ts). `badge`: 1 unless given
- * (the Chromadrakes are Badge 3, as their legacy Tier 3 originals).
+ * (the Chromadrakes are Badge 3, as their legacy Tier 3 originals). The Fossil Pokémon are here too: only a fossil gives them (Revive).
  */
 const TOKENS: { name: string; section: string; atk: number; hp: number; text: string; triple: string | null; badge?: number }[] = [
   { name: 'Sunkern', section: 'Grass', atk: 3, hp: 3, text: '', triple: 'Sunflora' },
@@ -90,10 +95,19 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Flapple', section: 'Dragon', atk: 5, hp: 3, text: 'Debut: give your other Dragons +3/+1.', triple: null, badge: 3 },
   { name: 'Appletun', section: 'Dragon', atk: 3, hp: 5, text: 'Debut: give your other Dragons +1/+3.', triple: null, badge: 3 },
   { name: 'Applin', section: 'Dragon', atk: 6, hp: 4, text: 'Debut: your Mart items give an extra +1 Atk for the rest of the game.', triple: null, badge: 3 },
+  { name: 'Kabuto', section: 'Ground', atk: 4, hp: 5, text: 'Charge: gain +2/+1 permanently.', triple: 'Kabutops', badge: 2 },
+  { name: 'Kabutops', section: 'Ground', atk: 10, hp: 10, text: 'Double Hit. Charge: give your Pokémon +3/+3 permanently.', triple: null, badge: 4 },
+  { name: 'Cranidos', section: 'Ground', atk: 7, hp: 4, text: 'Debut: give a friendly Pokémon +4 Atk.', triple: 'Rampardos', badge: 3 },
+  { name: 'Rampardos', section: 'Ground', atk: 24, hp: 12, text: 'Moxie: give your Pokémon +6 Atk permanently.', triple: null, badge: 5 },
+  { name: 'Shieldon', section: 'Ground', atk: 5, hp: 14, text: 'Taunt. Resilient.', triple: 'Bastiodon', badge: 4 },
+  { name: 'Bastiodon', section: 'Ground', atk: 12, hp: 30, text: 'Taunt. Resilient. Whenever this is attacked, give your other Pokémon +3/+3 permanently.', triple: null, badge: 6 },
+  { name: 'Aerodactyl', section: 'Ground', atk: 10, hp: 8, text: "Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game.", triple: null, badge: 5 },
 ];
 
 /** `Badge 7` holds one card of each type (docs/badge7-plan.md): each one's section is its type. */
-const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Badge 7'];
+const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Ground', 'Badge 7'];
+/** What a Clay card's types are: every one, Ground first (its section and its look). */
+const CLAY = ['Ground', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Normal'];
 
 /** The docs' Markdown bold is not part of the game text; the UI bolds keywords itself. */
 const plain = (s: string) => s.replace(/\*\*/g, '').trim();
@@ -128,8 +142,8 @@ export function parseTypesDoc() {
     const ty = body.match(/^\*\*Types:\*\* (.+)$/m);
     if (ty) {
       const list = ty[1].split(/\. The rest/)[0];
-      for (const m of list.matchAll(/([A-Z][\w'’ ()-]*?) ((?:Fire|Water|Grass|Psychic|Fighting|Dark|Normal|Dragon|Flying|Ground|Electric|Bug|Steel)(?:\/\w+)?)(?: \([^)]*\))?(?:, |$)/g)) {
-        types.set(m[1].trim(), m[2].split('/'));
+      for (const m of list.matchAll(/([A-Z][\w'’ ()-]*?) ((?:Fire|Water|Grass|Psychic|Fighting|Dark|Normal|Dragon|Flying|Ground|Electric|Bug|Steel|Clay)(?:\/\w+)?)(?: \([^)]*\))?(?:, |$)/g)) {
+        types.set(m[1].trim(), m[2] === 'Clay' ? CLAY : m[2].split('/'));
       }
     }
   }
@@ -179,6 +193,8 @@ export function buildData() {
   });
   const evolutionsOf = (name: string) => [...new Set(lines.flatMap(l => { const i = l.chain.indexOf(name); return i >= 0 && i < l.chain.length - 1 ? [l.chain[i + 1]] : []; }))]
     .map(to => ({ to, method: 'triple' }));
+  /** "Revive (1): Kabuto." */
+  const fossil = (text: string) => { const m = text.match(/^Revive \((\d)\): (.+)\.$/); return m ? { fossil: { into: m[2], turns: +m[1] } } : {}; };
   let solo = 1000;
   const typesFor = (name: string, section: string) => types.get(name) ?? [section];
 
@@ -193,7 +209,8 @@ export function buildData() {
       dex: DEX[r.name], legendary: LEGENDARY.has(r.name), section: r.section, line: familyOf.get(r.name) ?? solo++,
       from: from.get(r.name) ?? null, method: from.has(r.name) ? 'triple' : null,
       evolutions: evolutionsOf(r.name), token: false as boolean, special: false as boolean, specialFrom: null as string | null,
-      lobby: r.lobby,
+      // A Clay card counts as types that may be in without Ground, but it comes with Ground only.
+      lobby: t === CLAY ? 'Ground' : r.lobby, ...(t === CLAY ? { clay: true } : {}), ...fossil(r.text),
     };
   });
   for (const t of TOKENS) {
@@ -209,6 +226,7 @@ export function buildData() {
 
   const items = parseItems();
   const trainers = parseTrainers();
+  for (const c of cards) if ('fossil' in c && !names.has((c as { fossil: { into: string } }).fossil.into)) errors.push(`${c.name}: revives into an unknown card`);
   if (errors.length) throw new Error('Data build failed:\n' + errors.join('\n'));
   return { cards, items, trainers };
 }

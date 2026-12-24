@@ -83,6 +83,7 @@ function giveField(g: Game, p: Player, s: Start) {
 const copiesOf = (p: Player): Record<string, number> => {
   const m: Record<string, number> = {}, units: Unit[] = [...p.board, ...p.hand.flatMap(h => (h.kind === 'unit' ? [h.unit] : []))];
   for (const u of units) for (const [n, k] of Object.entries(u.copies)) m[n] = (m[n] ?? 0) + k;
+  for (const r of p.reviving) for (const [n, k] of Object.entries(r.copies)) m[n] = (m[n] ?? 0) + k;
   return m;
 };
 

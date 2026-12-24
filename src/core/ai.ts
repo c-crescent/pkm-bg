@@ -7,7 +7,7 @@ import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
 import type { HandCard, Keyword, PType, Player, ShopSlot, Unit } from './types';
-import { alwaysShiny, hasTrigger, isType, itemExtra, cardKeywords, unitKeywords } from './units';
+import { alwaysShiny, hasTrigger, isType, itemExtra, leadTypes, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
 import { BREEDERS, holds, followers, follows, inPlace, stalwart, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
@@ -16,7 +16,7 @@ const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
 
 function boardTypes(p: Player): Map<string, number> {
   const m = new Map<string, number>();
-  for (const u of p.board) for (const t of card(u.card).types) m.set(t, (m.get(t) ?? 0) + 1);
+  for (const u of p.board) for (const t of leadTypes(u.card)) m.set(t, (m.get(t) ?? 0) + 1);
   return m;
 }
 
@@ -457,7 +457,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   const stats = c.atk + c.hp + bonus[0] + bonus[1];
   let s = stats + textValue(name) * 0.8 + c.badge * 1.5;
   const types = boardTypes(p);
-  for (const t of c.types) if (t !== 'Normal') s += Math.min(3, types.get(t) ?? 0) * 1.2;
+  for (const t of leadTypes(c.name)) if (t !== 'Normal') s += Math.min(3, types.get(t) ?? 0) * 1.2;
   const owned = ownedUnits(g, p).filter(u => u.card === name && !u.shiny).length;
   if (owned === 1) s += 4;
   if (owned === 2) s += 12;
@@ -670,7 +670,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
   let s = u.atk + u.hp + textValue(u.card) * 0.8 + c.badge * 1.5;
   if ((u.shiny && !alwaysShiny(u.card)) || c.special) s += 6;
-  for (const t of c.types) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
+  for (const t of leadTypes(c.name)) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
   if (!g) return s;
   s += mergedValue(g, p, u);
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
@@ -2002,7 +2002,7 @@ function retakeTarget(g: Game, p: Player): Unit | undefined {
 /** Mallow throws in what is left once nothing in the Mart is worth buying: the type the field has most of, then the Pokémon worth the least. */
 function potSlot(g: Game, p: Player): ShopSlot | undefined {
   if (!g.skillInfo(p).usable) return undefined;
-  const types = boardTypes(p), fit = (s: ShopSlot) => Math.max(...card(s.card).types.map(t => (t === 'Normal' ? 0.5 : types.get(t) ?? 0)));
+  const types = boardTypes(p), fit = (s: ShopSlot) => Math.max(...leadTypes(s.card).map(t => (t === 'Normal' ? 0.5 : types.get(t) ?? 0)));
   return p.shop.filter((s): s is ShopSlot => !!s && !fillsCore(g, p, s.card, ownedUnits(g, p)) && !g.wouldEvolve(p, s.card))
     .map(s => ({ s, f: fit(s), v: cardScore(g, p, s.card, [s.atk, s.hp]) })).sort((a, b) => b.f - a.f || a.v - b.v)[0]?.s;
 }

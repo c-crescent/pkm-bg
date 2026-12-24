@@ -4,9 +4,10 @@ import { Combat, type CombatSide } from '../src/core/combat';
 import { CARDS, SHOP_CARDS, card } from '../src/core/data';
 import { Rng } from '../src/core/rng';
 import type { Unit } from '../src/core/types';
+import { leadTypes } from '../src/core/units';
 import { BUG, DRAGON, newGame, playNamed, put, setShop, side, stats, unit } from './helpers';
 
-const B7 = ['Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna', 'Mew'];
+const B7 = ['Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna', 'Mew', 'Diancie'];
 const blank = (atk: number, hp: number) => unit('Sunkern', { atk, hp });
 const fight = (a: Unit[], b: Unit[], ea: Partial<CombatSide> = {}, seed = 1) => new Combat([side(a, ea), side(b)], new Rng(seed), { record: true });
 const hand = (g: ReturnType<typeof newGame>['g'], p: ReturnType<typeof newGame>['p'], name: string, shiny = false) => {
@@ -19,7 +20,7 @@ describe('Badge 7 cards', () => {
   it('has one card per type, none in the Mart or the pool', () => {
     const b7 = CARDS.filter(c => c.badge === 7);
     expect(b7.map(c => c.name).sort()).toEqual([...B7].sort());
-    expect(b7.map(c => c.types[0]).sort()).toEqual(['Bug', 'Dark', 'Dragon', 'Electric', 'Fighting', 'Fire', 'Flying', 'Grass', 'Normal', 'Psychic', 'Steel', 'Water']);
+    expect(b7.map(c => leadTypes(c.name)[0]).sort()).toEqual(['Bug', 'Dark', 'Dragon', 'Electric', 'Fighting', 'Fire', 'Flying', 'Grass', 'Ground', 'Normal', 'Psychic', 'Steel', 'Water']);
     expect(SHOP_CARDS.some(c => c.badge === 7)).toBe(false);
     const { g } = newGame(1, 'Cynthia', DRAGON);
     for (const n of B7) expect(n in g.pool, n).toBe(false);

@@ -1,6 +1,6 @@
 /** Browser UI: plain TypeScript and DOM, re-rendered from the game state after every action. */
 import './style.css';
-import { Game, type Pairing, type PlayArgs, type Vitals } from '../core/game';
+import { Game, lobbyTypes, type Pairing, type PlayArgs, type Vitals } from '../core/game';
 import { trainerArt } from './trainerArt';
 import { aiTurn } from '../core/ai';
 import { Journal, checksum, type Step as GameStep } from '../core/journal';
@@ -8,19 +8,20 @@ import { Builds, MAX_BUILDS, MAX_CARDS, MAX_NAME, canMark, encode, fileName, typ
 import { logOf, toFile, type GameLog } from '../core/log';
 import { MAX_GAMES, dayOf, keepGame, loadHistory, logFileName, removeGame, resultText } from './history';
 import { BUILD, clearSave, loadSave, writeSave, type Save } from './save';
-import { CARDS, ITEMS, LOBBY_POOL, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
+import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText, magnetText } from '../core/shiny';
-import { KEYWORD_NAMES, type CombatEvent, type DeityView, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
+import { KEYWORD_NAMES, type CardDef, type CombatEvent, type DeityView, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { DEITIES, isDeity } from '../core/deity';
 import { lastingEffects, type Lasting } from '../core/lasting';
-import { alwaysShiny, baseStats, itemExtra, unitKeywords } from '../core/units';
+import { leadTypes, alwaysShiny, baseStats, itemExtra, unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
 import { KEYWORD_RE, keywordNotes, type KeywordNote } from './keywords';
 import { REF_RE, cardRefs, type CardRef } from './refs';
 import { clearGoing, drawGoing, edgeEffects, edgeIcon, isDrawn, shownEdges, stoneGuard, type Edge, type Emblem } from './edges';
 import { presentArt } from './present';
+import { siteArt } from './site';
 import { backdropCss, sceneClass, spellClass } from './backdrops';
 import { crunch, fullness, statCss, statTone } from './stats';
 
@@ -56,20 +57,29 @@ type Detail =
   | { kind: 'move'; from: string; m: number; lvl?: number }
   | { kind: 'option'; from: string; text: string; art?: OptionArt }
   | { kind: 'present'; badge: number; from: string }
+  | { kind: 'site'; left: number }
   | { kind: 'trainer'; name: string; /** Whose skill it is, in this game: a count in its text then reads live. */ player?: Player }
   | { kind: 'lasting'; list: Lasting[] };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
 interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** Another player's Deity, as it stands between fights. */ deity?: DeityView & { /** What it is doing, on its own card. */ text?: string }; /** The cards linked to one on the bench. */ linked?: { cards: HandCard[]; picks: number }; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
-document.head.append(h('style', {}, backdropCss(CARDS.map(c => c.types)), statCss()));
+document.head.append(h('style', {}, backdropCss(CARDS.filter(c => !c.clay).map(c => c.types)), statCss()));
 const app = document.getElementById('app')!;
+/** For testing: `?types=Ground` in the address (or `Ground,Psychic`) only draws games with those types. The seed alone still makes the game. */
+const WANT = (new URLSearchParams(location.search).get('types') ?? '').split(',').filter((t): t is PType => (LOBBY_POOL as string[]).includes(t)).slice(0, LOBBY_TYPES);
+function newSeed(): number {
+  for (;;) {
+    const seed = Math.floor(Math.random() * 1e9), drawn = lobbyTypes(seed);
+    if (WANT.every(t => drawn.includes(t))) return seed;
+  }
+}
 const ui = {
   view: 'title' as View,
   /** The game ended in a fight, so its last moment stays behind the ending popup. Otherwise the Mart does. */
   endedInFight: false,
   game: null as Game | null,
-  seed: Math.floor(Math.random() * 1e9),
+  seed: newSeed(),
   flow: null as Flow | null,
   toast: '',
   /** Hard mode, for the next game started. A game under way keeps its own. */
@@ -196,6 +206,9 @@ function act(r: { ok: boolean; error?: string }) {
 }
 
 // ───────────────────────── cards ─────────────────────────
+/** A card's color, and the scene behind it. Clay counts as every type, but looks like itself. */
+const hue = (c: CardDef) => (c.clay ? 'Clay' : c.types[0]);
+const sceneOf = (c: CardDef) => sceneClass(leadTypes(c.name));
 function typeChips(types: string[]) { return h('div', { class: 'types' }, types.map(t => h('span', { class: `type t-${t}` }, t))); }
 
 /** On while the Pokédex is drawn: its art loads as it is scrolled to. */
@@ -211,6 +224,18 @@ function art(sources: string[], alt: string, missing: string, cls = '') {
 }
 const sprite = (dex: number, shiny: boolean, alt: string) => art(pokemonSprite(dex, shiny), alt, alt.slice(0, 2));
 const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '💎' : '🎒', 'item-sprite');
+
+/** The fossils reviving, on the bench's label: each one's picture and the turns left. They take no place on the bench. */
+function revivingStrip(p: Player): HTMLElement | null {
+  if (!p.reviving.length) return null;
+  return h('span', { class: 'prank-strip reviving' }, h('span', { class: 'prank-label', title: 'Fossils you are reviving. They take no room on your bench.' }, 'Reviving'),
+    p.reviving.map((r, i) => {
+      const { into } = card(r.fossil).fossil!, when = r.left ? `in ${r.left} turn${r.left === 1 ? '' : 's'}` : 'as soon as your bench has room';
+      const more = [r.atk || r.hp ? `+${r.atk}/+${r.hp}` : '', ...r.kw.map(k => KEYWORD_NAMES[k])].filter(Boolean).join(' and ');
+      return inspectable(h('span', { class: 'prank-chip', role: 'img', 'aria-label': `${r.fossil}: ${into} comes ${when}` }, sprite(card(r.fossil).dex, false, r.fossil), h('b', {}, r.left || '!')),
+        `fossil-${i}-${r.fossil}`, { detail: { kind: 'option', from: r.fossil, text: `${into} comes ${when}.${more ? ` It gets ${more} from the Mart.` : ''}${r.left ? ` Another ${r.fossil} makes it 1 turn sooner.` : ''}` } });
+    }));
+}
 
 /** What a waiting Prankster item will do, in a few characters. */
 /** An item effect still to come, as a chip: the item and what it will do, in a few words. */
@@ -348,7 +373,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
   const c = card(o.name), shiny = o.shiny || alwaysShiny(o.name);
   const kws = o.kw ?? CARD_FX[o.name]?.kw ?? [];
   const el = h('div', {
-    class: `card poke tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(o.atk, o.hp)} ${shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
+    class: `card poke tb-${hue(c)} ${sceneOf(c)} ${isWide(o.atk, o.hp)} ${shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${o.cls ?? ''}`,
     'data-poke': o.name,
     ...o.props,
   },
@@ -356,7 +381,7 @@ function pokemonCard(o: { name: string; atk: number; hp: number; maxHp?: number;
   o.cover,
   edgeEffects(o.name, kws, o.taught, o.magnets),
   o.onBoard ? null : tierGem(c.badge, c.special), // Cards on a board don't show their tier.
-  statBadges(o.atk, o.hp, printed(o.name, o.shiny), o.maxHp),
+  c.fossil && !o.atk && !o.hp ? null : statBadges(o.atk, o.hp, printed(o.name, o.shiny), o.maxHp), // A fossil only shows what the Mart gave it.
   o.extra);
   return inspectable(el, o.key, o.info);
 }
@@ -409,8 +434,15 @@ const moveOf = (from: string) => CARD_FX[from].move!;
 /** A TM: the Pokémon that gave it, in an item's frame. */
 function moveCard(mv: Extract<HandCard, { kind: 'move' }>, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
   const c = card(mv.from);
-  const el = h('div', { class: `card item move tb-${c.types[0]} ${spellClass('TM')} ${mv.m > 1 ? 'shiny' : ''} ${cls}`, ...props }, sprite(c.dex, mv.m > 1, moveOf(mv.from).name), typeTag('TM'));
+  const el = h('div', { class: `card item move tb-${hue(c)} ${spellClass('TM')} ${mv.m > 1 ? 'shiny' : ''} ${cls}`, ...props }, sprite(c.dex, mv.m > 1, moveOf(mv.from).name), typeTag('TM'));
   return inspectable(el, key, { detail: { kind: 'move', from: mv.from, m: mv.m, lvl: mv.lvl }, actions });
+}
+
+const siteWhen = (left: number) => (left ? `in ${left} turn${left === 1 ? '' : 's'}` : 'at the start of your next turn');
+/** An Excavation Site: a dig in the ground, with the turns left on it. */
+function siteCard(s: Extract<HandCard, { kind: 'site' }>, key: string, cls = '', props: Record<string, unknown> = {}) {
+  const el = h('div', { class: `card item site tb-Ground ${sceneClass(['Ground'])} ${cls}`, 'aria-label': `Excavation Site, opens ${siteWhen(s.left)}`, ...props }, siteArt(), h('b', { class: 'clasp' }, s.left), h('div', { class: 'type-tag' }, 'Excavation'));
+  return inspectable(el, key, { detail: { kind: 'site', left: s.left } });
 }
 
 function presentCard(p: Extract<HandCard, { kind: 'present' }>, key: string, cls = '', props: Record<string, unknown> = {}, actions?: Action[]) {
@@ -422,6 +454,8 @@ function presentCard(p: Extract<HandCard, { kind: 'present' }>, key: string, cls
 function evoLines(name: string): string[] {
   const c = card(name);
   if (isDeity(name)) return [];
+  const { fossil } = c;
+  if (fossil) return [`Revives into ${fossil.into} (${card(fossil.into).atk}/${card(fossil.into).hp}). It never reaches your bench itself.`];
   if (alwaysShiny(name)) return ['Already Shiny: it doesn\'t evolve.'];
   if (CARD_FX[name]?.single) return ['Can\'t be tripled.'];
   const out: string[] = [];
@@ -498,6 +532,10 @@ function detailBody(d: Detail): HTMLElement {
       h('p', { html: richText(presentText(d.badge)) }),
       h('p', { class: 'muted' }, 'Keep it as long as you like. Its badge stays the same.'));
   }
+  if (d.kind === 'site') {
+    return h('div', {}, h('h3', {}, 'Excavation Site'), h('p', { html: richText(`Opens ${siteWhen(d.left)}. You get a random Shiny Pokémon of your badge or lower, of any type in this game.`) }),
+      h('p', { class: 'muted' }, 'It can\'t be played or discarded. Every time you Excavate, it opens 1 turn sooner.'));
+  }
   if (d.kind === 'trainer') {
     const t = trainer(d.name);
     return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${(d.player && priceNow(d.player, d.name)) ?? t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
@@ -534,7 +572,7 @@ function detailBody(d: Detail): HTMLElement {
   const extraKw = u || (d.kind === 'card' && d.now) ? (u ? u.kw : (d as { now: { kw: Keyword[] } }).now.kw).filter(k => !(CARD_FX[name]?.kw ?? []).includes(k)) : [];
   return h('div', {},
     h('h3', {}, (shiny ? '✨ Shiny ' : '') + c.name),
-    h('div', { class: 'detail-row' }, typeChips(c.types), c.special ? h('span', { class: 'muted' }, 'Special form') : null),
+    h('div', { class: 'detail-row' }, typeChips(c.clay ? ['Clay'] : c.types), c.special ? h('span', { class: 'muted' }, 'Special form') : null),
     atk !== base[0] || hp !== base[1] ? h('div', { class: 'muted' }, `Base ${base[0]}/${base[1]}`) : null,
     Math.max(atk, hp) > 999 ? h('div', { class: 'muted' }, `Exactly ${atk.toLocaleString('en')}/${hp.toLocaleString('en')}`) : null, // The badges shorten it.
     d.kind === 'unit' && d.boxed ? h('p', { class: 'boxed-note' }, h('b', {}, 'Boxed: '), `opens at the start of turn ${d.boxed} (in ${turnsLeft(d.boxed)}).`) : null,
@@ -598,16 +636,16 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   if (d.kind === 'unit' || d.kind === 'card') {
     const c = card(d.kind === 'unit' ? d.unit.card : d.name);
     const st = cardStats(d);
-    return h('div', { class: `full tb-${c.types[0]} ${sceneClass(c.types)} ${isWide(st.atk, st.hp)} ${st.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${cls}`, ...props },
+    return h('div', { class: `full tb-${hue(c)} ${sceneOf(c)} ${isWide(st.atk, st.hp)} ${st.shiny ? 'shiny' : ''} ${c.special ? 'special' : ''} ${cls}`, ...props },
       tierGem(c.badge, c.special),
       h('div', { class: 'full-art' }, sprite(c.dex, st.shiny, c.name)),
       body,
-      statBadges(st.atk, st.hp, printed(c.name, st.shiny), d.kind === 'card' ? d.now?.maxHp : undefined));
+      c.fossil && !st.atk && !st.hp ? null : statBadges(st.atk, st.hp, printed(c.name, st.shiny), d.kind === 'card' ? d.now?.maxHp : undefined));
   }
   if (d.kind === 'option' && d.art) {
     const c = isCard(d.from) ? card(d.from) : null, i = c ? null : ITEMS.find(x => x.name === d.from);
     const trained = TRAINERS.find(t => t.name === d.from)?.type; // A trainer's skill: Jasmine's Secrets.
-    const look = trained ? `tb-${trained}` : d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${c.types[0]} ${sceneClass(c.types)}` : i ? itemClass(i) : '';
+    const look = trained ? `tb-${trained}` : d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${hue(c)} ${sceneOf(c)}` : i ? itemClass(i) : '';
     return h('div', { class: `full opt ${look} ${cls}`, ...props }, optionArt(d.art), body);
   }
   const skillSrc = d.kind === 'option' ? skillArt(d.from) : undefined;
@@ -619,17 +657,17 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   }
   if (d.kind === 'move' || (d.kind === 'option' && isCard(d.from))) {
     const c = card(d.from);
-    return h('div', { class: `full tb-${c.types[0]} ${d.kind === 'move' ? `${spellClass('TM')} ${d.m > 1 ? 'shiny' : ''}` : sceneClass(c.types)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
+    return h('div', { class: `full tb-${hue(c)} ${d.kind === 'move' ? `${spellClass('TM')} ${d.m > 1 ? 'shiny' : ''}` : sceneOf(c)} ${cls}`, ...props }, h('div', { class: 'full-art small' }, sprite(c.dex, d.kind === 'move' && d.m > 1, c.name)), body);
   }
   const type = d.kind === 'trainer' ? trainer(d.name).type : null;
-  const look = d.kind === 'lasting' ? (d.list.length > 4 ? 'wide-list' : '') : d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
+  const look = d.kind === 'lasting' ? (d.list.length > 4 ? 'wide-list' : '') : d.kind === 'item' ? itemClass(item(d.name)) : d.kind === 'present' ? presentClass(d.badge) : d.kind === 'site' ? `tb-Ground ${sceneClass(['Ground'])}` : d.kind === 'gem' ? spellClass('Gem') : type ? `tb-${type}` : '';
   return h('div', { class: `full ${look} ${cls}`, ...props },
     d.kind === 'item' ? tierGem(item(d.name).badge) : d.kind === 'present' ? tierGem(d.badge) : null,
-    d.kind === 'trainer' || d.kind === 'option' || d.kind === 'lasting' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : itemArt(d.kind === 'item' ? d.name : GEM)), body);
+    d.kind === 'trainer' || d.kind === 'option' || d.kind === 'lasting' ? null : h('div', { class: 'full-art small' }, d.kind === 'present' ? presentArt(d.badge) : d.kind === 'site' ? siteArt() : itemArt(d.kind === 'item' ? d.name : GEM)), body);
 }
 
 // ───────────────────────── Pokédex ─────────────────────────
-const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel', 'Bug', 'Psychic'];
+const DEX_TYPES: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Normal', 'Dragon', 'Flying', 'Electric', 'Steel', 'Bug', 'Psychic', 'Ground'];
 
 function showDex(on: boolean) {
   ui.dex = on;
@@ -642,7 +680,7 @@ function showDex(on: boolean) {
 function dexPanel() {
   const t = ui.dexType, tier = ui.dexTier;
   const inPlay = (type: PType) => g().rotation.includes(type) || NEUTRAL_TYPES.includes(type);
-  const pokemon = CARDS.filter(c => g().inRotation(c.name) && (t === 'All' || (c.types as string[]).includes(t)));
+  const pokemon = CARDS.filter(c => g().inRotation(c.name) && (t === 'All' || (leadTypes(c.name) as string[]).includes(t))); // Clay is under Ground, not under every type.
   const items = ITEMS.filter(i => (i.kind === 'Neutral' || (i.kind === 'Type' && inPlay(i.type!))) && (t === 'All' || t === 'Items' || i.type === t));
   const filter = (label: string | number, on: boolean, pick: () => void, cls = '') =>
     h('button', { class: `small ${on ? 'on' : ''} ${cls}`, 'aria-pressed': String(on), onclick: () => { pick(); ui.dexScroll = 0; render(); } }, label);
@@ -775,7 +813,7 @@ function dressDexCard(el: HTMLElement) {
 }
 
 const minis = (cards: string[]) => h('span', { class: 'bp-minis' }, Array.from({ length: MAX_CARDS }, (_, i) =>
-  (cards[i] ? h('span', { class: `bp-mini tb-${card(cards[i]).types[0]} ${away(cards[i]) ? 'away' : ''}`, title: cards[i] }, planSprite(cards[i])) : h('span', { class: 'bp-mini empty' }))));
+  (cards[i] ? h('span', { class: `bp-mini tb-${hue(card(cards[i]))} ${away(cards[i]) ? 'away' : ''}`, title: cards[i] }, planSprite(cards[i])) : h('span', { class: 'bp-mini empty' }))));
 
 /** How many cards in the Mart now belong to a build. */
 const hereNow = (b: Build) => me().shop.filter(s => s && b.cards.includes(s.card)).length;
@@ -834,7 +872,7 @@ function plannerPanel() {
       h('div', { class: 'bp-slots' }, Array.from({ length: MAX_CARDS }, (_, i) => {
         const n = cards[i];
         if (!n) return h('div', { class: 'bp-slot empty' });
-        return h('button', { class: `bp-slot tb-${card(n).types[0]} ${away(n) ? 'away' : ''}`, 'aria-label': `Unmark ${n}`, title: `${n}${away(n) ? ' (not in this game)' : ''}: press to unmark`, onclick: () => mark(n) }, planSprite(n), h('b', { class: 'bp-x' }, '✕'));
+        return h('button', { class: `bp-slot tb-${hue(card(n))} ${away(n) ? 'away' : ''}`, 'aria-label': `Unmark ${n}`, title: `${n}${away(n) ? ' (not in this game)' : ''}: press to unmark`, onclick: () => mark(n) }, planSprite(n), h('b', { class: 'bp-x' }, '✕'));
       })),
       h('div', { class: 'bp-form' },
         h('label', { class: 'bp-name' }, h('span', {}, 'Name'), h('input', { 'data-focus': 'name', placeholder: 'Name this build', maxlength: MAX_NAME, value: name, oninput: typed, onkeydown: (e: KeyboardEvent) => { if (e.key === 'Enter' && !e.isComposing) save.click(); } })),
@@ -975,7 +1013,7 @@ function fightList(fights: Fight[]) {
 function notesFor(d: Detail): { keywords: KeywordNote[]; refs: CardRef[] } {
   if (d.kind === 'gem' || d.kind === 'lasting') return { keywords: [], refs: [] };
   const text = noteText(d);
-  const self = d.kind === 'unit' ? d.unit.card : d.kind === 'move' || d.kind === 'option' ? d.from : d.kind === 'present' ? '' : d.name;
+  const self = d.kind === 'unit' ? d.unit.card : d.kind === 'move' || d.kind === 'option' ? d.from : d.kind === 'present' || d.kind === 'site' ? '' : d.name;
   const refs = cardRefs(text, [self]);
   const theirs = refs.map(r => (r.kind === 'card' ? cardText(r.name) : item(r.name).text));
   const p = me();
@@ -984,13 +1022,14 @@ function notesFor(d: Detail): { keywords: KeywordNote[]; refs: CardRef[] } {
 
 /** Everything on the card that can hold a keyword: its text, plus what it gained or was taught. */
 function noteText(d: Exclude<Detail, { kind: 'gem' | 'lasting' }>): string {
-  return d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'trainer' ? skillText(d.name, d.player) : d.kind === 'item' ? item(d.name).text : [
+  return d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'site' ? 'Excavate. Shiny' : d.kind === 'trainer' ? skillText(d.name, d.player) : d.kind === 'item' ? item(d.name).text : [
     cardText(d.kind === 'unit' ? d.unit.card : d.name, cardStats(d).shiny),
     CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0, cardStats(d).shiny ? 2 : 1) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
     ...(d.kind === 'unit' ? d.unit.taught : d.now?.taught ?? []).map(t => TAUGHT_TEXT[t]),
     ...magnetsOf(d).map(m => magnetText(m.card, m.shiny)),
     cardStats(d).shiny ? 'Shiny' : '',
+    card(d.kind === 'unit' ? d.unit.card : d.name).clay ? 'Clay' : '',
     d.kind === 'unit' && d.boxed ? 'Boxed' : '',
   ].join('. ');
 }
@@ -1001,7 +1040,7 @@ const listed = (names: string[], word: 'and' | 'or') => names.join(', ').replace
 const linkedText = ({ cards, picks }: { cards: HandCard[]; picks: number }) => (cards.length === 1
   ? `when you play this or ${handName(cards[0])}, the other is discarded.`
   : `with ${listed(cards.map(handName), 'and')}. ${picks > 1 ? `Once you play ${picks} of them` : 'When you play one of them'}, the others are discarded.`);
-const handName = (hc: HandCard) => (hc.kind === 'unit' ? hc.unit.card : hc.kind === 'item' ? hc.item : hc.kind === 'gem' ? 'a Gem' : hc.kind === 'move' ? moveOf(hc.from).name : 'a Present');
+const handName = (hc: HandCard) => (hc.kind === 'unit' ? hc.unit.card : hc.kind === 'item' ? hc.item : hc.kind === 'gem' ? 'a Gem' : hc.kind === 'move' ? moveOf(hc.from).name : hc.kind === 'site' ? 'the Excavation Site' : 'a Present');
 
 /** One breath of a linked card's art, and one step of its dashes. The clock sets where it is, so a new render doesn't start it over. */
 const BREATH = 2800;
@@ -1257,6 +1296,18 @@ function buy(kind: 'shop' | 'itemShop', i: number) {
   openLead = 0;
   comboOrigin = null;
   if (got && !inFlight.has(got)) fly(from, got); // One that evolved at once is already on its way.
+  if (from && result.ok && slot && 'card' in slot && card(slot.card).fossil) toFossils(from, slot.card);
+}
+/** A fossil bought goes to where it revives, or to the bench if that brought its Pokémon at once. */
+function toFossils(from: NonNullable<ReturnType<typeof liftCard>>, name: string) {
+  const el = app.querySelector<HTMLElement>(`.reviving [data-key$="-${name}"]`) ?? app.querySelector<HTMLElement>('.hand .row');
+  if (!el) return;
+  const r = el.getBoundingClientRect(), dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
+  document.body.append(from.ghost);
+  from.ghost.animate([{ transform: 'none' }, { transform: `translate(${dx}px, ${dy}px) scale(.2)`, opacity: .4 }], { duration: FLIGHT, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => {
+    from.ghost.remove();
+    if (el.isConnected && el.classList.contains('prank-chip')) el.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], { duration: 300, easing: 'ease-out' });
+  };
 }
 
 // ───────────────────────── arrivals ─────────────────────────
@@ -2159,7 +2210,7 @@ function noteEvolution(e: { from: Unit[]; item?: string; to: Unit; present: Hand
       ...e.from.map(u => ({ card: () => unitCard(u, 'hand'), spot: spotOf(app.querySelector(`:is(.hand, .field) :is([data-key="hand-${u.uid}"], [data-key="board-${u.uid}"])`)) ?? birthSpot(u.uid) ?? comboOrigin })),
       ...(name ? [{ card: () => itemCard(name, ''), spot: spotOf([...app.querySelectorAll<HTMLElement>('.hand .card.item')].find(x => x.dataset.key?.endsWith(`-${name}`))) ?? comboOrigin }] : []),
     ],
-    to: e.to, present: e.present, tc: card(e.to.card).types[0],
+    to: e.to, present: e.present, tc: hue(card(e.to.card)),
   });
 }
 
@@ -2301,6 +2352,7 @@ function startPlay(handIdx: number, pos?: number, merge?: Unit) {
   const hc = p.hand[handIdx];
   if (!hc) return;
   if (hc.kind === 'unit' && hc.boxed) return toast(`${hc.unit.card} is Boxed. It opens in ${turnsLeft(hc.boxed)}.`);
+  if (hc.kind === 'site') return toast(`The Excavation Site opens ${siteWhen(hc.left)}.`);
   const others = p.hand.some((c, i) => i !== handIdx && !g().isBoxed(c));
   if (hc.kind === 'unit') {
     // Magnet Pull: dropped just left of a Pokémon it can join, it merges onto it and takes no slot. Anywhere else it is a normal card.
@@ -2820,7 +2872,7 @@ function titleScreen() {
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.hard, onchange: (e: Event) => { ui.hard = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-hard', ui.hard ? 'on' : 'off'); } })),
         h('label', { class: 'chip' }, h('span', {}, 'Seed'),
           h('input', { class: 'seed', value: ui.seed, type: 'number', oninput: (e: Event) => { ui.seed = +(e.target as HTMLInputElement).value; } }),
-          h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = Math.floor(Math.random() * 1e9); render(); } }, '⟳'))),
+          h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = newSeed(); render(); } }, '⟳'))),
       h('div', { class: 'title-links' },
         h('button', { class: 'how', onclick: () => { ui.howTo = true; render(); } }, 'How to play'),
         h('button', { class: 'how', onclick: () => { ui.dex = true; render(); } }, 'Pokédex'),
@@ -3046,7 +3098,7 @@ function leaveGame() {
   hushRibbon();
   clearCombatFx();
   clearTimeout(ui.picked?.timer);
-  Object.assign(ui, { view: 'title', seed: Math.floor(Math.random() * 1e9), picked: null, flow: null, log: false, dex: false, howTo: false, history: false, dexScroll: 0, toast: '' });
+  Object.assign(ui, { view: 'title', seed: newSeed(), picked: null, flow: null, log: false, dex: false, howTo: false, history: false, dexScroll: 0, toast: '' });
   ui.money.turn = 0;
   render();
 }
@@ -3057,7 +3109,7 @@ function leaveGame() {
  */
 function commonTypes(p: Player) {
   const count = new Map<string, number>();
-  for (const u of p.board) for (const t of card(u.card).types) count.set(t, (count.get(t) ?? 0) + 1);
+  for (const u of p.board) for (const t of card(u.card).clay ? [...g().rotation, ...NEUTRAL_TYPES] : card(u.card).types) count.set(t, (count.get(t) ?? 0) + 1);
   const most = Math.max(...count.values());
   return [...count.keys()].filter(t => count.get(t) === most);
 }
@@ -3173,6 +3225,7 @@ function handCardEl(hc: HandCard, i: number, props: Record<string, unknown>, cls
   if (hc.kind === 'unit') return unitCard(hc.unit, 'hand', props, cls, actions, hc.boxed, opening);
   if (hc.kind === 'gem') return gemCard(`hand-gem-${i}`, cls, props, actions);
   if (hc.kind === 'move') return moveCard(hc, `hand-move-${hc.id}`, cls, props, actions);
+  if (hc.kind === 'site') return siteCard(hc, `hand-site-${hc.id}`, cls, props);
   if (hc.kind === 'present') return presentCard(hc, `hand-present-${hc.id}`, cls, props, actions);
   return itemCard(hc.item, `hand-${i}-${hc.item}`, cls, props, actions);
 }
@@ -3327,7 +3380,7 @@ function recruitScreen() {
   const aimed = f && f.kind !== 'skill' ? p.hand[f.handIdx] : undefined, aimedLink = aimed && game.linkedTo(p, aimed);
   const doomed = (hc: HandCard) => aimedLink?.picks === 1 && aimedLink.cards.includes(hc);
   const hand = h('div', { class: 'hand' },
-    h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play'), lastingStrip(p)),
+    h('div', { class: 'zone-label' }, `Bench ${p.hand.length}/${RULES.handSize}`, h('span', { class: 'muted' }, ' · drag onto the field to play'), revivingStrip(p), lastingStrip(p)),
     h('div', { class: `row fit ${step === 'discard' && f?.near ? 'near' : ''}`, style: `--n:${Math.max(RULES.boardSize, p.hand.length)}` }, p.hand.map((hc, i) => {
       const isActive = f && f.handIdx === i && f.kind !== 'skill';
       const boxed = game.isBoxed(hc);
@@ -3677,7 +3730,7 @@ function shoot(by: number, uid: number, frame: number): { x: number; y: number; 
   const from = spotOf(fighter(0, by) ?? fighter(1, by)) ?? stood.get(by), to = spotOf(fighter(0, uid) ?? fighter(1, uid));
   const source = ui.mine!.result.frames.slice(0, frame).reverse().flatMap(f => f.boards.flat()).find(u => u.uid === by);
   if (!from || !to || !source || still()) return null;
-  const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy) || 1, w = to.w * .62, tint = `tb-${card(source.card).types[0]}`;
+  const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy) || 1, w = to.w * .62, tint = `tb-${hue(card(source.card))}`;
   const el = h('div', { class: `shot ${tint}`, 'aria-hidden': 'true', style: `left:${from.x - w / 2}px;top:${from.y - w / 2}px;width:${w}px;height:${w}px` }, h('i', { class: 'tail' }), h('i', { class: 'orb' }));
   document.body.append(el);
   const turn = `rotate(${Math.atan2(dy, dx)}rad)`, time = { duration: SHOT / ui.speed, fill: 'both' as const };

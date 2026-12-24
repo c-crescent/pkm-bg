@@ -1,6 +1,7 @@
+import { CARD_FX } from './effects';
 import { SECRETS } from './secrets';
 import type { PType, Player } from './types';
-import { gemStats } from './units';
+import { gemStats, typeList } from './units';
 
 /** Something a player has for the rest of the game: a short name, how much, and what it does in full. */
 export interface Lasting { key: string; name: string; value: string; text: string; types?: PType[] }
@@ -27,10 +28,11 @@ export function lastingEffects(p: Player, uses = false): Lasting[] {
     const k = [...types].sort().join('/'), had = blocks.get(k)?.b ?? [0, 0];
     blocks.set(k, { types, b: [had[0] + atk, had[1] + hp] });
   }
-  for (const [k, { types, b }] of blocks) stat(`block-${k}`, `${types.join('/')} in Mart`, b, v => `${types.join(' and ')} Pokémon in the Mart have ${v} (Pokéblock).`, types);
+  for (const [k, { types, b }] of blocks) stat(`block-${k}`, `${typeList(types, '/')} in Mart`, b, v => `${types.length > 10 ? 'All' : typeList(types)} Pokémon in the Mart have ${v} (Pokéblock).`, types);
   stat('type-Dark', 'Dark', p.darkBuff, v => `Your Dark Pokémon have ${v}, wherever they are.`, ['Dark']);
   for (const [t, b] of Object.entries(p.typeBuff) as [PType, [number, number]][]) stat(`type-${t}`, t, b, v => `Your ${t} Pokémon have ${v}, wherever they are.`, [t]);
-  for (const [name, b] of Object.entries(p.cardBuff)) stat(`card-${name}`, name, b, v => `Your ${name} have ${v}, wherever they are.`);
+  // Aerodactyl's own text says what it has: everyone who revives a fossil would see it here.
+  for (const [name, b] of Object.entries(p.cardBuff)) if (!CARD_FX[name]?.perFossil) stat(`card-${name}`, name, b, v => `Your ${name} have ${v}, wherever they are.`);
   const { ballers = 0, deepBlues = 0, solosis = 0, skillMoney = 0, used = 0 } = p.counters;
   if (ballers) out.push({ key: 'ballers', name: 'Deerling, Sawsbuck', value: `+${ballers}`, text: `The Runaway of your Deerling and Sawsbuck gives ${ballers} more of each stat it gives.` });
   if (deepBlues) out.push({ key: 'echoed', name: 'Echoed Voice', value: plus([2 + 2 * deepBlues, 2 + 2 * deepBlues]), text: `Echoed Voice gives ${plus([2 + 2 * deepBlues, 2 + 2 * deepBlues])}.` });

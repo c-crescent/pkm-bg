@@ -26,7 +26,7 @@ const names = (us: { card: string }[]) => us.map(u => u.card);
 
 describe('Steel: the roster', () => {
   it('has 21 Mart cards at 2-3-4-5-4-3, Ferroseed and Dhelmise included, and Klink', () => {
-    const steel = CARDS.filter(c => c.types.includes('Steel') && c.badge <= 6 && !c.token);
+    const steel = CARDS.filter(c => c.types.includes('Steel') && !c.clay && c.badge <= 6 && !c.token);
     expect([1, 2, 3, 4, 5, 6].map(b => steel.filter(c => c.badge === b).length)).toEqual([2, 3, 4, 5, 4, 3]);
     expect(card('Klink').evolutions).toEqual([{ to: 'Klang', method: 'triple' }]);
   });

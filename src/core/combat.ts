@@ -16,6 +16,10 @@ export interface Owner {
   /** The hand, so the fight can show what an effect added. */
   hand(): readonly HandCard[];
   gems(n: number): void;
+  /** Excavates. False if it did nothing. */
+  excavate?(n: number): boolean;
+  /** The fossils the player has got this game, for noticing one got in the fight. */
+  fossils?(): number;
   darkBuff(atk: number, hp: number): void;
   /** The player's Deity has +X/+Y for the rest of the game. */
   deity?(atk: number, hp: number): void;
@@ -849,8 +853,9 @@ export class Combat {
   /** Runs something that may add to the owner's hand, and records what it added, so the fight can show it at once. */
   gaining<T>(side: 0 | 1, add: () => T): T {
     const owner = this.sides[side].owner;
-    const before = owner ? [...owner.hand()] : [];
+    const before = owner ? [...owner.hand()] : [], fossils = owner?.fossils?.() ?? 0;
     const out = add();
+    for (let i = fossils; i < (owner?.fossils?.() ?? 0); i++) this.emit(side, { type: 'fossil' });
     const cards = owner ? owner.hand().filter(c => !before.includes(c)) : [];
     if (cards.length && this.record) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the bench`);
     for (const _ of cards) this.emit(side, { type: 'bench' });
@@ -956,6 +961,9 @@ export class Combat {
         return copy;
       },
       summonCopy: u => cb.summonCopy(self, u as CUnit),
+      excavate: n => { if (cb.gaining(side, () => owner?.excavate?.(n))) cb.emit(side, { type: 'excavate' }); },
+      hastenFossils: () => {},
+      reviving: () => 0,
       shine: () => {},
       discover: () => {},
       choose: (_t, options, then) => then(cb.rng.int(options.length)),

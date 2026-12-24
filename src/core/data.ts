@@ -34,7 +34,13 @@ export function trainer(name: string): TrainerDef {
 /** Mart cards: every card but the tokens and Badge 7 (docs/badge7-plan.md), which are never in the Mart or the pool. */
 export const SHOP_CARDS = CARDS.filter(c => !c.special && !c.token && c.badge <= 6);
 
+/** The fossils (Revive), and the Pokémon only they lead to. */
+export const FOSSILS = CARDS.filter(c => c.fossil).map(c => c.name);
+export const FOSSIL_POKEMON = new Set(FOSSILS.flatMap(n => { const into = card(n).fossil!.into; return [into, ...card(into).evolutions.map(e => e.to)]; }));
+
 export const RULES = {
+  /** Turns until an Excavation Site opens (BG Lockbox: 5). */
+  siteTurns: 5,
   startHp: 30,
   boardSize: 7,
   handSize: 10,
@@ -109,7 +115,7 @@ export const RULES = {
 };
 
 export const NEUTRAL_TYPES: PType[] = ['Normal'];
-/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7, Steel since 0.9, Psychic since 0.10. */
-export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic'];
+/** The types a lobby draws from (docs/types-bg.md). Dragon is one since 0.7, Steel since 0.9, Psychic since 0.10, Ground since 0.11. */
+export const LOBBY_POOL: PType[] = ['Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Ground'];
 /** How many of them each lobby has, next to Normal. */
 export const LOBBY_TYPES = 5;

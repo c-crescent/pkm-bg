@@ -6,14 +6,14 @@ import { RULES, card, item } from './data';
 import { CARD_FX, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { HandCard, PType, Player, Unit } from './types';
-import { hasTrigger, isType, unitKeywords } from './units';
+import { hasTrigger, isType, leadTypes, unitKeywords } from './units';
 
 /** The badge an AI aims for on each turn (a standard BG-like curve). */
 const BADGE_CURVE = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6];
 
 function boardTypes(p: Player): Map<string, number> {
   const m = new Map<string, number>();
-  for (const u of p.board) for (const t of card(u.card).types) m.set(t, (m.get(t) ?? 0) + 1);
+  for (const u of p.board) for (const t of leadTypes(u.card)) m.set(t, (m.get(t) ?? 0) + 1);
   return m;
 }
 
@@ -31,7 +31,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   const stats = c.atk + c.hp + bonus[0] + bonus[1];
   let s = stats + textValue(name) * 0.8 + c.badge * 1.5;
   const types = boardTypes(p);
-  for (const t of c.types) if (t !== 'Normal') s += Math.min(3, types.get(t) ?? 0) * 1.2;
+  for (const t of leadTypes(c.name)) if (t !== 'Normal') s += Math.min(3, types.get(t) ?? 0) * 1.2;
   const owned = [...p.board, ...g.handUnits(p)].filter(u => u.card === name && !u.shiny).length;
   if (owned === 1) s += 4;
   if (owned === 2) s += 12;
@@ -43,7 +43,7 @@ export function unitScore(p: Player, u: Unit): number {
   const c = card(u.card);
   let s = u.atk + u.hp + textValue(u.card) * 0.8 + c.badge * 1.5;
   if (u.shiny || c.special) s += 6;
-  for (const t of c.types) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
+  for (const t of leadTypes(c.name)) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
   return s;
 }
 

@@ -5,7 +5,7 @@
  * The cards and their rules are in docs/types-bg.md.
  */
 import { KEYWORD_NAMES, type Choice, type Keyword, type PType, type Taught } from './types';
-import { card } from './data';
+import { FOSSILS, card } from './data';
 import type { Rng } from './rng';
 
 const badgeOf = (name: string) => card(name).badge;
@@ -36,10 +36,18 @@ export type GameEvent =
   | { type: 'itemUsed' }
   | { type: 'moveUsed' }
   /** A card from your hand (a TM, a Mart item or a Gem) was used on this friendly Pokémon. */
-  | { type: 'cast'; target: FxUnit }
+  | { type: 'cast'; target: FxUnit; /** A Mart item, not a TM or a Gem. */ item?: boolean }
   | { type: 'gemUsed'; target: FxUnit; fromLucario: boolean }
   | { type: 'combatFought' }
   | { type: 'summon'; unit: FxUnit }
+  /** You Excavated: got an Excavation Site, or brought yours closer. */
+  | { type: 'excavate' }
+  /** You got a fossil. */
+  | { type: 'fossil' }
+  /** A fossil revived: its Pokémon just reached the bench. */
+  | { type: 'fossilRevived'; unit: FxUnit }
+  /** You got a Shiny Pokémon: one reached the bench, or one of yours turned Shiny. */
+  | { type: 'shiny'; unit: FxUnit }
   /** The player merged a card onto `onto` with Magnet Pull. `unit` is the card, already merged (Magearna). */
   | { type: 'magnet'; unit: FxUnit; onto: FxUnit }
   /** A summon found the board full. */
@@ -142,6 +150,12 @@ export interface Ctx {
   destroy(u: FxUnit | undefined): FxUnit | undefined;
   /** Combat: summons an exact copy (from `destroy`) next to this one, if there is room. Recruit: nothing. */
   summonCopy(u: FxUnit): FxUnit | undefined;
+  /** Get an Excavation Site, or bring yours `n` turns closer (a Shiny: 2). In combat it opens on your next turn. */
+  excavate(n: number): void;
+  /** Recruit: your fossils revive `n` turns sooner. */
+  hastenFossils(n: number): void;
+  /** Recruit: how many fossils you are reviving. */
+  reviving(): number;
   /** Recruit: the Pokémon turns Shiny where it stands, with no Present (Lugia). Combat: nothing. */
   shine(u: FxUnit | undefined): void;
   discover(kind: 'pokemon' | 'item', filter: Filter, title: string, then?: (name: string) => void): void;
@@ -281,7 +295,9 @@ export interface CardFx {
    * Combat.keep does the work (types-bg.md, Dragon rule 2).
    */
   keeps?: 'self' | 'near';
-  /** Why its Activate can't be used, when no friendly Pokémon passes `activateTarget`. */
+  /** Whether its Activate would do anything. */
+  activateIf?: (c: Ctx) => boolean;
+  /** Why its Activate can't be used, when no friendly Pokémon passes `activateTarget`, or `activateIf` says no. */
   activateNone?: string;
 
   /** Its `on.cast` and `on.attacked` hear only of this Pokémon itself, not of its friends. */
@@ -303,6 +319,10 @@ export interface CardFx {
   itemAura?: [number, number];
   /** Every one of these has +X/+Y for each other one its player summoned this game, wherever it is (Durant). */
   summonBuff?: [number, number];
+  /** Every one of these has +X/+Y for each fossil its player revived this game, wherever it is (Aerodactyl). */
+  perFossil?: [number, number];
+  /** Extra Shiny Pokémon from each Excavation Site that opens while this is on the field (Groudon). Twice that for a Shiny. */
+  extraSite?: number;
   /** Whenever one of these is knocked out, every one of them has +X/+Y for the rest of the game (Alolan Rattata). */
   koBuff?: [number, number];
   /** Which friendly Pokémon the player picks for this card's play effect, if any. */
@@ -403,6 +423,9 @@ export function teaPicks(typesOf: readonly (readonly PType[])[], order: readonly
   for (const i of order) tryAssign(i, new Set());
   return [...owner.values()];
 }
+/** "A friendly Pokémon of each type": the same picks as Tea. A Clay is always one of them. */
+const ofEachType = (c: Ctx): FxUnit[] => { const fs = c.friends(); return teaPicks(fs.map(u => card(u.card).types)).map(i => fs[i]); };
+const excavate: Fx = c => c.excavate(c.m);
 /** The Ballers: the card's amount plus 1 for every Baller sold this game, then the next ones improve. */
 const baller = (atk: number, hp: number): CardFx => ({
   runaway: c => {
@@ -939,6 +962,46 @@ export const CARD_FX: Record<string, CardFx> = {
   Zacian: { on: { shieldLost: c => c.itemBonus(2 * c.m, 0) } },
   Registeel: { rest: c => { for (const u of c.friends()) { const k = c.magnets(u) * c.m; if (k) c.buff(u, 4 * k, 5 * k); } } },
 
+  // ───────────── Ground: Excavate, Revive (fossils) and Clay (docs/ground-plan.md) ─────────────
+  Diglett: { on: { excavate: gain(1, 1), fossil: gain(1, 1) } },
+  Baltoy: { debut: c => c.buff(ofEachType(c), c.m, c.m) },
+  Drilbur: { debut: excavate },
+  Cubone: { debut: c => { if (c.reviving()) excavate(c); } },
+  Dugtrio: { aftermath: excavate },
+  Onix: { debut: c => times(c.m, () => c.randomPokemon({ names: FOSSILS })) },
+  Golett: { kw: ['taunt'], aftermath: c => c.buffPerm(ofEachType(c), 2 * c.m, 2 * c.m) },
+  Claydol: {
+    rest: c => { const k = 1 + c.progress(c.self, 'lvl', 1); c.buff(ofEachType(c), k * c.m, k * c.m); },
+    now: (_c, prog, m) => { const k = (2 + prog('lvl')) * m; return `Now +${k}/+${k}.`; },
+  },
+  Marowak: { on: { fossilRevived: excavate } },
+  Lunatone: { activate: c => c.hastenFossils(c.m), activateIf: c => c.reviving() > 0, activateNone: 'No fossil is reviving' },
+  Solrock: { rest: c => { for (const u of c.friends()) { const k = (u.shiny ? 6 : 2) * c.m; c.buff(u, k, k); } } },
+  Excadrill: { tally: { key: 'excavate', goal: 5, count: spent, fire: excavate } },
+  Golurk: { on: { itemUsed: c => c.buff(ofEachType(c), 4 * c.m, 3 * c.m) } },
+  Relicanth: { on: { fossilRevived: c => c.buff(c.friends(), 7 * c.m, 7 * c.m) } },
+  Groudon: { extraSite: 1, on: { shiny: c => c.buff(c.friends(), 6 * c.m, 6 * c.m) } },
+  Steelix: {
+    kw: ['taunt'],
+    prankster: c => { const s = c.others(u => u.shiny), sum = (k: 'atk' | 'hp') => s.reduce((n, u) => n + u[k], 0) * c.m; if (s.length) c.buff(c.self, sum('atk'), sum('hp')); },
+  },
+  // `useItem`: its Tea is no item the player used, so Golurk and the rest don't hear of it.
+  Runerigus: { onSelf: true, on: { cast: (c, ev) => { if (ev.item) times(c.m, () => c.useItem('Tea')); } } },
+  ...Object.fromEntries(FOSSILS.map(n => [n, { engine: 'Game.startRevive: it never reaches the hand.' }])),
+  Kabuto: { strike: c => c.buffPerm(c.self, 2 * c.m, c.m) },
+  Kabutops: { kw: ['doubleAttack'], strike: c => c.buffPerm(c.friends(), 3 * c.m, 3 * c.m) },
+  Cranidos: {
+    target: (c, u) => u.uid !== c.self.uid,
+    debut: c => c.buff(c.target(u => u.uid !== c.self.uid), 4 * c.m, 0),
+  },
+  Rampardos: { moxie: c => c.buffPerm(c.friends(), 6 * c.m, 0) },
+  Shieldon: { kw: ['taunt', 'resilient'] },
+  Bastiodon: { kw: ['taunt', 'resilient'], onSelf: true, on: { attacked: c => c.buffPerm(c.others(), 3 * c.m, 3 * c.m) } },
+  Aerodactyl: {
+    kw: ['shield'], perFossil: [5, 5], prankster: c => c.attackNow(c.self),
+    now: (counter, _prog, m) => { const n = counter('revived'); return `Now +${5 * n * m}/+${5 * n * m}, from ${n} fossil${n === 1 ? '' : 's'}.`; },
+  },
+
   // ───────────── Badge 7: Mythicals, never in the Mart (docs/badge7-plan.md) ─────────────
   Victini: { debut: c => c.martBuff(12 * c.m, 12 * c.m), aftermath: c => c.martBuff(12 * c.m, 12 * c.m) },
   Manaphy: {
@@ -1008,6 +1071,10 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Falinks: {},
 
+  Diancie: {
+    strike: c => times(c.m, () => { const k = 8 * c.progress(c.self, 'lvl', 1); c.buffPerm(ofEachType(c), k, k); }), // A Shiny does it all twice, the improvement too.
+    now: (_c, prog) => { const k = 8 * (1 + prog('lvl')); return `Now +${k}/+${k}.`; },
+  },
   Mew: { on: { itemUsed: c => { c.buff(c.friends(), 3 * c.m, 3 * c.m); c.deity(3 * c.m, 3 * c.m); } } },
 
   // ───────────── Psychic (Aberrations): c.deity is the Emissary ─────────────
@@ -1155,7 +1222,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Silver Powder': E('Bug Pokémon have +2/+2 wherever they are, for the rest of the game.', { stats: true }),
   Tea: {
     stats: true,
-    use: c => { const fs = c.friends(); for (const i of teaPicks(fs.map(u => card(u.card).types))) c.buff(fs[i], 3, 3); },
+    use: c => c.buff(ofEachType(c), 3, 3),
   },
   'Nature Power': { target: any, mart: true, stats: true, use: (c, u) => naturePower(c, u) },
   'Metal Coat': { stats: true, use: c => c.buff(c.friends(u => c.has(u, 'shield')), 4, 2) },

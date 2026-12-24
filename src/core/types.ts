@@ -42,6 +42,10 @@ export interface CardDef {
   specialFrom: string | null;
   /** Normal's type-support cards: in the pool only when this type is in the lobby. */
   lobby: PType | null;
+  /** Clay: it counts as every type (`types` lists them all, Ground first). */
+  clay?: true;
+  /** A fossil: it never reaches the hand, and revives into this Pokémon after `turns` turns (Game.startRevive). */
+  fossil?: { into: string; turns: number };
 }
 
 export interface ItemDef {
@@ -110,7 +114,24 @@ export type HandCard =
   /** A TM, gone at the end of the turn it was given. `from` is the card that gives it; `m` is 2 from a Shiny. */
   | { kind: 'move'; from: string; m: number; lvl?: number; id: number }
   /** The reward for an evolution: play it to Discover a Pokémon of `badge`, set when it was earned. `from` is what evolved. */
-  | { kind: 'present'; badge: number; from: string; id: number };
+  | { kind: 'present'; badge: number; from: string; id: number }
+  /** An Excavation Site: it can't be played or discarded, and opens into a Shiny Pokémon in `left` turns. */
+  | { kind: 'site'; left: number; id: number };
+
+/** A fossil that is reviving, off the bench and the field. What each copy was given in the Mart adds up in it. */
+export interface Reviving {
+  fossil: string;
+  /** Turns until its Pokémon comes. At 0 it waits for room on the bench, or for the fight to end. */
+  left: number;
+  atk: number;
+  hp: number;
+  kw: Keyword[];
+  taught: Taught[];
+  copies: Record<string, number>;
+  gems?: Gems;
+  /** The uids of the copies: what was aimed at one in the Mart (Careful Mint) finds the fossil by it, and its Pokémon keeps the first. */
+  uids: number[];
+}
 
 /** Gems used on a Pokémon: how many, and the stats they gave it (a Gem's worth grows over the game). */
 export interface Gems { n: number; atk: number; hp: number }
@@ -205,6 +226,8 @@ export interface Player {
   badgeCost: number;
   board: Unit[];
   hand: HandCard[];
+  /** Fossils that are reviving, in the order they were got. */
+  reviving: Reviving[];
   shop: (ShopSlot | null)[];
   itemShop: (ItemSlot | null)[];
   alive: boolean;
@@ -236,7 +259,7 @@ export interface Player {
   gemBonus: [number, number];
   /** Extra +X/+Y from each shop item that gives stats. */
   itemBonus: [number, number];
-  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `grassBought`, `skillMoney` (the maximum ₽ from Cynthia's skill), `discards` (cards discarded, whatever did it)… */
+  /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `grassBought`, `skillMoney` (the maximum ₽ from Cynthia's skill), `discards` (cards discarded, whatever did it), `fossils` (got), `revived` (fossils)… */
   counters: Record<string, number>;
   /** Counters that reset every turn: `moves`, `items`, `recoilRerolls`, `dampRock`… */
   turn: Record<string, number>;

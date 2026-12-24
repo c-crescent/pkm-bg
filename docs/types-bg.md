@@ -663,6 +663,62 @@ How they work:
 6. **Reuniclus** counts every discard this game, before it arrived too. It doesn't buff itself. Neither does Sigilyph react to itself.
 7. **Cosmoem** deals its damage without attacking. With several enemies at the most HP, it hits the left-most.
 
+## Ground (its own design)
+
+21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The design, its reasons and what is still open: [ground-plan.md](ground-plan.md). Numbers are first drafts, not tuned. There are no Ground items, trainers or Normal support card yet.
+
+| Badge | Pokémon | Atk/HP | Text | Borrowed from |
+|---|---|---|---|---|
+| 1 | Diglett | 2/3 | After you Excavate or get a fossil, gain +1/+1. | – |
+| 1 | Baltoy | 2/2 | Debut: give a friendly Pokémon of each type +1/+1. | Menagerie Mug (T2) |
+| 2 | Drilbur | 3/2 | Debut: Excavate. | Bilgewater Breakout (T2) |
+| 2 | Dome Fossil | 0/0 | Revive (1): Kabuto. | – |
+| 2 | Cubone | 3/3 | Debut: if you're reviving a fossil, Excavate. | – |
+| 3 | Dugtrio | 6/3 | Aftermath: Excavate. | Locked-up Mutineer (T3) |
+| 3 | Onix | 2/4 | Debut: get a random fossil. | – |
+| 3 | Golett | 3/3 | Taunt. Aftermath: give a friendly Pokémon of each type +2/+2 permanently. | Motley Phalanx (T4, legacy) |
+| 3 | Skull Fossil | 0/0 | Revive (1): Cranidos. | – |
+| 4 | Claydol | 5/7 | Rest: give a friendly Pokémon of each type +2/+2. Improves by +1/+1 each time, permanently. | Eclectic Musician (T5) |
+| 4 | Marowak | 6/7 | After you revive a fossil, Excavate. | – |
+| 4 | Lunatone | 5/6 | Activate (₽0): your fossils revive 1 turn sooner. | – |
+| 4 | Solrock | 5/6 | Rest: give your Pokémon +2/+2. Shiny ones get +6/+6 instead. | Yorik Smite (T5, legacy) |
+| 4 | Armor Fossil | 0/0 | Revive (1): Shieldon. | – |
+| 5 | Excadrill | 7/5 | After you spend ₽5, Excavate. | Enterprising Escapee (T5, legacy) |
+| 5 | Golurk | 5/6 | Whenever you use a Mart item, give a friendly Pokémon of each type +4/+3. | Nalaa the Redeemer (T5, legacy) |
+| 5 | Relicanth | 6/9 | After you revive a fossil, give your Pokémon +7/+7. | – |
+| 5 | Old Amber | 0/0 | Revive (2): Aerodactyl. | – |
+| 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | – |
+| 6 | Steelix | 8/16 | Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon. | – |
+| 6 | Runerigus | 10/10 | Whenever you use an item on this, use Tea. | Gatekeeper Amalgam (T6) |
+
+**Lines:** Diglett → Dugtrio; Baltoy → Claydol; Drilbur → Excadrill; Cubone → Marowak; Onix → Steelix; Golett → Golurk; Kabuto → Kabutops; Cranidos → Rampardos; Shieldon → Bastiodon. The rest don't evolve.
+
+**Types:** Baltoy Clay, Golett Clay, Claydol Clay, Golurk Clay, Runerigus Clay. The rest are Ground only, whatever their real types are. Rock counts as Ground.
+
+**The Fossil Pokémon** (in `scripts/build-data.ts` with the tokens; Ground, never in the Mart, the pool, a Discover or an Excavation Site). Each fossil revives into the first of its line:
+
+| Pokémon | Badge | Atk/HP | Text | From |
+|---|---|---|---|---|
+| Kabuto | 2 | 4/5 | Charge: gain +2/+1 permanently. | Dome Fossil |
+| Kabutops | 4 | 10/10 | Double Hit. Charge: give your Pokémon +3/+3 permanently. | 3 Kabuto |
+| Cranidos | 3 | 7/4 | Debut: give a friendly Pokémon +4 Atk. | Skull Fossil |
+| Rampardos | 5 | 24/12 | Moxie: give your Pokémon +6 Atk permanently. | 3 Cranidos |
+| Shieldon | 4 | 5/14 | Taunt. Resilient. | Armor Fossil |
+| Bastiodon | 6 | 12/30 | Taunt. Resilient. Whenever this is attacked, give your other Pokémon +3/+3 permanently. | 3 Shieldon |
+| Aerodactyl | 5 | 10/8 | Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game. | Old Amber |
+
+**Rules** (the engine's readings; the full list is in [ground-plan.md](ground-plan.md)):
+1. **Excavate** gets you an Excavation Site, or brings yours a turn closer. With no Site and a full bench it does nothing, and nothing that reacts to it triggers. A Shiny brings it 2 turns closer, but its first Site is an ordinary one.
+2. **An Excavation Site** takes a bench slot for 5 turns, and can't be played or discarded. At 0 it opens at once in its own slot. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one.
+3. **A fossil** starts to revive however you got it, with a full bench too. Another copy brings it a turn closer. At 0 its Pokémon comes at once; with a full bench it waits, and a copy you get meanwhile starts a new one.
+4. **What a fossil was given in the Mart** goes to its Pokémon, except stats that end next turn (a TM's).
+5. **"After you revive a fossil"** happens when its Pokémon reaches the bench. An Aerodactyl counts its own fossil.
+6. **Clay** works as if the card had all 12 types and Normal. For your most common type, it adds one to each type in the lobby and to Normal.
+7. **"A friendly Pokémon of each type"** picks as Tea does.
+8. **Groudon** hears of a Shiny that reaches your bench, however it came (a Minior you buy too), and of one of yours that turns Shiny. Each Groudon on the field adds a Shiny to a Site that opens, while the bench has room.
+9. **Runerigus** hears only of Mart items used on it, not of TMs and Gems. Its Tea isn't an item you used.
+10. **Cranidos** gives its Atk to another Pokémon, never to itself.
+
 ## Badge 7 (Mythicals)
 
 **The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, Normal included. Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
@@ -681,12 +737,13 @@ How they work:
 | 7 | Meloetta | 6/6 | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | Highkeeper Ra (T7) |
 | 7 | Magearna | 5/10 | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | Polarizing Beatboxer (T7) |
 | 7 | Mew | 10/13 | Whenever you use a Mart item, give your Pokémon and Emissary +3/+3. | Sha of Fear (T7) |
+| 7 | Diancie | 8/8 | Charge: give a friendly Pokémon of each type +8/+8 permanently. Improves by +8/+8 each time, permanently. | The Last One Standing (T7) |
 
 | TM | From | Text |
 |---|---|---|
 | Heart Swap | Manaphy | Choose a Pokémon in the Mart and get a copy of it. |
 
-**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel, Mew Psychic. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
+**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel, Mew Psychic, Diancie Clay. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
 
 **Token:** the **Falinks** Keldeo summons is a plain Fighting token, as Mienfoo is, and a Fighting Pokémon that never evolves (user, 2026-12-21; Battlegrounds calls it a Golem), never in the Mart. Its stats are set by Keldeo's.
 

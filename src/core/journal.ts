@@ -92,7 +92,7 @@ export class Journal {
 export function checksum(g: Game): string {
   const s = JSON.stringify([g.rng.state, g.turn, g.phase, g.rested, g.endless, g.players.map(p => [
     p.trainer, p.hp, p.armor, p.gold, p.badge, p.alive, p.placement,
-    p.board.map(x => [x.card, x.atk, x.hp]), p.hand.map(h => h.kind), p.shop.map(x => x?.card ?? null), p.pending.length, p.deity,
+    p.board.map(x => [x.card, x.atk, x.hp]), p.hand.map(h => (h.kind === 'site' ? h.left : h.kind)), p.shop.map(x => x?.card ?? null), p.pending.length, p.deity, ...(p.reviving.length ? [p.reviving.map(r => [r.fossil, r.left, r.atk, r.hp])] : []),
   ])]);
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;

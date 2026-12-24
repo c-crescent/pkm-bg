@@ -62,10 +62,10 @@ export function versus(old: Bot, now: Bot, job: TrackJob): number {
   return sum / 8;
 }
 
-const cardText = (h: HandCard | undefined): string => (!h ? '?' : h.kind === 'unit' ? h.unit.card : h.kind === 'item' ? h.item : h.kind === 'move' ? `TM of ${h.from}` : h.kind);
+const cardText = (h: HandCard | undefined): string => (!h ? '?' : h.kind === 'unit' ? h.unit.card : h.kind === 'item' ? h.item : h.kind === 'move' ? `TM of ${h.from}` : h.kind === 'site' ? `Excavation Site (${h.left})` : h.kind);
 export const mart = (p: Player): string => `${p.shop.map(s => s?.card ?? '–').join(', ')} | ${p.itemShop.map(s => s?.item ?? '–').join(', ')}`;
 /** Where a player stands as a turn opens. */
-export const openText = (p: Player): string[] => [`field: ${p.board.map(unitText).join(', ') || 'empty'}`, `bench: ${p.hand.map(cardText).join(', ') || 'empty'}`, `Mart: ${mart(p)}`];
+export const openText = (p: Player): string[] => [`field: ${p.board.map(unitText).join(', ') || 'empty'}`, `bench: ${p.hand.map(cardText).join(', ') || 'empty'}${p.reviving.length ? `, reviving: ${p.reviving.map(r => `${r.fossil} (${r.left})`).join(', ')}` : ''}`, `Mart: ${mart(p)}`];
 /** One game told step by step, for one bot (or every bot). */
 export function show(bot: Bot, job: TrackJob & { id?: number }): string {
   const g = newGame(job.seed, job), out: string[] = [];

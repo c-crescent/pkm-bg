@@ -22,6 +22,10 @@ export function unitKeywords(u: Unit): Keyword[] {
 export function typesOf(name: string): PType[] {
   return card(name).types;
 }
+/** The types a card brings to a field, for weighing one type against another: a Clay's are all of them, so it only says Ground. */
+export const leadTypes = (name: string): PType[] => (card(name).clay ? ['Ground'] : card(name).types);
+/** "Fire and Bug", or "all" for a Clay's. */
+export const typeList = (types: readonly PType[], and = ' and '): string => (types.length > 10 ? 'all' : types.join(and));
 
 export function isType(name: string, ...types: PType[]): boolean {
   const ts = card(name).types;
