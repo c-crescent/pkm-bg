@@ -77,7 +77,7 @@ export const CROPS: Crop[] = [
   ['skills', 'acerola', 'swsh9-129', 50, 118, 360, 428], // Premonition: Acerola's Premonition
   ['portraits', 'rika', 'sv04-241', 275, 110, 565, 400],
   ['skills', 'rika', 'svp-041', 170, 120, 430, 380], // Muddy Partner: Paldean Wooper
-  ['portraits', 'hapu', 'SM12a-195', 160, 160, 540, 540], // Japanese full art (Tag All Stars)
+  ['portraits', 'hapu', 'SM12a-195', 165, 152, 535, 522], // Japanese full art (Tag All Stars); stops above the card's text
   ['skills', 'hapu', 'sm2-76', 130, 100, 430, 400], // Grand Trial: Mudsdale, her partner
   ['portraits', 'marnie', 'svp-206', 60, 80, 310, 330],
   ['skills', 'marnie', 'swsh5-98', 180, 100, 470, 390], // Hangry Mode: Morpeko, hungry
