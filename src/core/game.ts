@@ -4,7 +4,7 @@
  */
 import { CARDS, FOSSILS, FOSSIL_POKEMON, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, isCard, item, trainer } from './data';
 import { DEITIES, DEITY_NAMES, type DeityName } from './deity';
-import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, extraTimes, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import { SECRETS, SECRET_NAMES, type Secret } from './secrets';
@@ -407,7 +407,7 @@ export class Game {
     this.addCard(p, copy);
   }
 
-  /** Geeta's offer: the Badge 7 Pokémon of the lobby's types, and Normal's. */
+  /** Geeta's offer: the Badge 7 Pokémon of the lobby's types, and Normal's two. */
   mythicals(): string[] { return CARDS.filter(c => c.badge === 7 && this.inRotation(c.name)).map(c => c.name); }
 
   /** Geeta's Champion Assessment: the ₽ still to spend, 0 once it is done. */
@@ -425,10 +425,8 @@ export class Game {
     this.log(p, `Champion Assessment: got ${f.card}`);
   }
 
-  extraTimes(p: Player, kind: ExtraKind): number {
-    let n = 0;
-    for (const u of p.board) if (CARD_FX[u.card]?.extra === kind) n += u.shiny ? 2 : 1;
-    return n;
+  extraTimes(p: Player, ...kinds: ExtraKind[]): number {
+    return extraTimes(p.board, ...kinds);
   }
 
   // ───────────────────────── setup ─────────────────────────
@@ -1539,9 +1537,9 @@ export class Game {
     return u.card === 'Wailmer' && (p.turn[`wailmer${u.uid}`] ?? 0) < (u.shiny ? 2 : 1);
   }
 
-  /** How often a card from the hand is cast: Oranguru adds to it on a friendly Pokémon, not on one in the Mart. */
-  private castTimes(p: Player, target?: Unit) {
-    return 1 + (target && p.board.includes(target) ? this.extraTimes(p, 'use') : 0);
+  /** How often a card from the hand is cast: Oranguru repeats it on a friendly Pokémon, not on one in the Mart, and Corviknight a Feather. */
+  private castTimes(p: Player, target?: Unit, feather = false) {
+    return 1 + this.extraTimes(p, ...(target && p.board.includes(target) ? ['use' as const] : []), ...(feather ? ['feather' as const] : []));
   }
 
   /** Runs a card from the hand `times` times (Oranguru). Each is a use of its own for Water's count, which the next one already sees. */
@@ -1739,7 +1737,7 @@ export class Game {
     this.log(p, `Used ${h.item}${target ? ` on ${target.card}${target === this.martProxy ? ' in the Mart' : ''}` : ''}`);
     this.args = { ...args, target: target?.uid };
     // Corviknight repeats Feathers, and each time counts as an item used.
-    const times = this.castTimes(p, target) + (FEATHERS.includes(h.item) ? this.extraTimes(p, 'feather') : 0);
+    const times = this.castTimes(p, target, FEATHERS.includes(h.item));
     try {
       if (fx.discard1) this.discard(p, args.discard!);
       this.cast(p, times, () => { target = this.runItem(p, h.item, target); });

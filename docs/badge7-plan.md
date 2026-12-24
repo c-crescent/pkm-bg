@@ -6,7 +6,7 @@
 
 - Badge 7 is the highest tier of power.
 - **Badge 7 Pokémon are Mythicals.** Where a type has no free Mythical, one moves up from the Mart, and a new Pokémon takes its Mart slot. **A Legendary is used only where no Mythical can be** (Flying and Dragon).
-- **One card per type, Normal included.** With every type in, that makes 13: one for each of the 12 types and one for Normal.
+- **One card per type, Normal included.** With every type in, that makes 13: one for each of the 12 types and one for Normal. **Normal has a second one, Arceus** (user, 2026-12-24), so 14.
 - **They are never in the Mart.** A player gets one only through certain trainer skills, or by copying one that is already in a game (Escape Rope, the Battlegrounds Cry Foul).
 
 ## Modeled on Battlegrounds' Tier 7
@@ -33,6 +33,7 @@ Each type copies one of its tribe's Tier 7 cards. **The user chose every origina
 | Normal | Neutral | Highkeeper Ra | Debut, Aftermath and Charge: get a random Badge 6 Pokémon. | 6/6 | Meloetta |
 | Steel (0.9) | Mechs | Polarizing Beatboxer | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | 5/10 | Magearna |
 | Psychic (0.10) | Aberrations | Sha of Fear | Whenever you use a Mart item, give your Pokémon and Emissary +3/+3. | 10/13 | Mew |
+| Normal, second | Neutral | Moira Bronzebeard (legacy) | Your Debut and Aftermath effects trigger twice. | 3/9 | Arceus (user, 2026-12-24) |
 | Ground (0.11) | None (an "All" minion) | The Last One Standing | Charge: give a friendly Pokémon of each type +8/+8 permanently and improve this. | 8/8 | Diancie (user, 2026-12-23) |
 
 ## Are there enough Mythicals?

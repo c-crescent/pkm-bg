@@ -69,7 +69,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - The shop also shows **1 item slot**, which becomes **2 item slots from Badge 5** (see §7).
 - **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Electivire and Ampharos. Legendary Shinies can happen but should be rare (7 copies each).
 - **Badges 4–5:** where most final stages sit.
-- **Badge 7 (cards only):** one Mythical per type, never in the Mart or the pool, so players still earn up to Badge 6. Geeta's skill brings one in (§4.1), and effects that copy a Pokémon can copy it ([types-bg.md](types-bg.md), Badge 7; [badge7-plan.md](badge7-plan.md)).
+- **Badge 7 (cards only):** one Mythical per type (Normal has two), never in the Mart or the pool, so players still earn up to Badge 6. Geeta's skill brings one in (§4.1), and effects that copy a Pokémon can copy it ([types-bg.md](types-bg.md), Badge 7; [badge7-plan.md](badge7-plan.md)).
 
 ### 3.2 The shared pool
 - The whole lobby draws from one shared pool. Buying removes a copy; selling, or being eliminated, returns copies.
@@ -183,7 +183,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
   - **Lyra** copies Zerek, Master Cloner (Cloning Gallery): ₽0, once per game. The copy takes the Pokémon's place beside it, with its stats, keywords, taught effects and Shiny; it is a summon, so it needs room on the field. The copy is free: it takes no card from the pool, and selling it returns none (user, 2026-12-21). It has no Debut.
   - **Serena** copies Galakrond (Galakrond's Greed): ₽1, once a turn. As with Iono, you choose a Mart Pokémon, then Discover one of exactly one badge higher (even above your badge); it takes the slot and the one it replaces goes back to the pool. A Badge 6 Pokémon Discovers another Badge 6, as Rare Candy does (user, 2026-12-21).
   - **Drasna** copies Shudderwock (Snicker-snack): ₽0, once a turn, from turn 3. As Audino does, it triggers the Debut of a friendly Pokémon you pick that has one; Terapagos doubles it, and Salamence reacts.
-- **Neutral, 0.8 (user, 2026-12-23):** **Geeta** copies Thorim, Stormlord (Choose Your Champion), armor included. She picks from 3 of the Badge 7 Pokémon that fit the lobby, one for each of its types plus Normal's.
+- **Neutral, 0.8 (user, 2026-12-23):** **Geeta** copies Thorim, Stormlord (Choose Your Champion), armor included. She picks from 3 of the Badge 7 Pokémon that fit the lobby, one for each of its types plus Normal's two.
   - Every ₽ paid counts: Pokémon, items, rerolls, badges, Activates and skills. Free buys and Recoil don't.
   - The Pokémon arrives as soon as the action that reaches ₽60 is over, after the card it bought. With a full bench it waits for room (Dawn's are lost), and an open choice comes first.
   - It is made fresh, as every Badge 7 copy is. It comes once per game, even if Ability Capsule changed her skill; Ability Capsule never offers this one.

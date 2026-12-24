@@ -164,7 +164,7 @@ export const BUILDS: Build[] = [
     helpers: ['Ninjask', 'Alomomola', 'Froakie', 'Dusk Ball', 'Suicune', ...WATER_ECONOMY] },
   // Every card used from the hand on a Pokémon is +2/+2 for good, for each Feraligatr. Oranguru uses each card twice; Golduck's bonus is on every Mart item used.
   { id: 'cardplay', type: 'Water', style: 'items', engine: ['Feraligatr'], fuel: { cards: [...WING_FUEL, "Farfetch'd"] },
-    core: [['Feraligatr'], ['Feraligatr', 'Oranguru', 'Golduck'], ['Oranguru'], ['Golduck']], distinct: true, copies: ['Feraligatr'], shinyTwice: true, lead: true, commit: 2, many: ['Feraligatr'], best: ['Feraligatr', 'Oranguru'],
+    core: [['Feraligatr'], ['Feraligatr', 'Oranguru', 'Golduck'], ['Oranguru'], ['Golduck']], distinct: true, copies: ['Feraligatr'], shinyTwice: true, lead: true, commit: 2, many: ['Feraligatr'], best: ['Feraligatr', 'Oranguru'], single: ['Oranguru'],
     // With one, it isn't considered at all: bots that waited for the second passed up better builds.
     gate: owned => owned.reduce((n, u) => n + (u.card !== 'Feraligatr' ? 0 : u.shiny ? 2 : 1), 0) >= 2,
     helpers: ['Terapagos', 'Wailord', 'Delibird', 'Croconaw', 'Alomomola', 'Snorlax', 'Dire Hit', 'Assault Vest', 'Enigma Berry', 'Potion', 'X Attack', 'Poké Doll', 'Super Potion'] },
@@ -194,7 +194,7 @@ export const BUILDS: Build[] = [
       'Lucario', 'Miltank', 'Okidogi'] },
   { id: 'lucario', type: 'Fighting', style: 'cycle', engine: ['Lucario'], fuel: { cards: [...GEM_FUEL, 'Throh'], beside: { types: ['Fighting'], cards: ['Miltank'] } },
     // Each Gem used on Lucario is used on a friend too. A second Lucario adds nothing: the Gem it gets that way goes no further.
-    core: [['Lucario'], GEM_GIVERS, [...GEM_GIVERS, 'Terapagos']], distinct: true, commit: 2, single: ['Lucario'], digs: true, needs: { type: 'Fighting', n: 2 },
+    core: [['Lucario'], GEM_GIVERS, [...GEM_GIVERS, 'Terapagos']], distinct: true, commit: 2, single: ['Lucario', 'Oranguru', 'Terapagos'], digs: true, needs: { type: 'Fighting', n: 2 },
     // The Gems come from Fighting Pokémon: one Lucario among others is no reason to play it.
     gate: owned => owned.some(u => u.card === 'Lucario') && owned.filter(u => u.card !== 'Lucario' && isType(u.card, 'Fighting')).length >= (owned.some(u => GEM_GIVERS.includes(u.card)) ? 1 : 3),
     helpers: ['Iron Hands', 'Riolu', 'Hawlucha', 'Mankey', 'Machoke', 'Gurdurr', 'Virizion', 'Expert Belt', 'Gem Day', 'Timburr', 'Throh'] },
@@ -239,7 +239,7 @@ export const BUILDS: Build[] = [
   // ── Dragon ── (docs/ai-plan.md, Dragon)
   // Debuts: Salamence grows every Dragon on each friendly Debut, Terapagos doubles them; Tatsugiri, Zygarde and Deino are the Debuts.
   { id: 'salamence', type: 'Dragon', style: 'cycle', engine: ['Salamence'], fuel: { debuts: true },
-    core: [['Salamence'], ['Terapagos']], commit: 1, needs: { type: 'Dragon', n: 3 }, digs: true,
+    core: [['Salamence'], ['Terapagos']], commit: 1, single: ['Terapagos'], needs: { type: 'Dragon', n: 3 }, digs: true,
     start: owned => owned.some(u => u.card === 'Salamence') || (owned.some(u => u.card === 'Shelgon') && owned.filter(u => isType(u.card, 'Dragon')).length >= 3),
     helpers: ['Tatsugiri', 'Zygarde', 'Deino', 'Zweilous', 'Hydreigon', 'Dracovish', 'Drampa', 'Dragon Fang', 'Ninjask'], only: { Ninjask: 'Zygarde' } },
   // Prankster: Dragonite grows with every item used; Tyrunt keeps what it gains in combat, Dragonair what the Dragons beside it do.

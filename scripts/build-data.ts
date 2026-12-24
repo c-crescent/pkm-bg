@@ -55,7 +55,7 @@ export const DEX: Record<string, number> = {
   Elgyem: 605, Beheeyem: 606, Veluza: 976, Sigilyph: 561, Gothita: 574, Gothorita: 575, Cosmog: 789, Cosmoem: 790, Solosis: 577, Duosion: 578,
   Reuniclus: 579, Mewtwo: 150, Mew: 151, Unown: 201,
   Diglett: 50, Dugtrio: 51, Baltoy: 343, Claydol: 344, Drilbur: 529, Excadrill: 530, Cubone: 104, Marowak: 105, Onix: 95, Steelix: 208,
-  Golett: 622, Golurk: 623, Lunatone: 337, Solrock: 338, Relicanth: 369, Groudon: 383, Runerigus: 867, Diancie: 719,
+  Golett: 622, Golurk: 623, Lunatone: 337, Solrock: 338, Relicanth: 369, Groudon: 383, Runerigus: 867, Diancie: 719, Arceus: 493,
   'Paldean Wooper': 10253,
   Kabuto: 140, Kabutops: 141, Cranidos: 408, Rampardos: 409, Shieldon: 410, Bastiodon: 411, Aerodactyl: 142,
   // Fossils are items: below 0 is a PokeAPI item id (src/ui/sprites.ts has their files).
@@ -69,7 +69,7 @@ const LEGENDARY = new Set([
   'Tapu Bulu', 'Ogerpon', 'Iron Hands', 'Okidogi', 'Virizion', 'Buzzwole', 'Marshadow', 'Darkrai', 'Hoopa', 'Spectrier', 'Yveltal', 'Tornadus',
   'Raikou', 'Tapu Koko', 'Xurkitree', 'Pheromosa', 'Slither Wing', 'Zygarde', 'Terapagos',
   'Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna',
-  'Zamazenta', 'Zacian', 'Registeel', 'Cosmog', 'Cosmoem', 'Mewtwo', 'Mew', 'Groudon', 'Diancie',
+  'Zamazenta', 'Zacian', 'Registeel', 'Cosmog', 'Cosmoem', 'Mewtwo', 'Mew', 'Groudon', 'Diancie', 'Arceus',
 ]);
 
 /**
@@ -106,7 +106,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Aerodactyl', section: 'Ground', atk: 10, hp: 8, text: "Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game.", triple: null, badge: 5 },
 ];
 
-/** `Badge 7` holds one card of each type (docs/badge7-plan.md): each one's section is its type. */
+/** `Badge 7` holds one card of each type, and a second Normal one (docs/badge7-plan.md): each one's section is its type. */
 const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Ground', 'Badge 7'];
 /** What a Clay card's types are: every one, Ground first (its section and its look). */
 const CLAY = ['Ground', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Normal'];

@@ -8,7 +8,7 @@
 
 1. **Read what was tried.** `npm run lab -- log --build emissary`, then the build's review in [ai-plan.md](ai-plan.md) (tests before 2026-12-24 are only there).
 2. **See where bots lose it.** `npm run lab -- report --build emissary`: how many lean toward it, run it and finish it, from which turn, the slots the rest never filled, ₽ and rerolls wasted. It ends with the worst games, each with the command that tells it turn by turn. Read two or three.
-3. **See what the cards are worth.** `npm run lab -- worth --build emissary --turn 8`, best from a field the build has by then (`--field`). Tune for the cards that matter most.
+3. **See what the cards are worth.** `npm run lab -- worth --build emissary --turn 8`, best from a field the build has by then (`--field`). Tune for the cards that matter most. `--cards` alone, with no build, measures cards in any lobby.
 4. **Race ideas, several at once:**
    `npm run lab -- test --build emissary --idea "Reroll for its pieces earlier" --new SEEK_BADGE=3 --new SEEK_BADGE=5`
    Start with whole games. A gain that only shows from a given field hasn't helped the bots yet: rerolling from any badge won 3 of 3 field tests and nothing in 288 whole games.

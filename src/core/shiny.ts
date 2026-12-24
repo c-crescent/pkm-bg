@@ -263,6 +263,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Zeraora: 'Rest: give double this Pokémon\'s Atk and HP to the left-most Pokémon in your hand.',
   Genesect: 'After you summon another Pokémon in combat, give it triple this Pokémon\'s maximum Atk and HP (3 times per combat).',
   Rayquaza: 'Charge: deal damage equal to this Pokémon\'s Atk to the target and the Pokémon next to it.',
+  Arceus: 'Your Debut and Aftermath effects trigger three times.',
   Meloetta: 'Debut, Aftermath and Charge: get 2 random Badge 6 Pokémon.',
   Magearna: 'Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too, twice.',
   Mew: 'Whenever you use a Mart item, give your Pokémon and Emissary +6/+6.',
