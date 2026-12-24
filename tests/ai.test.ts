@@ -1747,16 +1747,24 @@ describe('AI discards (docs/ai-plan.md, Psychic)', () => {
     expect(discards(0)).toBe(0);
     expect(discards(30)).toBe(1);
   });
-  it('rerolls for Gardevoir before it buys an ordinary Pokémon', () => {
-    const { g, p } = field('Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Veluza', 'Snorlax', 'Tauros');
-    p.gold = 4;
-    setShop(p, 'Conkeldurr');
-    p.itemShop = p.itemShop.map(() => null);
-    const first: string[] = [], { buy, reroll } = g;
-    g.buy = (pid, i) => { first.push(p.shop[i]!.card); return buy.call(g, pid, i); };
-    g.reroll = pid => { first.push('reroll'); return reroll.call(g, pid); };
-    aiTurn(g, p);
-    expect(first[0]).toBe('reroll');
+  it('rerolls for its pieces from Badge 4 before it buys an ordinary Pokémon, even with one of each', () => {
+    const first = (badge: number, ...names: string[]) => {
+      const { g, p, units } = field(...names);
+      p.badge = badge; p.gold = 4;
+      for (const u of units) p.turn[`activated${u.uid}`] = 1; // Nothing left to discard for this turn.
+      units.at(-1)!.atk = units.at(-1)!.hp = 1; // Conkeldurr is better than this one.
+      setShop(p, 'Conkeldurr');
+      p.itemShop = p.itemShop.map(() => null);
+      const did: string[] = [], { buy, reroll } = g;
+      g.buy = (pid, i) => { did.push(p.shop[i]!.card); return buy.call(g, pid, i); };
+      g.reroll = pid => { did.push('reroll'); return reroll.call(g, pid); };
+      aiTurn(g, p);
+      return did[0];
+    };
+    const lacking = ['Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Veluza', 'Snorlax', 'Tauros'];
+    expect(first(3, ...lacking)).toBe('Conkeldurr');
+    expect(first(4, ...lacking)).toBe('reroll');
+    expect(first(6, 'Cosmog', 'Kadabra', 'Alakazam', 'Gothita', 'Gardevoir', 'Gardevoir', 'Tauros')).toBe('reroll');
   });
 });
 

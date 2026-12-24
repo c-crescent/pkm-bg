@@ -335,7 +335,7 @@ Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.
 
 **Emissary** (`emissary`)
 - **Core:** Kadabra, Cosmog or Mewtwo to grow the Emissary, and any Pokémon that discards (Kirlia, Gothita, Elgyem, Gothorita, Alakazam). It is up and running with one of each, so it can start at Badge 4. Then Gardevoir, Cosmog and Alakazam. Three Kirlia make a Gardevoir, and a second Gardevoir goes in whatever its stats.
-- **Rerolls** for those three from Badge 5 on, past everything but items for ₽1, which it can discard.
+- **Rerolls** from Badge 4 on, past everything but its own cards and items for ₽1, which it can discard: for those three, and then for more copies.
 - **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
 - It plays the same with each Emissary.
 
@@ -1399,32 +1399,39 @@ Battlegrounds plan name: Big Deity (Harbinger Aph'lass, The Shadow of Doubt, Sha
 | A Pokémon that belongs on the field isn't discarded | Turn 7, b | 48 | 0.47 ± 0.27 |
 | Rerolls for the core cards it lacks (without the row above) | Turn 7, b | 48 | 0.40 ± 0.15 |
 | Three Kirlia for a Gardevoir | Turn 7, b | 48 | 0.15 ± 0.13 |
+| Rerolls from Badge 4, not 5 | Turn 8, c | 72, then 72 on new seeds | 0.66 ± 0.24, 0.73 ± 0.23 |
+| The same | Turn 7, b | 72 | 0.31 ± 0.19 |
+| Rerolls on once it has every piece, against stopping at one of each and a second Gardevoir | Turn 9, d | 96 | 0.29 ± 0.10 |
 
-Field a is Kadabra, Gothita, Kirlia, Elgyem and Inkay; field b has Snorlax in place of Elgyem.
+All at Badge 4, d at Badge 5. Field a is Kadabra, Gothita, Kirlia, Elgyem and Inkay; b has Snorlax in place of Elgyem; c is Kadabra, Kirlia, Snorlax, Timburr and Sigilyph; d is Cosmog, Alakazam, Gardevoir, Kadabra, Gothita and Kirlia.
+
+Rerolling on was an accident at first: the build counts Cosmog and Alakazam in two core slots each, so it never saw its core as full. It is now the rule.
 
 **Gardevoir decides it.** In 60 whole games, the bots that finished the build and had Gardevoir at some point placed 2.09 (33 bots), and the others 4.46. With Alakazam it was 2.06 (32) against 4.42. Part of that is that bots who last longer find more.
 
 **Tried and dropped**
 - **Waiting for Cosmog, with any Pokémon that discards:** 0.18 ± 0.15 worse in whole games than starting on Kadabra. **Three pieces to commit** instead of two: no change (0.02 ± 0.15 worse). **Starting on Kadabra alone:** 0.05 ± 0.07 worse.
-- **Levelling straight to Badge 5 for Gardevoir:** 0.41 ± 0.27 worse. **Never levelling to Badge 6:** 0.11 ± 0.15 worse, then 0.11 ± 0.17 better.
+- **Levelling straight to Badge 5 for Gardevoir:** 0.41 ± 0.27 worse. Again on the tuned build: 0.10 ± 0.22 worse from field b, 0.92 ± 0.29 worse from field c (54 games each). **Being slower to level:** no change (0.10 ± 0.14 and 0.00 ± 0.17 worse, field c, 72 games each). **Never levelling to Badge 6:** 0.11 ± 0.15 worse, then 0.11 ± 0.17 better.
 - **No change:** a worth for each card by the discards and Emissary growth it brings (0.06 ± 0.22 better, and in two earlier tests 0.09 ± 0.12 and 0.08 ± 0.17 worse), a second Cosmog or Alakazam whatever its stats (0.02 and 0.05 ± 0.11 worse), giving way to any other finished build (0.01 ± 0.01), the weakest Pokémon attacking first (0.05 ± 0.13 worse), and holding on to a grown Pokémon in slot 7 as Solosis does (0.04 ± 0.15 better, 0.02 ± 0.09 worse).
-
 - **What the Emissary counts for in a discard, at 0.4 instead of 1:** 0.32 ± 0.22 worse from field b, and no change from the Solosis field on turn 7 (0.06 ± 0.15 better).
 - **Beside the tuned Solosis and Unown bots:** making way for those two builds once they are finished changed little (0.06 ± 0.05 worse in 108 whole games). Three pieces to commit, Gardevoir the third, was 0.77 ± 0.26 worse from field b (42 games), and even in whole games (0.21 ± 0.15 better, then 0.04 ± 0.15 worse, 108 each).
+- **Rerolling from any badge:** better from field b at Badge 3 (0.35 ± 0.17 on turn 7, 96 games; 0.20 ± 0.16 on turn 6, 72 games), but 0.06 ± 0.05 worse in 288 whole games, where 250 bots got the build running instead of 275. **Never rerolling for the pieces:** 0.46 ± 0.27 worse from field c (54 games).
+- **From field c, 54 games each:** paying more for a card to discard (0.47 ± 0.20 worse) or less (0.06 ± 0.14 worse), wanting more Pokémon that discard (0.39 ± 0.25 worse) or fewer (0.05 ± 0.18 worse), discarding a pair the build has no use for (0.03 ± 0.23 worse).
+- **Still looking at other builds until it has Gardevoir:** 0.30 ± 0.31 better, then 0.34 ± 0.22 worse from field c, and 0.06 ± 0.05 worse in 108 whole games.
 
 **Against the bots of `main`** (0eeef5f, with the tuned Solosis and Unown builds), on new seeds:
 
 | Start | Games | Place, new / before |
 |---|---|---|
-| Field b on turn 7, Badge 4 (seeds 71001–71008) | 48 | 2.52 / 3.59 (1.07 ± 0.21) |
-| Cosmog, Alakazam, Mewtwo, Kadabra, Gothita and Kirlia on turn 9, Badge 5 (seeds 71101–71106) | 36 | 2.90 / 3.54 (0.64 ± 0.19) |
-| Whole games, Psychic always in (seeds 71501, 72501 and 73501 on, 14 each) | 252 | 4.48 / 4.52 (0.05 ± 0.10) |
+| Field b on turn 7 (seeds 81001–81012) | 72 | 2.44 / 4.11 (1.67 ± 0.17) |
+| Field c on turn 8 (seeds 81101–81112) | 72 | 3.38 / 4.96 (1.58 ± 0.21) |
+| Cosmog, Alakazam, Mewtwo, Kadabra, Gothita and Kirlia on turn 9, Badge 5 (seeds 81501–81512) | 72 | 2.94 / 3.97 (1.03 ± 0.16) |
+| Whole games, Psychic always in (seeds 81201, 81301 and 81401 on, 34 each) | 612 | 4.43 / 4.57 (0.15 ± 0.06) |
 
-- **Bots now play the build, but whole games show no clear gain.** 126 of 1008 ended on it finished, against 8 before, and placed 3.94. Those with Gardevoir at some point placed 2.75 (55), the others 4.86 (71).
-- In the same games, finished `solosis` placed 2.55 (135) and `unown` 3.37 (75).
-- From the Solosis field on turn 7 the new bots were 0.26 ± 0.27 worse (42 games), which is too few to tell.
+- **Whole games show a small gain:** 0.22 ± 0.11, 0.29 ± 0.11 and -0.06 ± 0.10 in the three batches. 273 of 2448 new bots ended on the finished build, against 6 before.
+- **They placed 4.13:** 2.64 with Gardevoir at some point (111), 5.15 without (162). Finished `solosis` placed 2.43 (371) and `unown` 3.29 (181) in the same games.
 
-**Open:** a bot that starts on Kadabra around turns 7 to 9 and never finds Gardevoir does no better than an average one.
+**Open:** a bot that starts on Kadabra and never finds Gardevoir does no better than an average one.
 
 ## Open
 

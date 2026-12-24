@@ -2003,6 +2003,8 @@ const agathaFodder = (g: Game, p: Player) =>
 
 /** A Mart Pokémon scoring this much is a build piece or a triple's third copy (the same bar as `aiTurn`'s hunt). */
 const KEY_SCORE = 24;
+/** The badge the Emissary's build starts to reroll for its pieces at (docs/ai-plan.md). */
+const SEEK_BADGE = 4;
 /** What a build piece in the Mart counts for in a Rocket Rouse, times its price (2 and 3 measured the same, 1 worse). */
 const ROUSE_KEY = 2;
 /**
@@ -2368,8 +2370,8 @@ export function aiTurn(g: Game, p: Player) {
     const rolls = onRabsca(g, p) && keepersFull(p);
     // Durant's build looks for its own cards while it can pay for a reroll and a buy: nothing else grows it.
     const ants = onAnts(g, p) && keepersFull(p);
-    // The Emissary's build rerolls for the core cards it lacks from Badge 5 on, where most of them are, past everything but items for ₽1, which it can discard.
-    const seeks = onEmissary(g, p) && keepersFull(p) && p.badge >= card('Gardevoir').badge && openSlots(planOf(g, p)!.build, ownedUnits(g, p)).length > 0;
+    // From Badge 4 the Emissary's build rerolls past everything but its own cards and items for ₽1, which it can discard: for the core cards it lacks, then for more copies of them.
+    const seeks = onEmissary(g, p) && keepersFull(p) && p.badge >= SEEK_BADGE;
     const idle = (o: (typeof opts)[number]) => {
       if (seeks && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && (o.kind === 'item' ? o.cost > 1 : !wants(p.shop[o.i]));
       if (ants) return rerolls < 10 && p.gold > RULES.buyCost && o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (feedsAnts(p.shop[o.i]!.card) || wants(p.shop[o.i])));
