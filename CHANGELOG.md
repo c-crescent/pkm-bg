@@ -9,6 +9,9 @@
 - Twice stays twice: Pokémon that say "twice" (Terapagos, Castform, Oranguru, Corviknight and Arceus) no longer add up. Two Terapagos still make Debuts trigger twice, and a Shiny still makes it three times. Ditto and Kyogre say "an extra time", so they keep adding up.
 - The bots know that a second one of these adds nothing.
 
+### Fixed
+- Tapu Fini's Muddy Water now gives the extra stats of your Mart items, in the Mart and in combat, as the item from your hand already did. Water Pokémon get the extra twice.
+
 ## 0.11.0 (2026-12-24)
 
 ### Added

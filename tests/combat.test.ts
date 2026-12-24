@@ -267,6 +267,33 @@ describe('Gems', () => {
     expect(atk('Sunkern')).toBe(6);
     expect(atk('Kyogre')).toBe(12);
   });
+  it("Tapu Fini's Muddy Water in combat gives the extra stats of your Mart items, twice on Water", () => {
+    const atk = (tapu: Parameters<typeof unit>[1], extra: string, i: number) => {
+      const c = run([unit('Tapu Fini', { atk: 0, hp: 100, ...tapu }), unit(extra, { atk: 0, hp: 100 })], [punch(0, 900)]);
+      c.sides[0].itemBonus = [2, 1];
+      c.run();
+      return c.frames.find(f => f.ev.t === 'attack' && f.ev.side === 0)!.boards[0][i].atk;
+    };
+    expect([atk({}, 'Sunkern', 0), atk({}, 'Sunkern', 1)]).toEqual([10, 5]);
+    expect(atk({}, 'Kyogre', 0)).toBe(20);
+    expect(atk({ shiny: true }, 'Sunkern', 0)).toBe(20);
+  });
+  it('the items Garchomp and Dracozolt use in combat give the extra stats once for each buff', () => {
+    /** The Atk each Pokémon has more of with +100 on the player's items, in hundreds, at the first attack. */
+    const hits = (...names: string[]) => {
+      const run_ = (n: number) => {
+        const c = run(names.map(x => unit(x, { atk: 0, hp: 9000 })), [punch(0, 90000)]);
+        c.sides[0].itemBonus = [n, n];
+        c.run();
+        return c.frames.find(f => f.ev.t === 'attack' && f.ev.side === 0)!.boards[0].map(u => u.atk);
+      };
+      const plain = run_(0);
+      return run_(100).map((x, i) => (x - plain[i]) / 100);
+    };
+    expect(hits('Garchomp', 'Gible', 'Sunkern')).toEqual([3, 2, 1]);
+    expect(hits('Garchomp', 'Kyogre')).toEqual([6, 2]);
+    expect(hits('Dracozolt', 'Sunkern')).toEqual([2, 2]);
+  });
   it('Okidogi uses its Gems on Fighting Pokémon only; Lucario passes its own on to any type', () => {
     const last = (...names: string[]) => {
       const r = simulate(side([unit('Okidogi', { atk: 0, hp: 1 }), ...names.map(n => unit(n, { atk: 0, hp: 500 }))]), side([blank(1, 3000)]), 1, { record: true });

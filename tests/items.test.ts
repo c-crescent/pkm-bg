@@ -246,6 +246,30 @@ describe('extra stats on Mart items', () => {
       expect(more[1], 'HP').toBeGreaterThan(plain[1]);
     }
   });
+  it('they count again each time an item buffs the same Pokémon', () => {
+    /** How many times each Pokémon gets the extra: the target (first), then the rest. */
+    const hits = (name: string, field: string[], later = false) => {
+      const run = (n: number) => {
+        const { g, p } = newGame(), us = field.map(x => put(g, p, x));
+        p.itemBonus = [n, n];
+        use(g, p, name, us[0]);
+        while (p.pending.length) g.choose(0, later ? 1 : 0);
+        if (later) (g as unknown as { resolveLater(p: Player): void }).resolveLater(p);
+        return us.map(u => stats(u)[0]);
+      };
+      const plain = run(0);
+      return run(100).map((x, i) => (x - plain[i]) / 100);
+    };
+    expect(hits('Muddy Water', ['Totodile', 'Charmander'])).toEqual([2, 1]);
+    expect(hits('Dragon Fang', ['Garchomp', 'Gible', 'Metagross', 'Totodile'])).toEqual([3, 2, 2, 1]);
+    expect(hits('Cell Battery', ['Pichu', 'Shinx', 'Totodile'])).toEqual([2, 1, 0]);
+    expect(hits('Exp. Candy XL', ['Totodile', 'Charmander'])).toEqual([2, 2]);
+    expect(hits('Enigma Berry', ['Totodile', 'Charmander'])).toEqual([2, 0]);
+    expect(hits('Quick Claw', ['Totodile', 'Charmander'], true)).toEqual([2, 2]);
+    expect(hits('Big Malasada', ['Totodile', 'Metagross'])).toEqual([2, 0]); // Stalwart is on the field.
+    expect(hits('Light Clay', ['Totodile', 'Charmander'])).toEqual([1, 1]);
+    expect(hits('Potion', ['Runerigus', 'Totodile'])).toEqual([2, 1]); // The Potion, then its Light Clay.
+  });
   it('every item with stats in its text is marked as giving them', () => {
     // Gem Day is about Gems.
     const not = ['Gem Day'];

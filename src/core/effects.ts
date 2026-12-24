@@ -169,7 +169,7 @@ export interface Ctx {
   /** Random Mart items the player could use; `stats`: only ones that give stats; `badge`: only ones of exactly this badge; `cost`: only ones of this price. */
   randomItem(n: number, stats?: boolean, badge?: number, cost?: number): void;
   /**
-   * The card uses a Mart item with no target (Garchomp's Dragon Fang, Dracozolt's Exp. Share): the player's extra item stats apply,
+   * The card uses a Mart item with no target (Tapu Fini's Muddy Water, Garchomp's Dragon Fang, Dracozolt's Exp. Share): the player's extra item stats apply,
    * but it isn't an item the player used, so nothing that counts items hears of it. In combat Kyogre repeats it.
    */
   useItem(name: string): void;
@@ -395,10 +395,10 @@ const tideNow = (atk: number, hp: number) => (counter: (key: string) => number, 
 const climb = (lvl: number) => Math.min(6, 1 + lvl);
 const improve: Fx = c => { if (c.progress(c.self, 'lvl', 0) < 5) c.progress(c.self, 'lvl', 1); };
 /**
- * Muddy Water (Battlegrounds' Queen's Command): your Pokémon +3/+3, and your Water Pokémon another +3/+3.
- * Tapu Fini uses it as an item, so in combat Kyogre repeats it.
+ * Tapu Fini uses Muddy Water as an item, so the player's extra item stats apply: a Water Pokémon is buffed twice and gets them twice.
+ * In combat Kyogre repeats it (`useItem`).
  */
-const muddyWater = (c: Ctx) => times(c.m * (1 + (c.mode === 'combat' ? c.extra('combatUse') : 0)), () => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); });
+const muddyWater: Fx = c => times(c.m, () => c.useItem('Muddy Water'));
 /** Nature Power: every friendly Pokémon and every Pokémon in the current Mart that shares a type with `u` gets +2/+2 (Normal counts). */
 const naturePower = (c: Ctx, u: FxUnit | undefined, k = 1) => {
   if (!u) return;
@@ -604,7 +604,7 @@ export const CARD_FX: Record<string, CardFx> = {
     on: { attack: (c, ev) => { if (c.is(ev.unit, 'Water') && c.limit('greninja', 3)) times(c.m, () => useMoveFx(c, 'Frogadier', ev.unit, c.m)); } }, // A Shiny: 2 Shiny Echoed Voices (golden +4/+6 twice).
     now: counter => `Echoed Voice now gives +${deepBlues(counter)}/+${deepBlues(counter)}.`,
   },
-  'Tapu Fini': { debut: c => muddyWater(c), aftermath: c => muddyWater(c), strike: c => muddyWater(c) },
+  'Tapu Fini': { debut: muddyWater, aftermath: muddyWater, strike: muddyWater },
   Suicune: { on: { play: onPlay(['Water'], c => { const k = tide(c.counter) * c.m; c.buff(c.self, k, k); }) }, now: tideNow(1, 1) },
 
   // ───────────── Grass: the Mart grows, payoffs for playing and selling ─────────────
@@ -1254,6 +1254,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   Itemfinder: E('Fills the Mart with items until it is refreshed.'),
   'Ability Capsule': E('Offers 3 trainer skills; the one picked replaces yours.'),
   'False Swipe': E('Adds a Prankster item for the next combat.'),
+  /** Battlegrounds' Queen's Command. */
   'Muddy Water': { stats: true, use: c => { c.buff(c.friends(), 3, 3); c.buff(ours(c, 'Water'), 3, 3); } },
   // Badge 6
   'Exp. Candy XL': { stats: true, use: c => { c.buff(c.friends(), 2, 2); c.buff(c.friends(), 2, 2); } },

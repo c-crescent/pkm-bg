@@ -13,6 +13,17 @@ describe('Water', () => {
     expect(stats(w)).toEqual([1 + 6, 4 + 6]);
     expect(stats(f)).toEqual([1 + 3, 3 + 3]);
   });
+  it('the extra stats of your Mart items count twice on Water Pokémon, from the item and from Tapu Fini', () => {
+    for (const from of ['item', 'Tapu Fini']) {
+      const { g, p } = newGame();
+      p.itemBonus = [2, 1];
+      const w = put(g, p, 'Totodile'), f = put(g, p, 'Charmander');
+      if (from === 'item') use(g, p, 'Muddy Water');
+      else { give(g, p, 'Tapu Fini'); playNamed(g, p, 'Tapu Fini'); }
+      expect(stats(w), from).toEqual([1 + 2 * (3 + 2), 4 + 2 * (3 + 1)]);
+      expect(stats(f), from).toEqual([1 + 3 + 2, 3 + 3 + 1]);
+    }
+  });
   it('gives a TM when played and each turn; its stats wash away, but the count stays', () => {
     const { g, p } = newGame();
     give(g, p, 'Totodile');
