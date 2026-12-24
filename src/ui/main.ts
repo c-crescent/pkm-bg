@@ -2847,7 +2847,7 @@ const RULES_TEXT = [
 ];
 
 /** Trainers whose face sits low in a square portrait: the menu's wall crops them lower, or the name covers it. */
-const LOW_FACES = new Set(['Clair', 'Gwynn', 'Rosa']);
+const LOW_FACES = new Set(['Clair', 'Gwynn', 'Rosa', 'Taunie']);
 /** The trainers on the menu's wall: drawn at random from those with art, and kept until a game starts, so typing a name doesn't reshuffle them. */
 let menuLineup: typeof TRAINERS | null = null;
 function drawLineup() {
