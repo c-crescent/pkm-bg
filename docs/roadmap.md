@@ -140,7 +140,7 @@ Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psych
 - [x] **Items** (2026-12-23): Twisted Spoon and Sparkling Stone, next to Odd Keystone ([items.md](items.md)).
 - [x] **Type trainers** (2026-12-23): Sabrina and Olympia ([GDD.md](GDD.md) §4.1).
 - [x] **3 neutral trainers** (user, 2026-12-23): Hilda, Whitney and Acerola ([GDD.md](GDD.md) §4.1).
-- [ ] **Bot builds:** `solosis` is tuned; `emissary` and `unown` are first drafts, not tuned with games yet ([ai-plan.md](ai-plan.md), Psychic).
+- [x] **Bot builds** (2026-12-23): `solosis`, `emissary` and `unown`, each tuned with games ([ai-plan.md](ai-plan.md), Psychic).
 - [x] **Runaway animations** for Abra, Girafarig and Farigiraf: none (user, 2026-12-23). Linked cards look temporary instead ([animations-todo.md](animations-todo.md) §4).
 - [ ] **Review** by the user of the engine's readings: prototype.md rules 54 and 56–59, and types-bg.md, Psychic rules.
 - [ ] **A Normal support card** for Psychic, as the other types have: open ([psychic-plan.md](psychic-plan.md)).

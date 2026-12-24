@@ -288,7 +288,7 @@ The Deity and the discards are built (PR 15). Rules 54 and 56–59 are readings 
 
 **Bots**
 
-They have a first draft of each build. They discard Solosis and the items above first, and don't plan discards beyond that. They don't value a Deity they can't see on the field.
+They play all three builds, each tuned with games ([ai-plan.md](ai-plan.md), Psychic). They plan their discards, and count what a discard gives the Emissary.
 
 ## To settle
 

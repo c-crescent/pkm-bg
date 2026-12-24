@@ -1724,6 +1724,48 @@ describe('AI discards (docs/ai-plan.md, Psychic)', () => {
     const { g, p } = field('Beheeyem', 'Gothita');
     expect(planOf(g, p)).toMatchObject({ build: { id: 'solosis' }, done: true });
   });
+  it('starts the Emissary build on Kadabra and any Pokémon that discards, not on Kadabra alone', () => {
+    for (const other of ['Kirlia', 'Gothita', 'Elgyem', 'Gothorita', 'Alakazam']) {
+      const { g, p } = field('Kadabra', other);
+      expect(planOf(g, p)).toMatchObject({ build: { id: 'emissary' }, done: true });
+    }
+    const { g, p } = field('Kadabra', 'Snorlax');
+    expect(states(g, p).find(s => s.build.id === 'emissary')!.progress).toBeLessThan(0.5);
+  });
+  it('buys a Pokémon only to discard it once Cosmog has grown enough', () => {
+    const discards = (lvl: number) => {
+      const { g, p, units } = field('Cosmog', 'Elgyem', 'Reuniclus', 'Mewtwo', 'Cosmoem', 'Malamar', 'Sigilyph');
+      for (const u of units) { u.atk = 30; u.hp = 30; }
+      units[0].prog.lvl = lvl;
+      p.gold = 3;
+      setShop(p, 'Totodile');
+      p.itemShop = [];
+      g.reroll = () => ({ ok: false, error: 'No reroll in this test' });
+      aiTurn(g, p);
+      return p.counters.discards ?? 0;
+    };
+    expect(discards(0)).toBe(0);
+    expect(discards(30)).toBe(1);
+  });
+  it('rerolls for its pieces from Badge 4 before it buys an ordinary Pokémon, even with one of each', () => {
+    const first = (badge: number, ...names: string[]) => {
+      const { g, p, units } = field(...names);
+      p.badge = badge; p.gold = 4;
+      for (const u of units) p.turn[`activated${u.uid}`] = 1; // Nothing left to discard for this turn.
+      units.at(-1)!.atk = units.at(-1)!.hp = 1; // Conkeldurr is better than this one.
+      setShop(p, 'Conkeldurr');
+      p.itemShop = p.itemShop.map(() => null);
+      const did: string[] = [], { buy, reroll } = g;
+      g.buy = (pid, i) => { did.push(p.shop[i]!.card); return buy.call(g, pid, i); };
+      g.reroll = pid => { did.push('reroll'); return reroll.call(g, pid); };
+      aiTurn(g, p);
+      return did[0];
+    };
+    const lacking = ['Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Veluza', 'Snorlax', 'Tauros'];
+    expect(first(3, ...lacking)).toBe('Conkeldurr');
+    expect(first(4, ...lacking)).toBe('reroll');
+    expect(first(6, 'Cosmog', 'Kadabra', 'Alakazam', 'Gothita', 'Gardevoir', 'Gardevoir', 'Tauros')).toBe('reroll');
+  });
 });
 
 describe('AI: Unown (docs/ai-plan.md, `unown`)', () => {
