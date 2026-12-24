@@ -1,6 +1,6 @@
 # Pokémon Auto Battler (fan-made prototype)
 
-A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.9.0, which added Steel and an optional hard mode: 10 types plus Normal, 232 Pokémon in the Mart, 11 Badge 7 Pokémon, 66 items and 43 trainers. Psychic is built for the next one, which makes it 11 types, 253 Pokémon in the Mart, 12 Badge 7 Pokémon, 68 items and 48 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.10.0, which added Psychic: 11 types plus Normal, 253 Pokémon in the Mart, 12 Badge 7 Pokémon, 68 items and 48 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
 
 ## Run it
 
@@ -27,6 +27,7 @@ npm run dev       # then open the printed localhost URL
 | `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item or trainer in `docs/` |
 | `npm run sim -- 10 1` | Plays 10 all-AI games from seed 1 and prints the results |
 | `npm run ai-duel -- 100 1` | The AI against its frozen baseline: 100 seeds, each played twice with the seats swapped; average placement overall and per trainer (`--builds` adds the builds reached) |
+| `npm run lab` | The bot lab: tests changes to the bots by replaying games, and reports how they play a build ([docs/lab.md](docs/lab.md)) |
 | `npm run balance` | Runs 300 AI games, tests every card's text in combat, plays each of the AI's builds for six scripted turns, and writes `docs/balance-report.md` (several minutes; `-- --games 0` skips the AI games and only prints the rest, in seconds) |
 | `npm run build` | Typechecks and builds a static site into `dist/` |
 

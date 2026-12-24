@@ -131,7 +131,8 @@ export class Combat {
   readonly boards: [CUnit[], CUnit[]] = [[], []];
   private next: [number, number] = [0, 0];
   readonly frames: CombatFrame[] = [];
-  private record: boolean;
+  /** Whether the fight is kept for the viewer. Trial fights aren't, so callers skip making the text for `frame`. */
+  readonly record: boolean;
   private attacks = 0;
   /** Damage each side's Pokémon dealt (Flannery). */
   private dealt: [number, number] = [0, 0];
@@ -220,7 +221,7 @@ export class Combat {
     c.hp *= times;
     c.maxHp = c.hp;
     this.put(c, this.boards[side].length);
-    this.frame({ t: 'summon', uid: c.uid, by: u.uid, hand: true }, `${this.sides[side].name} summons ${this.name(c)} from the hand`);
+    if (this.record) this.frame({ t: 'summon', uid: c.uid, by: u.uid, hand: true }, `${this.sides[side].name} summons ${this.name(c)} from the hand`);
     this.summonBuff(c, true);
     this.arrive(c);
     this.emit(side, { type: 'summon', unit: c });
@@ -230,6 +231,7 @@ export class Combat {
   /** Luxio, Klinklang: the first time its side has room, once each combat. Like Dragon Ascent, it is checked at the start and whenever the fainted have gone. */
   private room() {
     for (const s of [0, 1] as const) {
+      if (!this.boards[s].some(u => CARD_FX[u.card]?.room)) continue;
       for (const u of [...this.living(s)]) {
         const f = CARD_FX[u.card]?.room;
         if (!f || u.dead || u.uses.room || this.mute.has(u.uid) || this.boards[s].length >= RULES.boardSize) continue;
@@ -253,7 +255,7 @@ export class Combat {
         kw: new Set(top.kw), startKw: new Set(top.kw), taught: [...top.taught], magnets: top.magnets, src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
       };
       this.put(u, this.spot(top));
-      this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
+      if (this.record) this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
       this.summonBuff(u, false);
       this.arrive(u);
       this.emit(s, { type: 'summon', unit: u });
@@ -285,7 +287,7 @@ export class Combat {
       kw, startKw: new Set(kw), taught: [], src: null, revived: false, dead: false, right: [], avenge: 0, uses: {},
     };
     this.put(u, this.spot(by));
-    this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
+    if (this.record) this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
     this.summonBuff(u, true);
     this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
@@ -310,7 +312,7 @@ export class Combat {
     if (set) [u.atk, u.hp] = set;
     u.maxHp = set ? u.hp : Math.max(u.maxHp, u.hp);
     this.put(u, this.spot(by));
-    this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons a copy of ${of.card}`);
+    if (this.record) this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons a copy of ${of.card}`);
     this.summonBuff(u, !!set);
     this.arrive(u);
     this.emit(side, { type: 'summon', unit: u });
@@ -324,7 +326,7 @@ export class Combat {
     if (!this.sides[u.side].viola) return;
     this.buff(u, 1, 2);
     u.kw.add('taunt');
-    this.frame({ t: 'trigger', uid: u.uid, what: 'taunt' }, `Capture the Moment: ${this.name(u)} gets +1/+2 and Taunt`);
+    if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'taunt' }, `Capture the Moment: ${this.name(u)} gets +1/+2 and Taunt`);
   }
 
   /** Katy's Secret Ingredient: the Pokémon with the lowest Atk (the left-most on a tie) gets her Aftermath for this fight. */
@@ -337,7 +339,7 @@ export class Combat {
       const me = c.self as CUnit, hp = me.dead ? 0 : Math.max(0, me.hp);
       c.buff(c.others(), me.atk, hp);
     });
-    this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
+    if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Secret Ingredient: ${this.name(u)} gets an Aftermath`);
   }
 
   /** Hilda's Triple Battle: both are picked and buffed first, then attack, the left one first. A lone Pokémon is both, and attacks once. */
@@ -348,7 +350,7 @@ export class Combat {
     const ends = [...new Set([live[0], live[live.length - 1]])];
     for (const u of ends) {
       this.buff(u, 2, 1);
-      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Triple Battle: ${this.name(u)} gets +2/+1`);
+      if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Triple Battle: ${this.name(u)} gets +2/+1`);
     }
     for (const u of ends) this.attackOnce(u);
   }
@@ -377,7 +379,7 @@ export class Combat {
       d.state = 'awake';
       d.unit = u;
       this.put(u, this.spot(at));
-      this.frame({ t: 'summon', uid: u.uid, by: at.uid, awaken: true }, `${this.name(u)} awakens`);
+      if (this.record) this.frame({ t: 'summon', uid: u.uid, by: at.uid, awaken: true }, `${this.name(u)} awakens`);
       this.arrive(u);
       this.emit(s, { type: 'summon', unit: u });
       if (!u.dead && u.hp > 0) CARD_FX[d.name].awaken?.(this.ctx(u, 1));
@@ -399,14 +401,14 @@ export class Combat {
     if (!d) return;
     if (d.unit && !d.unit.dead && d.unit.hp > 0) return this.buff(d.unit, atk, hp);
     this.keepDeity(side, atk, hp);
-    this.frame({ t: 'deity', side, atk, hp }, `${this.sides[side].name}'s ${d.name} gets +${atk}/+${hp}`);
+    if (this.record) this.frame({ t: 'deity', side, atk, hp }, `${this.sides[side].name}'s ${d.name} gets +${atk}/+${hp}`);
   }
   private sleepAgain(u: CUnit) {
     const d = this.deities[u.side];
     if (d?.unit !== u || !u.dead) return; // A copy, or its Aftermath triggered while it stands.
     u.asleep = true;
     Object.assign(d, { state: 'asleep', count: 0, unit: undefined });
-    this.frame({ t: 'deity', side: u.side, atk: 0, hp: 0, sleep: true }, `${this.name(u)} goes back to sleep`);
+    if (this.record) this.frame({ t: 'deity', side: u.side, atk: 0, hp: 0, sleep: true }, `${this.name(u)} goes back to sleep`);
   }
   private deityView(side: 0 | 1): DeityView | null {
     const d = this.deities[side];
@@ -417,7 +419,7 @@ export class Combat {
   /** The Secret happens, and is gone. */
   private spring(u: CUnit, name: Secret) {
     this.secrets[u.side] = this.secrets[u.side].filter(x => x !== name);
-    this.frame({ t: 'secret', side: u.side, uid: u.uid, name }, `${this.sides[u.side].name}'s Secret: ${name}`);
+    if (this.record) this.frame({ t: 'secret', side: u.side, uid: u.uid, name }, `${this.sides[u.side].name}'s Secret: ${name}`);
   }
   /** One of her Pokémon is attacked, before the damage: every Secret that can happen does, in the order she set them. One that summons waits for room. */
   private secretsAttacked(def: CUnit) {
@@ -477,7 +479,7 @@ export class Combat {
     if (this.deities[u.side]?.unit === u) this.keepDeity(u.side, atk, hp);
     const more = this.hpForAtk(u, atk);
     if (more) {
-      this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
+      if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
       this.buff(u, 0, more, keep);
     }
     if (atk > 0) this.reach(u);
@@ -518,7 +520,7 @@ export class Combat {
     const tr = CARD_FX[u.card]?.training;
     if (!tr?.reach || u.atk < tr.goal || u.uses.reach || u.src?.done[tr.key] || this.mute.has(u.uid)) return;
     u.uses.reach = 1;
-    this.frame({ t: 'trigger', uid: u.uid, what: 'training' }, `${this.name(u)} reaches ${tr.goal} Atk`);
+    if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'training' }, `${this.name(u)} reaches ${tr.goal} Atk`);
     tr.reward(this.ctx(u, u.shiny ? 2 : 1));
   }
   /** Wingull: the HP it gains along with `atk`. */
@@ -534,13 +536,14 @@ export class Combat {
   // ───── events ─────
   emit(side: 0 | 1, ev: GameEvent) {
     for (const u of this.living(side)) {
-      if (this.mute.has(u.uid)) continue;
       const fx = CARD_FX[u.card];
+      if (!fx?.on && !fx?.training && !u.magnets && !u.taught.length) continue; // Most have nothing to react with.
+      if (this.mute.has(u.uid)) continue;
       type On = ((c: Ctx, e: GameEvent) => void) | undefined;
       for (const t of textsOf(u)) {
         const f = CARD_FX[t.card], h = f?.on?.[ev.type] as On;
         if (!h || (f.onSelf && ev.type === 'attacked' && ev.unit !== u)) continue;
-        this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
+        if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'react' }, `${this.name(u)} reacts`);
         h(this.ctx(u, t.shiny ? 2 : 1, t), ev);
       }
       for (const t of u.taught) (TAUGHT_FX[t].on?.[ev.type] as On)?.(this.ctx(u, 1), ev);
@@ -552,7 +555,7 @@ export class Combat {
           u.src.prog[tr.key] = (u.src.prog[tr.key] ?? 0) + k;
           if (u.src.prog[tr.key] >= tr.goal) {
             u.src.done[tr.key] = true;
-            this.frame({ t: 'trigger', uid: u.uid, what: 'training' }, `${this.name(u)} completes its Training!`);
+            if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'training' }, `${this.name(u)} completes its Training!`);
             tr.reward(c);
           }
         }
@@ -575,7 +578,7 @@ export class Combat {
     const reps = 1 + this.extraTimes(u.side, kind);
     const m = u.shiny ? 2 : 1;
     for (let r = 0; r < reps; r++) {
-      this.frame({ t: 'trigger', uid: u.uid, what: kind }, `${this.name(u)}: ${TRIGGER_NAMES[kind]}`);
+      if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: kind }, `${this.name(u)}: ${TRIGGER_NAMES[kind]}`);
       if (own) own(this.ctx(u, m));
       for (const x of merged) (CARD_FX[x.card][kind] as Fx)(this.ctx(u, x.shiny ? 2 : 1, x));
       for (const f of fns) f(this.ctx(u, 1));
@@ -589,18 +592,18 @@ export class Combat {
     if (n <= 0 || u.dead || u.hp <= 0) return 0;
     if (u.kw.has('shield')) {
       u.kw.delete('shield');
-      this.frame({ t: 'shield', uid: u.uid }, `${this.name(u)}'s Stalwart blocks the damage`);
+      if (this.record) this.frame({ t: 'shield', uid: u.uid }, `${this.name(u)}'s Stalwart blocks the damage`);
       if (this.shieldless) this.shieldless.push(u);
       else this.emit(u.side, { type: 'shieldLost', unit: u });
       return 0;
     }
     u.hp -= n;
     if (src) this.dealt[src.side] += n;
-    this.frame({ t: 'damage', uid: u.uid, amount: n, effect }, `${this.name(u)} takes ${n} damage`);
+    if (this.record) this.frame({ t: 'damage', uid: u.uid, amount: n, effect }, `${this.name(u)} takes ${n} damage`);
     if (src && !effect && src.kw.has('poisonous')) {
       src.kw.delete('poisonous');
       u.hp = Math.min(u.hp, 0);
-      this.frame({ t: 'trigger', uid: src.uid, what: 'toxic' }, `${this.name(src)}'s Toxic makes ${this.name(u)} faint`);
+      if (this.record) this.frame({ t: 'trigger', uid: src.uid, what: 'toxic' }, `${this.name(src)}'s Toxic makes ${this.name(u)} faint`);
     }
     if (u.hp <= 0 && src) u.killer = src;
     if (src) this.emit(src.side, { type: 'dealt', unit: src });
@@ -613,7 +616,7 @@ export class Combat {
     if (!k || k.dead || k.hp <= 0) return;
     k.hp = 0;
     k.killer = u;
-    this.frame({ t: 'destroy', uid: k.uid, by: u.uid }, `${this.name(u)} takes ${this.name(k)} down with it`);
+    if (this.record) this.frame({ t: 'destroy', uid: k.uid, by: u.uid }, `${this.name(u)} takes ${this.name(k)} down with it`);
   }
 
   /** Returns a fainted Pokémon to its place, behind its tokens. With no room it stays down. */
@@ -626,26 +629,27 @@ export class Combat {
     const i = this.boards[u.side].indexOf(u);
     if (u.went && i === this.next[u.side]) this.next[u.side]++;
     else if (u.went && i > this.next[u.side]) u.skip = true;
-    this.frame({ t: 'revive', uid: u.uid }, `${this.name(u)} ${text}`);
+    if (this.record) this.frame({ t: 'revive', uid: u.uid }, `${this.name(u)} ${text}`);
   }
 
   /** Everyone at 0 HP faints together. All their Aftermaths go off, then those that return do, if there is still room. */
   processDeaths() {
     for (let guard = 0; guard < 200; guard++) {
-      const order: (0 | 1)[] = [this.turnSide, (1 - this.turnSide) as 0 | 1];
-      const dying: CUnit[] = order.flatMap(s => this.boards[s].filter(u => !u.dead && u.hp <= 0));
+      const dying: CUnit[] = [];
+      for (const s of [this.turnSide, 1 - this.turnSide]) for (const u of this.boards[s]) if (!u.dead && u.hp <= 0) dying.push(u);
       if (!dying.length) {
         this.ascend();
         this.room();
         if (this.awaken()) continue; // What answers its arrival could have knocked something out.
         return;
       }
+      const order: (0 | 1)[] = [this.turnSide, (1 - this.turnSide) as 0 | 1];
       for (const u of dying) {
         this.take(u);
         u.dead = true;
         if (!isDeity(u.card)) this.fainted[u.side].push(u.card); // It goes back off the field: Paradox Rift can't offer it.
         this.countFallen(u);
-        this.frame({ t: 'faint', uid: u.uid }, `${this.name(u)} faints`);
+        if (this.record) this.frame({ t: 'faint', uid: u.uid }, `${this.name(u)} faints`);
       }
       for (const u of dying) {
         this.runTrigger(u, 'aftermath');
@@ -726,7 +730,7 @@ export class Combat {
     const i = foeBoard.indexOf(def);
     const near = [foeBoard[i - 1], foeBoard[i + 1]].filter((x): x is CUnit => !!x && !x.dead);
     const adj = att.kw.has('cleave') ? near : [];
-    this.frame({ t: 'attack', side: att.side, from: att.uid, to: def.uid, spread: adj.map(u => u.uid) }, `${this.name(att)} attacks ${this.name(def)}`);
+    if (this.record) this.frame({ t: 'attack', side: att.side, from: att.uid, to: def.uid, spread: adj.map(u => u.uid) }, `${this.name(att)} attacks ${this.name(def)}`);
     // Resilient: a Pokémon that is attacked takes half the damage, rounded up.
     const attacked = (u: CUnit) => (u.kw.has('resilient') ? Math.ceil(att.atk / 2) : att.atk);
     const lost: CUnit[] = this.shieldless = [];
@@ -772,7 +776,7 @@ export class Combat {
   }
 
   run(): CombatResult {
-    this.frame({ t: 'start' }, 'Combat begins!');
+    if (this.record) this.frame({ t: 'start' }, 'Combat begins!');
     this.ascend();
     this.room();
     const [a, b] = [this.boards[0].length, this.boards[1].length];
@@ -806,7 +810,7 @@ export class Combat {
     else if (alive[1] && !alive[0]) winner = 1;
     let damage = 0;
     if (winner !== null) damage = this.sides[winner].badge + this.boards[winner].reduce((s, u) => s + damageBadge(u.card), 0);
-    this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
+    if (this.record) this.frame({ t: 'end', winner, damage }, winner === null ? 'Draw!' : `${this.sides[winner].name} wins and deals ${damage} damage`);
     return { winner, damage, survivors: alive, frames: this.frames, attacks: this.attacks, dealt: this.dealt, attacksBy: this.attacksBy, fainted: this.fainted, secrets: this.secrets };
   }
 
@@ -817,7 +821,7 @@ export class Combat {
       if (!f) continue;
       const self = this.makeUnit(u, side);
       self.src = null;
-      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `${this.sides[side].name}'s ${u.shiny ? '✨' : ''}${u.card} in the hand: Prankster`);
+      if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `${this.sides[side].name}'s ${u.shiny ? '✨' : ''}${u.card} in the hand: Prankster`);
       f(this.ctx(self, u.shiny ? 2 : 1));
       this.processDeaths();
     }
@@ -828,17 +832,17 @@ export class Combat {
     const mine = this.living(s), foes = this.living((1 - s) as 0 | 1);
     if (x.item === 'X Speed') {
       for (const u of mine) this.buff(u, x.atk, x.hp);
-      if (mine[0]) this.frame({ t: 'trigger', uid: mine[0].uid, what: 'prankster' }, `X Speed: ${this.sides[s].name}'s Pokémon get +${x.atk}/+${x.hp}`);
+      if (mine[0] && this.record) this.frame({ t: 'trigger', uid: mine[0].uid, what: 'prankster' }, `X Speed: ${this.sides[s].name}'s Pokémon get +${x.atk}/+${x.hp}`);
     } else if (x.item === 'Thick Club') {
       const u = mine[0];
       if (!u) return;
       this.buff(u, u.atk, 0);
-      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Thick Club doubles ${this.name(u)}'s Atk`);
+      if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `Thick Club doubles ${this.name(u)}'s Atk`);
     } else {
       const u = this.rng.pick(foes);
       if (!u) return;
       u.hp = 1;
-      this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `False Swipe leaves ${this.name(u)} at 1 HP`);
+      if (this.record) this.frame({ t: 'trigger', uid: u.uid, what: 'prankster' }, `False Swipe leaves ${this.name(u)} at 1 HP`);
     }
   }
 
@@ -848,7 +852,7 @@ export class Combat {
     const before = owner ? [...owner.hand()] : [];
     const out = add();
     const cards = owner ? owner.hand().filter(c => !before.includes(c)) : [];
-    if (cards.length) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the bench`);
+    if (cards.length && this.record) this.frame({ t: 'gain', cards }, `${cards.length} card${cards.length > 1 ? 's' : ''} added to the bench`);
     for (const _ of cards) this.emit(side, { type: 'bench' });
     return out;
   }
@@ -876,11 +880,11 @@ export class Combat {
         x.kw.add(kw);
         if (kw === 'poisonous' || kw === 'shield') x.startKw.add(kw);
         cb.keepKeyword(x, kw);
-        cb.frame({ t: 'trigger', uid: x.uid, what: kw }, `${cb.name(x)} gains ${KEYWORD_NAMES[kw]}`);
+        if (cb.record) cb.frame({ t: 'trigger', uid: x.uid, what: kw }, `${cb.name(x)} gains ${KEYWORD_NAMES[kw]}`);
       },
       lose: (u, ...kw) => {
         const x = u as CUnit | undefined, had = kw.filter(k => x?.kw.delete(k));
-        if (x && had.length) cb.frame({ t: 'trigger', uid: x.uid, what: 'lose' }, `${cb.name(x)} loses ${had.map(k => KEYWORD_NAMES[k]).join(' and ')}`);
+        if (x && had.length && cb.record) cb.frame({ t: 'trigger', uid: x.uid, what: 'lose' }, `${cb.name(x)} loses ${had.map(k => KEYWORD_NAMES[k]).join(' and ')}`);
       },
       hurt: (u, n) => { for (const x of list(u)) cb.dealDamage(x, n, self, true); },
       target: f => cb.rng.pick(cb.living(side).filter(f)),
@@ -948,7 +952,7 @@ export class Combat {
         const copy = cb.copyOf(x);
         x.hp = 0;
         x.killer = self;
-        cb.frame({ t: 'destroy', uid: x.uid, by: self.uid }, `${cb.name(self)} knocks out ${cb.name(x)}`);
+        if (cb.record) cb.frame({ t: 'destroy', uid: x.uid, by: self.uid }, `${cb.name(self)} knocks out ${cb.name(x)}`);
         return copy;
       },
       summonCopy: u => cb.summonCopy(self, u as CUnit),

@@ -23,12 +23,12 @@
 - [ ] Plan: the type is drafted in `docs/<type>-plan.md` (cards with their Battlegrounds originals, items, trainers, builds, rules). Once everything in it is in its home (types-bg.md, items.md, GDD §4.1, ai-plan.md), and the type is released, **delete the plan** and point its links at those homes (user, 2026-12-21). It stays in git history.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.12 run can use it. No balance report until 0.12 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.9.0 released)
+## Where we are (0.10.0 released)
 
-- Released (0.9.0): Steel, its five trainers and an optional hard mode. The lobby types are now Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon and Steel, plus Normal. Counts are in the README.
-- Before it (0.8.0): Badge 7, Geeta and stronger bots.
+- Released (0.10.0): Psychic, the Emissary and five trainers. The lobby types are now Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel and Psychic, plus Normal. Counts are in the README.
+- Before it (0.9.0): Steel, its five trainers and an optional hard mode.
 - The bots' 25 builds from before Steel were reviewed one by one, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
-- Next: Psychic (0.10).
+- Next: Ground (0.11).
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
 
 ## 0.3: Flying (Pirates), released 2026-12-19
@@ -133,17 +133,23 @@ The plan (locked 2026-12-23) was deleted on release; it is in git history at 60a
 
 ## 0.10: Psychic
 
-Discard cards for power, and wake an Emissary in combat ([psychic-plan.md](psychic-plan.md)). Psychic was cut in 0.2. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
+Discard cards for power, and wake an Emissary in combat. **Released 2026-12-24.** Psychic was cut in 0.2. The design from before the rebase (docs/cards-psychic-fighting-dark.md, docs/type-rework.md) is in git history, at commit 02c9eb9.
+
+The plan (cards locked 2026-12-23) was deleted on release; it is in git history at b23e238.
 
 - [x] **Engine** (2026-12-23): the Emissary (Battlegrounds' Deity) and the discards ([prototype.md](prototype.md) §2 and rules 51–60).
 - [x] **Cards** (2026-12-23): 21 Mart cards, Mew at Badge 7, and the Unown and Solosis tokens ([types-bg.md](types-bg.md), Psychic).
 - [x] **Items** (2026-12-23): Twisted Spoon and Sparkling Stone, next to Odd Keystone ([items.md](items.md)).
 - [x] **Type trainers** (2026-12-23): Sabrina and Olympia ([GDD.md](GDD.md) §4.1).
 - [x] **3 neutral trainers** (user, 2026-12-23): Hilda, Whitney and Acerola ([GDD.md](GDD.md) §4.1).
-- [ ] **Bot builds:** three first drafts (`solosis`, `emissary`, `unown`), not tuned with games yet ([ai-plan.md](ai-plan.md), Psychic).
+- [x] **Bot builds** (2026-12-23): `solosis`, `emissary` and `unown`, each tuned with games ([ai-plan.md](ai-plan.md), Psychic).
 - [x] **Runaway animations** for Abra, Girafarig and Farigiraf: none (user, 2026-12-23). Linked cards look temporary instead ([animations-todo.md](animations-todo.md) §4).
 - [ ] **Review** by the user of the engine's readings: prototype.md rules 54 and 56–59, and types-bg.md, Psychic rules.
-- [ ] **A Normal support card** for Psychic, as the other types have: open ([psychic-plan.md](psychic-plan.md)).
+- [ ] **A Normal support card** for Psychic, as the other types have: open. The plan suggests Khadgar ("Your cards that summon minions summon twice as many"), for the Unown build; not tested.
+- [ ] **Other gaps the plan left open:** Alakazam carries every build, as the only card that discards more than one a turn; little makes cards to discard before Badge 4; and no Psychic card gives Stalwart, Double Attack or Poisonous, or hits neighbors.
+- [ ] **To watch in playtests:** pairs of Cosmog, whose bonus grows with every discard and has no limit.
+- [x] **Released 0.10.0** (2026-12-24).
+- [ ] **Playtest** by the user, after the release.
 
 ## 0.11: Ground (the last type)
 

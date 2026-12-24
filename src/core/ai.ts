@@ -45,6 +45,12 @@ function fieldLeans(g: Game, q: Player): Map<string, number> {
   leanCache.set(q, { turn: g.turn, ids });
   return ids;
 }
+/** Reads every field's leanings as the turn opens, so what a bot expects of its rivals doesn't hang on who moved before it. */
+export function readLeans(g: Game) { for (const q of g.alive()) fieldLeans(g, q); }
+/** Gives a copy of a game the leanings read in the first one, so the same turn plays out the same in both (scripts/lab). */
+export function copyLeans(from: Game, to: Game) {
+  from.players.forEach((q, i) => { const hit = leanCache.get(q); if (hit) leanCache.set(to.players[i], hit); });
+}
 /** How much of a build's copies a rival with all of it is expected to take, next to the AI's one share; less by how far along it is. */
 const RIVAL_SHARE = 1;
 /** The turn a build should be up by to matter, and the least it always looks ahead. */
@@ -124,8 +130,29 @@ function sellBaller(g: Game, p: Player): boolean {
 interface Plans { all: BuildState[]; started: BuildState[]; first: Map<string, number> }
 /** A player's plans this turn, by badge and holdings. The game's `rotation` is shared with its forks, so trial turns reuse them. */
 const planCache = new WeakMap<object, Map<number, { turn: number; odds: Map<number, (b: Build) => Odds>; plans: Map<string, Plans> }>>();
-/** The builds this lobby and the copies left still allow, best outlook first, those not started included. The odds are read once a turn and badge. */
+/** The last answer of `plans` for each player, with all it was read from: it is asked thousands of times a turn, mostly about the same cards. */
+interface LastPlans { rotation: object; turn: number; badge: number; plan: number; ballers: number; units: { u: Unit; card: string; marks: number; magnets: Unit['magnets'] }[]; out: Plans }
+const lastPlans = new WeakMap<Player, LastPlans>();
+const marksOf = (u: Unit): number => (u.shiny ? 1 : 0) + (u.kw?.includes('shield') ? 2 : 0);
+/** Whether the player still has what the last answer was read from. No lists are made: this runs far more often than anything else. */
+function samePlans(l: LastPlans, g: Game, p: Player): boolean {
+  if (l.rotation !== g.rotation || l.turn !== g.turn || l.badge !== p.badge || l.plan !== (p.counters.aiPlan ?? 0) || l.ballers !== (p.counters.ballers ?? 0)) return false;
+  let i = 0;
+  const same = (u: Unit) => { const x = l.units[i++]; return x?.u === u && x.card === u.card && x.marks === marksOf(u) && x.magnets === u.magnets; };
+  for (const u of p.board) if (!same(u)) return false;
+  for (const h of p.hand) if (h.kind === 'unit' && !same(h.unit)) return false;
+  return i === l.units.length;
+}
 function plans(g: Game, p: Player): Plans {
+  const last = lastPlans.get(p);
+  if (last && samePlans(last, g, p)) return last.out;
+  const out = findPlans(g, p);
+  lastPlans.set(p, { rotation: g.rotation, turn: g.turn, badge: p.badge, plan: p.counters.aiPlan ?? 0, ballers: p.counters.ballers ?? 0,
+    units: ownedUnits(g, p).map(u => ({ u, card: u.card, marks: marksOf(u), magnets: u.magnets })), out });
+  return out;
+}
+/** The builds this lobby and the copies left still allow, best outlook first, those not started included. The odds are read once a turn and badge. */
+function findPlans(g: Game, p: Player): Plans {
   let game = planCache.get(g.rotation);
   if (!game) planCache.set(g.rotation, game = new Map());
   let mine = game.get(p.id);
@@ -437,7 +464,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name) + psychicValue(g, p, name);
   if (name === 'Klefki') s += magnetText(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
@@ -649,7 +676,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1041,6 +1068,8 @@ function fuelWorth(g: Game, p: Player, name: string): number {
     if (name === 'Buzzwole') v += 2 * gemPoint(g, p) * (1 + g.extraTimes(p, 'debut'));
   } else if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
+  // Each of these is a card to discard: Duosion's Solosis, Abra's Unown, and the one of a pair that isn't played.
+  if (DISCARDS.includes(name) && (!!CARD_FX[name]?.runaway && name !== 'Abra' || p.board.some(u => CARD_FX[u.card]?.activateDiscard))) v += Math.min(DISCARD_MOST, discardWorth(p)) + (name === 'Duosion' ? solosisWorth(p) * (1 + g.extraTimes(p, 'debut')) : 0);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
   // Each Echoed Voice improves the later ones by +2/+2: Greninja uses 3 a fight, twice as many with Kyogre.
   if (name === 'Frogadier') v += p.board.filter(u => u.card === 'Greninja').length * (p.board.some(u => u.card === 'Kyogre') ? 24 : 12);
@@ -1080,6 +1109,8 @@ function cycleValue(g: Game, p: Player, name: string): number {
   if (!v) return 0;
   return v + (p.skill === 'Lusamine' ? 2 : 1);
 }
+/** Pokémon that bring a card to discard when they are played or sold, and the most that counts for. */
+const DISCARDS = ['Duosion', 'Abra', 'Girafarig', 'Farigiraf'], DISCARD_MOST = 60;
 /** The most cards in the hand while a build's fuel is still held for a triple. */
 const HOLD_COPIES = 4;
 /** Whether a hand Pokémon goes through the cycle slot: never a Shiny, a copy toward a triple, a core card, or one held back. */
@@ -1101,8 +1132,8 @@ const SPARE_HAND = 2;
 
 /** The next hand Pokémon to cycle: the best cycle card, else a dead card past the spares. */
 function nextCycle(g: Game, p: Player): Unit | undefined {
-  // In Magnetize the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
-  const slot = onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? slot.atk + slot.hp : 0;
+  // In Magnetize and the Solosis build, the Pokémon in the slot has grown with the rest: it is sold only for more than it has.
+  const buds = onBuds(g, p), slot = buds || onMagnets(g, p) ? slotUnit(g, p) : undefined, lost = slot && !p.turn[`aiCycled${slot.uid}`] ? (slot.atk + slot.hp) * (buds ? STAT_WORTH : 1) : 0;
   const units = p.hand.flatMap(h => (h.kind === 'unit' && !h.boxed ? [h.unit] : [])).filter(u => cycles(g, p, u) && (!lost || cycleValue(g, p, u.card) > lost));
   const worth = units.map(u => ({ u, v: cycleValue(g, p, u.card) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (worth.length) return worth[0].u;
@@ -1296,7 +1327,7 @@ function chooseOne(g: Game, p: Player, title: string, target?: Unit): number | u
  */
 const MYTHICAL_TIER: Record<string, number> = { Victini: 3, Meloetta: 3, Genesect: 3, Rayquaza: 3, Pecharunt: 2, Zeraora: 2, Lugia: 2, Manaphy: 1, Keldeo: 1, Shaymin: 0 };
 
-function resolvePending(g: Game, p: Player) {
+export function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
     if (pd.kind === 'incinerate') {
@@ -1496,8 +1527,122 @@ function darkGain(g: Game, p: Player, name: string): number {
 }
 /** Whether something can still discard a card this turn: "Activate: discard a card to…", or Sabrina. */
 const outletReady = (g: Game, p: Player): boolean => p.board.some(u => !!CARD_FX[u.card]?.activateDiscard && !!g.activateInfo(p, u)?.usable) || (p.skill === 'Sabrina' && g.skillInfo(p).usable);
+
+// ───────────── Unown (docs/ai-plan.md, `unown`) ─────────────
+
+/** The Atk every Psychic Pokémon gets as it is summoned, played ones included: Reuniclus's, improved by each discard this game. */
+const reuniclusGift = (p: Player): number => 5 * (1 + (p.counters.discards ?? 0)) * p.board.reduce((n, u) => n + (u.card === 'Reuniclus' ? (u.shiny ? 2 : 1) : 0), 0);
+/** The average Atk and HP of a Pokémon on the other fields, together. */
+const foeBody = (g: Game, p: Player): number => {
+  const all = g.alive().filter(q => q !== p).flatMap(q => q.board);
+  return all.length ? all.reduce((n, u) => n + u.atk + u.hp, 0) / all.length : 0;
+};
+/**
+ * What an Unown is worth in a fight, from trial fights (docs/ai-plan.md, `unown`): a share of an average Pokémon on the other fields just for being
+ * there, and more for each Atk it has, up to about what knocks such a Pokémon out. And a point of Atk on a Pokémon still to be played.
+ */
+const UNOWN_BODY = 0.6, UNOWN_ATK = 0.7, ATK_ENOUGH = 0.7, PLAYED_ATK = 0.5;
+/** Beyond a Pokémon's own stats: the Unown a Malamar leaves with its Atk, and what Reuniclus adds to them and to a Pokémon still to be played. */
+function psychicValue(g: Game, p: Player, name: string, u?: Unit): number {
+  if (!isType(name, 'Psychic')) return 0;
+  const on = !!u && p.board.includes(u), gift = reuniclusGift(p), foe = foeBody(g, p), enough = ATK_ENOUGH * foe, m = u?.shiny ? 2 : 1;
+  let v = on ? 0 : PLAYED_ATK * Math.min(enough, gift);
+  // Played with Reuniclus there, it gets the Atk itself, and its Unown get it once more.
+  if (name === 'Malamar') v += 2 * m * (UNOWN_BODY * foe + UNOWN_ATK * Math.min(enough, (u?.atk ?? card(name).atk) + (on ? gift : 2 * gift)));
+  if (name === 'Reuniclus') {
+    const own = 5 * (1 + (p.counters.discards ?? 0)) * m, rest = on ? gift - own : gift;
+    for (const x of p.board) if (x.card === 'Malamar') v += 2 * (x.shiny ? 2 : 1) * UNOWN_ATK * (Math.min(enough, x.atk + rest + own) - Math.min(enough, x.atk + rest));
+  }
+  return v;
+}
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
+
+// ───────────── The Emissary (deity.ts; docs/ai-plan.md, Build review: `emissary`) ─────────────
+/** Whether the Emissary's build is being played, with a card that feeds it on the field. */
+const onEmissary = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'emissary' && (top.done || top.progress >= 0.5) && emissaryGift(p) > 0; };
+
+/** What each card discarded gives the Emissary, in Atk and in HP: Cosmog more each time, and Kadabra. */
+const emissaryGift = (p: Player): number => p.board.reduce((n, u) => n + (u.shiny ? 2 : 1) * (u.card === 'Cosmog' ? 1 + (u.prog.lvl ?? 0) : u.card === 'Kadabra' ? 4 : 0), 0);
+/** The Psychic Pokémon it takes for the Emissary to awaken in most fights. */
+const AWAKENS = 4;
+/** What +1/+1 on the Emissary is worth, against 1 for the same on the field: as much, whichever Emissary the lobby has (trial fights in docs/ai-plan.md), and less with too few Psychic Pokémon to awaken it. */
+function emissaryPoint(p: Player): number {
+  if (!p.deity) return 0;
+  const n = p.board.filter(u => isType(u.card, 'Psychic')).length;
+  return Math.min(1, n / AWAKENS);
+}
+
+// ───────────── Discarding (Psychic; docs/ai-plan.md) ─────────────
+
+/** The most cards in the hand while a Solosis is kept for next turn's discards. */
+const NEXT_TURN = 7;
+/** What each card discarded gives the field, in half Atk and HP: Kadabra grows, Gardevoir grows the others, and Reuniclus's gift to every Psychic Pokémon summoned grows for good. */
+function discardWorth(p: Player): number {
+  let v = 0;
+  for (const u of p.board) {
+    const m = u.shiny ? 2 : 1;
+    if (u.card === 'Kadabra') v += 8 * m;
+    if (u.card === 'Gardevoir') v += 8 * m * (p.board.length - 1);
+    if (u.card === 'Reuniclus') v += 5 * m * REUNICLUS_SUMMONS;
+  }
+  return STAT_WORTH * v + emissaryPoint(p) * emissaryGift(p);
+}
+/** The Psychic Pokémon a Reuniclus is expected to see summoned from here on. */
+const REUNICLUS_SUMMONS = 3;
+/** What a Solosis gives the field when it is discarded, beside what any discard does: +2/+1 to each Pokémon, and that much more for each one before it. */
+const solosisWorth = (p: Player): number => STAT_WORTH * 3 * (1 + (p.counters.solosis ?? 0)) * p.board.length;
+/** The Pokémon that can still discard a card this turn. */
+const outlets = (g: Game, p: Player): Unit[] => p.board.filter(u => !!CARD_FX[u.card]?.activateDiscard && !p.turn[`activated${u.uid}`] && (g.activateInfo(p, u)?.cost ?? 0) <= p.gold);
+/** How many cards they can discard. */
+const discardRoom = (g: Game, p: Player): number => outlets(g, p).reduce((n, u) => n + (CARD_FX[u.card].activateDiscard === 'near' ? 3 : 1), p.skill === 'Sabrina' && g.skillInfo(p).cost <= p.gold && !p.skillUses ? 1 : 0);
+/** Whether the build being played has this card in its core and the field doesn't, however little life is left. */
+const lacksCore = (g: Game, p: Player, name: string): boolean => { const top = pieceBuild(g, p); return !!top && openSlots(top.build, p.board).some(s => s.includes(name)); };
+/** What giving up this hand card gains (below 0: what it would still have done), without what every discard does. Null: never given up. */
+function discardGain(g: Game, p: Player, h: HandCard): number | null {
+  if (h.kind === 'unit') {
+    const u = h.unit;
+    if (hasTrigger(u.card, u.taught, 'teleport')) return u.card === 'Solosis' ? solosisWorth(p) * (u.shiny ? 2 : 1) : 5;
+    if (u.shiny || card(u.card).special || ownedUnits(g, p).filter(x => x.card === u.card && !x.shiny).length > 1) return null;
+    if (lacksCore(g, p, u.card) || bestHelper(g, p, u.card, p.board)) return null;
+    // One that would take a free place, or a weaker one's, is worth what it adds there.
+    const out = p.board.length < KEEP ? undefined : byLeastKept(g, p, p.board)[0];
+    if (!ending.has(p) && (!out || mayReplace(g, p, u, out))) return -Math.max(GOLD_WORTH, unitScore(p, u, g) - (out ? unitScore(p, out, g) : 0));
+    // Played and sold, it leaves ₽1 and what its Debut or Runaway does.
+    return -GOLD_WORTH - (playEffect(u.card) ? textValue(u.card) : 0);
+  }
+  if (h.kind === 'item') return ITEM_FX[h.item]?.discarded ? Math.max(5, itemScore(g, p, h.item, true)) : -Math.max(0, itemScore(g, p, h.item, true) + 2.5 * item(h.item).cost);
+  return h.kind === 'present' ? null : -4;
+}
+/** The hand cards that wait for a discard, as it gives more than they do: at most as many as can still be discarded, the best to discard first. */
+function heldFodder(g: Game, p: Player): HandCard[] {
+  const room = discardRoom(g, p), each = discardWorth(p);
+  if (!room) return [];
+  return p.hand.map((h, i) => ({ h, v: g.canDiscard(p, i) ? discardGain(g, p, h) : null })).filter((x): x is { h: HandCard; v: number } => x.v !== null && x.v + each > 0)
+    .sort((a, b) => b.v - a.v).slice(0, room).map(x => x.h);
+}
+/** Whether the Solosis build leads: every Pokémon on its field has grown. */
+const onBuds = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'solosis' && top.done; };
+/** What discarding the card at `i` gives in all, with its neighbours for `near`. Null when one of them can't be spared. */
+function discardValue(g: Game, p: Player, i: number, near: boolean): number | null {
+  const each = discardWorth(p) + (near ? GOLD_WORTH : 0);
+  let sum = 0;
+  for (const j of g.discardSet(p, i, near)) { const v = discardGain(g, p, p.hand[j]); if (v === null) return null; sum += v + each; }
+  return sum;
+}
+/** ₽1, against the worth of a discard, when a card is bought only to be discarded. */
+const FODDER_PRICE = 4;
+/** Buys the cheapest card for an Activate that has none to discard. Alakazam pays ₽1 of it back. */
+function buyFodder(g: Game, p: Player): boolean {
+  const room = discardRoom(g, p), each = discardWorth(p);
+  if (!each || p.hand.length >= RULES.handSize || heldFodder(g, p).length >= room) return false;
+  const back = outlets(g, p).some(u => u.card === 'Alakazam') ? 1 : 0;
+  const can = [
+    ...p.itemShop.flatMap((s, i) => (s && !g.itemBuysWithRecoil(s.item) && !(s.item in PAYS_BACK) ? [{ cost: g.itemCost(p, s.item), buy: () => g.buyItem(p.id, i) }] : [])),
+    ...p.shop.flatMap((s, i) => (s && !g.buysWithRecoil(s) && !ownedUnits(g, p).some(u => u.card === s.card) ? [{ cost: g.buyCost(p, s), buy: () => g.buy(p.id, i) }] : [])),
+  ].filter(x => x.cost <= p.gold && each > FODDER_PRICE * (x.cost - back)).sort((a, b) => a.cost - b.cost);
+  return !!can.length && can[0].buy().ok;
+}
 /** A Pokémon the AI holds back: Altaria until the ₽ is spent, a knock-out card with no Sturdy target (it would hit another Dark Pokémon), or a Spell Tag find. */
 function holdBack(g: Game, p: Player, u: Unit): boolean {
   // Rosa copies the leftmost card at the end of this turn: with a field already set up, that Pokémon waits a turn.
@@ -1509,7 +1654,9 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
   if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => x.card === 'Terapagos') && g.readyUnits(p).some(x => x.card === 'Terapagos')) return true;
   // Tinkaton's +5/+5 goes to the Pokémon on the field, so merges wait until this turn's are there. Not with a filling hand.
   if (!ending.has(p) && isMagnet(u.card) && p.gold > 0 && p.board.length >= MERGE_FROM && p.board.some(x => x.card === 'Tinkaton') && g.magnetTargets(p, u).length && p.hand.length < RULES.handSize - 3) return true;
-  if (hasTrigger(u.card, u.taught, 'teleport') && outletReady(g, p)) return true; // Solosis is there to be discarded.
+  // Solosis is there to be discarded: this turn, or next turn while the hand has room.
+  if (hasTrigger(u.card, u.taught, 'teleport') && (outletReady(g, p) || (p.board.some(x => CARD_FX[x.card]?.activateDiscard) && p.hand.length <= NEXT_TURN))) return true;
+  if (!ending.has(p) && heldFodder(g, p).some(h => h.kind === 'unit' && h.unit === u)) return true;
   if (u.card === 'Altaria' && !ending.has(p)) return p.gold > 0; // It grows with the ₽ spent this turn.
   if (keptInHand(g, p).hard.has(u)) return true;
   // Raikou's Debut needs a Pokémon in the hand: without one it waits, unless the field is thin.
@@ -1622,8 +1769,8 @@ function playHand(g: Game, p: Player): boolean {
   let acted = false;
   /** Uses the first item in the hand that has a use. */
   const useItem = (): boolean => {
-    const keep = !ending.has(p) && outletReady(g, p); // An item that does more when discarded waits for it.
-    const ii = p.hand.findIndex(h => h.kind === 'item' && !(keep && ITEM_FX[h.item]?.discarded) && itemScore(g, p, h.item, true) > -50);
+    const keep = ending.has(p) ? [] : heldFodder(g, p); // An item that does more when discarded waits for it.
+    const ii = p.hand.findIndex(h => h.kind === 'item' && !keep.includes(h) && itemScore(g, p, h.item, true) > -50);
     if (ii < 0) return false;
     const h = p.hand[ii] as Extract<HandCard, { kind: 'item' }>;
     const fx = ITEM_FX[h.item];
@@ -1632,7 +1779,7 @@ function playHand(g: Game, p: Player): boolean {
     const gen = slitherWing(p) ?? metagross(p);
     // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
-    const core = h.item === 'Rare Candy' ? pieces(g, p) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
+    const core = h.item === 'Rare Candy' ? new Set(onBuds(g, p) ? p.board.filter(u => buildRank(g, p, u) > 0) : pieces(g, p)) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
     // The type of its target decides what these grow in the Mart.
     const grass = MART_BY_TYPE.includes(h.item) && growsMart(g, p) && p.board.some(u => isType(u.card, 'Grass') && fx.target?.(c, u));
     // Taunt on the summoner beside Ninjask has it knocked out before Ninjask attacks: not before it has Sturdy (user, 2026-12-22). Poké Toy takes a Taunt off again.
@@ -1768,6 +1915,31 @@ function arrange(g: Game, p: Player) {
   want.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
 }
 
+/** The trial fights each line-up of Hilda's gets, the line-ups that get more, and how many more. */
+const ENDS_TRIES = 4, ENDS_BEST = 6, ENDS_MORE = 12;
+/**
+ * Hilda's left-most and right-most Pokémon attack before the fight starts. No rule for who should go there came close to trying them
+ * (docs/ai-plan.md, Hilda): every pair is put on the ends in trial fights against the next opponent, the others keeping their order.
+ */
+function hildaEnds(g: Game, p: Player) {
+  const foe = trialFoes(g, p)[0], field = [...p.board];
+  if (p.skill !== 'Hilda' || forks > 0 || field.length < 2 || !foe) return;
+  /** The damage dealt, less the damage taken, over some fights. */
+  const fights = (order: Unit[], from: number, n: number) => {
+    let sum = 0;
+    for (let i = from; i < from + n; i++) {
+      const side = g.trialSide(p), units = order.map(u => side.units[field.indexOf(u)]);
+      const r = simulate({ ...side, units }, g.trialSide(foe), (g.turn * 7919 + p.id * 131 + i * 1009) >>> 0);
+      sum += r.winner === 0 ? r.damage : r.winner === 1 ? -r.damage : 0;
+    }
+    return sum;
+  };
+  const orders = field.flatMap(l => field.filter(r => r !== l).map(r => [l, ...field.filter(u => u !== l && u !== r), r]));
+  const best = orders.map(order => ({ order, v: fights(order, 0, ENDS_TRIES) })).sort((a, b) => b.v - a.v).slice(0, ENDS_BEST)
+    .map(x => ({ ...x, v: x.v + fights(x.order, ENDS_TRIES, ENDS_MORE) })).sort((a, b) => b.v - a.v)[0];
+  best.order.forEach((u, to) => { const from = p.board.indexOf(u); if (from !== to) g.move(p.id, from, to); });
+}
+
 // ───────────── Trainer skills (docs/ai-plan.md, step 3) ─────────────
 
 /** Nemona: Copycat only when the last opponent's field has a card that completes a pair or triple, or beats the Mart. */
@@ -1858,6 +2030,8 @@ const agathaFodder = (g: Game, p: Player) =>
 
 /** A Mart Pokémon scoring this much is a build piece or a triple's third copy (the same bar as `aiTurn`'s hunt). */
 const KEY_SCORE = 24;
+/** The badge the Emissary's build starts to reroll for its pieces at (docs/ai-plan.md). */
+const SEEK_BADGE = 4;
 /** What a build piece in the Mart counts for in a Rocket Rouse, times its price (2 and 3 measured the same, 1 worse). */
 const ROUSE_KEY = 2;
 /**
@@ -2134,6 +2308,7 @@ function openingLevel(g: Game, p: Player) {
 }
 
 export function aiTurn(g: Game, p: Player) {
+  if (!forks) readLeans(g); // A trial turn has them already.
   recoilAtStart.set(p, p.stats.recoilTaken);
   ending.delete(p);
   resolvePending(g, p);
@@ -2205,7 +2380,7 @@ export function aiTurn(g: Game, p: Player) {
     // Hunting the last piece: ₽ goes to rerolls, not to items or replacing Pokémon (the piece itself scores far above 24).
     const huntNow = hunt && hunting(g, p) && p.board.length >= 3;
     // A build that runs on its fuel (Salamence's Debuts) rerolls for it before it buys ordinary items.
-    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs; // Only for the build that leads.
+    const digNow = keepersFull(p) && rerolls < 10 && p.gold > RULES.buyCost && !!running(g, p)[0]?.digs && !(onBuds(g, p) && !openSlots(planOf(g, p)!.build, ownedUnits(g, p)).length); // Only for the build that leads. Solosis's, only until it has every piece.
     const lily = p.board.some(u => u.card === 'Lilligant'); // Each item grows the Mart, so items are fuel too.
     const sells = onBucks(g, p); // Its ₽ goes to finding Deerling, not to a filler for slot 7.
     // Lucario grows on Gems, which come from Fighting Pokémon: it rerolls past the other types while it can pay for a reroll and a buy. Its last ₽3 still cycles one.
@@ -2223,7 +2398,10 @@ export function aiTurn(g: Game, p: Player) {
     const rolls = onRabsca(g, p) && keepersFull(p);
     // Durant's build looks for its own cards while it can pay for a reroll and a buy: nothing else grows it.
     const ants = onAnts(g, p) && keepersFull(p);
+    // From Badge 4 the Emissary's build rerolls past everything but its own cards and items for ₽1, which it can discard: for the core cards it lacks, then for more copies of them.
+    const seeks = onEmissary(g, p) && keepersFull(p) && p.badge >= SEEK_BADGE;
     const idle = (o: (typeof opts)[number]) => {
+      if (seeks && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && (o.kind === 'item' ? o.cost > 1 : !wants(p.shop[o.i]));
       if (ants) return rerolls < 10 && p.gold > RULES.buyCost && o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (feedsAnts(p.shop[o.i]!.card) || wants(p.shop[o.i])));
       if (rolls && rerolls < 10 && p.gold >= RULES.rerollCost + 1) {
         if (o.kind === 'item') return o.cost > 2 && o.score < KEY_SCORE;
@@ -2272,7 +2450,7 @@ export function aiTurn(g: Game, p: Player) {
     const side = sideFlying(g, p);
     if (keepersFull(p) && (!huntNow || side)) {
       const pays = (n: string) => (isType(n, 'Bug') || !grownBugs(g, p)) && ((!huntNow && (ANY_CYCLE.has(n) || itemPowerValue(p, n) > 0)) || (side && isType(n, 'Flying')));
-      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && onMagnets(g, p)) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
+      const off = affordable.filter(o => o.kind === 'unit' && o.cost > 0 && !past(o) && !idle(o) && !(boardFull && (onMagnets(g, p) || onBuds(g, p))) && pays(p.shop[o.i]!.card) && safeRecoil(p, recoilToPlay(p, p.shop[o.i]!.card)))
         .sort((a, b) => fuelWorth(g, p, p.shop[b.i]!.card) - fuelWorth(g, p, p.shop[a.i]!.card) || card(p.shop[b.i]!.card).badge - card(p.shop[a.i]!.card).badge)[0];
       if (off && g.buy(p.id, off.i).ok) continue;
     }
@@ -2281,9 +2459,11 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Briar' && briarBet(g, p)) continue;
     if (p.skill === 'Agatha' && g.skillInfo(p).usable) { const f = agathaFodder(g, p); if (f && g.useSkill(p.id, f.uid).ok) { if (!p.alive) return; continue; } }
     // Activate: Corvisquire's ₽1 now is ₽2 next turn.
-    const ready = p.board.map(u => ({ u, pays: CARD_FX[u.card]?.activateDiscard })).filter(({ u }) => u.card !== 'Tropius' && !CARD_FX[u.card]?.activateTarget && g.activateInfo(p, u)?.usable)
-      .map(x => ({ ...x, junk: x.pays ? aiDiscard(g, p, x.pays === 'near') : undefined })).find(x => x.junk !== null); // "Discard a card to…" waits for a card it can spare.
-    if (ready && g.activate(p.id, ready.u.uid, undefined, ready.junk ?? undefined).ok) { if (ready.pays) resolvePending(g, p); continue; }
+    const ready = p.board.find(u => u.card !== 'Tropius' && !CARD_FX[u.card]?.activateTarget && !CARD_FX[u.card]?.activateDiscard && g.activateInfo(p, u)?.usable);
+    if (ready && g.activate(p.id, ready.uid).ok) continue;
+    // "Discard a card to…" waits until it has all the cards it can take, or there is no ₽ left to find more with.
+    if (buyFodder(g, p)) continue;
+    if ((heldFodder(g, p).length >= discardRoom(g, p) || p.gold <= RULES.rerollCost || p.hand.length >= RULES.handSize - 2) && useOutlet(g, p)) continue;
     // Gwynn trades a Mart with nothing left to buy for items, while there is ₽ to spend on them.
     if (p.skill === 'Gwynn' && p.gold > 0 && g.skillInfo(p).usable && g.useSkill(p.id).ok) continue;
     // Emma's one Shiny waits for a Pokémon worth doubling: from Badge 4, the best one on the field.
@@ -2318,8 +2498,10 @@ export function aiTurn(g: Game, p: Player) {
     const spare = affordable.find(o => o.kind === 'item' && o.score - 6 + 2.5 * o.cost > SPARE_ITEM);
     if (spare && g.buyItem(p.id, spare.i).ok) continue;
     if (!waiting && p.gold - hold >= RULES.rerollCost + 1 && p.hand.length < RULES.handSize && spareRerolls++ < SPARE_REROLLS && g.reroll(p.id).ok) { if (!p.alive) return; continue; }
+    if (useOutlet(g, p)) continue;
     break;
   }
+  while (useOutlet(g, p)); // Whatever ended the shopping.
   ending.add(p);
   playHand(g, p);
   resolvePending(g, p);
@@ -2329,6 +2511,7 @@ export function aiTurn(g: Game, p: Player) {
   if (playHand(g, p)) fillSlot(g, p);
   makeRoom(g, p);
   arrange(g, p);
+  hildaEnds(g, p);
   const top = planOf(g, p);
   if (p.badge > badge0) p.counters.aiLevelled = g.turn;
   p.counters.aiItems = p.turn.items ?? 0;
@@ -2339,20 +2522,36 @@ export function aiTurn(g: Game, p: Player) {
   if (p.skill === 'Karen' && g.skillInfo(p).usable) { const t = karenTarget(g, p); if (t) g.useSkill(p.id, t.uid); }
 }
 
-/** The hand card the AI gives up for a skill or an Activate: a Teleport Pokémon, an item that does more when discarded, any other item or Gem, or a lone Pokémon. `near`: its neighbours go too, so it can spare them as well. */
+/** The hand card the AI gives up for a skill or an Activate: the one it gains the most by, neighbours included with `near`. Null when it can spare none. */
 function aiDiscard(g: Game, p: Player, near = false): number | null {
-  const owned = [...p.board, ...g.handUnits(p)];
-  const tests: ((h: HandCard) => boolean)[] = [
-    h => h.kind === 'unit' && hasTrigger(h.unit.card, h.unit.taught, 'teleport'),
-    h => h.kind === 'item' && !!ITEM_FX[h.item]?.discarded,
-    h => h.kind === 'move' || h.kind === 'item' || h.kind === 'gem',
-    h => h.kind === 'unit' && !h.unit.shiny && owned.filter(u => u.card === h.unit.card).length < 2,
-  ];
-  for (const f of tests) {
-    const i = p.hand.findIndex((h, j) => g.canDiscard(p, j) && f(h) && (!near || g.discardSet(p, j, true).every(k => tests.some(t => t(p.hand[k])))));
-    if (i >= 0) return i;
+  const best = (wide: boolean) => p.hand.map((_, i) => ({ i, v: g.canDiscard(p, i) ? discardValue(g, p, i, wide) : null }))
+    .filter((x): x is { i: number; v: number } => x.v !== null).sort((a, b) => b.v - a.v);
+  const all = best(near);
+  if (!all.length) return null;
+  if (near) return all[0].i;
+  // Alakazam's three stay together, while another card can go.
+  const three = outlets(g, p).some(u => CARD_FX[u.card].activateDiscard === 'near') ? best(true)[0] : undefined, kept = three ? g.discardSet(p, three.i, true) : [];
+  return (all.find(x => !kept.includes(x.i) && x.v > 0) ?? all[0]).i;
+}
+/**
+ * Gothita gives Sturdy to the left-most Psychic Pokémon without it, so the one that gains the most goes there first: a Malamar or a Duosion, whose
+ * Aftermath comes twice then (the Duosion first in the Solosis build), or else the one with the most Atk. The field is put in order at the end of the turn.
+ */
+function gothitaFirst(g: Game, p: Player) {
+  const buds = planOf(g, p)?.build.id === 'solosis';
+  const worth = (u: Unit) => (u.card === (buds ? 'Duosion' : 'Malamar') ? 2 : u.card === (buds ? 'Malamar' : 'Duosion') ? 1 : 0);
+  const best = p.board.filter(u => isType(u.card, 'Psychic') && !sturdy(u)).sort((a, b) => worth(b) - worth(a) || Number(b.shiny) - Number(a.shiny) || b.atk - a.atk)[0];
+  if (best && p.board[0] !== best) g.move(p.id, p.board.indexOf(best), 0);
+}
+/** Uses the next "Activate: discard a card to…" that has a card to spare: those that take one card first, and Alakazam last, for the three that are left. */
+function useOutlet(g: Game, p: Player): boolean {
+  const next = outlets(g, p).map(u => ({ u, near: CARD_FX[u.card].activateDiscard === 'near' })).sort((a, b) => Number(a.near) - Number(b.near));
+  for (const { u, near } of next) {
+    const i = aiDiscard(g, p, near);
+    if (u.card === 'Gothita' && i !== null) gothitaFirst(g, p);
+    if (i !== null && g.activate(p.id, u.uid, undefined, i).ok) { resolvePending(g, p); return true; }
   }
-  return null;
+  return false;
 }
 
 /** Picks a trainer for an AI, from 4 of those still free. Anyone who should choose first must have picked by now. */

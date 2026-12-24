@@ -1,6 +1,6 @@
 # Plan: a smarter Normal AI
 
-Started 2026-12-18. **Built, and current as of 0.9** (2026-12-23), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
+Started 2026-12-18. **Built, and current as of 0.10** (2026-12-24), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
 
 ## Decisions (user, 2026-12-18)
 
@@ -9,7 +9,7 @@ Started 2026-12-18. **Built, and current as of 0.9** (2026-12-23), against a bas
    **Before it has a build, the AI plays for tempo:** it buys the cards that give the most stats for the ₽, and it is willing to roll past, or sell, cards that don't help.
    **Leaning and pivoting:** most builds have core cards from Badge 5, so the AI doesn't wait for a full build to act on it. It plays toward the build it is furthest along, so those cards score higher, but it pivots if it finds all the core cards of another build. An earlier stage counts toward its line (Darumaka toward Darmanitan).
    **Copies of core cards:** many builds want several copies of a core card on the field (several Suicune or Wishiwashi). The AI values a second copy of a core card instead of treating it as a duplicate, and it is happy to triple: a third copy of a final becomes a Shiny, which doubles its numbers.
-3. **Measuring:** running AI games for `ai-duel` is allowed (about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
+3. **Measuring:** with the bot lab ([lab.md](lab.md)), up to 10 minutes a test without asking (user, 2026-12-24; before that, `ai-duel` at about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
 ## What the AI got wrong (before this plan)
@@ -325,27 +325,37 @@ With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `me
 
 **Measured** (`npm run ai-duel`, 40 seeds, 80 games, 2026-12-23, any lobby): the new AI places 3.13 to 3.45 in the four runs of 10 seeds, against the baseline's 5.55 to 5.88, and reaches all three Steel builds. Too few games to compare the builds.
 
-### Psychic (2026-12-23, first drafts)
+### Psychic (2026-12-23)
 
-Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10). **Not tuned:** checked only for playing on without a fault.
+Three builds, written with the cards (0.10), each tuned with games (see their build reviews).
 
 **Solosis** (`solosis`)
-- **Core:** Alakazam (three discards at once, paid back in ₽), Duosion, Gardevoir. It is up and running with the first two.
-- **Cycles** Duosion, for its Solosis. A Solosis stays in the hand while something can still discard it this turn.
+- **Core:** Beheeyem or Duosion to get Solosis, and Gothita or Alakazam to discard them. It is up and running with one of each, so it can start at Badge 4. Then Alakazam (three discards at once, paid back in ₽), Duosion and Gardevoir, which it rerolls for until it has them all.
+- **Cycles** Duosion, for its Solosis.
 
 **Emissary** (`emissary`)
-- **Core:** Cosmog, Alakazam, Mewtwo. **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
-- The bots don't look at which Emissary the lobby has, though the build is only at its best with Solgaleo.
+- **Core:** Kadabra, Cosmog or Mewtwo to grow the Emissary, and any Pokémon that discards (Kirlia, Gothita, Elgyem, Gothorita, Alakazam). It is up and running with one of each, so it can start at Badge 4. Then Gardevoir, Cosmog and Alakazam. Three Kirlia make a Gardevoir, and a second Gardevoir goes in whatever its stats.
+- **Rerolls** from Badge 4 on, past everything but its own cards and items for ₽1, which it can discard: for those three, and then for more copies.
+- **Cycles** what brings the most cards to the hand: Farigiraf, Girafarig, Abra, Duosion.
+- It plays the same with each Emissary.
 
 **Unown** (`unown`)
-- **Core:** Malamar, Reuniclus, then Alakazam or Gardevoir. **Cycles** Farigiraf, Abra, Duosion.
+- **Core:** Malamar, then a second Malamar or Reuniclus, then Reuniclus, Alakazam or Gardevoir. It is up and running with the first two, and a Shiny Malamar counts as both. Inkay is collected for it.
+- **Cycles** Farigiraf, Abra, Duosion.
+- **What Malamar is worth** (`psychicValue`), in every build: each Unown counts for 0.6 of an average Pokémon on the other fields, and 0.7 for each Atk it has, up to about what knocks such a Pokémon out. So items that go to the best Pokémon mostly go to Malamar.
+- **What Reuniclus is worth:** the Atk it adds to those Unown. While it is out, a Psychic Pokémon still to be played counts half the Atk it will get, and a fresh Malamar can replace one played before it.
 
-**Discards:** a bot gives up a Solosis first, then an item that does more when discarded (Twisted Spoon, Sparkling Stone, Odd Keystone; they aren't used while something can still discard them this turn), then any other item or Gem, then a lone Pokémon. It doesn't save a card for next turn's discard. Olympia uses her skill every turn she can pay for it.
+**Discards** (every build)
+- **Worth** (`discardWorth`): what one discard gives through Kadabra, Gardevoir and Reuniclus, in half Atk and HP. What Kadabra and Cosmog give the Emissary counts as much as the same on the field, less with fewer than 4 Psychic Pokémon there to awaken it.
+- **What goes:** the cards that gain the most, or lose the least, by being discarded. A Solosis first, then an item that does more when discarded (Twisted Spoon, Sparkling Stone, Odd Keystone). Never one of a pair, nor a core card the field lacks. A Pokémon that would replace a weaker one counts for what it would add on the field.
+- **Order:** Pokémon that discard one card go first. Alakazam goes last, on the best three cards beside each other. They wait until the hand has all the cards they can take, or ₽1 or less is left.
+- **Cards bought to discard:** while there is room for more, the cheapest card in the Mart, if a discard is worth its price. Alakazam gives ₽1 of it back.
+- **Kept in the hand:** cards worth more discarded than used, for this turn's discards. A Solosis also waits for next turn's, with up to 7 cards in the hand.
+- **Gothita's** Sturdy goes to the left-most Psychic Pokémon, so the one that gains the most is moved there first (`gothitaFirst`): a Malamar or a Duosion, whose Aftermath then comes twice. The Duosion goes first in the Solosis build, the Malamar in any other. Without either, it is the one with the most Atk.
+- Olympia uses her skill every turn she can pay for it.
 
-**To do:** tune each with games, keep a card to discard, and value the Emissary.
-
-**The neutral trainers of 0.10** (2026-12-23), first pass, not measured:
-- **Hilda** is passive, and the bots don't place Pokémon for her yet: a strong one on each end would gain the most.
+**The neutral trainers of 0.10** (2026-12-23), first pass. Only Hilda is measured:
+- **Hilda** (`hildaEnds`): at the end of the turn, the bot tries every pair on the ends in trial fights against its next opponent, the others keeping their order: 4 fights each, then 12 more for the best 6. It takes about 0.04 seconds. As with swaps, it reads the opponent's field as it stands at that moment.
 - **Whitney:** the buy that lands her copy counts for 5 more, any other buy toward it for 1.
 - **Acerola** guesses every turn, as it is free. A bot knows the answer only if it fought that opponent last combat. Otherwise it guesses at random: it doesn't look.
 
@@ -1274,6 +1284,154 @@ Over all bots the gain in whole games is small, as about 1 in 14 finishes this b
 | `durant` | 83, turn 9.1 | 3.92 | 64% | 66% |
 
 **Beside `durant`.** A finished Magnetize leads over a finished Durant field, and that is right: bots that stayed on Durant instead placed 1.63 ± 0.16 worse from two Durants, Magneton, Klinklang, Porygon and Tinkaton on turn 8, and 0.63 ± 0.13 worse with Registeel on turn 10 (80 games each). In the 160 games, 38 bots moved from Durant to Magnetize and none went back.
+
+### Build review: `unown` (2026-12-23)
+
+**Before:** none of 192 bots in 24 Psychic games got it going. It asked for Reuniclus or Alakazam beside Malamar before it counted as started.
+
+**Trial fights** (500 each, against bot fields of turns 11 and 13, seven Pokémon a side, all three Emissaries). Win share, lowest and highest of the three:
+
+| Field | Turn 11 | Turn 13 |
+|---|---|---|
+| 7 plain Pokémon a little below average | 14% | 13% |
+| 5 of them, 2 Malamar at their printed 6 Atk | 25–39% | 25–30% |
+| 5 of them, 2 Malamar at 40 Atk | 61–86% | 46–69% |
+| 4 of them, 2 Malamar at 6 Atk, Reuniclus | 48–70% | 38–52% |
+| 3 Psychic Pokémon, 4 Malamar at 40 Atk | 89–96% | 74–84% |
+
+- So a second Malamar, and Atk on Malamar, are worth more than anything else, and Reuniclus is worth the Atk it adds.
+- **Sturdy** gains the most on Malamar: 12 points of win share less loss share on average, against 5 to 11 on the others (1,500 fights each).
+- **Order:** where Malamar stands hardly matters. Reuniclus in front is clearly worse (-10). The usual order stays.
+
+**Measured in games.** "Given" bots get the cards on turn 9, the others play as in 0.10, and each version plays the same games. Less is better.
+
+| Given | Bots each | 0.10 bots | Tuned | Difference |
+|---|---|---|---|---|
+| Malamar and Reuniclus | 96 | 2.80 | 2.39 | -0.42 ± 0.14 |
+| The same, with the tuned `solosis` in too | 96 | 2.80 | 2.52 | -0.28 ± 0.14 |
+| Two Malamar | 96 | 3.38 | 3.14 | -0.24 ± 0.17 |
+| Nothing: 4 bots a game, from turn 2 | 192 | 4.53 | 4.60 | +0.07 ± 0.11 |
+| Nothing: 4 bots a game, from turn 3 | 240 | 4.34 | 4.34 | 0.00 ± 0.13 |
+
+- **How often:** in the last two rows, 49 of 432 bots finished it (11%), placing 2.65 and 2.85. That doesn't lift the average of all bots: those that lean toward it and never finish do a little worse.
+- **With `solosis` in:** about a quarter of the given bots move on to it, and place 1.7.
+
+**Tried, and left out:**
+- Letting any other build lead until this one has started: 0.17 ± 0.11 worse than the 0.10 bots over 240 bots, where the version without it was even.
+- Needing 3 more Psychic Pokémon, rerolling instead of cycling, always fielding Malamar and Gardevoir, a fourth core slot: none better (84 bots each).
+- Valuing the cards that discard, and Kadabra and Gardevoir, by the discards to come; buying a card to discard for what the Activate itself gives; Gems on Malamar: no difference.
+
+**Hilda.** Net win share (wins less losses) in 1,233 fights of bots on her, on the field as it was and with her line-up:
+
+| Turns | Opponent already done | Opponent still to play |
+|---|---|---|
+| 3–6 | 28 → 38 | 13 → 16 |
+| 7–9 | 0 → 13 | -13 → -8 |
+| 10–13 | -11 → 1 | -5 → -1 |
+
+- Nine fixed rules (the most Atk on the ends, the biggest, Charge first and so on) gained at most a third of what trying every pair did.
+- In 60 whole games her average place didn't move (4.05 against 4.04, ± 0.23), which is too few to see a gain of this size.
+
+## Build review: `solosis` (2026-12-23)
+
+Battlegrounds plan name: Growing Oozes (Ominous Ooze, Sickly Ooze, Shambling Shadowfiend, Mindbender Ghur'sha).
+
+**What was wrong.** The build started only with Alakazam, at Badge 5, so 1 bot in 240 finished it. Bots discarded what was left over: Alakazam often took one or two cards, and a Solosis got after the discards was played as a 2/1. Late in the game they sold grown Pokémon for small fresh ones.
+
+**What changed,** each against the version before it, 4 new and 4 old bots a game, all from the same field:
+
+| Change | Field | Games | Places better |
+|---|---|---|---|
+| Discards are planned (see Psychic, "Discards") | Turn 9 | 48 | 2.53 ± 0.17 |
+| Gothita's Sturdy to a Duosion | Turn 9 | 32 | 1.61 ± 0.26 |
+| The build starts on Beheeyem or Duosion with Gothita or Alakazam | Turn 7 | 32 | 2.02 ± 0.23 |
+| Slot 7 is only cycled for more than the Pokémon there has grown to | Turn 7 | 40 | 0.25 ± 0.19 |
+| The same | Turn 9 | 26 | 0.58 ± 0.15 |
+| Rerolls for its own cards, while a piece is missing | Turn 7 | 84 | about 0.36 ± 0.15 |
+| A Pokémon that belongs on the field isn't discarded (written for `emissary`) | Turn 7 | 24 | 0.19 ± 0.34 |
+| The same | Turn 9 | 22 | 0.20 ± 0.15 |
+
+The turn-7 field is Beheeyem, Gothita, Kadabra, Conkeldurr and Tauros at Badge 4. The turn-9 field is Alakazam, Duosion, Gothita, Beheeyem, Kadabra and Gardevoir at Badge 5. Rare Candy also no longer goes on a core card or helper while the build runs.
+
+**Tried and dropped**
+- **Ditto and a second Alakazam whatever their stats:** 1.11 ± 0.14 worse when they could push out Beheeyem and Gothita, and no gain when they couldn't (0.11 ± 0.27 worse with Ditto, 0.13 ± 0.20 worse with both). Yet planted on turn 10 at full size in place of two Kadabra, the pair was 1.39 ± 0.20 better: found later, they are small beside a grown field.
+- **Starting on Gothorita or Kirlia too:** 0.29 ± 0.20 worse in whole games.
+- **Rerolling with every piece there:** 0.30 ± 0.26 worse.
+- **No clear change:** a worth for each card by the Solosis it brings (0.19 ± 0.24 better, then 0.05 ± 0.19), Farigiraf, Girafarig and Abra as cycle cards (0.14 ± 0.18 better), and three Kirlia for a Gardevoir (0.00 ± 0.07).
+
+**Against the bots of `main`** (ffce293), on new seeds:
+
+| Start | Games | Place, new / before |
+|---|---|---|
+| The turn-7 field (seeds 71001–71024) | 48 | 2.94 ± 0.17 better |
+| The turn-9 field (seeds 71101–71120) | 40 | 2.94 / 6.06 (3.11 ± 0.16) |
+| Whole games, Psychic always in (seeds 70001–70100) | 200 | 4.39 / 4.61 (0.21 ± 0.10) |
+
+In the whole games the new bots won 122 of 200. 96 of 800 had the build's first two pieces on the field at some point, and placed 2.80; of the old bots, 23 did. The bots that ended on it (95) placed 2.78, beside 2.14 for `magnets` and `aftermath` (21 each) and 3.03 for `rabsca` (35).
+
+**Not looked at:** which Emissary the lobby has, and how the build does beside tuned `emissary` and `unown` bots.
+
+### Build review: `emissary` (2026-12-23)
+
+Battlegrounds plan name: Big Deity (Harbinger Aph'lass, The Shadow of Doubt, Shambling Shadowfiend).
+
+**What was wrong.** The build waited for Cosmog, at Badge 5, so 8 of 240 bots leaned toward it and 6 finished it. The bots gave the Emissary no worth, and spent what they had left on ordinary cards.
+
+**What an Emissary is worth.** Trial fights (400 a row) against bot fields of that turn, from 24 games: Cosmog, Alakazam, Mewtwo, Kadabra, Gothita, Kirlia and Elgyem, raised to the average field.
+
+| Emissary | Turn 10, Solgaleo / Lunala / Necrozma | Turn 12 |
+|---|---|---|
+| None | 25% | 27% |
+| None, with a field half as big again | 61% | 56% |
+| 50/50 | 66 / 67 / 68% | 50 / 59 / 53% |
+| 100/100 | 85 / 76 / 80% | 66 / 65 / 65% |
+| 200/200 | 96 / 85 / 89% | 83 / 71 / 78% |
+| 400/400 | 100 / 96 / 95% | 94 / 85 / 86% |
+
+- On turn 10 the average field has 255 Atk and HP, so half as much again is 128 more, and a 50/50 Emissary does as well with 100. So **+1/+1 on it counts like +1/+1 on the field, whichever Emissary it is.** The scripted fields in the Psychic plan (in git history at b23e238) had this build far ahead with Solgaleo; there the Emissary grew to about 890/890, which few games reach.
+- With three Pokémon of other types in place of Gothita, Kirlia and Elgyem, a 150/150 Necrozma wins 71% on turn 10, against 80% with two.
+
+**What changed,** 4 new and 4 old bots a game, or 2 of each on the same given field, split evenly between the three Emissaries. Each row is against the version before it, except where it says otherwise:
+
+| Change | Field | Games | Places better |
+|---|---|---|---|
+| Starts on Kadabra and any Pokémon that discards | Badge 4, turn 7, a | 36 | 0.82 ± 0.24 |
+| A Pokémon that belongs on the field isn't discarded | Turn 7, b | 48 | 0.47 ± 0.27 |
+| Rerolls for the core cards it lacks (without the row above) | Turn 7, b | 48 | 0.40 ± 0.15 |
+| Three Kirlia for a Gardevoir | Turn 7, b | 48 | 0.15 ± 0.13 |
+| Rerolls from Badge 4, not 5 | Turn 8, c | 72, then 72 on new seeds | 0.66 ± 0.24, 0.73 ± 0.23 |
+| The same | Turn 7, b | 72 | 0.31 ± 0.19 |
+| Rerolls on once it has every piece, against stopping at one of each and a second Gardevoir | Turn 9, d | 96 | 0.29 ± 0.10 |
+
+All at Badge 4, d at Badge 5. Field a is Kadabra, Gothita, Kirlia, Elgyem and Inkay; b has Snorlax in place of Elgyem; c is Kadabra, Kirlia, Snorlax, Timburr and Sigilyph; d is Cosmog, Alakazam, Gardevoir, Kadabra, Gothita and Kirlia.
+
+Rerolling on was an accident at first: the build counts Cosmog and Alakazam in two core slots each, so it never saw its core as full. It is now the rule.
+
+**Gardevoir decides it.** In 60 whole games, the bots that finished the build and had Gardevoir at some point placed 2.09 (33 bots), and the others 4.46. With Alakazam it was 2.06 (32) against 4.42. Part of that is that bots who last longer find more.
+
+**Tried and dropped**
+- **Waiting for Cosmog, with any Pokémon that discards:** 0.18 ± 0.15 worse in whole games than starting on Kadabra. **Three pieces to commit** instead of two: no change (0.02 ± 0.15 worse). **Starting on Kadabra alone:** 0.05 ± 0.07 worse.
+- **Levelling straight to Badge 5 for Gardevoir:** 0.41 ± 0.27 worse. Again on the tuned build: 0.10 ± 0.22 worse from field b, 0.92 ± 0.29 worse from field c (54 games each). **Being slower to level:** no change (0.10 ± 0.14 and 0.00 ± 0.17 worse, field c, 72 games each). **Never levelling to Badge 6:** 0.11 ± 0.15 worse, then 0.11 ± 0.17 better.
+- **No change:** a worth for each card by the discards and Emissary growth it brings (0.06 ± 0.22 better, and in two earlier tests 0.09 ± 0.12 and 0.08 ± 0.17 worse), a second Cosmog or Alakazam whatever its stats (0.02 and 0.05 ± 0.11 worse), giving way to any other finished build (0.01 ± 0.01), the weakest Pokémon attacking first (0.05 ± 0.13 worse), and holding on to a grown Pokémon in slot 7 as Solosis does (0.04 ± 0.15 better, 0.02 ± 0.09 worse).
+- **What the Emissary counts for in a discard, at 0.4 instead of 1:** 0.32 ± 0.22 worse from field b, and no change from the Solosis field on turn 7 (0.06 ± 0.15 better).
+- **Beside the tuned Solosis and Unown bots:** making way for those two builds once they are finished changed little (0.06 ± 0.05 worse in 108 whole games). Three pieces to commit, Gardevoir the third, was 0.77 ± 0.26 worse from field b (42 games), and even in whole games (0.21 ± 0.15 better, then 0.04 ± 0.15 worse, 108 each).
+- **Rerolling from any badge:** better from field b at Badge 3 (0.35 ± 0.17 on turn 7, 96 games; 0.20 ± 0.16 on turn 6, 72 games), but 0.06 ± 0.05 worse in 288 whole games, where 250 bots got the build running instead of 275. **Never rerolling for the pieces:** 0.46 ± 0.27 worse from field c (54 games).
+- **From field c, 54 games each:** paying more for a card to discard (0.47 ± 0.20 worse) or less (0.06 ± 0.14 worse), wanting more Pokémon that discard (0.39 ± 0.25 worse) or fewer (0.05 ± 0.18 worse), discarding a pair the build has no use for (0.03 ± 0.23 worse).
+- **Still looking at other builds until it has Gardevoir:** 0.30 ± 0.31 better, then 0.34 ± 0.22 worse from field c, and 0.06 ± 0.05 worse in 108 whole games.
+
+**Against the bots of `main`** (0eeef5f, with the tuned Solosis and Unown builds), on new seeds:
+
+| Start | Games | Place, new / before |
+|---|---|---|
+| Field b on turn 7 (seeds 81001–81012) | 72 | 2.44 / 4.11 (1.67 ± 0.17) |
+| Field c on turn 8 (seeds 81101–81112) | 72 | 3.38 / 4.96 (1.58 ± 0.21) |
+| Cosmog, Alakazam, Mewtwo, Kadabra, Gothita and Kirlia on turn 9, Badge 5 (seeds 81501–81512) | 72 | 2.94 / 3.97 (1.03 ± 0.16) |
+| Whole games, Psychic always in (seeds 81201, 81301 and 81401 on, 34 each) | 612 | 4.43 / 4.57 (0.15 ± 0.06) |
+
+- **Whole games show a small gain:** 0.22 ± 0.11, 0.29 ± 0.11 and -0.06 ± 0.10 in the three batches. 273 of 2448 new bots ended on the finished build, against 6 before.
+- **They placed 4.13:** 2.64 with Gardevoir at some point (111), 5.15 without (162). Finished `solosis` placed 2.43 (371) and `unown` 3.29 (181) in the same games.
+
+**Open:** a bot that starts on Kadabra and never finds Gardevoir does no better than an average one.
 
 ## Open
 

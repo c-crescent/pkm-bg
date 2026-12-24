@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BUILDS, TYPE_HELPERS, buildStates, earlier, isFuel, openSlots } from '../src/core/ai-builds';
 import { aiTurn, cardScore, unitScore, nextFoe, planOf, states } from '../src/core/ai';
 import { ITEMS, RULES, SHOP_CARDS, isCard } from '../src/core/data';
-import { BUG, DRAGON, ELEC, OLD_FIVE, give, newGame, put, setShop } from './helpers';
+import { BUG, DRAGON, ELEC, OLD_FIVE, PSYCHIC, give, newGame, put, setShop } from './helpers';
 import { isType, unitKeywords } from '../src/core/units';
 import type { Game } from '../src/core/game';
 import type { PType, Player, Unit } from '../src/core/types';
@@ -1691,6 +1691,135 @@ describe('AI: finishing builds (docs/ai-plan.md, Pass 4)', () => {
     };
     expect(swarm(8).chance).toBeGreaterThan(0);
     expect(swarm(9).chance).toBe(0);
+  });
+});
+
+describe('AI discards (docs/ai-plan.md, Psychic)', () => {
+  const field = (...names: string[]) => {
+    const { g, p } = newGame(1, 'Gloria', PSYCHIC);
+    g.turn = 10; p.badge = 6; p.gold = 0; p.hand = [];
+    const units = names.map(n => put(g, p, n));
+    return { g, p, units };
+  };
+  it('discards every Solosis it can, one on Gothita and three on Alakazam', () => {
+    const { g, p } = field('Alakazam', 'Gothita', 'Beheeyem', 'Gardevoir', 'Kadabra', 'Duosion');
+    for (let i = 0; i < 4; i++) give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(p.counters.solosis).toBe(4);
+  });
+  it('keeps a Solosis it can no longer discard for next turn', () => {
+    const { g, p, units } = field('Gothita', 'Beheeyem', 'Kadabra', 'Snorlax', 'Tauros');
+    p.turn[`activated${units[0].uid}`] = 1;
+    give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(p.hand.map(h => (h.kind === 'unit' ? h.unit.card : h.kind))).toEqual(['Solosis']);
+  });
+  it("gives Gothita's Sturdy to a Duosion", () => {
+    const { g, p, units } = field('Beheeyem', 'Alakazam', 'Gothita', 'Duosion');
+    give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(unitKeywords(units[3])).toContain('revive');
+  });
+  it('starts the Solosis build on Beheeyem and Gothita', () => {
+    const { g, p } = field('Beheeyem', 'Gothita');
+    expect(planOf(g, p)).toMatchObject({ build: { id: 'solosis' }, done: true });
+  });
+  it('starts the Emissary build on Kadabra and any Pokémon that discards, not on Kadabra alone', () => {
+    for (const other of ['Kirlia', 'Gothita', 'Elgyem', 'Gothorita', 'Alakazam']) {
+      const { g, p } = field('Kadabra', other);
+      expect(planOf(g, p)).toMatchObject({ build: { id: 'emissary' }, done: true });
+    }
+    const { g, p } = field('Kadabra', 'Snorlax');
+    expect(states(g, p).find(s => s.build.id === 'emissary')!.progress).toBeLessThan(0.5);
+  });
+  it('buys a Pokémon only to discard it once Cosmog has grown enough', () => {
+    const discards = (lvl: number) => {
+      const { g, p, units } = field('Cosmog', 'Elgyem', 'Reuniclus', 'Mewtwo', 'Cosmoem', 'Malamar', 'Sigilyph');
+      for (const u of units) { u.atk = 30; u.hp = 30; }
+      units[0].prog.lvl = lvl;
+      p.gold = 3;
+      setShop(p, 'Totodile');
+      p.itemShop = [];
+      g.reroll = () => ({ ok: false, error: 'No reroll in this test' });
+      aiTurn(g, p);
+      return p.counters.discards ?? 0;
+    };
+    expect(discards(0)).toBe(0);
+    expect(discards(30)).toBe(1);
+  });
+  it('rerolls for its pieces from Badge 4 before it buys an ordinary Pokémon, even with one of each', () => {
+    const first = (badge: number, ...names: string[]) => {
+      const { g, p, units } = field(...names);
+      p.badge = badge; p.gold = 4;
+      for (const u of units) p.turn[`activated${u.uid}`] = 1; // Nothing left to discard for this turn.
+      units.at(-1)!.atk = units.at(-1)!.hp = 1; // Conkeldurr is better than this one.
+      setShop(p, 'Conkeldurr');
+      p.itemShop = p.itemShop.map(() => null);
+      const did: string[] = [], { buy, reroll } = g;
+      g.buy = (pid, i) => { did.push(p.shop[i]!.card); return buy.call(g, pid, i); };
+      g.reroll = pid => { did.push('reroll'); return reroll.call(g, pid); };
+      aiTurn(g, p);
+      return did[0];
+    };
+    const lacking = ['Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Veluza', 'Snorlax', 'Tauros'];
+    expect(first(3, ...lacking)).toBe('Conkeldurr');
+    expect(first(4, ...lacking)).toBe('reroll');
+    expect(first(6, 'Cosmog', 'Kadabra', 'Alakazam', 'Gothita', 'Gardevoir', 'Gardevoir', 'Tauros')).toBe('reroll');
+  });
+});
+
+describe('AI: Unown (docs/ai-plan.md, `unown`)', () => {
+  const field = (names: string[], discards = 0, trainer = 'Gloria') => {
+    const { g, p } = newGame(1, trainer, PSYCHIC);
+    g.turn = 10; p.badge = 6; p.gold = 0; p.hand = []; p.counters.discards = discards;
+    // The other fields say how much an Unown is worth.
+    for (const q of g.players) if (q !== p) { q.board = []; for (let i = 0; i < 5; i++) { const u = put(g, q, 'Machoke'); u.atk = u.hp = 30; } }
+    const units = names.map(n => put(g, p, n));
+    return { g, p, units };
+  };
+  const unown = (...names: string[]) => { const { g } = newGame(1, 'Cynthia', PSYCHIC); return buildStates(names.map(n => g.newUnit(n))).find(s => s.build.id === 'unown')!; };
+
+  it('starts on two Malamar, or Malamar with Reuniclus, and runs with them', () => {
+    for (const no of [['Malamar'], ['Reuniclus'], ['Malamar', 'Alakazam'], ['Malamar', 'Inkay']]) expect(unown(...no).progress, no.join()).toBeLessThan(0.5);
+    for (const yes of [['Malamar', 'Malamar'], ['Malamar', 'Reuniclus']]) expect(unown(...yes).done, yes.join()).toBe(true);
+  });
+  it('counts a Shiny Malamar as two', () => {
+    const { g } = newGame(1, 'Cynthia', PSYCHIC);
+    expect(buildStates([g.newUnit('Malamar', { shiny: true })]).find(s => s.build.id === 'unown')!.done).toBe(true);
+  });
+  it("values Malamar's Atk above the same Atk on another Pokémon, up to what knocks things out", () => {
+    const { g, p, units: [malamar, kadabra] } = field(['Malamar', 'Kadabra']);
+    const gain = (u: Unit, n: number) => { const was = unitScore(p, u, g); u.atk += n; const now = unitScore(p, u, g); return now - was; };
+    expect(gain(malamar, 10)).toBeGreaterThan(gain(kadabra, 10));
+    malamar.atk = 200;
+    expect(gain(malamar, 10)).toBeCloseTo(10);
+  });
+  it('wants a Psychic Pokémon more the more Atk Reuniclus gives it', () => {
+    const score = (discards: number, name: string) => { const { g, p } = field(['Reuniclus', 'Malamar'], discards); return cardScore(g, p, name); };
+    expect(score(4, 'Kadabra')).toBeGreaterThan(score(0, 'Kadabra'));
+    expect(score(4, 'Machoke')).toBe(score(0, 'Machoke'));
+  });
+  it("gives Gothita's Sturdy to a Malamar, the Shiny one first", () => {
+    const { g, p, units } = field(['Kadabra', 'Malamar', 'Gothita', 'Reuniclus', 'Snorlax']);
+    const shiny = put(g, p, 'Malamar', { shiny: true });
+    give(g, p, 'Solosis');
+    aiTurn(g, p);
+    expect(unitKeywords(shiny)).toContain('revive');
+    expect(unitKeywords(units[1])).not.toContain('revive');
+  });
+  it('puts the two Pokémon that gain the most from it on the ends for Hilda, and keeps the field whole', () => {
+    // With the two 40/40 on the ends, each knocks one out before the fight starts, and nothing is lost.
+    const ends = (trainer: string) => {
+      const { g, p, units } = field(['Machoke', 'Machoke', 'Machoke', 'Machoke'], 0, trainer);
+      for (const u of units) u.atk = u.hp = 1;
+      for (const u of [units[1], units[2]]) u.atk = u.hp = 40;
+      for (const q of g.players) if (q !== p) { q.board.length = 2; for (const u of q.board) u.atk = u.hp = 40; }
+      aiTurn(g, p);
+      expect([...p.board].sort((a, b) => a.uid - b.uid)).toEqual([...units].sort((a, b) => a.uid - b.uid));
+      return [p.board[0].atk, p.board[3].atk];
+    };
+    expect(ends('Hilda')).toEqual([40, 40]);
+    expect(ends('Gloria')).toEqual([1, 1]);
   });
 });
 

@@ -60,6 +60,8 @@ export function apply(g: Game, s: Step): Result | Pairing[] {
 /** A game and the steps taken in it. Every change the UI makes goes through here, or the save drifts. */
 export class Journal {
   readonly steps: Step[] = [];
+  /** The checksum after each turn's fights, for a log (log.ts). */
+  readonly checks: string[] = [];
   constructor(readonly game: Game, readonly seed: number, readonly name: string, readonly hard = false) {}
 
   static start(seed: number, name: string, hard = false) { return new Journal(new Game(gameOptions(seed, name, hard)), seed, name, hard); }
@@ -76,6 +78,7 @@ export class Journal {
     const step = JSON.parse(JSON.stringify(s)) as Step;
     const r = apply(this.game, step);
     this.steps.push(step);
+    if (step[0] === 'fight') this.checks.push(checksum(this.game));
     return r;
   }
   act(s: Exclude<Step, ['fight']>): Result { return this.run(s) as Result; }

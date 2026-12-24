@@ -72,6 +72,8 @@ const CHEAP_ITEMS = ['Potion', 'X Attack', 'Poffin', 'Poké Doll', 'Poké Toy', 
 const HAND_ITEMS = ['Shellder', 'Snorlax', 'Dire Hit', 'Pyroar', 'Darkrai', 'Tauros', 'Mystery Gift', 'Meowth', 'Delibird'];
 const WATER_ECONOMY = ['Terapagos', 'Shellder', 'Snorlax', 'Tauros', 'Riolu', 'Petilil', 'Premier Ball', 'Psyduck', 'Delibird', 'Meowth',
   'Pearl', 'Relic Coin', 'Pay Day', 'Explorer Kit', 'Coin Case'];
+/** "Activate: discard a card to…" */
+const DISCARDERS = ['Alakazam', 'Gothorita', 'Elgyem', 'Gothita', 'Kirlia'];
 export const DEERLING = ['Deerling (Summer Form)', 'Deerling (Winter Form)'];
 /** Every Pokémon whose sale buffs the field, more each time. */
 export const BALLERS = [...DEERLING, 'Sawsbuck'];
@@ -296,21 +298,23 @@ export const BUILDS: Build[] = [
     core: [['Rabsca'], REPEATERS, ['Sizzlipede']], commit: 2, lead: true, yields: ['aftermath', 'slitherwing'],
     many: ['Rabsca'], best: ['Rabsca', 'Ditto', 'Oranguru'], single: ['Ditto'],
     helpers: ['Ditto', 'Ninjask', 'Accelgor', 'Sizzlipede', 'Oranguru', 'Heracross', 'Golisopod', 'Beedrill', 'Vespiquen', 'Pheromosa', 'Pinsir', 'Dire Hit', 'Poké Radar', ...CHEAP_ITEMS] },
-  // ── Psychic ── (docs/ai-plan.md, Psychic: first drafts, not tuned with games)
+  // ── Psychic ── (docs/ai-plan.md, Psychic)
   // Every Solosis discarded grows the field and the Emissary, and makes the next one bigger. Alakazam discards three cards at once, and pays for the next Duosion.
-  { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam'], fuel: { cards: ['Duosion'] },
-    core: [['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'],
-    start: owned => owned.some(u => u.card === 'Alakazam'),
+  { id: 'solosis', type: 'Psychic', style: 'cycle', engine: ['Alakazam', 'Gothita'], fuel: { cards: ['Duosion'] },
+    core: [['Beheeyem', 'Duosion'], ['Gothita', 'Alakazam'], ['Alakazam'], ['Duosion'], ['Gardevoir']], commit: 2, triple: ['Alakazam'], digs: true,
+    start: owned => owned.some(u => ['Alakazam', 'Beheeyem', 'Duosion'].includes(u.card)),
     helpers: ['Beheeyem', 'Gothita', 'Ditto', 'Terapagos', 'Kadabra', 'Kirlia', 'Gothorita', 'Reuniclus', 'Twisted Spoon', 'Odd Keystone', 'Premier Ball'] },
-  // Every discard, and every card added to the hand, goes into one Emissary. Best with Solgaleo, which shares its stats with the field.
-  { id: 'emissary', type: 'Psychic', style: 'cycle', engine: ['Mewtwo', 'Alakazam'], fuel: { cards: ['Farigiraf', 'Girafarig', 'Abra', 'Duosion'] },
-    core: [['Cosmog'], ['Alakazam'], ['Mewtwo']], commit: 2, many: ['Cosmog'], triple: ['Alakazam'],
-    start: owned => owned.some(u => u.card === 'Cosmog'),
+  // Every discard goes into one Emissary, through Kadabra and Cosmog, and Gardevoir makes it grow the field too. It starts on Kadabra and any Pokémon that discards, and is as good with each Emissary.
+  { id: 'emissary', type: 'Psychic', style: 'cycle', engine: ['Kadabra', 'Cosmog', 'Mewtwo', 'Gardevoir'], fuel: { cards: ['Farigiraf', 'Girafarig', 'Abra', 'Duosion'] },
+    core: [['Cosmog', 'Kadabra', 'Mewtwo'], DISCARDERS, ['Gardevoir'], ['Cosmog'], ['Alakazam']], distinct: true, commit: 2,
+    many: ['Gardevoir'], best: ['Gardevoir'], triple: ['Alakazam', 'Gardevoir'],
+    start: owned => owned.some(u => u.card === 'Kadabra' || u.card === 'Cosmog') && owned.some(u => DISCARDERS.includes(u.card)),
     helpers: ['Kadabra', 'Gothita', 'Kirlia', 'Elgyem', 'Gardevoir', 'Sigilyph', 'Veluza', 'Gothorita', 'Sparkling Stone', 'Twisted Spoon', 'Odd Keystone'] },
-  // Every body that falls leaves more behind, each with Reuniclus's Atk, and brings the Emissary closer.
+  // Every Malamar that falls leaves two Unown with its Atk, so a second one is worth more than anything else, and Reuniclus gives them all the Atk they need.
+  // Each body that faints brings the Emissary closer. The discards behind Reuniclus come from Alakazam, and Gardevoir pays the field for them.
   { id: 'unown', type: 'Psychic', style: 'cycle', engine: ['Reuniclus', 'Alakazam'], fuel: { cards: ['Farigiraf', 'Abra', 'Duosion'] },
-    core: [['Malamar'], ['Reuniclus'], ['Alakazam', 'Gardevoir']], commit: 2, many: ['Malamar'], triple: ['Malamar'],
-    start: owned => owned.some(u => u.card === 'Malamar') && owned.some(u => u.card === 'Reuniclus' || u.card === 'Alakazam'),
+    core: [['Malamar'], ['Malamar', 'Reuniclus'], ['Reuniclus', 'Alakazam', 'Gardevoir']], commit: 2, distinct: true, copies: ['Malamar'], shinyTwice: true, many: ['Malamar'], triple: ['Malamar'],
+    start: owned => owned.some(u => u.card === 'Malamar' && u.shiny) || owned.filter(u => u.card === 'Malamar').length + Number(owned.some(u => u.card === 'Reuniclus')) >= 2 && owned.some(u => u.card === 'Malamar'),
     helpers: ['Gardevoir', 'Kadabra', 'Gothita', 'Inkay', 'Sigilyph', 'Veluza', 'Cosmoem', 'Ditto', 'Gothorita', 'Beheeyem', 'Twisted Spoon', 'Odd Keystone'] },
 ];
 
