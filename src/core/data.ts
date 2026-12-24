@@ -89,6 +89,11 @@ export const RULES = {
   hackTimes: 2,
   /** Mallow: Mart Pokémon in the pot for each Discover (BG Stir the Pot: 3). */
   potSize: 3,
+  /** Candice: what a Pokémon costs, and how many fewer the Mart offers (BG Stay Frosty: 2 and 1). */
+  snowDayCost: 2,
+  snowDayFewer: 1,
+  /** Lillie: ₽ from Lillie's Determination on turn 1; ₽1 more each turn (BG Piggy Bank: 2). */
+  determinationGold: 2,
   /** Whitney: Pokémon bought for each copy (BG Glaive Ricochet: 3). */
   bargainBuys: 3,
   /** Acerola: the turn Premonition opens. Nobody has fought on turn 1. */

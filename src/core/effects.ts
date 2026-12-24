@@ -729,6 +729,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Yveltal: { strike: c => times(c.m, () => c.buff(c.rng.sample(c.others(), 4), c.self.atk, 0)) }, // A Shiny: the whole effect twice (golden).
   Zubat: {},
   Ekans: { kw: ['poisonous'] },
+  'Paldean Wooper': { kw: ['poisonous'] },
   Greavard: { kw: ['revive'] },
 
   // ───────────── Flying: ₽, Feathers, and payoffs for spending ─────────────

@@ -142,7 +142,7 @@ describe('evolution (GDD §8)', () => {
   });
   it('Rare Candy turns a Badge 6 Pokémon into a different Badge 6 one', () => {
     const { g, p } = newGame();
-    const top = g.lobbyCards().find(n => card(n).badge === 6)!;
+    const top = g.lobbyCards().find(n => card(n).badge === 6 && n !== 'Oranguru')!; // Oranguru repeats the item, so it could turn back into itself.
     give(g, p, top);
     g.play(0, 0);
     p.hand.push({ kind: 'item', item: 'Rare Candy', id: 998 });

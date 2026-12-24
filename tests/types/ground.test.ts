@@ -180,7 +180,7 @@ describe('Revive', () => {
 describe('Clay', () => {
   it('is every type, and in the lobby only with Ground', () => {
     const clay = CARDS.filter(c => c.clay).map(c => c.name);
-    expect(clay.sort()).toEqual(['Baltoy', 'Claydol', 'Diancie', 'Golett', 'Golurk', 'Runerigus']);
+    expect(clay.sort()).toEqual(['Baltoy', 'Claydol', 'Diancie', 'Golett', 'Golurk', 'Paldean Wooper', 'Runerigus']);
     const { g } = start(), { g: old } = newGame(1, 'Cynthia', OLD_FIVE);
     for (const n of clay) {
       expect([g.inRotation(n), old.inRotation(n)], n).toEqual([true, false]);

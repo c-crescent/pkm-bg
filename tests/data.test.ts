@@ -61,8 +61,8 @@ describe('stats', () => {
       expect(c.hp, c.name).toBeGreaterThanOrEqual(prev.hp);
     }
   });
-  it('has 25 tokens, the 7 Fossil Pokémon included, none of them in the Mart', () => {
-    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Aerodactyl', 'Appletun', 'Applin', 'Bastiodon', 'Combee', 'Cranidos', 'Dipplin', 'Ekans', 'Falinks', 'Flapple', 'Greavard', 'Hydrapple', 'Kabuto', 'Kabutops', 'Klink', 'Kricketot', 'Mienfoo', 'Rampardos', 'Rellor', 'Shieldon', 'Solosis', 'Sunkern', 'Unown', 'Weedle', 'Zubat']);
+  it('has 26 tokens, the 7 Fossil Pokémon included, none of them in the Mart', () => {
+    expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Aerodactyl', 'Appletun', 'Applin', 'Bastiodon', 'Combee', 'Cranidos', 'Dipplin', 'Ekans', 'Falinks', 'Flapple', 'Greavard', 'Hydrapple', 'Kabuto', 'Kabutops', 'Klink', 'Kricketot', 'Mienfoo', 'Paldean Wooper', 'Rampardos', 'Rellor', 'Shieldon', 'Solosis', 'Sunkern', 'Unown', 'Weedle', 'Zubat']);
     expect(SHOP_CARDS.length).toBe(275);
   });
   it('marks every TM, Training and triggered card as one', () => {
@@ -107,7 +107,7 @@ describe('cards', () => {
     // Keywords only, TM cards (the TM has its own Shiny text), and effects whose golden card reads the same.
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
     expect(same).toEqual(['Bagon', 'Beldum', 'Bouffalant', 'Combee', 'Dratini', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
-      'Frogadier', 'Gastly', 'Greavard', 'Ekans', 'Golduck', 'Alomomola', 'Manaphy', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
+      'Frogadier', 'Gastly', 'Greavard', 'Ekans', 'Paldean Wooper', 'Golduck', 'Alomomola', 'Manaphy', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
       'Shieldon', 'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Ursaluna', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {
@@ -138,12 +138,12 @@ describe('items (docs/items.md)', () => {
 });
 
 describe('trainers', () => {
-  it('has 45 trainers: 25 active, 16 passive, 4 start-of-game', () => {
-    expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Mela', 'Nessa', 'Lana', 'Erika', 'Gardenia', 'Sabrina', 'Olympia', 'Maylene', 'Bea', 'Karen', 'Agatha', 'Skyla', 'Kahili', 'Elesa', 'Iono',
+  it('has 53 trainers: 29 active, 19 passive, 5 start-of-game', () => {
+    expect(TRAINERS.map(t => t.name)).toEqual(['Flannery', 'Mela', 'Nessa', 'Lana', 'Erika', 'Gardenia', 'Sabrina', 'Olympia', 'Maylene', 'Bea', 'Karen', 'Agatha', 'Rika', 'Hapu', 'Skyla', 'Kahili', 'Elesa', 'Iono',
       'Viola', 'Katy', 'Nemona', 'Cynthia', 'Dawn', 'Taunie', 'Briar', 'Sada', 'Gloria', 'Zinnia', 'Lusamine', 'Sonia', 'Ariana', 'Rosa', 'Gwynn', 'Emma', 'Roxie', 'Canari',
-      'Iris', 'Clair', 'Lyra', 'Serena', 'Drasna', 'Geeta', 'Poppy', 'Jasmine', 'Penny', 'Perrin', 'Mallow', 'Hilda', 'Whitney', 'Acerola']);
-    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(26);
-    expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(18);
-    expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(4);
+      'Iris', 'Clair', 'Lyra', 'Serena', 'Drasna', 'Geeta', 'Poppy', 'Jasmine', 'Penny', 'Perrin', 'Mallow', 'Hilda', 'Whitney', 'Acerola', 'Marnie', 'Candice', 'Lillie']);
+    expect(TRAINERS.filter(t => t.kind === 'active').length).toBe(29);
+    expect(TRAINERS.filter(t => t.kind === 'passive').length).toBe(19);
+    expect(TRAINERS.filter(t => t.kind === 'start').length).toBe(5);
   });
 });

@@ -122,12 +122,22 @@
  {
   "name": "Rika",
   "type": "Ground",
-  "kind": "passive",
+  "kind": "start",
   "cost": 0,
-  "skill": "Sandstorm",
-  "text": "Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3).",
-  "armor": 8,
-  "mvp": false
+  "skill": "Muddy Partner",
+  "text": "Start the game with a 2/2 Paldean Wooper with Toxic that counts as every type.",
+  "armor": 16,
+  "mvp": true
+ },
+ {
+  "name": "Hapu",
+  "type": "Ground",
+  "kind": "active",
+  "cost": 2,
+  "skill": "Grand Trial",
+  "text": "Discover a Pokémon of one type (at your badge or lower). The type changes each turn.",
+  "armor": 14,
+  "mvp": true
  },
  {
   "name": "Skyla",
@@ -487,6 +497,36 @@
   "skill": "Premonition",
   "text": "Opens on turn 2: look at 2 Pokémon. Guess which one your next opponent had last combat to get a Pearl.",
   "armor": 12,
+  "mvp": true
+ },
+ {
+  "name": "Marnie",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Hangry Mode",
+  "text": "Sell a friendly Pokémon. Give its Atk and HP to a random other one.",
+  "armor": 20,
+  "mvp": true
+ },
+ {
+  "name": "Candice",
+  "type": null,
+  "kind": "passive",
+  "cost": 0,
+  "skill": "Snow Day",
+  "text": "Pokémon cost ₽2. The Mart offers one fewer Pokémon, and freezes at the end of each turn.",
+  "armor": 10,
+  "mvp": true
+ },
+ {
+  "name": "Lillie",
+  "type": null,
+  "kind": "active",
+  "cost": 0,
+  "skill": "Lillie's Determination",
+  "text": "Once per game, gain ₽2. This grows by ₽1 each turn.",
+  "armor": 14,
   "mvp": true
  }
 ]

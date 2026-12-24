@@ -354,6 +354,13 @@ Three builds, written with the cards (0.10), each tuned with games (see their bu
 - **Gothita's** Sturdy goes to the left-most Psychic Pokémon, so the one that gains the most is moved there first (`gothitaFirst`): a Malamar or a Duosion, whose Aftermath then comes twice. The Duosion goes first in the Solosis build, the Malamar in any other. Without either, it is the one with the most Atk.
 - Olympia uses her skill every turn she can pay for it.
 
+**The trainers of 0.11** (2026-12-24), first pass, none of it measured:
+- **Rika:** nothing of her own. The Paldean Wooper is weighed as any Pokémon.
+- **Hapu:** her Discover is bought as Bea's is, once nothing in the Mart is worth buying.
+- **Marnie:** the first Pokémon a bot sells each turn goes through Hangry Mode. She also replaces a Pokémon sooner, by 0.6 for each Atk and HP it passes on (`HANGRY_WORTH`).
+- **Candice:** nothing of her own. The bots read prices from the game.
+- **Lillie:** used on turn 6 (`DETERMINED_TURN`), or sooner at 8 HP and armor or less.
+
 **The neutral trainers of 0.10** (2026-12-23), first pass. Only Hilda is measured:
 - **Hilda** (`hildaEnds`): at the end of the turn, the bot tries every pair on the ends in trial fights against its next opponent, the others keeping their order: 4 fights each, then 12 more for the best 6. It takes about 0.04 seconds. As with swaps, it reads the opponent's field as it stands at that moment.
 - **Whitney:** the buy that lands her copy counts for 5 more, any other buy toward it for 1.

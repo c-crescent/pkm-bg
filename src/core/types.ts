@@ -280,6 +280,8 @@ export interface Player {
   bargain: string[];
   /** Mallow's Kitchen: the Mart Pokémon in the pot, by card. */
   pot: string[];
+  /** Hapu's Grand Trial: the type her Discover is of this turn. */
+  trial?: PType;
   /** Sonia's Lucky Egg: the Pokémon she chose, which she gets a Boxed copy of on every odd turn. */
   starter: string | null;
   /** The latest combats, oldest first. */

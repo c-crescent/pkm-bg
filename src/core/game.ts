@@ -468,6 +468,10 @@ export class Game {
         this.pushDiscover(p, this.rng.sample(this.mythicals(), 3), `Champion Assessment: Discover a Badge 7 Pokémon to get after you spend ₽${RULES.assessmentSpend}`, undefined,
           name => { p.festival.push({ badge: 7, card: name }); });
       }
+      if (p.trainer === 'Rika') {
+        p.board.push(this.freshUnit(p, 'Paldean Wooper'));
+        this.log(p, 'Muddy Partner: started with a Paldean Wooper');
+      }
       if (p.trainer === 'Sonia') {
         const opts = this.rng.sample(this.starterLines().filter(n => this.pool[n] > 0), 3);
         this.pushDiscover(p, opts, 'Lucky Egg: Discover the first stage of a three-stage line', undefined, name => { p.starter = name; this.starterCopy(p); });
@@ -504,6 +508,7 @@ export class Game {
         this.log(p, `${h.unit.card} is unboxed`);
       }
       this.assess(p); // It found no room last turn.
+      if (p.skill === 'Hapu') this.nextTrial(p);
       if (p.skill === 'Flannery' && this.flameOpen(p)) this.flameCharge(p);
       if (p.skill === 'Lana') this.lanasAid(p);
       if (p.trainer === 'Taunie' && this.turn === (p.counters.skipThrough ?? 0) + 1) {
@@ -532,6 +537,11 @@ export class Game {
     return CARDS.filter(c => c.badge === 1 && !c.from && !c.special && this.inRotation(c.name) && stages(c.name) >= 3).map(c => c.name);
   }
 
+  /** Grand Trial: another random type of the lobby, never the same one twice in a row (BG A Tale of Kings). */
+  private nextTrial(p: Player) { p.trial = this.rng.pick(this.rotation.filter(t => t !== p.trial))!; }
+  /** What Grand Trial could offer this turn. */
+  private trialFilter(p: Player): Filter { return { types: p.trial ? [p.trial] : [], maxBadge: p.badge }; }
+
   /** Lucky Egg: a copy of her Pokémon on every odd turn, Boxed until the next one. */
   private starterCopy(p: Player) {
     if (!p.starter || p.hand.length >= RULES.handSize) return;
@@ -547,6 +557,28 @@ export class Game {
   skillCost(p: Player): number {
     const { cost } = trainer(p.skill);
     return p.skill === 'Ariana' ? Math.max(0, cost - this.skillAge(p)) : cost;
+  }
+
+  /** Lillie's Determination: the ₽ it gives now. */
+  determination(p: Player): number { return RULES.determinationGold + this.skillAge(p); }
+
+  /** Candice's Snow Day: the whole Mart freezes at the end of her turn. */
+  private snowDay(p: Player) {
+    const slots = [...p.shop, ...p.itemShop].filter((s): s is ShopSlot | ItemSlot => !!s);
+    if (!slots.length) return;
+    for (const s of slots) s.frozen = true;
+    this.passive(p, 'Candice');
+  }
+
+  /** Marnie's Hangry Mode: sells a Pokémon, and a random other one gains the Atk and HP it had. */
+  private devour(p: Player, u: Unit) {
+    const { atk, hp } = u;
+    this.sellUnit(p, u);
+    const to = this.rng.pick(p.board);
+    if (!to) return;
+    to.atk += atk;
+    to.hp += hp;
+    this.log(p, `Hangry Mode: ${to.card} gained +${atk}/+${hp} from ${u.card}`);
   }
 
   /** Rosa's Encouragement: turns left until it works, this one included, so 1 means at the end of this turn. */
@@ -683,6 +715,7 @@ export class Game {
       }
       this.checkEvolutions(p);
       while (p.pending.length) this.choose(p.id, null);
+      if (p.skill === 'Candice') this.snowDay(p); // Last, so what a Rest did to the Mart is kept too.
     }
     this.rested = true;
   }
@@ -992,7 +1025,7 @@ export class Game {
   }
 
   // ───────────────────────── shop ─────────────────────────
-  shopSize(p: Player): number { return RULES.shopSlots[p.badge - 1]; }
+  shopSize(p: Player): number { return RULES.shopSlots[p.badge - 1] - (p.skill === 'Candice' ? RULES.snowDayFewer : 0); }
 
   private rollCard(p: Player, f: (name: string) => boolean): ShopSlot | null {
     const cands = SHOP_CARDS.filter(c => (this.pool[c.name] ?? 0) > 0 && f(c.name));
@@ -1122,7 +1155,7 @@ export class Game {
   /** Dawn and Taunie skip their first turns: they can't buy or do anything, and go straight to combat. */
   skipping(p: Player): boolean { return this.turn <= (p.counters.skipThrough ?? 0); }
 
-  buyCost(p: Player, _slot: ShopSlot): number { return this.championFree(p) ? 0 : RULES.buyCost; }
+  buyCost(p: Player, _slot: ShopSlot): number { return this.championFree(p) ? 0 : p.skill === 'Candice' ? RULES.snowDayCost : RULES.buyCost; }
 
   /** Gloria's Champion Time: attacks her Pokémon have made this game, toward RULES.championAttacks. */
   championAttacks(p: Player): number { return p.counters.championAttacks ?? 0; }
@@ -1896,7 +1929,7 @@ export class Game {
         p.pending.push({
           kind: 'option', title: 'Ability Capsule: pick a new trainer skill', card: '',
           options: options.map(t => `${t.skill} (${t.name}): ${t.text}`),
-          resolve: i => { const t = options[i] ?? options[0]; p.skill = t.name; p.counters.skillSince = this.turn; this.log(p, `Ability Capsule: now uses ${t.skill}`); },
+          resolve: i => { const t = options[i] ?? options[0]; p.skill = t.name; p.counters.skillSince = this.turn; if (p.skill === 'Hapu') this.nextTrial(p); this.log(p, `Ability Capsule: now uses ${t.skill}`); },
         });
         break;
       }
@@ -2453,7 +2486,7 @@ export class Game {
     if (t.kind !== 'active') return { usable: false, cost: 0, needsTarget: false, reason: 'Passive' };
     const needsDiscard = p.skill === 'Sabrina';
     const needsSlot = ['Mela', 'Iono', 'Serena', 'Mallow'].includes(p.skill);
-    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena', 'Poppy', 'Jasmine', 'Mallow', 'Olympia', 'Acerola'].includes(p.skill);
+    const needsTarget = !['Nemona', 'Cynthia', 'Sabrina', 'Maylene', 'Mela', 'Nessa', 'Bea', 'Sada', 'Briar', 'Kahili', 'Iono', 'Ariana', 'Gwynn', 'Iris', 'Serena', 'Poppy', 'Jasmine', 'Mallow', 'Olympia', 'Acerola', 'Hapu', 'Lillie'].includes(p.skill);
     const cost = this.skillCost(p);
     let reason: string | undefined;
     if (p.skill === 'Bea' && !this.crossroadsOptions(p).length && p.badge >= RULES.crossroadsBadge) reason = 'No Fighting Pokémon left';
@@ -2461,10 +2494,13 @@ export class Game {
     else if (p.skill === 'Iris' && !this.discoverCands({ types: ['Dragon'], maxBadge: p.badge }).length) reason = 'No Dragon left';
     else if (p.skill === 'Poppy' && p.badge < RULES.tinkerBadge) reason = `Opens at Badge ${RULES.tinkerBadge}`;
     else if (p.skill === 'Poppy' && !this.discoverCands({ magnet: true, maxBadge: p.badge }).length) reason = 'No Pokémon with Magnet Pull left';
+    else if (p.skill === 'Hapu' && !this.discoverCands(this.trialFilter(p)).length) reason = `No ${p.trial} Pokémon left`;
     else if (p.skill === 'Jasmine' && !this.unsetSecrets(p).length) reason = 'Every Secret is set';
     else if (p.skill === 'Drasna' && this.turn < RULES.atThatAgeTurn) reason = `Opens on turn ${RULES.atThatAgeTurn}`;
     else if (p.skill === 'Acerola' && this.turn < RULES.premonitionTurn) reason = `Opens on turn ${RULES.premonitionTurn}`;
     else if (p.skill === 'Acerola' && !this.premonitionFoe(p)?.had.length) reason = 'Your next opponent had no Pokémon last combat';
+    else if (p.skill === 'Lillie' && p.counters.determined) reason = 'Already used this game';
+    else if (p.skill === 'Marnie' && p.board.length < 2) reason = 'You need 2 Pokémon on your field';
     else if (p.skill === 'Lyra' && p.counters.cloned) reason = 'Already used this game';
     else if (p.skill === 'Lyra' && p.board.length >= RULES.boardSize) reason = 'Your field is full';
     else if (p.skill === 'Serena' && !this.upgradeSlots(p).length) reason = 'No Pokémon to upgrade in the Mart';
@@ -2482,7 +2518,7 @@ export class Game {
     else if (p.skill === 'Emma' && p.counters.solved) reason = 'Already used this game';
     else if (p.skillUses >= (p.skill === 'Maylene' ? 2 : 1)) reason = p.skill === 'Maylene' ? 'Already used twice this turn' : 'Already used this turn';
     else if (p.gold < cost) reason = 'Not enough ₽';
-    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris', 'Poppy', 'Perrin', 'Olympia', 'Acerola'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
+    else if (['Maylene', 'Mela', 'Nessa', 'Bea', 'Agatha', 'Sada', 'Kahili', 'Ariana', 'Iris', 'Poppy', 'Perrin', 'Olympia', 'Acerola', 'Hapu'].includes(p.skill) && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if (p.skill === 'Mallow' && p.pot.length === RULES.potSize - 1 && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
@@ -2668,6 +2704,15 @@ export class Game {
       case 'Iris': this.discover(p, 'pokemon', { types: ['Dragon'] }, 'Fighting Spirit: Discover a Dragon'); break;
       case 'Serena': this.upgrade(p, slotId); break;
       case 'Poppy': this.discover(p, 'pokemon', { magnet: true }, 'Tinker Time: Discover a Pokémon with Magnet Pull'); break;
+      case 'Marnie': this.devour(p, pick()); break;
+      case 'Lillie': {
+        const n = this.determination(p);
+        p.counters.determined = 1;
+        this.gainGold(p, n);
+        this.log(p, `Lillie's Determination: gained ₽${n}`);
+        break;
+      }
+      case 'Hapu': this.discover(p, 'pokemon', this.trialFilter(p), `Grand Trial: Discover ${p.trial === 'Electric' ? 'an' : 'a'} ${p.trial} Pokémon`); break;
       case 'Perrin': this.retake(p, pick()); break;
       case 'Mallow': this.stirPot(p, slotId); break;
       case 'Acerola': this.premonition(p); break;

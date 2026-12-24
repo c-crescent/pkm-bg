@@ -8,6 +8,8 @@
   - Revive: buy a fossil and it becomes a Pokémon you can't get any other way, 1 or 2 turns later. Another copy makes it 1 turn sooner. Fossils on their way show beside your bench and take no room on it.
   - Clay: six Pokémon that count as every type. They only appear with Ground in the lobby.
 - Diancie, Ground's Badge 7 Pokémon.
+- Two Ground trainers. Rika: start the game with a 2/2 Paldean Wooper with Toxic that counts as every type. Hapu: Discover a Pokémon of one type, which changes each turn.
+- Three neutral trainers. Marnie: sell a Pokémon and give its Atk and HP to a random other one. Candice: Pokémon cost ₽2, but the Mart offers one fewer and freezes at the end of each turn. Lillie: once per game, gain ₽2, which grows by ₽1 each turn.
 - Light Clay, Ground's item: the old Tea, with a new name. It only appears with Ground in the lobby now.
 - Ursaluna, Normal's support card for Ground at Badge 4. Debut: refresh the Mart with Pokémon of your most common type.
 - For testing: `?types=Ground` at the end of the address only draws games with Ground.

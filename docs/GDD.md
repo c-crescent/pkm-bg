@@ -86,7 +86,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 ## 4. Trainers (Heroes)
 
 - At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Rika (Ground) is benched until Ground arrives. Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
 - **Skill mix:** mostly active, then passive, and a few start-of-game (listed in §4.1, Mix). Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).
@@ -114,7 +114,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Bea** (Fighting) | Active · 1g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower). | 10 |
 | **Karen** (Dark) | Active · 0g | *Revival Blessing* | Give a friendly Pokémon Sturdy until your next turn. | 14 |
 | **Agatha** (Dark) | Active · 1g | *Unnatural Selection* | Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower). | 10 |
-| **Rika** (Ground, post-MVP) | Passive | *Sandstorm* | Prankster: deal 1 damage to every enemy Pokémon for each friendly Ground Pokémon (max 3). | 8 |
+| **Rika** (Ground) | Start-of-game | *Muddy Partner* | Start the game with a 2/2 Paldean Wooper with Toxic that counts as every type. | 16 |
+| **Hapu** (Ground) | Active · 2g | *Grand Trial* | Discover a Pokémon of one type (at your badge or lower). The type changes each turn. | 14 |
 | **Skyla** (Flying) | Passive | *Skyliner* | After you buy a Flying Pokémon, gain ₽1. | 14 |
 | **Kahili** (Flying) | Active · 2g | *On Target* | Opens on turn 3: get a random Feather. | 11 |
 | **Elesa** (Electric) | Passive | *Highway Star* | After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current badge or lower). (5 left!) | 12 |
@@ -151,9 +152,12 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Hilda** (Neutral) | Passive | *Triple Battle* | Prankster: your left-most and right-most Pokémon get +2/+1 and attack immediately. | 18 |
 | **Whitney** (Neutral) | Passive | *Goldenrod Bargain* | Once per turn, after you buy 3 Pokémon, get a plain copy of one of them. (3 left!) | 16 |
 | **Acerola** (Neutral) | Active · 0g | *Premonition* | Opens on turn 2: look at 2 Pokémon. Guess which one your next opponent had last combat to get a Pearl. | 12 |
+| **Marnie** (Neutral) | Active · 0g | *Hangry Mode* | Sell a friendly Pokémon. Give its Atk and HP to a random other one. | 20 |
+| **Candice** (Neutral) | Passive | *Snow Day* | Pokémon cost ₽2. The Mart offers one fewer Pokémon, and freezes at the end of each turn. | 10 |
+| **Lillie** (Neutral) | Active · 0g | *Lillie's Determination* | Once per game, gain ₽2. This grows by ₽1 each turn. | 14 |
 
 **Design notes:**
-- **Mix:** 26 active (Mela, Nessa, Sabrina, Olympia, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow, Acerola), 19 passive (Flannery, Lana, Erika, Gardenia, Rika, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny, Hilda, Whitney), 4 start-of-game (Dawn, Taunie, Sonia, Geeta).
+- **Mix:** 29 active (Mela, Nessa, Sabrina, Olympia, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow, Acerola, Hapu, Marnie, Lillie), 19 passive (Flannery, Lana, Erika, Gardenia, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny, Hilda, Whitney, Candice), 5 start-of-game (Dawn, Taunie, Sonia, Geeta, Rika).
 - **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
@@ -204,14 +208,20 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Psychic (user, 2026-12-23):** both need Psychic in the lobby.
   - **Sabrina** copies Drest'agath (Incubate): ₽1, once a turn. The card is discarded first, so its slot is free for the Pokémon.
   - **Olympia** copies Kith'ix (Dark Ritual): ₽2, once a turn. The 2 Pokémon can be of any type in the lobby. They are linked (prototype.md, rule 59): with bench room for only one, it comes alone and nothing is discarded.
+- **Ground (user, 2026-12-24):** each copies a Battlegrounds hero power and has that hero's armor. Both need Ground in the lobby.
+  - **Rika** copies The Curator (Menagerist). The Paldean Wooper is Clay and a token: 2/2 with Toxic, on her field from turn 1. It sells for ₽1, and doesn't evolve. As a start-of-game skill, Ability Capsule never offers it.
+  - **Hapu** copies The Rat King (A Tale of Kings): ₽2, once a turn. The type is a random one of the lobby's, never the same twice in a row and never Normal. Everyone who looks at her skill sees this turn's type. A Clay Pokémon counts as every type, so any turn's Discover can offer one.
 - **Neutral, 0.10 (user, 2026-12-23):** each copies a Battlegrounds hero power and has that hero's armor. From here on, a neutral trainer can be a specialist of a type that is already in the game (user, 2026-12-23), but not of Rock or Ground.
   - **Hilda** copies Illidan Stormrage (Wingmen). It goes with the other trainer Pranksters, before every item's and Pokémon's (prototype.md, rule 7). Both Pokémon are picked and get the +2/+1 first, for that combat only, then attack, the left one first. A lone Pokémon gets it once and attacks once. These attacks don't take a turn: the fight then starts as usual.
   - **Whitney** copies Kurtrus Ashfallen (Glaive Ricochet). The copy is of a random one of the 3, and it is free: it takes no card from the pool. The count carries over from turn to turn, but what she buys after getting her copy doesn't count until the next turn. Only buying counts. With a full bench the copy is lost.
   - **Acerola** copies Murloc Holmes (Detective for Hire). It opens on turn 2, since nobody has fought on turn 1. The wrong one is a random Pokémon from the pool that the opponent didn't have, at their badge or lower. Shiny and Mega Pokémon are shown as their plain form. If the opponent had no Pokémon, she can't use it. A ghost counts with the field it lost with.
-- **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it; the benched Rika is still to be set.
+- **Neutral, 0.11 (user, 2026-12-24):** each copies a Battlegrounds hero power and has that hero's armor.
+  - **Marnie** copies Mutanus the Devourer (Devour): ₽0, once a turn. It is a sale like any other: it pays, sets off Runaway and counts for whatever counts sales. You choose what is sold, not who gets its Atk and HP. She needs 2 Pokémon on her field.
+  - **Candice** copies Sindragosa (Stay Frosty). A Pokémon that costs Recoil costs Recoil 2. The freeze comes last in her turn and holds the items too; next turn the empty slots fill up, and rerolling works as always. In Battlegrounds the hero is banned with Pirates; here she has no such rule.
+  - **Lillie** copies Skycap'n Kragg (Piggy Bank): ₽2 on turn 1, ₽3 on turn 2 and so on. It is a gain, so it sets off Tornadus and Drifblim. With Ability Capsule it starts at ₽2 on the turn you get it.
+- **Armor (user, 2026-12-19):** every trainer whose skill copies a Battlegrounds hero power has that hero's armor. Nemona's Copycat is Tess Greymane's (Bob's Burgles), Cynthia's Amulet Coin is Forest Lord Cenarius's (Wisdom of Ancients), Sabrina's Future Sight is Drest'agath's (Incubate) and Bea's Crossroads is Alexstrasza's (Queen of Dragons). Gardenia (13), Kahili (11) and Sonia (15) have no Battlegrounds original, so the user set theirs; Elesa's 12 is Fungalmancer Flurgl's armor, and Iono (15) has no Battlegrounds original, so the plan sets it.
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
-  - Sandstorm against Stalwart: each instance pops Stalwart, so it's a deliberate Stalwart counter.
   - Copycat after a ghost fight: copies from the ghost's board. Its copies come from the shared pool like any shop slot, so a card the pool has run out of is skipped. The copies can be above your badge.
   - Overgrowth counts Grass Pokémon bought from the shop (dual types count), not ones you are given. It stacks with Grassy Seed.
   - Favorites' extra slot takes copies from the shared pool like any other slot.

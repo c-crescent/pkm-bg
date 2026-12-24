@@ -137,7 +137,7 @@ function sellBaller(g: Game, p: Player): boolean {
   const others = p.board.filter(u => !BALLERS.includes(u.card)).length, bucks = onBucks(g, p);
   if (others < (bucks ? SALE_FIELD : KEEP - 1)) return false;
   const u = p.board.find(x => BALLERS.includes(x.card) && (saleGain(p, x.card, x.shiny ? 2 : 1) >= x.atk + x.hp || (bucks && !x.shiny && p.gold >= RULES.buyCost - RULES.sellValue)));
-  return !!u && g.sell(p.id, u.uid).ok;
+  return !!u && sellOff(g, p, u.uid).ok;
 }
 
 interface Plans { all: BuildState[]; started: BuildState[]; first: Map<string, number> }
@@ -688,7 +688,12 @@ const BUG_BODIES: Record<string, number> = { Beedrill: 4, Vespiquen: 2, Centisko
 const SUMMONS_MORE = ['Houndour', 'Houndoom', 'Houndstone', 'Hoopa', 'Aegislash', 'Mienshao', 'Greavard'];
 
 /** Lusamine gets ₽1 back for each sale, so she replaces a Pokémon for less; so does Elesa, on the sale that completes her counter. */
-const replaceMargin = (g: Game, p: Player) => (p.skill === 'Lusamine' || highwayDue(g, p) ? 0 : 3);
+const replaceMargin = (g: Game, p: Player, out?: Unit) => (p.skill === 'Lusamine' || highwayDue(g, p) ? 0 : 3) - (out && hangry(g, p) ? HANGRY_WORTH * (out.atk + out.hp) : 0);
+/** Marnie: whether her skill can still take this turn's sale, and what each Atk and HP it passes on counts for against a point of `unitScore`. */
+const HANGRY_WORTH = 0.6;
+const hangry = (g: Game, p: Player) => p.skill === 'Marnie' && g.skillInfo(p).usable;
+/** Sells a Pokémon from the field. Marnie's first sale of a turn goes through Hangry Mode, which gives the same ₽. */
+const sellOff = (g: Game, p: Player, uid: number) => (hangry(g, p) ? g.useSkill(p.id, uid) : g.sell(p.id, uid));
 
 export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
@@ -833,7 +838,7 @@ function reserved(g: Game, p: Player): number {
 function makeRoom(g: Game, p: Player) {
   if (p.board.length < RULES.boardSize || !reserved(g, p)) return;
   const s = slotUnit(g, p);
-  if (s && p.turn[`aiCycled${s.uid}`] && g.sell(p.id, s.uid).ok) resolvePending(g, p);
+  if (s && p.turn[`aiCycled${s.uid}`] && sellOff(g, p, s.uid).ok) resolvePending(g, p);
 }
 
 /** Komala (Tortollan Blue Shell) sells for ₽5 (₽10 Shiny) after a lost combat. */
@@ -847,7 +852,7 @@ function recycleKomala(g: Game, p: Player): boolean {
   if (!lostLast(p)) return false;
   const k = p.board.find(u => u.card === 'Komala');
   if (k) {
-    if (!g.sell(p.id, k.uid).ok) return false;
+    if (!sellOff(g, p, k.uid).ok) return false;
     resolvePending(g, p);
     return true;
   }
@@ -1183,7 +1188,7 @@ function playInSlot(g: Game, p: Player, u: Unit, cycled = true): boolean {
   }
   if (p.board.length >= RULES.boardSize) {
     const s = slotUnit(g, p);
-    if (!s || !g.sell(p.id, s.uid).ok) return false;
+    if (!s || !sellOff(g, p, s.uid).ok) return false;
     resolvePending(g, p);
   }
   const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === u);
@@ -1928,7 +1933,7 @@ function playHand(g: Game, p: Player): boolean {
     const piece = ready.find(x => fillsCore(g, p, x.h.unit.card, p.board)) ?? ready.find(x => bestHelper(g, p, x.h.unit.card, p.board)) ?? ready.find(x => x.h.unit.card === 'Dragonite' && moreEvokers(g, p));
     if (piece) {
       const out = p.board.length >= RULES.boardSize ? slotUnit(g, p) : undefined;
-      if (!out || (!pieces(g, p).has(out) && g.sell(p.id, out.uid).ok)) {
+      if (!out || (!pieces(g, p).has(out) && sellOff(g, p, out.uid).ok)) {
         if (out) resolvePending(g, p);
         const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === piece.h.unit);
         if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, piece.h.unit)).ok) { acted = true; continue; }
@@ -1942,8 +1947,8 @@ function playHand(g: Game, p: Player): boolean {
         if (g.play(p.id, top.i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
       } else {
         const worst = worstKeeper(g, p);
-        if (worst && mayReplace(g, p, top.h.unit, worst) && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(g, p), (f, fp) => trySwap(f, fp, top.i))) {
-          g.sell(p.id, worst.uid);
+        if (worst && mayReplace(g, p, top.h.unit, worst) && swapWorth(g, p, unitScore(p, top.h.unit, g) - unitScore(p, worst, g) - replaceMargin(g, p, worst), (f, fp) => trySwap(f, fp, top.i))) {
+          sellOff(g, p, worst.uid);
           const i = p.hand.findIndex(h => h.kind === 'unit' && h.unit === top.h.unit);
           if (i >= 0 && g.play(p.id, i, playArgsFor(g, p, top.h.unit)).ok) { acted = true; continue; }
         }
@@ -2160,6 +2165,8 @@ function rouseWorth(g: Game, p: Player): boolean {
   return value >= cost;
 }
 
+/** Lillie: the turn the bots take her ₽, unless they are about to be knocked out: waiting adds ₽1 a turn, but the ₽ is worth more early. A guess, not measured. */
+const DETERMINED_TURN = 6;
 /**
  * Skills used before buying (Sada, Nessa, Nemona; Cynthia early). Measured in ai-duel: Maylene's Gems, Bea's
  * Discover and Agatha's knock-out do better with the ₽ left after buying, and Briar bets with leftover ₽ (she holds ₽1 for it later on).
@@ -2173,6 +2180,7 @@ function skillsFirst(g: Game, p: Player) {
     if (p.skill === 'Acerola') { premonition(g, p); return; }
     switch (p.skill) {
       case 'Cynthia': if (g.turn > 3) return; r = g.useSkill(p.id); break; // The earlier, the longer it pays.
+      case 'Lillie': if (g.turn < DETERMINED_TURN && p.hp + p.armor > DESPERATE) return; r = g.useSkill(p.id); break;
       case 'Ariana': if (!rouseWorth(g, p)) return; r = g.useSkill(p.id); break;
       case 'Sada': case 'Nessa': r = g.useSkill(p.id); break;
       case 'Serena': { if (p.gold < 1 + RULES.buyCost) return; const s = upgradeSlot(g, p); if (!s) return; r = g.useSkill(p.id, undefined, undefined, s.id); break; }
@@ -2366,7 +2374,7 @@ function trySwap(f: Game, fp: Player, hand: number, any = false): boolean {
   const h = fp.hand[hand];
   if (h?.kind !== 'unit') return false;
   const worst = any ? byLeastKept(f, fp, fp.board)[0] : worstKeeper(f, fp);
-  if (!worst || !f.sell(fp.id, worst.uid).ok) return false;
+  if (!worst || !sellOff(f, fp, worst.uid).ok) return false;
   const i = fp.hand.indexOf(h);
   return f.play(fp.id, i, playArgsFor(f, fp, h.unit)).ok;
 }
@@ -2534,7 +2542,7 @@ export function aiTurn(g: Game, p: Player) {
     const replaces = (o: (typeof opts)[number]) => {
       if (least && !mayReplace(g, p, { card: becomes(p.shop[o.i]!.card) } as Unit, least)) return false; // Only the name is read.
       if (bestHelper(g, p, p.shop[o.i]!.card, ownedUnits(g, p))) return true;
-      const base = o.score - worst - replaceMargin(g, p);
+      const base = o.score - worst - replaceMargin(g, p, least);
       if (Math.abs(base) > 12 || card(p.shop[o.i]!.card).fossil) return base > 0; // A fossil's Pokémon isn't there to try yet.
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
@@ -2593,8 +2601,8 @@ export function aiTurn(g: Game, p: Player) {
     if (p.skill === 'Jasmine' && setSecret(g, p)) continue;
     if (p.skill === 'Perrin') { const u = retakeTarget(g, p); if (u && g.useSkill(p.id, u.uid).ok) { resolvePending(g, p); continue; } }
     if (p.skill === 'Mallow') { const s = potSlot(g, p); if (s && g.useSkill(p.id, undefined, undefined, s.id).ok) { resolvePending(g, p); continue; } }
-    const invest = ['Maylene', 'Bea', 'Iris', 'Poppy', 'Olympia'].includes(p.skill);
-    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow', 'Acerola'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
+    const invest = ['Maylene', 'Bea', 'Iris', 'Poppy', 'Olympia', 'Hapu'].includes(p.skill);
+    if (pw.usable && !['Mela', 'Agatha', 'Karen', 'Nemona', 'Briar', 'Iono', 'Ariana', 'Gwynn', 'Emma', 'Lyra', 'Drasna', 'Serena', 'Jasmine', 'Perrin', 'Mallow', 'Acerola', 'Marnie', 'Lillie'].includes(p.skill) && p.gold >= pw.cost && (invest || p.gold < RULES.buyCost || !affordable.length)) {
       const tgt = bestTarget(g, p, u => g.canTarget(p, u));
       const junk = pw.needsDiscard ? aiDiscard(g, p) : undefined;
       if (junk !== null && g.useSkill(p.id, tgt?.uid, junk).ok) continue;

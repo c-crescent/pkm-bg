@@ -56,6 +56,7 @@ export const DEX: Record<string, number> = {
   Reuniclus: 579, Mewtwo: 150, Mew: 151, Unown: 201,
   Diglett: 50, Dugtrio: 51, Baltoy: 343, Claydol: 344, Drilbur: 529, Excadrill: 530, Cubone: 104, Marowak: 105, Onix: 95, Steelix: 208,
   Golett: 622, Golurk: 623, Lunatone: 337, Solrock: 338, Relicanth: 369, Groudon: 383, Runerigus: 867, Diancie: 719,
+  'Paldean Wooper': 10253,
   Kabuto: 140, Kabutops: 141, Cranidos: 408, Rampardos: 409, Shieldon: 410, Bastiodon: 411, Aerodactyl: 142,
   // Fossils are items: below 0 is a PokeAPI item id (src/ui/sprites.ts has their files).
   'Dome Fossil': -102, 'Old Amber': -103, 'Armor Fossil': -104, 'Skull Fossil': -105,
@@ -90,6 +91,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Klink', section: 'Steel', atk: 1, hp: 1, text: '', triple: 'Klang' },
   { name: 'Unown', section: 'Psychic', atk: 1, hp: 1, text: '', triple: null },
   { name: 'Solosis', section: 'Psychic', atk: 2, hp: 1, text: 'Teleport: give your Pokémon and Emissary +2/+1. Improve your future Solosis.', triple: null },
+  { name: 'Paldean Wooper', section: 'Ground', atk: 2, hp: 2, text: 'Toxic.', triple: null },
   { name: 'Hydrapple', section: 'Dragon', atk: 4, hp: 6, text: 'Debut: your Mart items give an extra +1 HP for the rest of the game.', triple: null, badge: 3 },
   { name: 'Dipplin', section: 'Dragon', atk: 4, hp: 4, text: 'Debut: get a random ₽2 Mart item.', triple: null, badge: 3 },
   { name: 'Flapple', section: 'Dragon', atk: 5, hp: 3, text: 'Debut: give your other Dragons +3/+1.', triple: null, badge: 3 },
@@ -214,10 +216,12 @@ export function buildData() {
     };
   });
   for (const t of TOKENS) {
+    const types = typesFor(t.name, t.section);
     cards.push({
-      name: t.name, badge: t.badge ?? 1, types: typesFor(t.name, t.section), atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
+      name: t.name, badge: t.badge ?? 1, types, atk: t.atk, hp: t.hp, text: t.text, dex: DEX[t.name], legendary: false,
       section: t.section, line: familyOf.get(t.name) ?? solo++, from: null, method: null,
-      evolutions: t.triple ? [{ to: t.triple, method: 'triple' }] : [], token: true, special: false, specialFrom: null, lobby: null,
+      evolutions: t.triple ? [{ to: t.triple, method: 'triple' }] : [], token: true, special: false, specialFrom: null,
+      lobby: types === CLAY ? 'Ground' : null, ...(types === CLAY ? { clay: true } : {}),
     });
   }
   const names = new Set(cards.map(c => c.name));

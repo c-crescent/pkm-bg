@@ -494,6 +494,8 @@ function skillText(name: string, p?: Player) {
     const n = secretsNow(p), list = p.secrets.join(', ').replace(/, ([^,]+)$/, ' and $1');
     return p === me() && p.secrets.length ? `${t} Set: ${list}.` : p !== me() && n ? `${t} ${n} set.` : t;
   }
+  if (name === 'Lillie' && p?.skill === name && ui.game) return p.counters.determined ? `${t} (Used.)` : `${t} (₽${ui.game.determination(p)} now!)`;
+  if (name === 'Hapu' && p?.skill === name && ui.game && p.trial) return `${t} This turn: ${p.trial}.`;
   if (!left.test(t)) return t;
   if (!p || p.skill !== name || !ui.game) return t.replace(left, '');
   if (name === 'Geeta') {
@@ -3309,6 +3311,8 @@ function recruitScreen() {
     : p.skill === 'Whitney' ? (game.bargainDone(p) ? 'Done' : `${p.bargain.length}/${RULES.bargainBuys}`)
     : p.skill === 'Mallow' ? `${p.pot.length}/${RULES.potSize}`
     : p.skill === 'Rosa' ? `${RULES.encourageTurns - game.encourageLeft(p)}/${RULES.encourageTurns}`
+    : p.skill === 'Lillie' ? (p.counters.determined ? 'Used' : `+₽${game.determination(p)}`)
+    : p.skill === 'Hapu' && p.trial ? p.trial
     : p.skill === 'Briar' && p.wager ? 'Bet placed' : skillLock(p);
   const youPanel = trainerCard('you', p.trainer || null, p.trainer || 'Trainer', vitals(p),
     skill ? inspectable(skillTile(p.skill, { usable, onclick: useSkill, tag: growth, cost: pinfo?.cost, locked: skillLock(p) !== null }),

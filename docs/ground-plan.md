@@ -239,14 +239,14 @@ The last row keeps the total at 21, but only 15 Ground cards would then be in th
 
 **Quake** (replaced by Clay; the versions tried and their test results are in this file's git history).
 
-Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history. Rika's benched skill is still called *Sandstorm*, so it needs a new name or a new idea that fits Excavate, Revive or Clay.
+Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Body Press and Settle. Their full text is in this file's git history.
 
 ## Already fixed for Ground
 
 - Rock counts as Ground, and Diancie is its Badge 7 Pokémon ([badge7-plan.md](badge7-plan.md)).
 - 21 cards on 2-3-4-5-4-3, full lines, under the cycle rule ([types-bg.md](types-bg.md)).
 - Kept free by earlier types: Steelix, Excadrill, Aggron, Bastiodon, Probopass, Stakataka, Iron Treads, Lunatone, Solrock, Claydol and Iron Boulder.
-- Rika needs a new skill and armor, plus a second Ground trainer ([roadmap.md](roadmap.md), 0.11).
+- Rika and Hapu are its trainers, copying The Curator and The Rat King ([GDD.md](GDD.md) §4.1).
 
 ## Next steps
 

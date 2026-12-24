@@ -75,6 +75,16 @@ export const CROPS: Crop[] = [
   ['skills', 'whitney', 'sm8-214', 130, 105, 560, 535], // Goldenrod Bargain: holding out her hand
   ['portraits', 'acerola', 'sm3-142', 45, 105, 525, 405],
   ['skills', 'acerola', 'swsh9-129', 50, 118, 360, 428], // Premonition: Acerola's Premonition
+  ['portraits', 'rika', 'sv04-172', 55, 118, 475, 380],
+  ['skills', 'rika', 'svp-041', 170, 120, 430, 380], // Muddy Partner: Paldean Wooper
+  ['portraits', 'hapu', 'sm11-200', 90, 130, 520, 399],
+  ['skills', 'hapu', 'sm2-76', 130, 100, 430, 400], // Grand Trial: Mudsdale, her partner
+  ['portraits', 'marnie', 'swsh1-200', 100, 125, 560, 413],
+  ['skills', 'marnie', 'swsh5-98', 180, 100, 470, 390], // Hangry Mode: Morpeko, hungry
+  ['portraits', 'candice', 'swsh12-189', 40, 120, 520, 420],
+  ['skills', 'candice', 'swsh12-043', 200, 105, 500, 405], // Snow Day: Froslass, with Candice behind it
+  ['portraits', 'lillie', 'A3-197', 95, 190, 555, 478],
+  ['skills', 'lillie', 'me01-119', 160, 120, 460, 420], // Lillie's Determination: the card of the same name
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 

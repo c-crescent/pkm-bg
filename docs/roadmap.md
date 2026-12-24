@@ -155,14 +155,15 @@ The plan (cards locked 2026-12-23) was deleted on release; it is in git history 
 
 > **Being tested by the user** on the branch `claude/ground-0.11` (2026-12-24). The design is in [ground-plan.md](ground-plan.md).
 
-Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to the end). Ground has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
+Ground moves to the end (user, 2026-12-20). It has no Battlegrounds tribe: it is a type that is only in this game ([types-bg.md](types-bg.md), rule 12), so its mechanics are designed here.
 
 - [x] **Mechanics and cards** (2026-12-24): Excavate, Revive and Clay, 21 cards, 7 Fossil Pokémon and Diancie ([types-bg.md](types-bg.md), Ground).
 - [ ] **The user's review** of the cards and numbers, which are untested.
 - [ ] **Bot builds** for Ground. The bots only know what a fossil turns into.
 - [x] **Normal:** Ursaluna is Archdruid Hamuul at Badge 4, only with Ground (user, 2026-12-24).
-- [ ] More items for Ground (it has Light Clay), and a second trainer.
-- [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
+- [ ] More items for Ground (it has Light Clay).
+- [x] **Type trainers** (2026-12-24): Rika copies The Curator and Hapu The Rat King (user), armor included ([GDD.md](GDD.md) §4.1).
+- [x] **3 neutral trainers** (user, 2026-12-24): Marnie copies Mutanus the Devourer, Candice Sindragosa and Lillie Skycap'n Kragg ([GDD.md](GDD.md) §4.1).
 
 ## 0.12: Release candidate
 
