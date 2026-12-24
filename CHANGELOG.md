@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0 (2026-12-24)
 
 ### Added
 - Psychic, a new lobby type modeled on Battlegrounds' Aberrations: discard cards for power, and wake an Emissary in combat. A lobby now draws 5 of 11 types. It has 21 new Mart Pokémon: Ralts, Kirlia, Gardevoir, Abra, Kadabra, Alakazam, Inkay, Malamar, Girafarig, Farigiraf, Elgyem, Beheeyem, Veluza, Sigilyph, Gothita, Gothorita, Cosmog, Cosmoem, Duosion, Reuniclus and Mewtwo. Unown and Solosis are its tokens.

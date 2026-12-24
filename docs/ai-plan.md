@@ -1,6 +1,6 @@
 # Plan: a smarter Normal AI
 
-Started 2026-12-18. **Built, and current as of 0.9** (2026-12-23), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
+Started 2026-12-18. **Built, and current as of 0.10** (2026-12-24), against a baseline frozen on 2026-12-18. The passes and build reviews below have the latest results. It started because the AI played every trainer the same way, so trainer placements mostly measured how well the AI happened to fit each one.
 
 ## Decisions (user, 2026-12-18)
 
@@ -327,7 +327,7 @@ With both Metagross and Tinkaton out, `magnets` nearly always leads. Letting `me
 
 ### Psychic (2026-12-23)
 
-Three builds from [psychic-plan.md](psychic-plan.md), written with the cards (0.10), each tuned with games (see their build reviews).
+Three builds, written with the cards (0.10), each tuned with games (see their build reviews).
 
 **Solosis** (`solosis`)
 - **Core:** Beheeyem or Duosion to get Solosis, and Gothita or Alakazam to discard them. It is up and running with one of each, so it can start at Badge 4. Then Alakazam (three discards at once, paid back in ₽), Duosion and Gardevoir, which it rerolls for until it has them all.
@@ -1388,7 +1388,7 @@ Battlegrounds plan name: Big Deity (Harbinger Aph'lass, The Shadow of Doubt, Sha
 | 200/200 | 96 / 85 / 89% | 83 / 71 / 78% |
 | 400/400 | 100 / 96 / 95% | 94 / 85 / 86% |
 
-- On turn 10 the average field has 255 Atk and HP, so half as much again is 128 more, and a 50/50 Emissary does as well with 100. So **+1/+1 on it counts like +1/+1 on the field, whichever Emissary it is.** The scripted fields in [psychic-plan.md](psychic-plan.md) had this build far ahead with Solgaleo; there the Emissary grew to about 890/890, which few games reach.
+- On turn 10 the average field has 255 Atk and HP, so half as much again is 128 more, and a 50/50 Emissary does as well with 100. So **+1/+1 on it counts like +1/+1 on the field, whichever Emissary it is.** The scripted fields in the Psychic plan (in git history at b23e238) had this build far ahead with Solgaleo; there the Emissary grew to about 890/890, which few games reach.
 - With three Pokémon of other types in place of Gothita, Kirlia and Elgyem, a 150/150 Necrozma wins 71% on turn 10, against 80% with two.
 
 **What changed,** 4 new and 4 old bots a game, or 2 of each on the same given field, split evenly between the three Emissaries. Each row is against the version before it, except where it says otherwise:
