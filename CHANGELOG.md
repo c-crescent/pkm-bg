@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Match history, on the title screen: your last 50 games, with the trainer, place, turns and final field. Games you leave after the first fight are kept too.
+- Export log, on each game in the history and on the game over screen: a small file that replays the whole game, so the bots can be tuned on it. It doesn't hold your name.
+
+### Changed
+- A saved game that an update makes impossible to continue moves to the match history, where it can still be exported.
+
 ## 0.10.0 (2026-12-24)
 
 ### Added

@@ -25,10 +25,18 @@
 - **Why not a snapshot:** an open question holds a callback (`Pending.resolve`), which JSON can't store, and the state shares objects (`nextPairs`, `ghost.board`). Replaying makes both again.
 - **Every change the UI makes goes through `take(...)`** in `src/ui/main.ts` (or `fightStep`), or the replay drifts. A new action needs a `Step`. Failed steps are kept too, so the dice stay in step.
 - **A checksum** of the game after the last step is saved. A replay that doesn't reach it is dropped, with a message.
-- **One save only**, under `pkm-save`. It is dropped quietly when another build wrote it, after 7 days unplayed, or when storage refuses it, and removed when the game ends, on New game and on Leave game. The champion's save stays while Keep going is possible.
+- **One save only**, under `pkm-save`. When another build wrote it or it went 7 days unplayed, it can't be continued any more and moves to the match history. It is dropped when storage refuses it, and removed when the game ends, on New game and on Leave game. The champion's save stays while Keep going is possible.
 - **A refresh during a fight** skips to its result. The turn timer goes on from the time that was left.
 - **Cost:** a 16-turn game is 91 steps, about 1 KB, and replays in about 1 s (Node, on a Mac). If that is slow on phones, add a checkpoint at the start of each turn.
 - "Simulate the rest", after you are out, isn't recorded: there is no save by then.
+
+**Match history (user, 2026-12-24).** The last 50 games stay in the browser as logs, and can be exported to a file for the bot lab ([lab.md](lab.md)). `src/core/log.ts` holds the log, its file and its checks; `src/ui/history.ts` the storage, under `pkm-history`.
+
+- **A log is the save's seed and steps**, the build that played it, a checksum after every turn's fights, and what the list shows (trainer, place, turn, field). It is 2 to 4 KB. The player's name is never in a file.
+- **Kept when** you are out, win, leave, start another game over a save, or a save can't be continued any more. Not without a single fight. Keep going stays one entry: the win, plus the rounds.
+- **Full storage** drops the oldest games first, and the save goes before the history.
+- **The build matters:** another commit could replay the same steps to a different game. One made with uncommitted changes in `src` ends in `+edits`, and no commit can replay it for sure.
+- **A new `Step`** also needs its shape in `log.ts`, or games with it are refused.
 
 ## 2. Built and tested
 

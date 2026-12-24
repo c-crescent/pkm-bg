@@ -1,21 +1,16 @@
 /**
  * The one saved game, in localStorage (docs/prototype.md §1, Saving). There is only ever one, under one key: each
- * step overwrites it, and it is removed when the game ends, on New game, and when it goes stale.
+ * step overwrites it, and it is removed when the game ends, on New game, and when it goes stale. The match history
+ * (history.ts) keeps the game from there.
  */
-import type { Step } from '../core/journal';
+import { readLog, type GameLog } from '../core/log';
+import { dropOldest, keepGame } from './history';
 
 declare const __BUILD__: string;
 
-export interface Save {
-  /** The build that wrote it. Another build could replay to a different game, so its saves are dropped. */
-  build: string;
-  seed: number;
+/** The game's log so far, and what it takes to go on with it. Another build could replay to a different game, so its saves go to the match history. */
+export interface Save extends GameLog {
   name: string;
-  /** Started in hard mode. */
-  hard: boolean;
-  steps: Step[];
-  /** The game's checksum after the last step: the replay must reach it. */
-  check: string;
   /** What the title screen says about it, such as "Flannery · turn 6 · 21 HP". */
   label: string;
   /** When it was last written, in ms. */
@@ -35,19 +30,20 @@ export function loadSave(): Save | null {
   const raw = localStorage.getItem(KEY);
   if (!raw) return null;
   try {
-    const s = JSON.parse(raw) as Save;
-    if (s.build === BUILD && Array.isArray(s.steps) && Date.now() - s.at < MAX_AGE) return s;
+    const s = JSON.parse(raw) as Save, log = readLog(s);
+    if (log && s.build === BUILD && Date.now() - s.at < MAX_AGE) return s;
+    if (log) keepGame(log.place ? log : { ...log, ended: 'dropped' });
   } catch { /* Not a save: dropped below. */ }
   clearSave();
   return null;
 }
 
-export function writeSave(s: Omit<Save, 'build' | 'at'>) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify({ ...s, build: BUILD, at: Date.now() }));
-  } catch {
-    clearSave(); // Storage is full or off: a stale save is worse than none.
-  }
+export function writeSave(s: Omit<Save, 'at'>) {
+  const text = JSON.stringify({ ...s, at: Date.now() });
+  do {
+    try { localStorage.setItem(KEY, text); return; } catch { /* Storage is full or off: old games make room. */ }
+  } while (dropOldest());
+  clearSave(); // A stale save is worse than none.
 }
 
 export function clearSave() { localStorage.removeItem(KEY); }
