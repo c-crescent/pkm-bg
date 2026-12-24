@@ -45,6 +45,12 @@ function fieldLeans(g: Game, q: Player): Map<string, number> {
   leanCache.set(q, { turn: g.turn, ids });
   return ids;
 }
+/** Reads every field's leanings as the turn opens, so what a bot expects of its rivals doesn't hang on who moved before it. */
+export function readLeans(g: Game) { for (const q of g.alive()) fieldLeans(g, q); }
+/** Gives a copy of a game the leanings read in the first one, so the same turn plays out the same in both (scripts/lab). */
+export function copyLeans(from: Game, to: Game) {
+  from.players.forEach((q, i) => { const hit = leanCache.get(q); if (hit) leanCache.set(to.players[i], hit); });
+}
 /** How much of a build's copies a rival with all of it is expected to take, next to the AI's one share; less by how far along it is. */
 const RIVAL_SHARE = 1;
 /** The turn a build should be up by to matter, and the least it always looks ahead. */
@@ -1321,7 +1327,7 @@ function chooseOne(g: Game, p: Player, title: string, target?: Unit): number | u
  */
 const MYTHICAL_TIER: Record<string, number> = { Victini: 3, Meloetta: 3, Genesect: 3, Rayquaza: 3, Pecharunt: 2, Zeraora: 2, Lugia: 2, Manaphy: 1, Keldeo: 1, Shaymin: 0 };
 
-function resolvePending(g: Game, p: Player) {
+export function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
     const pd = p.pending[0];
     if (pd.kind === 'incinerate') {
@@ -2302,6 +2308,7 @@ function openingLevel(g: Game, p: Player) {
 }
 
 export function aiTurn(g: Game, p: Player) {
+  if (!forks) readLeans(g); // A trial turn has them already.
   recoilAtStart.set(p, p.stats.recoilTaken);
   ending.delete(p);
   resolvePending(g, p);
