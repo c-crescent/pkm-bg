@@ -1634,6 +1634,10 @@ function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
   return Math.min(GROUND_MOST, v * m * turns);
 }
 
+/** Whether Relicanth is on the field and its build leads. */
+const onFossils = (g: Game, p: Player): boolean => { const top = planOf(g, p); return top?.build.id === 'fossils' && (top.done || top.progress >= 0.5) && onField(p, 'Relicanth') > 0; };
+/** Whether this card brings a fossil that starts a Pokémon of its own. */
+const startsFossil = (p: Player, name: string): boolean => name === 'Onix' || (!!card(name).fossil && !p.reviving.some(r => r.fossil === name && r.left > 0));
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
 
@@ -2200,6 +2204,7 @@ function badgeTarget(g: Game, p: Player, landed = false): number {
   // Bucks stays on Badge 2, where Deerling turn up most, until late; then it levels for Sawsbuck and better Pokémon.
   const pl = planOf(g, p);
   if (pl?.build.id === 'bucks' && g.turn < BUCKS_LEVELS) t = Math.min(t, 2);
+  if (p.badge === 5 && onFossils(g, p)) return 5; // Every fossil is there from Badge 5 on, and a Badge 6 Mart shows hardly more: the ₽ goes to rerolls.
   return Math.min(6, t);
 }
 
@@ -2302,6 +2307,7 @@ function levelTrials(g: Game, p: Player): boolean {
   if (forks > 0 || LEVEL_WORTH[p.badge + 1] < 0) return false;
   if (p.skill === 'Dawn' || p.skill === 'Erika') return false;
   const pl = planOf(g, p);
+  if (p.badge === 5 && onFossils(g, p)) return false;
   return !(pl?.build.id === 'bucks' && g.turn < BUCKS_LEVELS);
 }
 
@@ -2479,7 +2485,10 @@ export function aiTurn(g: Game, p: Player) {
     const ants = onAnts(g, p) && keepersFull(p);
     // From Badge 4 the Emissary's build rerolls past everything but its own cards and items for ₽1, which it can discard: for the core cards it lacks, then for more copies of them.
     const seeks = onEmissary(g, p) && keepersFull(p) && p.badge >= SEEK_BADGE;
+    // With Relicanth on the field each fossil that revives is +7/+7 for all of it: its bots reroll past everything else.
+    const revives = onFossils(g, p) && keepersFull(p);
     const idle = (o: (typeof opts)[number]) => {
+      if (revives && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (startsFossil(p, p.shop[o.i]!.card) || wants(p.shop[o.i])));
       if (seeks && rerolls < 10 && p.gold > RULES.buyCost) return o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && (o.kind === 'item' ? o.cost > 1 : !wants(p.shop[o.i]));
       if (ants) return rerolls < 10 && p.gold > RULES.buyCost && o.score < KEY_SCORE + (o.kind === 'unit' ? Math.max(0, worst) : 0) && !(o.kind === 'unit' && (feedsAnts(p.shop[o.i]!.card) || wants(p.shop[o.i])));
       if (rolls && rerolls < 10 && p.gold >= RULES.rerollCost + 1) {

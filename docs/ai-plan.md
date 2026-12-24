@@ -1433,6 +1433,32 @@ Rerolling on was an accident at first: the build counts Cosmog and Alakazam in t
 
 **Open:** a bot that starts on Kadabra and never finds Gardevoir does no better than an average one.
 
+### Build review: `fossils` (2026-12-24)
+
+The lab's log has every test (`npm run lab -- log --build fossils`). Ground was always in the lobby.
+
+**What was wrong.** The draft waited for Relicanth and an evolved Fossil Pokémon, or Aerodactyl. 9 of 192 bots leaned toward it and 3 ran it. With Relicanth on the field they went on buying ordinary cards, and rerolled only about twice a turn.
+
+**What the cards are worth,** handed to bots on turn 8 with Kabuto and Onix (Badge 4), before any change: Bastiodon 1.27 ± 0.19 places, Kabutops 0.94 ± 0.22, Relicanth 0.39 ± 0.12, Rampardos 0.38 ± 0.12, Aerodactyl 0.36 ± 0.12, Shieldon 0.29 ± 0.09, Lunatone 0.22 ± 0.07. Cranidos and Marowak: nothing. Golurk, for comparison: 1.56 ± 0.26.
+
+**What changed**
+- The build runs from Relicanth alone (68 of 480 bots, from turn 11.0 on average).
+- With Relicanth on the field, its bots reroll past everything but fossils, Onix, missing pieces and clear upgrades.
+- They stay on Badge 5, and the ₽ goes to rerolls: a Mart holds a fossil or Onix 21% of the time there, and 23% at Badge 6. On its own this wasn't measured clearly (0.32 ± 0.12 better with it, 0.21 ± 0.13 without).
+- The finished `clay` build leads over it.
+
+From Relicanth, Kabuto, Shieldon and Onix on turn 9 at Badge 5: **0.30 ± 0.10 places better** on new games (72 bots). Being less strict about what it rerolls past is 0.28 ± 0.08 worse.
+
+**In whole games nothing changes:** 0.01 ± 0.04 worse than the first drafts (168 normal games). Against the bots without any Ground build (a786eca), all three together are 0.09 ± 0.07 worse (408 games, unclear); the other two builds were still first drafts.
+
+**Tried and dropped**
+- **Built around three of one fossil** (Bastiodon, Kabutops, Rampardos), started on one or two of them: 0.01 ± 0.03 worse, and few bots play differently. In 480 bots, 4 evolved a Fossil Pokémon at all.
+- **Paying more for every fossil:** 0.08 ± 0.09 to 0.26 ± 0.10 worse, the more the worse.
+- **Starting on 2 or 3 Fossil Pokémon or Onix,** with or without a rush to Badge 5, or on Kabutops or Bastiodon as well as Relicanth: no change.
+- **Lunatone as soon as a fossil is on its way,** no copy that only hurries one, buying such copies with Relicanth, evolved fossils and Lunatone whatever their stats, leading over `excavate`: no change.
+
+**What holds it back is the cards, not the play.** Relicanth pays 98 stats for each fossil on a full field, but only about one Mart in five holds a fossil or Onix, so the bots watched got one or two a turn at best. And one fossil of a kind revives at a time, so three of one take too long.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.

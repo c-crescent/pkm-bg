@@ -325,9 +325,10 @@ export const BUILDS: Build[] = [
     core: [['Excadrill', 'Dugtrio', 'Marowak'], SITE_PAYOFFS, ['Groudon']], distinct: true, commit: 2, triple: ['Excadrill', 'Steelix'], best: ['Groudon'],
     helpers: ['Drilbur', 'Dugtrio', 'Excadrill', 'Marowak', 'Solrock', 'Steelix', 'Cubone', 'Diglett'] },
   // Every fossil revived pays: +7/+7 for the field with Relicanth, a turn on the Site with Marowak. The Pokémon it brings fights, triples or is sold.
+  // It runs from Relicanth on: its bots stay on Badge 5 and reroll past all but fossils (onFossils in ai.ts). Three of one fossil hardly ever come together, so nothing waits for them. Golurk's build outgrows it.
   { id: 'fossils', type: 'Ground', style: 'cycle', engine: ['Relicanth'], fuel: { cards: [...FOSSILS, 'Onix'] },
-    core: [['Relicanth'], ['Kabutops', 'Rampardos', 'Bastiodon', 'Aerodactyl'], ['Lunatone', 'Marowak']], commit: 2, lead: true, digs: true,
-    many: ['Relicanth'], best: ['Relicanth'], triple: ['Kabutops', 'Rampardos', 'Bastiodon'],
+    core: [['Relicanth'], ['Kabutops', 'Rampardos', 'Bastiodon', 'Aerodactyl'], ['Lunatone', 'Marowak']], commit: 1, lead: true, digs: true,
+    many: ['Relicanth'], best: ['Relicanth'], triple: ['Kabutops', 'Rampardos', 'Bastiodon'], yields: ['clay'],
     helpers: ['Lunatone', 'Onix', 'Marowak', 'Aerodactyl', 'Kabutops', 'Rampardos', 'Bastiodon', 'Diglett'] },
   // Mart items: Golurk buffs five Pokémon with each, and Runerigus answers every item used on it with a Tea.
   { id: 'clay', type: 'Ground', style: 'items', engine: ['Golurk', 'Runerigus'], fuel: { cards: ITEM_GIVERS },
