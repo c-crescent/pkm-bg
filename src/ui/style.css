@@ -41,6 +41,7 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .lineup-trainer { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 2px solid #0b0e16; border-radius: 10px; box-shadow: 0 6px 16px #0007;
   background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tc) 72%, #fff), color-mix(in srgb, var(--tc) 45%, #10131f) 85%); filter: brightness(.9); transition: transform .2s, filter .2s, border-color .2s; }
 .lineup-trainer img { position: absolute; top: 0; left: -8%; width: 116%; height: 122%; object-fit: cover; object-position: 50% 35%; transform: skewX(var(--lean)); pointer-events: none; }
+.lineup-trainer.low img { object-position: 50% 75%; }
 .lineup-trainer span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 4px 12px; transform: skewX(var(--lean)); text-align: left; font-weight: 800; font-size: clamp(9px, 1.6vh, 14px); line-height: 1.2; background: linear-gradient(transparent, #000c); text-shadow: 0 1px 2px #000; }
 .lineup-trainer:hover { transform: scale(1.06); filter: none; z-index: 2; border-color: #fff; }
 .title-actions { grid-area: acts; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }

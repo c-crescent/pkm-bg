@@ -4,7 +4,7 @@ Every trainer has two pictures, found by file name (`src/ui/trainerArt.ts`):
 
 | Kind | File | Size | What it shows |
 |---|---|---|---|
-| Portrait | `src/ui/trainers/portraits/<trainer>.webp` | 800×500 (16:10) | The trainer's face, centered a little above the middle (the UI crops at `object-position: 50% 15%`; the title screen's wall crops at `50% 35%`) |
+| Portrait | `src/ui/trainers/portraits/<trainer>.webp` | 800×500 (16:10) | The trainer's face, centered a little above the middle (the UI crops at `object-position: 50% 15%`; the title screen's wall crops at `50% 35%`, or lower for the trainers in `LOW_FACES` in `src/ui/main.ts`) |
 | Skill art | `src/ui/trainers/skills/<trainer>.webp` | 192×192 | The skill: an item, a Pokémon or a scene that matches it |
 
 The file name is the trainer's name in lowercase. Without a file, the UI shows text instead. No code change is needed.

@@ -2846,6 +2846,8 @@ const RULES_TEXT = [
   'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (₽1). Hover any card to read it.',
 ];
 
+/** Trainers whose face sits low in a square portrait: the menu's wall crops them lower, or the name covers it. */
+const LOW_FACES = new Set(['Clair', 'Gwynn', 'Rosa']);
 /** The trainers on the menu's wall: drawn at random from those with art, and kept until a game starts, so typing a name doesn't reshuffle them. */
 let menuLineup: typeof TRAINERS | null = null;
 function drawLineup() {
@@ -2861,7 +2863,7 @@ function titleScreen() {
     h('header', {},
       h('div', { class: 'logo' }, h('span', {}, 'Pokémon'), ' Auto Battler'),
       h('p', { class: 'tag' }, 'Recruit, evolve and outlast seven other trainers.')),
-    h('div', { class: 'lineup' }, lineup.map(t => h('div', { class: 'lineup-trainer', style: `--tc:var(--t-${t.type ?? 'None'}, #8a93ad)` },
+    h('div', { class: 'lineup' }, lineup.map(t => h('div', { class: `lineup-trainer ${LOW_FACES.has(t.name) ? 'low' : ''}`, style: `--tc:var(--t-${t.type ?? 'None'}, #8a93ad)` },
       h('img', { src: trainerArt('portraits', t.name)!, alt: '', draggable: 'false' }), h('span', {}, t.name)))),
     h('div', { class: 'title-actions' },
       h('button', { class: 'play', onclick: newGame }, h('span', {}, 'Play'), h('i', { class: 'knob' }), h('span', {}, 'Battle')),
