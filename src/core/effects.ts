@@ -305,10 +305,10 @@ export interface CardFx {
   /** Its `on.cast` and `on.attacked` hear only of this Pokémon itself, not of its friends. */
   onSelf?: boolean;
   on?: Handlers;
-  /** "Your X trigger an extra time." A list repeats each of its kinds (Arceus). */
+  /** "Your X trigger twice." A list repeats each of its kinds (Arceus). */
   extra?: ExtraKind | readonly ExtraKind[];
-  /** It sets how often they trigger, and adds nothing to another card that says "twice" (`extraTimes`). */
-  sets?: boolean;
+  /** It says "an extra time", not "twice", so it adds to the others (`extraTimes`). */
+  adds?: boolean;
   move?: MoveFx;
   /** Undoes Recoil damage, with no limit (Game.recoil). Its gain is in `on.recoil`. */
   negates?: boolean;
@@ -499,7 +499,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Terapagos: { extra: 'debut' },
   Drampa: { aftermath: c => times(2 * c.m, () => c.give(c.random(c.friends(u => c.is(u, 'Dragon') && !c.has(u, 'shield'))), 'shield')) },
   Castform: { extra: 'rest' },
-  Ditto: { extra: 'aftermath' },
+  Ditto: { extra: 'aftermath', adds: true },
   Silvally: { kw: ['shield', 'doubleAttack'], strike: c => c.lose(c.attackTarget(), 'taunt', 'revive', 'resilient') },
   Bouffalant: { aftermath: c => c.destroyKiller() },
   Oranguru: { extra: 'use' },
@@ -599,7 +599,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Cloyster: { kw: ['taunt'], move: aimed('Protect', () => 'Give a Pokémon Stalwart until your next turn.', (c, t) => c.tempBuff(t, 0, 0, ['shield'])) },
   Wishiwashi: { aftermath: c => { const k = tide(c.counter) * c.m; c.buff(rest(c, 'Water'), 2 * k, k); }, now: tideNow(2, 1) },
-  Kyogre: { extra: 'combatUse' },
+  Kyogre: { extra: 'combatUse', adds: true },
   Greninja: {
     on: { attack: (c, ev) => { if (c.is(ev.unit, 'Water') && c.limit('greninja', 3)) times(c.m, () => useMoveFx(c, 'Frogadier', ev.unit, c.m)); } }, // A Shiny: 2 Shiny Echoed Voices (golden +4/+6 twice).
     now: counter => `Echoed Voice now gives +${deepBlues(counter)}/+${deepBlues(counter)}.`,
@@ -1081,7 +1081,7 @@ export const CARD_FX: Record<string, CardFx> = {
     strike: c => times(c.m, () => { const k = 8 * c.progress(c.self, 'lvl', 1); c.buffPerm(ofEachType(c), k, k); }), // A Shiny does it all twice, the improvement too.
     now: (_c, prog) => { const k = 8 * (1 + prog('lvl')); return `Now +${k}/+${k}.`; },
   },
-  Arceus: { extra: ['debut', 'aftermath'], sets: true },
+  Arceus: { extra: ['debut', 'aftermath'] },
   Mew: { on: { itemUsed: c => { c.buff(c.friends(), 3 * c.m, 3 * c.m); c.deity(3 * c.m, 3 * c.m); } } },
 
   // ───────────── Psychic (Aberrations): c.deity is the Emissary ─────────────
@@ -1269,20 +1269,20 @@ export const ITEM_FX: Record<string, ItemFx> = {
 /** Mart items with Choose One, for Gurdurr. */
 export const CHOOSE_ONE_ITEMS = Object.keys(ITEM_FX).filter(n => ITEM_FX[n].chooseOne);
 
-/** Whether this card makes these effects trigger an extra time while it is on the field. */
-export const triggersAgain = (name: string, kind: ExtraKind): boolean => { const x = CARD_FX[name]?.extra; return typeof x === 'string' ? x === kind : !!x?.includes(kind); };
+/** The kinds of effects a card makes trigger again while it is on the field. */
+export const extraKinds = (name: string): readonly ExtraKind[] => { const x = CARD_FX[name]?.extra; return typeof x === 'string' ? [x] : x ?? []; };
+export const triggersAgain = (name: string, kind: ExtraKind): boolean => extraKinds(name).includes(kind);
 /**
- * How many extra times a kind triggers with these Pokémon on the field (docs/prototype.md §3, rule 6). "Extra time" cards add up. Arceus sets
- * the count instead (`sets`): it adds nothing to a Terapagos or another Arceus, while a Ditto still adds its own time.
+ * How many extra times effects of these kinds trigger with these Pokémon on the field (docs/prototype.md §3, rule 6): twice stays twice, so of
+ * the cards that say "twice" (or "three times", from a Shiny) only the highest counts. Those that say "an extra time" (`adds`) come on top.
  */
-export function extraTimes(units: readonly { card: string; shiny: boolean }[], kind: ExtraKind): number {
-  let twice = 0, set = 0, more = 0;
+export function extraTimes(units: readonly { card: string; shiny: boolean }[], ...kinds: ExtraKind[]): number {
+  let most = 0, more = 0;
   for (const u of units) {
-    if (!triggersAgain(u.card, kind)) continue;
+    if (!kinds.some(k => triggersAgain(u.card, k))) continue;
     const n = u.shiny ? 2 : 1;
-    if (CARD_FX[u.card].sets) set = Math.max(set, n);
-    else if (u.card === 'Terapagos') twice += n;
-    else more += n;
+    if (CARD_FX[u.card].adds) more += n;
+    else most = Math.max(most, n);
   }
-  return Math.max(twice, set) + more;
+  return most + more;
 }

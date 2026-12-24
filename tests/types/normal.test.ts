@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { aiTurn } from '../../src/core/ai';
 import { Combat } from '../../src/core/combat';
-import { ITEMS, RULES, SHOP_CARDS } from '../../src/core/data';
-import { eachTypePicks } from '../../src/core/effects';
+import { CARDS, ITEMS, RULES, SHOP_CARDS } from '../../src/core/data';
+import { CARD_FX, FEATHERS, eachTypePicks, extraTimes, type ExtraKind } from '../../src/core/effects';
 import { Game } from '../../src/core/game';
 import type { Player } from '../../src/core/types';
 import { give, newGame, playNamed, put, setShop, settle, stats, use } from '../helpers';
@@ -45,6 +45,24 @@ describe('Normal', () => {
     put(g, p, 'Terapagos');
     give(g, p, 'Snorlax'); playNamed(g, p, 'Snorlax');
     expect(p.hand.filter(h => h.kind === 'item').length).toBe(4);
+  });
+  it('twice stays twice: of the cards that say so only the highest counts, and "an extra time" adds to it', () => {
+    const times = (kind: ExtraKind, ...names: string[]) => 1 + extraTimes(names.map(n => ({ card: n.replace('*', ''), shiny: n.startsWith('*') })), kind);
+    for (const [n, kind] of [['Terapagos', 'debut'], ['Castform', 'rest'], ['Oranguru', 'use'], ['Corviknight', 'feather'], ['Arceus', 'aftermath']] as const) {
+      expect([times(kind, n), times(kind, n, n), times(kind, n, `*${n}`), times(kind, `*${n}`, `*${n}`)], n).toEqual([2, 2, 3, 3]);
+    }
+    expect([times('aftermath', 'Ditto', 'Ditto'), times('aftermath', 'Ditto', 'Arceus'), times('combatUse', 'Kyogre', 'Kyogre')]).toEqual([3, 3, 3]);
+    // The text decides which way a card goes.
+    for (const c of CARDS) if (CARD_FX[c.name].extra) expect(!!CARD_FX[c.name].adds, c.name).toBe(/an extra time/.test(c.text));
+    // In a game: two Terapagos, and a Feather with both Oranguru and Corviknight.
+    const { g, p } = newGame();
+    put(g, p, 'Terapagos'); put(g, p, 'Terapagos');
+    give(g, p, 'Snorlax'); playNamed(g, p, 'Snorlax');
+    expect(p.hand.filter(h => h.kind === 'item').length).toBe(4);
+    const f = newGame();
+    const t = put(f.g, f.p, 'Oranguru'); put(f.g, f.p, 'Corviknight');
+    use(f.g, f.p, FEATHERS[0], t);
+    expect(f.p.turn.martUsed).toBe(2);
   });
   it('Munchlax finishes Training after 4 buys', () => {
     const { g, p } = newGame();

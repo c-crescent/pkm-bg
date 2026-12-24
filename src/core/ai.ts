@@ -3,7 +3,7 @@
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
 import { FOSSILS, RULES, SHOP_CARDS, card, item } from './data';
-import { CARD_FX, FEATHERS, ITEM_FX, eachTypePicks, triggersAgain, type CardFx, type ExtraKind } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, eachTypePicks, extraKinds, triggersAgain, type CardFx, type ExtraKind } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
 import type { HandCard, Keyword, PType, Player, Reviving, ShopSlot, Unit } from './types';
@@ -26,6 +26,18 @@ function textValue(name: string): number {
   if (c.badge === 7) return 25;
   const budget = RULES.budget[c.badge - 1];
   return Math.max(0, budget - (c.atk + c.hp)); // the designers' own price for the text
+}
+
+/** Whether a card that says "twice" adds nothing: others on the field already make all it repeats trigger as often (twice stays twice). Of two equals, the left one counts. */
+function idle(p: Player, name: string, u?: Unit): boolean {
+  const kinds = extraKinds(name);
+  if (!kinds.length || CARD_FX[name].adds) return false;
+  const at = u ? p.board.indexOf(u) : -1, me = u?.shiny ? 2 : 1;
+  return kinds.every(k => p.board.some((x, i) => {
+    if (x === u || CARD_FX[x.card]?.adds || !triggersAgain(x.card, k)) return false;
+    const n = x.shiny ? 2 : 1, more = extraKinds(x.card).length - kinds.length;
+    return n > me || (n === me && (more > 0 || (more === 0 && (at < 0 || i < at))));
+  }));
 }
 
 /** The Pokémon a card becomes on its own: a fossil's, or itself. */
@@ -200,8 +212,8 @@ function firstPiece(g: Game, p: Player, name: string): number {
 /** The build the AI has committed to (all core cards), or leans toward (the best outlook). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
-/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. Arceus helps wherever Ditto or Terapagos would, but it adds nothing to a Terapagos. */
-const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : name === 'Arceus' ? ['Ditto', 'Terapagos'].some(n => (b.helpers.includes(n) || inCore(b, n)) && (n === 'Ditto' || !p.board.some(u => u.card === n))) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
+/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. Arceus helps wherever Ditto or Terapagos would, and neither it nor Terapagos adds to the other's Debuts. */
+const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : name === 'Arceus' ? ['Ditto', 'Terapagos'].some(n => (b.helpers.includes(n) || inCore(b, n)) && (n === 'Ditto' || !p.board.some(u => u.card === n))) : b.helpers.includes(name) && !(name === 'Terapagos' && p.board.some(u => u.card === 'Arceus')) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
 const inCore = (b: Build, name: string): boolean => b.core.some(s => s.includes(name));
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
@@ -479,7 +491,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
     return cardScore(g, p, c.fossil.into, bonus) - FOSSIL_WAIT * c.fossil.turns - (hurries ? FOSSIL_HURRY : 0) + (hurries ? 0 : reviveGain(p));
   }
   const stats = c.atk + c.hp + bonus[0] + bonus[1];
-  let s = stats + textValue(name) * 0.8 + c.badge * 1.5;
+  let s = stats + (idle(p, name) ? 0 : textValue(name) * 0.8) + c.badge * 1.5;
   const types = boardTypes(p);
   for (const t of leadTypes(c.name)) if (t !== 'Normal') s += Math.min(3, types.get(t) ?? 0) * 1.2;
   const owned = ownedUnits(g, p).filter(u => u.card === name && !u.shiny).length;
@@ -697,7 +709,7 @@ const sellOff = (g: Game, p: Player, uid: number) => (hangry(g, p) ? g.useSkill(
 
 export function unitScore(p: Player, u: Unit, g?: Game): number {
   const c = card(u.card);
-  let s = u.atk + u.hp + textValue(u.card) * 0.8 + c.badge * 1.5;
+  let s = u.atk + u.hp + (idle(p, u.card, u) ? 0 : textValue(u.card) * 0.8) + c.badge * 1.5;
   if ((u.shiny && !alwaysShiny(u.card)) || c.special) s += 6;
   for (const t of leadTypes(c.name)) if (t !== 'Normal') s += Math.min(3, (boardTypes(p).get(t) ?? 1) - 1) * 1.2;
   if (!g) return s;
@@ -1261,7 +1273,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const n = p.board.length;
   /** Pokémon that pay off whenever an item is used like any item. */
   const feather = FEATHERS.includes(name) ? g.extraTimes(p, 'feather') : 0; // Corviknight
-  const times = (fx.target ? 1 + g.extraTimes(p, 'use') : 1) + feather; // Oranguru repeats them too.
+  const times = 1 + g.extraTimes(p, ...(fx.target ? ['use' as const] : []), ...(feather ? ['feather' as const] : [])); // Oranguru repeats them too.
   const liked = (p.board.filter(u => CARD_FX[u.card]?.on?.itemUsed && u.card !== 'Dragonite').length * 3 + (fx.target ? p.board.filter(u => CARD_FX[u.card]?.on?.cast && !CARD_FX[u.card].onSelf).length * 2 : 0)) * times;
   // Used on Oricorio, it buffs the Mart too: +1/+2, three quarters of a Honey, each time.
   const dance = fx.target && !LOSES_TARGET.includes(name) ? dancer(p, u => fx.target!(g.ctx(p, u, 1), u)) : undefined;

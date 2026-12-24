@@ -1140,6 +1140,8 @@ Three other versions (committing with one summoner, or starting on one Wimpod) m
 | 2 Sizzlipede, 2 Rabsca, Ditto, Oranguru | 281 |
 | 2 Oranguru, 2 Sizzlipede, Rabsca with Sturdy, Ditto | 409 |
 
+(Measured while two Oranguru still added up; since 2026-12-24 twice stays twice, so the last row no longer holds.)
+
 For scale, with the scripts in `balance.ts`: `aftermath` 408, `slitherwing` 142, `swarm` 20. Those fields weren't searched for a better version.
 
 **Order** (trial fights with 7 Pokémon against turn-12 fields, 600 each): the two Rabsca after Ninjask in third place win 57% to 65%; Rabsca first 20%, as its Rellor find no room.

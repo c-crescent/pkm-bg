@@ -425,8 +425,8 @@ export class Game {
     this.log(p, `Champion Assessment: got ${f.card}`);
   }
 
-  extraTimes(p: Player, kind: ExtraKind): number {
-    return extraTimes(p.board, kind);
+  extraTimes(p: Player, ...kinds: ExtraKind[]): number {
+    return extraTimes(p.board, ...kinds);
   }
 
   // ───────────────────────── setup ─────────────────────────
@@ -1537,9 +1537,9 @@ export class Game {
     return u.card === 'Wailmer' && (p.turn[`wailmer${u.uid}`] ?? 0) < (u.shiny ? 2 : 1);
   }
 
-  /** How often a card from the hand is cast: Oranguru adds to it on a friendly Pokémon, not on one in the Mart. */
-  private castTimes(p: Player, target?: Unit) {
-    return 1 + (target && p.board.includes(target) ? this.extraTimes(p, 'use') : 0);
+  /** How often a card from the hand is cast: Oranguru repeats it on a friendly Pokémon, not on one in the Mart, and Corviknight a Feather. */
+  private castTimes(p: Player, target?: Unit, feather = false) {
+    return 1 + this.extraTimes(p, ...(target && p.board.includes(target) ? ['use' as const] : []), ...(feather ? ['feather' as const] : []));
   }
 
   /** Runs a card from the hand `times` times (Oranguru). Each is a use of its own for Water's count, which the next one already sees. */
@@ -1737,7 +1737,7 @@ export class Game {
     this.log(p, `Used ${h.item}${target ? ` on ${target.card}${target === this.martProxy ? ' in the Mart' : ''}` : ''}`);
     this.args = { ...args, target: target?.uid };
     // Corviknight repeats Feathers, and each time counts as an item used.
-    const times = this.castTimes(p, target) + (FEATHERS.includes(h.item) ? this.extraTimes(p, 'feather') : 0);
+    const times = this.castTimes(p, target, FEATHERS.includes(h.item));
     try {
       if (fx.discard1) this.discard(p, args.discard!);
       this.cast(p, times, () => { target = this.runItem(p, h.item, target); });
