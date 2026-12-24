@@ -72,7 +72,7 @@
 | Pokéblock | Eonar's Favor | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
 | Expert Belt · Fighting | Gem Confiscation | 1 | Use 3 Gems on a Pokémon. It takes all the Gems used on its neighbours. (Needs Gems counted per Pokémon.) |
 | Silver Powder · Bug | Goldrinn's Blessing | 1 | Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are (field, bench, Mart). |
-| Tea | Misplaced Tea Set | 2 | Give a friendly Pokémon of each type +3/+3. Picks so the most types are covered (`teaPicks`, a bipartite matching). |
+| Light Clay · Ground | Misplaced Tea Set | 2 | Give a friendly Pokémon of each type +3/+3. Picks so the most types are covered (`eachTypePicks`, a bipartite matching). (Was Tea, a neutral item, until 0.11.) |
 | Nature Power | Natural Blessing | 2 | Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
 | Metal Coat · Steel | Sanctify | 1 | Give your Pokémon with Stalwart +4/+2. |
 | Dragon Fang · Dragon | Mighty Dragonbreath (legacy) | 2 | Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart. |

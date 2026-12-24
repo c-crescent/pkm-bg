@@ -1,6 +1,6 @@
 # Ground plan (0.11)
 
-> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts. After the bots were tuned, the user changed three numbers (2026-12-24): Golurk gives +2/+2, Relicanth also gets a random fossil each Rest, and Sites open after 4 turns. **Each Shiny from a Site also brings a Present** (user, 2026-12-24): in Battlegrounds the golden minion's triple reward is the point of the Lockbox. It comes when the Site opens, as our triples give theirs, not when the Shiny is played.
+> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts. After the bots were tuned, the user changed three numbers (2026-12-24): Golurk gives +2/+2, Relicanth also gets a random fossil each Rest, and Sites open after 4 turns. Tea is now **Light Clay**, Ground's own item (user, 2026-12-24): only Runerigus uses it by name. **Each Shiny from a Site also brings a Present** (user, 2026-12-24): in Battlegrounds the golden minion's triple reward is the point of the Lockbox. It comes when the Site opens, as our triples give theirs, not when the Shiny is played.
 >
 > **Decided (user, 2026-12-23):**
 > - **Excavate** works like Battlegrounds' Lockbox and gives a Shiny of any type.

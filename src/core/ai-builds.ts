@@ -331,7 +331,7 @@ export const BUILDS: Build[] = [
     core: [['Relicanth'], ['Kabutops', 'Rampardos', 'Bastiodon', 'Aerodactyl'], ['Lunatone', 'Marowak']], commit: 1, lead: true, digs: true,
     many: ['Relicanth'], best: ['Relicanth'], triple: ['Kabutops', 'Rampardos', 'Bastiodon'], yields: ['clay'],
     helpers: ['Lunatone', 'Onix', 'Marowak', 'Aerodactyl', 'Kabutops', 'Rampardos', 'Bastiodon', 'Diglett'] },
-  // Mart items: Golurk buffs five Pokémon with each, and Runerigus answers every item used on it with a Tea.
+  // Mart items: Golurk buffs five Pokémon with each, and Runerigus answers every item used on it with a Light Clay.
   { id: 'clay', type: 'Ground', style: 'items', engine: ['Golurk', 'Runerigus'], fuel: { cards: ITEM_GIVERS },
     core: [['Golurk', 'Runerigus'], ['Claydol', 'Golurk', 'Runerigus'], ['Runerigus']], distinct: true, commit: 2, triple: ['Golurk'], many: ['Golurk'], best: ['Golurk', 'Runerigus'],
     helpers: ['Golurk', 'Runerigus', 'Claydol', 'Oranguru', 'Dire Hit', ...CHEAP_ITEMS] },

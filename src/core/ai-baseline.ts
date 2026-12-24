@@ -68,7 +68,7 @@ function itemScore(g: Game, p: Player, name: string): number {
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
     'Miracle Seed': 4, 'Big Root': 7, 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': 4,
-    Pokéblock: 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
+    Pokéblock: 4, 'Expert Belt': 6, 'Silver Powder': 4 * of('Bug') + 2, 'Light Clay': Math.min(n, 5) * 3, 'Nature Power': 2 * n,
     'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10, 'Spell Tag': of('Dark') ? 8 : 4,
     Metronome: 7, 'Dire Hit': 12,
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,

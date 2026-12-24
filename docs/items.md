@@ -63,7 +63,7 @@
 | Pokéblock | 4 | Neutral | 2 | Choose a Pokémon. Mart Pokémon that share a type with it have +3/+3 for the rest of the game. |
 | Expert Belt | 4 | Fighting | 1 | Use 3 Gems on a Pokémon. It takes all the Gems used on its neighbours. |
 | Silver Powder | 4 | Bug | 1 | Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are. |
-| Tea | 4 | Neutral | 2 | Give a friendly Pokémon of each type +3/+3. |
+| Light Clay | 4 | Ground | 2 | Give a friendly Pokémon of each type +3/+3. |
 | Nature Power | 4 | Neutral | 2 | Choose a Pokémon. Give all your Pokémon and Mart Pokémon that share a type with it +2/+2. |
 | Metal Coat | 4 | Steel | 1 | Give your Pokémon with Stalwart +4/+2. |
 | Dragon Fang | 4 | Dragon | 2 | Give your Pokémon +3/+2. Repeat for your Dragons. Repeat for your Pokémon with Stalwart. |
@@ -102,7 +102,7 @@
 - **Metronome**'s items are not "used" by you, so they don't count for "you use" effects. Items that need a target use it if they can, else a random valid one.
 - **Expert Belt** counts the Gems used on each Pokémon (from any source, and kept through evolving) and moves the stats those Gems gave, not what a Gem gives now. It never takes more than the Pokémon still has. Used on a Mart Pokémon, it takes from the Mart Pokémon beside it (user, 2026-12-19).
 - **Twisted Spoon and Sparkling Stone** (user, 2026-12-23) copy Sludge Corrosion and Energizing Chamber. Discarding one uses it twice, with your Mart items' extra stats, but it doesn't count as an item you used.
-- **Tea** picks so the most types are covered (a bipartite matching).
+- **Light Clay** (Tea, a neutral item, until the user made it Ground's own, 2026-12-24) picks so the most types are covered (a bipartite matching).
 
 ## 4. Watch in playtesting
 

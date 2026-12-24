@@ -258,7 +258,7 @@ describe('what each Ground card does, plain and Shiny', () => {
     g.reroll(0);
     expect(left(p)).toEqual([3]);
   });
-  it('Golurk reacts to a Mart item; Runerigus to one used on it, and its Tea is no item', () => {
+  it('Golurk reacts to a Mart item; Runerigus to one used on it, and its Light Clay is no item', () => {
     expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Golurk', { shiny }), was = stats(u); use(g, p, 'Pearl'); return [u.atk - was[0], u.hp - was[1]]; })).toEqual([[2, 2], [4, 4]]);
     expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Runerigus', { shiny }), k = put(g, p, 'Golurk'), was = [u.atk, k.atk]; use(g, p, 'Potion', k); const first = k.atk - was[1]; use(g, p, 'Potion', u); return [first, k.atk - was[1], u.atk - was[0]]; }))
       .toEqual([[4, 9, 2 + 2 + 3 + 2], [4, 12, 2 + 2 + 6 + 2]]);

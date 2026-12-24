@@ -328,10 +328,10 @@
   "text": "Your Bug Pokémon have +2/+2 for the rest of the game, wherever they are."
  },
  {
-  "name": "Tea",
+  "name": "Light Clay",
   "badge": 4,
-  "kind": "Neutral",
-  "type": null,
+  "kind": "Type",
+  "type": "Ground",
   "cost": 2,
   "text": "Give a friendly Pokémon of each type +3/+3."
  },

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { aiTurn } from '../../src/core/ai';
 import { Combat } from '../../src/core/combat';
 import { ITEMS, RULES, SHOP_CARDS } from '../../src/core/data';
-import { teaPicks } from '../../src/core/effects';
+import { eachTypePicks } from '../../src/core/effects';
 import { Game } from '../../src/core/game';
 import type { Player } from '../../src/core/types';
 import { give, newGame, playNamed, put, setShop, settle, stats, use } from '../helpers';
@@ -18,11 +18,11 @@ describe('Normal', () => {
     expect([p.shop[0]!.atk, p.shop[0]!.hp]).toEqual([2, 2]);
     expect([p.shop[1]!.atk, p.shop[1]!.hp]).toEqual([0, 0]);
   });
-  it('Tea covers the most types: a dual type gives way to a single type', () => {
+  it('Light Clay covers the most types: a dual type gives way to a single type', () => {
     // Greedy would give Fire to the Fire/Water Pokémon and leave Water uncovered.
-    expect(teaPicks([['Fire', 'Water'], ['Fire']]).sort()).toEqual([0, 1]);
-    expect(teaPicks([['Fire'], ['Fire'], ['Grass', 'Normal']])).toHaveLength(2);
-    expect(teaPicks([])).toEqual([]);
+    expect(eachTypePicks([['Fire', 'Water'], ['Fire']]).sort()).toEqual([0, 1]);
+    expect(eachTypePicks([['Fire'], ['Fire'], ['Grass', 'Normal']])).toHaveLength(2);
+    expect(eachTypePicks([])).toEqual([]);
   });
   it('Pearl and Gem Day count as Mart items', () => {
     const { g, p } = newGame();

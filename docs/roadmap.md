@@ -160,7 +160,7 @@ Rika (benched) and a second Ground trainer (user, 2026-12-20: Ground moves to th
 - [x] **Mechanics and cards** (2026-12-24): Excavate, Revive and Clay, 21 cards, 7 Fossil Pokémon and Diancie ([types-bg.md](types-bg.md), Ground).
 - [ ] **The user's review** of the cards and numbers, which are untested.
 - [ ] **Bot builds** for Ground. The bots only know what a fossil turns into.
-- [ ] Items for Ground, a Normal card that supports it, and a second trainer.
+- [ ] More items for Ground (it has Light Clay), a Normal card that supports it, and a second trainer.
 - [ ] Rika's skill, *Sandstorm*, is still the old design: remake it, and set her armor ([GDD.md](GDD.md) §4.1).
 
 ## 0.12: Release candidate

@@ -3,7 +3,7 @@
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
 import { FOSSILS, RULES, SHOP_CARDS, card, item } from './data';
-import { CARD_FX, FEATHERS, ITEM_FX, teaPicks, type CardFx } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, eachTypePicks, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
 import type { HandCard, Keyword, PType, Player, Reviving, ShopSlot, Unit } from './types';
@@ -1216,7 +1216,7 @@ function itemHits(p: Player, name: string): number {
   const n = p.board.length, of = (t: PType) => p.board.filter(u => isType(u.card, t)).length, shields = p.board.filter(u => unitKeywords(u).includes('shield')).length;
   const hits: Record<string, number> = {
     'X Speed': n, 'Exp. Share': n, 'Quick Claw': n, 'Enigma Berry': Math.max(2, n), 'Nature Power': Math.max(1, ...boardTypes(p).values()), 'Exp. Candy XL': 2 * n, 'Muddy Water': n + of('Water'), 'Dragon Fang': n + of('Dragon') + shields, 'Metal Coat': shields,
-    'Health Feather': Math.min(4, n), 'Muscle Feather': Math.min(4, n), 'Spicy Curry': Math.min(4, n), Tea: Math.min(6, n), 'Cell Battery': 1 + of('Electric'), 'Silver Powder': of('Bug'),
+    'Health Feather': Math.min(4, n), 'Muscle Feather': Math.min(4, n), 'Spicy Curry': Math.min(4, n), 'Light Clay': Math.min(6, n), 'Cell Battery': 1 + of('Electric'), 'Silver Powder': of('Bug'),
   };
   return hits[name] ?? 1;
 }
@@ -1272,7 +1272,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
     'Pay Day': 3, 'Scope Lens': 10, 'Super Potion': 9, 'Big Malasada': 6, 'Swift Feather': 9, 'Exp. Share': n * 2, Honey: 3 + g.turn / 2,
     'Quick Claw': n * 4, 'Poké Toy': 3, 'Pretty Feather': 6,
     'Miracle Seed': grows ? 11 : 4, 'Big Root': Math.max(7, Math.min(30, STAT_WORTH * martMost(p) / 2)), 'Electric Memory': 10, 'Cell Battery': 4 + of('Electric') * 2, 'Assault Vest': 12, 'Jungle Healing': grows ? 12 : 4,
-    Pokéblock: grows ? 11 : 4, 'Expert Belt': hasLucario(p) ? Math.min(26, 3 * STAT_WORTH * (2 + p.gemBonus[0] + p.gemBonus[1]) * 2) : 6, 'Silver Powder': 4 * of('Bug') + 2, Tea: Math.min(n, 5) * 3, 'Nature Power': 2 * n,
+    Pokéblock: grows ? 11 : 4, 'Expert Belt': hasLucario(p) ? Math.min(26, 3 * STAT_WORTH * (2 + p.gemBonus[0] + p.gemBonus[1]) * 2) : 6, 'Silver Powder': 4 * of('Bug') + 2, 'Light Clay': Math.min(n, 5) * 3, 'Nature Power': 2 * n,
     'Metal Coat': p.board.filter(u => unitKeywords(u).includes('shield')).length * 5, 'Weather Ball': 10 + (keepersFull(p) || onBucks(g, p) ? Math.min(20, saleGain(p, BALLERS[0])) : 0), 'Spell Tag': of('Dark') ? 8 : 4,
     Metronome: 7, 'Dire Hit': 12,
     'Max Repel': Math.max(0, 5 - p.armor) * 2, 'Mystery Gift': 10, 'Thick Club': 6, 'Baton Pass': n >= 3 ? 3 : -100, 'Dusk Ball': 9, 'Odd Keystone': 6,
@@ -1596,8 +1596,8 @@ function psychicValue(g: Game, p: Player, name: string, u?: Unit): number {
 
 /** Every copy of a card on the field but this one, a Shiny one twice. */
 const onField = (p: Player, name: string, not?: Unit): number => p.board.reduce((n, u) => n + (u.card === name && u !== not ? (u.shiny ? 2 : 1) : 0), 0);
-/** The Pokémon an effect on "a friendly Pokémon of each type" reaches now, picked as Tea picks them. */
-const eachType = (p: Player): number => teaPicks(p.board.map(u => card(u.card).types)).length;
+/** The Pokémon an effect on "a friendly Pokémon of each type" reaches now, picked as Light Clay picks them. */
+const eachType = (p: Player): number => eachTypePicks(p.board.map(u => card(u.card).types)).length;
 /** The most it is expected to reach, for a card that isn't there yet. */
 const EACH_MOST = 6;
 /** What one turn less on the Excavation Site is worth: a share of a Shiny of about this badge, with what Groudon and Solrock add to it. */
@@ -1613,11 +1613,11 @@ const PRESENT_WORTH = 12;
 const reviveGain = (p: Player): number => Math.min(GROUND_MOST, STAT_WORTH * (14 * p.board.length * onField(p, 'Relicanth') + 10 * p.board.filter(u => u.card === 'Aerodactyl').length) + siteGain(p) * onField(p, 'Marowak'));
 /** Golurk's Atk and HP for each Pokémon. */
 const GOLURK_GIVES = 4;
-/** What a Mart item gives the field: Golurk's stats, and the Tea of the Runerigus it is used on. */
+/** What a Mart item gives the field: Golurk's stats, and the Light Clay of the Runerigus it is used on. */
 function clayGain(g: Game, p: Player, onTarget: boolean): number {
   const [a, h] = itemExtra(p);
-  const tea = onTarget && onField(p, 'Runerigus') ? runerigus(p)!.shiny ? 2 : 1 : 0;
-  return Math.min(CLAY_ITEM, STAT_WORTH * eachType(p) * (GOLURK_GIVES * onField(p, 'Golurk') + (6 + a + h) * tea) * (onTarget ? 1 + g.extraTimes(p, 'use') : 1));
+  const extra = onTarget && onField(p, 'Runerigus') ? runerigus(p)!.shiny ? 2 : 1 : 0;
+  return Math.min(CLAY_ITEM, STAT_WORTH * eachType(p) * (GOLURK_GIVES * onField(p, 'Golurk') + (6 + a + h) * extra) * (onTarget ? 1 + g.extraTimes(p, 'use') : 1));
 }
 const runerigus = (p: Player): Unit | undefined => p.board.filter(u => u.card === 'Runerigus').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
 /** Whether Golurk or Runerigus is on the field, so Mart items grow it. */

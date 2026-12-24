@@ -305,7 +305,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Relicanth: 'Rest: get 2 random fossils. After you revive a fossil, give your Pokémon +14/+14.',
   Groudon: 'Your Excavation Sites give you 2 extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +12/+12.',
   Steelix: 'Taunt. Prankster: gain double the Atk and HP of all your other Shiny Pokémon.',
-  Runerigus: 'Whenever you use an item on this, use Tea twice.',
+  Runerigus: 'Whenever you use an item on this, use Light Clay twice.',
   Kabuto: 'Charge: gain +4/+2 permanently.',
   Kabutops: 'Double Hit. Charge: give your Pokémon +6/+6 permanently.',
   Cranidos: 'Debut: give a friendly Pokémon +8 Atk.',

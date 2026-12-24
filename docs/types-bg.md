@@ -665,7 +665,7 @@ How they work:
 
 ## Ground (its own design)
 
-21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The design, its reasons and what is still open: [ground-plan.md](ground-plan.md). Numbers are first drafts, not tuned. There are no Ground items, trainers or Normal support card yet.
+21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The design, its reasons and what is still open: [ground-plan.md](ground-plan.md). Numbers are first drafts, not tuned. There is one Ground item, Light Clay ([items.md](items.md)), but no trainers or Normal support card yet.
 
 | Badge | Pokémon | Atk/HP | Text | Borrowed from |
 |---|---|---|---|---|
@@ -689,7 +689,7 @@ How they work:
 | 5 | Old Amber | 0/0 | Revive (2): Aerodactyl. | – |
 | 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | – |
 | 6 | Steelix | 8/16 | Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon. | – |
-| 6 | Runerigus | 10/10 | Whenever you use an item on this, use Tea. | Gatekeeper Amalgam (T6) |
+| 6 | Runerigus | 10/10 | Whenever you use an item on this, use Light Clay. | Gatekeeper Amalgam (T6) |
 
 **Lines:** Diglett → Dugtrio; Baltoy → Claydol; Drilbur → Excadrill; Cubone → Marowak; Onix → Steelix; Golett → Golurk; Kabuto → Kabutops; Cranidos → Rampardos; Shieldon → Bastiodon. The rest don't evolve.
 
@@ -714,9 +714,9 @@ How they work:
 4. **What a fossil was given in the Mart** goes to its Pokémon, except stats that end next turn (a TM's).
 5. **"After you revive a fossil"** happens when its Pokémon reaches the bench. An Aerodactyl counts its own fossil.
 6. **Clay** works as if the card had all 12 types and Normal. For your most common type, it adds one to each type in the lobby and to Normal.
-7. **"A friendly Pokémon of each type"** picks as Tea does.
+7. **"A friendly Pokémon of each type"** picks as Light Clay does.
 8. **Groudon** hears of a Shiny that reaches your bench, however it came (a Minior you buy too), and of one of yours that turns Shiny. Each Groudon on the field adds a Shiny to a Site that opens, while the bench has room.
-9. **Runerigus** hears only of Mart items used on it, not of TMs and Gems. Its Tea isn't an item you used.
+9. **Runerigus** hears only of Mart items used on it, not of TMs and Gems. Its Light Clay isn't an item you used.
 10. **Cranidos** gives its Atk to another Pokémon, never to itself.
 
 ## Badge 7 (Mythicals)

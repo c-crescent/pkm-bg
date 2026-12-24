@@ -8,6 +8,7 @@
   - Revive: buy a fossil and it becomes a Pokémon you can't get any other way, 1 or 2 turns later. Another copy makes it 1 turn sooner. Fossils on their way show beside your bench and take no room on it.
   - Clay: six Pokémon that count as every type. They only appear with Ground in the lobby.
 - Diancie, Ground's Badge 7 Pokémon.
+- Light Clay, Ground's item: the old Tea, with a new name. It only appears with Ground in the lobby now.
 - For testing: `?types=Ground` at the end of the address only draws games with Ground.
 - Match history, on the title screen: your last 50 games, with the trainer, place, turns and final field. Games you leave after the first fight are kept too.
 - Export log, on each game in the history and on the game over screen: a small file that replays the whole game, so the bots can be tuned on it. It doesn't hold your name.

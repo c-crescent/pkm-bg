@@ -120,10 +120,10 @@ describe('cards', () => {
 });
 
 describe('items (docs/items.md)', () => {
-  it('has 68 items, all in the Mart: 21 gated to a type, 47 neutral', () => {
+  it('has 68 items, all in the Mart: 22 gated to a type, 46 neutral', () => {
     expect(ITEMS.length).toBe(68);
-    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(21);
-    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(47);
+    expect(ITEMS.filter(i => i.kind === 'Type').length).toBe(22);
+    expect(ITEMS.filter(i => i.kind === 'Neutral').length).toBe(46);
   });
   it('has 58 Mart items in a lobby without Flying: the neutral ones and 10 gated to its types', () => {
     const gated = ITEMS.filter(i => i.kind === 'Type' && (MVP_TYPES as readonly string[]).includes(i.type!)).map(i => i.name);

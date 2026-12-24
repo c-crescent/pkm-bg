@@ -404,12 +404,12 @@ const naturePower = (c: Ctx, u: FxUnit | undefined, k = 1) => {
 };
 
 /**
- * Tea: one Pokémon for each type, covering as many types as possible. A Pokémon covers one type,
+ * Light Clay: one Pokémon for each type, covering as many types as possible. A Pokémon covers one type,
  * so this is a maximum bipartite matching (Kuhn's augmenting paths). With at most 7 Pokémon and
  * 11 types it is a few hundred steps at worst. `order` shuffles who is tried first, for random ties.
  * Returns the indexes into `typesOf` that were picked, one per covered type.
  */
-export function teaPicks(typesOf: readonly (readonly PType[])[], order: readonly number[] = typesOf.map((_, i) => i)): number[] {
+export function eachTypePicks(typesOf: readonly (readonly PType[])[], order: readonly number[] = typesOf.map((_, i) => i)): number[] {
   const owner = new Map<PType, number>(); // type → the Pokémon covering it
   const tryAssign = (i: number, seen: Set<PType>): boolean => {
     for (const t of typesOf[i]) {
@@ -423,8 +423,8 @@ export function teaPicks(typesOf: readonly (readonly PType[])[], order: readonly
   for (const i of order) tryAssign(i, new Set());
   return [...owner.values()];
 }
-/** "A friendly Pokémon of each type": the same picks as Tea. A Clay is always one of them. */
-const ofEachType = (c: Ctx): FxUnit[] => { const fs = c.friends(); return teaPicks(fs.map(u => card(u.card).types)).map(i => fs[i]); };
+/** "A friendly Pokémon of each type": the same picks as Light Clay. A Clay is always one of them. */
+const ofEachType = (c: Ctx): FxUnit[] => { const fs = c.friends(); return eachTypePicks(fs.map(u => card(u.card).types)).map(i => fs[i]); };
 const excavate: Fx = c => c.excavate(c.m);
 /** The Ballers: the card's amount plus 1 for every Baller sold this game, then the next ones improve. */
 const baller = (atk: number, hp: number): CardFx => ({
@@ -985,8 +985,8 @@ export const CARD_FX: Record<string, CardFx> = {
     kw: ['taunt'],
     prankster: c => { const s = c.others(u => u.shiny), sum = (k: 'atk' | 'hp') => s.reduce((n, u) => n + u[k], 0) * c.m; if (s.length) c.buff(c.self, sum('atk'), sum('hp')); },
   },
-  // `useItem`: its Tea is no item the player used, so Golurk and the rest don't hear of it.
-  Runerigus: { onSelf: true, on: { cast: (c, ev) => { if (ev.item) times(c.m, () => c.useItem('Tea')); } } },
+  // `useItem`: its Light Clay is no item the player used, so Golurk and the rest don't hear of it.
+  Runerigus: { onSelf: true, on: { cast: (c, ev) => { if (ev.item) times(c.m, () => c.useItem('Light Clay')); } } },
   ...Object.fromEntries(FOSSILS.map(n => [n, { engine: 'Game.startRevive: it never reaches the hand.' }])),
   Kabuto: { strike: c => c.buffPerm(c.self, 2 * c.m, c.m) },
   Kabutops: { kw: ['doubleAttack'], strike: c => c.buffPerm(c.friends(), 3 * c.m, 3 * c.m) },
@@ -1220,7 +1220,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   Pokéblock: E('Mart Pokémon sharing a type with the target have +3/+3 for the rest of the game.', { target: any, mart: true, stats: true }),
   'Expert Belt': E('3 Gems on the target, then it takes the Gems used on its neighbours.', { target: any, mart: true }),
   'Silver Powder': E('Bug Pokémon have +2/+2 wherever they are, for the rest of the game.', { stats: true }),
-  Tea: {
+  'Light Clay': {
     stats: true,
     use: c => c.buff(ofEachType(c), 3, 3),
   },
