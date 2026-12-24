@@ -986,8 +986,8 @@ export const CARD_FX: Record<string, CardFx> = {
   Relicanth: { rest: c => times(c.m, () => c.randomPokemon({ names: FOSSILS })), on: { fossilRevived: c => c.buff(c.friends(), 7 * c.m, 7 * c.m) } },
   Groudon: { extraSite: 1, on: { shiny: c => c.buff(c.friends(), 6 * c.m, 6 * c.m) } },
   Steelix: {
-    kw: ['taunt'],
-    prankster: c => { const s = c.others(u => u.shiny), sum = (k: 'atk' | 'hp') => s.reduce((n, u) => n + u[k], 0) * c.m; if (s.length) c.buff(c.self, sum('atk'), sum('hp')); },
+    on: { discover: c => { const k = 2 * (1 + c.counter('shinyPlayed')) * c.m; c.buff(c.others(u => c.is(u, 'Ground')), k, k); } },
+    now: (counter, _prog, m) => { const n = counter('shinyPlayed'), k = 2 * (1 + n) * m; return `Now +${k}/+${k}, from ${n} Shin${n === 1 ? 'y' : 'ies'}.`; },
   },
   // `useItem`: its Light Clay is no item the player used, so Golurk and the rest don't hear of it.
   Runerigus: { onSelf: true, on: { cast: (c, ev) => { if (ev.item) times(c.m, () => c.useItem('Light Clay')); } } },

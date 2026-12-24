@@ -158,7 +158,7 @@ Games last 14 to 18 turns, so I'd use **Revive (1) for fossils whose Pokémon ev
 | 5 | Relicanth | 6/9 | After you revive a fossil, give your Pokémon +7/+7. | Fossils | – |
 | 5 | Old Amber | – | Revive (2): Aerodactyl. | Fossils | – |
 | 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | Excavate | – |
-| 6 | Steelix | 8/16 | Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon. | Excavate | – |
+| 6 | Steelix | 8/8 | After you Discover a card, give your other Ground Pokémon +2/+2. Improves by +2/+2 for each Shiny Pokémon you've played this game. (Hooktusk, Master Marauder; user, 2026-12-24. It was 8/16, Taunt and "Prankster: gain the Atk and HP of all your other Shiny Pokémon".) | Excavate | – |
 | 6 | Runerigus | 10/10 | Clay. Whenever you use an item on this, use Tea. | Clay | Gatekeeper Amalgam (T6) |
 
 "After you revive a fossil" means when its Pokémon arrives.

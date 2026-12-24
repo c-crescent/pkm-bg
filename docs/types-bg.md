@@ -690,7 +690,7 @@ How they work:
 | 5 | Relicanth | 6/9 | Rest: get a random fossil. After you revive a fossil, give your Pokémon +7/+7. | – |
 | 5 | Old Amber | 0/0 | Revive (2): Aerodactyl. | – |
 | 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | – |
-| 6 | Steelix | 8/16 | Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon. | – |
+| 6 | Steelix | 8/8 | After you Discover a card, give your other Ground Pokémon +2/+2. Improves by +2/+2 for each Shiny Pokémon you've played this game. | Hooktusk, Master Marauder (T6), at +2/+2 a Shiny (user, 2026-12-24) |
 | 6 | Runerigus | 10/10 | Whenever you use an item on this, use Light Clay. | Gatekeeper Amalgam (T6) |
 
 **Lines:** Diglett → Dugtrio; Baltoy → Claydol; Drilbur → Excadrill; Cubone → Marowak; Onix → Steelix; Golett → Golurk; Kabuto → Kabutops; Cranidos → Rampardos; Shieldon → Bastiodon. The rest don't evolve.
@@ -722,6 +722,7 @@ How they work:
 8. **Groudon** hears of a Shiny that reaches your bench, however it came (a Minior you buy too), and of one of yours that turns Shiny. Each Groudon on the field adds a Shiny to a Site that opens, while the bench has room.
 9. **Runerigus** hears only of Mart items used on it, not of TMs and Gems. Its Light Clay isn't an item you used.
 10. **Cranidos** gives its Atk to another Pokémon, never to itself.
+11. **Steelix** counts every Shiny you played from your bench this game, before you had it too, and a Shiny Steelix itself. A Shiny merged with Magnet Pull counts, as it is played. One that turns Shiny on the field doesn't, nor one that is summoned. A Site's Shiny counts once you play it. Every Discover triggers it, whatever offers it: a Present, an item, a Pokémon or a trainer. A Shiny Steelix gives double, the improvement included.
 
 ## Badge 7 (Mythicals)
 

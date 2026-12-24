@@ -1445,7 +1445,7 @@ export class Game {
   /** Magnet Pull: the card joins a friendly Pokémon, which gains its stats, keywords and text. */
   private magnetMerge(p: Player, handIdx: number, u: Unit, onto: Unit): Result {
     p.hand.splice(handIdx, 1);
-    p.stats.plays++;
+    this.countPlay(p, u);
     this.magnetOnto(p, u, onto);
     this.checkEvolutions(p);
     return ok;
@@ -1484,6 +1484,12 @@ export class Game {
     });
   }
 
+  /** A Pokémon left the hand to be played or merged. Steelix counts the Shiny ones. */
+  private countPlay(p: Player, u: Unit) {
+    p.stats.plays++;
+    if (u.shiny) p.counters.shinyPlayed = (p.counters.shinyPlayed ?? 0) + 1;
+  }
+
   private playUnit(p: Player, handIdx: number, args: PlayArgs): Result {
     const h = p.hand[handIdx] as Extract<HandCard, { kind: 'unit' }>;
     const u = h.unit;
@@ -1494,7 +1500,7 @@ export class Game {
     const pos = Math.max(0, Math.min(args.pos ?? p.board.length, p.board.length));
     p.board.splice(pos, 0, u);
     this.countSummon(p, u);
-    p.stats.plays++;
+    this.countPlay(p, u);
     this.log(p, `Played ${u.card}`);
     this.args = args;
     this.giveMove(p, u);

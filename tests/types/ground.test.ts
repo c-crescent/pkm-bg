@@ -274,9 +274,31 @@ describe('what each Ground card does, plain and Shiny', () => {
     g.makeShiny(p, s);
     expect(stats(u)).toEqual([16, 16]);
   });
-  it('Steelix takes the stats of your other Shinies', () => {
-    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Steelix', { shiny }); put(g, p, 'Snorlax'); const a = put(g, p, 'Totodile', { shiny: true }), b = put(g, p, 'Golett', { shiny: true });
-      const c = battle(g, p); c.runTrigger(c.boards[0][0], 'prankster'); return [c.boards[0][0].atk - u.atk, c.boards[0][0].hp - u.hp].map((x, i) => x / (i ? a.hp + b.hp : a.atk + b.atk)); })).toEqual([[1, 1], [2, 2]]);
+  it('Steelix gives your other Ground Pokémon stats for each Discover, more for every Shiny you played', () => {
+    /** What Steelix, a Diglett, a Clay and a Snorlax gain from the Discover in a Present, after so many Shinies played. */
+    const gains = (shiny: boolean, played: number) => {
+      const { g, p } = start({ badge: 3 });
+      for (let i = 0; i < played; i++) { give(g, p, 'Totodile', { shiny: true }); playNamed(g, p, 'Totodile'); p.board.pop(); }
+      give(g, p, 'Snorlax'); playNamed(g, p, 'Snorlax'); p.board.pop(); p.hand = [];
+      const us = [put(g, p, 'Steelix', { shiny }), ...['Diglett', 'Golett', 'Snorlax'].map(n => put(g, p, n))], was = us.map(stats);
+      g.discover(p, 'item', {}, 'A Discover');
+      expect(us.map(stats)).toEqual(was); // Nothing until a card is picked.
+      g.choose(0, 0);
+      return us.map((u, i) => { const [a, h] = stats(u); expect(a - was[i][0]).toBe(h - was[i][1]); return a - was[i][0]; });
+    };
+    expect(gains(false, 0)).toEqual([0, 2, 2, 0]);
+    expect(gains(false, 3)).toEqual([0, 8, 8, 0]);
+    expect(gains(true, 3)).toEqual([0, 16, 16, 0]);
+  });
+  it('Steelix counts a Shiny from a Site once it is played, not one that turns Shiny on the field', () => {
+    const { g, p } = start();
+    g.makeShiny(p, put(g, p, 'Totodile'));
+    expect(p.counters.shinyPlayed ?? 0).toBe(0);
+    for (let i = 0; i < 5; i++) g.excavate(p);
+    expect(p.counters.shinyPlayed ?? 0).toBe(0);
+    const at = p.hand.findIndex(h => h.kind === 'unit');
+    g.play(0, at);
+    expect(p.counters.shinyPlayed).toBe(1);
   });
   it('the Fossil Pokémon', () => {
     const hit = (name: string, shiny: boolean) => { const { g, p } = start(); const u = put(g, p, name, { shiny }), s = put(g, p, 'Snorlax'); const was = [...stats(u), ...stats(s)], c = battle(g, p, [unit('Snorlax', { atk: 0, hp: name === 'Rampardos' ? 1 : 9999 }), unit('Snorlax', { atk: 0, hp: 9999 })]); c.hit(c.boards[0][0], c.boards[1][0]); return [...stats(u), ...stats(s)].map((x, i) => x - was[i]); };

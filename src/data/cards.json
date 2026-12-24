@@ -6299,8 +6299,8 @@
    "Ground"
   ],
   "atk": 8,
-  "hp": 16,
-  "text": "Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon.",
+  "hp": 8,
+  "text": "After you Discover a card, give your other Ground Pokémon +2/+2. Improves by +2/+2 for each Shiny Pokémon you've played this game.",
   "dex": 208,
   "legendary": false,
   "section": "Ground",

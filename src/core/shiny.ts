@@ -305,7 +305,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Golurk: 'Whenever you use a Mart item, give a friendly Pokémon of each type +4/+4.',
   Relicanth: 'Rest: get 2 random fossils. After you revive a fossil, give your Pokémon +14/+14.',
   Groudon: 'Your Excavation Sites give you 2 extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +12/+12.',
-  Steelix: 'Taunt. Prankster: gain double the Atk and HP of all your other Shiny Pokémon.',
+  Steelix: 'After you Discover a card, give your other Ground Pokémon +4/+4. Improves by +4/+4 for each Shiny Pokémon you\'ve played this game.',
   Runerigus: 'Whenever you use an item on this, use Light Clay twice.',
   Kabuto: 'Charge: gain +4/+2 permanently.',
   Kabutops: 'Double Hit. Charge: give your Pokémon +6/+6 permanently.',
