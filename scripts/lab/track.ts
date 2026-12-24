@@ -19,9 +19,20 @@ export interface BotRecord { seed: number; id: number; trainer: string; place: n
 
 export const unitText = (u: Unit): string => `${u.shiny ? '★' : ''}${u.card} ${u.atk}/${u.hp}${u.kw.length ? ` [${u.kw.join(' ')}]` : ''}`;
 
+/** A player's turn once it is played, before the fights. */
+export function turnOf(bot: Bot, g: Game, p: Player, rerolls: number, build?: string): TurnRecord {
+  const plan = bot.ai.planOf(g, p), others = g.alive().filter(q => q !== p), b = bot.builds.BUILDS.find(x => x.id === build);
+  return {
+    turn: g.turn, hp: p.hp + p.armor, badge: p.badge, size: power(p) / Math.max(1, others.reduce((n, q) => n + power(q), 0) / Math.max(1, others.length)),
+    gold: p.gold, rerolls, hand: p.hand.length,
+    plan: plan?.build.id ?? '', progress: plan?.progress ?? 0, done: !!plan?.done,
+    onField: onField(bot, build, p), missing: b ? bot.builds.openSlots(b, [...p.board, ...g.handUnits(p)]).map(s => s.join(' / ')) : [],
+  };
+}
+
 /** One normal game with one version in every seat. */
 export function track(bot: Bot, job: TrackJob): BotRecord[] {
-  const g = newGame(job.seed, job), build = bot.builds.BUILDS.find(b => b.id === job.build);
+  const g = newGame(job.seed, job);
   for (const p of g.players) bot.ai.aiPickTrainer(g, p.id);
   const recs: BotRecord[] = g.players.map(p => ({ seed: job.seed, id: p.id, trainer: p.trainer, place: 0, turns: [], had: {}, field: [] }));
   while (g.phase === 'recruit' && g.turn < 60) {
@@ -29,13 +40,8 @@ export function track(bot: Bot, job: TrackJob): BotRecord[] {
       const rerolls = p.stats.rerolls;
       bot.ai.aiTurn(g2, p);
       if (g2 !== g || !p.alive) return;
-      const r = recs[p.id], plan = bot.ai.planOf(g, p), others = g.alive().filter(q => q !== p);
-      r.turns.push({
-        turn: g.turn, hp: p.hp + p.armor, badge: p.badge, size: power(p) / Math.max(1, others.reduce((n, q) => n + power(q), 0) / Math.max(1, others.length)),
-        gold: p.gold, rerolls: p.stats.rerolls - rerolls, hand: p.hand.length,
-        plan: plan?.build.id ?? '', progress: plan?.progress ?? 0, done: !!plan?.done,
-        onField: onField(bot, job.build, p), missing: build ? bot.builds.openSlots(build, [...p.board, ...g.handUnits(p)]).map(s => s.join(' / ')) : [],
-      });
+      const r = recs[p.id];
+      r.turns.push(turnOf(bot, g, p, p.stats.rerolls - rerolls, job.build));
       for (const u of p.board) r.had[u.card] ??= g.turn;
       r.field = p.board.map(unitText);
     });
@@ -57,16 +63,18 @@ export function versus(old: Bot, now: Bot, job: TrackJob): number {
 }
 
 const cardText = (h: HandCard | undefined): string => (!h ? '?' : h.kind === 'unit' ? h.unit.card : h.kind === 'item' ? h.item : h.kind === 'move' ? `TM of ${h.from}` : h.kind);
+export const mart = (p: Player): string => `${p.shop.map(s => s?.card ?? '–').join(', ')} | ${p.itemShop.map(s => s?.item ?? '–').join(', ')}`;
+/** Where a player stands as a turn opens. */
+export const openText = (p: Player): string[] => [`field: ${p.board.map(unitText).join(', ') || 'empty'}`, `bench: ${p.hand.map(cardText).join(', ') || 'empty'}`, `Mart: ${mart(p)}`];
 /** One game told step by step, for one bot (or every bot). */
 export function show(bot: Bot, job: TrackJob & { id?: number }): string {
   const g = newGame(job.seed, job), out: string[] = [];
   for (const p of g.players) bot.ai.aiPickTrainer(g, p.id);
-  const mart = (p: Player) => `${p.shop.map(s => s?.card ?? '–').join(', ')} | ${p.itemShop.map(s => s?.item ?? '–').join(', ')}`;
   while (g.phase === 'recruit' && g.turn < 60) {
     g.endTurn((g2, p) => {
       if (g2 !== g || (job.id !== undefined && job.id !== p.id)) return bot.ai.aiTurn(g2, p);
-      out.push(`\n== Turn ${g.turn}, bot ${p.id} (${p.trainer}): ${p.hp}+${p.armor} HP, Badge ${p.badge}, ₽${p.gold}`, `   field: ${p.board.map(unitText).join(', ')}`, `   hand: ${p.hand.map(cardText).join(', ')}`, `   Mart: ${mart(p)}`);
-      const stop = listen(g, p, line => out.push(`   ${line}`), mart);
+      out.push(`\n== Turn ${g.turn}, bot ${p.id} (${p.trainer}): ${p.hp}+${p.armor} HP, Badge ${p.badge}, ₽${p.gold}`, ...openText(p).map(l => `   ${l}`));
+      const stop = listen(g, p, line => out.push(`   ${line}`));
       try { bot.ai.aiTurn(g, p); } finally { stop(); }
       const plan = bot.ai.planOf(g, p);
       out.push(`   → ₽${p.gold} left, build: ${plan ? `${plan.build.id} ${plan.done ? 'done' : `${Math.round(100 * plan.progress)}%`}` : 'none'}, field: ${p.board.map(unitText).join(', ')}`);
@@ -76,15 +84,16 @@ export function show(bot: Bot, job: TrackJob & { id?: number }): string {
   return out.join('\n');
 }
 
-const STEPS = ['buy', 'buyItem', 'play', 'sell', 'reroll', 'buyBadge', 'activate', 'useSkill'] as const;
+const STEPS = ['buy', 'buyItem', 'play', 'sell', 'reroll', 'buyBadge', 'activate', 'useSkill', 'choose'] as const;
 /** Writes down every step a player takes in this game (not in the copies its bot tries things in). Returns how to stop. */
-function listen(g: Game, p: Player, say: (line: string) => void, mart: (p: Player) => string): () => void {
+export function listen(g: Game, p: Player, say: (line: string) => void): () => void {
   const own = g as unknown as Record<string, unknown>, named = (uid: unknown) => p.board.find(u => u.uid === uid)?.card ?? '';
   for (const step of STEPS) {
     const real = g[step] as (...a: unknown[]) => { ok: boolean };
     own[step] = function (this: Game, ...a: unknown[]) {
-      const at = a[1] as number, to = (a[2] as { target?: number } | undefined)?.target;
+      const pd = p.pending[0], at = a[1] as number, to = (a[2] as { target?: number } | undefined)?.target;
       const what = this !== g ? '' : step === 'buy' ? p.shop[at]?.card : step === 'buyItem' ? p.itemShop[at]?.item : step === 'play' ? cardText(p.hand[at]) + (to ? ` on ${named(to)}` : '')
+        : step === 'choose' ? (pd && 'options' in pd ? pd.options[at] ?? '' : pd?.kind ?? '')
         : step === 'sell' || step === 'activate' ? named(at) : step === 'useSkill' ? `${p.skill}${at === undefined ? '' : ` on ${named(at)}`}` : '';
       const r = real.apply(this, a);
       if (r.ok && this === g) say(`${step} ${what}${step === 'reroll' ? `→ ${mart(p)}` : ''} (₽${p.gold})`);

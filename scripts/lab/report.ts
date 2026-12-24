@@ -5,7 +5,7 @@ import { mean } from './stats';
 const f = (x: number, d = 2) => (Number.isFinite(x) ? x.toFixed(d) : '–');
 const place = (a: BotRecord[]) => f(mean(a.map(r => r.place)));
 const pct = (n: number, all: number) => `${all ? Math.round((100 * n) / all) : 0}%`;
-const table = (head: string[], rows: string[][]): string[] => {
+export const table = (head: string[], rows: string[][]): string[] => {
   const w = head.map((h, i) => Math.max(h.length, ...rows.map(r => r[i].length)));
   return [head, ...rows].map(r => `  ${r.map((c, i) => (i ? c.padStart(w[i]) : c.padEnd(w[i]))).join('  ')}`);
 };
