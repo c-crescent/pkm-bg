@@ -1542,6 +1542,22 @@ In whole games, starting only on Excadrill or Groudon was as good as the start a
 
 Two Clay cards do more for this field than its own Badge 5 and 6 cards. Steelix adds almost nothing: a field seldom has more than 2 or 3 Shinies.
 
+### The three Ground builds together (2026-12-24)
+
+**Against the bots from before any Ground build** (a786eca): 0.26 ± 0.08 places better in 348 normal games with Ground.
+
+**How they do,** 60 games (480 bots, seeds from 2000001). Field is Atk and HP next to the average of the others still in, on turn 10. Bots that last longer find more, so every build that runs places better than 4.5.
+
+| Build | As the cards are: ran it, place, field | With the card changes below |
+|---|---|---|
+| `clay` | 15%, 2.31, 2.20 | 15%, 2.51, 1.94 |
+| `fossils` | 14%, 3.22, 1.47 | 13%, 2.87, 1.69 |
+| `excavate` | 14%, 4.01, 1.17 | 13%, 3.58, 1.27 |
+
+**Card changes tried, not made (the user's call):** Golurk +2/+2 instead of +4/+3; Relicanth also "Rest: get a random fossil"; Excavation Sites open after 4 turns, not 5. They were run together, so the table doesn't say what each does.
+
+Handed over on turn 8 beside Kabuto and Onix at Badge 4, in places: Golurk 1.56 ± 0.26 as it is, 1.90 ± 0.41 at +3/+2, 1.42 ± 0.32 at +2/+2, 1.21 ± 0.36 at +2/+1, 1.17 ± 0.37 at +1/+1. So its numbers matter little there. Relicanth goes from 0.39 ± 0.12 to 1.58 ± 0.31.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
