@@ -1,11 +1,13 @@
 /** The five trainers of the Ground release (docs/GDD.md §4.1): Rika and Hapu for Ground; Marnie, Candice and Lillie, neutral. */
 import { describe, expect, it } from 'vitest';
 import { aiTurn } from '../src/core/ai';
+import { Combat } from '../src/core/combat';
 import { RULES, card } from '../src/core/data';
 import { Game } from '../src/core/game';
+import { Rng } from '../src/core/rng';
 import type { Player } from '../src/core/types';
 import { isType, unitKeywords } from '../src/core/units';
-import { GROUND, give, newGame, put, setShop, use } from './helpers';
+import { GROUND, give, newGame, put, setShop, side, unit, use } from './helpers';
 
 const at = (trainer: string, badge = 1, seed = 1) => {
   const { g, p } = newGame(seed, trainer, GROUND);
@@ -22,6 +24,13 @@ describe('Rika: Muddy Partner', () => {
     expect([...g.rotation, 'Normal' as const].every(t => isType('Paldean Wooper', t))).toBe(true);
     expect(card('Paldean Wooper').lobby).toBe('Ground');
     expect(g.players.filter(x => x !== p).every(x => !x.board.length)).toBe(true);
+  });
+  it('comes back with Toxic after spending it, if it has Sturdy', () => {
+    const { g, p } = at('Rika');
+    p.board[0].temp.kw.push('revive'); // As Karen's skill gives it.
+    const c = new Combat([g.side(p), side([unit('Snorlax', { atk: 5, hp: 500 }), unit('Snorlax', { atk: 5, hp: 500 })])], new Rng(1), { record: true });
+    const r = c.run();
+    expect(r.frames.filter(f => f.text.includes("Paldean Wooper's Toxic makes")).length).toBe(2);
   });
   it('3 of them make a Shiny one', () => {
     const { g, p } = at('Rika');

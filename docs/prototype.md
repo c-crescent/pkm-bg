@@ -77,7 +77,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 9. **Moxie** needs the attacker to survive the hit. It still triggers at most once per attack (Double Hit can trigger it on each hit).
 10. **Toxic against Stalwart:** Stalwart blocks the hit and Toxic is not used up.
 11. **(decided)** **Spread:** the neighbours take the same damage as the target and don't hit back.
-12. **(decided)** **Sturdy:** all Aftermaths resolve first, then the Pokémon returns to its place, behind its tokens. If the board is full by then, it doesn't come back. Ho-Oh's return follows the same order. It only restores Toxic or Stalwart it had at the start of combat or gained during it.
+12. **(decided)** **Sturdy:** all Aftermaths resolve first, then the Pokémon returns to its place, behind its tokens. If the board is full by then, it doesn't come back. Ho-Oh's return follows the same order. It only restores Toxic or Stalwart it had at the start of combat or gained during it. One that was already spent comes back too (user, 2026-12-24).
 13. A combat that reaches **300 attacks** (for example two 0-Atk boards) ends in a draw.
 14. *(Removed with Duraludon.)*
 15. **Lasting Dark buffs** gained in combat also reach the Dark Pokémon in that fight, and tokens summoned later in it.

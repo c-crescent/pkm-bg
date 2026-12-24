@@ -23,7 +23,7 @@ const API = 'https://api.tcgdex.net/v2/en';
 const W = 600, H = 825;
 
 type Kind = 'portraits' | 'skills';
-/** [kind, trainer file name, TCGdex card id, x0, y0, x1, y1] on a 600×825 card. Portraits are 16:10, skills square. */
+/** [kind, trainer file name, TCGdex card id, x0, y0, x1, y1] on a 600×825 card. Portraits are 16:10, or square when the face is near the card's edge (the UI crops 16:10 to its middle). Skills are square. */
 type Crop = [Kind, string, string, number, number, number, number];
 
 /** Where each piece of art came from. Art added before 2026-12-19 was made by hand and is not listed. */
@@ -75,11 +75,11 @@ export const CROPS: Crop[] = [
   ['skills', 'whitney', 'sm8-214', 130, 105, 560, 535], // Goldenrod Bargain: holding out her hand
   ['portraits', 'acerola', 'sm3-142', 45, 105, 525, 405],
   ['skills', 'acerola', 'swsh9-129', 50, 118, 360, 428], // Premonition: Acerola's Premonition
-  ['portraits', 'rika', 'sv04-172', 55, 118, 475, 380],
+  ['portraits', 'rika', 'sv04-241', 275, 110, 565, 400],
   ['skills', 'rika', 'svp-041', 170, 120, 430, 380], // Muddy Partner: Paldean Wooper
-  ['portraits', 'hapu', 'sm11-200', 90, 130, 520, 399],
+  ['portraits', 'hapu', 'SM12a-195', 160, 160, 540, 540], // Japanese full art (Tag All Stars)
   ['skills', 'hapu', 'sm2-76', 130, 100, 430, 400], // Grand Trial: Mudsdale, her partner
-  ['portraits', 'marnie', 'swsh1-200', 100, 125, 560, 413],
+  ['portraits', 'marnie', 'svp-206', 60, 80, 310, 330],
   ['skills', 'marnie', 'swsh5-98', 180, 100, 470, 390], // Hangry Mode: Morpeko, hungry
   ['portraits', 'candice', 'swsh12-189', 40, 120, 520, 420],
   ['skills', 'candice', 'swsh12-043', 200, 105, 500, 405], // Snow Day: Froslass, with Candice behind it
@@ -88,12 +88,18 @@ export const CROPS: Crop[] = [
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 
+/** Japanese cards: TCGdex has their pictures, but doesn't list them. */
+const UNLISTED: Record<string, string> = { 'SM12a-195': 'https://assets.tcgdex.net/ja/SM/SM12a/195' };
+
 async function card(id: string): Promise<string> {
   const file = join(cards, `${id}.png`);
   if (existsSync(file)) return file;
-  const r = await fetch(`${API}/cards/${encodeURIComponent(id)}`);
-  if (!r.ok) throw new Error(`TCGdex has no card ${id} (${r.status})`);
-  const { image } = await r.json() as { image?: string };
+  let image: string | undefined = UNLISTED[id];
+  if (!image) {
+    const r = await fetch(`${API}/cards/${encodeURIComponent(id)}`);
+    if (!r.ok) throw new Error(`TCGdex has no card ${id} (${r.status})`);
+    ({ image } = await r.json() as { image?: string });
+  }
   if (!image) throw new Error(`TCGdex has no image for ${id}`);
   const img = await fetch(`${image}/high.png`);
   if (!img.ok) throw new Error(`image for ${id}: ${img.status}`);
@@ -156,7 +162,7 @@ async function crop(only: string[]) {
     const file = await card(id);
     const { width = W } = await sharp(file).metadata();
     const f = width / W;
-    const [w, h] = SIZE[kind];
+    const w = SIZE[kind][0], h = x1 - x0 === y1 - y0 ? w : SIZE[kind][1];
     const out = join(art, kind, `${trainer}.webp`);
     await sharp(file)
       .extract({ left: Math.round(x0 * f), top: Math.round(y0 * f), width: Math.round((x1 - x0) * f), height: Math.round((y1 - y0) * f) })
