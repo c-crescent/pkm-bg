@@ -43,7 +43,16 @@ describe('Excavate', () => {
     const got = p.hand[0];
     expect(got.kind === 'unit' && got.unit.shiny && card(got.unit.card).badge <= 3 && g.inRotation(got.unit.card)).toBe(true);
     expect(got.kind === 'unit' && got.unit.copies).toEqual({});
-    expect(p.hand.some(h => h.kind === 'present')).toBe(false);
+    expect(p.hand.flatMap(h => (h.kind === 'present' ? [h.badge] : []))).toEqual([4]); // As a triple does.
+  });
+  it('its Present waits for room on a full bench', () => {
+    const { g, p } = start();
+    g.excavate(p); fill(p, 10);
+    for (let i = 1; i < RULES.siteTurns; i++) g.excavate(p);
+    g.excavate(p);
+    expect(names(p)).not.toContain('present');
+    put(g, p, 'Snorlax'); use(g, p, 'Pearl'); p.hand.pop(); g.reroll(0);
+    expect(names(p).filter(n => n === 'present').length).toBe(1);
   });
   it('never holds a fossil, a Fossil Pokémon, a Badge 7 or Minior', () => {
     const { g, p } = start({ badge: 6, types: ['Flying', 'Ground', 'Fire', 'Water', 'Dark'] });
@@ -54,7 +63,7 @@ describe('Excavate', () => {
   it('opens at once at 0 in the Mart phase, and the next Excavate starts a new one', () => {
     const { g, p } = start();
     for (let i = 0; i < 5; i++) g.excavate(p);
-    expect([names(p).length, names(p)[0].startsWith('Shiny ')]).toEqual([1, true]);
+    expect([names(p).length, names(p)[0].startsWith('Shiny '), names(p)[1]]).toEqual([2, true, 'present']);
     g.excavate(p);
     expect(left(p)).toEqual([4]);
   });
@@ -259,8 +268,8 @@ describe('what each Ground card does, plain and Shiny', () => {
     p.hand.push({ kind: 'gem', id: 1 }); g.play(0, 0, { target: u.uid });
     expect(stats(u)).toEqual([11, 11]);
   });
-  it('Groudon adds a Shiny to each Site, and pays for every Shiny you get', () => {
-    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Groudon', { shiny }), was = u.atk; for (let i = 0; i < 5; i++) g.excavate(p); return [p.hand.length, u.atk - was]; })).toEqual([[2, 12], [3, 36]]);
+  it('Groudon adds a Shiny to each Site, with a Present too, and pays for every Shiny you get', () => {
+    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Groudon', { shiny }), was = u.atk; for (let i = 0; i < 5; i++) g.excavate(p); return [p.hand.length, u.atk - was]; })).toEqual([[4, 12], [6, 36]]);
     const { g, p } = start(); const u = put(g, p, 'Groudon'), s = put(g, p, 'Totodile');
     g.makeShiny(p, s);
     expect(stats(u)).toEqual([16, 16]);

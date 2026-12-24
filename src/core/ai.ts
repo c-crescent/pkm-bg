@@ -1603,10 +1603,12 @@ const EACH_MOST = 6;
 /** What one turn less on the Excavation Site is worth: a share of a Shiny of about this badge, with what Groudon and Solrock add to it. */
 function siteGain(p: Player): number {
   const n = p.board.length;
-  return (SHINY_BODY * (1 + p.badge) * (1 + onField(p, 'Groudon')) + STAT_WORTH * (12 * n * onField(p, 'Groudon') + 8 * onField(p, 'Solrock'))) / RULES.siteTurns;
+  return ((SHINY_BODY * (1 + p.badge) + PRESENT_WORTH) * (1 + onField(p, 'Groudon')) + STAT_WORTH * (12 * n * onField(p, 'Groudon') + 8 * onField(p, 'Solrock'))) / RULES.siteTurns;
 }
 /** The size of a Shiny from a Site, for each badge up to the player's. */
 const SHINY_BODY = 3;
+/** The Present that comes with it: a Pokémon of the next badge, picked from three. */
+const PRESENT_WORTH = 12;
 /** What a fossil that revives gives the field: Relicanth's stats, Aerodactyl's and Marowak's Site. */
 const reviveGain = (p: Player): number => Math.min(GROUND_MOST, STAT_WORTH * (14 * p.board.length * onField(p, 'Relicanth') + 10 * p.board.filter(u => u.card === 'Aerodactyl').length) + siteGain(p) * onField(p, 'Marowak'));
 /** Golurk's Atk and HP for each Pokémon. */

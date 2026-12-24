@@ -1,6 +1,6 @@
 # Ground plan (0.11)
 
-> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts. After the bots were tuned, the user changed three numbers (2026-12-24): Golurk gives +2/+2, Relicanth also gets a random fossil each Rest, and Sites open after 4 turns.
+> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts. After the bots were tuned, the user changed three numbers (2026-12-24): Golurk gives +2/+2, Relicanth also gets a random fossil each Rest, and Sites open after 4 turns. **Each Shiny from a Site also brings a Present** (user, 2026-12-24): in Battlegrounds the golden minion's triple reward is the point of the Lockbox. It comes when the Site opens, as our triples give theirs, not when the Shiny is played.
 >
 > **Decided (user, 2026-12-23):**
 > - **Excavate** works like Battlegrounds' Lockbox and gives a Shiny of any type.
@@ -33,7 +33,7 @@ A Golden version of these cards makes it open 2 turns sooner. No source I found 
 **Exact rules:**
 1. **You have one Excavation Site at most.** It takes up a bench slot. With a full bench and no Excavation Site, an Excavate does nothing.
 2. **It counts down at the start of each of your turns.** When it reaches 0 it opens at once, on your turn too, and the Pokémon takes its slot. The next Excavate starts a new one.
-3. **The Pokémon** is a Shiny of any type in the lobby, Normal included, of your badge or lower. It is made fresh: it takes no copies from the pool, selling it returns none, and it gives no Present. Never a fossil or a Fossil Pokémon, and not Minior, which is always Shiny anyway.
+3. **The Pokémon** is a Shiny of any type in the lobby, Normal included, of your badge or lower. It is made fresh: it takes no copies from the pool, selling it returns none, and it brings a Present (user, 2026-12-24). Never a fossil or a Fossil Pokémon, and not Minior, which is always Shiny anyway.
 4. **Excavating in a fight** counts. If that brings it to 0, it opens at the start of your next turn.
 5. **A Shiny** makes it open 2 turns sooner, as in Battlegrounds. If you have none, it only gets you an Excavation Site.
 6. **It can't be discarded,** as a Boxed card can't, and Rosa's skill passes over it.

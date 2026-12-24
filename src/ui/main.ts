@@ -528,12 +528,12 @@ function magnetLines(magnets: readonly Magnet[]): HTMLElement[] {
 
 function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'present') {
-    return h('div', {}, h('h3', {}, 'Present'), h('div', { class: 'muted' }, `From evolving ${d.from}`),
+    return h('div', {}, h('h3', {}, 'Present'), h('div', { class: 'muted' }, d.from === 'Excavation Site' ? 'From an Excavation Site' : `From evolving ${d.from}`),
       h('p', { html: richText(presentText(d.badge)) }),
       h('p', { class: 'muted' }, 'Keep it as long as you like. Its badge stays the same.'));
   }
   if (d.kind === 'site') {
-    return h('div', {}, h('h3', {}, 'Excavation Site'), h('p', { html: richText(`Opens ${siteWhen(d.left)}. You get a random Shiny Pokémon of your badge or lower, of any type in this game.`) }),
+    return h('div', {}, h('h3', {}, 'Excavation Site'), h('p', { html: richText(`Opens ${siteWhen(d.left)}. You get a random Shiny Pokémon of your badge or lower, of any type in this game, and a Present.`) }),
       h('p', { class: 'muted' }, 'It can\'t be played or discarded. Every time you Excavate, it opens 1 turn sooner.'));
   }
   if (d.kind === 'trainer') {

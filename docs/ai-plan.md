@@ -1568,6 +1568,18 @@ Handed over on turn 8 beside Kabuto and Onix at Badge 4, in places: Golurk 1.56 
 
 The gap from best to worst goes from 1.9 to 1.5 places. Clay came down and fossils came up a full place. The faster Sites didn't lift `excavate`: the gain in the first 60 games was luck, or was eaten by the stronger fossils.
 
+**A Present with every Shiny from a Site** (user, 2026-12-24). The same 100 games (seeds from 3000001):
+
+| `excavate` | Ran it | Place | Field on turn 10 |
+|---|---|---|---|
+| No Present, 4 turns | 14% | 3.82 | 1.22 |
+| Present, 4 turns (kept) | 18% | 3.77 | 1.43 |
+| Present, 5 turns | 17% | 3.72 | 1.20 |
+
+Places hardly move, partly because every bot with a Dugtrio or Drilbur gets Presents, whatever it builds. Handed over on turn 8 beside Dugtrio, Solrock, Marowak, Golett and Diglett at Badge 5, at 4 and at 5 turns: Excadrill 0.59 ± 0.17 and 0.42 ± 0.14 places, Groudon 0.46 ± 0.15 and 0.39 ± 0.12, Drilbur 0.27 ± 0.08 and -0.02 ± 0.12. Before the Present, at 5 turns: Excadrill 0.35 ± 0.11, Groudon 0.38 ± 0.11.
+
+The bots count a Present as 12 points in a Site's worth (`PRESENT_WORTH`): 0, 12, 30 and 60 play as well as each other.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.

@@ -709,7 +709,7 @@ How they work:
 
 **Rules** (the engine's readings; the full list is in [ground-plan.md](ground-plan.md)):
 1. **Excavate** gets you an Excavation Site, or brings yours a turn closer. With no Site and a full bench it does nothing, and nothing that reacts to it triggers. A Shiny brings it 2 turns closer, but its first Site is an ordinary one.
-2. **An Excavation Site** takes a bench slot for 4 turns, and can't be played or discarded. At 0 it opens at once in its own slot. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one.
+2. **An Excavation Site** takes a bench slot for 4 turns, and can't be played or discarded. At 0 it opens at once in its own slot. **Each Shiny it gives brings a Present** (user, 2026-12-24), for one badge above yours, as a triple does: Groudon's extra one too. On a full bench the Present waits for room. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one.
 3. **A fossil** starts to revive however you got it, with a full bench too. Another copy brings it a turn closer. At 0 its Pokémon comes at once; with a full bench it waits, and a copy you get meanwhile starts a new one.
 4. **What a fossil was given in the Mart** goes to its Pokémon, except stats that end next turn (a TM's).
 5. **"After you revive a fossil"** happens when its Pokémon reaches the bench. An Aerodactyl counts its own fossil.

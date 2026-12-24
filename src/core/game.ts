@@ -255,7 +255,7 @@ export class Game {
     return SHOP_CARDS.filter(c => c.badge <= p.badge && !c.fossil && !alwaysShiny(c.name) && this.inRotation(c.name)).map(c => c.name);
   }
 
-  /** Every Site at 0 opens: a random Shiny takes its slot, made fresh. Groudon adds more, while the bench has room. */
+  /** Every Site at 0 opens: a random Shiny takes its slot, made fresh. Groudon adds more, while the bench has room. Each Shiny brings a Present, as a triple does. */
   private openSites(p: Player) {
     for (const s of p.hand.filter(h => h.kind === 'site' && h.left <= 0)) {
       const names = this.siteCands(p), n = 1 + p.board.reduce((k, u) => k + (CARD_FX[u.card]?.extraSite ?? 0) * (u.shiny ? 2 : 1), 0);
@@ -268,8 +268,19 @@ export class Game {
       if (at < 0) continue;
       p.hand[at] = first;
       this.landed(p, first);
-      for (let i = 1; i < n; i++) if (p.hand.length < RULES.handSize) this.addToHand(p, make());
+      let got = 1;
+      for (let i = 1; i < n; i++) if (p.hand.length < RULES.handSize) { this.addToHand(p, make()); got++; }
+      p.counters.owedPresents = (p.counters.owedPresents ?? 0) + got;
+      this.owed(p);
       this.checkEvolutions(p);
+    }
+  }
+
+  /** The Presents of the Shinies that Sites gave. A triple frees two slots for its Present and a Site doesn't, so these wait for room. */
+  private owed(p: Player) {
+    while (p.alive && p.counters.owedPresents && p.hand.length < RULES.handSize) {
+      p.counters.owedPresents--;
+      this.givePresent(p, 'Excavation Site');
     }
   }
 
@@ -404,6 +415,7 @@ export class Game {
 
   /** Geeta: the Pokémon she chose, once she has spent enough. It waits for room on the bench, and for any open choice, whose card comes first. */
   private assess(p: Player) {
+    if (p.counters.owedPresents && !this.fighting) this.owed(p);
     if (p.reviving.length) this.arrivals(p); // One that found no room waits for it the same way.
     const f = p.festival.find(x => x.badge === 7);
     if (!f || !p.alive || this.assessmentLeft(p) || p.pending.length || p.hand.length >= RULES.handSize) return;
