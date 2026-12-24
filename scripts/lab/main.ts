@@ -19,7 +19,7 @@ import type { Job } from './worker';
 const HELP = `npm run lab -- <command> [options]     (docs/lab.md)
 
   report --build emissary              how bots get to a build, where they lose it, and what they waste
-  worth  --build emissary --turn 8     what each core card and helper is worth, handed to bots on that turn (--cards to pick them)
+  worth  --build emissary --turn 8     what each core card and helper is worth, handed to bots on that turn (--cards to pick them, with or without a build)
   test   --new X --idea "…"            new versions against --old, by replaying games. Stops once the answer is clear
   check  --new X --idea "…"            the same in normal games, four bots of each: the last check of a tuning
   show   --seed 5 --bot 3              one game told step by step
@@ -164,8 +164,8 @@ switch (command) {
     break;
   }
   case 'worth': {
-    const b = BUILDS.find(x => x.id === build) ?? fail('Which build? --build emissary');
-    const names = opt.cards ? cardsOf(opt.cards) : [...new Set([...b.core.flat(), ...b.helpers])].filter(n => CARDS.some(c => c.name === n)).slice(0, 12);
+    const b = BUILDS.find(x => x.id === build);
+    const names = opt.cards ? cardsOf(opt.cards) : [...new Set(b ? [...b.core.flat(), ...b.helpers] : fail('Which build? --build emissary, or --cards for cards of no build'))].filter(n => CARDS.some(c => c.name === n)).slice(0, 12);
     await race('worth', [opt.new?.[0] ?? 'work'], [{ bot: 0 }, ...names.map(give => ({ bot: 0, give }))], ['no card', ...names], startOf());
     break;
   }

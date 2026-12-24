@@ -305,8 +305,8 @@ export interface CardFx {
   /** Its `on.cast` and `on.attacked` hear only of this Pokémon itself, not of its friends. */
   onSelf?: boolean;
   on?: Handlers;
-  /** "Your X trigger an extra time." */
-  extra?: ExtraKind;
+  /** "Your X trigger an extra time." A list repeats each of its kinds (Arceus). */
+  extra?: ExtraKind | readonly ExtraKind[];
   move?: MoveFx;
   /** Undoes Recoil damage, with no limit (Game.recoil). Its gain is in `on.recoil`. */
   negates?: boolean;
@@ -1079,6 +1079,7 @@ export const CARD_FX: Record<string, CardFx> = {
     strike: c => times(c.m, () => { const k = 8 * c.progress(c.self, 'lvl', 1); c.buffPerm(ofEachType(c), k, k); }), // A Shiny does it all twice, the improvement too.
     now: (_c, prog) => { const k = 8 * (1 + prog('lvl')); return `Now +${k}/+${k}.`; },
   },
+  Arceus: { extra: ['debut', 'aftermath'] },
   Mew: { on: { itemUsed: c => { c.buff(c.friends(), 3 * c.m, 3 * c.m); c.deity(3 * c.m, 3 * c.m); } } },
 
   // ───────────── Psychic (Aberrations): c.deity is the Emissary ─────────────
@@ -1265,3 +1266,6 @@ export const ITEM_FX: Record<string, ItemFx> = {
 
 /** Mart items with Choose One, for Gurdurr. */
 export const CHOOSE_ONE_ITEMS = Object.keys(ITEM_FX).filter(n => ITEM_FX[n].chooseOne);
+
+/** Whether this card makes these effects trigger an extra time while it is on the field. */
+export const triggersAgain = (name: string, kind: ExtraKind): boolean => { const x = CARD_FX[name]?.extra; return typeof x === 'string' ? x === kind : !!x?.includes(kind); };

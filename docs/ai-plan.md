@@ -394,6 +394,7 @@ Normal has no build of its own: its cards are helpers for the other builds (Ditt
   - Dawn and Taunie level toward the badges their Discovered Pokémon wait on.
   - Sonia holds the copies of her line for the triple.
   - **Geeta** (2026-12-23) picks her Badge 7 Pokémon before there is a field to fit it to, so the bots go by how each does for them (`MYTHICAL_TIER`), size breaking ties. From 300 games with a random pick, average place: Victini 3.61, Meloetta 4.16, Genesect 4.16, Rayquaza 4.24, Pecharunt 4.57, Zeraora 4.70, Lugia 4.77, Manaphy 4.93, Keldeo 4.95, Shaymin 5.29. Each has 22–38 games, so these are good to about 0.4 and only used in coarse steps. With them she places 4.27 over 240 games (even is 4.5), and her Pokémon comes on turn 8 or 9. Manaphy's Heart Swap copies the Mart Pokémon the bot wants most.
+  - **Arceus** (2026-12-24) is in the same step as Lugia. Handed to bots on turn 8 (`npm run lab -- worth --cards …`, any lobby), places better than without the card: Victini 1.42 ± 0.29, Rayquaza 0.64 ± 0.19, Arceus 0.38 ± 0.12, Keldeo 0.26 ± 0.08, Lugia 0.25 ± 0.08, Shaymin none. The bots treat it as a helper in every build that wants Ditto or Terapagos.
   - **The Steel release** (2026-12-23), first pass. 16 games each in a Steel lobby (seeds 100–115), average place with the skill, then without it. That is few games: about 0.6 places either way.
 
     | Trainer | How the bots play it | With | Without |

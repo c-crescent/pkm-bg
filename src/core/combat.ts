@@ -4,7 +4,7 @@
  */
 import { RULES, SHOP_CARDS } from './data';
 import { DEITIES, isDeity, type DeityName } from './deity';
-import { CARD_FX, ITEM_FX, TAUGHT_FX, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
+import { CARD_FX, ITEM_FX, TAUGHT_FX, triggersAgain, type Ctx, type Fx, type FxUnit, type ExtraKind, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Rng } from './rng';
 import type { Secret } from './secrets';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, DeityView, HandCard, Keyword, Magnet, PrankItem, PType, Taught, Unit } from './types';
@@ -468,7 +468,7 @@ export class Combat {
   living(side: 0 | 1): CUnit[] { return this.boards[side].filter(u => !u.dead && u.hp > 0); }
   extraTimes(side: 0 | 1, kind: ExtraKind): number {
     let n = 0;
-    for (const u of this.living(side)) if (CARD_FX[u.card]?.extra === kind && !this.mute.has(u.uid)) n += u.shiny ? 2 : 1;
+    for (const u of this.living(side)) if (triggersAgain(u.card, kind) && !this.mute.has(u.uid)) n += u.shiny ? 2 : 1;
     return n;
   }
 

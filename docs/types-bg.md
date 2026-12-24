@@ -726,7 +726,7 @@ How they work:
 
 ## Badge 7 (Mythicals)
 
-**The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, Normal included. Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
+**The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, and two for Normal (Arceus, user, 2026-12-24). Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -743,18 +743,19 @@ How they work:
 | 7 | Magearna | 5/10 | Whenever you Magnet Pull onto another Pokémon, it Magnet Pulls onto this one too. | Polarizing Beatboxer (T7) |
 | 7 | Mew | 10/13 | Whenever you use a Mart item, give your Pokémon and Emissary +3/+3. | Sha of Fear (T7) |
 | 7 | Diancie | 8/8 | Charge: give a friendly Pokémon of each type +8/+8 permanently. Improves by +8/+8 each time, permanently. | The Last One Standing (T7) |
+| 7 | Arceus | 3/9 | Your Debut and Aftermath effects trigger twice. | Moira Bronzebeard (T7, legacy) |
 
 | TM | From | Text |
 |---|---|---|
 | Heart Swap | Manaphy | Choose a Pokémon in the Mart and get a copy of it. |
 
-**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel, Mew Psychic, Diancie Clay. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
+**Types:** Victini Fire, Manaphy Water, Shaymin Grass, Keldeo Fighting, Pecharunt Dark, Lugia Flying, Zeraora Electric, Genesect Bug, Rayquaza Dragon, Meloetta Normal, Magearna Steel, Mew Psychic, Diancie Clay, Arceus Normal. The rest of their real types are left out, as rule 10 does. Lugia and Rayquaza are Legendaries: no Mythical is Flying or a Dragon. Shaymin, Pecharunt, Zeraora and Genesect moved up from the Mart, where Tapu Bulu, Spectrier, Tapu Koko and Slither Wing took their slots.
 
 **Token:** the **Falinks** Keldeo summons is a plain Fighting token, as Mienfoo is, and a Fighting Pokémon that never evolves (user, 2026-12-21; Battlegrounds calls it a Golem), never in the Mart. Its stats are set by Keldeo's.
 
 **Rules** (user, 2026-12-21, and the engine's readings):
 1. **No pool copies.** A copy of a Badge 7 card is made fresh: it takes no card from the pool, and selling it returns none. Nemona's Copycat offers them too.
-2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Falinks double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice; Mew +6/+6.
+2. **Shiny:** 3 copies triple into a Shiny like any card. Its Present is still Badge 6. A Shiny does what its original's golden card does: Victini +24/+24; Heart Swap 2 copies; Shaymin double; Keldeo's Falinks double; Pecharunt both neighbours; Lugia two Pokémon; Zeraora double; Genesect triple; Rayquaza both neighbours; Meloetta 2 Pokémon; Magearna twice; Mew +6/+6; Arceus three times.
 3. **Rare Candy** and Serena's Upgrades, People! don't work on a Badge 7 Pokémon (they would make it Badge 6). Shiny Charm stays at Badge 4 or lower.
 4. **Lugia** picks a friendly Pokémon of Badge 6 or lower that isn't Shiny yet, so never a Badge 7. With none, nothing happens.
 5. **Heart Swap** is used on a Mart Pokémon only. The copy is the card as printed, from the pool if it has one. It does nothing on a Manaphy.
@@ -762,3 +763,4 @@ How they work:
 7. **Pecharunt** knocks out the Pokémon to its left whatever protects it (Stalwart, Sturdy still brings it back), and its Aftermath triggers. The copy is exact: the stats and keywords it had then.
 8. **Genesect** counts summons in combat only, the Pokémon summoned from the hand too, and not itself. "Maximum" is its Atk and its full HP.
 9. **Magearna** gains the merged card's Atk, HP, keywords and text, not its Gems. It counts as a card merged onto Magearna, but not as another Magnet Pull of yours. A card merged onto Magearna itself doesn't count.
+10. **Arceus** is Terapagos and Ditto in one card, and adds up with both: beside a Terapagos, Debuts trigger 3 times ([prototype.md](prototype.md) §3, rule 6). As with Ditto, its own faint ends it, so an Aftermath that triggers after that isn't repeated.

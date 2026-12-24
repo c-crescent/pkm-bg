@@ -4,7 +4,7 @@
  */
 import { CARDS, FOSSILS, FOSSIL_POKEMON, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, isCard, item, trainer } from './data';
 import { DEITIES, DEITY_NAMES, type DeityName } from './deity';
-import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, triggersAgain, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
 import { SECRETS, SECRET_NAMES, type Secret } from './secrets';
@@ -407,7 +407,7 @@ export class Game {
     this.addCard(p, copy);
   }
 
-  /** Geeta's offer: the Badge 7 Pokémon of the lobby's types, and Normal's. */
+  /** Geeta's offer: the Badge 7 Pokémon of the lobby's types, and Normal's two. */
   mythicals(): string[] { return CARDS.filter(c => c.badge === 7 && this.inRotation(c.name)).map(c => c.name); }
 
   /** Geeta's Champion Assessment: the ₽ still to spend, 0 once it is done. */
@@ -427,7 +427,7 @@ export class Game {
 
   extraTimes(p: Player, kind: ExtraKind): number {
     let n = 0;
-    for (const u of p.board) if (CARD_FX[u.card]?.extra === kind) n += u.shiny ? 2 : 1;
+    for (const u of p.board) if (triggersAgain(u.card, kind)) n += u.shiny ? 2 : 1;
     return n;
   }
 

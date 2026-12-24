@@ -3,7 +3,7 @@
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
 import { FOSSILS, RULES, SHOP_CARDS, card, item } from './data';
-import { CARD_FX, FEATHERS, ITEM_FX, eachTypePicks, type CardFx } from './effects';
+import { CARD_FX, FEATHERS, ITEM_FX, eachTypePicks, triggersAgain, type CardFx, type ExtraKind } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
 import type { HandCard, Keyword, PType, Player, Reviving, ShopSlot, Unit } from './types';
@@ -200,8 +200,8 @@ function firstPiece(g: Game, p: Player, name: string): number {
 /** The build the AI has committed to (all core cards), or leans toward (the best outlook). Null before any core piece. */
 export const planOf = (g: Game, p: Player): BuildState | null => states(g, p)[0] ?? null;
 
-/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. */
-const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
+/** Whether a card is a helper of this build now: some need another card on the field. Annihilape joins any build with 3 Pokémon with Charge on the field (Garchomp's), and stays while there are 2. Arceus helps wherever Ditto or Terapagos would. */
+const helps = (p: Player, b: Build, name: string): boolean => name === 'Annihilape' && b.id !== 'aftermath' ? chargers(p.board) >= (b.helpers.includes(name) || p.board.some(u => u.card === name) ? 2 : 3) : name === 'Arceus' ? ['Ditto', 'Terapagos'].some(n => b.helpers.includes(n) || inCore(b, n)) : b.helpers.includes(name) && (!b.only?.[name] || p.board.some(u => u.card === b.only![name]));
 const inCore = (b: Build, name: string): boolean => b.core.some(s => s.includes(name));
 /** What the builds add to a card's worth: core cards it still lacks, more copies of `many` cards, helpers; off-build cards lose. */
 function buildValue(g: Game, p: Player, name: string, onField: boolean): number {
@@ -619,12 +619,12 @@ const rellorGain = (g: Game, p: Player): number => (onRabsca(g, p) ? Math.min(RE
 const RELLOR_ITEM = 15, RELLOR_MOST = 30;
 /** What Rabsca, and the cards that bring more Rellor, are worth by the items used so far, unless another build runs. */
 function rellorValue(g: Game, p: Player, name: string, u?: Unit): number {
-  if (!['Rabsca', 'Ditto', 'Ninjask', 'Accelgor'].includes(name)) return 0;
+  if (!['Rabsca', 'Ditto', 'Arceus', 'Ninjask', 'Accelgor'].includes(name)) return 0;
   const top = planOf(g, p);
   if (top?.done && top.build.id !== 'rabsca') return 0;
   const one = 2 + 2 * (p.counters.martUsed ?? 0);
   if (name === 'Rabsca') return Math.min(RELLOR_MOST, one * (1 + g.extraTimes(p, 'aftermath')));
-  return Math.min(RELLOR_MOST, one * (name === 'Ditto' ? rabscas(p) : Math.min(1, rabscas(p)))) * (p.board.some(x => x !== u && x.card === name) ? 0 : 1);
+  return Math.min(RELLOR_MOST, one * (triggersAgain(name, 'aftermath') ? rabscas(p) : Math.min(1, rabscas(p)))) * (p.board.some(x => x !== u && x.card === name) ? 0 : 1);
 }
 /** Items worth buying for it though they aren't used on it: they give such items, rerolls to find them, or the same buff. */
 const WING_ITEMS = ['Dire Hit', 'Poké Radar', 'Silver Powder'];
@@ -1024,8 +1024,8 @@ const KEEP_CYCLED = 10;
 function slotUnit(g: Game, p: Player): Unit | undefined {
   if (p.board.length < RULES.boardSize) return undefined;
   const last = p.board.find(u => u.uid === p.counters.aiCycle && p.turn[`aiCycled${u.uid}`]);
-  // Terapagos stays until the Debuts waiting in the hand are played.
-  const waits = (u: Unit) => u.card === 'Terapagos' && g.readyUnits(p).some(x => CARD_FX[x.card]?.debut);
+  // Terapagos and Arceus stay until the Debuts waiting in the hand are played.
+  const waits = (u: Unit) => triggersAgain(u.card, 'debut') && g.readyUnits(p).some(x => CARD_FX[x.card]?.debut);
   const least = byLeastKept(g, p, p.board), out = least.find(u => !waits(u)) ?? least[0];
   if (last && !pieces(g, p).has(last) && !waits(last) && (out === last || !mayReplace(g, p, last, out) || unitScore(p, last, g) <= unitScore(p, out, g) + KEEP_CYCLED)) return last;
   return out;
@@ -1135,7 +1135,7 @@ const playEffect = (name: string) => { const fx = CARD_FX[name]; return !!(fx?.d
  */
 function cycleValue(g: Game, p: Player, name: string): number {
   let v = 0;
-  if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 1.6 : 1);
+  if (playEffect(name)) v += textValue(name) * (CARD_FX[name]?.debut && p.board.some(u => triggersAgain(u.card, 'debut')) ? 1.6 : 1);
   v += fuelWorth(g, p, name);
   if (p.skill === 'Erika' && isType(name, 'Grass')) v += 3;
   if (name === 'Komala' && lostLast(p)) v += 5;
@@ -1238,7 +1238,7 @@ function itemPowerValue(p: Player, name: string): number {
   const fangs = p.board.filter(u => u.card === 'Garchomp').reduce((n, u) => n + (u.shiny ? 2 : 1), 0) * FANGS_A_FIGHT;
   const items = Math.max(p.turn.items ?? 0, p.counters.aiItems ?? 0) + fangs;
   if (!ITEM_POWER[name] || items < POWER_ITEMS) return 0;
-  const twice = CARD_FX[name]?.debut && p.board.some(u => u.card === 'Terapagos') ? 2 : 1;
+  const twice = CARD_FX[name]?.debut && p.board.some(u => triggersAgain(u.card, 'debut')) ? 2 : 1;
   return Math.min(POWER_MOST, STAT_WORTH * ITEM_POWER[name] * twice * items * POWER_TURNS);
 }
 
@@ -1368,8 +1368,9 @@ function chooseOne(g: Game, p: Player, title: string, target?: Unit): number | u
 /**
  * How good each Badge 7 Pokémon is in a bot's hands, for Geeta's Discover: she picks before there is a field to fit it to, and size alone
  * misleads. From 300 bot games with a random pick (docs/ai-plan.md, Geeta), in coarse steps, as the averages are only good to about 0.4 places.
+ * Arceus came later: handed to bots on turn 8, it was worth less than Rayquaza and more than Lugia.
  */
-const MYTHICAL_TIER: Record<string, number> = { Victini: 3, Meloetta: 3, Genesect: 3, Rayquaza: 3, Pecharunt: 2, Zeraora: 2, Lugia: 2, Manaphy: 1, Keldeo: 1, Shaymin: 0 };
+const MYTHICAL_TIER: Record<string, number> = { Victini: 3, Meloetta: 3, Genesect: 3, Rayquaza: 3, Pecharunt: 2, Zeraora: 2, Lugia: 2, Arceus: 2, Manaphy: 1, Keldeo: 1, Shaymin: 0 };
 
 export function resolvePending(g: Game, p: Player) {
   for (let i = 0; i < 10 && p.pending.length; i++) {
@@ -1467,7 +1468,7 @@ const hasGolisopod = (p: Player): boolean => p.board.some(u => u.card === 'Golis
 const SWARM_MOST = 20;
 /** What a swarm adds to a card: Golisopod counts the Bugs the field summons; beside it, a summoner counts its own, more as the gift grows, and Ditto and Ninjask the ones they repeat. */
 function swarmValue(g: Game, p: Player, name: string, u?: Unit): number {
-  if (!BUG_BODIES[name] && !['Golisopod', 'Ditto', 'Ninjask'].includes(name)) return 0;
+  if (!BUG_BODIES[name] && !['Golisopod', 'Ditto', 'Arceus', 'Ninjask'].includes(name)) return 0;
   const top = planOf(g, p);
   if (top?.done && top.build.id !== 'swarm') return 0; // Another build runs: it has better uses for the slots.
   const bugs = p.board.reduce((n, x) => n + (x === u ? 0 : BUG_BODIES[x.card] ?? 0), 0);
@@ -1475,7 +1476,7 @@ function swarmValue(g: Game, p: Player, name: string, u?: Unit): number {
   if (!hasGolisopod(p)) return 0;
   const grown = Math.max(...p.board.filter(x => x.card === 'Golisopod').map(x => x.prog.lurk ?? 0));
   if (BUG_BODIES[name]) return Math.min(SWARM_MOST, BUG_BODIES[name] * (3 + grown / 10));
-  return name === 'Ditto' || name === 'Ninjask' ? Math.min(SWARM_MOST, 2 * bugs) : 0;
+  return triggersAgain(name, 'aftermath') || name === 'Ninjask' ? Math.min(SWARM_MOST, 2 * bugs) : 0;
 }
 /** Hoopa and Aegislash summon an Alolan Rattata, which has all that its line has grown this game. */
 function rattataValue(p: Player, name: string): number {
@@ -1532,7 +1533,7 @@ const noTaunt = (g: Game, p: Player, u: Unit): boolean => u.card === 'Golisopod'
 function overflowValue(p: Player, name: string): number {
   if (name !== 'Spectrier') return 0;
   const most = Math.max(0, ...p.board.map(summonsOf));
-  const times = p.board.some(u => u.card === 'Ditto') ? 2 : 1, repeats = p.board.some(u => u.card === 'Ninjask') || p.board.some(u => u.card === 'Accelgor');
+  const times = p.board.some(u => triggersAgain(u.card, 'aftermath')) ? 2 : 1, repeats = p.board.some(u => u.card === 'Ninjask') || p.board.some(u => u.card === 'Accelgor');
   return most ? Math.min(20, 2 * (most * times * (repeats ? 2 : 1) - 1)) : 0;
 }
 /** Whether it would come back from a knock-out: it has Sturdy, and its own summons leave it room. `joining`: Pokémon about to be played first. */
@@ -1772,8 +1773,8 @@ function holdBack(g: Game, p: Player, u: Unit): boolean {
     const left = p.hand.find(h => !g.isBoxed(h) && h.kind !== 'move');
     if (left?.kind === 'unit' && left.unit === u) return true;
   }
-  // Bombirdier and Altaria wait for a Terapagos in the hand, which doubles their Debuts.
-  if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => x.card === 'Terapagos') && g.readyUnits(p).some(x => x.card === 'Terapagos')) return true;
+  // Bombirdier and Altaria wait for a Terapagos or Arceus in the hand, which doubles their Debuts.
+  if ((u.card === 'Bombirdier' || u.card === 'Altaria') && !ending.has(p) && !p.board.some(x => triggersAgain(x.card, 'debut')) && g.readyUnits(p).some(x => triggersAgain(x.card, 'debut'))) return true;
   // Tinkaton's +5/+5 goes to the Pokémon on the field, so merges wait until this turn's are there. Not with a filling hand.
   if (!ending.has(p) && isMagnet(u.card) && p.gold > 0 && p.board.length >= MERGE_FROM && p.board.some(x => x.card === 'Tinkaton') && g.magnetTargets(p, u).length && p.hand.length < RULES.handSize - 3) return true;
   // Solosis is there to be discarded: this turn, or next turn while the hand has room.
@@ -1986,13 +1987,13 @@ function playHand(g: Game, p: Player): boolean {
 
 /** Combat events: a Pokémon that reacts to them strengthens the field while it's on it. */
 const COMBAT_EVENTS = ['shieldLost', 'attack', 'dealt', 'faint', 'revived', 'summon', 'summonFull'];
-/** "Trigger an extra time" kinds that repeat in combat (Ditto, Kyogre). */
-const COMBAT_EXTRA = ['aftermath', 'strike', 'retaliate', 'prankster', 'moxie', 'combatUse'];
+/** "Trigger an extra time" kinds that repeat in combat (Ditto, Kyogre, Arceus). */
+const COMBAT_EXTRA: ExtraKind[] = ['aftermath', 'strike', 'retaliate', 'prankster', 'moxie', 'combatUse'];
 /** Strengthens the field while it's on it: repeats combat triggers, or reacts to what its friends do in combat. */
 export function fieldStrengthener(u: Unit): boolean {
   const fx = CARD_FX[u.card];
   if (!fx) return false;
-  return (!!fx.extra && COMBAT_EXTRA.includes(fx.extra)) || !!fx.retaliate || Object.keys(fx.on ?? {}).some(k => COMBAT_EVENTS.includes(k));
+  return COMBAT_EXTRA.some(k => triggersAgain(u.card, k)) || !!fx.retaliate || Object.keys(fx.on ?? {}).some(k => COMBAT_EVENTS.includes(k));
 }
 
 /**

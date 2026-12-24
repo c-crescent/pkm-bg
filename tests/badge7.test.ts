@@ -1,13 +1,13 @@
-/** Badge 7 (docs/types-bg.md, Badge 7; docs/badge7-plan.md): Mythicals that are never in the Mart, one per type. */
+/** Badge 7 (docs/types-bg.md, Badge 7; docs/badge7-plan.md): Mythicals that are never in the Mart, one per type and two for Normal. */
 import { describe, expect, it } from 'vitest';
 import { Combat, type CombatSide } from '../src/core/combat';
 import { CARDS, SHOP_CARDS, card } from '../src/core/data';
 import { Rng } from '../src/core/rng';
 import type { Unit } from '../src/core/types';
 import { leadTypes } from '../src/core/units';
-import { BUG, DRAGON, newGame, playNamed, put, setShop, side, stats, unit } from './helpers';
+import { BUG, DRAGON, give, newGame, playNamed, put, setShop, side, stats, unit } from './helpers';
 
-const B7 = ['Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna', 'Mew', 'Diancie'];
+const B7 = ['Victini', 'Manaphy', 'Shaymin', 'Keldeo', 'Pecharunt', 'Lugia', 'Zeraora', 'Genesect', 'Rayquaza', 'Meloetta', 'Magearna', 'Mew', 'Diancie', 'Arceus'];
 const blank = (atk: number, hp: number) => unit('Sunkern', { atk, hp });
 const fight = (a: Unit[], b: Unit[], ea: Partial<CombatSide> = {}, seed = 1) => new Combat([side(a, ea), side(b)], new Rng(seed), { record: true });
 const hand = (g: ReturnType<typeof newGame>['g'], p: ReturnType<typeof newGame>['p'], name: string, shiny = false) => {
@@ -17,10 +17,10 @@ const hand = (g: ReturnType<typeof newGame>['g'], p: ReturnType<typeof newGame>[
 };
 
 describe('Badge 7 cards', () => {
-  it('has one card per type, none in the Mart or the pool', () => {
+  it('has one card per type and two for Normal, none in the Mart or the pool', () => {
     const b7 = CARDS.filter(c => c.badge === 7);
     expect(b7.map(c => c.name).sort()).toEqual([...B7].sort());
-    expect(b7.map(c => leadTypes(c.name)[0]).sort()).toEqual(['Bug', 'Dark', 'Dragon', 'Electric', 'Fighting', 'Fire', 'Flying', 'Grass', 'Ground', 'Normal', 'Psychic', 'Steel', 'Water']);
+    expect(b7.map(c => leadTypes(c.name)[0]).sort()).toEqual(['Bug', 'Dark', 'Dragon', 'Electric', 'Fighting', 'Fire', 'Flying', 'Grass', 'Ground', 'Normal', 'Normal', 'Psychic', 'Steel', 'Water']);
     expect(SHOP_CARDS.some(c => c.badge === 7)).toBe(false);
     const { g } = newGame(1, 'Cynthia', DRAGON);
     for (const n of B7) expect(n in g.pool, n).toBe(false);
@@ -115,6 +115,29 @@ describe('Badge 7 effects', () => {
     hand(g, p, 'Meloetta');
     expect(playNamed(g, p, 'Meloetta').ok).toBe(true);
     expect(p.hand.map(h => (h.kind === 'unit' ? card(h.unit.card).badge : 0))).toEqual([6]);
+  });
+  it('Arceus: Debuts trigger twice, three times from a Shiny, and it adds up with Terapagos', () => {
+    const dolls = (shiny: boolean, ...more: string[]) => {
+      const { g, p } = newGame();
+      put(g, p, 'Arceus', { shiny });
+      for (const n of more) put(g, p, n);
+      give(g, p, 'Snorlax');
+      expect(playNamed(g, p, 'Snorlax').ok).toBe(true);
+      return p.hand.filter(h => h.kind === 'item').length;
+    };
+    expect([dolls(false), dolls(true), dolls(false, 'Terapagos')]).toEqual([4, 6, 6]);
+  });
+  it('Arceus: Aftermaths trigger twice, three times from a Shiny, while it stands', () => {
+    const zubats = (shiny: boolean, hp = 500) => {
+      const c = fight([unit('Houndour', { atk: 0, hp: 1, kw: ['taunt'] }), unit('Arceus', { atk: 0, hp, shiny })], [blank(1, 900)]);
+      c.run();
+      return c.frames.filter(f => f.ev.t === 'summon').length;
+    };
+    expect([zubats(false), zubats(true)]).toEqual([4, 6]);
+    // With no Taunt before it, Arceus faints first: Houndour's Aftermath is no longer repeated.
+    const c = fight([unit('Arceus', { atk: 0, hp: 1, kw: ['taunt'] }), unit('Houndour', { atk: 0, hp: 1 })], [blank(1, 900)]);
+    c.run();
+    expect(c.frames.filter(f => f.ev.t === 'summon').length).toBe(2);
   });
   it('Magearna: a Magnet Pull onto another Pokémon also merges onto it', () => {
     const { g, p } = newGame();

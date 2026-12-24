@@ -803,12 +803,12 @@ describe('AI builds (docs/ai-plan.md)', () => {
     expect([badge(25), badge(9)]).toEqual([4, 3]);
   });
 
-  it('keeps Terapagos until the Debuts in the hand are played', () => {
-    for (const debut of ['Bombirdier', 'Altaria']) {
-      const { did } = flyTurn(['Noibat', 'Rookidee', 'Corviknight', 'Tornadus', 'Corvisquire', 'Machamp'], (g, p) => { for (const n of [debut, 'Terapagos']) give(g, p, n); });
-      expect(did.indexOf('play Terapagos'), did.join()).toBeGreaterThanOrEqual(0);
-      expect(did.indexOf(`play ${debut}`), did.join()).toBeGreaterThan(did.indexOf('play Terapagos'));
-      expect(did.slice(0, did.indexOf(`play ${debut}`)), did.join()).not.toContain('sell Terapagos');
+  it('keeps Terapagos or Arceus until the Debuts in the hand are played', () => {
+    for (const twice of ['Terapagos', 'Arceus']) for (const debut of ['Bombirdier', 'Altaria']) {
+      const { did } = flyTurn(['Noibat', 'Rookidee', 'Corviknight', 'Tornadus', 'Corvisquire', 'Machamp'], (g, p) => { for (const n of [debut, twice]) give(g, p, n); });
+      expect(did.indexOf(`play ${twice}`), did.join()).toBeGreaterThanOrEqual(0);
+      expect(did.indexOf(`play ${debut}`), did.join()).toBeGreaterThan(did.indexOf(`play ${twice}`));
+      expect(did.slice(0, did.indexOf(`play ${debut}`)), did.join()).not.toContain(`sell ${twice}`);
     }
   });
 

@@ -744,7 +744,7 @@ describe('Geeta: Champion Assessment', () => {
       expect(poolTotal(g)).toBe(pool);
       expect(g.skipping(p)).toBe(false);
     }
-    expect([...seen].sort()).toEqual(['Keldeo', 'Manaphy', 'Meloetta', 'Pecharunt', 'Shaymin', 'Victini']);
+    expect([...seen].sort()).toEqual(['Arceus', 'Keldeo', 'Manaphy', 'Meloetta', 'Pecharunt', 'Shaymin', 'Victini']);
   });
   it('counts what buys, items, rerolls and badges cost, and gives it once ₽60 is spent, after the card bought', () => {
     const { g, p, mine } = geeta(60);

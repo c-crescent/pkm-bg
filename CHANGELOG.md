@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Arceus, a second Normal Pokémon at Badge 7: your Debut and Aftermath effects trigger twice. Geeta can offer it in every lobby.
+
 ## 0.11.0 (2026-12-24)
 
 ### Added
