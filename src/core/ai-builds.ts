@@ -3,7 +3,7 @@
  * cards, and a card's earlier stages count toward it (Darumaka toward Darmanitan). Helpers aren't needed for the
  * build, but the AI values them once it leans toward it. `many` are core cards worth several copies.
  */
-import { card, isCard } from './data';
+import { FOSSILS, card, isCard } from './data';
 import { CARD_FX } from './effects';
 import type { PType, Unit } from './types';
 import { cardKeywords, hasTrigger, isType } from './units';
@@ -125,6 +125,9 @@ export const FLYING_CORE = [...GENERATORS, ...PAYOFFS];
 export const ECON_ENGINE = ['Corviknight', 'Braviary', 'Drifblim'];
 /** Hand buffing's core (reviewed by the user, 2026-12-22): what summons from the hand, what takes its stats, and what grows it. */
 export const HAND_SUMMONERS = ['Luxio', 'Pincurchin'], HAND_STATS = ['Xurkitree', 'Luxray'], HAND_BUFFS = ['Raikou', 'Flaaffy', 'Tapu Koko'];
+
+/** They make the Shinies a Site gives count for more. */
+const SITE_PAYOFFS = ['Solrock', 'Steelix', 'Groudon'];
 
 export const BUILDS: Build[] = [
   // ── Fire ──
@@ -316,6 +319,20 @@ export const BUILDS: Build[] = [
     core: [['Malamar'], ['Malamar', 'Reuniclus'], ['Reuniclus', 'Alakazam', 'Gardevoir']], commit: 2, distinct: true, copies: ['Malamar'], shinyTwice: true, many: ['Malamar'], triple: ['Malamar'],
     start: owned => owned.some(u => u.card === 'Malamar' && u.shiny) || owned.filter(u => u.card === 'Malamar').length + Number(owned.some(u => u.card === 'Reuniclus')) >= 2 && owned.some(u => u.card === 'Malamar'),
     helpers: ['Gardevoir', 'Kadabra', 'Gothita', 'Inkay', 'Sigilyph', 'Veluza', 'Cosmoem', 'Ditto', 'Gothorita', 'Beheeyem', 'Twisted Spoon', 'Odd Keystone'] },
+  // ── Ground ── (docs/ai-plan.md, Ground)
+  // Sites give Shinies of any type; Solrock, Steelix and Groudon make them count. Excadrill opens one for ₽ spent on anything, so its bots reroll freely.
+  { id: 'excavate', type: 'Ground', style: 'cycle', engine: SITE_PAYOFFS, fuel: { cards: ['Drilbur', 'Cubone'] },
+    core: [['Excadrill', 'Dugtrio', 'Marowak'], SITE_PAYOFFS, ['Groudon']], distinct: true, commit: 2, triple: ['Excadrill', 'Steelix'], best: ['Groudon'],
+    helpers: ['Drilbur', 'Dugtrio', 'Excadrill', 'Marowak', 'Solrock', 'Steelix', 'Cubone', 'Diglett'] },
+  // Every fossil revived pays: +7/+7 for the field with Relicanth, a turn on the Site with Marowak. The Pokémon it brings fights, triples or is sold.
+  { id: 'fossils', type: 'Ground', style: 'cycle', engine: ['Relicanth'], fuel: { cards: [...FOSSILS, 'Onix'] },
+    core: [['Relicanth'], ['Kabutops', 'Rampardos', 'Bastiodon', 'Aerodactyl'], ['Lunatone', 'Marowak']], commit: 2, lead: true, digs: true,
+    many: ['Relicanth'], best: ['Relicanth'], triple: ['Kabutops', 'Rampardos', 'Bastiodon'],
+    helpers: ['Lunatone', 'Onix', 'Marowak', 'Aerodactyl', 'Kabutops', 'Rampardos', 'Bastiodon', 'Diglett'] },
+  // Mart items: Golurk buffs five Pokémon with each, and Runerigus answers every item used on it with a Tea.
+  { id: 'clay', type: 'Ground', style: 'items', engine: ['Golurk', 'Runerigus'], fuel: { cards: ITEM_GIVERS },
+    core: [['Golurk', 'Runerigus'], ['Claydol', 'Golurk', 'Runerigus'], ['Runerigus']], distinct: true, commit: 2, triple: ['Golurk'], many: ['Golurk'], best: ['Golurk', 'Runerigus'],
+    helpers: ['Golurk', 'Runerigus', 'Claydol', 'Oranguru', 'Dire Hit', ...CHEAP_ITEMS] },
 ];
 
 /** What every board of a type values, whatever its build (docs/ai-plan.md). */
@@ -329,6 +346,7 @@ export const TYPE_HELPERS: Partial<Record<PType, string[]>> = {
   Fighting: ['Timburr', 'Mankey', 'Croagunk', 'Conkeldurr', 'Buzzwole', 'Passimian'],
   Steel: ['Klang', 'Magnemite', 'Durant', 'Beldum', 'Tinkatink', 'Klefki'],
   Dragon: ['Bagon', 'Dratini', 'Druddigon', 'Dragon Fang'],
+  Ground: ['Diglett', 'Baltoy', 'Dugtrio', 'Golett', 'Claydol', 'Solrock'],
   Psychic: ['Kadabra', 'Kirlia', 'Gothita', 'Elgyem', 'Beheeyem', 'Gothorita', 'Veluza'],
 };
 

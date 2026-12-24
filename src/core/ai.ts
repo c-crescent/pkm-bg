@@ -2,11 +2,11 @@
  * Normal-difficulty heuristic AI (GDD §9). It scores shop options on tempo (stats for the badge),
  * type synergy with the board, evolution progress and economy, then buys and plays; it levels on a curve, or by trial turns played out in forks.
  */
-import { RULES, SHOP_CARDS, card, item } from './data';
+import { FOSSILS, RULES, SHOP_CARDS, card, item } from './data';
 import { CARD_FX, FEATHERS, ITEM_FX, type CardFx } from './effects';
 import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
-import type { HandCard, Keyword, PType, Player, ShopSlot, Unit } from './types';
+import type { HandCard, Keyword, PType, Player, Reviving, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, itemExtra, leadTypes, cardKeywords, unitKeywords } from './units';
 import { simulate } from './combat';
 import { BREEDERS, holds, followers, follows, inPlace, stalwart, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
@@ -28,12 +28,25 @@ function textValue(name: string): number {
   return Math.max(0, budget - (c.atk + c.hp)); // the designers' own price for the text
 }
 
-/** Everything the player owns: field and hand, Boxed ones included. */
-const ownedUnits = (g: Game, p: Player) => [...p.board, ...g.handUnits(p)];
+/** The Pokémon a card becomes on its own: a fossil's, or itself. */
+const becomes = (name: string): string => card(name).fossil?.into ?? name;
+/** The fossil a Pokémon comes from, or itself. */
+const fossilOf = (name: string): string => FOSSILS.find(f => card(f).fossil!.into === name) ?? name;
+/** The Pokémon on their way from a fossil, one stand-in for each. */
+const standIns = new WeakMap<Reviving, Unit>();
+const onTheWay = (p: Player): Unit[] => p.reviving.map(r => {
+  let u = standIns.get(r);
+  if (!u) { const into = card(r.fossil).fossil!.into; standIns.set(r, u = { uid: -1, card: into, atk: card(into).atk, hp: card(into).hp, shiny: false, kw: [], taught: [], copies: {}, prog: {} } as unknown as Unit); }
+  return u;
+});
+/** Everything the player owns: field and hand, Boxed ones included, and what is reviving. */
+const ownedUnits = (g: Game, p: Player) => (p.reviving.length ? [...p.board, ...g.handUnits(p), ...onTheWay(p)] : [...p.board, ...g.handUnits(p)]);
 
 /** Copies of a card still to be had: in the pool or in a Mart. None for a card outside this lobby. */
-const copiesLeft = (g: Game, name: string): number =>
-  (g.pool[name] ?? 0) + g.players.reduce((n, q) => n + (q.alive ? q.shop.filter(s => s?.card === name).length : 0), 0);
+const copiesLeft = (g: Game, name: string): number => {
+  const as = fossilOf(name);
+  return (g.pool[as] ?? 0) + g.players.reduce((n, q) => n + (q.alive ? q.shop.filter(s => s?.card === as).length : 0), 0);
+};
 
 /** How far each build is on a player's field, as anyone can see it (Normal cards alone say nothing). Read once a turn. */
 const leanCache = new WeakMap<Player, { turn: number; ids: Map<string, number> }>();
@@ -141,6 +154,7 @@ function samePlans(l: LastPlans, g: Game, p: Player): boolean {
   const same = (u: Unit) => { const x = l.units[i++]; return x?.u === u && x.card === u.card && x.marks === marksOf(u) && x.magnets === u.magnets; };
   for (const u of p.board) if (!same(u)) return false;
   for (const h of p.hand) if (h.kind === 'unit' && !same(h.unit)) return false;
+  if (p.reviving.length) for (const u of onTheWay(p)) if (!same(u)) return false;
   return i === l.units.length;
 }
 function plans(g: Game, p: Player): Plans {
@@ -453,11 +467,16 @@ function prisonBuy(g: Game, p: Player): boolean {
 
 /** Points a fossil loses for each turn until its Pokémon is there. */
 const FOSSIL_WAIT = 3;
+/** And those it loses when the same fossil is reviving already, so it brings no Pokémon of its own. */
+const FOSSIL_HURRY = 12;
 /** How much a Pokémon card is worth to this player right now. */
 export function cardScore(g: Game, p: Player, name: string, bonus: [number, number] = [0, 0]): number {
   const c = card(name);
-  // A fossil is worth the Pokémon it becomes, less for each turn that takes (a copy reviving already saves one).
-  if (c.fossil) return cardScore(g, p, c.fossil.into, bonus) - FOSSIL_WAIT * Math.max(0, c.fossil.turns - Number(p.reviving.some(r => r.fossil === name && r.left > 0)));
+  // A fossil is worth the Pokémon it becomes, less for each turn that takes, and what reviving it pays. Another one of a fossil already reviving only saves it a turn.
+  if (c.fossil) {
+    const hurries = p.reviving.some(r => r.fossil === name && r.left > 0);
+    return cardScore(g, p, c.fossil.into, bonus) - FOSSIL_WAIT * c.fossil.turns - (hurries ? FOSSIL_HURRY : 0) + (hurries ? 0 : reviveGain(p));
+  }
   const stats = c.atk + c.hp + bonus[0] + bonus[1];
   let s = stats + textValue(name) * 0.8 + c.badge * 1.5;
   const types = boardTypes(p);
@@ -468,7 +487,7 @@ export function cardScore(g: Game, p: Player, name: string, bonus: [number, numb
   if (c.legendary) s += 2;
   // Nessa leans toward Atk until her field reaches the Atk that opens her skill.
   if (p.skill === 'Nessa' && !p.counters.ambition) s += 0.6 * (c.atk + bonus[0]);
-  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name) + psychicValue(g, p, name);
+  s += passiveValue(g, p, name) + counterValue(g, p, name) + followerValue(g, p, c.badge) + bargainValue(g, p) + (owned ? 0 : dancerValue(g, p, name) + growerValue(g, p, name)) + gemValue(p, name) + ampValue(p, name) + overflowValue(p, name) + rattataValue(p, name) + antValue(p, name) + antPlay(p, name) + swarmValue(g, p, name) + raichuValue(g, p, name, false) + keywordValue(g, p, name) + wingValue(g, p, name) + rellorValue(g, p, name) + castValue(g, p, name) + coatValue(g, p, name) + psychicValue(g, p, name) + groundValue(g, p, name);
   if (name === 'Klefki') s += magnetText(g, p, name);
   if (name === 'Annihilape' && chargers(ownedUnits(g, p)) < 2) s -= NO_CHARGE;
   if (name === 'Primeape' && !planOf(g, p)?.done && chargers(p.board) >= 2) s += 6;
@@ -680,7 +699,7 @@ export function unitScore(p: Player, u: Unit, g?: Game): number {
   if (p.board.includes(u) && cycleFodder(g, p, u)) return s - 12;
   if (p.skill === 'Sonia' && soniaLine(p).includes(u.card)) s += 8;
   if (p.skill === 'Penny') s += hackValue(u.kw, u.atk, c.badge);
-  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u);
+  s += counterValue(g, p, u.card) + dancerValue(g, p, u.card) + growerValue(g, p, u.card) + gemValue(p, u.card) + ampValue(p, u.card) + overflowValue(p, u.card) + rattataValue(p, u.card) + antValue(p, u.card, u) + swarmValue(g, p, u.card, u) + raichuValue(g, p, u.card, true) + keywordValue(g, p, u.card, u) + wingValue(g, p, u.card, u) + rellorValue(g, p, u.card, u) + castValue(g, p, u.card, u) + coatValue(g, p, u.card, u) + psychicValue(g, p, u.card, u) + groundValue(g, p, u.card, u);
   return s + buildValue(g, p, u.card, true);
 }
 
@@ -1072,6 +1091,10 @@ function fuelWorth(g: Game, p: Player, name: string): number {
     if (name === 'Buzzwole') v += 2 * gemPoint(g, p) * (1 + g.extraTimes(p, 'debut'));
   } else if (GEM_RAISERS[name] && usesGems(g, p)) v += GEM_RAISERS[name];
   if (BALLERS.includes(name)) v += saleWorth(g, p, name);
+  if (card(name).fossil) v += p.reviving.some(r => r.fossil === name && r.left > 0) ? 0 : reviveGain(p);
+  if (name === 'Onix') v += reviveGain(p);
+  if (name === 'Drilbur' || (name === 'Cubone' && p.reviving.length)) v += siteGain(p) * (1 + g.extraTimes(p, 'debut'));
+  if (ITEM_CARDS[name]) v += ITEM_CARDS[name] * clayGain(g, p, false);
   // Each of these is a card to discard: Duosion's Solosis, Abra's Unown, and the one of a pair that isn't played.
   if (DISCARDS.includes(name) && (!!CARD_FX[name]?.runaway && name !== 'Abra' || p.board.some(u => CARD_FX[u.card]?.activateDiscard))) v += Math.min(DISCARD_MOST, discardWorth(p)) + (name === 'Duosion' ? solosisWorth(p) * (1 + g.extraTimes(p, 'debut')) : 0);
   if (name === 'Numel' && of('Fire')) v += martBody(p); // Kept by another Fire Pokémon.
@@ -1267,6 +1290,8 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const coats = !boss ? 0 : name === 'Dire Hit' ? 3 * coatGain(g, p) : fx.target && !LOSES_TARGET.includes(name) && fx.target(g.ctx(p, boss, 1), boss) ? coatGain(g, p) : 0;
   // Rabsca: every item used is +2/+2 for each Rellor in every fight to come. Above ₽2, the same as for Dragonite.
   const rolled = (name === 'Dire Hit' ? 3 : times) * rellorGain(g, p) * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost)));
+  // Golurk hears every item, Runerigus those used on it.
+  const clay = clayGain(g, p, name !== 'Dire Hit' && !!fx.target && !LOSES_TARGET.includes(name)) * (name === 'Dire Hit' ? 3 : 1) * (held ? 1 : Math.min(1, 2 / Math.max(1, d.cost)));
   // Feraligatr: three cards to use in one.
   const casts = name === 'Dire Hit' && onCards(g, p) ? 3 * castGain(g, p) : 0;
   // Dragonite: every item used is +2/+2 for each Dragon in every fight to come. Above ₽2, the same ₽ would have paid for more items.
@@ -1278,7 +1303,7 @@ function itemScore(g: Game, p: Player, name: string, held = false): number {
   const power = STAT_WORTH * (extra[0] + extra[1]) * itemHits(p, name) * times;
   // Ampharos: any item of Badge 3 or lower grows each Electric Pokémon.
   const amped = d.badge <= AMP_BADGE ? Math.min(AMP_MOST, STAT_WORTH * ampGain(p)) : 0;
-  return base + power + amped + liked + danced + helped + solar + electric + buffs + coats + evoked + rolled + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
+  return base + power + amped + liked + danced + helped + solar + electric + buffs + coats + evoked + rolled + clay + casts + lily + followerValue(g, p, d.badge) + raikouWorth(g, p) + tauntWorth(g, p, name) - d.cost * 2.5;
 }
 /** The most an item is worth for the Dragonite it improves: as much as for Slither Wing. */
 const EVOKE_MOST = 15;
@@ -1559,6 +1584,56 @@ function psychicValue(g: Game, p: Player, name: string, u?: Unit): number {
   }
   return v;
 }
+
+// ───────────── Ground (docs/ai-plan.md, Ground) ─────────────
+
+/** Every copy of a card on the field but this one, a Shiny one twice. */
+const onField = (p: Player, name: string, not?: Unit): number => p.board.reduce((n, u) => n + (u.card === name && u !== not ? (u.shiny ? 2 : 1) : 0), 0);
+/** The most Pokémon an effect on "a friendly Pokémon of each type" reaches: one of each type in the lobby and Normal, but in practice one for each Pokémon there. */
+const eachType = (p: Player): number => Math.min(EACH_MOST, p.board.length);
+const EACH_MOST = 6;
+/** What one turn less on the Excavation Site is worth: a fifth of a Shiny of about this badge, with what Groudon and Solrock add to it. */
+function siteGain(p: Player): number {
+  const n = p.board.length;
+  return (SHINY_BODY * (1 + p.badge) * (1 + onField(p, 'Groudon')) + STAT_WORTH * (12 * n * onField(p, 'Groudon') + 8 * onField(p, 'Solrock'))) / RULES.siteTurns;
+}
+/** The size of a Shiny from a Site, for each badge up to the player's. */
+const SHINY_BODY = 3;
+/** What a fossil that revives gives the field: Relicanth's stats, Aerodactyl's and Marowak's Site. */
+const reviveGain = (p: Player): number => Math.min(GROUND_MOST, STAT_WORTH * (14 * p.board.length * onField(p, 'Relicanth') + 10 * p.board.filter(u => u.card === 'Aerodactyl').length) + siteGain(p) * onField(p, 'Marowak'));
+/** What a Mart item gives the field: Golurk's stats, and the Tea of the Runerigus it is used on. */
+function clayGain(g: Game, p: Player, onTarget: boolean): number {
+  const [a, h] = itemExtra(p);
+  const tea = onTarget && onField(p, 'Runerigus') ? runerigus(p)!.shiny ? 2 : 1 : 0;
+  return Math.min(CLAY_ITEM, STAT_WORTH * eachType(p) * (7 * onField(p, 'Golurk') + (6 + a + h) * tea) * (onTarget ? 1 + g.extraTimes(p, 'use') : 1));
+}
+const runerigus = (p: Player): Unit | undefined => p.board.filter(u => u.card === 'Runerigus').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
+/** The turns a Ground card is expected to pay for, what it counts for at most, and one item. */
+const GROUND_TURNS = 2, GROUND_MOST = 40, CLAY_ITEM = 25;
+/** The fossils revived and Mart items used in a turn that a card counts on before there are any. */
+const FOSSILS_TURN = 1, ITEMS_TURN = 2;
+/** What a Ground card gives the field each turn, beyond its body. */
+function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
+  const c = card(name);
+  if (!c.types.includes('Ground') && !c.clay) return 0;
+  const m = u?.shiny ? 2 : 1, n = Math.min(KEEP, p.board.length + (u && p.board.includes(u) ? 0 : 1)), turns = Math.max(1, Math.min(GROUND_TURNS, LAST_TURN + 1 - g.turn));
+  const items = Math.max(ITEMS_TURN, p.counters.aiItems ?? 0), shinies = p.board.filter(x => x.shiny && x !== u);
+  let v = 0;
+  switch (name) {
+    case 'Relicanth': v = STAT_WORTH * 14 * n * FOSSILS_TURN; break;
+    case 'Marowak': v = siteGain(p) * FOSSILS_TURN; break;
+    case 'Claydol': v = STAT_WORTH * 2 * (2 + (u?.prog?.lvl ?? 0)) * n; break;
+    case 'Golurk': v = STAT_WORTH * 7 * Math.min(EACH_MOST, n) * items; break;
+    case 'Runerigus': v = STAT_WORTH * 6 * Math.min(EACH_MOST, n) * items; break;
+    case 'Solrock': v = STAT_WORTH * (4 * n + 8 * shinies.length); break;
+    case 'Excadrill': v = 1.5 * siteGain(p); break;
+    case 'Dugtrio': v = siteGain(p); break;
+    case 'Groudon': v = STAT_WORTH * 12 * n / 2; break;
+    case 'Steelix': return Math.min(GROUND_MOST, STAT_WORTH * m * shinies.reduce((s, x) => s + x.atk + x.hp, 0));
+  }
+  return Math.min(GROUND_MOST, v * m * turns);
+}
+
 /** Players done buying for this turn. */
 const ending = new WeakSet<Player>();
 
@@ -1780,7 +1855,7 @@ function playHand(g: Game, p: Player): boolean {
     const fx = ITEM_FX[h.item];
     const c = g.ctx(p, p.board[0] ?? ({ uid: -1, card: 'Ditto', atk: 0, hp: 0, shiny: false } as Unit), 1);
     // Baton Pass sells its target: the weakest one. Flaaffy hands its +9/+9 to the hand when an item is used on it.
-    const gen = slitherWing(p) ?? metagross(p);
+    const gen = slitherWing(p) ?? metagross(p) ?? runerigus(p);
     // Garchomp has to attack first, and Golisopod to outlast the summoners: no Taunt for them while anything else can take the item.
     // Rare Candy turns its target into a random Pokémon: never the build's own core card, while anything else can take it.
     const core = h.item === 'Rare Candy' ? new Set(onBuds(g, p) ? p.board.filter(u => buildRank(g, p, u) > 0) : pieces(g, p)) : undefined, spare = !!core && p.board.some(u => !core.has(u) && fx.target!(c, u));
@@ -2140,10 +2215,10 @@ function hunting(g: Game, p: Player): boolean {
   const owned = ownedUnits(g, p);
   const missing = openSlots(toCommit(top.build), owned);
   if (!missing.length || missing.length > 2) return false;
-  const finds = new Set(missing.flat().flatMap(n => { const pre = card(n).from; return pre && owned.filter(u => u.card === pre && !u.shiny).length === 2 ? [n, pre] : [n]; }));
+  const finds = new Set(missing.flat().flatMap(n => { const pre = card(n).from; return pre && owned.filter(u => u.card === pre && !u.shiny).length === 2 ? [n, pre] : [n]; }).map(fossilOf));
   for (const slot of missing) for (const pre of tripling(top.build, slot, owned)) {
     // One Ivysaur is two finds away from Venusaur: it is bought when it turns up, but the ₽ goes to the field until there are two.
-    if (supported(g, p, pre) && (top.build.id !== 'surge' || owned.filter(u => u.card === pre && !u.shiny).length >= 2)) finds.add(pre);
+    if (supported(g, p, pre) && (top.build.id !== 'surge' || owned.filter(u => u.card === pre && !u.shiny).length >= 2)) finds.add(fossilOf(pre));
   }
   let pool = 0, hits = 0;
   for (const [n, k] of Object.entries(g.pool)) if (card(n).badge <= p.badge) { pool += k; if (finds.has(n)) hits += k; }
@@ -2289,8 +2364,8 @@ export function freezeWorth(g: Game, p: Player): boolean {
   const worst = full ? Math.min(...p.board.map(u => unitScore(p, u, g))) : 0;
   return p.shop.some(s => {
     if (!s) return false;
-    if (owned.filter(u => u.card === s.card && !u.shiny).length >= 2) return true;
-    if (missing.includes(s.card)) return true;
+    if (owned.filter(u => u.card === becomes(s.card) && !u.shiny).length >= 2) return true;
+    if (missing.includes(becomes(s.card))) return true;
     if (BALLERS.includes(s.card) && onBucks(g, p)) return true;
     if (onMagnets(g, p) && isMagnet(s.card)) return true; // Next turn's first merge.
     return full && FREEZE_BEATS > 0 && cardScore(g, p, s.card, [s.atk, s.hp]) - worst > FREEZE_BEATS;
@@ -2343,7 +2418,7 @@ export function aiTurn(g: Game, p: Player) {
       if (free >= 0 && g.buyItem(p.id, free).ok) continue;
     }
     // A core piece in the Mart is bought before anything else, a badge included.
-    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, s.card, ownedUnits(g, p)) || finishes(g, p, s.card, ownedUnits(g, p)) || bestHelper(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(s.card));
+    const wants = (s: ShopSlot | null): s is ShopSlot => !!s && !g.buysWithRecoil(s) && supported(g, p, s.card) && (fillsCore(g, p, becomes(s.card), ownedUnits(g, p)) || finishes(g, p, becomes(s.card), ownedUnits(g, p)) || bestHelper(g, p, s.card, ownedUnits(g, p)) || collecting(g, p).has(becomes(s.card)));
     if (p.hand.length < RULES.handSize) {
       const at = p.shop.findIndex(s => wants(s) && g.buyCost(p, s) <= p.gold);
       if (at >= 0 && g.buy(p.id, at).ok) continue;
@@ -2423,10 +2498,10 @@ export function aiTurn(g: Game, p: Player) {
     // A buy on a full field must beat the weakest Pokémon there: one that only sits in the hand wastes its ₽.
     // Clear calls skip the trial fights; the third copy of a triple scores far above anything it replaces.
     const replaces = (o: (typeof opts)[number]) => {
-      if (least && !mayReplace(g, p, { card: p.shop[o.i]!.card } as Unit, least)) return false; // Only the name is read.
+      if (least && !mayReplace(g, p, { card: becomes(p.shop[o.i]!.card) } as Unit, least)) return false; // Only the name is read.
       if (bestHelper(g, p, p.shop[o.i]!.card, ownedUnits(g, p))) return true;
       const base = o.score - worst - replaceMargin(g, p);
-      if (Math.abs(base) > 12) return base > 0;
+      if (Math.abs(base) > 12 || card(p.shop[o.i]!.card).fossil) return base > 0; // A fossil's Pokémon isn't there to try yet.
       return tried++ < 3 && swapWorth(g, p, base, (f, fp) => f.buy(fp.id, o.i).ok && trySwap(f, fp, fp.hand.length - 1, true));
     };
     const aim = affordable.find(o => o.kind === 'unit' && aims(p.shop[o.i]!.card));
