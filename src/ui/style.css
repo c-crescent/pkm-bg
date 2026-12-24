@@ -29,20 +29,21 @@ h1, h2, h3, h4 { margin: .3em 0; }
 
 /* ── Screens ── */
 .screen { max-width: 1100px; margin: 0 auto; padding: 28px 20px; text-align: center; }
-/* ── Title: the trainers side by side, a Poké Ball Play button and the settings as chips ── */
-.screen.title { max-width: none; height: 100vh; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; justify-items: center; gap: 2.4vh; padding: 4vh 3vw 1.5vh; }
-.title .logo { font-size: clamp(30px, 6.5vh, 64px); font-weight: 800; letter-spacing: -1px; line-height: 1; margin-top: 1vh; white-space: nowrap; }
-.title .logo span { color: #ffcb05; text-shadow: 3px 3px 0 #3d7dca, 0 0 30px rgba(255, 203, 5, .3); }
+/* ── Title: the name, a Poké Ball Play button and the settings on the left, a wall of trainers on the right ── */
+.screen.title { max-width: none; height: 100vh; height: 100dvh; display: grid; grid-template: '. wall' 1fr 'head wall' auto 'acts wall' auto '. wall' 1fr 'legal legal' auto / 380px auto; justify-content: center; gap: 2.4vh clamp(50px, 6vw, 110px); padding: 4vh 3vw 1.5vh; }
+.title > header { grid-area: head; }
+.title .logo { font-size: clamp(30px, 7vh, 62px); font-weight: 800; letter-spacing: -1px; line-height: 1; margin-top: 1vh; white-space: nowrap; }
+.title .logo span { display: block; font-size: 1.3em; color: #ffcb05; text-shadow: .05em .05em 0 #3d7dca, 0 0 30px rgba(255, 203, 5, .3); }
 .title .tag { color: var(--muted); margin: 1.4vh 0 0; font-size: clamp(11px, 1.8vh, 15px); }
-.lineup { display: flex; width: min(100%, 1300px); height: 100%; padding: 0 2%; }
-.lineup-trainer { position: relative; flex: 1; min-width: 0; margin: 0 -1.1%; overflow: hidden; transform: skewX(-9deg); border: 2px solid #0b0e16; border-radius: 10px; box-shadow: 0 10px 30px #0009;
-  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tc) 72%, #fff), color-mix(in srgb, var(--tc) 45%, #10131f) 85%); filter: saturate(.75) brightness(.8); transition: flex .3s, filter .3s, border-color .3s; }
-.lineup-trainer img { position: absolute; top: 0; left: -22%; width: 144%; height: 100%; object-fit: cover; object-position: 50% 15%; transform: skewX(9deg); pointer-events: none; }
-.lineup-trainer span { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 8px; transform: skewX(9deg); text-align: center; font-weight: 800; font-size: clamp(10px, 1.7vh, 15px); background: linear-gradient(transparent, #000c); text-shadow: 0 1px 2px #000; }
-/* The lead trainer steps forward, unless another is pointed at. */
-.lineup-trainer.lead, .lineup:hover .lineup-trainer:hover { flex: 1.9; filter: none; z-index: 2; border-color: #fff; }
-.lineup:hover .lineup-trainer.lead:not(:hover) { flex: 1; filter: saturate(.75) brightness(.8); z-index: auto; border-color: #0b0e16; }
-.title-actions { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+/* The wall leans as one piece and each picture stands straight inside its tile. Tiles stay near 16:10 and under 260px wide:
+   the smallest portraits hold about 320px of real detail (docs/trainer-art.md). */
+.lineup { --lean: 7deg; grid-area: wall; align-self: center; display: grid; grid-template: repeat(5, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 8px; width: min(100vw - 380px - 18vw, 1060px); height: min(100%, 860px); transform: skewX(calc(var(--lean) * -1)); }
+.lineup-trainer { position: relative; min-width: 0; min-height: 0; overflow: hidden; border: 2px solid #0b0e16; border-radius: 10px; box-shadow: 0 6px 16px #0007;
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--tc) 72%, #fff), color-mix(in srgb, var(--tc) 45%, #10131f) 85%); filter: brightness(.9); transition: transform .2s, filter .2s, border-color .2s; }
+.lineup-trainer img { position: absolute; top: 0; left: -8%; width: 116%; height: 122%; object-fit: cover; object-position: 50% 35%; transform: skewX(var(--lean)); pointer-events: none; }
+.lineup-trainer span { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 8px 4px 12px; transform: skewX(var(--lean)); text-align: left; font-weight: 800; font-size: clamp(9px, 1.6vh, 14px); line-height: 1.2; background: linear-gradient(transparent, #000c); text-shadow: 0 1px 2px #000; }
+.lineup-trainer:hover { transform: scale(1.06); filter: none; z-index: 2; border-color: #fff; }
+.title-actions { grid-area: acts; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
 .title .play { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: .7em; min-width: 340px; padding: .55em 2.6em; border: 1px solid #5fd391; border-radius: 16px; background: linear-gradient(#3dba70, #2a9658); color: #fff; font-size: clamp(14px, 2.6vh, 22px); font-weight: 800; text-transform: uppercase; letter-spacing: .14em; box-shadow: inset 0 1px 0 #ffffff33, 0 6px 20px #0008; transition: filter .15s, transform .08s; }
 .title .play:hover { border-color: #8cebb4; background: linear-gradient(#3dba70, #2a9658); filter: brightness(1.08); }
 .title .play:active { transform: scale(.98); }
@@ -69,7 +70,14 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .chip input.toggle:checked::after { left: 15px; }
 .title-links { display: flex; gap: 8px; }
 .title .how { padding: 6px 14px; font-size: 13px; font-weight: 700; background: transparent; }
-.title .legal { margin: 0; max-width: 760px; color: #5d6886; font-size: 11px; }
+.title .legal { grid-area: legal; justify-self: center; margin: 0; max-width: 760px; color: #5d6886; font-size: 11px; }
+/* A window too narrow for two columns: the wall sits between the name and the buttons. */
+@media (max-width: 1100px) and (min-height: 561px) {
+  .screen.title { grid-template: 'head' auto 'wall' minmax(0, 1fr) 'acts' auto 'legal' auto / minmax(0, 1fr); }
+  .title .logo span { display: inline; font-size: 1em; }
+  .lineup { justify-self: center; width: 92%; height: min(100%, 38vw); grid-template: repeat(3, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr)); }
+  .lineup-trainer:nth-child(n + 16) { display: none; }
+}
 .modal.dex-modal { position: relative; width: min(1100px, 96vw); height: 92vh; height: 92dvh; padding: 14px 14px 0; gap: 10px; overflow: hidden; align-items: stretch; }
 .dex-modal .ribbon { align-self: center; }
 .dex-modal .dex { flex: 1; min-height: 0; border: 0; border-radius: 0; background: none; }
@@ -970,8 +978,10 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .slot { width: 6px; }
   .board-row .card { --w: min(92cqh * .74, (100cqw - 16px) / var(--n) - 13px); }
   .screen { padding: 8px 12px; }
-  .screen.title { gap: 1.6vh; padding: 3vh 2vw 1vh; }
-  .title .play { min-width: 220px; }
+  .screen.title { grid-template: '. wall' 1fr 'head wall' auto 'acts wall' auto '. wall' 1fr / 300px minmax(0, 1fr); gap: 1.6vh 40px; padding: 3vh 4vw; }
+  .title .play, .title .continue { min-width: 220px; }
+  .lineup { gap: 5px; width: 100%; height: 100%; grid-template: repeat(4, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+  .lineup-trainer:nth-child(n + 13) { display: none; }
   .chip { height: 24px; padding: 0 9px; font-size: 11px; }
   .title .how { padding: 3px 9px; font-size: 11px; }
   .title .legal { display: none; }

@@ -6,6 +6,7 @@
 - Arceus, a second Normal Pokémon at Badge 7: your Debut and Aftermath effects trigger twice. Geeta can offer it in every lobby.
 
 ### Changed
+- The title screen has a new layout: the name and buttons on the left, and a wall of 20 trainers (12 on a phone) on the right in place of the nine tall panels. The pictures are smaller, so the soft ones, like Clair's, no longer stand out.
 - Twice stays twice: Pokémon that say "twice" (Terapagos, Castform, Oranguru, Corviknight and Arceus) no longer add up. Two Terapagos still make Debuts trigger twice, and a Shiny still makes it three times. Ditto and Kyogre say "an extra time", so they keep adding up.
 - The bots know that a second one of these adds nothing.
 

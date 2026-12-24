@@ -2846,23 +2846,22 @@ const RULES_TEXT = [
   'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (₽1). Hover any card to read it.',
 ];
 
-/** The nine trainers on the menu: drawn at random from those with art, and kept until a game starts, so typing a name doesn't reshuffle them. */
+/** The trainers on the menu's wall: drawn at random from those with art, and kept until a game starts, so typing a name doesn't reshuffle them. */
 let menuLineup: typeof TRAINERS | null = null;
 function drawLineup() {
   const pool = TRAINERS.filter(t => trainerArt('portraits', t.name));
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return pool.slice(0, 9);
+  return pool.slice(0, 20);
 }
 
 function titleScreen() {
-  // The trainers stand side by side; the middle one leads until another is pointed at.
+  // Many small pictures, so a portrait cut from a small card scan is never stretched.
   const lineup = (menuLineup ??= drawLineup());
-  const lead = Math.floor((lineup.length - 1) / 2);
   return h('div', { class: 'screen title' },
     h('header', {},
       h('div', { class: 'logo' }, h('span', {}, 'Pokémon'), ' Auto Battler'),
       h('p', { class: 'tag' }, 'Recruit, evolve and outlast seven other trainers.')),
-    h('div', { class: 'lineup' }, lineup.map((t, i) => h('div', { class: `lineup-trainer ${i === lead ? 'lead' : ''}`, style: `--tc:var(--t-${t.type ?? 'None'}, #8a93ad)` },
+    h('div', { class: 'lineup' }, lineup.map(t => h('div', { class: 'lineup-trainer', style: `--tc:var(--t-${t.type ?? 'None'}, #8a93ad)` },
       h('img', { src: trainerArt('portraits', t.name)!, alt: '', draggable: 'false' }), h('span', {}, t.name)))),
     h('div', { class: 'title-actions' },
       h('button', { class: 'play', onclick: newGame }, h('span', {}, 'Play'), h('i', { class: 'knob' }), h('span', {}, 'Battle')),

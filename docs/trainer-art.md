@@ -4,7 +4,7 @@ Every trainer has two pictures, found by file name (`src/ui/trainerArt.ts`):
 
 | Kind | File | Size | What it shows |
 |---|---|---|---|
-| Portrait | `src/ui/trainers/portraits/<trainer>.webp` | 800×500 (16:10) | The trainer's face, centered a little above the middle (the UI crops at `object-position: 50% 15%`) |
+| Portrait | `src/ui/trainers/portraits/<trainer>.webp` | 800×500 (16:10) | The trainer's face, centered a little above the middle (the UI crops at `object-position: 50% 15%`; the title screen's wall crops at `50% 35%`) |
 | Skill art | `src/ui/trainers/skills/<trainer>.webp` | 192×192 | The skill: an item, a Pokémon or a scene that matches it |
 
 The file name is the trainer's name in lowercase. Without a file, the UI shows text instead. No code change is needed.
@@ -33,7 +33,7 @@ All commands are `npm run trainer-art -- <command>` (`scripts/trainer-art.ts`). 
 
 ## What's left (2026-12-19)
 
-- **Clair:** her portrait is cut from a picture of the card Kingdra (Astral Radiance TG03/TG30) that the user supplied (2026-12-21), 736×1024, from x 245, y 395, 320×200 px (saved 800×500). Her face sits just above the card's Ability text, so the bottom of the cut fades to the background (#0b0e18) from 60% to 73.5% of its height: without that, the title screen's lineup shows "Sea King". Her skill art is Kingdra ex (svp-131), in `CROPS`. The portrait is not in `CROPS`.
+- **Clair:** her portrait is cut from a picture of the card Kingdra (Astral Radiance TG03/TG30) that the user supplied (2026-12-21), 736×1024, from x 245, y 395, 320×200 px (saved 800×500). Her face sits just above the card's Ability text, so the bottom of the cut fades to the background (#0b0e18) from 60% to 73.5% of its height: without that, the title screen's wall of trainers shows "Sea King". Her skill art is Kingdra ex (svp-131), in `CROPS`. The portrait is not in `CROPS`.
 - **Taunie:** there is no TCG card of her. Her skill art is a picture the user supplied (2026-12-20): her brushing her hair, cut square from x 0, y 50, 380 px wide of the 380×496 original. It is not in `CROPS`. Her portrait looks like fan art (it has an "NG" watermark). Ask the user before replacing it.
 - **Elesa:** her portrait is cut from a picture of the card Elesa's Sparkle (Crown Zenith 147/159) that the user supplied (2026-12-20), from x 88, y 213, 560×350 px of the 736×1024 original. Her skill art is cut from another printing the user supplied, Fusion Strike 260/264, from x 122, y 145, 350 px square. Neither is in `CROPS`.
 - **Ariana:** both pictures are cut from cards the user supplied (2026-12-20), Team Rocket's Ariana (Destined Rivals), 736×1024. Portrait: 237/182, from x 250, y 225, 435 px square (saved 800×800), because in a 16:10 cut the skill tile covered her face. Skill art: 224/182, from x 44, y 146, 512 px square. Neither is in `CROPS`.
