@@ -31,9 +31,9 @@ describe('Excavate', () => {
     const { g, p } = start();
     give(g, p, 'Drilbur'); give(g, p, 'Drilbur', { shiny: true });
     playNamed(g, p, 'Drilbur');
-    expect(left(p)).toEqual([5]);
+    expect(left(p)).toEqual([4]);
     playNamed(g, p, 'Drilbur');
-    expect(left(p)).toEqual([3]);
+    expect(left(p)).toEqual([2]);
   });
   it('counts down each turn, and opens in its own slot into a Shiny of any type in the lobby', () => {
     const { g, p } = start({ badge: 3 });
@@ -53,10 +53,10 @@ describe('Excavate', () => {
   });
   it('opens at once at 0 in the Mart phase, and the next Excavate starts a new one', () => {
     const { g, p } = start();
-    for (let i = 0; i < 6; i++) g.excavate(p);
+    for (let i = 0; i < 5; i++) g.excavate(p);
     expect([names(p).length, names(p)[0].startsWith('Shiny ')]).toEqual([1, true]);
     g.excavate(p);
-    expect(left(p)).toEqual([5]);
+    expect(left(p)).toEqual([4]);
   });
   it('does nothing with a full bench and no Site, and nothing hears of it', () => {
     const { g, p } = start(); const d = put(g, p, 'Diglett');
@@ -79,11 +79,11 @@ describe('Excavate', () => {
     const c = battle(g, p); drop(c, u);
     expect(left(p)).toEqual([0]);
     g.excavate(p);
-    expect(left(p)).toEqual([0, 5]);
+    expect(left(p)).toEqual([0, 4]);
     (g as unknown as { fighting: boolean }).fighting = false;
     p.board = [];
     next(g, p);
-    expect([names(p)[0].startsWith('Shiny '), left(p)]).toEqual([true, [4]]);
+    expect([names(p)[0].startsWith('Shiny '), left(p)]).toEqual([true, [3]]);
   });
 });
 
@@ -207,7 +207,7 @@ describe('what each Ground card does, plain and Shiny', () => {
     expect(both(shiny => { const { g, p } = start({ badge: 2 }); const u = put(g, p, 'Diglett', { shiny }); g.excavate(p); buy(g, p, 'Dome Fossil'); return stats(u); })).toEqual([[4, 5], [8, 10]]);
   });
   it('Cubone needs a fossil on its way', () => {
-    expect([false, true].map(has => { const { g, p } = start({ badge: 2 }); if (has) buy(g, p, 'Dome Fossil'); give(g, p, 'Cubone'); playNamed(g, p, 'Cubone'); return left(p); })).toEqual([[], [5]]);
+    expect([false, true].map(has => { const { g, p } = start({ badge: 2 }); if (has) buy(g, p, 'Dome Fossil'); give(g, p, 'Cubone'); playNamed(g, p, 'Cubone'); return left(p); })).toEqual([[], [4]]);
   });
   it('Onix gets fossils at your badge or lower, with a full bench too', () => {
     const got = both(shiny => { const { g, p } = start({ badge: 3 }); give(g, p, 'Onix', { shiny }); fill(p, 10); playNamed(g, p, 'Onix'); return p.counters.fossils; });
@@ -222,7 +222,10 @@ describe('what each Ground card does, plain and Shiny', () => {
       const { g, p } = start({ badge: 5 }); put(g, p, 'Marowak', { shiny }); const r = put(g, p, 'Relicanth', { shiny }), a = put(g, p, 'Aerodactyl', { shiny });
       const was = [r.atk, a.atk]; g.excavate(p); buy(g, p, 'Dome Fossil'); buy(g, p, 'Dome Fossil');
       return [left(p), r.atk - was[0], a.atk - was[1]];
-    })).toEqual([[[4], 7, 12], [[3], 14, 24]]);
+    })).toEqual([[[3], 7, 12], [[2], 14, 24]]);
+  });
+  it('Relicanth gets a random fossil each Rest, with a full bench too', () => {
+    expect(both(shiny => { const { g, p } = start({ badge: 5 }); const u = put(g, p, 'Relicanth', { shiny }); fill(p, 10); g.runTrigger(p, u, 'rest'); return p.counters.fossils; })).toEqual([1, 2]);
   });
   it('an Aerodactyl that arrives counts its own fossil', () => {
     const { g, p } = start({ badge: 5 });
@@ -242,14 +245,14 @@ describe('what each Ground card does, plain and Shiny', () => {
   it('Excadrill Excavates for every ₽5 spent', () => {
     const { g, p } = start(); put(g, p, 'Excadrill');
     for (let i = 0; i < 9; i++) g.reroll(0);
-    expect(left(p)).toEqual([5]);
-    g.reroll(0);
     expect(left(p)).toEqual([4]);
+    g.reroll(0);
+    expect(left(p)).toEqual([3]);
   });
   it('Golurk reacts to a Mart item; Runerigus to one used on it, and its Tea is no item', () => {
-    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Golurk', { shiny }), was = stats(u); use(g, p, 'Pearl'); return [u.atk - was[0], u.hp - was[1]]; })).toEqual([[4, 3], [8, 6]]);
+    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Golurk', { shiny }), was = stats(u); use(g, p, 'Pearl'); return [u.atk - was[0], u.hp - was[1]]; })).toEqual([[2, 2], [4, 4]]);
     expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Runerigus', { shiny }), k = put(g, p, 'Golurk'), was = [u.atk, k.atk]; use(g, p, 'Potion', k); const first = k.atk - was[1]; use(g, p, 'Potion', u); return [first, k.atk - was[1], u.atk - was[0]]; }))
-      .toEqual([[6, 13, 4 + 2 + 3 + 4], [6, 16, 4 + 2 + 6 + 4]]);
+      .toEqual([[4, 9, 2 + 2 + 3 + 2], [4, 12, 2 + 2 + 6 + 2]]);
   });
   it('Runerigus ignores TMs and Gems', () => {
     const { g, p } = start(); const u = put(g, p, 'Runerigus');
@@ -257,7 +260,7 @@ describe('what each Ground card does, plain and Shiny', () => {
     expect(stats(u)).toEqual([11, 11]);
   });
   it('Groudon adds a Shiny to each Site, and pays for every Shiny you get', () => {
-    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Groudon', { shiny }), was = u.atk; for (let i = 0; i < 6; i++) g.excavate(p); return [p.hand.length, u.atk - was]; })).toEqual([[2, 12], [3, 36]]);
+    expect(both(shiny => { const { g, p } = start(); const u = put(g, p, 'Groudon', { shiny }), was = u.atk; for (let i = 0; i < 5; i++) g.excavate(p); return [p.hand.length, u.atk - was]; })).toEqual([[2, 12], [3, 36]]);
     const { g, p } = start(); const u = put(g, p, 'Groudon'), s = put(g, p, 'Totodile');
     g.makeShiny(p, s);
     expect(stats(u)).toEqual([16, 16]);
@@ -287,7 +290,7 @@ describe('with everything else', () => {
     const { g, p } = start({ badge: 2 });
     buy(g, p, 'Dome Fossil'); g.excavate(p);
     const f = g.fork(0)!; f.g.excavate(f.p); f.g.hastenFossils(f.p, 1);
-    expect([left(p), fossils(p), left(f.p), f.p.reviving.length]).toEqual([[5], [['Dome Fossil', 1]], [4], 0]);
+    expect([left(p), fossils(p), left(f.p), f.p.reviving.length]).toEqual([[4], [['Dome Fossil', 1]], [3], 0]);
   });
   it('bots play whole games with it, and every copy is accounted for', () => {
     for (const seed of [1, 2]) {

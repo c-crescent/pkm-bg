@@ -978,8 +978,8 @@ export const CARD_FX: Record<string, CardFx> = {
   Lunatone: { activate: c => c.hastenFossils(c.m), activateIf: c => c.reviving() > 0, activateNone: 'No fossil is reviving' },
   Solrock: { rest: c => { for (const u of c.friends()) { const k = (u.shiny ? 6 : 2) * c.m; c.buff(u, k, k); } } },
   Excadrill: { tally: { key: 'excavate', goal: 5, count: spent, fire: excavate } },
-  Golurk: { on: { itemUsed: c => c.buff(ofEachType(c), 4 * c.m, 3 * c.m) } },
-  Relicanth: { on: { fossilRevived: c => c.buff(c.friends(), 7 * c.m, 7 * c.m) } },
+  Golurk: { on: { itemUsed: c => c.buff(ofEachType(c), 2 * c.m, 2 * c.m) } },
+  Relicanth: { rest: c => times(c.m, () => c.randomPokemon({ names: FOSSILS })), on: { fossilRevived: c => c.buff(c.friends(), 7 * c.m, 7 * c.m) } },
   Groudon: { extraSite: 1, on: { shiny: c => c.buff(c.friends(), 6 * c.m, 6 * c.m) } },
   Steelix: {
     kw: ['taunt'],

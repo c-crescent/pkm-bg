@@ -1,6 +1,6 @@
 # Ground plan (0.11)
 
-> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts.
+> **Built on the branch `claude/ground-0.11`** (user, 2026-12-24), for the user to test. 0.10 is tuned and released, so the hold is over. The cards and rules as built are in [types-bg.md](types-bg.md) (Ground); where the two differ, that one counts. After the bots were tuned, the user changed three numbers (2026-12-24): Golurk gives +2/+2, Relicanth also gets a random fossil each Rest, and Sites open after 4 turns.
 >
 > **Decided (user, 2026-12-23):**
 > - **Excavate** works like Battlegrounds' Lockbox and gives a Shiny of any type.

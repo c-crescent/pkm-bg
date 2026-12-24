@@ -684,8 +684,8 @@ How they work:
 | 4 | Solrock | 5/6 | Rest: give your Pokémon +2/+2. Shiny ones get +6/+6 instead. | Yorik Smite (T5, legacy) |
 | 4 | Armor Fossil | 0/0 | Revive (1): Shieldon. | – |
 | 5 | Excadrill | 7/5 | After you spend ₽5, Excavate. | Enterprising Escapee (T5, legacy) |
-| 5 | Golurk | 5/6 | Whenever you use a Mart item, give a friendly Pokémon of each type +4/+3. | Nalaa the Redeemer (T5, legacy) |
-| 5 | Relicanth | 6/9 | After you revive a fossil, give your Pokémon +7/+7. | – |
+| 5 | Golurk | 5/6 | Whenever you use a Mart item, give a friendly Pokémon of each type +2/+2. | Nalaa the Redeemer (T5, legacy) |
+| 5 | Relicanth | 6/9 | Rest: get a random fossil. After you revive a fossil, give your Pokémon +7/+7. | – |
 | 5 | Old Amber | 0/0 | Revive (2): Aerodactyl. | – |
 | 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | – |
 | 6 | Steelix | 8/16 | Taunt. Prankster: gain the Atk and HP of all your other Shiny Pokémon. | – |
@@ -709,7 +709,7 @@ How they work:
 
 **Rules** (the engine's readings; the full list is in [ground-plan.md](ground-plan.md)):
 1. **Excavate** gets you an Excavation Site, or brings yours a turn closer. With no Site and a full bench it does nothing, and nothing that reacts to it triggers. A Shiny brings it 2 turns closer, but its first Site is an ordinary one.
-2. **An Excavation Site** takes a bench slot for 5 turns, and can't be played or discarded. At 0 it opens at once in its own slot. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one.
+2. **An Excavation Site** takes a bench slot for 4 turns, and can't be played or discarded. At 0 it opens at once in its own slot. One that a fight brings to 0 opens at the start of your next turn, and an Excavate after that in the same fight starts a new one.
 3. **A fossil** starts to revive however you got it, with a full bench too. Another copy brings it a turn closer. At 0 its Pokémon comes at once; with a full bench it waits, and a copy you get meanwhile starts a new one.
 4. **What a fossil was given in the Mart** goes to its Pokémon, except stats that end next turn (a TM's).
 5. **"After you revive a fossil"** happens when its Pokémon reaches the bench. An Aerodactyl counts its own fossil.

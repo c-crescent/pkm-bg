@@ -1600,7 +1600,7 @@ const onField = (p: Player, name: string, not?: Unit): number => p.board.reduce(
 const eachType = (p: Player): number => teaPicks(p.board.map(u => card(u.card).types)).length;
 /** The most it is expected to reach, for a card that isn't there yet. */
 const EACH_MOST = 6;
-/** What one turn less on the Excavation Site is worth: a fifth of a Shiny of about this badge, with what Groudon and Solrock add to it. */
+/** What one turn less on the Excavation Site is worth: a share of a Shiny of about this badge, with what Groudon and Solrock add to it. */
 function siteGain(p: Player): number {
   const n = p.board.length;
   return (SHINY_BODY * (1 + p.badge) * (1 + onField(p, 'Groudon')) + STAT_WORTH * (12 * n * onField(p, 'Groudon') + 8 * onField(p, 'Solrock'))) / RULES.siteTurns;
@@ -1609,11 +1609,13 @@ function siteGain(p: Player): number {
 const SHINY_BODY = 3;
 /** What a fossil that revives gives the field: Relicanth's stats, Aerodactyl's and Marowak's Site. */
 const reviveGain = (p: Player): number => Math.min(GROUND_MOST, STAT_WORTH * (14 * p.board.length * onField(p, 'Relicanth') + 10 * p.board.filter(u => u.card === 'Aerodactyl').length) + siteGain(p) * onField(p, 'Marowak'));
+/** Golurk's Atk and HP for each Pokémon. */
+const GOLURK_GIVES = 4;
 /** What a Mart item gives the field: Golurk's stats, and the Tea of the Runerigus it is used on. */
 function clayGain(g: Game, p: Player, onTarget: boolean): number {
   const [a, h] = itemExtra(p);
   const tea = onTarget && onField(p, 'Runerigus') ? runerigus(p)!.shiny ? 2 : 1 : 0;
-  return Math.min(CLAY_ITEM, STAT_WORTH * eachType(p) * (7 * onField(p, 'Golurk') + (6 + a + h) * tea) * (onTarget ? 1 + g.extraTimes(p, 'use') : 1));
+  return Math.min(CLAY_ITEM, STAT_WORTH * eachType(p) * (GOLURK_GIVES * onField(p, 'Golurk') + (6 + a + h) * tea) * (onTarget ? 1 + g.extraTimes(p, 'use') : 1));
 }
 const runerigus = (p: Player): Unit | undefined => p.board.filter(u => u.card === 'Runerigus').sort((a, b) => Number(b.shiny) - Number(a.shiny))[0];
 /** Whether Golurk or Runerigus is on the field, so Mart items grow it. */
@@ -1638,7 +1640,7 @@ function groundValue(g: Game, p: Player, name: string, u?: Unit): number {
     case 'Relicanth': v = STAT_WORTH * 14 * n * FOSSILS_TURN; break;
     case 'Marowak': v = siteGain(p) * FOSSILS_TURN; break;
     case 'Claydol': v = STAT_WORTH * 2 * (2 + (u?.prog?.lvl ?? 0)) * n; break;
-    case 'Golurk': v = STAT_WORTH * 7 * Math.min(EACH_MOST, n) * items; break;
+    case 'Golurk': v = STAT_WORTH * GOLURK_GIVES * Math.min(EACH_MOST, n) * items; break;
     case 'Runerigus': v = STAT_WORTH * 6 * Math.min(EACH_MOST, n) * items; break;
     case 'Solrock': v = STAT_WORTH * (4 * n + 8 * shinies.length); break;
     case 'Excadrill': v = 1.5 * siteGain(p); break;

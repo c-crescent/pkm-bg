@@ -4,7 +4,7 @@
 
 ### Added
 - Ground, the last lobby type. A lobby now draws 5 of 12 types. It has 21 new Mart cards, and three mechanics:
-  - Excavate: get an Excavation Site, which opens after 5 turns into a random Shiny Pokémon of any type in the game. Excavating again opens it 1 turn sooner.
+  - Excavate: get an Excavation Site, which opens after 4 turns into a random Shiny Pokémon of any type in the game. Excavating again opens it 1 turn sooner.
   - Revive: buy a fossil and it becomes a Pokémon you can't get any other way, 1 or 2 turns later. Another copy makes it 1 turn sooner. Fossils on their way show beside your bench and take no room on it.
   - Clay: six Pokémon that count as every type. They only appear with Ground in the lobby.
 - Diancie, Ground's Badge 7 Pokémon.
