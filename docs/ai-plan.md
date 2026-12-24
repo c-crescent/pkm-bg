@@ -1580,6 +1580,8 @@ Places hardly move, partly because every bot with a Dugtrio or Drilbur gets Pres
 
 The bots count a Present as 12 points in a Site's worth (`PRESENT_WORTH`): 0, 12, 30 and 60 play as well as each other.
 
+**Ursaluna** (user, 2026-12-24: Archdruid Hamuul at Badge 4) has no code of its own in the bots: it is bought and played for its Debut like any cycle card. Three ideas were raced in lobbies with Ground, 12 to 18 games each, and none made a difference: cycling it in any build (`ANY_CYCLE`, 0.02 ± 0.03 better), holding it until the Mart has nothing good left and there is ₽ to buy (0.00 ± 0.04), and both (0.02 ± 0.04). Only 2 to 7 bots played differently in each race, so this mostly says it seldom comes up.
+
 ## Open
 
 - **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
