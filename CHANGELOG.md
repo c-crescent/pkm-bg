@@ -7,7 +7,7 @@
 
 ### Changed
 - Twice stays twice: Pokémon that say "twice" (Terapagos, Castform, Oranguru, Corviknight and Arceus) no longer add up. Two Terapagos still make Debuts trigger twice, and a Shiny still makes it three times. Ditto and Kyogre say "an extra time", so they keep adding up.
-- The trainer portraits are sharper, most of all on the title screen. Clair has a new cut of the same picture, without the dark band.
+- The trainer portraits are sharper, most of all on the title screen. Clair has a new cut of the same picture, without the dark band, and Taunie has a new picture.
 - The bots know that a second one of these adds nothing.
 
 ### Fixed
