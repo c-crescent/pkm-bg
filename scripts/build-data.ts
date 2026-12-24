@@ -50,7 +50,7 @@ export const DEX: Record<string, number> = {
   Victini: 494, Manaphy: 490, Shaymin: 492, Keldeo: 647, Pecharunt: 1025, Lugia: 249, Zeraora: 807, Genesect: 649, Rayquaza: 384, Meloetta: 648,
   Magearna: 801, Falinks: 870,
   Klink: 599, Klang: 600, Klinklang: 601, Magnemite: 81, Magneton: 82, Magnezone: 462, Durant: 632, Beldum: 374, Metang: 375, Metagross: 376,
-  Tinkatink: 957, Tinkatuff: 958, Tinkaton: 959, Klefki: 707, Varoom: 965, Revavroom: 966, Orthworm: 968, Registeel: 379, Porygon: 137,
+  Tinkatink: 957, Tinkatuff: 958, Tinkaton: 959, Klefki: 707, Varoom: 965, Revavroom: 966, Orthworm: 968, Registeel: 379, Porygon: 137, Ursaluna: 901,
   Ralts: 280, Kirlia: 281, Gardevoir: 282, Abra: 63, Kadabra: 64, Alakazam: 65, Inkay: 686, Malamar: 687, Girafarig: 203, Farigiraf: 981,
   Elgyem: 605, Beheeyem: 606, Veluza: 976, Sigilyph: 561, Gothita: 574, Gothorita: 575, Cosmog: 789, Cosmoem: 790, Solosis: 577, Duosion: 578,
   Reuniclus: 579, Mewtwo: 150, Mew: 151, Unown: 201,

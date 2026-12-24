@@ -124,6 +124,8 @@ export interface Ctx {
   buffShop(types: PType[] | null, atk: number, hp: number): void;
   /** Refreshes the Mart's Pokémon with ones of this type, then takes `n` random ones to the hand. */
   raidMart(type: PType, n: number): void;
+  /** Refreshes the Mart's Pokémon with ones of your most common type, this card left out. */
+  refreshCommon(): void;
   /** The Atk and HP of the Mart Pokémon with the most HP. */
   martMostHp(): [number, number] | undefined;
   darkBuff(atk: number, hp: number): void;
@@ -509,6 +511,7 @@ export const CARD_FX: Record<string, CardFx> = {
     },
   },
   Porygon: { aftermath: c => { for (const n of c.fallen('Steel').slice(0, 2 * c.m)) c.summon(plainCopy(n), { plain: true }); } },
+  Ursaluna: { debut: c => c.refreshCommon() },
   Dunsparce: { retaliateN: 3, retaliate: c => c.itemBonus(2 * c.m, c.m) },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────

@@ -294,6 +294,36 @@ describe('what each Ground card does, plain and Shiny', () => {
 });
 const give2 = (g: Game, p: Player, name: string, shiny: boolean) => p.hand.push({ kind: 'unit', unit: g.newUnit(name, { shiny }) });
 
+describe('Ursaluna', () => {
+  /** The types in the Mart after it's played beside these. */
+  const mart = (board: string[], shiny = false) => {
+    const { g, p } = start({ badge: 6 });
+    for (const n of board) put(g, p, n);
+    p.itemShop = [{ item: 'Potion', frozen: false, id: 9000 }];
+    give(g, p, 'Ursaluna', { shiny });
+    const total = poolTotal(g);
+    playNamed(g, p, 'Ursaluna');
+    expect(poolTotal(g)).toBe(total);
+    expect(p.itemShop.map(s => s?.item)).toEqual(['Potion']);
+    return p.shop.flatMap(s => (s ? [s.card] : []));
+  };
+  it('refreshes the Mart with your most common type, itself left out, and leaves the items', () => {
+    for (const shiny of [false, true]) {
+      const got = mart(['Diglett', 'Onix', 'Snorlax'], shiny);
+      expect(got.length).toBeGreaterThan(3);
+      expect(got.every(n => isType(n, 'Ground'))).toBe(true);
+    }
+    expect(mart(['Snorlax']).every(n => isType(n, 'Normal'))).toBe(true);
+    expect(mart(['Diglett']).every(n => isType(n, 'Ground'))).toBe(true); // Not a tie with its own Normal.
+  });
+  it('refreshes with any Pokémon when nothing else is on the field', () => {
+    expect(mart([]).length).toBeGreaterThan(3);
+  });
+  it('is in the pool only with Ground', () => {
+    expect(['Ursaluna' in start().g.pool, 'Ursaluna' in newGame(1, 'Cynthia', OLD_FIVE).g.pool]).toEqual([true, false]);
+  });
+});
+
 describe('with everything else', () => {
   it('a copy of the game for the AI has its own fossils and Site', () => {
     const { g, p } = start({ badge: 2 });

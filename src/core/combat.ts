@@ -914,6 +914,7 @@ export class Combat {
       martBuff: (a, h) => owner?.martBuff(a, h),
       buffShop: () => {},
       raidMart: () => {},
+      refreshCommon: () => {},
       martMostHp: () => undefined,
       deity: (a, h) => cb.buffDeity(side, a, h),
       darkBuff: (a, h) => {

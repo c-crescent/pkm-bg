@@ -36,6 +36,7 @@ export const SHINY_TEXT: Record<string, string> = {
   Tauros: 'Debut: Discover a Mart item, twice.',
   Regigigas: 'Debut: get 2 random Badge 5 Pokémon.',
   Porygon: 'Aftermath: summon plain copies of your first 4 Steel Pokémon that fainted this combat.',
+  Ursaluna: 'Debut: refresh the Mart with Pokémon of your most common type.',
   Audino: 'Activate (₽0): trigger a friendly Electric Pokémon\'s Debut twice.',
   // Fire
   Charmander: 'After you play another Fire Pokémon, Recoil 1 and gain +2/+2, twice.',

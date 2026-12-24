@@ -9,6 +9,7 @@
   - Clay: six Pokémon that count as every type. They only appear with Ground in the lobby.
 - Diancie, Ground's Badge 7 Pokémon.
 - Light Clay, Ground's item: the old Tea, with a new name. It only appears with Ground in the lobby now.
+- Ursaluna, Normal's support card for Ground at Badge 4. Debut: refresh the Mart with Pokémon of your most common type.
 - For testing: `?types=Ground` at the end of the address only draws games with Ground.
 - Match history, on the title screen: your last 50 games, with the trainer, place, turns and final field. Games you leave after the first fight are kept too.
 - Export log, on each game in the history and on the game over screen: a small file that replays the whole game, so the bots can be tuned on it. It doesn't hold your name.

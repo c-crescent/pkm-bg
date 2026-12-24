@@ -73,7 +73,7 @@ The game's names for Battlegrounds mechanics:
 
 ## Normal (neutral minions)
 
-28 cards at 2-3-4-11-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21; Porygon at Badge 4, user, 2026-12-23). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+29 cards at 2-3-4-12-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21; Porygon at Badge 4, user, 2026-12-23; Ursaluna at Badge 4, user, 2026-12-24). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -96,6 +96,7 @@ The game's names for Battlegrounds mechanics:
 | 4 | Dunsparce | 2/6 | Retaliate (3): your Mart items give an extra +2/+1 for the rest of the game. | Ribbiting Magician (T5, 3/9), at 2/6 (user). Only when Bug is in the lobby |
 | 4 | Drampa | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. | Nadina the Red (T6, legacy), at Badge 4 and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby |
 | 4 | Porygon | 3/6 | Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat. | Kangor's Apprentice (T5), at Badge 4 (user, 2026-12-23). Only when Steel is in the lobby |
+| 4 | Ursaluna | 4/4 | Debut: refresh the Mart with Pokémon of your most common type. | Archdruid Hamuul (T6, legacy), at Badge 4 (user, 2026-12-24). Only when Ground is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
 | 5 | Terapagos | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5). Drampa's card until 0.7 (user, 2026-12-21) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -106,7 +107,7 @@ The game's names for Battlegrounds mechanics:
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | Archaedas (T6) |
 
-**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out; Porygon too: Porygon2 and Porygon-Z stay out).
+**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out; Porygon too: Porygon2 and Porygon-Z stay out; Ursaluna too: Teddiursa and Ursaring stay out).
 
 **Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type. Squawkabilly still appears only with Flying in the lobby.
 
@@ -129,6 +130,7 @@ The game's names for Battlegrounds mechanics:
 - **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the nine built types have theirs (Drampa is Dragon's). Stats copy the originals from their own tiers.
 - **Drampa** is Dragon's support card (user, 2026-12-21). Its Aftermath gives Stalwart to 2 random friendly Dragons that don't have it (4 from a Shiny), as Type: Null does.
 - **Terapagos** doubles Debuts, as Drampa did before 0.7.
+- **Ursaluna** is Ground's support card (user, 2026-12-24). It refreshes the Mart's Pokémon and leaves its items, as Poké Flute does, and fossils and Clay count as Ground. Your most common type is counted as for Clever Feather (ties at random), without Ursaluna itself, as Hamuul has no type. With nothing else on the field, the Mart refreshes with any Pokémon. A Shiny does the same, as in Battlegrounds.
 
 ## Fire (Demons)
 
@@ -665,7 +667,7 @@ How they work:
 
 ## Ground (its own design)
 
-21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The design, its reasons and what is still open: [ground-plan.md](ground-plan.md). Numbers are first drafts, not tuned. There is one Ground item, Light Clay ([items.md](items.md)), but no trainers or Normal support card yet.
+21 cards at 2-3-4-5-4-3, designed for the game instead of copied from a tribe (rule 12). It has three mechanics: **Excavate** counts down to a random Shiny, **Revive** turns a fossil into a Pokémon you can't get any other way, and **Clay** Pokémon count as every type. The design, its reasons and what is still open: [ground-plan.md](ground-plan.md). Numbers are first drafts, not tuned. There is one Ground item, Light Clay ([items.md](items.md)), and Normal's support card is Ursaluna. There are no trainers yet.
 
 | Badge | Pokémon | Atk/HP | Text | Borrowed from |
 |---|---|---|---|---|

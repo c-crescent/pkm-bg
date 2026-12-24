@@ -22,9 +22,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 274 Mart cards, 26/39/49/70/53/37 per badge', () => {
-    expect(roster.length).toBe(274);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([26, 39, 49, 70, 53, 37]);
+  it('has 275 Mart cards, 26/39/49/71/53/37 per badge', () => {
+    expect(roster.length).toBe(275);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([26, 39, 49, 71, 53, 37]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -47,7 +47,7 @@ describe('roster (docs/types-bg.md)', () => {
   });
   it('gates the Normal type-support cards, and Clay, on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby && !c.clay).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying']);
+    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying', 'Ursaluna:Ground']);
     expect(CARDS.filter(c => c.clay).every(c => c.lobby === 'Ground')).toBe(true);
   });
 });
@@ -63,7 +63,7 @@ describe('stats', () => {
   });
   it('has 25 tokens, the 7 Fossil Pokémon included, none of them in the Mart', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Aerodactyl', 'Appletun', 'Applin', 'Bastiodon', 'Combee', 'Cranidos', 'Dipplin', 'Ekans', 'Falinks', 'Flapple', 'Greavard', 'Hydrapple', 'Kabuto', 'Kabutops', 'Klink', 'Kricketot', 'Mienfoo', 'Rampardos', 'Rellor', 'Shieldon', 'Solosis', 'Sunkern', 'Unown', 'Weedle', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(274);
+    expect(SHOP_CARDS.length).toBe(275);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
@@ -108,7 +108,7 @@ describe('cards', () => {
     const same = CARDS.filter(c => SHINY_TEXT[c.name] === c.text).map(c => c.name).sort();
     expect(same).toEqual(['Bagon', 'Beldum', 'Bouffalant', 'Combee', 'Dratini', 'Weedle', 'Cloyster', 'Croconaw', 'Darumaka', 'Delibird', 'Dhelmise', 'Ferroseed', 'Froakie',
       'Frogadier', 'Gastly', 'Greavard', 'Ekans', 'Golduck', 'Alomomola', 'Manaphy', 'Meowth', 'Mienfoo', 'Ogerpon', 'Quaquaval', 'Quaxly', 'Psyduck',
-      'Shieldon', 'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Volcanion', 'Zangoose'].sort());
+      'Shieldon', 'Silvally', 'Dodrio', 'Minior', 'Totodile', 'Ursaluna', 'Volcanion', 'Zangoose'].sort());
   });
   it('gives a TM from a Shiny its doubled text', () => {
     const mv = (n: string, k: number) => CARD_FX[n].move!.text(() => 0, 0, k);

@@ -251,6 +251,6 @@ Terrain (places on the field that keep their power), Sandstorm, Spikes, Rage, Bo
 ## Next steps
 
 1. The user reviews the 21 cards and the Fossil Pokémon, and confirms the fossil slots.
-2. Items, a Normal support card, Rika and a second trainer, and bot builds.
+2. More items, Rika and a second trainer, and bot builds.
 3. Shiny texts.
 4. Code, once 0.10 is tuned.

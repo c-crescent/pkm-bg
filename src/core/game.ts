@@ -1052,7 +1052,7 @@ export class Game {
     return { item: names[i], frozen: false, id: this.newId() };
   }
 
-  /** New Pokémon of these types in every Mart slot; the items stay (Poké Flute, Squawkabilly). */
+  /** New Pokémon of these types in every Mart slot; the items stay (Poké Flute, Squawkabilly, Ursaluna). */
   private refreshWith(p: Player, types: PType[]) {
     for (const s of p.shop) if (s) this.unpool(s.card);
     const size = this.shopSize(p);
@@ -1714,11 +1714,11 @@ export class Game {
     return ok;
   }
 
-  /** The player's most common type on their field (ties at random). */
-  mostCommonType(p: Player): PType | undefined {
+  /** The player's most common type on their field (ties at random). Ursaluna leaves itself out. */
+  mostCommonType(p: Player, except?: Unit | Magnet): PType | undefined {
     const n = new Map<PType, number>();
     // A Clay is every type, of which only the lobby's can come out on top.
-    for (const u of p.board) for (const t of card(u.card).clay ? [...this.rotation, ...NEUTRAL_TYPES] : card(u.card).types) n.set(t, (n.get(t) ?? 0) + 1);
+    for (const u of p.board) if (u !== except) for (const t of card(u.card).clay ? [...this.rotation, ...NEUTRAL_TYPES] : card(u.card).types) n.set(t, (n.get(t) ?? 0) + 1);
     const top = Math.max(0, ...n.values());
     return this.rng.pick([...n].filter(([, k]) => k === top).map(([t]) => t));
   }
@@ -2872,6 +2872,7 @@ export class Game {
       martBuff: (a, h) => g.martBuff(p, a, h),
       buffShop: (types, a, h) => g.buffShop(p, types, a, h),
       raidMart: (type, n) => { g.refreshWith(p, [type]); for (let i = 0; i < n; i++) g.takeRandom(p, from.card); },
+      refreshCommon: () => { const t = g.mostCommonType(p, from); g.refreshWith(p, t ? [t] : [...g.rotation, ...NEUTRAL_TYPES]); },
       martMostHp: () => { const i = g.mostHpSlot(p), s = p.shop[i]; return s ? [card(s.card).atk + s.atk, card(s.card).hp + s.hp] : undefined; },
       deity: (a, h) => g.growDeity(p, a, h),
       darkBuff: (a, h) => g.applyDarkBuff(p, a, h),
