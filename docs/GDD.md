@@ -1,7 +1,7 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
 > **Status:** current as of 0.11.1, released 2026-12-25.
-> **0.2 rebase (2026-12-18):** [types-bg.md](types-bg.md) is newer than this file wherever they disagree. The cards, items ([items.md](items.md)) and keywords come from types-bg.md; and money is Pokédollars (₽).
+> The cards are in [types-bg.md](types-bg.md) and the items in [items.md](items.md); where they disagree with this file, they are right. What comes next is in [roadmap.md](roadmap.md).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 
 ---
@@ -69,7 +69,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - The shop also shows **1 item slot**, which becomes **2 item slots from Badge 5** (see §7).
 - **Badge 6 (the top badge):** mostly Legendaries and Mythicals, plus a few finals such as Electivire and Ampharos. Legendary Shinies can happen but should be rare (7 copies each).
 - **Badges 4–5:** where most final stages sit.
-- **Badge 7 (cards only):** one Mythical per type (Normal has two), never in the Mart or the pool, so players still earn up to Badge 6. Geeta's skill brings one in (§4.1), and effects that copy a Pokémon can copy it ([types-bg.md](types-bg.md), Badge 7; [badge7-plan.md](badge7-plan.md)).
+- **Badge 7 (cards only):** one Mythical per type (Normal has two), never in the Mart or the pool, so players still earn up to Badge 6. Geeta's skill brings one in (§4.1), and effects that copy a Pokémon can copy it ([types-bg.md](types-bg.md), Badge 7).
 
 ### 3.2 The shared pool
 - The whole lobby draws from one shared pool. Buying removes a copy; selling, or being eliminated, returns copies.
@@ -158,7 +158,6 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 **Design notes:**
 - **Mix:** 29 active (Mela, Nessa, Sabrina, Olympia, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow, Acerola, Hapu, Marnie, Lillie), 19 passive (Flannery, Lana, Erika, Gardenia, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny, Hilda, Whitney, Candice), 5 start-of-game (Dawn, Taunie, Sonia, Geeta, Rika).
-- **0.4 target (user, 2026-12-18):** 2 trainers for each MVP type (Fire, Water, Grass, Fighting, Dark) and about 10 neutral ones, which also cover Normal: about 20 in all (neutral count raised from 4 by the user). Skills are remade from Battlegrounds hero powers, one type at a time.
 - **Fire (done):** Flannery copies Lord Jaraxxus (Bloodfury, which opens Nether Portal). Damage counts every hit her Pokémon deal in combat, effect damage included, across the whole game. Mela's Starfire copies Lich Baz'hial's Graveyard Shift: she takes any Mart card, a Pokémon with what was used on it or an item, and it isn't a buy.
 - **Water (done):** Nessa's Ambitions copies Queen Azshara (Azshara's Ambition opening Naga Conquest): the goal counts the Atk on your field during your turn. Lana's Aid copies Lady Vashj (Relics of the Deep). Water trainers are about TMs, not Mart items.
 - **Grass (done):** Erika's Overgrowth copies Chenvaala's Avalanche (the discount comes off the next badge, and does nothing at Badge 6). Gardenia's Solar Power gets the Grass copy of Elemental of Surprise, Ogerpon, for every 10 cards bought, with no limit per game (user, 2026-12-18); Mart buys count, cards gained any other way don't.
@@ -223,8 +222,7 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 - **Type slots** are only offered when their type is in the lobby's rotation (§4). Neutral slots are always eligible.
 - **Interactions to watch:**
   - Copycat after a ghost fight: copies from the ghost's board. Its copies come from the shared pool like any shop slot, so a card the pool has run out of is skipped. The copies can be above your badge.
-  - Overgrowth counts Grass Pokémon bought from the shop (dual types count), not ones you are given. It stacks with Grassy Seed.
-  - Favorites' extra slot takes copies from the shared pool like any other slot.
+  - Overgrowth counts Grass Pokémon bought from the shop (dual types count), not ones you are given.
 
 ---
 
@@ -273,11 +271,11 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ### 6.2 Types
 
-There is no type chart: attacks deal their plain Atk. Types are families of cards, 12 planned plus Normal, each modeled on a Battlegrounds tribe (except Ground). The list is in [types-bg.md](types-bg.md), "Types".
+There is no type chart: attacks deal their plain Atk. Types are families of cards, 12 plus Normal, each modeled on a Battlegrounds tribe (except Ground). The list is in [types-bg.md](types-bg.md), "Types".
 
 ### 6.3 Keyword & effect glossary (working terms, before theming)
 
-This is the complete vocabulary that card text can use. **Working terms are functional placeholders.** Pokémon-flavored names and type ownership come after the list is locked (§6.4).
+This is the complete vocabulary that card text can use. **Working terms are functional placeholders.** The names on cards are in §6.3a.
 
 #### A. Triggers (when an effect happens)
 | # | Working term | BG source | Definition |
@@ -341,20 +339,18 @@ Stealth. **On Kill** (≈ Overkill) is kept in our own form. Avenge, Magnetic, S
 
 **Buff duration:** buffs gained in the recruit phase are **permanent**. Buffs gained during combat last **only that combat** unless the card says "permanently". (BG convention.)
 
-**Timing words for card text:** see the themed names in §6.3a (Send Out, Anticipation, Rest, Prankster, Aftermath, and so on).
+**Timing words for card text:** see the themed names in §6.3a (Debut, Rest, Prankster, Aftermath, and so on).
 
 A **Shiny** Pokémon's effect is what its Battlegrounds original's golden card does. Usually the numbers on its text double, and so do implicit counts ("a Gem" becomes 2 Gems). Where the golden card does something else, so does the Shiny: it can repeat the whole effect, Recoil included (Charizard), get twice as many plain tokens (Houndour), or hit two targets (Shelgon). Training goals, improvements and per-turn limits stay the same. Each Shiny's text is in the game (`src/core/shiny.ts`); `docs/prototype.md` §3 rule 5 has the details.
 
-### 6.3a Themed names (partly final)
+### 6.3a Themed names
 
-> **0.2 (built 2026-12-18):** Send Out is now **Debut**; **Choose One**, **Retaliate (n)**, **Magnet Pull** and **Resilient** are new (types-bg.md); Magic Guard is gone. Anticipation is no longer a printed keyword (cards say "at the start of each turn").
-
-Card text uses these names, and the working terms (§6.3) stay as internal and code names. **✅ Final** names are decided. **WIP** names are placeholders the designer will replace later.
+Card text uses these names, and the working terms (§6.3) stay as internal and code names.
 
 | Working term | Owners (strong / weak) | Name on cards | Source | Status |
 |---|---|---|---|---|
 | On Play | Grass / Electric | **Debut** | (was Send Out) | ✅ Final |
-| Start of Turn | Electric / Water | **Anticipation** | The Ability Anticipation | ✅ Final |
+| Start of Turn | Electric / Water | **Anticipation** | The Ability Anticipation | No longer printed: cards say "at the start of each turn" |
 | End of Turn | Water / Normal | **Rest** | The move Rest | ✅ Final |
 | Start of Combat | Flying / Dragon | **Prankster** | The Ability Prankster (moves go first) | ✅ Final |
 | On Death | Dark / Psychic | **Aftermath** | The Ability Aftermath (triggers on fainting) | ✅ Final |
@@ -384,7 +380,6 @@ Card text uses these names, and the working terms (§6.3) stay as internal and c
 
 **Naming notes:**
 - **Sturdy now means Reborn** (comes back with 1 HP), which matches the real Ability. The Divine Shield keyword is **Stalwart**.
-- Earlier drafts and the card slice used Sturdy for Divine Shield and Regenerator for Reborn. Those cards need updating.
 - **Rage** (not Blaze) and **Taunt** (not Lightning Rod) were chosen so they don't sound tied to one type.
 - **Gems** keeps the BG name, since Gems exist in Pokémon too (type Gems).
 - **Shop Buff has no keyword.** Shop-buffing effects are written as plain card text.
@@ -401,7 +396,7 @@ Which type owns which mechanic is in [types-bg.md](types-bg.md), "Types".
 - Items have their **own badge tiers** and cost **₽1 to ₽5**.
 - **The item pool (user, 2026-12-22):** the whole lobby shares it, with Battlegrounds' Tavern spell counts: 5/7/9/11/9/7 copies of each Badge 1–6 item. A copy is out only while it is in a Mart, frozen or not. It is back as soon as the item is bought, taken or refreshed away, or its Mart's owner is eliminated, not when it is used, so buying never uses an item up. Mart rolls, Itemfinder and Gwynn's skill are weighted by the copies left. Discovers and "a random Mart item" effects don't use the pool: every item they can give is equally likely. The item slot rolls from items at your badge or lower: neutral items always, and type items when that type is in the lobby (0.3, [items.md](items.md) §1). There are no evolution items. They show up in the shop's dedicated item slot and go to the hand when bought.
 - **Discovers** (from evolutions, Poké Balls, etc.) draw only from **in-rotation** Pokémon at the target badge, and take copies from the shared pool. Out-of-rotation Pokémon come only from specific card or trainer effects that say so.
-- **Type items:** some Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md), mapped from Battlegrounds' Tavern spells in [spells-bg.md](spells-bg.md).
+- **Type items:** some Mart items are gated to a type; the rest are neutral. Normal has none. The full list is in [items.md](items.md).
 - Example item families:
   - **Potions / Berries:** stat buffs.
   - **TMs:** given by Pokémon (mostly Water), never sold in the Mart. Unused ones are lost at the end of your turn, and what they give lasts until your next turn.
@@ -464,25 +459,3 @@ The evolved form gets its **own base stats + the summed bonus stats** (gains bey
 - **Sprites:** fetched from the PokeAPI sprites repo and cached locally. Includes shiny sprites.
 - **Saved games:** a seed and the steps taken, replayed ([prototype.md](prototype.md) §1, Saving).
 - **Built:** the prototype implements this document. See [prototype.md](prototype.md) for the architecture and the rule interpretations the code made.
-
----
-
-## 11. MVP Scope
-
-1. Core loop with 6 badges, shop, freeze, reroll, sell
-2. Combat sim with keyword Abilities
-3. **Types:** Fire, Water, Grass, Fighting and Dark, plus Normal (Dragon came later, as a type of its own). Full evolution lines only ([types-bg.md](types-bg.md))
-4. Triple evolution, Rare Candy, Shinies
-5. 20 trainers
-6. Normal-difficulty AI
-
-**Since the MVP:** a type per release, lobby rotation, auto-save, the choice when you triple, Endless mode, Badge 7 and an optional hard mode ([CHANGELOG](../CHANGELOG.md)).
-
-Later ([roadmap.md](roadmap.md)): the other types, Easy and Hard AI, stats screen and run history.
-
----
-
-## 12. Open Questions (next round)
-
-1. **Card design:** every Mart card and [item](items.md) is drafted and playable in the prototype. Next: playtesting, using the rule interpretations in [prototype.md](prototype.md) §3.
-2. **Damage cap and timer values:** to tune in playtesting.

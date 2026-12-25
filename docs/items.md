@@ -1,8 +1,6 @@
 # Items
 
-> Companion to [GDD.md](GDD.md) §7, [types-bg.md](types-bg.md) and [spells-bg.md](spells-bg.md). All items are consumables in your hand.
->
-> **0.3 (2026-12-18):** the Mart items are rebased on Battlegrounds' Tavern spells, mapped badge by badge in [spells-bg.md](spells-bg.md). Later releases swapped some items (CHANGELOG); section 2 is the current list. The 0.2 items not in that list are gone (section 5).
+> Companion to [GDD.md](GDD.md) §7 and [types-bg.md](types-bg.md). All items are consumables in your hand. `npm run data` builds the game's items from the table in section 2.
 
 ---
 
@@ -109,8 +107,15 @@
 - **Jungle Healing**, **Honey**, **Pokéblock** and **Miracle Seed** scale for the rest of the game. They all get the extra stats your Mart items give, as they are when the item is used (user, 2026-12-19).
 - **Poké Radar** and **Explorer Kit** are cheap economy.
 
-## 5. Out of 0.3 (kept for later)
+## 5. Where they come from
 
-- **0.2 items gone:** Charcoal, Flame Orb, Life Orb, Mystic Water, Sea Incense, Damp Rock, Growth Mulch, Protein, Black Belt, Macho Brace, Black Glasses, Focus Sash, Black Sludge, Escape Rope (the name now belongs to the 0.3 item that was Copycat), Amulet Coin, Master Ball, Sitrus Berry, Full Restore, Tomb Turning (now Spell Tag).
-- **Psychic:** Mental Herb, Odd Incense. **Dragon:** Haban Berry, Draco Plate (Dragon Fang was built in 0.7), and **Dragonstorm**, today's old Cell Battery (Badge 6, ₽3: "Give your Electric Pokémon 'Rest: gain +2/+2.'"). It left the game in 0.5, because Electric's Cell Battery took its name. All three stay parked after 0.7: Dragon Fang is Dragon's only item (user, 2026-12-21).
-- **Evolution items:** Fire, Water, Leaf, Dawn and Dusk Stones, Tart and Sweet Apples, Auspicious Armor, Up-Grade, Dubious Disc, Scroll of Darkness. No line uses them.
+Each Mart item copies one of Battlegrounds' solo Tavern spells (patch 37.2.2, plus some legacy ones), mapped with the user badge by badge. The originals' text is in `docs/reference/` (search it with `tools/bg_search.py`).
+
+- **Badge 1:** Poké Ball (A New Sprout), Lure Ball (Enchanted Lasso), Poké Doll (Fortify), X Attack (Pointy Arrow), Odd Egg (Recruit a Trainee), Pearl (Tavern Coin), Potion (Tavern Dish Banana), Poffin (Them Apples).
+- **Badge 2:** Friend Ball (Chef's Choice), X Speed (Fleeting Vigor), Explorer Kit (Hasty Excavation), Poké Radar (Leaf Through the Pages), Spicy Curry (Might of Stormwind), Great Ball (Search Through Time), Coin Case (Strike Oil), Careful Mint (Winner's Bread).
+- **Badge 3:** Relic Coin (Careful Investment), Escape Rope (Cry Foul), Clever Feather (Friendly Bounty), Health Feather (Healthy Bounty), Muscle Feather (Hostile Bounty), Pay Day (Overconfidence), Scope Lens (Planar Telescope), Super Potion (Repair Job), Big Malasada (Seafood Stew), Swift Feather (Selfish Bounty), Exp. Share (Shiny Ring), Honey (Staff of Enrichment), Quick Claw (Time Management), Poké Toy (Tricky Trousers), Pretty Feather (Wealthy Bounty), Gem Day.
+- **Badge 4:** Miracle Seed (Align the Elements), Big Root (Arcane Absorption), Electric Memory (Cloning Conch), Cell Battery (Deepwater Clan), Assault Vest (Defender's Rites), Jungle Healing (Easterly Winds), Pokéblock (Eonar's Favor), Expert Belt (Gem Confiscation), Silver Powder (Goldrinn's Blessing), Light Clay (Misplaced Tea Set), Nature Power (Natural Blessing), Metal Coat (Sanctify), Dragon Fang (Mighty Dragonbreath (legacy)), Weather Ball (Temperature Shift), Spell Tag (Tomb Turning), Metronome (Tumultuous Growth), Twisted Spoon (Sludge Corrosion (legacy)), Dire Hit (Weapons Forge).
+- **Badge 5:** Max Repel (Armor Stash), Mystery Gift (Boundless Potential), Thick Club (Brood of Nozdormu), Baton Pass (Channel the Devourer), Dusk Ball (Contracted Corpse), Sparkling Stone (Energizing Chamber (legacy)), Odd Keystone (Corrupted Coin), Lava Cookie (Corrupted Cupcakes), Enigma Berry (Forest's Bounty), Rare Candy (Robust Evolution), Premier Ball (Hired Headhunter), Itemfinder (Saloon's Finest), Ability Capsule (Unmasked Identity), False Swipe (Upper Hand), Muddy Water (Queen's Command).
+- **Badge 6:** Exp. Candy XL (Azerite Empowerment), Shiny Charm (Eyes of the Earth Mother), Poké Flute (Lost Staff of Hamuul).
+
+**Parked** (user, 2026-12-21): Mental Herb, Odd Incense, Haban Berry, Draco Plate and Dragonstorm (Badge 6, ₽3: give your Dragons "Rest: gain +2/+2"). Dragon Fang is Dragon's only item.

@@ -1,7 +1,7 @@
 # Types, modeled on Battlegrounds
 
 > **Current as of 0.11.1.** Built: Normal, Fire, Water, Grass, Fighting, Dark, Flying, Electric, Bug, Dragon, Steel, Psychic and Ground (counts in the README). `npm run data` builds the game's cards from this file: the card tables and the **Lines:** and **Types:** lines.
-> Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground will be the exception (rule 12).
+> Every type copies a Battlegrounds tribe's mechanics, in the game's own terms. Ground is the exception (rule 12).
 > The tribe counts come from `docs/reference/hsbg-cards.json` (patch 37.2.2): shop minions of Tier 1 or higher with text, Timewarped and Duos-only cards left out. A card counts once per mechanic it mentions.
 
 ## Terms
@@ -726,7 +726,7 @@ How they work:
 
 ## Badge 7 (Mythicals)
 
-**The top tier, never in the Mart** (user, 2026-12-21; the plan and what's still open: [badge7-plan.md](badge7-plan.md)). One card per type, and two for Normal (Arceus, user, 2026-12-24). Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
+**The top tier, never in the Mart** (user, 2026-12-21). One card per type, and two for Normal (Arceus, user, 2026-12-24). Each copies one of its tribe's Battlegrounds Tier 7 cards, at the same stats. They have no copies in the shared pool, so the Mart, rerolls, Discovers, Presents and "get a random Pokémon" never give one. **How one gets into a game:** Geeta's Champion Assessment ([GDD.md](GDD.md) §4.1), then copies of it (Escape Rope, Nemona's Copycat, Lyra, Rosa, Sada, Zinnia). The Pokédex shows them, but they can't be marked in a build.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|

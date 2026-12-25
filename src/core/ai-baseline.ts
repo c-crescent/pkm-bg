@@ -19,7 +19,7 @@ function boardTypes(p: Player): Map<string, number> {
 
 function textValue(name: string): number {
   const c = card(name);
-  // Badge 7 has no budget: its text is worth a lot (docs/badge7-plan.md, bots).
+  // Badge 7 has no budget: its text is worth a lot (docs/types-bg.md, Badge 7).
   if (c.badge === 7) return 25;
   const budget = RULES.budget[c.badge - 1];
   return Math.max(0, budget - (c.atk + c.hp)); // the designers' own price for the text

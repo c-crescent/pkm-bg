@@ -141,5 +141,5 @@ Where the docs didn't settle a detail, the code does this. The user approved 1โ€
 
 ## 4. Not in this prototype
 
-- Easy and Hard AI, the stats screen and run history (GDD ยง11 "Later").
+- Easy and Hard AI, the stats screen and run history ([roadmap.md](roadmap.md), 0.12).
 - Sound.

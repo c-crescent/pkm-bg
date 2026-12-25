@@ -1704,7 +1704,7 @@ function endBurns() {
 }
 
 // ───────────────────────── Runaway ─────────────────────────
-// Only some cards have an effect of their own here (docs/animations-todo.md, section 4). The Deerling and Sawsbuck:
+// Only some cards have an effect of their own here (docs/animations-todo.md). The Deerling and Sawsbuck:
 // as one is sold, a light gust crosses your field with the leaves of its Summer Form or the snow of its Winter Form.
 const GUSTS: Record<string, string[]> = { 'Deerling (Summer Form)': ['leaf'], 'Deerling (Winter Form)': ['snow'], Sawsbuck: ['leaf', 'snow'] };
 const GUST = 900, GUST_LEAD = 240, FLECKS = 16;

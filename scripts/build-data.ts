@@ -106,7 +106,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Aerodactyl', section: 'Ground', atk: 10, hp: 8, text: "Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game.", triple: null, badge: 5 },
 ];
 
-/** `Badge 7` holds one card of each type, and a second Normal one (docs/badge7-plan.md): each one's section is its type. */
+/** `Badge 7` holds one card of each type, and a second Normal one (docs/types-bg.md): each one's section is its type. */
 const SECTIONS = ['Normal', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Ground', 'Badge 7'];
 /** What a Clay card's types are: every one, Ground first (its section and its look). */
 const CLAY = ['Ground', 'Fire', 'Water', 'Grass', 'Fighting', 'Dark', 'Flying', 'Electric', 'Bug', 'Dragon', 'Steel', 'Psychic', 'Normal'];

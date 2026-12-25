@@ -12,13 +12,6 @@ Started 2026-12-18. **Built, and current as of 0.11.1** (2026-12-25), against a 
 3. **Measuring:** with the bot lab ([lab.md](lab.md)), up to 10 minutes a test without asking (user, 2026-12-24; before that, `ai-duel` at about 200 games per comparison). Other AI games (`npm run sim`, `npm run balance`, `AI_GAMES=1`) still need the user's OK.
 4. This file tracks the work.
 
-## What the AI got wrong (before this plan)
-
-- **No build plan.** A Pokémon gets at most a small bonus for sharing a type with the board.
-- **Active skills:** most are used only with spare ₽ after buying, and a fixed list always uses the rest. Nemona's Copycat fires when the AI can't afford anything, so it replaces the Mart and then buys nothing from it. Briar bets at random.
-- **Passive trainers** change nothing about how the AI plays.
-- **The level curve is fixed** (1, 2, 2, 3, 3, 4, 4, 5, 5, 6), whatever the HP, ₽ or trainer.
-
 ## Builds
 
 "Line" means earlier stages count toward the core card. Helpers aren't needed for the build, but the AI values them once it leans toward it.
@@ -1609,5 +1602,12 @@ The place is the same within luck (about ± 0.2). The build now keeps growing la
 
 ## Open
 
-- **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2). Each new type adds its builds here.
+- **Finishing builds** (paused 2026-12-22; Passes 4 to 6). Ideas left, for the user to choose from:
+  - `debuts`: replay the whole games it loses, with bots that lean toward it and never finish; hunt harder for Audino or Electivire on the first turns after a Raichu; get a second Raichu, a second repeater and Terapagos more often once it runs; tune `raichuValue` and `keywordWorth`.
+  - The pieces most often missing: Xurkitree or Luxray (`handbuff`), a generator (`feathers`), Salamence. Check whether the bot is too late to their badge or doesn't reroll enough.
+  - `swarm`: a bot with an early Wimpod could level faster, or save up for a triple of it.
+  - Tune the guesses in `src/core/ai.ts` and `ai-builds.ts`, each on its own: `RIVAL_SHARE`, `FORCE_CHANCE`, `PIECE_LEVEL`, `LAST_TURN`, `LEAD_TURN`.
+  - Pass 4's step 5, trial fights a few turns ahead. The slowest, so last.
+
+- **Still to do:** trial fights for more decisions, and a Hard difficulty (Pass 2).
 - **Spinda on an Alolan Rattata without Sturdy** (Eternal): no, too low value (user, 2026-12-18). The AI holds Spinda back, as with any Pokémon without Sturdy. Already named in `docs/types-bg.md`: the Deep Blue cards (Greninja line), Critter Wrangler (Feraligatr line) and the Eternal build (Alolan Rattata, Hoopa, Aegislash).

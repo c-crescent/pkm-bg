@@ -18,18 +18,13 @@ In the Pokédex (title screen and in a game) you can mark up to **7 Pokémon car
 - **Export and import do one build at a time** (user; there is no Export all). Export gives a copyable code (`PKB1.` + base64 of a JSON list: the name, then the card names) or a file; **Import** takes one code, skips cards this version doesn't have and says how many. Import is disabled at 20 builds. Clearing, loading or deleting never touches the game.
 - Out of scope: sharing by link, anything the AI does with builds.
 
-## Prototype (the looks)
-
-A looks-only prototype settled these; it was deleted once the game's version was built (git history, before 0.7.0). The game's version is the one to change.
-
-What the prototype settled:
+## The looks
 
 - A collapsible **Build planner** panel above the Pokédex filters: a header (count `n / 7`, the selected build as a gold chip, which is also the switcher, with ✕ to unselect, "Saved builds n / 20" toggle), the 7 slots (a sprite each, hover shows ✕ to unmark), the Name field and Save / Duplicate / Export / Clear.
 - The saved-builds list under it: one row each (name, `n / 7 cards`, 7 mini sprites, actions), scrolling in a box of about 3 rows so the card grid keeps most of the height. Import sits under the list. Export and Import are small sheets over the Pokédex.
 - A marked card in the Pokédex: gold ring and the ribbon (`.bp-flag` in the game). At 7 marks the rest dim, with a toast saying why. In the Mart the ribbon and glow are the same, and a gold chip counts how many of the build are in the Mart.
 - The menu: arrow keys and Enter work, Esc or a press elsewhere closes it, and focus returns to the chip. The saved-builds list and the menu keep their scroll place on a re-render, and bring the selected build into view when they open or the selection changes.
 - A landscape phone (the game's phone layout): the list starts closed, and takes the place of the slots while it is open.
-- The prototype also has a portrait layout. The game doesn't: it is landscape only.
 
 ## How it is built
 
