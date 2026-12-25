@@ -1008,7 +1008,7 @@ export const CARD_FX: Record<string, CardFx> = {
     now: (counter, _prog, m) => { const n = counter('revived'); return `Now +${5 * n * m}/+${5 * n * m}, from ${n} fossil${n === 1 ? '' : 's'}.`; },
   },
 
-  // ───────────── Badge 7: Mythicals, never in the Mart (docs/badge7-plan.md) ─────────────
+  // ───────────── Badge 7: Mythicals, never in the Mart (docs/types-bg.md) ─────────────
   Victini: { debut: c => c.martBuff(12 * c.m, 12 * c.m), aftermath: c => c.martBuff(12 * c.m, 12 * c.m) },
   Manaphy: {
     move: {

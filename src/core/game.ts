@@ -25,7 +25,7 @@ export interface PlayArgs {
 export interface Result { ok: boolean; error?: string }
 const ok: Result = { ok: true };
 const fail = (error: string): Result => ({ ok: false, error });
-/** Badge 7 (docs/badge7-plan.md) and the Fossil Pokémon: never in the Mart or the pool, so a copy of one is made fresh. */
+/** Badge 7 (docs/types-bg.md) and the Fossil Pokémon: never in the Mart or the pool, so a copy of one is made fresh. */
 const fresh = (name: string) => card(name).badge === 7 || FOSSIL_POKEMON.has(name);
 
 export interface Vitals { hp: number; armor: number }
@@ -2626,7 +2626,7 @@ export class Game {
     const chosen: number[] = [];
     for (const i of this.rng.shuffle(names.map((_, i) => i))) {
       if (chosen.length >= this.shopSize(p)) break;
-      // A Badge 7 copy is made fresh: it takes nothing from the pool (badge7-plan.md).
+      // A Badge 7 copy is made fresh: it takes nothing from the pool (types-bg.md, Badge 7).
       if (fresh(names[i])) chosen.push(i);
       else if (this.pool[names[i]] > 0) { this.pool[names[i]]--; chosen.push(i); }
     }

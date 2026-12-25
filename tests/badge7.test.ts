@@ -1,4 +1,4 @@
-/** Badge 7 (docs/types-bg.md, Badge 7; docs/badge7-plan.md): Mythicals that are never in the Mart, one per type and two for Normal. */
+/** Badge 7 (docs/types-bg.md, Badge 7): Mythicals that are never in the Mart, one per type and two for Normal. */
 import { describe, expect, it } from 'vitest';
 import { Combat, type CombatSide } from '../src/core/combat';
 import { CARDS, SHOP_CARDS, card } from '../src/core/data';

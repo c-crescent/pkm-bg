@@ -41,10 +41,14 @@ The published site loads images from the PokeAPI repository on GitHub; it doesn'
 
 | Path | What it is |
 |---|---|
-| `docs/` | The design: GDD, cards (`types-bg.md`), items. **The card data comes from here.** |
+| `docs/types-bg.md`, `docs/items.md`, `docs/GDD.md` | The design: cards, items, and rules with trainers. **The game data is built from these files.** |
 | `docs/prototype.md` | How the prototype implements the rules, and every rule interpretation it had to make |
+| `docs/roadmap.md`, `HANDOFF.md` | What is left to do; what to know before working on it |
+| `docs/ai-plan.md`, `docs/lab.md`, `docs/lab/` | The bots: how they play and what was tried; the bot lab; its log |
+| `docs/build-planner.md`, `docs/animations-todo.md`, `docs/trainer-art.md` | The Build Planner; missing and Runaway animations; how to add trainer pictures |
+| `docs/reference/` | The Battlegrounds card reference, searched with `tools/bg_search.py` |
 | `src/core/` | The game itself, with no DOM: data, effects, combat, game engine, AI |
 | `src/ui/` | The browser interface |
 | `scripts/` | Data build, simulations, balance runs, sprite cache |
 | `tests/` | Vitest tests |
-| `tools/` | `bg_search.py` searches the Battlegrounds card reference |
+| `tools/` | `bg_search.py` searches the Battlegrounds card reference; `sharpen_portraits.py` enlarges trainer portraits |
