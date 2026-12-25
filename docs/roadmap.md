@@ -23,10 +23,11 @@
 - [ ] Plan: the type is drafted in `docs/<type>-plan.md` (cards with their Battlegrounds originals, items, trainers, builds, rules). Once everything in it is in its home (types-bg.md, items.md, GDD §4.1, ai-plan.md), and the type is released, **delete the plan** and point its links at those homes (user, 2026-12-21). It stays in git history.
 - [ ] Balance: the AI's new build is checked with `ai-duel`, and the build gets its script in `scripts/balance.ts` so the 0.12 run can use it. No balance report until 0.12 (user, 2026-12-19). Armor stays as it is until every type is in (user, 2026-12-18): synergy changes the overall picture.
 
-## Where we are (0.11.0 released)
+## Where we are (0.11.1 released)
 
-- Released (0.11.0): Ground, the last type, with five trainers and the match history. All 12 types plus Normal are in the lobby pool. Counts are in the README.
-- Before it (0.10.0): Psychic, the Emissary and five trainers.
+- Released (0.11.1): a patch, with Arceus and the No time limit switch.
+- Before it (0.11.0): Ground, the last type, with five trainers and the match history. All 12 types plus Normal are in the lobby pool. Counts are in the README.
+- Before that (0.10.0): Psychic, the Emissary and five trainers.
 - The bots' 25 builds from before Steel were reviewed one by one, as the user asked (done 2026-12-23; [ai-plan.md](ai-plan.md)).
 - Next: 0.12, the release candidate.
 - Armor copies the Battlegrounds heroes since 2026-12-19 (user; GDD §4.1) and is balanced once every type is in. The rules in docs/prototype.md §3 that the rework added (31–45) are still unreviewed.
@@ -168,6 +169,16 @@ Ground moves to the end (user, 2026-12-20). It has no Battlegrounds tribe: it is
 - [ ] **Playtest** by the user, after the release. What it finds goes into patches (user, 2026-12-24).
 - [ ] **To watch in playtests:** Excavation Sites, the weakest of the three builds in bot games; Marowak with Lunatone (a fossil a turn is also an Excavate a turn); Diancie with Double Hit; Golurk with Runerigus; Groudon with other ways to get a Shiny.
 - [ ] **The five trainers' bot play** isn't measured.
+
+## 0.11.1: Patch, released 2026-12-25
+
+- [x] **Arceus** (user, 2026-12-24), a second Normal Pokémon at Badge 7 ([types-bg.md](types-bg.md), Badge 7).
+- [x] **Twice stays twice** (user, 2026-12-24): cards that say "twice" no longer add up ([prototype.md](prototype.md) §3, rule 6).
+- [x] **Tapu Fini's Muddy Water** gives the extra stats of your Mart items (2026-12-24).
+- [x] **Sharper trainer portraits**, with a new cut for Clair and a new picture for Taunie ([trainer-art.md](trainer-art.md)).
+- [x] **No time limit** is back, as a switch on the title screen (user, 2026-12-25).
+- [x] **Excavation Sites open after 5 turns** again (user, 2026-12-25).
+- [ ] **To watch in playtests:** the Excavation Sites build, already the weakest of Ground's three in bot games, hasn't been measured with 5 turns.
 
 ## 0.12: Release candidate
 

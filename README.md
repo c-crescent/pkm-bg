@@ -1,6 +1,6 @@
 # Pokémon Auto Battler (fan-made prototype)
 
-A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.11.0, which added Ground, the last type: 12 types plus Normal, 275 cards in the Mart (4 of them fossils), 14 Badge 7 Pokémon, 68 items and 53 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
+A single-player, browser-based auto battler modeled on Hearthstone Battlegrounds, with Pokémon types, evolution, Shinies and trainers. The last release is 0.11.1, a patch to 0.11, which added Ground, the last type: 12 types plus Normal, 275 cards in the Mart (4 of them fossils), 14 Badge 7 Pokémon, 68 items and 53 trainers. **Strictly fan-made and non-commercial.** Pokémon and all related names and sprites belong to Nintendo, Game Freak and The Pokémon Company.
 
 ## Run it
 
