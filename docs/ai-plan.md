@@ -1564,7 +1564,7 @@ Two Clay cards do more for this field than its own Badge 5 and 6 cards. Steelix 
 | `fossils` | 14%, 3.22, 1.47 | 13%, 2.87, 1.69 |
 | `excavate` | 14%, 4.01, 1.17 | 13%, 3.58, 1.27 |
 
-**Card changes, made by the user's choice (2026-12-24):** Golurk +2/+2 instead of +4/+3; Relicanth also "Rest: get a random fossil"; Excavation Sites open after 4 turns, not 5. They were run together, so the table doesn't say what each does.
+**Card changes, made by the user's choice (2026-12-24):** Golurk +2/+2 instead of +4/+3; Relicanth also "Rest: get a random fossil"; Excavation Sites open after 4 turns, not 5 (back to 5 on 2026-12-25, the user's choice, not measured). They were run together, so the table doesn't say what each does.
 
 Handed over on turn 8 beside Kabuto and Onix at Badge 4, in places: Golurk 1.56 ± 0.26 as it is, 1.90 ± 0.41 at +3/+2, 1.42 ± 0.32 at +2/+2, 1.21 ± 0.36 at +2/+1, 1.17 ± 0.37 at +1/+1. So its numbers matter little there. Relicanth goes from 0.39 ± 0.12 to 1.58 ± 0.31.
 

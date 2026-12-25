@@ -51,7 +51,7 @@ Choose Trainer (1 of 4)
 | Pokémon buy / sell | ₽3 / ₽1 |
 | Reroll | ₽1 |
 | Freeze | Free; keeps the current shop for the next turn |
-| Recruit timer | Grows with turn number (draft: 45s on turn 1, +5s per turn, max 90s) |
+| Recruit timer | Grows with turn number (draft: 45s on turn 1, +5s per turn, max 90s). Optional: a title-screen switch turns it off |
 | Target game length | 14–18 turns |
 
 ### 3.1 Gym Badges (shop tiers)

@@ -124,7 +124,7 @@ The plan (locked 2026-12-23) was deleted on release; it is in git history at 60a
 - [x] **Magearna**, Steel's Badge 7 Pokémon: Geeta offers it now that Steel is a lobby type.
 - [x] **Bot builds** (first pass, 2026-12-23): `metalcoat`, `magnets` and `durant` ([ai-plan.md](ai-plan.md), Steel), with their `PLANS` in `scripts/balance.ts`.
 - [x] **Trainers** (user, 2026-12-23): Poppy and Jasmine for Steel; Penny, Perrin and Mallow, neutral ([GDD.md](GDD.md) §4.1). The bots play them (first pass, [ai-plan.md](ai-plan.md)).
-- [x] **Hard mode** (2026-12-23): an optional switch on the title screen that gives the bots more money from turn 5 ([GDD.md](GDD.md) §3). The switch that turned the turn timer off is gone.
+- [x] **Hard mode** (2026-12-23): an optional switch on the title screen that gives the bots more money from turn 5 ([GDD.md](GDD.md) §3). The switch that turned the turn timer off went with it, and came back as No time limit on 2026-12-25.
 - [x] **Open gaps accepted as they are for 0.9** (user, 2026-12-23): no card finds the Steel Pokémon without Magnet Pull, none gives an extra attack or hits neighbors, and Steel has one item. The plan names Battlegrounds cards that could fill the last two (Frantic Alarm-o-Bot, Scavenge for Parts).
 - [x] **Tuned the bot builds** with games (2026-12-23): `durant`, `magnets` and `metalcoat` ([ai-plan.md](ai-plan.md), Steel, and "Build review").
 - [x] **Reviewed the bot builds** (user, 2026-12-23).

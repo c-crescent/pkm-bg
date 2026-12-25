@@ -15,7 +15,7 @@ export interface Save extends GameLog {
   label: string;
   /** When it was last written, in ms. */
   at: number;
-  /** Turn timer: the ms left when the page was last left, so a refresh doesn't reset it. Null with no turn open. */
+  /** Turn timer: the ms left when the page was last left, so a refresh doesn't reset it. Null with no turn open or no time limit. */
   timerLeft: number | null;
 }
 

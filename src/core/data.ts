@@ -40,7 +40,7 @@ export const FOSSIL_POKEMON = new Set(FOSSILS.flatMap(n => { const into = card(n
 
 export const RULES = {
   /** Turns until an Excavation Site opens (BG Lockbox: 5). */
-  siteTurns: 4,
+  siteTurns: 5,
   startHp: 30,
   boardSize: 7,
   handSize: 10,
