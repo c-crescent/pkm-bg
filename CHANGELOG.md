@@ -4,8 +4,10 @@
 
 ### Added
 - Arceus, a second Normal Pokémon at Badge 7: your Debut and Aftermath effects trigger twice. Geeta can offer it in every lobby.
+- No time limit, a switch on the title screen, off by default: turns last until you end them. It also works on a game you continue.
 
 ### Changed
+- Excavation Sites open after 5 turns instead of 4.
 - Twice stays twice: Pokémon that say "twice" (Terapagos, Castform, Oranguru, Corviknight and Arceus) no longer add up. Two Terapagos still make Debuts trigger twice, and a Shiny still makes it three times. Ditto and Kyogre say "an extra time", so they keep adding up.
 - The trainer portraits are sharper, most of all on the title screen. Clair has a new cut of the same picture, without the dark band, and Taunie has a new picture.
 - The bots know that a second one of these adds nothing.

@@ -84,6 +84,8 @@ const ui = {
   toast: '',
   /** Hard mode, for the next game started. A game under way keeps its own. */
   hard: localStorage.getItem('pkm-hard') === 'on',
+  /** No time limit on turns. Unlike hard mode it isn't part of the game, so it also goes for a game continued. */
+  untimed: localStorage.getItem('pkm-timer') === 'off',
   timerEnd: 0,
   mine: null as Pairing | null,
   frame: 0,
@@ -148,7 +150,7 @@ function persist() {
   writeSave({
     ...logOf(journal!, gameId, BUILD), name: journal!.name,
     label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : ''),
-    timerLeft: ui.view === 'recruit' && !game.rested ? Math.max(0, ui.timerEnd - Date.now()) : null,
+    timerLeft: ui.view === 'recruit' && !game.rested && !ui.untimed ? Math.max(0, ui.timerEnd - Date.now()) : null,
   });
 }
 // The turn timer's time left is only written on a step, so it is brought up to date as the page goes.
@@ -2873,6 +2875,8 @@ function titleScreen() {
           h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
         h('label', { class: 'chip', title: `From turn ${RULES.hardGold.from}, the other trainers' money grows by ₽${RULES.hardGold.step} a turn, up to ₽${RULES.hardGold.cap}` }, h('span', {}, 'Hard mode'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.hard, onchange: (e: Event) => { ui.hard = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-hard', ui.hard ? 'on' : 'off'); } })),
+        h('label', { class: 'chip', title: 'Turns last until you end them, instead of 45s to 90s' }, h('span', {}, 'No time limit'),
+          h('input', { type: 'checkbox', class: 'toggle', checked: ui.untimed, onchange: (e: Event) => { ui.untimed = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.untimed ? 'off' : 'on'); } })),
         h('label', { class: 'chip' }, h('span', {}, 'Seed'),
           h('input', { class: 'seed', value: ui.seed, type: 'number', oninput: (e: Event) => { ui.seed = +(e.target as HTMLInputElement).value; } }),
           h('button', { class: 'reseed', 'aria-label': 'New seed', onclick: () => { ui.seed = newSeed(); render(); } }, '⟳'))),
@@ -3181,7 +3185,7 @@ function peekToggle(): HTMLElement | null {
   if (!pd || pd.kind === 'incinerate' || ui.picked) return null;
   const on = peeking(), wait = still() || on ? 0 : ui.opening.at - Date.now();
   return h('button', { class: `peek ${on ? 'on' : ''}`, 'aria-pressed': String(on), style: `--d:${wait}ms`, onclick: () => peekAt(on ? null : pd) }, h('i', { class: 'switch' }), 'View board',
-    h('span', { class: 'peek-time' })); // The End turn button's timer is under it.
+    ui.untimed ? null : h('span', { class: 'peek-time' })); // The End turn button's timer is under it.
 }
 
 /** Lays the toggle over the End turn button, which can't be used until the choice is made, whatever the size of the screen. */
@@ -3379,7 +3383,7 @@ function recruitScreen() {
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), h('span', { class: 'time', id: 'timer' })));
+    h('button', { class: 'end', onclick: endTurn, disabled: game.rested }, h('span', { class: 'end-label' }, 'End turn'), ui.untimed ? null : h('span', { class: 'time', id: 'timer' })));
 
   // A linked card being aimed: its others go once it is played.
   const aimed = f && f.kind !== 'skill' ? p.hand[f.handIdx] : undefined, aimedLink = aimed && game.linkedTo(p, aimed);
@@ -3999,7 +4003,7 @@ function updateTimer() {
 }
 
 setInterval(() => {
-  if (ui.view !== 'recruit' || !ui.game || ui.game.rested) return;
+  if (ui.view !== 'recruit' || ui.untimed || !ui.game || ui.game.rested) return;
   updateTimer();
   if (Date.now() >= ui.timerEnd) {
     if (holding()) return letGo();

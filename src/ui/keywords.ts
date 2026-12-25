@@ -32,7 +32,7 @@ const TEXT: Record<string, string> = {
   Discover: 'Choose 1 of 3 options.',
   Boxed: 'Takes up a bench slot, but can\'t be played, discarded or evolved until it opens.',
   Excavate: 'Get an Excavation Site. If you already have one, it opens 1 turn sooner instead.',
-  'Excavation Site': 'Takes a bench slot and can\'t be played or discarded. After 4 turns it opens into a random Shiny Pokémon of your badge or lower, and a Present.',
+  'Excavation Site': 'Takes a bench slot and can\'t be played or discarded. After 5 turns it opens into a random Shiny Pokémon of your badge or lower, and a Present.',
   Revive: 'This starts to revive as soon as you get it, and takes no room on your bench. After the turns in brackets, its Pokémon comes to your bench. Another copy makes it 1 turn sooner.',
   fossil: 'A card you never hold: it starts to revive as soon as you get it, and becomes a Pokémon some turns later.',
   Clay: 'Counts as every type.',
