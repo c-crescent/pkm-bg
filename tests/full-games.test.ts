@@ -6,7 +6,7 @@ import { STEEL, poolTotal } from './helpers';
 
 describe('a whole game', () => {
   it('is played to a winner and on into endless mode, conserving pool copies', () => {
-    const g = new Game({ seed: 3, humans: 0, rotation: STEEL }); // With Steel: a merged card's copies go to the Pokémon it joins.
+    const g = new Game({ seed: 3, humans: 0, rotation: STEEL }); // With Steel: a merged card's copies go back to the pool at once.
     const initial = poolTotal(g);
     playAiGame(g);
     expect(g.phase).toBe('over');

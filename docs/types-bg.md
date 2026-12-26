@@ -274,6 +274,7 @@ The game's names for Battlegrounds mechanics:
    - Each merged card's text works separately, after the Pokémon's own, and doubles only if the **merged card** was Shiny. "Extra time" cards repeat it.
    - It stays through a triple, with every copy's merged cards, and exact copies have it. A plain copy doesn't.
    - What a TM gave the merged card still ends next turn.
+   - The merged card's copy goes back to the pool at once, as in Battlegrounds since patch 27.0 (user, 2026-12-26). A Shiny one returns all of its copies.
 
 ## Fighting (Quilboar)
 

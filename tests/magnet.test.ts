@@ -228,3 +228,18 @@ describe('Magnet Pull for Steel\'s cards', () => {
     for (const c of CARDS) if (CARD_FX[c.name].magnet) expect(Object.keys(CARD_FX[c.name]).filter(k => !carried.includes(k as keyof CardFx)), c.name).toEqual([]);
   });
 });
+
+describe('Magnet Pull and the pool', () => {
+  it('returns the merged card\'s copies at once, and selling the Pokémon it joined returns only its own', () => {
+    const { g, p } = newGame(), start = { ...g.pool };
+    const host = give(g, p, 'Bulbasaur');
+    playNamed(g, p, 'Bulbasaur');
+    give(g, p, 'Ferroseed').copies = { Ferroseed: 3 }; // As a Shiny one has.
+    g.pool.Ferroseed -= 2;
+    expect(playNamed(g, p, 'Ferroseed', { target: host.uid }).ok).toBe(true);
+    expect(g.pool.Ferroseed).toBe(start.Ferroseed);
+    expect(host.copies).toEqual({ Bulbasaur: 1 });
+    g.sellUnit(p, host);
+    expect([g.pool.Ferroseed, g.pool.Bulbasaur]).toEqual([start.Ferroseed, start.Bulbasaur]);
+  });
+});

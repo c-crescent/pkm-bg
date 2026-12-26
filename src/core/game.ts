@@ -1453,7 +1453,7 @@ export class Game {
   private magnetOnto(p: Player, u: Unit, onto: Unit) {
     this.absorb(p, onto, u);
     onto.gems = addGems(onto.gems, u.gems);
-    for (const [n, k] of Object.entries(u.copies)) onto.copies[n] = (onto.copies[n] ?? 0) + k;
+    this.returnCopies(u); // At once, as in Battlegrounds since patch 27.0 (user, 2026-12-26).
     this.log(p, `${u.card} merged onto ${onto.card} with Magnet Pull`);
     this.emit(p, { type: 'magnet', unit: u, onto });
   }

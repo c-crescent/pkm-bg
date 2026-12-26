@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- A Pokémon merged with Magnet Pull goes back to the pool at once, as in Battlegrounds, so Magnet Pull cards no longer run out as a game goes on. It used to stay out until the Pokémon it joined left the game.
+
 ## 0.11.1 (2026-12-25)
 
 ### Added
