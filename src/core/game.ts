@@ -1320,7 +1320,7 @@ export class Game {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
     if (p.counters.freeRerolls) p.counters.freeRerolls--;
     else if (this.recoilReroll(p)) {
-      p.turn.recoilRerolls = (p.turn.recoilRerolls ?? 0) + 1;
+      for (const u of p.board) if (CARD_FX[u.card]?.recoilRerolls) p.turn[`recoilRerolls${u.uid}`] = (p.turn[`recoilRerolls${u.uid}`] ?? 0) + 1;
       this.recoil(p, 1);
       if (!p.alive) return ok;
     } else { if (p.gold < RULES.rerollCost) return fail('Not enough ₽'); this.spend(p, RULES.rerollCost); }
@@ -1340,9 +1340,9 @@ export class Game {
     return p.counters.freeRerolls ? 'free' : this.recoilReroll(p) ? 'recoil' : 'gold';
   }
 
-  /** Whether the next reroll costs Recoil 1 instead of money. Several Charmeleon don't add up. */
+  /** Whether the next reroll costs Recoil 1 instead of money. Each Charmeleon counts the ones paid while it was on the field, so several don't add up but a new one starts afresh. */
   recoilReroll(p: Player): boolean {
-    return (p.turn.recoilRerolls ?? 0) < Math.max(0, ...p.board.map(u => (CARD_FX[u.card]?.recoilRerolls ?? 0) * (u.shiny ? 2 : 1)));
+    return p.board.some(u => (p.turn[`recoilRerolls${u.uid}`] ?? 0) < (CARD_FX[u.card]?.recoilRerolls ?? 0) * (u.shiny ? 2 : 1));
   }
 
   freeze(pid: number): Result {

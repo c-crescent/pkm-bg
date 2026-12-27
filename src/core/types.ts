@@ -261,7 +261,7 @@ export interface Player {
   itemBonus: [number, number];
   /** Game-long counters: `used` (items from the hand), `deepBlues`, `ballers`, `freeRerolls`, `itemDiscount`, `grassBought`, `skillMoney` (the maximum ₽ from Cynthia's skill), `discards` (cards discarded, whatever did it), `fossils` (got), `revived` (fossils)… */
   counters: Record<string, number>;
-  /** Counters that reset every turn: `moves`, `items`, `recoilRerolls`, `dampRock`… */
+  /** Counters that reset every turn: `moves`, `items`, `recoilRerolls<uid>`, `dampRock`… */
   turn: Record<string, number>;
   skillUses: number;
   lastOpponents: number[];

@@ -92,7 +92,7 @@ Where the docs didn't settle a detail, the code does this. The user approved 1�
 21. "Choose a Pokémon in the shop" for **Absorb** lets the player choose; the AI (and "Best one for me") takes the highest Atk+HP.
 22. *(Replaced by Outlets, rule 36.)*
 23. **(decided)** **Recoil damage** that takes you to 0 HP eliminates you **instantly**, mid-recruit.
-24. **Charmeleon:** while one is on your board, your first 2 rerolls each turn always cost Recoil 1 (the button says so). Two of them don't add up; a Shiny one pays for 4.
+24. **Charmeleon:** while one is on your board, your first 2 rerolls each turn always cost Recoil 1 (the button says so). Each counts the rerolls paid with Recoil while it is on your board: two side by side don't add up, but a new copy played later in the turn has its own 2. A Shiny one pays for 4.
 25. *(Removed with Persian.)*
 26. *(Removed with Eevee and the evolution items.)*
 27. A card generated into a **full hand** is lost (its pool copy stays in the pool). An evolution with a full hand goes to the board, or is lost if both are full. The evolved Pokémon takes its place before its Present.

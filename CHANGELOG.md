@@ -5,6 +5,9 @@
 ### Changed
 - A Pokémon merged with Magnet Pull goes back to the pool at once, as in Battlegrounds, so Magnet Pull cards no longer run out as a game goes on. It used to stay out until the Pokémon it joined left the game.
 
+### Fixed
+- A new Charmeleon played after another one's rerolls were used up now has its own 2 rerolls for Recoil that turn. Two on the field together still don't add up.
+
 ## 0.11.1 (2026-12-25)
 
 ### Added

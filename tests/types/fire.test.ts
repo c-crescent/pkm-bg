@@ -39,6 +39,28 @@ describe('Fire', () => {
     expect(g.reroll(0).ok).toBe(false);
     expect(p.hp).toBe(hp - 2);
   });
+  it('a new Charmeleon has its own 2 rerolls, whether the used one was sold or stayed', () => {
+    for (const sold of [true, false]) {
+      const { g, p } = newGame();
+      const old = put(g, p, 'Charmeleon');
+      g.reroll(0); g.reroll(0);
+      expect(g.rerollPrice(p)).toBe('gold');
+      if (sold) expect(g.sell(0, old.uid).ok).toBe(true);
+      give(g, p, 'Charmeleon');
+      playNamed(g, p, 'Charmeleon');
+      p.gold = 0;
+      expect([g.reroll(0).ok, g.reroll(0).ok, g.reroll(0).ok]).toEqual([true, true, false]);
+    }
+  });
+  it('two Charmeleon side by side still pay for 2 rerolls, and a Shiny one for 4', () => {
+    for (const [shiny, n] of [[false, 2], [true, 4]] as const) {
+      const { g, p } = newGame();
+      put(g, p, 'Charmeleon'); put(g, p, 'Charmeleon', { shiny });
+      p.gold = 0;
+      for (let i = 0; i < n; i++) expect(g.reroll(0).ok).toBe(true);
+      expect(g.reroll(0).ok).toBe(false);
+    }
+  });
   it('Volcanion costs Recoil 3 instead of ₽', () => {
     const { g, p } = newGame();
     setShop(p, 'Volcanion');
