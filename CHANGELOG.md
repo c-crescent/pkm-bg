@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Discarded cards have an animation: the card comes apart on your bench, the others close up behind it, and what the discard gives follows. A linked card goes once the one you played lands.
+
 ### Changed
 - A Pokémon merged with Magnet Pull goes back to the pool at once, as in Battlegrounds, so Magnet Pull cards no longer run out as a game goes on. It used to stay out until the Pokémon it joined left the game.
 

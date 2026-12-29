@@ -2,13 +2,13 @@
 
 What still has no animation, and which Runaway cards get one of their own.
 
-The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps (`noticeStats`), card flights (`fly`), arrivals (`noticeArrivals`), the Poké Ball (`sendOuts`), the combat faint and damage numbers (`fainting`, `splats`), keyword edges (`turns`), a shot at a single target (`shoot`, `struck`), and a trainer skill's beat (`onPassive`).
+The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps (`noticeStats`), card flights (`fly`), arrivals (`noticeArrivals`), the Poké Ball (`sendOuts`), the combat faint and damage numbers (`fainting`, `splats`), keyword edges (`turns`), a shot at a single target (`shoot`, `struck`), a discarded card coming apart (`noteDiscard`), and a trainer skill's beat (`onPassive`).
 
 **No effect of its own** (user, 2026-12-19): a card that makes other effects trigger again (Terapagos, Castform, Ditto, Oranguru, Kyogre, Toxicroak, Arceus) gets no effect and no bolt; what it repeats is what shows.
 
 ## To do
 
-- [ ] **Discard**: the card vanishes from the hand. *Sabrina, every "discard a card to…" Activate, and linked cards*
+Nothing right now.
 
 ## Runaway: which cards get their own effect
 

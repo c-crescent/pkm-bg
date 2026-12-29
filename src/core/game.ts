@@ -180,6 +180,9 @@ export class Game {
   /** An effect (Lure Ball, Mela's Starfire) just took this Mart card to the hand, where it is now `to`. */
   onTake?: (p: Player, s: ShopSlot | ItemSlot, to: HandCard, by: 'Lure Ball' | 'Starfire' | 'Rocket Rouse') => void;
 
+  /** A card is being discarded from the hand, and has not done anything yet. */
+  onDiscard?: (p: Player, h: HandCard) => void;
+
   /** Expert Belt is about to move `n` Gems from one Pokémon to another, both on the field or both in the Mart. */
   onGemsMoved?: (p: Player, from: Unit | ShopSlot, to: Unit | ShopSlot, n: number) => void;
 
@@ -2070,6 +2073,7 @@ export class Game {
   discard(p: Player, handIdx: number) {
     const [h] = p.hand.splice(handIdx, 1);
     if (!h) return;
+    this.onDiscard?.(p, h);
     p.counters.discards = (p.counters.discards ?? 0) + 1;
     if (h.kind === 'unit') {
       this.log(p, `Discarded ${h.unit.card}`);
