@@ -2366,6 +2366,10 @@ export class Game {
     nu.taught = [...taught];
     const magnets = units.flatMap(u => u.magnets ?? []);
     if (magnets.length) nu.magnets = magnets;
+    // Its Shiny self keeps what the card has improved: the highest count of the copies. A next stage has a text of its own.
+    const key = CARD_FX[to]?.improves;
+    const best = key ? Math.max(0, ...units.filter(u => u.card === to).map(u => u.prog[key] ?? 0)) : 0;
+    if (key && best) nu.prog[key] = best;
     nu.gems = units.reduce<Unit['gems']>((sum, u) => addGems(sum, u.gems), undefined);
     return nu;
   }

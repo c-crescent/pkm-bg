@@ -427,6 +427,8 @@ Tripling a Pokémon that can evolve asks you to choose: its next stage (or a for
 ### 8.6 Buff carry-over
 The evolved form gets its **own base stats + the summed bonus stats** (gains beyond base) of every copy consumed. Taught effects and cards merged with Magnet Pull carry over too, and so do the stats and keywords Tyrunt and Dragonair keep from combat.
 
+A **Shiny** also keeps what its card has improved ("Improves by … permanently": Golisopod, Cosmog, Kecleon…). From a triple it keeps the highest count of the copies; they don't add up. A next stage starts fresh.
+
 ---
 
 ## 9. AI Opponents
