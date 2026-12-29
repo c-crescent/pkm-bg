@@ -1212,7 +1212,7 @@ function fly(from: ReturnType<typeof liftCard>, to: Landing, used = false) {
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
   const scale = el.offsetWidth / from.w;
-  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdSkill(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); holdGusts(FLIGHT); } // What the card does shows once it lands.
+  if (typeof to !== 'object') { holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdSkill(FLIGHT); holdArrivals(FLIGHT); holdBurns(FLIGHT); holdFalls(FLIGHT); holdRecoil(FLIGHT); holdSiphons(FLIGHT); holdGains(FLIGHT); holdTrained(FLIGHT); holdForks(FLIGHT); holdShines(FLIGHT); holdGusts(FLIGHT); holdDiscards(FLIGHT); } // What the card does shows once it lands.
   if (!used) { inFlight.add(to); el.classList.add('inflight'); }
   document.body.append(from.ghost);
   from.ghost.animate([
@@ -1274,7 +1274,7 @@ function slideUnder(from: ReturnType<typeof liftCard>, uid: number) {
   if (!from || !el) return;
   const r = el.getBoundingClientRect();
   const dx = r.left + r.width / 2 - from.x, dy = r.top + r.height / 2 - from.y;
-  holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdSkill(FLIGHT); holdArrivals(FLIGHT); // What the merge gives shows once it is in.
+  holdBumps(FLIGHT); holdSendOuts(FLIGHT); holdLights(FLIGHT); holdSkill(FLIGHT); holdArrivals(FLIGHT); holdDiscards(FLIGHT); // What the merge gives shows once it is in.
   // Inside the board's row and before the target, it is painted under it; its z-index is lowered from the flying card's 15.
   from.ghost.style.zIndex = '0';
   el.before(from.ghost);
@@ -1326,7 +1326,7 @@ function noticeArrivals() {
   for (const [c, a] of ui.arrived) { if (now >= a.at + ARRIVE || !hand.includes(c)) ui.arrived.delete(c); else a.fresh = false; }
   const gained = still() ? [] : hand.filter(c => !ui.seen.has(c) && !ui.arrived.has(c) && !isEvolving(c));
   // What a fight or a new turn brought waits for the shop to return; what a Send Out gives follows its ball opening.
-  const wait = Math.max(farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0, trainLead(), skillLead());
+  const wait = Math.max(farSide === 'foe' ? 700 : [...sendOuts.values()].some(s => s.fresh) ? SEND_OPEN : 0, trainLead(), skillLead(), discardLead());
   gained.forEach((c, i) => ui.arrived.set(c, { at: now + wait + i * ARRIVE_GAP, gained: true, fresh: true }));
   ui.seen = new Set(hand);
 }
@@ -1388,7 +1388,7 @@ function noticeStats() {
   // Damage has its own number on the card. Any other loss in a fight (False Swipe) shows here.
   const splatted = (id: string) => splats.has(Number(id.replace(/^fight-\d-/, '')));
   let order = 0;
-  const lead = combat ? 0 : Math.max(fallLead(), trainLead(), shineLead(), gustLead()); // What a knock-out gives shows once the Pokémon is down, a Training's reward once it is complete, and a new Shiny's stats after its flash.
+  const lead = combat ? 0 : Math.max(fallLead(), trainLead(), shineLead(), gustLead(), discardLead()); // What a knock-out gives shows once the Pokémon is down, a Training's reward once it is complete, a new Shiny's stats after its flash, and what a discard gives once the card breaks.
   const sending = !lead && [...sendOuts.values()].some(s => s.fresh); // Its buffs follow the ball opening.
   for (const { el, id } of statCards()) {
     const was = lastStats.get(id);
@@ -1490,7 +1490,7 @@ function light(uid: number, what: string) {
   const e = emblemOf(what);
   if (!e || still()) return;
   const l = lights.get(uid) ?? { at: Date.now(), emblems: new Set<string>() };
-  l.at = Date.now() + fallLead(); l.emblems.add(e);
+  l.at = Date.now() + Math.max(fallLead(), discardLead()); l.emblems.add(e);
   lights.set(uid, l);
 }
 /** Start-of-turn effects happen before the fight is shown, so their glow waits here for the shop to return. */
@@ -1783,6 +1783,87 @@ function holdGusts(ms: number) {
   }
 }
 function endGusts() { gusts.forEach(x => x.box.remove()); gusts = []; }
+
+// ───────────────────────── discards ─────────────────────────
+// A discarded card comes apart where it was on the bench: it lifts, pales, and its pieces drift off as they fade.
+// The bench closes up behind it, and what the discard gives (stats, a card, a glow) shows as it breaks.
+// Several go one after another, from the left.
+const DISCARD = 760, DISCARD_GAP = 90, BREAK = .3, SHARD_COLS = 3, SHARD_ROWS = 4;
+let discards: { at: number; made: number; fresh: boolean; box: HTMLElement; anims: Animation[] }[] = [];
+/** Each bench card as last drawn. By the card, because items have no id and the bench has already changed when a discard is told. */
+const handEls = new WeakMap<HandCard, HTMLElement>();
+/** How long what a discard gives waits for the card to break, in ms. */
+const discardLead = () => Math.max(0, ...discards.filter(d => d.fresh).map(d => d.at + DISCARD * BREAK - Date.now()));
+
+/** The pieces of a card, as the corners of each in % of it. The outer ones reach past its edge, for the badges that stick out. */
+const SHARDS = (() => {
+  const at = (c: number, r: number) => {
+    const edge = (i: number, n: number, off: number) => (i === 0 ? -25 : i === n ? 125 : i / n * 100 + off);
+    return [edge(c, SHARD_COLS, (r * 5 + c * 3) % 4 * 6 - 9), edge(r, SHARD_ROWS, (c * 7 + r * 3) % 5 * 4 - 8)];
+  };
+  return Array.from({ length: SHARD_COLS * SHARD_ROWS }, (_, i) => {
+    const c = i % SHARD_COLS, r = Math.floor(i / SHARD_COLS);
+    return { x: (c + .5) / SHARD_COLS - .5, y: (r + .5) / SHARD_ROWS - .5, shape: [at(c, r), at(c + 1, r), at(c + 1, r + 1), at(c, r + 1)].map(([x, y]) => `${x}% ${y}%`).join(',') };
+  });
+})();
+
+/** Called while the page still shows the card on the bench. */
+function noteDiscard(c: HandCard) {
+  if (ui.view !== 'recruit') return;
+  const el = handEls.get(c);
+  if (!el?.isConnected || !el.offsetWidth) return;
+  const from = liftCard(el, null);
+  if (!from) return;
+  const now = Date.now(), before = discards.filter(d => d.fresh).pop();
+  const at = before ? before.at + DISCARD_GAP : now;
+  const { left, top } = from.ghost.style;
+  from.ghost.classList.remove('flying', 'inflight', 'aimed', 'doomed');
+  from.ghost.style.left = from.ghost.style.top = ''; // The box has its place.
+  const w = from.w, tall = el.offsetHeight, faded = Number(getComputedStyle(el).opacity); // A linked one may have faded already.
+  const time = { duration: DISCARD, delay: at - now, fill: 'both' as const };
+  const glow = h('i', { class: 'husk' }), pieces = h('div', { class: 'shards' });
+  const box = h('div', { class: 'discard', 'aria-hidden': 'true', style: `left:${left};top:${top};width:${w}px;height:${tall}px` }, glow, pieces);
+  const anims = [
+    pieces.animate([{ transform: 'none', filter: 'none', easing: 'ease-out' }, { transform: `translateY(${-w * .08}px)`, filter: 'saturate(.35) brightness(1.35)', offset: BREAK }, { transform: `translateY(${-w * .14}px)`, filter: 'saturate(.2) brightness(1.2)' }], time),
+    glow.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: .9, transform: 'scale(1)', offset: BREAK }, { opacity: 0, transform: 'scale(1.2)', offset: .7 }, { opacity: 0, transform: 'scale(1.2)' }], time),
+  ];
+  SHARDS.forEach((s, i) => {
+    const piece = h('div', { class: 'shard', style: `clip-path:polygon(${s.shape});transform-origin:${(s.x + .5) * 100}% ${(s.y + .5) * 100}%` }, i ? from.ghost.cloneNode(true) as HTMLElement : from.ghost);
+    pieces.append(piece);
+    const turn = ((i * 7) % 5 - 2) * 14;
+    anims.push(piece.animate([
+      { transform: 'none' },
+      { transform: 'none', offset: BREAK, easing: 'cubic-bezier(.2, .7, .5, 1)' },
+      { transform: `translate(${s.x * w * .9}px, ${s.y * w * .7 - w * (.1 + (i % 3) * .07)}px) rotate(${turn}deg) scale(.45)` },
+    ], time), piece.animate([{ opacity: faded }, { opacity: Math.max(faded, .9), offset: BREAK }, { opacity: 0 }], time));
+  });
+  const d = { at, made: now, fresh: true, box, anims };
+  anims[0].onfinish = () => { box.remove(); discards = discards.filter(x => x !== d); };
+  discards.push(d);
+  document.body.append(box);
+}
+
+/** Where each bench card stands on the page as it is now. */
+const handSpots = () => new Map(me().hand.flatMap(c => { const el = handEls.get(c); return el?.isConnected && el.offsetWidth ? [[c, el.getBoundingClientRect().left] as const] : []; }));
+/** The cards left on the bench close up once the discarded ones break. */
+function closeHand(before: Map<HandCard, number>) {
+  const delay = discardLead();
+  for (const [c, was] of before) {
+    const el = handEls.get(c);
+    if (!el?.isConnected) continue;
+    const dx = was - el.getBoundingClientRect().left;
+    if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: SLIDE, delay, fill: 'backwards', easing: 'ease-out', id: 'close' });
+  }
+}
+
+/** Puts off the ones the latest action started: a linked card goes once the one played lands. */
+function holdDiscards(ms: number) {
+  const late = discards.filter(d => Date.now() - d.made < 100);
+  if (!late.length) return;
+  for (const d of late) { d.at += ms; d.made = 0; }
+  for (const a of [...late.flatMap(d => d.anims), ...document.getAnimations().filter(x => x.id === 'close')]) a.effect!.updateTiming({ delay: Number(a.effect!.getTiming().delay) + ms });
+}
+function endDiscards() { discards.forEach(d => d.box.remove()); discards = []; }
 
 // ───────────────────────── Shiny Charm ─────────────────────────
 // A Pokémon turning Shiny on the field: its old colors go white, the Shiny ones come out of the flash, and stars
@@ -2540,7 +2621,7 @@ function slideFrom(before: Map<string, number>, delay = 0) {
   for (const el of slideItems()) {
     for (const a of el.getAnimations()) if (a.id === 'slide') a.cancel();
     const was = before.get(slideId(el));
-    if (el.matches('.born, .risen') || was === undefined || !el.offsetWidth || still()) continue;
+    if (el.matches('.born, .risen') || el.getAnimations().some(a => a.id === 'close') || was === undefined || !el.offsetWidth || still()) continue;
     const dx = was - el.getBoundingClientRect().left;
     if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: SLIDE, delay, fill: 'backwards', easing: 'ease-out', id: 'slide' });
   }
@@ -2999,7 +3080,7 @@ function continueGame() {
 function setUp(j: Journal) {
   menuLineup = null;
   ui.game = j.game;
-  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; skillCues = []; passiveFired = false; endBurns(); endGusts();
+  sendOuts.clear(); lights.clear(); dawn.clear(); births.clear(); falls = []; recoiled = null; siphons = []; skillCues = []; passiveFired = false; endBurns(); endGusts(); endDiscards();
   ui.arrived.clear(); ui.seen.clear();
   itemArt(GEM); // Loads the art, so the first Gem doesn't arrive blank.
   combos = [];
@@ -3018,6 +3099,7 @@ function setUp(j: Journal) {
   g().onTrained = (p, u, was, goal) => { if (p.human) noteTrained(u, was, goal); };
   g().onShiny = (p, u) => { if (p.human && !still()) shines.set(u.uid, { card: u.card, at: Date.now(), made: Date.now(), fresh: true }); };
   g().onIncinerate = (p, s, into) => { if (p.human) noteBurn(s.id, into); };
+  g().onDiscard = (p, c) => { if (p.human) noteDiscard(c); };
   g().onGemsMoved = (p, from, to, n) => { const at = (x: Unit | ShopSlot): Landing => ('frozen' in x ? `slot-${x.id}` : x.uid); if (p.human) siphons.push({ from: at(from), to: at(to), n }); };
   g().onRecoil = (p, n, undone) => { if (p.human) noteRecoil(p, n, undone); };
   g().onKnockOut = (p, u) => { if (p.human) noteKnockOut(u); };
@@ -3404,6 +3486,7 @@ function recruitScreen() {
         ...(step || boxed || peeks ? {} : draggable({ from: 'hand', idx: i })),
         onclick: () => { if (discardable) flowPick('discard', i); },
       }, `${inFlight.has(hc) ? 'inflight' : ''} ${isNew ? `arrived ${isNew.gained ? 'gained' : ''}` : ''} ${boxed ? 'boxed' : opening ? 'unboxing' : ''} ${isActive ? (f.source === undefined ? 'active' : 'held') : ''} ${discardable ? 'pickable' : step ? 'dim' : ''} ${linked ? 'linked' : ''} ${doomed(hc) ? 'doomed' : ''}`, undefined, opening);
+      handEls.set(hc, el);
       if (linked) { fleeting(el, hc, linked.picks); infos.get(el)!.linked = linked; el.append(h('i', { class: 'link', 'aria-label': `Linked with ${listed(linked.cards.map(handName), 'and')}`, html: CHAIN })); }
       return el;
     })));
@@ -3950,6 +4033,7 @@ function render() {
   const part = parting ?? closing, spots = part === null ? null : rowSpots(); // Before the next screen is built, like the far cards.
   if (parting === null) for (const k of spots?.keys() ?? []) if (!k.startsWith('slot-')) spots!.delete(k); // Only the Mart's row closes up after a burn.
   parting = closing = null;
+  const bench = discards.some(d => d.fresh) ? handSpots() : null;
   let view: HTMLElement;
   switch (ui.view) {
     case 'title': view = titleScreen(); break;
@@ -3958,12 +4042,13 @@ function render() {
     case 'combat': view = combatScreen(); break;
     default: view = overScreen();
   }
-  if (ui.view !== 'recruit') { letGo(); endCombos(); endBurns(); endGusts(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
+  if (ui.view !== 'recruit') { letGo(); endCombos(); endBurns(); endGusts(); endDiscards(); document.querySelectorAll('.flying, .dragged').forEach(x => x.remove()); inFlight.clear(); gliding.clear(); }
   const swapped = planTransition(view, old);
   keepPlan(() => app.replaceChildren(view, ui.toast ? h('div', { class: 'toast' }, ui.toast) : ''));
   dealIn();
   paintBirths();
   if (spots && !swapped) slideFrom(spots, part!);
+  if (bench && !swapped) closeHand(bench);
   noticeStats();
   paintSendOuts();
   paintLights();
@@ -3976,8 +4061,8 @@ function render() {
   paintShines();
   paintSkill();
   splitOptions();
-  if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : fallLead());
-  for (const x of [...falls, ...gusts, ...skillCues]) x.fresh = false;
+  if (ui.view === 'recruit' && combos.length) startCombos(swapped ? AFTER_FIGHT : Math.max(fallLead(), discardLead()));
+  for (const x of [...falls, ...gusts, ...skillCues, ...discards]) x.fresh = false;
   flyTaken();
   applyHeld();
   drawArrow();
