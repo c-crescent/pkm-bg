@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { Combat, type CombatSide } from '../src/core/combat';
 import { card } from './../src/core/data';
+import { CARD_FX } from '../src/core/effects';
 import { Rng } from '../src/core/rng';
 import type { Unit } from '../src/core/types';
 import { newGame, playNamed, put, setShop, side, stats, unit, use } from './helpers';
@@ -186,5 +187,35 @@ describe('"+N, twice" is two buffs, so Wingull reacts twice', () => {
     const c = fight([y, ...others], [blank(0, 900)]);
     c.run();
     expect(others.map(o => of(afterAttackBy(c, y), o).atk)).toEqual([6, 6, 6, 6]);
+  });
+});
+
+describe('going Shiny keeps what the card has improved', () => {
+  const improving = Object.keys(CARD_FX).filter(n => CARD_FX[n].improves);
+  /** Triples a card whose copies improved 1, 4 and 2 times, and picks the Shiny or the next stage. */
+  const triple = (name: string, shiny: boolean) => {
+    const { g, p } = newGame();
+    const key = CARD_FX[name].improves!;
+    for (const n of [1, 4, 2]) put(g, p, name).prog[key] = n;
+    g.checkEvolutions(p);
+    const ask = p.pending[0];
+    if (ask?.kind === 'form') { p.pending.shift(); ask.resolve(ask.shinies.indexOf(shiny)); }
+    return { u: g.handUnits(p)[0], key };
+  };
+  it('covers every card that counts its own improvements', () => {
+    expect(improving.sort()).toEqual(['Claydol', 'Cosmog', 'Diancie', 'Dragonite', 'Golisopod', 'Kecleon', 'Quaquaval', 'Tinkatuff']);
+  });
+  it.each(improving)('%s: a triple keeps the highest count, Shiny Charm its own', name => {
+    const { u, key } = triple(name, true);
+    expect([u.card, u.shiny, u.prog[key]]).toEqual([name, true, 4]);
+    const { g, p } = newGame();
+    const c = put(g, p, name);
+    c.prog[key] = 3;
+    g.makeShiny(p, c);
+    expect([c.shiny, c.prog[key]]).toEqual([true, 3]);
+  });
+  it('a next stage starts fresh', () => {
+    const { u } = triple('Tinkatuff', false);
+    expect([u.card, u.prog]).toEqual(['Tinkaton', {}]);
   });
 });

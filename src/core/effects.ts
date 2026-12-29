@@ -289,6 +289,8 @@ export interface CardFx {
   gainAtk?: number;
   /** "Whenever you do this `goal` times": the engine counts (in `prog[key]`) and runs `fire` each time the goal is reached; what is left over counts on. */
   tally?: Tally;
+  /** "Improves … permanently": the `prog` key its improvements are counted in. A triple's Shiny keeps the highest count (Game.merge). */
+  improves?: string;
   /** Shiny wherever it is, with its printed stats. It never evolves. */
   alwaysShiny?: boolean;
   training?: Training;
@@ -471,6 +473,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Smeargle: { training: training('smeargle', 5, 'buy 5 cards', bought, c => times(c.m, () => c.discover('pokemon', { badge: 4, not: [c.self.card] }, 'Smeargle: Discover a Badge 4 Pokémon'))) },
   Kecleon: {
+    improves: 'lvl',
     anticipation: improve,
     runaway: c => { const b = climb(c.progress(c.self, 'lvl', 0)); times(c.m, () => c.discover('pokemon', { badge: b, not: [c.self.card] }, `Kecleon: Discover a Badge ${b} Pokémon`)); },
     now: (_c, prog) => `Now Badge ${climb(prog('lvl'))}.`,
@@ -589,6 +592,7 @@ export const CARD_FX: Record<string, CardFx> = {
       (c, t, n) => { if (t) c.tempBuff(t, 2 * n, 2 * n, c.is(t, 'Water') ? ['revive'] : []); }),
   },
   Quaquaval: {
+    improves: 'lvl',
     anticipation: improve,
     move: {
       name: 'Aqua Step', aimed: false,
@@ -864,6 +868,7 @@ export const CARD_FX: Record<string, CardFx> = {
     },
   },
   Golisopod: {
+    improves: 'lurk',
     on: {
       summon: (c, ev) => {
         if (ev.unit.uid === c.self.uid || !c.is(ev.unit, 'Bug')) return;
@@ -915,6 +920,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Dracovish: { debut: getItem('Exp. Share'), aftermath: getItem('Exp. Share') },
   Garchomp: { kw: ['shield', 'doubleAttack'], strike: c => times(c.m, () => c.useItem('Dragon Fang')) },
   Dragonite: {
+    improves: 'evoke',
     prankster: c => { const k = evoke(c.progress(c.self, 'evoke', 0)) * c.m; c.buff(ours(c, 'Dragon'), k, k); },
     on: { itemUsed: c => { c.progress(c.self, 'evoke', 1); } },
     now: (_c, prog, m) => { const k = evoke(prog('evoke')) * m; return `Now +${k}/+${k}.`; },
@@ -944,6 +950,7 @@ export const CARD_FX: Record<string, CardFx> = {
     },
   },
   Tinkatuff: {
+    improves: 'lvl',
     on: {
       shieldLost: c => { const k = hammered(c.progress(c.self, 'lvl', 0)) * c.m; c.buff(c.friends(), k, k); },
       magnet: c => { c.progress(c.self, 'lvl', 1); },
@@ -977,6 +984,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Onix: { debut: c => times(c.m, () => c.randomPokemon({ names: FOSSILS })) },
   Golett: { kw: ['taunt'], aftermath: c => c.buffPerm(ofEachType(c), 2 * c.m, 2 * c.m) },
   Claydol: {
+    improves: 'lvl',
     rest: c => { const k = 1 + c.progress(c.self, 'lvl', 1); c.buff(ofEachType(c), k * c.m, k * c.m); },
     now: (_c, prog, m) => { const k = (2 + prog('lvl')) * m; return `Now +${k}/+${k}.`; },
   },
@@ -1078,6 +1086,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Falinks: {},
 
   Diancie: {
+    improves: 'lvl',
     strike: c => times(c.m, () => { const k = 8 * c.progress(c.self, 'lvl', 1); c.buffPerm(ofEachType(c), k, k); }), // A Shiny does it all twice, the improvement too.
     now: (_c, prog) => { const k = 8 * (1 + prog('lvl')); return `Now +${k}/+${k}.`; },
   },
@@ -1106,6 +1115,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Beheeyem: { strike: getSolosis },
   Malamar: { aftermath: c => times(2 * c.m, () => c.summon('Unown', { atk: c.self.atk, plain: true })) }, // A Shiny: four plain ones (golden).
   Cosmog: {
+    improves: 'lvl',
     on: { discard: c => { const k = c.progress(c.self, 'lvl', 1) * c.m; c.deity(k, k); } },
     now: (_c, prog, m) => { const k = (prog('lvl') + 1) * m; return `Now +${k}/+${k}.`; },
   },
