@@ -1,6 +1,6 @@
 # Game Design Document — Pokémon Auto Battler (working title)
 
-> **Status:** current as of 0.11.1, released 2026-12-25.
+> **Status:** current as of 0.11.2, released 2026-12-29.
 > The cards are in [types-bg.md](types-bg.md) and the items in [items.md](items.md); where they disagree with this file, they are right. What comes next is in [roadmap.md](roadmap.md).
 > **Nature:** Strictly fan-made, non-commercial. Pokémon and all related names, sprites and marks belong to Nintendo / Game Freak / The Pokémon Company. No monetization of any kind.
 

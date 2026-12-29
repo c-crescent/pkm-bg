@@ -2,7 +2,7 @@
 
 > Strictly fan-made and non-commercial. Modeled on Hearthstone Battlegrounds (BG). Work is on `main`.
 >
-> **0.11.1 is released (2026-12-25). Next: 0.12, the release candidate** ([docs/roadmap.md](docs/roadmap.md), which also lists what is still open from past releases). What each release added is in [CHANGELOG.md](CHANGELOG.md). How to run it, the commands and where every doc is: [README.md](README.md).
+> **0.11.2 is released (2026-12-29). Next: 0.12, the release candidate** ([docs/roadmap.md](docs/roadmap.md), which also lists what is still open from past releases). What each release added is in [CHANGELOG.md](CHANGELOG.md). How to run it, the commands and where every doc is: [README.md](README.md).
 
 ## Where we are
 
