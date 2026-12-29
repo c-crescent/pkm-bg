@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.2 (2026-12-29)
 
 ### Added
 - Discarded cards have an animation: the card comes apart on your bench, the others close up behind it, and what the discard gives follows. A linked card goes once the one you played lands.

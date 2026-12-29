@@ -12,7 +12,7 @@ What is left. What each release added is in the [CHANGELOG](../CHANGELOG.md). Th
 
 ## Where we are
 
-0.11.1 is released (2026-12-25). All 12 types plus Normal are in. Next: 0.12.
+0.11.2 is released (2026-12-29). All 12 types plus Normal are in. Next: 0.12.
 
 ## Open from past releases
 
