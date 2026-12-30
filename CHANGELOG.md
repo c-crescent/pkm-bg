@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Dragging a card no longer freezes the game for a moment when you pick it up, move it over the field or let it go. Slow phones gain the most.
+
 ## 0.11.2 (2026-12-29)
 
 ### Added

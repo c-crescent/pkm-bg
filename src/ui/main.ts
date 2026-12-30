@@ -2583,7 +2583,13 @@ function draggable(d: DragData) {
     oncontextmenu: (e: Event) => { if (pointer.touch) e.preventDefault(); }, // A long press is not a right click.
   };
 }
-function unlight() { document.querySelectorAll('.drop-hot').forEach(x => x.classList.remove('drop-hot')); }
+/** The drop zone lit now. It is only touched when another takes over: lighting a zone again repaints all of it. */
+let lit: Element | null = null;
+function lightUp(zone: Element | null) {
+  if (lit !== zone) lit?.classList.remove('drop-hot');
+  zone?.classList.add('drop-hot');
+  lit = zone;
+}
 
 // A held card leaves its place: a copy follows the pointer and the row closes up behind it. On the
 // board, the other cards part where it would land. Drop zones get the events `sendDrag` makes up.
@@ -2618,11 +2624,16 @@ function slide(change: () => void) {
   slideFrom(before);
 }
 function slideFrom(before: Map<string, number>, delay = 0) {
-  for (const el of slideItems()) {
-    for (const a of el.getAnimations()) if (a.id === 'slide') a.cancel();
+  // Every card is measured before any is moved: measuring between two changes makes the browser style the page again each time.
+  const items = slideItems().map(el => ({ el, running: el.getAnimations() }));
+  for (const { running } of items) for (const a of running) if (a.id === 'slide') a.cancel();
+  if (still()) return;
+  const moves = items.flatMap(({ el, running }) => {
     const was = before.get(slideId(el));
-    if (el.matches('.born, .risen') || el.getAnimations().some(a => a.id === 'close') || was === undefined || !el.offsetWidth || still()) continue;
-    const dx = was - el.getBoundingClientRect().left;
+    if (el.matches('.born, .risen') || running.some(a => a.id === 'close') || was === undefined || !el.offsetWidth) return [];
+    return [{ el, dx: was - el.getBoundingClientRect().left }];
+  });
+  for (const { el, dx } of moves) {
     if (Math.abs(dx) > 1) el.animate([{ transform: `translateX(${dx}px)` }, { transform: 'none' }], { duration: SLIDE, delay, fill: 'backwards', easing: 'ease-out', id: 'slide' });
   }
 }
@@ -2664,11 +2675,11 @@ function applyHeld() {
  * The board position under the pointer, worked out from where the cards will settle rather than where
  * they are mid-slide. It leans toward the current gap, so the cards don't flicker between two places.
  */
-function gapUnder(e: PointerEvent): number | null {
+function gapUnder(e: PointerEvent, under = document.elementFromPoint(e.clientX, e.clientY)): number | null {
   const d = press!.d, ref = press!.held!.ref;
   const unit = d.from === 'board' || (d.from === 'hand' && (ref as HandCard).kind === 'unit' && !g().isBoxed(ref as HandCard));
   const row = boardRow();
-  if (!unit || !row || !document.elementFromPoint(e.clientX, e.clientY)?.closest('.field > .board')) return null;
+  if (!unit || !row || !under?.closest('.field > .board')) return null;
   const cards = boardCards(row), k = cards.length;
   if (!k) return 0;
   const spacer = row.querySelector<HTMLElement>(':scope > .slot:not(.held):not(.gap-slot)')!;
@@ -2679,8 +2690,7 @@ function gapUnder(e: PointerEvent): number | null {
 }
 
 /** Sends a drag event to whatever is under the pointer. True if a drop zone takes it. */
-function sendDrag(type: 'dragover' | 'drop', e: PointerEvent) {
-  const under = document.elementFromPoint(e.clientX, e.clientY);
+function sendDrag(type: 'dragover' | 'drop', e: PointerEvent, under = document.elementFromPoint(e.clientX, e.clientY)) {
   return under?.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: e.clientX, clientY: e.clientY })) === false;
 }
 
@@ -2738,7 +2748,7 @@ function drawArrow() {
   // A finger only points while it is down.
   const on = f && (!pointer.touch || press?.aiming) && pointer.x >= 0 && !document.querySelector('.modal-back');
   const el = on ? aimSource(f) : null;
-  document.body.classList.toggle('aiming', !!el);
+  document.body.classList.toggle('aiming', !!el && !pointer.touch);
   if (!el) return arrow.remove();
   const { x, y } = pointer;
   const hit = pickUnder(x, y);
@@ -2782,7 +2792,8 @@ function pickUp(e: PointerEvent) {
   ghost.classList.replace('flying', 'dragged');
   Object.assign(ghost.style, { left: `${left}px`, top: `${top}px` });
   document.body.append(ghost);
-  document.body.classList.add('holding');
+  app.classList.add('carrying');
+  if (e.pointerType === 'mouse') document.body.classList.add('holding'); // Only for the cursor, and it styles the whole page again.
   drag = p.d;
   slide(() => {
     p.held = { ghost, ref: refOf(p.d), left, top, w, h: ht };
@@ -2822,6 +2833,7 @@ function letGo(e?: PointerEvent) {
   if (!p?.held) return;
   const held = p.held;
   swallowClick = true; // Letting go is not also a tap.
+  app.classList.remove('carrying');
   document.body.classList.remove('holding');
   if (ui.view !== 'recruit') { held.ghost.remove(); drag = null; gapAt = null; return; }
   slide(() => {
@@ -2838,7 +2850,7 @@ function letGo(e?: PointerEvent) {
       dropAt = dropPos = null;
     }
     drag = null;
-    unlight();
+    lightUp(null);
     settle(p.d, held);
   });
 }
@@ -2853,11 +2865,13 @@ document.addEventListener('pointermove', e => {
     pickUp(e);
   }
   if (!press?.held) return; // Aiming: the arrow follows by itself.
+  // What is under the pointer is looked up first, while nothing has changed since the last frame.
+  const under = document.elementFromPoint(e.clientX, e.clientY), at = gapUnder(e, under);
   press.held.ghost.style.transform = `translate(${dx}px, ${dy}px) scale(1.08)`;
-  const at = gapUnder(e);
   if (at !== gapAt) slide(() => { gapAt = at; applyHeld(); });
-  unlight();
-  sendDrag('dragover', e);
+  overZone = null;
+  sendDrag('dragover', e, under);
+  lightUp(overZone);
 });
 document.addEventListener('pointermove', e => {
   if (press?.aiming && e.pointerId === press.id) { pointer.x = e.clientX; pointer.y = e.clientY; }
@@ -2873,13 +2887,13 @@ addEventListener('blur', () => letGo());
 document.addEventListener('pointerdown', () => { swallowClick = false; }, true);
 document.addEventListener('click', e => { if (swallowClick) { swallowClick = false; e.stopPropagation(); } }, true);
 
+/** What the last dragover asked to light. */
+let overZone: Element | null = null;
 /** `light` is what lights up while a card is held over the zone: the zone itself, another element, or nothing. */
 function dropZone(onDrop: (d: DragData) => void, accept: (d: DragData) => boolean, light: (zone: HTMLElement) => Element | null = z => z) {
-  const glow = (e: DragEvent, on: boolean) => light(e.currentTarget as HTMLElement)?.classList.toggle('drop-hot', on);
   return {
-    ondragover: (e: DragEvent) => { if (drag && accept(drag)) { e.preventDefault(); glow(e, true); } },
-    ondragleave: (e: DragEvent) => glow(e, false),
-    ondrop: (e: DragEvent) => { e.preventDefault(); glow(e, false); const d = drag; if (d && accept(d)) { drag = null; onDrop(d); } },
+    ondragover: (e: DragEvent) => { if (drag && accept(drag)) { e.preventDefault(); overZone = light(e.currentTarget as HTMLElement); } },
+    ondrop: (e: DragEvent) => { e.preventDefault(); const d = drag; if (d && accept(d)) { drag = null; onDrop(d); } },
   };
 }
 
