@@ -11,6 +11,9 @@
   - Emblems act out what they picture when their effect triggers: the bolt flickers, the glove punches, the skull floats off and the flask shakes. Each glows in its own color.
   - A Pokémon whose effect triggers in combat hops. The ribbons for a Deity, Dragon Ascent and Jasmine's Secrets have their own colors.
 
+### Fixed
+- Dragging a card no longer freezes the game for a moment when you pick it up, move it over the field or let it go. Slow phones gain the most.
+
 ## 0.11.2 (2026-12-29)
 
 ### Added

@@ -102,7 +102,9 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .recruit, .recruit * { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .recruit img { -webkit-user-drag: none; }
 .recruit { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-.main { flex: 1; display: grid; grid-template-columns: 210px 1fr; gap: 12px; padding: 12px; min-height: 0; }
+/* The row has to be spelled out. An auto row is measured with no height first, so the .fit rows below come out 0 tall and
+   every card is styled and laid out again, twice: each move of a card then costs 40 times as much. */
+.main { flex: 1; display: grid; grid-template-columns: 210px 1fr; grid-template-rows: minmax(0, 1fr); gap: 12px; padding: 12px; min-height: 0; }
 /* Three equal rows. The right column holds the shop controls, End turn (inside the board) and your status. */
 .center { --side: 230px; --g: 10px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--side); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: var(--g); min-width: 0; min-height: 0; }
 @media (max-width: 1500px) { .center { --side: 190px; } }
@@ -569,6 +571,8 @@ h1, h2, h3, h4 { margin: .3em 0; }
 @keyframes static-jolt { 0% { transform: translate(-1.5px, 1px); } 50% { transform: translate(1.5px, -1px); filter: brightness(1.25); } }
 @keyframes static-noise { 0% { background-position: 0 0, 0 0; } 33% { background-position: 0 2px, 3px 0; } 66% { background-position: 0 -1px, -2px 0; } }
 @media (prefers-reduced-motion: reduce) { .card.magnetized, .card.magnetized::after { animation: none; } }
+/* Glows that breathe repaint on every frame, so they hold still while a card is carried. */
+#app.carrying :is(.evo-ready, .lobby-row.next, .bp-glow), #app.carrying .skill.ready::after { animation-play-state: paused !important; }
 .card.dragged { box-shadow: 0 22px 40px #000c; }
 /* Picking a target: the arrow's tip stands in for the cursor. */
 .aim-arrow { --c: var(--gold); position: fixed; inset: 0; z-index: 16; width: 100%; height: 100%; overflow: visible; pointer-events: none; filter: drop-shadow(0 5px 5px #000a); }
