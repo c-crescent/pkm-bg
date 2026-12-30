@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+- Animations that looked alike, most of them a burst of rays and a white ring, each have a look of their own:
+  - Summoned Pokémon hop out and land in a puff of dust. One that Sturdy brings back rises in violet spirit flames.
+  - Completed Training closes a dial around its counter. Choose One opens a seam of light down the card. Turning Shiny is all stars, and a Debut is its Poké Ball in a soft flash.
+  - A Present or item that Discovers bursts into blank cards. A trainer skill that opens springs a padlock.
+  - Toxic soaks the Pokémon it makes faint in venom, Stalwart's bubble bursts into drops, and a shot at a single target lands as an X.
+  - Emblems act out what they picture when their effect triggers: the bolt flickers, the glove punches, the skull floats off and the flask shakes. Each glows in its own color.
+  - A Pokémon whose effect triggers in combat hops. The ribbons for a Deity, Dragon Ascent and Jasmine's Secrets have their own colors.
+
 ## 0.11.2 (2026-12-29)
 
 ### Added

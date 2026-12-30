@@ -45,6 +45,12 @@ const EDGES: Record<Edge, string> = {
   shield: '',
 };
 
+/** What the bubble leaves as it bursts: drops around its edge, each flying straight out. */
+const DROPS = Array.from({ length: 14 }, (_, i) => {
+  const a = i * Math.PI / 7 + .2, dx = Math.cos(a), dy = Math.sin(a), out = 50 / Math.max(Math.abs(dx), Math.abs(dy));
+  return `<i class="drop" style="--x:${(50 + dx * out).toFixed(1)}%;--y:${(50 + dy * out).toFixed(1)}%;--dx:${dx.toFixed(2)};--dy:${dy.toFixed(2)};--big:${i % 3 / 2}"></i>`;
+}).join('');
+
 const emblem = (body: string) => `<svg viewBox="-2 -2 52 52" aria-hidden="true">${body}</svg>`;
 const solid = (d: string, fill: string) => `<path d="${d}" fill="${fill}" ${INK} stroke-width="7" paint-order="stroke"/>`;
 const FLASK = 'M18,4 H30 V9 H28 V17 C37,20 41,26 41,32 C41,41 34,45 24,45 C14,45 7,41 7,32 C7,26 11,20 20,17 V9 H18 Z';
@@ -83,7 +89,7 @@ export const isDrawn = (kw: string) => kw in EDGES || kw === 'poisonous';
 export function drawGoing(el: HTMLElement, kind: Edge | Emblem, time: string) {
   const row = el.querySelector<HTMLElement>(':scope > .emblems');
   const isEdge = kind in EDGES, art = isEdge ? EDGES[kind as Edge] : EMBLEMS[kind as Emblem];
-  const old = layer(kind, `${isEdge ? 'edge' : 'emblem'} going`, kind === 'taunt' ? art + art : art); // The steel shield breaks in two.
+  const old = layer(kind, `${isEdge ? 'edge' : 'emblem'} going`, kind === 'taunt' ? art + art : kind === 'shield' ? DROPS : art); // The steel shield breaks in two, and the bubble into drops.
   old.setAttribute('aria-hidden', 'true');
   old.style.cssText = time;
   old.addEventListener('animationend', () => clearGoing(old));
