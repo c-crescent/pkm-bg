@@ -1563,6 +1563,7 @@ function holdSkill(ms: number) {
   for (const c of skillCues) if (Date.now() - c.made < 100) { c.at += ms; c.made = 0; }
   paintSkill();
 }
+const PADLOCK = '<svg viewBox="0 0 40 48" stroke="#10131c" stroke-linejoin="round"><g class="shackle" fill="none" stroke-linecap="round"><path d="M11 24V14a9 9 0 0 1 18 0V24" stroke-width="9"/><path d="M11 24V14a9 9 0 0 1 18 0V24" stroke="#dfe5f2" stroke-width="4.5"/></g><rect x="4" y="22" width="32" height="23" rx="4" fill="#ffc83d" stroke-width="3"/><path d="M20 30v7" stroke-width="5" stroke-linecap="round"/></svg>';
 function paintSkill() {
   const now = Date.now();
   skillCues = skillCues.filter(c => now < c.at + c.ms);
@@ -1576,15 +1577,15 @@ function paintSkill() {
     for (const c of mine) {
       const time = `--d:${c.at - now}ms;--ms:${c.ms}ms`;
       if (c.kind === 'open') el.style.cssText += `;${time}`;
-      el.append(h('i', { class: `skill-fx ${c.kind}`, 'aria-hidden': 'true', style: time }, c.kind === 'open' ? h('i', { class: 'rays' }) : null, h('i', { class: 'ring' }),
+      el.append(h('i', { class: `skill-fx ${c.kind}`, 'aria-hidden': 'true', style: time }, c.kind === 'open' ? h('i', { class: 'lock', html: PADLOCK }) : h('i', { class: 'ring' }),
         c.kind === 'open' ? Array.from({ length: 8 }, (_, i) => h('i', { class: 'spark', style: `--a:${i * 45 + 20}deg` })) : null));
     }
   }
 }
 
 // ───────────────────────── Training ─────────────────────────
-// When a Pokémon completes its Training, the counter leaves its corner full, swells over the card in a burst of
-// gold and is gone. The reward follows it.
+// When a Pokémon completes its Training, the counter leaves its corner full and swells over the card, and a dial
+// around it closes the last of the way. The reward follows it.
 const TRAIN = 1200, TRAIN_LEAD = 450;
 /** By uid, on the board or in a fight. `fresh` until the render that first shows it. */
 const trained = new Map<number, { at: number; was: number; goal: number; made: number; fresh: boolean }>();
@@ -1601,7 +1602,7 @@ const trainLead = () => Math.max(0, ...[...trained.values()].filter(t => t.fresh
 
 /** The counter bursting, `ms` long in all. */
 const trainMark = (t: { at: number; was: number; goal: number }, ms: number) => h('i', { class: 'trained', style: `--d:${t.at - Date.now()}ms;--ms:${ms}ms`, 'aria-hidden': 'true' },
-  h('i', { class: 'rays' }), h('i', { class: 'ring' }), h('b', { class: 'full-count', onanimationend: (e: Event) => (e.target as Element).closest('.trained')?.remove() }, `✓ ${t.goal}/${t.goal}`), h('b', { class: 'prog' }, `${t.was}/${t.goal}`));
+  h('i', { class: 'dial', html: `<svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42"/><circle class="fill" cx="50" cy="50" r="42" pathLength="1" style="--from:${1 - t.was / t.goal}"/></svg>` }), h('b', { class: 'full-count', onanimationend: (e: Event) => (e.target as Element).closest('.trained')?.remove() }, `✓ ${t.goal}/${t.goal}`), h('b', { class: 'prog' }, `${t.was}/${t.goal}`));
 
 /** Draws every one still playing, from wherever it has got to. */
 function paintTrained() {
@@ -1884,7 +1885,7 @@ function paintShines() {
     el.style.setProperty('--shine', `${s.at - Date.now()}ms`);
     el.querySelector('.sprite')?.after(h('i', { class: 'was-plain', 'aria-hidden': 'true' }, sprite(card(s.card).dex, false, s.card)));
     el.append(h('i', { class: 'shine', 'aria-hidden': 'true', onanimationend: (e: Event) => { if ((e.target as Element).matches('.star:last-child')) clearShine(el); } },
-      h('i', { class: 'glow' }), h('i', { class: 'ring' }), Array.from({ length: 8 }, (_, i) => h('i', { class: 'star', style: `--a:${i * 45}deg;--n:${i * 35}ms` }))));
+      h('i', { class: 'glow' }), Array.from({ length: 8 }, (_, i) => h('i', { class: 'star', style: `--a:${i * 45}deg;--n:${i * 35}ms` }))));
   }
 }
 function clearShine(el: HTMLElement) {
@@ -1898,7 +1899,7 @@ function holdShines(ms: number) {
 }
 
 // ───────────────────────── Choose One ─────────────────────────
-// The card that asks parts in two lights, one to each side, and its options come out of it. The one picked goes
+// A seam opens down the card that asks, and it parts in two lights, one to each side, and its options come out of it. The one picked goes
 // back into the card it is for, and what it does follows.
 const FORK = 700, FORK_OPEN = 420;
 const forks = new Map<number, { at: number; made: number }>();
@@ -1907,7 +1908,7 @@ function paintForks() {
     const el = landingEl(uid);
     el?.querySelector('.fork')?.remove();
     if (Date.now() >= f.at + FORK) forks.delete(uid);
-    else el?.append(h('i', { class: 'fork', 'aria-hidden': 'true', style: `--d:${f.at - Date.now()}ms`, onanimationend: (e: Event) => { const x = e.currentTarget as Element; if (e.target === x.lastChild) x.remove(); } }, h('i', { class: 'ring' }), h('i', { class: 'left' }), h('i', { class: 'right' })));
+    else el?.append(h('i', { class: 'fork', 'aria-hidden': 'true', style: `--d:${f.at - Date.now()}ms`, onanimationend: (e: Event) => { const x = e.currentTarget as Element; if (e.target === x.lastChild) x.remove(); } }, h('i', { class: 'seam' }), h('i', { class: 'left' }), h('i', { class: 'right' })));
   }
 }
 /** Puts off the ones the latest render started. */
@@ -1929,7 +1930,7 @@ function splitOptions() {
 }
 
 // ───────────────────────── Send Out ─────────────────────────
-// When a Send Out effect triggers, a Poké Ball opens over the Pokémon, which bursts out of it in a flash of
+// When a Send Out effect triggers, a Poké Ball opens over the Pokémon, which comes out of it in a soft flash of
 // its type's color. A ring goes out for each time the effect triggers.
 const SEND = 900, SEND_OPEN = 320, SEND_RING = 170;
 /** By board uid. `fresh` until the render that first shows it is done. */
@@ -1959,7 +1960,7 @@ function paintSendOuts() {
     el.classList.add('sent');
     el.style.setProperty('--send', `${s.at - now}ms`);
     el.append(h('i', { class: 'sendout', 'aria-hidden': 'true' },
-      h('i', { class: 'rays' }),
+      h('i', { class: 'flash' }),
       Array.from({ length: s.times }, (_, i) => h('i', { class: 'ring', style: `--n:${i * SEND_RING}ms` })),
       h('i', { class: 'half top' }), h('i', { class: 'half bottom' })));
   }
@@ -2112,9 +2113,11 @@ function holdGains(ms: number) {
 }
 
 // ───────────────────────── summons ─────────────────────────
-// A summoned Pokémon bursts out of the place of the one that summoned it, in a flash of its type's color, and
-// settles into its own. One that Sturdy brings back rises where it fell.
+// A summoned Pokémon hops out of the place of the one that summoned it and lands in its own, kicking up dust.
+// One that Sturdy brings back rises where it fell, in the same spirit flames that Sturdy has on the card.
 const BIRTH = 460, BIRTH_GAP = 160;
+/** The dust and the flames last this much longer than the way in. */
+const BIRTH_FX = 1.6;
 /** By uid, on the board or in a fight. `from` is the middle of the place it comes out of. */
 const births = new Map<number, { at: number; ms: number; from: { x: number; y: number } | null; rise: boolean }>();
 /** Set when the rows are about to change, so the next render slides the cards apart: how long that waits, in ms. */
@@ -2169,16 +2172,16 @@ function holdSlides(ms: number) {
 function paintBirths() {
   const now = Date.now();
   for (const [uid, b] of births) {
-    if (now >= b.at + b.ms) { births.delete(uid); continue; }
+    if (now >= b.at + b.ms * BIRTH_FX) { births.delete(uid); continue; }
     const el = ui.view === 'combat' ? fighter(0, uid) ?? fighter(1, uid) : landingEl(uid);
     if (!el) continue;
     el.classList.remove('born', 'risen');
     el.querySelectorAll('.birth').forEach(x => x.remove());
     const r = el.getBoundingClientRect();
     const x = b.from ? b.from.x - r.left - r.width / 2 : 0, y = b.from ? b.from.y - r.top - r.height / 2 : 0;
-    el.classList.add(b.rise ? 'risen' : 'born');
+    if (now < b.at + b.ms) el.classList.add(b.rise ? 'risen' : 'born');
     el.style.cssText += `;--bx:${x}px;--by:${y}px;--birth:${b.at - now}ms;--birth-ms:${b.ms}ms`;
-    el.append(h('i', { class: 'birth', 'aria-hidden': 'true' }, b.rise ? null : h('i', { class: 'rays' }), h('i', { class: 'ring' })));
+    el.append(h('i', { class: `birth ${b.rise ? 'spirit' : 'dust'}`, 'aria-hidden': 'true' }, Array.from({ length: b.rise ? 5 : 6 }, (_, i) => h('i', { style: `--i:${i}` }))));
   }
 }
 
@@ -2400,7 +2403,7 @@ function playCombo(c: Combo, wait: number, mid: { x: number; y: number }) {
 }
 
 // ───────────────────────── opening a Discover ─────────────────────────
-// A Present or item that Discovers flies to the middle, shakes and bursts, and the choices fan out of it.
+// A Present or item that Discovers flies to the middle, shakes and bursts into blank cards, and the choices fan out of it.
 // Any other Discover dims the table first and then fans out. Nothing can be picked until the choices are out.
 const UNWRAP = 900, DEAL_OUT = 420, DEAL_GAP = 90;
 /** How long the next Discover waits for what brings it: a card bursting, a Pokémon landing, a ribbon passing. */
@@ -2411,6 +2414,8 @@ function noteOpening(of: object) {
   if (ui.opening.of === of) return;
   ui.opening = { of, at: Date.now() + openLead + trainLead(), over: !openLead && !trainLead() && !!app.querySelector('.modal-back') };
 }
+
+const blanks = () => Array.from({ length: 9 }, (_, i) => h('i', { class: 'blank', style: `--a:${(i - 4) * 21}deg;--far:${i % 2 ? 2.7 : 2.1};--spin:${(i - 4) * 70}deg` }));
 
 function burstOpen(from: NonNullable<ReturnType<typeof liftCard>>) {
   const el = from.ghost, mid = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -2424,7 +2429,7 @@ function burstOpen(from: NonNullable<ReturnType<typeof liftCard>>) {
     { transform: `${at} scale(1.5)`, filter: 'brightness(2)', opacity: 1, offset: .88 },
     { transform: `${at} scale(2.5)`, filter: 'brightness(6)', opacity: 0 },
   ], { duration: UNWRAP, fill: 'both' }).onfinish = () => el.remove();
-  window.setTimeout(() => { if (box.isConnected) box.append(...burst()); }, UNWRAP * .88);
+  window.setTimeout(() => { if (box.isConnected) box.append(...blanks()); }, UNWRAP * .88);
   window.setTimeout(() => box.remove(), UNWRAP + 1000);
 }
 
@@ -3601,6 +3606,9 @@ const claws = new Map<number, number>();
 const guards = new Map<number, number>();
 /** Pokémon whose Stalwart just blocked a hit, and ones whose Toxic just worked, by uid. */
 const blocks = new Map<number, number>(), toxics = new Map<number, number>();
+/** Pokémon a Toxic just made faint, by uid: venom bubbles up over them. */
+const venoms = new Map<number, number>();
+const VENOM = 1000;
 const CUE = 500;
 /** Where the Pokémon that fainted in this fight stood. */
 const stood = new Map<number, { x: number; y: number }>();
@@ -3682,7 +3690,10 @@ function land(from: number, to: number) {
   for (const { ev } of ui.mine!.result.frames.slice(from, to + 1)) if (ev.t === 'damage') hurt.set(ev.uid, (hurt.get(ev.uid) ?? 0) + ev.amount);
   for (const [uid, amount] of hurt) splats.set(uid, { amount, at: Date.now() });
   // Several things can land at once, so each shows on its own Pokémon, not only the last.
+  let last: number | null = null; // Toxic comes right after the damage that set it off.
   for (const { ev } of ui.mine!.result.frames.slice(from, to + 1)) {
+    if (ev.t === 'damage') last = ev.uid;
+    if (ev.t === 'trigger' && ev.what === 'toxic' && last !== null && !still()) venoms.set(last, Date.now());
     if (ev.t === 'shield') blocks.set(ev.uid, Date.now());
     if (ev.t === 'trigger' && ev.what === 'toxic') toxics.set(ev.uid, Date.now());
   }
@@ -3735,9 +3746,9 @@ function playNext() {
     parting = 0;
     render();
     const ascent = ev.t === 'summon' && ev.ascent, awaken = ev.t === 'summon' && ev.awaken;
-    if (awaken) announce(`${frames[i].boards.flat().find(u => u.uid === ev.uid)!.card} awakens`);
+    if (awaken) announce(`${frames[i].boards.flat().find(u => u.uid === ev.uid)!.card} awakens`, 'awaken');
     if (ascent) {
-      announce('Dragon Ascent');
+      announce('Dragon Ascent', 'ascent');
       const mine = frames[i].boards[ui.mine!.a === 0 ? 0 : 1].some(u => u.uid === ev.uid), now = Date.now();
       if (!still()) skillCues.push({ kind: 'fire', who: mine ? 'you' : 'foe', at: now, ms: CUES.fire.ms / ui.speed, made: 0, fresh: false });
       paintSkill();
@@ -3756,7 +3767,7 @@ function playNext() {
     // One of Jasmine's Secrets: the ribbon names it, her skill beats, and what it does follows.
     ui.frame = i;
     render();
-    announce(ev.name);
+    announce(ev.name, 'secret');
     if (!still()) skillCues.push({ kind: 'fire', who: (ui.mine!.a === 0) === (ev.side === 0) ? 'you' : 'foe', at: Date.now(), ms: CUES.fire.ms / ui.speed, made: 0, fresh: false });
     paintSkill();
     later(1000, playNext);
@@ -3850,7 +3861,7 @@ function shoot(by: number, uid: number, frame: number): { x: number; y: number; 
   el.firstElementChild!.animate([{ transform: 'scaleX(0)', opacity: 0 }, { transform: 'scaleX(0)', opacity: 0, offset: .58 }, { transform: 'scaleX(1)', opacity: 1, offset: .85 }, { transform: 'scaleX(1)', opacity: 1 }], time);
   return { x: dx / far, y: dy / far, tint };
 }
-/** It lands: a burst on the one it hits, which is knocked back the way the shot went. */
+/** It lands: an X in the shot's color on the one it hits, which is knocked back the way the shot went. */
 function struck(uid: number, way: { x: number; y: number; tint: string }) {
   const el = fighter(0, uid) ?? fighter(1, uid), at = spotOf(el);
   if (!el || !at) return;
@@ -3870,7 +3881,7 @@ function clawMarks(delay: number) {
 }
 
 function stopCombat() { if (ui.playing !== null) { clearTimeout(ui.playing); ui.playing = null; } }
-function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); guards.clear(); blocks.clear(); toxics.clear(); births.clear(); stood.clear(); trained.clear(); skillCues = []; document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
+function clearCombatFx() { splats.clear(); fainting.clear(); claws.clear(); guards.clear(); blocks.clear(); toxics.clear(); venoms.clear(); births.clear(); stood.clear(); trained.clear(); skillCues = []; document.querySelectorAll('.shot, .shot-hit').forEach(x => x.remove()); }
 
 /** How long the final board stays before the hit, and how long the hit shows before the shop returns. */
 const BEAT = 700, HIT = 1900;
@@ -3938,7 +3949,7 @@ function combatScreen() {
     if (ev.t === 'attack' && ev.to === uid) c.push('targeted');
     if (splats.has(uid) && Date.now() - splats.get(uid)!.at < 250) c.push('hit');
     if (cued(blocks, uid)) c.push('blocked');
-    if (cued(toxics, uid)) c.push('triggering', 'lit-poisonous');
+    if (cued(toxics, uid)) c.push(...(still() ? ['triggering'] : []), 'lit-poisonous');
     if (ev.t === 'revive' && ev.uid === uid) c.push('revived');
     if (ev.t === 'destroy' && ev.uid === uid && still()) c.push('triggering');
     const fired = ev.t === 'trigger' && ev.what !== 'toxic' && ev.uid === uid;
@@ -3947,7 +3958,7 @@ function combatScreen() {
     if (lit) c.push(`lit-${lit}`);
     return c.join(' ');
   };
-  const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)}` }, fr.boards[s].map(u => {
+  const row = (s: number) => h('div', { class: 'row fit board-row combat-row', style: `--n:${Math.max(RULES.boardSize, fr.boards[s].length)};--speed:${ui.speed}` }, fr.boards[s].map(u => {
     const el = pokemonCard({ name: u.card, atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: cued(toxics, u.uid) ? [...u.kw, 'poisonous'] : u.kw, taught: u.taught, magnets: u.magnets, cls: cls(u.uid), onBoard: true, key: `fight-${s}-${u.uid}`, props: s === foeSide ? { 'data-deal': `foe-${u.uid}` } : {}, info: { detail: { kind: 'card', name: u.card, now: { atk: u.atk, hp: Math.max(0, u.hp), maxHp: u.maxHp, shiny: u.shiny, kw: u.kw, taught: u.taught, magnets: u.magnets } } } });
     if (cued(toxics, u.uid)) el.style.setProperty('--lit-delay', `${toxics.get(u.uid)! - Date.now()}ms`); // Toxic is spent, but its emblem stays to glow.
     const dying = fainting.get(u.uid);
@@ -3961,6 +3972,8 @@ function combatScreen() {
     if (guard && Date.now() - guard < GUARD / ui.speed) el.append(h('i', { class: 'guard', 'aria-hidden': 'true', html: stoneGuard(), style: `animation-duration:${GUARD / ui.speed}ms;animation-delay:${guard - Date.now()}ms` }));
     const claw = claws.get(u.uid);
     if (claw && Date.now() - claw < CLAW / ui.speed) el.append(clawMarks(claw - Date.now()));
+    const venom = venoms.get(u.uid);
+    if (venom && Date.now() - venom < VENOM / ui.speed) el.append(h('i', { class: 'venom', 'aria-hidden': 'true', style: `--d:${venom - Date.now()}ms;--ms:${VENOM / ui.speed}ms` }, Array.from({ length: 9 }, (_, i) => h('i', { style: `--x:${(i * 37) % 86}%;--s:${.14 + (i * 5 % 4) * .05};--n:${(i * 4 % 9) / 24}` }))));
     const sp = splats.get(u.uid), life = SPLAT / ui.speed;
     // A fainting Pokémon keeps its number until it is gone.
     if (sp && (dying || Date.now() - sp.at < life)) {
