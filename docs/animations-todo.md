@@ -6,6 +6,33 @@ The pieces to reuse, all in `src/ui/main.ts`: emblem glow (`light`), stat bumps 
 
 **No effect of its own** (user, 2026-12-19): a card that makes other effects trigger again (Terapagos, Castform, Ditto, Oranguru, Kyogre, Toxicroak, Arceus) gets no effect and no bolt; what it repeats is what shows.
 
+## One look for each moment
+
+A player should know what happened from the shape and the motion, before reading anything and without the color. A new animation takes a shape that isn't in this table. Rays with rings belong to evolutions alone.
+
+| Moment | Its shape | Its motion |
+|---|---|---|
+| Evolution | Rays, two rings and sparks, with the name | The copies spin together and burst |
+| Debut | A Poké Ball, and a ring for each time it triggers | The ball opens |
+| Summon | Puffs of dust | Hops out of its summoner and lands |
+| Sturdy | Violet spirit flames | Rises where it fell |
+| Training complete | A dial around the counter | The dial closes |
+| Shiny | Four-pointed stars | The old colors go white, stars ring out |
+| Choose One | A seam of light, an orange and a blue light | The card parts to both sides |
+| Discover from a Present or item | Blank cards | Thrown up and out |
+| Skill opens | A padlock | Springs open and drops |
+| Passive at work | A ring in the shape of the tile | Beats once |
+| Toxic | Violet bubbles on the one that faints | Bubble up |
+| Stalwart | A golden bubble | Bursts into drops |
+| Resilient | Stone plates | Close around the card |
+| Spread | Three claw marks | Rake across |
+| Shot at a single target | An X in the source's type color | Flies in, knocks back |
+| Damage | An orange burst with the number | Pops |
+| Atk, HP and armor up | Spikes, heart rings, a blue disc | Spin or spread behind the badge |
+| Incinerate | A jagged edge of fire and embers | Climbs the card |
+| Discard | Shards | The card comes apart |
+| Bolt, glove, skull and flask emblems | The emblem itself, in its own color | Flickers, punches, floats off, shakes |
+
 ## To do
 
 Nothing right now.
