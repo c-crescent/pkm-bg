@@ -8,16 +8,18 @@
 
 ## 1. Rules
 
-Trinkets are passive effects you buy twice a game and keep to the end, as in Battlegrounds. They are only in games started with the **Trinkets** switch on the title screen, which is off by default. A game without them plays as if they didn't exist.
+Trinkets are passive effects you buy twice a game and keep to the end, as in Battlegrounds. Everyone gets them in games started with the **Trinkets** switch on the title screen, which is off by default. Without it, only Raifort and Lisia have one.
 
 - **When:** a Lesser trinket at the start of turn 6, and a Greater one at the start of turn 9.
 - **Choice:** pick 1 of 4 before doing anything else that turn. There is no skip. If the time runs out, you get the cheapest one.
+- **Raifort and Lisia** buy one of their own in every game, switch on or off (user, 2027-01-01): a Lesser trinket on turn 5, and a Greater one on turn 8. It follows every rule here, and with the switch on it comes on top of the usual two.
+- **No repeats:** you are never offered a trinket you already have.
 - **Cost:** ₽0 to ₽5, and ₽7 for Mold Breaker, paid at once from that turn's money. It counts as ₽ spent.
-- **Being in a type:** 2 of your Pokémon on the field have it on turn 6, or 3 on turn 9. You can be in several.
+- **Being in a type:** 2 of your Pokémon on the field have it for a Lesser trinket, or 3 for a Greater one. You can be in several.
 - **What is offered:** one for the most common type you are in, one neutral, and the others from the rest. No other type comes twice. At least one costs ₽2 or less.
 - **Discount:** each trinket for a type you aren't in costs ₽2 less, never below ₽0.
 - **Lobby:** a type's trinkets only appear when that type is in the lobby. They aren't a shared pool: two trainers can have the same one.
-- **Bots** get them too. This is a recommendation the user hasn't confirmed: `RULES.trinkets.bots` turns it off.
+- **Bots** get them too. This is a recommendation the user hasn't confirmed: `RULES.trinkets.bots` turns it off, except for a bot playing Raifort or Lisia.
 
 Being in a type, what is offered and the discount are Battlegrounds' own rules (user, 2027-01-01), from Blizzard's [Updated Trinket Rules](https://us.forums.blizzard.com/en/hearthstone/t/battlegrounds-developer-insights-updated-trinket-rules/158955) (6 April 2026). Trinkets left Battlegrounds with patch 37.2 (1 December 2026), so those rules and the prices below are the last ones.
 
@@ -34,6 +36,8 @@ How the code reads what those rules don't say:
 
 - **Most common type** is among the types that have a trinket of that size in the lobby, so never Normal. Ties are broken at random. Clay counts as every type in the lobby.
 - **When you are in no type**, three come from the rest instead of two.
+- **If you already have your most common type's trinket of that size** (Raifort on turn 6, Lisia on turn 9), the next most common type with one takes its place.
+- **No repeats** is ours: no Battlegrounds rule on it was found.
 - **"₽2 or less"** is the price you would pay, so after the discount.
 
 ---

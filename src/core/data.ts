@@ -3,7 +3,7 @@ import itemsJson from '../data/items.json';
 import trainersJson from '../data/trainers.json';
 import trinketsJson from '../data/trinkets.json';
 import { DEITY_CARDS } from './deity';
-import type { CardDef, ItemDef, PType, TrainerDef, TrinketDef } from './types';
+import type { CardDef, ItemDef, PType, TrainerDef, TrinketDef, TrinketSize } from './types';
 
 export const CARDS = cardsJson as CardDef[];
 export const ITEMS = itemsJson as ItemDef[];
@@ -55,17 +55,19 @@ export const RULES = {
   goldCap: 12,
   /** Hard mode: from turn `from`, the bots' money grows by `step` a turn instead of 1, up to `cap` (user, 2026-12-23; the cap is a first pass). */
   hardGold: { from: 5, step: 2, cap: 24 },
-  /** Trinkets, in games started with them (docs/trinkets.md). */
+  /** Trinkets, in games started with them, and for the trainers who buy one of their own in any game (docs/trinkets.md). */
   trinkets: {
     /** The turn each size is offered. */
     turns: { Lesser: 6, Greater: 9 },
+    /** The trainers who buy one more, whether the game has trinkets or not (BG Marin the Manager and Buttons). */
+    trainers: { Raifort: { turn: 5, size: 'Lesser' }, Lisia: { turn: 8, size: 'Greater' } } as Record<string, { turn: number; size: TrinketSize } | undefined>,
     options: 4,
     /** Pokémon of a type on the field for you to be in it, as in Battlegrounds. A trinket for any other type costs `discount` less. */
     inType: { Lesser: 2, Greater: 3 },
     discount: 2,
     /** At least one option costs this or less. */
     cheap: 2,
-    /** Whether the bots get them too (recommended in the plan, not confirmed by the user). */
+    /** Whether the bots get the usual two (recommended in the plan, not confirmed by the user). */
     bots: true,
   },
   /** Endless mode: what the stats of a rival's field are multiplied by at the end of every turn (rounded down). */

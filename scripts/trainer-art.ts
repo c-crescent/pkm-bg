@@ -85,6 +85,10 @@ export const CROPS: Crop[] = [
   ['skills', 'candice', 'swsh12-043', 200, 105, 500, 405], // Snow Day: Froslass, with Candice behind it
   ['portraits', 'lillie', 'A3-197', 95, 190, 555, 478],
   ['skills', 'lillie', 'me01-119', 160, 120, 460, 420], // Lillie's Determination: the card of the same name
+  ['portraits', 'raifort', 'sv08.5-142', 140, 113, 565, 538],
+  ['skills', 'raifort', 'sv08-097', 205, 82, 507, 384], // Treasure Hunt: Gimmighoul in its chest (user)
+  ['portraits', 'lisia', 'sv08-234', 152, 124, 567, 539],
+  ['skills', 'lisia', 'sv08-246', 110, 115, 530, 535], // Ribbon Collection: Lisia's Appeal, with Altaria and streamers (user)
 ];
 const SIZE: Record<Kind, [number, number]> = { portraits: [800, 500], skills: [192, 192] };
 

@@ -505,7 +505,7 @@ const moveText = (from: string, lvl = 0, n = 1) => moveOf(from).text(myCounter, 
 
 /**
  * A trainer skill's text. Elesa's "(5 left!)", Canari's "(20 left!)", Geeta's "(60 left!)", Mallow's and Whitney's "(3 left!)" and Rosa's "(3 turns left!)" count down for the player who has them, in a game. With no player (the
- * Pokédex, choosing a trainer) the count has no meaning, so it is left off. Geeta's also names the Pokémon you chose, until it arrives.
+ * Pokédex, choosing a trainer) the count has no meaning, so it is left off. Raifort's and Lisia's turns count down too, until their trinket comes. Geeta's also names the Pokémon you chose, until it arrives.
  */
 function skillText(name: string, p?: Player) {
   const t = trainer(name).text, left = /\s*\(\d+ (turns )?left!\)/;
@@ -521,6 +521,7 @@ function skillText(name: string, p?: Player) {
     const n = ui.game.assessmentLeft(p), mine = p === me() ? p.festival.find(f => f.badge === 7) : undefined;
     return t.replace(left, n ? ` (${n} left!)` : '') + (mine ? ` You chose ${mine.card}${n ? '' : ', which arrives once your bench has room'}.` : '');
   }
+  if (RULES.trinkets.trainers[name]) { const n = ui.game.trinketWait(name); return t.replace(left, n ? ` (${n} turn${n === 1 ? '' : 's'} left!)` : ''); }
   if (name === 'Mallow') return t.replace(left, ` (${ui.game.potLeft(p)} left!)`) + (p.pot.length ? ` In the pot: ${p.pot.join(' and ')}.` : '');
   if (name === 'Whitney' && ui.game.bargainDone(p)) return t.replace(left, ' (Done for this turn.)');
   const n = name === 'Whitney' ? ui.game.bargainLeft(p) : name === 'Rosa' ? ui.game.encourageLeft(p) : name === 'Canari' ? ui.game.followerLeft(p) : RULES.highwaySells - ui.game.highway(p);
@@ -1564,6 +1565,7 @@ function skillLock(p: Player): string | null {
     case 'Nessa': return game.ambitionOpen(p) ? null : `${game.fieldAtk(p)}/${RULES.ambitionAtk} Atk`;
     case 'Bea': return p.badge >= RULES.crossroadsBadge ? null : `Badge ${RULES.crossroadsBadge}`;
     case 'Agatha': return p.badge >= RULES.unnaturalBadge ? null : `Badge ${RULES.unnaturalBadge}`;
+    case 'Raifort': case 'Lisia': return game.trinketWait(p.skill) ? `Turn ${RULES.trinkets.trainers[p.skill]!.turn}` : null;
     case 'Kahili': return game.turn >= RULES.onTargetTurn ? null : `Turn ${RULES.onTargetTurn}`;
     case 'Acerola': return game.turn >= RULES.premonitionTurn ? null : `Turn ${RULES.premonitionTurn}`;
     case 'Sada': return game.turn >= RULES.paradoxTurn ? null : `Turn ${RULES.paradoxTurn}`;
@@ -2972,7 +2974,7 @@ const RULES_TEXT = [
   'Three copies of the same Pokémon evolve, or turn into one Shiny (your choice), and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
   'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
   'Each game has 5 types, drawn at random, plus Normal. They are listed when you choose your trainer, and under the player list after that (on a phone, tap Log).',
-  'With Trinkets on, everyone chooses 1 of 4 on turn 6 and again on turn 9, and keeps its effect for the rest of the game. Yours are beside your field, and the others\' are in the player list.',
+  'With Trinkets on, everyone chooses 1 of 4 on turn 6 and again on turn 9, and keeps its effect for the rest of the game. Yours are beside your field, and the others\' are in the player list. Raifort and Lisia buy one more, and have it with Trinkets off too.',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
   'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (₽1). Hover any card to read it.',
 ];

@@ -171,5 +171,5 @@ export function trinketItemExtra(ids: readonly string[] | undefined, cards: () =
 }
 /** The value of one of the plain numbers above, for the trinket that has it. */
 export const trinketHas = <K extends 'magnetCost' | 'extraMagnet' | 'topRerolls' | 'siteSooner'>(ids: readonly string[], key: K): TrinketFx[K] => (ids.length ? fxOf(ids).find(f => f[key] !== undefined)?.[key] : undefined);
-/** The trinkets this player can be offered now. */
-export const canOffer = (g: Game, p: Player): ReadonlySet<string> => new Set(TRINKETS.filter(t => TRINKET_FX[t.id]?.offered?.(g, p) ?? true).map(t => t.id));
+/** The trinkets this player can be offered now: none they have already. */
+export const canOffer = (g: Game, p: Player): ReadonlySet<string> => new Set(TRINKETS.filter(t => !p.trinkets.includes(t.id) && (TRINKET_FX[t.id]?.offered?.(g, p) ?? true)).map(t => t.id));
