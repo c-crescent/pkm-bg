@@ -27,7 +27,7 @@ A single-player, browser-based auto battler modeled on *Hearthstone Battleground
 ## 2. Core Loop
 
 ```
-Choose Trainer (1 of 4)
+Choose Trainer (1 of 6)
   └─► Recruit Phase (timed) ─► Combat Phase (auto) ─► Damage ─► repeat
                                                      until 1 trainer remains
 ```
@@ -86,8 +86,8 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 ## 4. Trainers (Heroes)
 
-- At game start, choose **1 of 4** random trainers. Each trainer is played by one player only: you choose first, then the bots pick from the rest.
-- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20). With 8 players choosing from 4 each, offers overlap between players.
+- At game start, choose **1 of 6** random trainers (user, 2027-01-01). Each trainer is played by one player only: you choose first, then each bot takes one of the rest at random.
+- **Trainers in play:** 2 for each type built so far, plus the neutral ones (the count is in the README). Each new type brings 2 trainers, and each release 3 new neutral ones (user, 2026-12-20).
 - **Skill mix:** mostly active, then passive, and a few start-of-game (listed in §4.1, Mix). Type trainers buff or find their type.
 - Each trainer has one **skill**:
   - **Active:** costs money and can be used once per turn (e.g. *Cynthia — Amulet Coin*).

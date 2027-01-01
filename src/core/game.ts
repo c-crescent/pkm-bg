@@ -108,7 +108,7 @@ export class Game {
     // Bots get their offers when they pick, from the trainers still free.
     for (const p of this.players) {
       const forced = opts.trainers?.[p.id];
-      this.offers.push(forced ? [forced] : p.human ? this.rng.sample(this.freeTrainers(), 4) : []);
+      this.offers.push(forced ? [forced] : p.human ? this.rng.sample(this.freeTrainers(), RULES.trainerChoices) : []);
     }
   }
 

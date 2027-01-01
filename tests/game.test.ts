@@ -96,7 +96,8 @@ describe('evolution (GDD §8)', () => {
   it('gives every player a different trainer, with bots picking after you and named after theirs', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const g = new Game({ seed, humans: 1, humanName: 'Ana' });
-      const mine = g.offers[0][3];
+      expect(new Set(g.offers[0]).size).toBe(6);
+      const mine = g.offers[0][5];
       expect(g.pickTrainer(0, mine).ok).toBe(true);
       expect(g.phase).toBe('trainer');
       g.offers[1] = [mine];
