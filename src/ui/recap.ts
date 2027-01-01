@@ -24,7 +24,3 @@ export function recapOf(rounds: readonly Round[]): Recap {
   }
   return r;
 }
-
-const GHOST = ' (ghost)';
-/** The trainer of a fight's opponent: a bot goes by its trainer's name, and a ghost is the one who went out. */
-export const faceOf = (opponent: string) => (opponent.endsWith(GHOST) ? opponent.slice(0, -GHOST.length) : opponent);

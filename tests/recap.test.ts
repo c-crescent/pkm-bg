@@ -1,7 +1,7 @@
 /** What the ending summary says about a game (src/ui/recap.ts), and the fights it reads (Journal.rounds). */
 import { describe, expect, it } from 'vitest';
 import { Journal, type Round } from '../src/core/journal';
-import { faceOf, recapOf } from '../src/ui/recap';
+import { recapOf } from '../src/ui/recap';
 
 const fights = (...list: [Round['result'], number][]): Round[] =>
   list.map(([result, damage], i) => ({ turn: i + 1, opponent: 'Misty', result, damage, hp: 30, armor: 0, badge: 1, endless: false }));
@@ -17,11 +17,6 @@ describe('ending summary', () => {
   it('has no hits to tell without any', () => {
     expect(recapOf([])).toEqual({ won: 0, lost: 0, drew: 0, streak: 0, best: null, worst: null });
     expect(recapOf(fights(['won', 0], ['drew', 0]))).toMatchObject({ best: null, worst: null });
-  });
-
-  it('finds a ghost\'s trainer', () => {
-    expect(faceOf('Misty (ghost)')).toBe('Misty');
-    expect(faceOf('Misty')).toBe('Misty');
   });
 
   it('keeps every fight of a game, past the few the game itself keeps, and replays to the same', () => {

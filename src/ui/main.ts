@@ -7,7 +7,7 @@ import { Journal, checksum, type Round, type Step as GameStep } from '../core/jo
 import { Builds, MAX_BUILDS, MAX_CARDS, MAX_NAME, canMark, encode, fileName, type Build } from './builds';
 import { logOf, toFile, type GameLog } from '../core/log';
 import { MAX_GAMES, dayOf, keepGame, loadHistory, logFileName, ordinal, removeGame, resultText } from './history';
-import { faceOf, recapOf } from './recap';
+import { recapOf } from './recap';
 import { BUILD, clearSave, loadSave, writeSave, type Save } from './save';
 import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
@@ -4028,19 +4028,19 @@ function keepGoing() {
   if (take(['keepGoing']).ok) openTurn();
 }
 
-/** PROTOTYPE: `?ending=a`, `b` or `c` picks the design. Only the one the user picks stays. */
-const ENDING = new URLSearchParams(location.search).get('ending') ?? 'a';
 const LETTER = { won: 'W', lost: 'L', drew: 'D' } as const;
-const face = (name: string, cls = '') => h('div', { class: `face ${cls}`, title: name }, portrait(TRAINERS.some(t => t.name === name) ? name : null));
 const roundText = (r: Round) => `Turn ${r.turn}: ${r.result === 'drew' ? 'drew with' : r.result === 'won' ? 'beat' : 'lost to'} ${r.opponent}${r.damage ? ` (${r.damage} damage)` : ''}. ${r.hp} HP left.`;
 
-/** Your HP after each fight, as a bar with the result's letter under it. */
-function hpChart(rounds: readonly Round[], faces = false) {
+/** A phone has no room for more bars than this. Only an endless run has more fights. */
+const MAX_BARS = 30;
+/** Your HP after each fight (the latest, in a long run), as a bar with the result's letter under it. */
+function hpChart(all: readonly Round[]) {
+  const rounds = all.slice(-MAX_BARS);
+  if (!rounds.length) return null;
   const top = Math.max(RULES.startHp, ...rounds.map(r => r.hp + r.armor));
-  return h('div', { class: `hp-chart ${faces ? 'faces' : ''}`, role: 'img', 'aria-label': `Your HP after each fight: ${rounds.map(r => r.hp).join(', ')}` },
+  return h('div', { class: 'hp-chart', role: 'img', 'aria-label': `Your HP after each fight: ${rounds.map(r => r.hp).join(', ')}` },
     rounds.map(r => h('div', { class: `hp-col ${r.result}`, title: roundText(r) },
       h('div', { class: 'hp-bar' }, h('span', {}, r.hp), r.armor ? h('i', { class: 'arm', style: `height:${(r.armor / top) * 100}%` }) : null, h('i', { style: `height:${(r.hp / top) * 100}%` })),
-      faces ? face(faceOf(r.opponent)) : null,
       h('b', {}, LETTER[r.result]), h('small', {}, r.turn))));
 }
 const highlight = (n: Kid, label: string, more?: string) => h('div', { class: 'hl' }, h('b', {}, n), h('span', {}, label), more ? h('small', {}, more) : null);
@@ -4051,43 +4051,36 @@ function overScreen() {
   const finished = game.phase === 'over', canGo = game.canKeepGoing(p), place = e ? 1 : p.placement;
   const standings = [...game.players].sort((a, b) => a.placement - b.placement); // Those still playing have no place yet, and come first.
   const simulate = () => { for (let i = 0; i < 60 && game.phase === 'recruit'; i++) game.endTurn(aiTurn); render(); };
-  const star = p.board.reduce<Unit | null>((a, u) => (!a || u.atk + u.hp > a.atk + a.hp ? u : a), null);
   const title = h('h3', { class: `ribbon ${place === 1 ? 'gold' : ''}` }, e ? 'Your endless run is over' : place === 1 ? 'You are the champion!' : `You finished ${ordinal(place)}`);
   const buttons = h('div', { class: 'ending-buttons' },
-    canGo ? h('button', { class: 'big', onclick: keepGoing, title: 'Last as long as you can. #2 and #3 can\'t be hurt, and get more ₽ every turn.' }, 'Keep going') : null,
+    canGo ? h('button', { class: 'big', onclick: keepGoing }, 'Keep going') : null,
     !finished ? h('button', { onclick: simulate }, 'Simulate the rest') : null,
     ended?.log.checks.length ? h('button', { onclick: () => exportGames([ended!.log]) }, 'Export log') : null,
     h('button', { class: canGo ? '' : 'big', onclick: leaveGame }, 'New game'));
-  const field = () => (p.board.length ? h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))) : null);
-  const list = () => h('ol', { class: 'places' }, standings.map(x => h('li', { class: `${x.human ? 'me' : ''} ${x.alive && !finished ? 'on' : ''}` }, h('b', {}, x.alive && !finished ? '–' : x.placement), face(x.trainer), h('span', {}, x.name))));
-  const strip = () => h('ol', { class: 'strip' }, standings.map(x => h('li', { class: x.human ? 'me' : '', title: fullName(x) }, face(x.trainer), h('b', {}, x.alive && !finished ? '–' : x.placement))));
   const hls = [
-    highlight(r.streak, 'wins in a row', `${r.won} won, ${r.lost} lost, ${r.drew} drawn`),
+    highlight(r.streak, 'longest winning streak', `${r.won} won, ${r.lost} lost, ${r.drew} drawn`),
     r.best ? highlight(r.best.damage, 'biggest hit', `on ${r.best.opponent}, turn ${r.best.turn}`) : null,
     r.worst ? highlight(r.worst.damage, 'hardest hit taken', `from ${r.worst.opponent}, turn ${r.worst.turn}`) : null,
     highlight(p.stats.triples, p.stats.triples === 1 ? 'triple' : 'triples', `${p.stats.pokemonBought} Pokémon bought, ${p.stats.rerolls} rerolls`),
   ];
-  const score = e ? h('div', { class: 'score' }, h('b', {}, e.rounds), h('span', {}, `round${e.rounds === 1 ? '' : 's'} survived`)) : null;
-  const facts = h('div', { class: 'facts' }, h('b', {}, p.trainer), h('span', {}, `Badge ${p.badge}`), h('span', {}, `${game.turn} turns`), journal?.hard ? h('span', {}, 'Hard') : null, h('span', { class: 'muted' }, `seed ${ui.seed}`));
-  const body = ENDING === 'b' ? [
-    title, score,
-    h('div', { class: 'hall' }, h('div', { class: 'hall-trainer' }, portrait(p.trainer)),
-      h('div', { class: 'hall-team' }, p.board.map(u => h('div', { class: `hall-mon ${u === star ? 'star' : ''}`, title: u.card }, sprite(card(u.card).dex, u.shiny, u.card), h('span', {}, u.card), h('small', {}, `${u.atk}/${u.hp}`))))),
-    facts, h('div', { class: 'hls' }, hls), strip(), buttons,
-  ] : ENDING === 'c' ? [
-    title, score, facts, hpChart(rounds, true),
-    h('div', { class: 'low' }, field(), h('div', { class: 'hls' }, hls.slice(0, 3))), strip(), buttons,
-  ] : [
-    title,
-    h('div', { class: 'report' },
-      h('div', { class: 'who' }, h('div', { class: 'who-face' }, portrait(p.trainer)), facts, score),
-      h('div', { class: 'mid' }, field(), h('div', { class: 'hls' }, hls), hpChart(rounds)),
-      list()),
-    buttons,
-  ];
+  const turns = ended?.log.turn ?? game.turn; // Yours: "Simulate the rest" plays on.
+  // The places were settled before Keep going, so an endless run shows its score instead.
+  const side = e ? h('div', { class: 'score' }, h('b', {}, e.rounds), h('span', {}, `round${e.rounds === 1 ? '' : 's'} survived`))
+    : h('ol', { class: 'places' }, standings.map(x => {
+      const on = x.alive && !finished;
+      return h('li', { class: x.human ? 'me' : '', title: `${fullName(x)}${on ? ' (still playing)' : ''}` }, h('b', {}, on ? '–' : x.placement), h('div', { class: 'face' }, portrait(x.trainer)), h('span', {}, x.name), on ? h('small', {}, 'playing') : null);
+    }));
   return h('div', { class: 'ending' },
     h('div', { inert: 'true' }, ui.endedInFight ? combatScreen() : recruitScreen()),
-    h('div', { class: 'modal-back' }, h('div', { class: `modal ending-modal end-${ENDING} ${place === 1 ? 'won' : ''}`, role: 'dialog', 'aria-label': 'Game over' }, body)));
+    h('div', { class: 'modal-back' }, h('div', { class: `modal ending-modal ${place === 1 ? 'won' : ''}`, role: 'dialog', 'aria-label': 'Game over' },
+      title,
+      h('div', { class: 'report' },
+        h('div', { class: 'who' }, h('div', { class: 'who-face' }, portrait(p.trainer)),
+          h('div', { class: 'facts' }, h('b', {}, p.trainer), h('span', {}, `Badge ${p.badge}`), h('span', {}, `${turns} turn${turns === 1 ? '' : 's'}`), journal?.hard ? h('span', {}, 'Hard') : null, h('span', { class: 'muted' }, `seed ${ui.seed}`))),
+        h('div', { class: 'mid' }, p.board.length ? h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))) : null, h('div', { class: 'hls' }, hls), hpChart(rounds)),
+        side),
+      canGo ? h('div', { class: 'muted go-note' }, 'Keep going and last as long as you can. #2 and #3 can\'t be hurt, and get more ₽ every turn.') : null,
+      buttons)));
 }
 
 // ───────────────────────── render loop ─────────────────────────
