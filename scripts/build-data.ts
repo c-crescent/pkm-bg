@@ -3,6 +3,7 @@
  *   - Cards (badge, stats, text, lines, types, lobby): docs/types-bg.md
  *   - Items: docs/items.md
  *   - Trainers: docs/GDD.md §4.1
+ *   - Trinkets: docs/trinkets.md
  * Run: npm run data   (writes src/data/*.json). tests/data.test.ts fails if the JSON is out of date.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -161,6 +162,20 @@ export function parseItems() {
   });
 }
 
+/** The Lesser and Greater tables. Every row has to be readable, so a typo can't drop a trinket. */
+export function parseTrinkets() {
+  return (['Lesser', 'Greater'] as const).flatMap(size => {
+    const body = read('docs/trinkets.md').match(new RegExp(`^### ${size}\\n([\\s\\S]*?)(?=^#|^---|(?![\\s\\S]))`, 'm'))?.[1];
+    if (!body) throw new Error(`trinkets.md: no ${size} section`);
+    return body.split('\n').filter(l => /^\|(?!---| Trinket \|)/.test(l)).map(l => {
+      const m = l.match(/^\| ([^|]+) \| (\w+) \| (\d) \| ([^|]+) \|$/);
+      if (!m) throw new Error(`trinkets.md: can't read "${l}"`);
+      const name = m[1].trim();
+      return { id: `${name} (${size})`, name, size, type: m[2] === 'Neutral' ? null : m[2], cost: +m[3], text: plain(m[4]) };
+    });
+  });
+}
+
 export function parseTrainers() {
   const txt = read('docs/GDD.md');
   const re = /^\| \*\*(\w+)\*\* \(([^)]+)\) \| (Active · (\d+)g|Passive|Start-of-game) \| \*([^*]+)\* \| (.+) \| (\d+) \|$/gm;
@@ -230,17 +245,23 @@ export function buildData() {
 
   const items = parseItems();
   const trainers = parseTrainers();
+  const trinkets = parseTrinkets();
+  trinkets.forEach((t, i) => {
+    if (t.type && (t.type === 'Normal' || !SECTIONS.includes(t.type))) errors.push(`${t.id}: unknown type ${t.type}`);
+    if (trinkets.findIndex(x => x.id === t.id) < i) errors.push(`${t.id}: listed twice`);
+  });
   for (const c of cards) if ('fossil' in c && !names.has((c as { fossil: { into: string } }).fossil.into)) errors.push(`${c.name}: revives into an unknown card`);
   if (errors.length) throw new Error('Data build failed:\n' + errors.join('\n'));
-  return { cards, items, trainers };
+  return { cards, items, trainers, trinkets };
 }
 
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 if (isMain) {
-  const { cards, items, trainers } = buildData();
+  const { cards, items, trainers, trinkets } = buildData();
   const w = (f: string, d: unknown) => writeFileSync(join(root, 'src/data', f), JSON.stringify(d, null, 1) + '\n');
   w('cards.json', cards);
   w('items.json', items);
   w('trainers.json', trainers);
-  console.log(`cards: ${cards.length} (${cards.filter(c => c.token).length} tokens), items: ${items.length}, trainers: ${trainers.length} (${trainers.filter(t => t.mvp).length} MVP)`);
+  w('trinkets.json', trinkets);
+  console.log(`cards: ${cards.length} (${cards.filter(c => c.token).length} tokens), items: ${items.length}, trainers: ${trainers.length} (${trainers.filter(t => t.mvp).length} MVP), trinkets: ${trinkets.length}`);
 }

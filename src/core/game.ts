@@ -2,13 +2,14 @@
  * The game: lobby, shared pool, shop, recruit actions, evolution, trainers, turns and matchmaking.
  * Pure TypeScript with no DOM; the UI, the AI and the balance scripts all drive it through these methods.
  */
-import { CARDS, FOSSILS, FOSSIL_POKEMON, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, isCard, item, trainer } from './data';
+import { CARDS, FOSSILS, FOSSIL_POKEMON, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, SHOP_CARDS, TRAINERS, card, isCard, item, trainer, trinket } from './data';
 import { DEITIES, DEITY_NAMES, type DeityName } from './deity';
 import { CARD_FX, FEATHERS, ITEM_FX, RANDOM_KEYWORDS, TAUGHT_FX, plainCopy, extraTimes, type Ctx, type ExtraKind, type Filter, type FxUnit, type GameEvent, type SummonOpts, type TriggerKind } from './effects';
 import { Combat, type CombatSide, type Owner } from './combat';
 import { Rng } from './rng';
+import { drawTrinkets } from './trinkets';
 import { SECRETS, SECRET_NAMES, type Secret } from './secrets';
-import { KEYWORD_NAMES, type CombatResult, type HandCard, type ItemSlot, type Keyword, type Magnet, type PType, type Pending, type Player, type Reviving, type ShopSlot, type Unit } from './types';
+import { KEYWORD_NAMES, type CombatResult, type HandCard, type ItemSlot, type Keyword, type Magnet, type PType, type Pending, type Player, type Reviving, type ShopSlot, type TrinketSize, type Unit } from './types';
 import { addGems, alwaysShiny, baseStats, cardKeywords, gemStats, hasTrigger, isType, itemExtra, magnetsWith, textsOf, unitKeywords } from './units';
 
 export interface PlayArgs {
@@ -52,6 +53,8 @@ export interface GameOptions {
   deity?: DeityName;
   /** Hard mode: the bots' money grows faster, to a higher cap (`RULES.hardGold`). */
   hard?: boolean;
+  /** Everyone buys a Lesser and a Greater trinket (docs/trinkets.md). */
+  trinkets?: boolean;
 }
 
 /** The types a seed's lobby has, next to Normal. Drawn apart from the game's own dice, and listed in the pool's order. */
@@ -96,7 +99,7 @@ export class Game {
         hp: RULES.startHp, armor: 0, gold: 0, goldNext: 0, banked: [], maxGoldBonus: 0, badge: 1, badgeCost: RULES.badgeCosts[1],
         board: [], hand: [], reviving: [], shop: [], itemShop: [], alive: true, placement: 0,
         shopBuff: [0, 0], martBuff: [0, 0], cardBuff: {}, darkBuff: [0, 0], deity: this.deity && [DEITIES[this.deity].atk, DEITIES[this.deity].hp], typeBuff: {}, typeMart: [], healing: [], later: [], prank: [], skill: '', gemBonus: [0, 0], itemBonus: [0, 0], counters: {}, turn: {}, skillUses: 0,
-        lastOpponents: [], lastOpponentBoard: [], lastBoard: [], lastFainted: [], festival: [], secrets: [], bargain: [], pot: [], starter: null, fights: [], pending: [],
+        lastOpponents: [], lastOpponentBoard: [], lastBoard: [], lastFainted: [], trinkets: [], festival: [], secrets: [], bargain: [], pot: [], starter: null, fights: [], pending: [],
         stats: { gemsUsed: 0, pokemonBought: 0, itemsBought: 0, rerolls: 0, sells: 0, recoilTaken: 0, triples: 0, plays: 0 },
         difficulty: 'normal', log: [],
       });
@@ -529,7 +532,20 @@ export class Game {
       for (const u of [...p.board]) this.giveMove(p, u);
       for (const u of [...p.board]) this.checkReach(p, u); // What it kept from combat (Tyrunt, Dragonair) counts now.
       this.checkEvolutions(p);
+      this.offerTrinkets(p);
     }
+  }
+
+  /** On a trinket turn, the choice of one comes before any other, and nothing can be done until it is made (`guard`). */
+  private offerTrinkets(p: Player) {
+    const { turns, bots } = RULES.trinkets;
+    if (!this.opts.trinkets || (!p.human && !bots)) return;
+    const size = (Object.keys(turns) as TrinketSize[]).find(s => turns[s] === this.turn);
+    if (!size) return;
+    // Dice of their own, by turn and player, so an offer never changes what the game's own dice give.
+    const rng = new Rng(Math.imul(this.opts.seed ^ 0x3c6ef372, 31) + this.turn * RULES.players + p.id), types = this.typeCounts(p);
+    const offer = drawTrinkets(rng, size, this.rotation, t => types.get(t) ?? 0);
+    p.pending.unshift({ kind: 'trinket', title: `Choose a ${size} trinket`, options: offer.map(o => o.id), costs: offer.map(o => o.cost) });
   }
 
   /** Sonia's choices: Badge 1 Pokémon in the rotation that evolve twice (a stage 1 with a stage 3). */
@@ -1149,7 +1165,7 @@ export class Game {
   // ───────────────────────── actions ─────────────────────────
   private guard(pid: number): Player | null {
     const p = this.player(pid);
-    if (this.phase !== 'recruit' || this.rested || !p.alive || this.skipping(p)) return null;
+    if (this.phase !== 'recruit' || this.rested || !p.alive || this.skipping(p) || p.pending[0]?.kind === 'trinket') return null;
     return p;
   }
 
@@ -1756,11 +1772,17 @@ export class Game {
 
   /** The player's most common type on their field (ties at random). Ursaluna leaves itself out. */
   mostCommonType(p: Player, except?: Unit | Magnet): PType | undefined {
+    const n = this.typeCounts(p, except);
+    const top = Math.max(0, ...n.values());
+    return this.rng.pick([...n].filter(([, k]) => k === top).map(([t]) => t));
+  }
+
+  /** How many Pokémon on their field have each type. */
+  private typeCounts(p: Player, except?: Unit | Magnet): Map<PType, number> {
     const n = new Map<PType, number>();
     // A Clay is every type, of which only the lobby's can come out on top.
     for (const u of p.board) if (u !== except) for (const t of card(u.card).clay ? [...this.rotation, ...NEUTRAL_TYPES] : card(u.card).types) n.set(t, (n.get(t) ?? 0) + 1);
-    const top = Math.max(0, ...n.values());
-    return this.rng.pick([...n].filter(([, k]) => k === top).map(([t]) => t));
+    return n;
   }
 
   /** What one item does. Metronome calls it for the items it rolls. Returns its target, which Rare Candy turns into another Pokémon. */
@@ -2328,11 +2350,19 @@ export class Game {
     this.pushDiscover(p, this.discoverOptions(filter), title, f.bonus, undefined, after);
   }
 
+  private buyTrinket(p: Player, { options, costs }: Extract<Pending, { kind: 'trinket' }>, choice: number | null) {
+    const i = choice !== null && choice in options ? choice : costs.indexOf(Math.min(...costs));
+    this.log(p, `Bought the trinket ${trinket(options[i]).name} for ₽${costs[i]}`);
+    this.spend(p, costs[i]); // Paid for first: it can't react to its own price.
+    p.trinkets.push(options[i]);
+  }
+
   choose(pid: number, choice: number | null): Result {
     const p = this.player(pid);
     const pd = p.pending.shift();
     if (!pd) return fail('Nothing to choose');
     if (pd.kind === 'incinerate') pd.resolve(choice);
+    else if (pd.kind === 'trinket') this.buyTrinket(p, pd, choice);
     else pd.resolve?.(choice ?? 0);
     this.checkEvolutions(p);
     this.assess(p);
@@ -2833,7 +2863,7 @@ export class Game {
     while (p.pending.length > from) {
       const [pd] = p.pending.splice(from, 1);
       if (pd.kind === 'incinerate') pd.resolve(null);
-      else if (pd.options.length) pd.resolve?.(this.rng.int(pd.options.length));
+      else if (pd.kind !== 'trinket' && pd.options.length) pd.resolve?.(this.rng.int(pd.options.length));
     }
   }
 

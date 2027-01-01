@@ -24,7 +24,7 @@ npm run dev       # then open the printed localhost URL
 |---|---|
 | `npm run dev` | Starts the game in the browser |
 | `npm test` | Runs the test suite: data checks, combat rules, game rules, the AI, saved games and one full AI game (`AI_GAMES=1 npm test` plays 22 more) |
-| `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item or trainer in `docs/` |
+| `npm run data` | Rebuilds `src/data/*.json` from the design docs. Run it after editing a card, item, trinket or trainer in `docs/` |
 | `npm run sim -- 10 1` | Plays 10 all-AI games from seed 1 and prints the results |
 | `npm run ai-duel -- 100 1` | The AI against its frozen baseline: 100 seeds, each played twice with the seats swapped; average placement overall and per trainer (`--builds` adds the builds reached) |
 | `npm run lab` | The bot lab: tests changes to the bots by replaying games, and reports how they play a build ([docs/lab.md](docs/lab.md)) |
@@ -41,7 +41,7 @@ The published site loads images from the PokeAPI repository on GitHub; it doesn'
 
 | Path | What it is |
 |---|---|
-| `docs/types-bg.md`, `docs/items.md`, `docs/GDD.md` | The design: cards, items, and rules with trainers. **The game data is built from these files.** |
+| `docs/types-bg.md`, `docs/items.md`, `docs/trinkets.md`, `docs/GDD.md` | The design: cards, items, trinkets (a draft), and rules with trainers. **The game data is built from these files.** |
 | `docs/prototype.md` | How the prototype implements the rules, and every rule interpretation it had to make |
 | `docs/roadmap.md`, `HANDOFF.md` | What is left to do; what to know before working on it |
 | `docs/ai-plan.md`, `docs/lab.md`, `docs/lab/` | The bots: how they play and what was tried; the bot lab; its log |

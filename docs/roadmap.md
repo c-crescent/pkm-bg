@@ -34,12 +34,18 @@ What is left. What each release added is in the [CHANGELOG](../CHANGELOG.md). Th
 No new types. The cross-cutting work that doesn't belong to any one type:
 
 - [ ] Easy, Normal and Hard AI chosen on the menu (GDD §9). The hard mode from 0.9 gives the same bots more money; it isn't a better AI.
+- [ ] **Trinkets** ([trinkets.md](trinkets.md)), behind a switch on the title screen that is off by default. 0.12 is the plan's recommendation; they can go in a later release.
+  - [x] The switch, the table, and the offers on turns 6 and 9.
+  - [ ] The neutral effects, then the typed ones, type by type.
+  - [ ] Your trinkets and your rivals' on the screen, and a How to play entry.
+  - [ ] Bots that pick by cost and fit. Now they take the cheapest.
+  - [ ] For the user to decide: the effects, the names, whether the bots get them, the release, and a Greater trinket for Ground.
 - [ ] A new ending summary (user), shown when a game is over.
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.
 - [ ] Accessibility: a colour-blind cue on types (a shape or letter beside the colour) and a text-size option. Keyboard play is out of scope (user, 2026-12-18); so are screen readers.
 - [ ] Tune the damage cap and the turn timer.
-- [ ] Content freeze, a full balance pass over every lobby mix, **where armor is finally set** from the results of `npm run balance`, docs and legal text.
+- [ ] A full balance pass over every lobby mix, **where armor is finally set** from the results of `npm run balance`, docs and legal text.
 
 ## 1.0
 

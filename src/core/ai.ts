@@ -1389,6 +1389,8 @@ export function resolvePending(g: Game, p: Player) {
     const pd = p.pending[0];
     if (pd.kind === 'incinerate') {
       g.choose(p.id, null); // The one with the most stats.
+    } else if (pd.kind === 'trinket') {
+      g.choose(p.id, null); // The cheapest: no trinket does anything yet (docs/trinkets.md).
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
       const onto = pd.title.startsWith('Orthworm'); // The card is merged at once: its stats and text, not what it is to the build.

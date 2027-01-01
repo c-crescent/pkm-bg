@@ -8,7 +8,7 @@ import { Builds, MAX_BUILDS, MAX_CARDS, MAX_NAME, canMark, encode, fileName, typ
 import { logOf, toFile, type GameLog } from '../core/log';
 import { MAX_GAMES, dayOf, keepGame, loadHistory, logFileName, removeGame, resultText } from './history';
 import { BUILD, clearSave, loadSave, writeSave, type Save } from './save';
-import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer } from '../core/data';
+import { CARDS, ITEMS, LOBBY_POOL, LOBBY_TYPES, NEUTRAL_TYPES, RULES, TRAINERS, card, isCard, item, trainer, trinket } from '../core/data';
 import { CARD_FX, ITEM_FX, TAUGHT_TEXT } from '../core/effects';
 import { cardText, magnetText } from '../core/shiny';
 import { KEYWORD_NAMES, type CardDef, type CombatEvent, type DeityView, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
@@ -54,6 +54,7 @@ type Detail =
   | { kind: 'card'; name: string; bonus?: [number, number]; /** Its Shiny form (a triple's choice). */ shiny?: boolean; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[]; magnets?: Magnet[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
+  | { kind: 'trinket'; id: string; /** What it costs you, which can be less than it says. */ cost: number }
   | { kind: 'move'; from: string; m: number; lvl?: number }
   | { kind: 'option'; from: string; text: string; art?: OptionArt }
   | { kind: 'present'; badge: number; from: string }
@@ -84,6 +85,8 @@ const ui = {
   toast: '',
   /** Hard mode, for the next game started. A game under way keeps its own. */
   hard: localStorage.getItem('pkm-hard') === 'on',
+  /** Trinkets, for the next game started, as hard mode. */
+  trinkets: localStorage.getItem('pkm-trinkets') === 'on',
   /** No time limit on turns. Unlike hard mode it isn't part of the game, so it also goes for a game continued. */
   untimed: localStorage.getItem('pkm-timer') === 'off',
   timerEnd: 0,
@@ -149,7 +152,7 @@ function persist() {
   if (!keepable(game)) return clearSave();
   writeSave({
     ...logOf(journal!, gameId, BUILD), name: journal!.name,
-    label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : ''),
+    label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : '') + (journal!.trinkets ? ' · Trinkets' : ''),
     timerLeft: ui.view === 'recruit' && !game.rested && !ui.untimed ? Math.max(0, ui.timerEnd - Date.now()) : null,
   });
 }
@@ -559,6 +562,11 @@ function detailBody(d: Detail): HTMLElement {
       h('p', { html: richText(moveText(d.from, d.lvl, d.m)) }),
       h('p', { class: 'muted' }, 'Counts as an item used. Lost at the end of the turn if you don\'t use it.'));
   }
+  if (d.kind === 'trinket') {
+    const t = trinket(d.id);
+    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.size} trinket · ${t.type ?? 'Neutral'}`), h('p', { html: richText(t.text) }),
+      d.cost < t.cost ? h('p', { class: 'muted' }, `₽${t.cost - d.cost} off: you have few ${t.type} Pokémon.`) : null);
+  }
   if (d.kind === 'item') {
     const i = item(d.name);
     return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `Mart item · ${i.kind === 'Type' ? i.type : i.kind} · costs ${i.cost}`),
@@ -651,6 +659,10 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
     const trained = TRAINERS.find(t => t.name === d.from)?.type; // A trainer's skill: Jasmine's Secrets.
     const look = trained ? `tb-${trained}` : d.art.type ? `tb-${d.art.type} ${sceneClass([d.art.type])}` : c ? `tb-${hue(c)} ${sceneOf(c)}` : i ? itemClass(i) : '';
     return h('div', { class: `full opt ${look} ${cls}`, ...props }, optionArt(d.art), body);
+  }
+  if (d.kind === 'trinket') {
+    const { type } = trinket(d.id);
+    return h('div', { class: `full opt trinket ${type ? `tb-${type}` : ''} ${cls}`, ...props }, h('div', { class: 'trinket-cost', 'aria-label': `Costs ₽${d.cost}` }, `₽${d.cost}`), body);
   }
   const skillSrc = d.kind === 'option' ? skillArt(d.from) : undefined;
   if (skillSrc) {
@@ -1017,7 +1029,7 @@ function fightList(fights: Fight[]) {
 function notesFor(d: Detail): { keywords: KeywordNote[]; refs: CardRef[] } {
   if (d.kind === 'gem' || d.kind === 'lasting') return { keywords: [], refs: [] };
   const text = noteText(d);
-  const self = d.kind === 'unit' ? d.unit.card : d.kind === 'move' || d.kind === 'option' ? d.from : d.kind === 'present' || d.kind === 'site' ? '' : d.name;
+  const self = d.kind === 'unit' ? d.unit.card : d.kind === 'move' || d.kind === 'option' ? d.from : d.kind === 'present' || d.kind === 'site' ? '' : d.kind === 'trinket' ? trinket(d.id).name : d.name;
   const refs = cardRefs(text, [self]);
   const theirs = refs.map(r => (r.kind === 'card' ? cardText(r.name) : item(r.name).text));
   const p = me();
@@ -1026,7 +1038,7 @@ function notesFor(d: Detail): { keywords: KeywordNote[]; refs: CardRef[] } {
 
 /** Everything on the card that can hold a keyword: its text, plus what it gained or was taught. */
 function noteText(d: Exclude<Detail, { kind: 'gem' | 'lasting' }>): string {
-  return d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'site' ? 'Excavate. Shiny' : d.kind === 'trainer' ? skillText(d.name, d.player) : d.kind === 'item' ? item(d.name).text : [
+  return d.kind === 'move' ? moveText(d.from, d.lvl, d.m) : d.kind === 'option' ? d.text : d.kind === 'present' ? presentText(d.badge) : d.kind === 'site' ? 'Excavate. Shiny' : d.kind === 'trainer' ? skillText(d.name, d.player)  : d.kind === 'item' ? item(d.name).text : d.kind === 'trinket' ? trinket(d.id).text : [
     cardText(d.kind === 'unit' ? d.unit.card : d.name, cardStats(d).shiny),
     CARD_FX[d.kind === 'unit' ? d.unit.card : d.name]?.move?.text(myCounter, 0, cardStats(d).shiny ? 2 : 1) ?? '',
     ...(d.kind === 'unit' ? d.unit.kw : d.now?.kw ?? []).map(k => KEYWORD_NAMES[k]),
@@ -2975,6 +2987,8 @@ function titleScreen() {
           h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
         h('label', { class: 'chip', title: `From turn ${RULES.hardGold.from}, the other trainers' money grows by ₽${RULES.hardGold.step} a turn, up to ₽${RULES.hardGold.cap}` }, h('span', {}, 'Hard mode'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.hard, onchange: (e: Event) => { ui.hard = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-hard', ui.hard ? 'on' : 'off'); } })),
+        h('label', { class: 'chip', title: `Unfinished: everyone buys a trinket on turn ${RULES.trinkets.turns.Lesser} and on turn ${RULES.trinkets.turns.Greater}, but they don't do anything yet` }, h('span', {}, 'Trinkets'),
+          h('input', { type: 'checkbox', class: 'toggle', checked: ui.trinkets, onchange: (e: Event) => { ui.trinkets = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-trinkets', ui.trinkets ? 'on' : 'off'); } })),
         h('label', { class: 'chip', title: 'Turns last until you end them, instead of 45s to 90s' }, h('span', {}, 'No time limit'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.untimed, onchange: (e: Event) => { ui.untimed = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.untimed ? 'off' : 'on'); } })),
         h('label', { class: 'chip' }, h('span', {}, 'Seed'),
@@ -3013,7 +3027,7 @@ function historyRow(l: GameLog) {
   return h('li', { class: l.place === 1 ? 'won' : '' },
     h('div', { class: 'history-face' }, portrait(known ? l.trainer : null)),
     h('b', { class: 'history-place', title: l.rounds !== null ? `Champion, then ${l.rounds} rounds of Keep going` : l.ended === 'dropped' ? 'The game was updated, or a week went by, before it was finished' : null }, resultText(l)),
-    h('div', { class: 'history-what' }, h('span', {}, l.trainer), h('span', { class: 'muted' }, `${turns} · ${new Date(l.id).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}${l.hard ? ' · Hard' : ''}`)),
+    h('div', { class: 'history-what' }, h('span', {}, l.trainer), h('span', { class: 'muted' }, `${turns} · ${new Date(l.id).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}${l.hard ? ' · Hard' : ''}${l.trinkets ? ' · Trinkets' : ''}`)),
     h('div', { class: 'history-field' }, l.field.map(u => h('span', { title: `${u.shiny ? 'Shiny ' : ''}${u.card} ${u.atk}/${u.hp}` }, isCard(u.card) ? sprite(card(u.card).dex, u.shiny, u.card) : u.card.slice(0, 2)))),
     h('div', { class: 'history-acts' }, h('button', { class: 'small', onclick: () => exportGames([l]) }, 'Export log'), del));
 }
@@ -3044,7 +3058,7 @@ function newGame() {
   if (ui.saved) keepGame(ui.saved); // The game it replaces was left unfinished.
   clearSave();
   ui.saved = null;
-  journal = Journal.start(ui.seed, ui.name || 'You', ui.hard);
+  journal = Journal.start(ui.seed, ui.name || 'You', ui.hard, ui.trinkets);
   gameId = Date.now();
   ended = null;
   setUp(journal);
@@ -3064,7 +3078,7 @@ function continueGame() {
   render();
   setTimeout(() => { // Lets "Restoring…" show: a long game takes a moment to replay.
     let j: Journal | null = null;
-    try { j = Journal.replay(s.seed, s.name, s.steps, s.hard); } catch { j = null; }
+    try { j = Journal.replay(s.seed, s.name, s.steps, s.hard, s.trinkets); } catch { j = null; }
     ui.restoring = false;
     if (!j || checksum(j.game) !== s.check || !keepable(j.game)) {
       clearSave();
@@ -3321,12 +3335,12 @@ function trainerModal() {
 function pendingModal(p: Player) {
   const pd = p.pending[0];
   if (!pd || pd.kind === 'incinerate' || peeking()) return null; // A Pokémon to Incinerate is picked from the shop itself.
-  return pickModal(pd, pd.kind === 'option' || pd.kind === 'form' ? pd.title : 'Choose one', pd.options.map((n, i) => {
-    const d: Detail = pd.kind === 'option' && !pd.cards ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
+  return pickModal(pd, pd.kind === 'option' || pd.kind === 'form' || pd.kind === 'trinket' ? pd.title : 'Choose one', pd.options.map((n, i) => {
+    const d: Detail = pd.kind === 'trinket' ? { kind: 'trinket', id: n, cost: pd.costs[i] } : pd.kind === 'option' && !pd.cards ? { kind: 'option', from: pd.card, text: n, art: pd.art?.[i] } : pd.kind === 'discover' && pd.what === 'item' ? { kind: 'item', name: n }
       : { kind: 'card', name: n, bonus: pd.kind === 'discover' ? pd.bonus : undefined, shiny: pd.kind === 'form' && pd.shinies[i] };
     // A Pokémon that would complete a triple glows, as it does in the Mart.
     return option(d, i, `pick-${i}-${n}`, pd.kind === 'discover' && pd.what === 'pokemon' && g().wouldEvolve(p, n) ? 'evo-ready' : '');
-  }));
+  }), pd.kind === 'trinket' ? 'trinkets' : '');
 }
 
 function handCardEl(hc: HandCard, i: number, props: Record<string, unknown>, cls = '', actions?: Action[], opening = false) {

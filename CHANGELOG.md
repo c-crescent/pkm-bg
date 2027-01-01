@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- A **Trinkets** switch on the title screen, off by default and not finished. With it on, everyone buys a Lesser trinket at the start of turn 6 and a Greater one at the start of turn 9, 1 of 4 each time. There are 39 in the draft, and they don't do anything yet. Saves and game logs keep the switch, and older logs still load.
+
 ### Changed
 - Animations that looked alike, most of them a burst of rays and a white ring, each have a look of their own:
   - Summoned Pokémon hop out and land in a puff of dust. One that Sturdy brings back rises in violet spirit flames.

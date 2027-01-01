@@ -1,0 +1,314 @@
+[
+ {
+  "id": "Book of Medivh (Lesser)",
+  "name": "Book of Medivh",
+  "size": "Lesser",
+  "type": null,
+  "cost": 1,
+  "text": "Discover a Mart item. At the start of each turn, Discover another."
+ },
+ {
+  "id": "Goblin Wallet (Lesser)",
+  "name": "Goblin Wallet",
+  "size": "Lesser",
+  "type": null,
+  "cost": 1,
+  "text": "At the end of each turn, your maximum ₽ goes up by 1."
+ },
+ {
+  "id": "Explorer's Binoculars (Lesser)",
+  "name": "Explorer's Binoculars",
+  "size": "Lesser",
+  "type": null,
+  "cost": 0,
+  "text": "Get 3 random Badge 4 Pokémon."
+ },
+ {
+  "id": "Innkeeper's Hearth (Lesser)",
+  "name": "Innkeeper's Hearth",
+  "size": "Lesser",
+  "type": null,
+  "cost": 1,
+  "text": "Discover a Pokémon of your badge. Set its stats to 12/12."
+ },
+ {
+  "id": "Stuffed Coin Purse (Lesser)",
+  "name": "Stuffed Coin Purse",
+  "size": "Lesser",
+  "type": null,
+  "cost": 0,
+  "text": "When you earn Badge 6, gain ₽14."
+ },
+ {
+  "id": "Glowing Crystal (Lesser)",
+  "name": "Glowing Crystal",
+  "size": "Lesser",
+  "type": null,
+  "cost": 0,
+  "text": "At the start of your turn, gain ₽1 for each different type on your field."
+ },
+ {
+  "id": "Reflective Pendant (Lesser)",
+  "name": "Reflective Pendant",
+  "size": "Lesser",
+  "type": null,
+  "cost": 5,
+  "text": "Get a plain copy of a random friendly Pokémon. At the start of each turn, repeat this."
+ },
+ {
+  "id": "Transcribing Typewriter (Lesser)",
+  "name": "Transcribing Typewriter",
+  "size": "Lesser",
+  "type": null,
+  "cost": 1,
+  "text": "Get an extra copy of the next 2 Pokémon you buy."
+ },
+ {
+  "id": "Consuming Claw (Lesser)",
+  "name": "Consuming Claw",
+  "size": "Lesser",
+  "type": "Fire",
+  "cost": 2,
+  "text": "Whenever a friendly Fire Pokémon Incinerates, it also gains that Pokémon's keywords and +5/+5."
+ },
+ {
+  "id": "Lorewalker Scroll (Lesser)",
+  "name": "Lorewalker Scroll",
+  "size": "Lesser",
+  "type": "Water",
+  "cost": 2,
+  "text": "Whenever you use an item on a Pokémon, give it +4/+4."
+ },
+ {
+  "id": "Nomi Sticker (Lesser)",
+  "name": "Nomi Sticker",
+  "size": "Lesser",
+  "type": "Grass",
+  "cost": 0,
+  "text": "After you play a Grass Pokémon, Grass Pokémon in the Mart have +3/+2 for the rest of the game."
+ },
+ {
+  "id": "Great Boar Sticker (Lesser)",
+  "name": "Great Boar Sticker",
+  "size": "Lesser",
+  "type": "Fighting",
+  "cost": 0,
+  "text": "Get 3 Gems. Your Gems give an extra +2/+1."
+ },
+ {
+  "id": "Enigmatic Headstone (Lesser)",
+  "name": "Enigmatic Headstone",
+  "size": "Lesser",
+  "type": "Dark",
+  "cost": 0,
+  "text": "At the end of each turn, your Dark Pokémon have +2 Atk for the rest of the game, wherever they are."
+ },
+ {
+  "id": "Booty Bay Brew (Lesser)",
+  "name": "Booty Bay Brew",
+  "size": "Lesser",
+  "type": "Flying",
+  "cost": 0,
+  "text": "Whenever you spend ₽, give two friendly Flying Pokémon +3/+3."
+ },
+ {
+  "id": "Nerglish Phrasebook (Lesser)",
+  "name": "Nerglish Phrasebook",
+  "size": "Lesser",
+  "type": "Electric",
+  "cost": 1,
+  "text": "After you play a Pokémon, give the left-most Pokémon on your bench +5/+5."
+ },
+ {
+  "id": "Mama Bear Sticker (Lesser)",
+  "name": "Mama Bear Sticker",
+  "size": "Lesser",
+  "type": "Bug",
+  "cost": 0,
+  "text": "Whenever you summon a Bug Pokémon, give it +7/+7."
+ },
+ {
+  "id": "Dragonwing Glider (Lesser)",
+  "name": "Dragonwing Glider",
+  "size": "Lesser",
+  "type": "Dragon",
+  "cost": 1,
+  "text": "Whenever you play a card, give a friendly Dragon +4/+4."
+ },
+ {
+  "id": "Scraper Sticker (Lesser)",
+  "name": "Scraper Sticker",
+  "size": "Lesser",
+  "type": "Steel",
+  "cost": 1,
+  "text": "Get a random Pokémon with Magnet Pull. At the start of each turn, get another."
+ },
+ {
+  "id": "Corrupted Baton (Lesser)",
+  "name": "Corrupted Baton",
+  "size": "Lesser",
+  "type": "Psychic",
+  "cost": 2,
+  "text": "After you use a Mart item, give your Emissary +4/+4."
+ },
+ {
+  "id": "Lockbox Portrait (Lesser)",
+  "name": "Lockbox Portrait",
+  "size": "Lesser",
+  "type": "Ground",
+  "cost": 1,
+  "text": "Get an Excavation Site. If you have one, it opens 2 turns sooner instead. At the start of each turn, repeat this."
+ },
+ {
+  "id": "Bob's Tip Jar (Greater)",
+  "name": "Bob's Tip Jar",
+  "size": "Greater",
+  "type": null,
+  "cost": 0,
+  "text": "Gain ₽4. Your maximum ₽ goes up by 4."
+ },
+ {
+  "id": "Guiding Candle (Greater)",
+  "name": "Guiding Candle",
+  "size": "Greater",
+  "type": null,
+  "cost": 1,
+  "text": "Your first 2 rerolls each turn show only Badge 6 Pokémon."
+ },
+ {
+  "id": "Portable Factory (Greater)",
+  "name": "Portable Factory",
+  "size": "Greater",
+  "type": null,
+  "cost": 1,
+  "text": "Discover a Badge 6 Pokémon with a type. At the start of each turn, get another copy of it."
+ },
+ {
+  "id": "Ghastly Sticker (Greater)",
+  "name": "Ghastly Sticker",
+  "size": "Greater",
+  "type": null,
+  "cost": 4,
+  "text": "Your Rest effects trigger an extra time."
+ },
+ {
+  "id": "Weighted Gauntlet (Greater)",
+  "name": "Weighted Gauntlet",
+  "size": "Greater",
+  "type": null,
+  "cost": 5,
+  "text": "At the end of your turn, give your Pokémon +7/+7. Doubles at the start of each turn."
+ },
+ {
+  "id": "Pagle's Fishing Rod (Greater)",
+  "name": "Pagle's Fishing Rod",
+  "size": "Greater",
+  "type": null,
+  "cost": 3,
+  "text": "Get a random Badge 7 Pokémon. At the start of each turn, get another."
+ },
+ {
+  "id": "Multilayered Shield (Greater)",
+  "name": "Multilayered Shield",
+  "size": "Greater",
+  "type": null,
+  "cost": 5,
+  "text": "Your Mart items give an extra +1/+2. Improved by each different type on your field."
+ },
+ {
+  "id": "Warband Whistle (Greater)",
+  "name": "Warband Whistle",
+  "size": "Greater",
+  "type": null,
+  "cost": 2,
+  "text": "Gain a free reroll that shows plain copies of the Pokémon on your field."
+ },
+ {
+  "id": "Ur'zul Sticker (Greater)",
+  "name": "Ur'zul Sticker",
+  "size": "Greater",
+  "type": "Fire",
+  "cost": 0,
+  "text": "After you play a Fire Pokémon, another friendly Fire Pokémon Incinerates a Mart Pokémon."
+ },
+ {
+  "id": "Charming Panpipes (Greater)",
+  "name": "Charming Panpipes",
+  "size": "Greater",
+  "type": "Water",
+  "cost": 4,
+  "text": "At the end of each turn, give your left-most Pokémon +3/+3. Improves after you use an item."
+ },
+ {
+  "id": "Nomi Sticker (Greater)",
+  "name": "Nomi Sticker",
+  "size": "Greater",
+  "type": "Grass",
+  "cost": 1,
+  "text": "After you play a Grass Pokémon, Grass Pokémon in the Mart have +5/+5 for the rest of the game."
+ },
+ {
+  "id": "Great Boar Sticker (Greater)",
+  "name": "Great Boar Sticker",
+  "size": "Greater",
+  "type": "Fighting",
+  "cost": 0,
+  "text": "Get 5 Gems. Your Gems give an extra +3/+3."
+ },
+ {
+  "id": "Artisanal Urn (Greater)",
+  "name": "Artisanal Urn",
+  "size": "Greater",
+  "type": "Dark",
+  "cost": 0,
+  "text": "Your Dark Pokémon have +20 Atk."
+ },
+ {
+  "id": "Booty Bay Brew (Greater)",
+  "name": "Booty Bay Brew",
+  "size": "Greater",
+  "type": "Flying",
+  "cost": 1,
+  "text": "Whenever you spend ₽, give two friendly Flying Pokémon +8/+8."
+ },
+ {
+  "id": "Young Murk-Eye Sticker (Greater)",
+  "name": "Young Murk-Eye Sticker",
+  "size": "Greater",
+  "type": "Electric",
+  "cost": 4,
+  "text": "At the end of your turn, trigger your left-most and right-most Pokémon's Debuts."
+ },
+ {
+  "id": "Slamma Sticker (Greater)",
+  "name": "Slamma Sticker",
+  "size": "Greater",
+  "type": "Bug",
+  "cost": 5,
+  "text": "After you summon a Bug Pokémon in combat, double its Atk."
+ },
+ {
+  "id": "Faerie Dragon Scale (Greater)",
+  "name": "Faerie Dragon Scale",
+  "size": "Greater",
+  "type": "Dragon",
+  "cost": 4,
+  "text": "Whenever a friendly Dragon attacks, give it Stalwart (3 times per combat)."
+ },
+ {
+  "id": "Electrode Attractor (Greater)",
+  "name": "Electrode Attractor",
+  "size": "Greater",
+  "type": "Steel",
+  "cost": 1,
+  "text": "Pokémon with Magnet Pull cost ₽2. The Mart offers an extra one whenever it is refreshed."
+ },
+ {
+  "id": "Evil Experiment (Greater)",
+  "name": "Evil Experiment",
+  "size": "Greater",
+  "type": "Psychic",
+  "cost": 4,
+  "text": "After your Emissary awakens, give it Sturdy."
+ }
+]
