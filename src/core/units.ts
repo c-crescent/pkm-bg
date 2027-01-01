@@ -1,5 +1,6 @@
 import { card } from './data';
 import { CARD_FX, TAUGHT_FX, type TriggerKind } from './effects';
+import { trinketItemExtra } from './trinket-fx';
 import type { Gems, Keyword, Magnet, Player, PType, Taught, Unit } from './types';
 
 /** Minior: every one is Shiny, the Mart's included. */
@@ -52,8 +53,8 @@ export function itemAura(units: readonly (Magnet & { magnets?: Magnet[] })[]): [
 }
 /** The extra each of the player's Mart items gives now: what lasts for the game, and what their field adds. */
 export function itemExtra(p: Player): [number, number] {
-  const [a, h] = itemAura(p.board);
-  return [p.itemBonus[0] + a, p.itemBonus[1] + h];
+  const [a, h] = itemAura(p.board), [ta, th] = trinketItemExtra(p.trinkets, () => p.board.map(u => u.card));
+  return [p.itemBonus[0] + a + ta, p.itemBonus[1] + h + th];
 }
 
 export function hasTrigger(name: string, taught: readonly Taught[], kind: TriggerKind, magnets?: readonly Magnet[]): boolean {

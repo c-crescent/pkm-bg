@@ -15,6 +15,7 @@ import { cardText, magnetText } from '../core/shiny';
 import { KEYWORD_NAMES, type CardDef, type CombatEvent, type DeityView, type Fight, type Gems, type HandCard, type ItemDef, type Keyword, type Magnet, type OptionArt, type PType, type Player, type ShopSlot, type Taught, type Unit } from '../core/types';
 import { DEITIES, isDeity } from '../core/deity';
 import { lastingEffects, type Lasting } from '../core/lasting';
+import { TRINKET_FX } from '../core/trinket-fx';
 import { leadTypes, alwaysShiny, baseStats, itemExtra, unitKeywords } from '../core/units';
 import { GEM, itemSprite, loadSpriteManifest, pokemonSprite } from './sprites';
 import { tierGem } from './tier';
@@ -55,7 +56,7 @@ type Detail =
   | { kind: 'card'; name: string; bonus?: [number, number]; /** Its Shiny form (a triple's choice). */ shiny?: boolean; gems?: Gems; now?: { atk: number; hp: number; maxHp: number; shiny: boolean; kw: Keyword[]; taught: Taught[]; magnets?: Magnet[] } }
   | { kind: 'item'; name: string }
   | { kind: 'gem' }
-  | { kind: 'trinket'; id: string; /** What it costs you, which can be less than it says. */ cost: number }
+  | { kind: 'trinket'; id: string; /** What it costs you, which can be less than it says. */ cost: number; /** Who has it, once it is bought: where it stands now is under its text. */ owner?: Player }
   | { kind: 'move'; from: string; m: number; lvl?: number }
   | { kind: 'option'; from: string; text: string; art?: OptionArt }
   | { kind: 'present'; badge: number; from: string }
@@ -63,7 +64,7 @@ type Detail =
   | { kind: 'trainer'; name: string; /** Whose skill it is, in this game: a count in its text then reads live. */ player?: Player }
   | { kind: 'lasting'; list: Lasting[] };
 /** What a card shows in the popup. Actions are the buttons a touch player gets there. */
-interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** Another player's Deity, as it stands between fights. */ deity?: DeityView & { /** What it is doing, on its own card. */ text?: string }; /** The cards linked to one on the bench. */ linked?: { cards: HandCard[]; picks: number }; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
+interface Info { detail: Detail; actions?: Action[]; /** From the player list: the player's name, badge and health go on their trainer's card, their most common type and recent combats under it. */ player?: { title: string; badge: number; health: Vitals }; types?: string[]; fights?: Fight[]; /** Another player's trinkets, by id. */ trinkets?: string[]; /** Another player's Deity, as it stands between fights. */ deity?: DeityView & { /** What it is doing, on its own card. */ text?: string }; /** The cards linked to one on the bench. */ linked?: { cards: HandCard[]; picks: number }; /** The card already shows its full detail, so only explain its keywords. */ kwOnly?: boolean }
 interface Action { label: Kid; run: () => void; main?: boolean }
 
 document.head.append(h('style', {}, backdropCss(CARDS.filter(c => !c.clay).map(c => c.types)), statCss()));
@@ -308,6 +309,18 @@ function lastingStrip(p: Player): HTMLElement | null {
       return h('span', { class: `prank-chip ${l.types ? `t-${l.types[0]}` : ''} ${on ? 'lit' : ''}`, style: on ? `animation-delay:${at - now}ms` : null },
         l.key === 'gem' ? itemArt(GEM) : null, h('span', {}, l.name), h('b', {}, l.value));
     }))), 'lasting', { detail: { kind: 'lasting', list } });
+}
+
+/** Where a trinket stands for the player who has it, under its text. */
+const trinketNow = (p: Player, id: string): HTMLElement | null => { const t = TRINKET_FX[id].now?.(g(), p); return t ? h('p', { class: 'muted' }, t) : null; };
+/** The trinkets on a side's label: each by name (by its size on a phone), and in full in its details. */
+function trinketStrip(ids: readonly string[], key: string, owner?: Player): HTMLElement | null {
+  if (!ids.length) return null;
+  return h('span', { class: 'prank-strip trinkets' }, ids.map((id, i) => {
+    const t = trinket(id);
+    return inspectable(h('span', { class: `prank-chip ${t.type ? `t-${t.type}` : ''}`, 'aria-label': `${t.size} trinket: ${t.name}` }, h('b', { class: 'trinket-size' }, t.size[0]), h('span', { class: 'prank-text' }, t.name)),
+      `trinket-${key}-${i}`, { detail: { kind: 'trinket', id, cost: t.cost, owner: owner ?? me() } });
+  }));
 }
 
 /** What each Deity chip showed last, so one that grew can light. In a fight, a side's own chips are apart from yours in the Mart. */
@@ -566,7 +579,7 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'trinket') {
     const t = trinket(d.id);
     return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.size} trinket · ${t.type ?? 'Neutral'}`), h('p', { html: richText(t.text) }),
-      d.cost < t.cost ? h('p', { class: 'muted' }, `₽${t.cost - d.cost} off: you have fewer than ${RULES.trinkets.inType[t.size]} ${t.type} Pokémon.`) : null);
+      d.owner ? trinketNow(d.owner, d.id) : d.cost < t.cost ? h('p', { class: 'muted' }, `₽${t.cost - d.cost} off: you have fewer than ${RULES.trinkets.inType[t.size]} ${t.type} Pokémon.`) : null);
   }
   if (d.kind === 'item') {
     const i = item(d.name);
@@ -663,6 +676,7 @@ function fullCard(d: Detail, cls = '', props: Record<string, unknown> = {}) {
   }
   if (d.kind === 'trinket') {
     const { type } = trinket(d.id);
+    if (d.owner) return h('div', { class: `full opt trinket ${type ? `tb-${type}` : ''} ${cls}`, ...props }, body);
     return h('div', { class: `full opt trinket ${type ? `tb-${type}` : ''} ${cls}`, ...props }, h('div', { class: 'trinket-cost', 'aria-label': `Costs ₽${d.cost}` }, `₽${d.cost}`), body);
   }
   const skillSrc = d.kind === 'option' ? skillArt(d.from) : undefined;
@@ -1108,6 +1122,7 @@ function openPop(el: HTMLElement, pinned: boolean) {
   }
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
   if (info.deity) shown?.querySelector('.full-body')?.append(h('p', { class: 'deity-line' }, info.deity.text ?? [h('b', {}, `${info.deity.name}: `), `${info.deity.atk}/${info.deity.hp}`]));
+  if (info.trinkets?.length) shown?.querySelector('.full-body')?.append(h('div', { class: 'trinket-lines' }, info.trinkets.map(id => h('p', {}, h('b', {}, `${trinket(id).name}: `), trinket(id).text))));
   if (info.linked) shown?.querySelector('.full-body')?.append(h('p', { class: 'linked-line' }, h('b', {}, 'Linked: '), linkedText(info.linked)));
   if (info.fights) shown?.querySelector('.full-body')?.append(fightList(info.fights));
   const main = !shown ? null : h('div', { class: 'pop-main' }, shown, pinned && info.actions?.length
@@ -2957,6 +2972,7 @@ const RULES_TEXT = [
   'Three copies of the same Pokémon evolve, or turn into one Shiny (your choice), and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
   'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
   'Each game has 5 types, drawn at random, plus Normal. They are listed when you choose your trainer, and under the player list after that (on a phone, tap Log).',
+  'With Trinkets on, everyone chooses 1 of 4 on turn 6 and again on turn 9, and keeps its effect for the rest of the game. Yours are beside your field, and the others\' are in the player list.',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
   'Drag a Pokémon on your field to reorder it, or onto the Mart to sell it (₽1). Hover any card to read it.',
 ];
@@ -2988,7 +3004,7 @@ function titleScreen() {
           h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
         h('label', { class: 'chip', title: `From turn ${RULES.hardGold.from}, the other trainers' money grows by ₽${RULES.hardGold.step} a turn, up to ₽${RULES.hardGold.cap}` }, h('span', {}, 'Hard mode'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.hard, onchange: (e: Event) => { ui.hard = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-hard', ui.hard ? 'on' : 'off'); } })),
-        h('label', { class: 'chip', title: `Unfinished: everyone buys a trinket on turn ${RULES.trinkets.turns.Lesser} and on turn ${RULES.trinkets.turns.Greater}, but they don't do anything yet` }, h('span', {}, 'Trinkets'),
+        h('label', { class: 'chip', title: `Everyone buys a trinket on turn ${RULES.trinkets.turns.Lesser} and a greater one on turn ${RULES.trinkets.turns.Greater}, each an effect for the rest of the game` }, h('span', {}, 'Trinkets'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.trinkets, onchange: (e: Event) => { ui.trinkets = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-trinkets', ui.trinkets ? 'on' : 'off'); } })),
         h('label', { class: 'chip', title: 'Turns last until you end them, instead of 45s to 90s' }, h('span', {}, 'No time limit'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.untimed, onchange: (e: Event) => { ui.untimed = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.untimed ? 'off' : 'on'); } })),
@@ -3176,7 +3192,7 @@ function lobby() {
     h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'next: ghost' : 'next') : null),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}${g().endlessGold(p) ? ` · +₽${g().endlessGold(p)}` : ''}`),
     h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
-    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer, player: p }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), deity: deityAtRest(p) ?? undefined, fights: [...p.fights] })),
+    last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer, player: p }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), deity: deityAtRest(p) ?? undefined, trinkets: p.trinkets, fights: [...p.fights] })),
   );
   markLog(el);
   return el;
@@ -3421,7 +3437,7 @@ function recruitScreen() {
   const shopPanel = h('div', { class: 'ctrl' },
     h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(take(['buyBadge'])), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ₽${p.badgeCost}` },
       tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
-    h('button', { disabled: locked, onclick: () => act(take(['reroll'])), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
+    h('button', { disabled: locked, onclick: () => act(take(['reroll'])), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : game.whistleReady(p) ? 'Free reroll: plain copies of the Pokémon on your field' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
       'Reroll ', price === 'recoil' ? h('span', { class: 'recoil' }, '−1 HP') : price === 'free' ? h('span', { class: 'free' }, 'Free') : coin(RULES.rerollCost)),
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(take(['freeze'])) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 
@@ -3495,7 +3511,7 @@ function recruitScreen() {
   // Pokémon show where they'll land by parting the cards; an item lights the whole board.
   const board = h('div', { class: 'board', ...dropZone(dropOnBoard, ontoBoard, z => (gapAt === null && drag?.from === 'hand' ? z : null)) },
     h('div', { class: 'zone-label' }, `Field ${shown.length}/${RULES.boardSize}`,
-      deityChip(ui.view === 'over' ? null : deityAtRest(p), 'mine'), ...waitingStrips(p)),
+      deityChip(ui.view === 'over' ? null : deityAtRest(p), 'mine'), trinketStrip(p.trinkets, 'mine', p), ...waitingStrips(p)),
     h('div', { class: 'row fit board-row', style: `--n:${RULES.boardSize}` }, boardSlots));
 
   const endPanel = h('div', { class: 'ctrl' },
@@ -3998,7 +4014,8 @@ function combatScreen() {
   }));
   const done = ui.frame >= frames.length - 1;
   const lost = pr.result.winner === foeSide, won = pr.result.winner === mySide;
-  const zone = (cls: string, label: Kid, s: number) => h('div', { class: cls }, h('div', { class: 'zone-label' }, label, deityChip(fr.deities?.[s], s === mySide ? 'fight-mine' : 'fight-foe')), row(s));
+  const zone = (cls: string, label: Kid, s: number) => h('div', { class: cls }, h('div', { class: 'zone-label' }, label, deityChip(fr.deities?.[s], s === mySide ? 'fight-mine' : 'fight-foe'),
+    s === mySide ? trinketStrip(me().trinkets, 'fight-mine', me()) : trinketStrip(foe ? foe.trinkets : g().ghost?.side.trinkets ?? [], 'fight-foe', foe ?? undefined)), row(s));
   const [side, hand, you, money] = kept;
   resumeDealt();
 

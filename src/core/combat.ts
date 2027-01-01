@@ -9,6 +9,7 @@ import { Rng } from './rng';
 import type { Secret } from './secrets';
 import type { CombatEvent, CombatFrame, CombatResult, CombatUnitView, DeityView, HandCard, Keyword, Magnet, PrankItem, PType, Taught, Unit } from './types';
 import { addGems, baseStats, damageBadge, gemStats, hasTrigger, isType, itemAura, magnetsWith, textsOf, typesOf, unitKeywords } from './units';
+import { TRINKET_FX, trinketItemExtra, trinketTimes } from './trinket-fx';
 import { KEYWORD_NAMES } from './types';
 
 /** What combat can change outside the fight, for a live player. Ghosts have no owner. */
@@ -69,6 +70,8 @@ export interface CombatSide {
   ascent?: boolean;
   /** Jasmine's Secrets, in the order she set them. The fight works on a copy: what is left is in its result. */
   secrets?: readonly Secret[];
+  /** The player's trinkets, by id. */
+  trinkets?: readonly string[];
   /** The hand, for a side with no owner (trial fights, tests). With an owner, the owner's hand is read. */
   hand?: readonly HandCard[];
 }
@@ -150,6 +153,8 @@ export class Combat {
   private secrets: [Secret[], Secret[]] = [[], []];
   /** Each side's Deity, if it has one. */
   private deities: [CDeity | null, CDeity | null] = [null, null];
+  /** How often each side's trinkets with a limit have worked this combat. */
+  private trinketUses: [Record<string, number>, Record<string, number>] = [{}, {}];
   private maxAttacks: number;
   private tokens = 0;
   /** The Pokémon taking its turn to attack, until it faints. */
@@ -228,7 +233,6 @@ export class Combat {
     if (this.record) this.frame({ t: 'summon', uid: c.uid, by: u.uid, hand: true }, `${this.sides[side].name} summons ${this.name(c)} from the hand`);
     this.summonBuff(c, true);
     this.arrive(c);
-    this.emit(side, { type: 'summon', unit: c });
     return c;
   }
 
@@ -262,7 +266,6 @@ export class Combat {
       if (this.record) this.frame({ t: 'summon', uid: u.uid, by: top.uid, ascent: true }, `Dragon Ascent: ${this.sides[s].name} summons a copy of ${this.name(top)}`);
       this.summonBuff(u, false);
       this.arrive(u);
-      this.emit(s, { type: 'summon', unit: u });
     }
   }
 
@@ -294,7 +297,6 @@ export class Combat {
     if (this.record) this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons ${name}`);
     this.summonBuff(u, true);
     this.arrive(u);
-    this.emit(side, { type: 'summon', unit: u });
     return u;
   }
 
@@ -319,12 +321,27 @@ export class Combat {
     if (this.record) this.frame({ t: 'summon', uid: u.uid, by: by.uid }, `${this.name(by)} summons a copy of ${of.card}`);
     this.summonBuff(u, !!set);
     this.arrive(u);
-    this.emit(side, { type: 'summon', unit: u });
     return u;
   }
 
-  /** What a summoned Pokémon gets as it arrives, before the field's summon triggers: Nincada's Atk, then Viola's +1/+2 and Taunt. */
+  /** A summoned Pokémon arrives: what it gets first, then the field's summon triggers, then what comes after them. */
   private arrive(u: CUnit) {
+    this.welcome(u);
+    this.trinketHook('summon', u);
+    this.emit(u.side, { type: 'summon', unit: u });
+    this.trinketHook('summoned', u);
+  }
+  /** What this Pokémon's side has trinkets for, in the order they were bought. */
+  private trinketHook(when: 'summon' | 'summoned' | 'attack' | 'awaken', u: CUnit) {
+    const ids = this.sides[u.side].trinkets;
+    if (!ids) return;
+    for (const id of ids) {
+      const f = TRINKET_FX[id][when], uses = this.trinketUses[u.side];
+      if (f && !u.dead && u.hp > 0) f(this.ctx(u, 1), u, max => (uses[id] ?? 0) < max && !!(uses[id] = (uses[id] ?? 0) + 1));
+    }
+  }
+  /** Nincada's Atk, then Viola's +1/+2 and Taunt. */
+  private welcome(u: CUnit) {
     const [a, h] = this.aura[u.side];
     if (a || h) this.buff(u, a, h);
     if (!this.sides[u.side].viola) return;
@@ -385,8 +402,8 @@ export class Combat {
       this.put(u, this.spot(at));
       if (this.record) this.frame({ t: 'summon', uid: u.uid, by: at.uid, awaken: true }, `${this.name(u)} awakens`);
       this.arrive(u);
-      this.emit(s, { type: 'summon', unit: u });
       if (!u.dead && u.hp > 0) CARD_FX[d.name].awaken?.(this.ctx(u, 1));
+      if (this.sides[s].trinkets) { this.trinketHook('awaken', u); if (u.kw.has('revive')) u.uses.hangsOn = 1; }
       any = true;
     }
     return any;
@@ -410,6 +427,8 @@ export class Combat {
   private sleepAgain(u: CUnit) {
     const d = this.deities[u.side];
     if (d?.unit !== u || !u.dead) return; // A copy, or its Aftermath triggered while it stands.
+    // Evil Experiment: Necrozma hangs on with its Sturdy first, and goes back to sleep the next time.
+    if (u.uses.hangsOn && u.kw.has('revive') && !u.revived) return;
     u.asleep = true;
     Object.assign(d, { state: 'asleep', count: 0, unit: undefined });
     if (this.record) this.frame({ t: 'deity', side: u.side, atk: 0, hp: 0, sleep: true }, `${this.name(u)} goes back to sleep`);
@@ -467,7 +486,7 @@ export class Combat {
   // ───── queries ─────
   living(side: 0 | 1): CUnit[] { return this.boards[side].filter(u => !u.dead && u.hp > 0); }
   extraTimes(side: 0 | 1, kind: ExtraKind): number {
-    return extraTimes(this.living(side).filter(u => !this.mute.has(u.uid)), kind);
+    return extraTimes(this.living(side).filter(u => !this.mute.has(u.uid)), kind) + trinketTimes(this.sides[side].trinkets, [kind]);
   }
 
   // ───── stats ─────
@@ -724,6 +743,7 @@ export class Combat {
     this.runTrigger(att, 'strike');
     if (att.dead || att.hp <= 0 || def.dead || def.hp <= 0) { this.processDeaths(); return; }
     this.emit(att.side, { type: 'attack', unit: att });
+    this.trinketHook('attack', att);
     this.attacksBy[att.side]++;
     this.secretsAttacked(def);
     this.emit(def.side, { type: 'attacked', unit: def });
@@ -974,7 +994,8 @@ export class Combat {
         const fx = ITEM_FX[name];
         if (!fx) return;
         const b = cb.sides[side].itemBonus ?? [0, 0], field = itemAura(cb.living(side).filter(u => !cb.mute.has(u.uid)));
-        const a = b[0] + field[0], h = b[1] + field[1];
+        const trinkets = trinketItemExtra(cb.sides[side].trinkets, () => cb.living(side).map(u => u.card));
+        const a = b[0] + field[0] + trinkets[0], h = b[1] + field[1] + trinkets[1];
         const ic: Ctx = { ...c, buff: (u, atk, hp) => c.buff(u, atk + a, hp + h) };
         for (let r = 0; r <= cb.extraTimes(side, 'combatUse'); r++) fx.use(ic, undefined);
       },

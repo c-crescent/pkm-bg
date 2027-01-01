@@ -36,10 +36,10 @@ No new types. The cross-cutting work that doesn't belong to any one type:
 - [ ] Easy, Normal and Hard AI chosen on the menu (GDD §9). The hard mode from 0.9 gives the same bots more money; it isn't a better AI.
 - [ ] **Trinkets** ([trinkets.md](trinkets.md)), behind a switch on the title screen that is off by default. 0.12 is the plan's recommendation; they can go in a later release.
   - [x] The switch, the table, and the offers on turns 6 and 9.
-  - [ ] The neutral effects, then the typed ones, type by type.
-  - [ ] Your trinkets and your rivals' on the screen, and a How to play entry.
-  - [ ] Bots that pick by cost and fit. Now they take the cheapest.
-  - [ ] For the user to decide: the other effects, the names, whether the bots get them, and the release. Ground's two trinkets are decided (user, 2027-01-01).
+  - [x] All 40 effects.
+  - [x] Your trinkets and your rivals' on the screen, and a How to play entry.
+  - [x] Bots that pick by cost and fit. Not measured: no games have been played to tune it or to balance the trinkets.
+  - [ ] For the user to decide: the names, whether the bots get them, and the release. Ground's two trinkets are decided (user, 2027-01-01).
 - [x] A new ending summary (user), shown when a game is over. The user picked the "report card" of three designs (2027-01-01).
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.

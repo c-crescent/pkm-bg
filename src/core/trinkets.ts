@@ -8,13 +8,13 @@ export interface TrinketOffer { id: string; cost: number }
 /**
  * Four different trinkets of this size, by Battlegrounds' rules: one for the most common type you are in, one neutral, and the others from the rest,
  * with no second one for any type but the most common. One for a type you aren't in is cheaper.
- * `count`: how many of the player's Pokémon have a type.
+ * `count`: how many of the player's Pokémon have a type. `can`: the ones whose own condition holds (TrinketFx.offered); all of them if left out.
  */
-export function drawTrinkets(rng: Rng, size: TrinketSize, lobby: readonly PType[], count: (t: PType) => number): TrinketOffer[] {
+export function drawTrinkets(rng: Rng, size: TrinketSize, lobby: readonly PType[], count: (t: PType) => number, can?: ReadonlySet<string>): TrinketOffer[] {
   const { options, inType, discount, cheap } = RULES.trinkets;
   const isIn = (t: PType) => count(t) >= inType[size];
   const price = (t: TrinketDef) => (t.type && !isIn(t.type) ? Math.max(0, t.cost - discount) : t.cost);
-  const left = TRINKETS.filter(t => t.size === size && (!t.type || lobby.includes(t.type)));
+  const left = TRINKETS.filter(t => t.size === size && (!t.type || lobby.includes(t.type)) && (!can || can.has(t.id)));
   const offer: TrinketDef[] = [];
   const draw = (from: TrinketDef[]) => {
     const t = rng.pick(from);

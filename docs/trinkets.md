@@ -1,8 +1,8 @@
 # Trinkets
 
-> **Draft, not final.** The user hasn't approved the effects, and the names are still the Battlegrounds ones: each gets a name from a real held item (Leftovers, Choice Band). So far a trinket can be offered and bought, but **none of the effects work yet**.
+> Every trinket below works (the user said to build the draft as it stands, 2027-01-01). The names are still the Battlegrounds ones: each gets a name from a real held item (Leftovers, Choice Band).
 >
-> `npm run data` builds the game's trinkets from the tables in section 2. Companion to [GDD.md](GDD.md) §3 and [items.md](items.md).
+> `npm run data` builds the game's trinkets from the tables in section 2; what each does is in `src/core/trinket-fx.ts`. Companion to [GDD.md](GDD.md) §3 and [items.md](items.md).
 
 ---
 
@@ -19,7 +19,16 @@ Trinkets are passive effects you buy twice a game and keep to the end, as in Bat
 - **Lobby:** a type's trinkets only appear when that type is in the lobby. They aren't a shared pool: two trainers can have the same one.
 - **Bots** get them too. This is a recommendation the user hasn't confirmed: `RULES.trinkets.bots` turns it off.
 
-Being in a type, what is offered and the discount are Battlegrounds' own rules (user, 2027-01-01), from Blizzard's [Updated Trinket Rules](https://us.forums.blizzard.com/en/hearthstone/t/battlegrounds-developer-insights-updated-trinket-rules/158955) (6 April 2026). Trinkets left Battlegrounds with patch 37.2 (1 December 2026), so those rules and the prices below are the last ones. Battlegrounds also has conditions for single trinkets, such as an End of Turn minion for Ghastly Sticker; those aren't in yet.
+Being in a type, what is offered and the discount are Battlegrounds' own rules (user, 2027-01-01), from Blizzard's [Updated Trinket Rules](https://us.forums.blizzard.com/en/hearthstone/t/battlegrounds-developer-insights-updated-trinket-rules/158955) (6 April 2026). Trinkets left Battlegrounds with patch 37.2 (1 December 2026), so those rules and the prices below are the last ones.
+
+Some trinkets are only offered when they can work:
+
+| Trinket | Offered only if | From |
+|---|---|---|
+| Ghastly Sticker | you have a Pokémon with Rest on your field | Battlegrounds |
+| Ur'zul Sticker | you have buffed the Mart this game | Battlegrounds |
+| Scraper Sticker | you have Badge 3 or higher | Battlegrounds |
+| Stuffed Coin Purse | you don't have Badge 6 yet | ours: it would do nothing |
 
 How the code reads what those rules don't say:
 
@@ -85,9 +94,34 @@ Each is a Battlegrounds trinket with its own cost and numbers (patch 37.2.2; Wat
 
 **Ground's two** are the user's choice (2027-01-01): Lockbox Portrait and Escapee Portrait. Excadrill is Battlegrounds' Enterprising Escapee, and an Excavation Site its Lockbox.
 
+### How the effects work
+
+Where the text leaves a choice, this is what the game does:
+
+- **"At the start of each turn"** means from the turn after you buy it. Those that say "repeat", "another" or "another copy" also work once as you buy them. They come after the Mart is filled and the Excavation Site has counted down.
+- **"At the end of each turn"** comes after your Pokémon's Rest, and works on the turn you buy it.
+- **Your bench is full:** what a trinket would give is lost, as with any card. Escapee Portrait's Excadrill waits for room instead, as its Present does.
+- **Different types on your field** count as Baltoy counts them: a Pokémon stands for one of its types, and Normal is one.
+- **Multilayered Shield** gives +1/+2, and +1/+2 more for each of those types.
+- **Charming Panpipes** grows by +3/+3 for each item, TM or Gem used from your bench. **Lorewalker Scroll** counts the same cards, on a Mart Pokémon too. **Corrupted Baton** counts Mart items only.
+- **Innkeeper's Hearth** never offers fossils. Lasting Dark and type buffs go on top of its 12/12.
+- **Glowing Crystal** pays from the turn after you buy it.
+- **Transcribing Typewriter** gives plain copies.
+- **Warband Whistle** is your next reroll, and waits until you have a Pokémon on your field. Each copy needs one left in the pool.
+- **Guiding Candle** counts free rerolls too.
+- **Ur'zul Sticker** picks the other Fire Pokémon and the Mart Pokémon at random, and a Shiny gets the stats once.
+- **Young Murk-Eye Sticker** makes its choices at random. A lone Pokémon's Debut triggers once.
+- **Mama Bear Sticker** works in the Mart and in combat; a Pokémon you play counts as summoned. **Slamma Sticker** doubles the Atk last, after everything else the Pokémon gets as it arrives.
+- **Faerie Dragon Scale** saves its three for Dragons without Stalwart.
+- **Evil Experiment:** Necrozma hangs on with Sturdy first, and goes back to sleep the next time it faints. Otherwise its Aftermath would waste the Sturdy.
+- **Escapee Portrait's** Excadrill brings a Present, as a Site's Shiny does. The Site you already have opens a turn sooner too.
+- **Bots** take the trinket worth the most on their field for its price (`src/core/ai-trinkets.ts`). The worths are a first guess that no games have tested.
+
 ---
 
 ## 3. To watch
+
+- **Weighted Gauntlet** gives +7/+7, +14/+14, +28/+28 and so on to the whole field, as in Battlegrounds. Games here may run to other lengths.
 
 - **Pagle's Fishing Rod** gives a Badge 7 Pokémon every turn, and today only Geeta's skill brings one in.
 - With one trinket per type and size, a trainer set on a type always sees the same one. A second set would fix that.

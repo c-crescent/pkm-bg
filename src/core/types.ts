@@ -286,6 +286,10 @@ export interface Player {
   lastFainted: string[];
   /** The trinkets bought, by id, in order. */
   trinkets: string[];
+  /** Portable Factory: the Pokémon it makes. */
+  factory?: string;
+  /** Escapee Portrait: the Shiny Pokémon waiting for room on the bench. */
+  owedShiny?: string;
   /** Dawn's Grand Festival: Pokémon waiting for a badge. */
   festival: { badge: number; card: string }[];
   /** Briar's Educated Guess: the fight she bet on, and the winner she picked. */

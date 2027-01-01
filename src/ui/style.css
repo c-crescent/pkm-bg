@@ -239,6 +239,10 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .prank-strip.turn { background: #3fae6a22; border-color: #3fae6a88; } .turn .prank-label { color: #8fe0ad; }
 .lasting .prank-label { color: #a9c6ff; }
 /* Chips that don't fit wrap out of sight; the count says how many there are, and the details list them all. */
+/* Trinkets bought: L and G for their size, and their names where there is room. */
+.prank-strip.trinkets { flex: 0 1 auto; padding-inline: 3px; background: #ffffff14; border-color: #ffffff4d; } .trinkets .prank-chip { padding-inline: 3px 8px; border: 1px solid var(--c, #ffffff40); cursor: help; }
+.trinket-size { flex: none; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; line-height: 1; background: var(--c, #ffffff30); } .prank-chip .trinket-size { color: #fff; }
+.trinket-lines { font-size: .85em; text-align: left; } .trinket-lines p { margin: .4em 0; }
 /* A Deity, off the field: picture, stats, and a dot for each Pokémon that has to faint. */
 .prank-strip.deity { flex: none; padding-inline: 3px 8px; background: #c85fa722; border-color: #e58bc988; color: var(--text, #fff); font-weight: 700; cursor: help; }
 .deity .sprite { flex: none; width: 20px; height: 20px; object-fit: contain; } .deity .sprite.missing { font-size: 10px; display: grid; place-items: center; }
@@ -1060,6 +1064,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .prank-strip:not(.lasting) .prank-label { display: none; }
   .prank-strip { gap: 1px; }
   .prank-strip.deity { gap: 2px; padding-inline: 2px 4px; } .deity-name { display: none; } .deity .sprite { width: 14px; height: 14px; transform: rotate(90deg); } .deity-dots { gap: 1px; } .deity-dots i { width: 5px; height: 5px; }
+  .prank-strip.trinkets { flex: none; padding-inline: 1px; } .trinkets .prank-chip { flex: none; padding-inline: 0; border: 0; } .trinket-size { transform: rotate(90deg); }
   .prank-strip.reviving { padding-inline: 2px; } .reviving .prank-chip { flex: none; } .reviving .prank-chip .sprite { width: 14px; height: 14px; }
   .prank-chip { flex: 0 1 14px; min-inline-size: 0; block-size: 14px; padding-inline: 0; background: none; } .prank-chip .sprite { width: 14px; height: 14px; transform: rotate(90deg); }
   .row.fit { --gap: 12px; }

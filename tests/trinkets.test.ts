@@ -1,4 +1,4 @@
-/** Trinkets so far: the switch, the table and the offers (docs/trinkets.md). Their effects aren't built. */
+/** Trinkets: the switch, the table and the offers (docs/trinkets.md). What they do is in trinket-fx.test.ts. */
 import { describe, expect, it } from 'vitest';
 import { parseTrinkets } from '../scripts/build-data';
 import { LOBBY_POOL, RULES, TRINKETS, trinket } from '../src/core/data';
@@ -133,7 +133,7 @@ describe('the choice', () => {
     const { g, p } = at(6, ['Bulbasaur', 'Bulbasaur', 'Bulbasaur']); // A triple: evolve, or go Shiny.
     expect(p.pending.map(x => x.kind)).toEqual(['trinket', 'form']);
     g.choose(0, 0);
-    expect(p.pending.map(x => x.kind)).toEqual(['form']);
+    expect(p.pending[0].kind).toBe('form'); // What the trinket itself asks comes after.
   });
 
   it('takes the cheapest when the time runs out', () => {
