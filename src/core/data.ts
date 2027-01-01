@@ -50,6 +50,8 @@ export const RULES = {
   /** Turns until an Excavation Site opens (BG Lockbox: 5). */
   siteTurns: 5,
   startHp: 30,
+  /** Trainers you choose from at the start (user, 2027-01-01). A bot picks at random from 4 (ai.ts), which more would not change. */
+  trainerChoices: 6,
   boardSize: 7,
   handSize: 10,
   goldCap: 12,
