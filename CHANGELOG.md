@@ -3,6 +3,7 @@
 ## Unreleased
 
 ### Added
+- Stantler, Normal's support card for Psychic at Badge 4: whenever you use a Mart item, it and your Emissary get +1/+2. It only appears with Psychic in the lobby.
 - A new summary when a game is over: your trainer and final field, your longest winning streak, the biggest hit you dealt and took, your triples, your HP after every fight, and everyone's place. An endless run shows its rounds in place of the standings.
 
 ### Changed
