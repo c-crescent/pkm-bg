@@ -34,7 +34,7 @@ What is left. What each release added is in the [CHANGELOG](../CHANGELOG.md). Th
 No new types. The cross-cutting work that doesn't belong to any one type:
 
 - [ ] Easy, Normal and Hard AI chosen on the menu (GDD §9). The hard mode from 0.9 gives the same bots more money; it isn't a better AI.
-- [ ] A new ending summary (user), shown when a game is over.
+- [x] A new ending summary (user), shown when a game is over. The user picked the "report card" of three designs (2027-01-01).
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.
 - [ ] Accessibility: a colour-blind cue on types (a shape or letter beside the colour) and a text-size option. Keyboard play is out of scope (user, 2026-12-18); so are screen readers.

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- A new summary when a game is over: your trainer and final field, your longest winning streak, the biggest hit you dealt and took, your triples, your HP after every fight, and everyone's place. An endless run shows its rounds in place of the standings.
+
 ### Changed
 - Animations that looked alike, most of them a burst of rays and a white ring, each have a look of their own:
   - Summoned Pokémon hop out and land in a puff of dust. One that Sturdy brings back rises in violet spirit flames.
