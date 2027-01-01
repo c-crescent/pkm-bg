@@ -39,7 +39,7 @@ No new types. The cross-cutting work that doesn't belong to any one type:
   - [ ] The neutral effects, then the typed ones, type by type.
   - [ ] Your trinkets and your rivals' on the screen, and a How to play entry.
   - [ ] Bots that pick by cost and fit. Now they take the cheapest.
-  - [ ] For the user to decide: the effects, the names, whether the bots get them, the release, and a Greater trinket for Ground.
+  - [ ] For the user to decide: the other effects, the names, whether the bots get them, and the release. Ground's two trinkets are decided (user, 2027-01-01).
 - [ ] A new ending summary (user), shown when a game is over.
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.

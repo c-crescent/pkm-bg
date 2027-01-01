@@ -310,5 +310,13 @@
   "type": "Psychic",
   "cost": 4,
   "text": "After your Emissary awakens, give it Sturdy."
+ },
+ {
+  "id": "Escapee Portrait (Greater)",
+  "name": "Escapee Portrait",
+  "size": "Greater",
+  "type": "Ground",
+  "cost": 7,
+  "text": "Get a Shiny Excadrill. Your Excavation Sites open 1 turn sooner."
  }
 ]

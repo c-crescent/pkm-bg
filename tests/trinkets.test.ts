@@ -43,14 +43,15 @@ function at(turn: number, field: string[], o: { seed?: number; rotation?: PType[
 }
 
 describe('the trinket table', () => {
-  it('has a neutral and a typed part of each size, and only Ground misses a Greater one', () => {
+  it('has 8 neutral trinkets and one of each type, in both sizes', () => {
     expect(TRINKETS).toEqual(parseTrinkets());
     for (const size of ['Lesser', 'Greater'] as const) {
       const all = TRINKETS.filter(t => t.size === size);
       expect(all.filter(t => !t.type)).toHaveLength(8);
-      expect(all.flatMap(t => t.type ?? []).sort()).toEqual(LOBBY_POOL.filter(t => size === 'Lesser' || t !== 'Ground').sort());
+      expect(all.flatMap(t => t.type ?? []).sort()).toEqual([...LOBBY_POOL].sort());
     }
-    for (const t of TRINKETS) { expect(t.cost, t.id).toBeLessThanOrEqual(5); expect(t.text, t.id).toMatch(/\.$/); }
+    // Every one can be paid for with its turn's money, as there is no skip.
+    for (const t of TRINKETS) { expect(t.cost, t.id).toBeLessThanOrEqual(RULES.startGold + RULES.trinkets.turns[t.size] - 1); expect(t.text, t.id).toMatch(/\.$/); }
   });
 });
 

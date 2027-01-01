@@ -12,7 +12,7 @@ Trinkets are passive effects you buy twice a game and keep to the end, as in Bat
 
 - **When:** a Lesser trinket at the start of turn 6, and a Greater one at the start of turn 9.
 - **Choice:** pick 1 of 4 before doing anything else that turn. There is no skip. If the time runs out, you get the cheapest one.
-- **Cost:** ₽0 to ₽5, paid at once from that turn's money. It counts as ₽ spent.
+- **Cost:** ₽0 to ₽5, and ₽7 for Escapee Portrait, paid at once from that turn's money. It counts as ₽ spent.
 - **What is offered:** one for your most common type (if 2 or more of your Pokémon on the field have it), one neutral, and the others from the rest. At least one costs ₽2 or less.
 - **Changing type:** at most one is for a type that fewer than 2 of your Pokémon have, and it costs ₽2 less.
 - **Lobby:** a type's trinkets only appear when that type is in the lobby. They aren't a shared pool: two trainers can have the same one.
@@ -26,9 +26,9 @@ How the code reads what the plan left open:
 
 ---
 
-## 2. The trinkets (39)
+## 2. The trinkets (40)
 
-Each is a Battlegrounds trinket with its own cost and numbers (patch 37.2.2; Water's two are legacy cards). "For" is the type it is offered for, or Neutral.
+Each is a Battlegrounds trinket with its own cost and numbers (patch 37.2.2; Water's two and Escapee Portrait are legacy cards). "For" is the type it is offered for, or Neutral.
 
 ### Lesser
 
@@ -78,8 +78,9 @@ Each is a Battlegrounds trinket with its own cost and numbers (patch 37.2.2; Wat
 | Faerie Dragon Scale | Dragon | 4 | Whenever a friendly Dragon attacks, give it Stalwart (3 times per combat). |
 | Electrode Attractor | Steel | 1 | Pokémon with Magnet Pull cost ₽2. The Mart offers an extra one whenever it is refreshed. |
 | Evil Experiment | Psychic | 4 | After your Emissary awakens, give it Sturdy. |
+| Escapee Portrait | Ground | 7 | Get a Shiny Excadrill. Your Excavation Sites open 1 turn sooner. |
 
-Ground has no Greater trinket yet: no Battlegrounds one fits, so it is the user's to design.
+**Ground's two** are the user's choice (2027-01-01): Lockbox Portrait and Escapee Portrait. Excadrill is Battlegrounds' Enterprising Escapee, and an Excavation Site its Lockbox.
 
 ---
 
