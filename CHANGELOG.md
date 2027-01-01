@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Added
-- Maushold, Normal's support card for Psychic at Badge 4: your cards that summon Pokémon summon twice as many. It only appears with Psychic in the lobby.
+- Wyrdeer, Normal's support card for Psychic at Badge 4: whenever you use a Mart item, it and your Emissary get +1/+2. It only appears with Psychic in the lobby.
 
 ### Changed
 - Animations that looked alike, most of them a burst of rays and a white ring, each have a look of their own:

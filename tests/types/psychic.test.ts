@@ -1,6 +1,5 @@
 /** The Psychic cards, items and trainers (docs/types-bg.md, Psychic). The Emissary and the discards themselves: deity.test.ts. */
 import { describe, expect, it } from 'vitest';
-import { arrangeRank } from '../../src/core/ai';
 import { Combat } from '../../src/core/combat';
 import { CARDS, card } from '../../src/core/data';
 import { DEITY_CARDS } from '../../src/core/deity';
@@ -113,102 +112,32 @@ describe('what each Psychic card does, plain and Shiny', () => {
   });
 });
 
-describe('Maushold, Normal\'s support card for Psychic', () => {
-  const unown = (c: Combat) => c.boards[0].filter(u => u.card === 'Unown').map(u => `${u.atk}/${u.hp}`);
-  const on = (...cards: string[]) => {
-    const { g, p } = start();
-    return { g, p, units: cards.map(n => put(g, p, n.replace('*', ''), { shiny: n.startsWith('*') })) };
-  };
-  /** The Pokémon in a fight after the first of these falls. */
-  const after = (...cards: string[]) => { const { g, p, units } = on(...cards); const c = battle(g, p); drop(c, units[0]); return c; };
-
+describe('Wyrdeer, Normal\'s support card for Psychic', () => {
   it('is in the pool only with Psychic in the lobby', () => {
-    expect(['Maushold' in start().g.pool, 'Maushold' in newGame(1, 'Cynthia', OLD_FIVE).g.pool]).toEqual([true, false]);
+    expect(['Wyrdeer' in start().g.pool, 'Wyrdeer' in newGame(1, 'Cynthia', OLD_FIVE).g.pool]).toEqual([true, false]);
   });
-
-  // In the shop
-  it('doubles what a Debut summons in the shop, and not the Pokémon played; the three from a Shiny combine at once', () => {
-    const play = (shiny: boolean) => { const { g, p } = start(); put(g, p, 'Maushold', { shiny }); give(g, p, 'Kricketune'); playNamed(g, p, 'Kricketune'); return p; };
-    expect(play(false).board.map(u => u.card).sort()).toEqual(['Kricketot', 'Kricketot', 'Kricketune', 'Maushold']);
-    const p = play(true);
-    expect(p.board.map(u => u.card).sort()).toEqual(['Kricketune', 'Maushold']);
-    expect(p.pending).toHaveLength(1); // Evolve, or Shiny.
+  it('grows with the Emissary on every Mart item used, and nothing else does', () => {
+    expect(both(shiny => {
+      const { g, p } = start(); const u = put(g, p, 'Wyrdeer', { shiny }), s = put(g, p, 'Snorlax');
+      use(g, p, 'Pearl'); use(g, p, 'Pearl');
+      return [stats(u), p.deity, stats(s)];
+    })).toEqual([[[3, 6], [3, 5], [2, 3]], [[6, 12], [5, 9], [2, 3]]]);
   });
-  it('doubles the Aftermath of a Pokémon knocked out in the shop, as far as the field has room', () => {
-    const { g, p, units } = on('Malamar', 'Maushold');
-    g.knockOut(p, units[0]);
-    expect(p.board.filter(u => u.card === 'Unown').map(stats)).toEqual(Array(4).fill([7, 1]));
-    const full = on('Malamar', 'Maushold', ...Array(5).fill('Snorlax') as string[]);
-    full.g.knockOut(full.p, full.units[0]);
-    expect(full.p.board.map(u => u.card)).toEqual(['Unown', 'Maushold', ...Array(5).fill('Snorlax') as string[]]);
+  it('reacts to each time Oranguru repeats an item', () => {
+    const { g, p } = start(); const u = put(g, p, 'Wyrdeer'), o = put(g, p, 'Oranguru');
+    use(g, p, 'Potion', o);
+    expect([stats(u), p.deity]).toEqual([[3, 6], [3, 5]]);
   });
-  it('leaves cards that go to the hand alone: Abra gets one Unown', () => {
-    const { g, p, units } = on('Abra', 'Maushold');
-    g.sell(0, units[0].uid);
-    expect(names(p)).toEqual(['Unown']);
+  it('is not a Psychic Pokémon, and doesn\'t react to a discarded item', () => {
+    expect(card('Wyrdeer').types).toEqual(['Normal']);
+    const { g, p } = start(); const u = put(g, p, 'Wyrdeer');
+    junk(p); g.discard(p, 0);
+    expect([stats(u), p.deity]).toEqual([[1, 2], [1, 1]]);
   });
-
-  // In combat
-  it('doubles the Unown of Inkay and Malamar, each with Malamar\'s Atk; three times as many from a Shiny', () => {
-    expect(unown(after('Inkay', 'Maushold'))).toEqual(['2/1', '2/1']);
-    expect(unown(after('Inkay', '*Maushold'))).toEqual(['2/1', '2/1', '2/1']);
-    expect(unown(after('Malamar', 'Maushold'))).toEqual(Array(4).fill('7/1'));
-    expect(unown(after('Malamar', '*Maushold'))).toEqual(Array(6).fill('7/1'));
-    expect(unown(after('*Inkay', 'Maushold'))).toEqual(Array(4).fill('3/1'));
-  });
-  it('twice stays twice with a second one, and it multiplies with Ditto and Arceus, which repeat the Aftermath', () => {
-    expect(unown(after('Inkay', 'Maushold', 'Maushold'))).toHaveLength(2);
-    expect(unown(after('Inkay', 'Maushold', '*Maushold'))).toHaveLength(3);
-    for (const n of ['Ditto', 'Arceus']) expect(unown(after('Inkay', 'Maushold', n)), n).toHaveLength(4);
-  });
-  it('makes each one a summon of its own: Reuniclus and Sigilyph react to all of them', () => {
-    const c = after('Malamar', 'Maushold', 'Reuniclus', 'Sigilyph');
-    expect(unown(c)).toEqual(Array(4).fill('12/1'));
-    expect(c.boards[0].find(u => u.card === 'Sigilyph')!.atk).toBe(1 + 4 * 2);
-  });
-  it('loses the extra ones on a full field, and each counts as a summon there', () => {
-    const c = after('Malamar', 'Maushold', 'Spectrier', ...Array(4).fill('Snorlax') as string[]);
-    expect(c.boards[0].map(u => u.card)).toEqual(['Unown', 'Maushold', 'Spectrier', ...Array(4).fill('Snorlax') as string[]]);
-    expect(c.boards[0][3].atk).toBe(card('Snorlax').atk + 3 * 3); // Three of the four found no room.
-  });
-  it('does nothing once it has fainted, even together with the one that summons', () => {
-    const { g, p, units } = on('Malamar', 'Maushold');
-    const c = battle(g, p);
-    for (const u of units) c.boards[0].find(x => x.uid === u.uid)!.hp = 0;
-    c.processDeaths();
-    expect(unown(c)).toHaveLength(2);
-  });
-  it('doesn\'t double a Pokémon that comes back with Sturdy', () => {
-    expect(after('Veluza', 'Maushold').boards[0].map(u => u.card)).toEqual(['Veluza', 'Maushold']);
-  });
-  it('gives every one what the card does to the one it summons: Mienshao\'s Gems, Aegislash\'s attack', () => {
-    const m = after('Mienshao', 'Maushold').boards[0].filter(u => u.card === 'Mienfoo');
-    expect(m.map(u => [u.atk, u.hp])).toEqual(Array(4).fill([2, 2]));
-    const { g, p, units } = on('Snorlax', 'Snorlax', 'Snorlax', 'Snorlax', 'Snorlax', 'Aegislash', 'Maushold');
-    const c = new Combat([g.side(p), side([unit('Snorlax', { atk: 0, hp: 9999 })])], new Rng(1), { record: true });
-    for (const u of units.slice(0, 5)) c.boards[0].find(x => x.uid === u.uid)!.hp = 0;
-    c.processDeaths();
-    const rats = c.boards[0].filter(u => u.card === 'Alolan Rattata').map(u => u.uid);
-    expect(rats).toHaveLength(2);
-    expect(c.frames.flatMap(f => (f.ev.t === 'attack' ? [f.ev.from] : [])).sort()).toEqual([...rats].sort());
-  });
-  it('summons a Pokémon from the hand twice, the same one', () => {
-    const { g, p, units } = on('Pincurchin', 'Maushold');
-    give(g, p, 'Raikou'); give(g, p, 'Elekid');
-    const c = battle(g, p);
-    drop(c, units[0]);
-    expect(c.boards[0].map(u => u.card)).toEqual(['Maushold', 'Raikou', 'Raikou']);
-  });
-  it('doubles what Lunala brings back, but not the Emissary awakening', () => {
-    const { g, p, units } = on('Ralts', 'Kirlia', 'Ralts', 'Kirlia', 'Maushold'), low = units.slice(0, 4);
-    const c = new Combat([{ ...g.side(p), deity: { name: 'Lunala', atk: 1, hp: 1 } }, side([unit('Snorlax', { atk: 0, hp: 9999 })])], new Rng(1));
-    for (const u of low) drop(c, u);
-    expect(c.boards[0].map(u => u.card).sort()).toEqual(['Lunala', 'Maushold']);
-    c.boards[0].find(u => u.card === 'Lunala')!.hp = 0; c.processDeaths();
-    expect(c.boards[0].map(u => u.card).sort()).toEqual(['Kirlia', 'Kirlia', 'Maushold', 'Ralts', 'Ralts']);
-  });
-  it('the bots stand it with the cards that strengthen the field', () => {
-    expect(arrangeRank(unit('Maushold'))).toBe(4);
+  it('takes what both have gained into the fight', () => {
+    const { g, p } = start(); put(g, p, 'Wyrdeer'); use(g, p, 'Pearl');
+    const s = g.side(p), c = battle(g, p);
+    expect([c.boards[0][0].atk, c.boards[0][0].hp, s.deity!.atk, s.deity!.hp]).toEqual([2, 4, 2, 3]);
   });
 });
 

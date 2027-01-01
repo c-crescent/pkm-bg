@@ -2967,7 +2967,7 @@ export class Game {
       attackTarget: () => undefined,
       excess: () => ({ n: 0, near: [] }),
       destroyKiller: () => {},
-      summon: (name, o) => Array.from({ length: 1 + g.extraTimes(p, 'summon') }, () => g.summon(p, self, name, o, from.shiny)).filter(u => !!u), // Maushold.
+      summon: (name, o) => g.summon(p, self, name, o, from.shiny),
       trigger: (u, kind) => { if (u) g.runTrigger(p, u as Unit, kind); },
       triggerAtRandom: (u, kind) => { if (u) g.triggerAtRandom(p, u as Unit, kind); },
       hand: () => g.readyUnits(p),

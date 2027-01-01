@@ -298,14 +298,6 @@ export class Combat {
     return u;
   }
 
-  /**
-   * One summon by a friendly Pokémon's effect, made again for each extra one Maushold gives. Each is a summon of its own, and
-   * counts as one on a full field. Trainer skills (Dragon Ascent, Secrets) and an awakening Deity don't come through here.
-   */
-  private summons(side: 0 | 1, one: (extra: number) => CUnit | undefined): CUnit[] {
-    return Array.from({ length: 1 + this.extraTimes(side, 'summon') }, (_, i) => one(i)).filter(u => !!u);
-  }
-
   /** An exact copy of a Pokémon as it is now, not on any field (Pecharunt). */
   copyOf(u: CUnit): CUnit {
     return {
@@ -967,7 +959,7 @@ export class Combat {
         if (cb.record) cb.frame({ t: 'destroy', uid: x.uid, by: self.uid }, `${cb.name(self)} knocks out ${cb.name(x)}`);
         return copy;
       },
-      summonCopy: u => { cb.summons(side, () => cb.summonCopy(self, u as CUnit)); },
+      summonCopy: u => cb.summonCopy(self, u as CUnit),
       excavate: n => { if (cb.gaining(side, () => owner?.excavate?.(n))) cb.emit(side, { type: 'excavate' }); },
       hastenFossils: () => {},
       reviving: () => 0,
@@ -993,21 +985,17 @@ export class Combat {
       attackTarget: () => self.target,
       excess: () => self.excess ?? { n: 0, near: [] },
       destroyKiller: () => cb.destroyKiller(self),
-      summon: (name, o) => cb.summons(side, () => cb.summon(self, name, o, from.shiny)),
+      summon: (name, o) => cb.summon(self, name, o, from.shiny),
       attackNow: (u, t) => cb.attackOnce(u as CUnit, t as CUnit | undefined),
       trigger: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       triggerAtRandom: (u, kind) => { if (u) cb.runTrigger(u as CUnit, kind); },
       hand: unused => cb.handUnits(side).filter(u => !unused || !cb.fromHand[side].has(u.uid)),
       buffHand: () => {},
-      summonFromHand: (u, o) => {
-        const h = cb.handUnits(side).find(x => x.uid === u?.uid), once = o?.once ?? true;
-        if (!h || (once && cb.fromHand[side].has(h.uid))) return;
-        cb.summons(side, extra => cb.summonFromHand(side, h, once && !extra, o?.times)); // Maushold's extra ones are of the same card.
-      },
+      summonFromHand: (u, o) => cb.summonFromHand(side, cb.handUnits(side).find(x => x.uid === u?.uid), o?.once ?? true, o?.times),
       hasTrigger: (u, kind) => hasTrigger(u.card, (u as CUnit).taught ?? [], kind, (u as CUnit).magnets) || (kind === 'aftermath' && !!(u as CUnit).granted?.length),
       extra: kind => cb.extraTimes(side, kind),
       fallen: type => cb.fainted[side].filter(n => isType(n, type)),
-      returnFallen: n => { for (const f of cb.deities[side]?.fallen.slice(0, n) ?? []) cb.summons(side, () => cb.summon(self, f.card, { set: [f.atk, f.hp] }, f.shiny)); },
+      returnFallen: n => { for (const f of cb.deities[side]?.fallen.slice(0, n) ?? []) cb.summon(self, f.card, { set: [f.atk, f.hp] }, f.shiny); },
       sleepAgain: () => cb.sleepAgain(self),
       progress: (u, key, d) => {
         const cu = u as CUnit, s = cu.src;

@@ -430,15 +430,15 @@
   "lobby": "Ground"
  },
  {
-  "name": "Maushold",
+  "name": "Wyrdeer",
   "badge": 4,
   "types": [
    "Normal"
   ],
-  "atk": 2,
+  "atk": 1,
   "hp": 2,
-  "text": "Your cards that summon Pokémon summon twice as many.",
-  "dex": 925,
+  "text": "Whenever you use a Mart item, give this and your Emissary +1/+2.",
+  "dex": 899,
   "legendary": false,
   "section": "Normal",
   "line": 1017,
