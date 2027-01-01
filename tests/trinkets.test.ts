@@ -58,29 +58,39 @@ describe('the trinket table', () => {
 describe('what is offered', () => {
   it('keeps every rule, for any lobby and field', () => {
     const rng = new Rng(5);
+    let several = 0;
     for (let n = 0; n < 4000; n++) {
-      const size = n % 2 ? 'Lesser' : 'Greater', lobby = rng.sample(LOBBY_POOL, 5), has = new Map(lobby.map(t => [t, rng.int(4)]));
+      const size = n % 2 ? 'Lesser' : 'Greater', need = n % 2 ? 2 : 3, lobby = rng.sample(LOBBY_POOL, 5), has = new Map(lobby.map(t => [t, rng.int(5)]));
       const offer = drawTrinkets(rng, size, lobby, t => has.get(t) ?? 0), defs = offer.map(o => trinket(o.id));
       expect(new Set(offer.map(o => o.id)).size).toBe(4);
       expect(defs.every(t => t.size === size && (!t.type || lobby.includes(t.type)))).toBe(true);
       expect(defs.some(t => !t.type)).toBe(true);
       expect(Math.min(...offer.map(o => o.cost))).toBeLessThanOrEqual(2);
-      const fresh = defs.filter(t => t.type && has.get(t.type)! < 2);
-      expect(fresh.length).toBeLessThanOrEqual(1);
+      const fresh = defs.filter(t => t.type && has.get(t.type)! < need);
+      if (fresh.length > 1) several++; // Each has its discount.
       defs.forEach((t, i) => expect(offer[i].cost).toBe(fresh.includes(t) ? Math.max(0, t.cost - 2) : t.cost));
       const mine = TRINKETS.filter(t => t.size === size && t.type && lobby.includes(t.type)).map(t => has.get(t.type!)!), top = Math.max(...mine);
-      if (top >= 2) expect(defs.some(t => t.type && has.get(t.type) === top)).toBe(true);
+      if (top >= need) expect(defs.some(t => t.type && has.get(t.type) === top)).toBe(true);
     }
+    expect(several).toBeGreaterThan(0);
   });
 
   it('counts the types on your field', () => {
     for (let seed = 1; seed <= 15; seed++) {
       const { offer } = at(6, ['Charmander', 'Litleo', 'Vulpix', 'Froakie'], { seed });
       expect(offer.options).toContain('Consuming Claw (Lesser)');
-      expect(offer.costs[offer.options.indexOf('Consuming Claw (Lesser)')]).toBe(2); // Fire is settled, so it costs what it says.
+      expect(offer.costs[offer.options.indexOf('Consuming Claw (Lesser)')]).toBe(2); // 3 Fire Pokémon are enough, so it costs what it says.
       const water = offer.options.indexOf('Lorewalker Scroll (Lesser)');
       if (water >= 0) expect(offer.costs[water]).toBe(0); // One Water Pokémon isn't enough: ₽2 less.
     }
+  });
+
+  it('asks for 2 Pokémon of a type on turn 6, and 3 on turn 9', () => {
+    const price = (size: 'Lesser' | 'Greater', n: number) => {
+      for (let seed = 1; ; seed++) { const o = drawTrinkets(new Rng(seed), size, ['Water', 'Fire'], t => (t === 'Water' ? n : 0)).find(x => trinket(x.id).type === 'Water'); if (o) return o.cost; }
+    };
+    expect([price('Lesser', 1), price('Lesser', 2)]).toEqual([0, 2]); // Lorewalker Scroll
+    expect([price('Greater', 2), price('Greater', 3)]).toEqual([2, 4]); // Charming Panpipes
   });
 });
 

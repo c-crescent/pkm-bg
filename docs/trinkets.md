@@ -13,16 +13,19 @@ Trinkets are passive effects you buy twice a game and keep to the end, as in Bat
 - **When:** a Lesser trinket at the start of turn 6, and a Greater one at the start of turn 9.
 - **Choice:** pick 1 of 4 before doing anything else that turn. There is no skip. If the time runs out, you get the cheapest one.
 - **Cost:** ₽0 to ₽5, and ₽7 for Escapee Portrait, paid at once from that turn's money. It counts as ₽ spent.
-- **What is offered:** one for your most common type (if 2 or more of your Pokémon on the field have it), one neutral, and the others from the rest. At least one costs ₽2 or less.
-- **Changing type:** at most one is for a type that fewer than 2 of your Pokémon have, and it costs ₽2 less.
+- **Being in a type:** 2 of your Pokémon on the field have it on turn 6, or 3 on turn 9. You can be in several.
+- **What is offered:** one for the most common type you are in, one neutral, and the others from the rest. No other type comes twice. At least one costs ₽2 or less.
+- **Discount:** each trinket for a type you aren't in costs ₽2 less, never below ₽0.
 - **Lobby:** a type's trinkets only appear when that type is in the lobby. They aren't a shared pool: two trainers can have the same one.
 - **Bots** get them too. This is a recommendation the user hasn't confirmed: `RULES.trinkets.bots` turns it off.
 
-How the code reads what the plan left open:
+Being in a type, what is offered and the discount are Battlegrounds' own rules (user, 2027-01-01), from Blizzard's [Updated Trinket Rules](https://us.forums.blizzard.com/en/hearthstone/t/battlegrounds-developer-insights-updated-trinket-rules/158955) (6 April 2026). Trinkets left Battlegrounds with patch 37.2 (1 December 2026), so those rules and the prices below are the last ones. Battlegrounds also has conditions for single trinkets, such as an End of Turn minion for Ghastly Sticker; those aren't in yet.
+
+How the code reads what those rules don't say:
 
 - **Most common type** is among the types that have a trinket of that size in the lobby, so never Normal. Ties are broken at random. Clay counts as every type in the lobby.
-- **Without a type you have 2 of**, three come from the rest instead of two.
-- **"₽2 or less"** is the price you would pay, so after the ₽2 off.
+- **When you are in no type**, three come from the rest instead of two.
+- **"₽2 or less"** is the price you would pay, so after the discount.
 
 ---
 

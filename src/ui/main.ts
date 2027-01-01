@@ -565,7 +565,7 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'trinket') {
     const t = trinket(d.id);
     return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.size} trinket · ${t.type ?? 'Neutral'}`), h('p', { html: richText(t.text) }),
-      d.cost < t.cost ? h('p', { class: 'muted' }, `₽${t.cost - d.cost} off: you have few ${t.type} Pokémon.`) : null);
+      d.cost < t.cost ? h('p', { class: 'muted' }, `₽${t.cost - d.cost} off: you have fewer than ${RULES.trinkets.inType[t.size]} ${t.type} Pokémon.`) : null);
   }
   if (d.kind === 'item') {
     const i = item(d.name);

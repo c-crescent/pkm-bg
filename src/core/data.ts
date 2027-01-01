@@ -60,9 +60,9 @@ export const RULES = {
     /** The turn each size is offered. */
     turns: { Lesser: 6, Greater: 9 },
     options: 4,
-    /** Pokémon of a type on the field for it to be one of yours. A trinket for any other type costs `switchDiscount` less. */
-    settled: 2,
-    switchDiscount: 2,
+    /** Pokémon of a type on the field for you to be in it, as in Battlegrounds. A trinket for any other type costs `discount` less. */
+    inType: { Lesser: 2, Greater: 3 },
+    discount: 2,
     /** At least one option costs this or less. */
     cheap: 2,
     /** Whether the bots get them too (recommended in the plan, not confirmed by the user). */
