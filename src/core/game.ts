@@ -331,7 +331,7 @@ export class Game {
       p.reviving.push(r);
     }
     p.counters.fossils = (p.counters.fossils ?? 0) + 1;
-    this.log(p, `${u.card}: ${r.left ? `revives in ${r.left}` : 'revived'}`);
+    this.log(p, `${u.card}: ${r.left ? `Revives in ${r.left}` : 'Revived'}`);
     this.onFossil?.(p, r);
     if (this.fighting) return; // The Pokémon still fighting hear of it (Combat.gaining), and nothing comes before your next turn.
     this.emit(p, { type: 'fossil' });
@@ -356,7 +356,7 @@ export class Game {
       const [a, h] = this.darkFor(p, into);
       const u = this.newUnit(into, { bonus: [r.atk + a, r.hp + h], copies: r.copies });
       Object.assign(u, { uid: r.uids[0], kw: r.kw, taught: r.taught, gems: r.gems });
-      this.log(p, `${r.fossil} revived: ${into}`);
+      this.log(p, `${r.fossil} Revived: ${into}`);
       this.addToHand(p, { kind: 'unit', unit: u });
       this.emit(p, { type: 'fossilRevived', unit: u });
       this.checkEvolutions(p);
@@ -568,7 +568,7 @@ export class Game {
     // Dice of their own, by turn and player, so an offer never changes what the game's own dice give.
     const rng = new Rng(Math.imul(this.opts.seed ^ 0x3c6ef372, 31) + this.turn * RULES.players + p.id), types = this.typeCounts(p);
     const offer = drawTrinkets(rng, size, this.rotation, t => types.get(t) ?? 0, canOffer(this, p));
-    p.pending.unshift({ kind: 'trinket', title: `${mine ? `${trainer(p.trainer).skill}: choose` : 'Choose'} a ${size} trinket`, options: offer.map(o => o.id), costs: offer.map(o => o.cost) });
+    p.pending.unshift({ kind: 'trinket', title: `${mine ? `${trainer(p.trainer).skill}: choose` : 'Choose'} a ${size} Trinket`, options: offer.map(o => o.id), costs: offer.map(o => o.cost) });
   }
 
   /** Raifort and Lisia: the turns left until the trinket of their own, 0 once it has come. */
@@ -1441,7 +1441,7 @@ export class Game {
 
   buyBadge(pid: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
-    if (p.badge >= 6) return fail('Already at the top badge');
+    if (p.badge >= 6) return fail('Already at the top Badge');
     if (p.gold < p.badgeCost) return fail('Not enough ₽');
     this.spend(p, p.badgeCost);
     p.badge++;
@@ -1601,7 +1601,7 @@ export class Game {
       if (!this.overgrowth(p) && p.badge < 6) {
         this.passive(p, 'Erika');
         p.badgeCost = Math.max(0, p.badgeCost - RULES.overgrowthDiscount);
-        this.log(p, `Overgrowth: your next badge costs ₽${RULES.overgrowthDiscount} less`);
+        this.log(p, `Overgrowth: your next Badge costs ₽${RULES.overgrowthDiscount} less`);
       }
     }
     this.checkEvolutions(p);
@@ -1875,7 +1875,7 @@ export class Game {
       case 'False Swipe': p.prank.push({ item: 'False Swipe', atk: 0, hp: 0 }); break;
       case 'Great Ball': {
         const options = this.discoverOptions({ badge: p.badge });
-        this.pushDiscover(p, options, 'Great Ball: Discover a Pokémon of your badge. It\'s Boxed until your next turn.', undefined, n => {
+        this.pushDiscover(p, options, 'Great Ball: Discover a Pokémon of your Badge. It\'s Boxed until your next turn.', undefined, n => {
           this.addToHand(p, { kind: 'unit', unit: this.freshUnit(p, n), boxed: this.turn + 1 });
         });
         break;
@@ -1988,7 +1988,7 @@ export class Game {
       }
       case 'Max Repel': p.armor = 5; break;
       case 'Mystery Gift':
-        c.choose('Mystery Gift', [{ text: 'Discover a Pokémon of your badge', art: { of: 'pokemon' } }, { text: 'Discover a Mart item of your badge', art: { of: 'items' } }], i => {
+        c.choose('Mystery Gift', [{ text: 'Discover a Pokémon of your Badge', art: { of: 'pokemon' } }, { text: 'Discover a Mart item of your Badge', art: { of: 'items' } }], i => {
           if (!i) return this.discover(p, 'pokemon', { badge: p.badge }, 'Mystery Gift: Discover a Pokémon');
           // Never itself (Mystery Gift is Badge 5, so at Badge 5 it would be one of its own options).
           const names = this.martItems(p, false, true).filter(n => n !== 'Mystery Gift');
@@ -2302,7 +2302,7 @@ export class Game {
     p.shop[i] = null;
     this.unpool(s.card);
     this.buffUnit(p, into, a, h);
-    this.log(p, `${into.card} incinerated ${s.card} (+${a}/+${h})`);
+    this.log(p, `${into.card} Incinerated ${s.card} (+${a}/+${h})`);
     this.tellTrinkets(p, { type: 'incinerated', into, kw: [...new Set([...cardKeywords(s.card), ...s.kw ?? [], ...s.temp?.kw ?? []])].filter(k => !s.lost?.includes(k)) });
   }
 
@@ -2430,7 +2430,7 @@ export class Game {
 
   private buyTrinket(p: Player, { options, costs }: Extract<Pending, { kind: 'trinket' }>, choice: number | null) {
     const i = choice !== null && choice in options ? choice : costs.indexOf(Math.min(...costs));
-    this.log(p, `Bought the trinket ${trinket(options[i]).name} for ₽${costs[i]}`);
+    this.log(p, `Bought the Trinket ${trinket(options[i]).name} for ₽${costs[i]}`);
     this.spend(p, costs[i]); // Paid for first: it can't react to its own price.
     p.trinkets.push(options[i]);
     const { bought } = TRINKET_FX[options[i]];
@@ -2644,7 +2644,7 @@ export class Game {
     else if (p.skill === 'Mallow' && p.pot.length === RULES.potSize - 1 && p.hand.length >= RULES.handSize) reason = 'Bench is full';
     else if ((p.skill === 'Mela' || p.skill === 'Ariana') && ![...p.shop, ...p.itemShop].some(Boolean)) reason = 'The Mart is empty';
     else if (needsDiscard && !p.hand.some((_, i) => this.canDiscard(p, i))) reason = 'No card to discard';
-    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : p.skill === 'Drasna' ? 'No Pokémon with a Debut on your field' : p.skill === 'Perrin' && p.board.length ? 'No Pokémon a badge lower left' : 'No Pokémon on your field';
+    else if (needsTarget && !p.board.some(u => this.canTarget(p, u))) reason = p.skill === 'Agatha' ? 'No Dark Pokémon on your field' : p.skill === 'Karen' ? 'No Pokémon without Sturdy' : p.skill === 'Emma' ? 'No Pokémon on your field that isn\'t Shiny' : p.skill === 'Drasna' ? 'No Pokémon with a Debut on your field' : p.skill === 'Perrin' && p.board.length ? 'No Pokémon a Badge lower left' : 'No Pokémon on your field';
     else if (p.skill === 'Nemona' && !this.copycatOptions(p).some(n => fresh(n) || this.pool[n] > 0 || p.shop.some(s => s?.card === n))) reason = 'No opponent field to copy yet';
     return { usable: !reason, cost, needsTarget, needsDiscard, needsSlot, pokemonOnly: needsSlot && p.skill !== 'Mela', reason };
   }
@@ -2823,7 +2823,7 @@ export class Game {
     const info = this.skillInfo(p);
     if (!info.usable) return fail(info.reason ?? 'Cannot use');
     if (info.needsDiscard && !this.canDiscard(p, discardIdx)) return fail('Choose a card to discard');
-    if (p.skill === 'Serena' && slotId !== undefined && !this.upgradeSlots(p).some(x => x.id === slotId)) return fail('No Pokémon of the next badge for that one');
+    if (p.skill === 'Serena' && slotId !== undefined && !this.upgradeSlots(p).some(x => x.id === slotId)) return fail('No Pokémon of the next Badge for that one');
     const t = trainer(p.skill);
     const pick = () => p.board.find(u => u.uid === targetUid && this.canTarget(p, u)) ?? this.rng.pick(p.board.filter(u => this.canTarget(p, u)))!;
     switch (p.skill) {

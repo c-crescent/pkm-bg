@@ -32,15 +32,15 @@ const TEXT: Record<string, string> = {
   Discover: 'Choose 1 of 3 options.',
   Boxed: 'Takes up a bench slot, but can\'t be played, discarded or evolved until it opens.',
   Excavate: 'Get an Excavation Site. If you already have one, it opens 1 turn sooner instead.',
-  'Excavation Site': 'Takes a bench slot and can\'t be played or discarded. After 5 turns it opens into a random Shiny Pokémon of your badge or lower, and a Present.',
-  Revive: 'This starts to revive as soon as you get it, and takes no room on your bench. After the turns in brackets, its Pokémon comes to your bench. Another copy makes it 1 turn sooner.',
-  fossil: 'A card you never hold: it starts to revive as soon as you get it, and becomes a Pokémon some turns later.',
+  'Excavation Site': 'Takes a bench slot and can\'t be played or discarded. After 5 turns it opens into a random Shiny Pokémon of your Badge or lower, and a Present.',
+  Revive: 'This starts to Revive as soon as you get it, and takes no room on your bench. After the turns in brackets, its Pokémon comes to your bench. Another copy makes it 1 turn sooner.',
+  Fossil: 'A card you never hold: it starts to Revive as soon as you get it, and becomes a Pokémon some turns later.',
   Clay: 'Counts as every type.',
   Shiny: 'Its effects are twice as strong. Recoil and Training goals are not doubled.',
 };
 
-/** Matches a keyword in card text, with a plural s or a Recoil amount, but not in the Secret Toxic Spikes or the item Light Clay. Group 1 is the keyword itself. */
-export const KEYWORD_RE = new RegExp(`(?<!Light )\\b(${Object.keys(TEXT).join('|')})(?:s| \\d)?\\b(?! Spikes)`, 'g');
+/** Matches a keyword in card text, with a plural s or a Recoil amount, but not in the Secret Toxic Spikes or the item Light Clay. Revive is one only on a Fossil ("Revive (1)"): its note is about that card. Group 1 is the keyword itself. */
+export const KEYWORD_RE = new RegExp(`(?<!Light )\\b(${Object.keys(TEXT).map(k => (k === 'Revive' ? 'Revive(?= \\()' : k)).join('|')})(?:s| \\d)?\\b(?! Spikes)`, 'g');
 
 export interface KeywordNote { name: string; text: string }
 /** Each keyword in the text once, in reading order. */

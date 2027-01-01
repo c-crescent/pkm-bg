@@ -36,7 +36,7 @@ export function trainer(name: string): TrainerDef {
 }
 export function trinket(id: string): TrinketDef {
   const t = trinketMap.get(id);
-  if (!t) throw new Error(`Unknown trinket ${id}`);
+  if (!t) throw new Error(`Unknown Trinket ${id}`);
   return t;
 }
 /** Mart cards: every card but the tokens and Badge 7 (docs/types-bg.md), which are never in the Mart or the pool. */

@@ -88,7 +88,7 @@ export const TRINKET_FX: Record<string, TrinketFx> = {
   'Pickup (Lesser)': eachTurn(c => c.discover('item', {}, 'Pickup: Discover a Mart item')),
   'Meowth\'s Charm (Lesser)': { turnEnd: c => c.maxGold(1) },
   'Safari Zone (Lesser)': { bought: c => { for (let i = 0; i < 3; i++) c.randomPokemon({ badge: 4 }); } },
-  'Day Care (Lesser)': { bought: c => c.g.discoverSet(c.p, { badge: c.p.badge }, 'Day Care: Discover a Pokémon of your badge. Its stats are set to 12/12.', 12, 12) },
+  'Day Care (Lesser)': { bought: c => c.g.discoverSet(c.p, { badge: c.p.badge }, 'Day Care: Discover a Pokémon of your Badge. Its stats are set to 12/12.', 12, 12) },
   'Nugget Bridge (Lesser)': {
     on: { badge: (c, e) => { if (e.badge === 6) c.goldNow(14); } },
     offered: (_g, p) => p.badge < 6,

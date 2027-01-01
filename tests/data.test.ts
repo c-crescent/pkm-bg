@@ -121,6 +121,13 @@ describe('cards', () => {
   });
 });
 
+describe('capitals (GDD §6.3a)', () => {
+  it('capitalises the terms in every text', () => {
+    const texts = [...CARDS, ...ITEMS, ...TRAINERS, ...trinketsJson].map(x => x.text).concat(Object.values(SHINY_TEXT));
+    expect(texts.filter(t => /\b(badge|trinket|lesser|greater|fossil|gem|mart|feather|secret|present|emissary|shiny|tm|discover|excavat|incinerat|reviv|recoil|boxed|debut|aftermath|prankster|taunt|sturdy|stalwart|toxic|magnet pull)/.test(t))).toEqual([]);
+  });
+});
+
 describe('items (docs/items.md)', () => {
   it('has 68 items, all in the Mart: 22 gated to a type, 46 neutral', () => {
     expect(ITEMS.length).toBe(68);

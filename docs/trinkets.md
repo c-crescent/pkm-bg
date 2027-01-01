@@ -53,7 +53,7 @@ Each is a Battlegrounds trinket with its own cost and numbers (patch 37.2.2; Wat
 | Pickup | Neutral | 1 | Discover a Mart item. At the start of each turn, Discover another. | Book of Medivh |
 | Meowth's Charm | Neutral | 1 | At the end of each turn, your maximum ₽ goes up by 1. | Goblin Wallet |
 | Safari Zone | Neutral | 0 | Get 3 random Badge 4 Pokémon. | Explorer's Binoculars |
-| Day Care | Neutral | 1 | Discover a Pokémon of your badge. Set its stats to 12/12. | Innkeeper's Hearth |
+| Day Care | Neutral | 1 | Discover a Pokémon of your Badge. Set its stats to 12/12. | Innkeeper's Hearth |
 | Nugget Bridge | Neutral | 0 | When you earn Badge 6, gain ₽14. | Stuffed Coin Purse |
 | Tera Orb | Neutral | 0 | At the start of your turn, gain ₽1 for each different type on your field. | Glowing Crystal |
 | Cinnabar Lab | Neutral | 5 | Get a plain copy of a random friendly Pokémon. At the start of each turn, repeat this. | Reflective Pendant |

@@ -11,7 +11,7 @@ declare const __BUILD__: string;
 /** The game's log so far, and what it takes to go on with it. Another build could replay to a different game, so its saves go to the match history. */
 export interface Save extends GameLog {
   name: string;
-  /** What the title screen says about it, such as "Flannery · turn 6 · 21 HP". */
+  /** What the title screen says about it, such as "Flannery · Turn 6 · 21 HP". */
   label: string;
   /** When it was last written, in ms. */
   at: number;

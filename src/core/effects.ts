@@ -668,10 +668,10 @@ export const CARD_FX: Record<string, CardFx> = {
   Machoke: { strike: c => c.gems(c.m) },
   Timburr: { debut: gemPower(0, 1) },
   Mienshao: { aftermath: c => times(2, () => { const u = c.summon('Mienfoo'); if (u) times(c.m, () => c.useGem(u)); }) },
-  Mankey: { chooseOne: c => c.choose('Mankey: choose one', [{ text: `Your Gems give an extra +${c.m}/+${c.m}`, art: { of: 'gem', stats: [c.m, c.m] } }, { text: `Get ${4 * c.m} Gems`, art: { of: 'gem', times: 4 * c.m } }], i => (i ? c.gems(4 * c.m) : c.gemBonus(c.m, c.m))) },
+  Mankey: { chooseOne: c => c.choose('Mankey: Choose One', [{ text: `Your Gems give an extra +${c.m}/+${c.m}`, art: { of: 'gem', stats: [c.m, c.m] } }, { text: `Get ${4 * c.m} Gems`, art: { of: 'gem', times: 4 * c.m } }], i => (i ? c.gems(4 * c.m) : c.gemBonus(c.m, c.m))) },
   Croagunk: { aftermath: gemPower(1, 0) },
   Passimian: { rest: getItem('Gem Day') },
-  Hawlucha: { chooseOne: c => c.choose('Hawlucha: choose one', [{ text: `Your next ${2 * c.m} rerolls are free`, art: { of: 'reroll', times: 2 * c.m } }, { text: `Get ${3 * c.m} Gems`, art: { of: 'gem', times: 3 * c.m } }], i => (i ? c.gems(3 * c.m) : c.counter('freeRerolls', 2 * c.m))) },
+  Hawlucha: { chooseOne: c => c.choose('Hawlucha: Choose One', [{ text: `Your next ${2 * c.m} rerolls are free`, art: { of: 'reroll', times: 2 * c.m } }, { text: `Get ${3 * c.m} Gems`, art: { of: 'gem', times: 3 * c.m } }], i => (i ? c.gems(3 * c.m) : c.counter('freeRerolls', 2 * c.m))) },
   Machamp: { kw: ['doubleAttack'], strike: gemsOn(1, c => c.others()) },
   Gurdurr: {
     strike: c => times(c.m, () => {
@@ -685,7 +685,7 @@ export const CARD_FX: Record<string, CardFx> = {
     kw: ['shield'],
     on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && !ev.fromLucario) { const u = c.random(c.others()); times(c.m, () => c.useGem(u, { fromLucario: true })); } } },
   },
-  Throh: { chooseOne: c => c.choose('Throh: choose one', [{ text: c.m > 1 ? `Get ${c.m} random Fighting Pokémon` : 'Get a random Fighting Pokémon', art: { of: 'pokemon', type: 'Fighting', times: c.m } }, { text: `Your maximum ₽ goes up by ${c.m}`, art: { of: 'money', plus: c.m } }], i => (i ? c.maxGold(c.m) : times(c.m, () => c.randomPokemon('Fighting')))) },
+  Throh: { chooseOne: c => c.choose('Throh: Choose One', [{ text: c.m > 1 ? `Get ${c.m} random Fighting Pokémon` : 'Get a random Fighting Pokémon', art: { of: 'pokemon', type: 'Fighting', times: c.m } }, { text: `Your maximum ₽ goes up by ${c.m}`, art: { of: 'money', plus: c.m } }], i => (i ? c.maxGold(c.m) : times(c.m, () => c.randomPokemon('Fighting')))) },
   'Iron Hands': { on: { gemUsed: (c, ev) => { if (ev.target.uid === c.self.uid && c.mode === 'recruit' && c.limit('ironHands', 1)) c.goldNow(2 * c.m); } } },
   Conkeldurr: { strike: gemPower(1, 1) },
   Primeape: { strike: c => times(4 * c.m, () => c.useGem(c.self, { perm: true })) },
@@ -990,7 +990,7 @@ export const CARD_FX: Record<string, CardFx> = {
     now: (_c, prog, m) => { const k = (2 + prog('lvl')) * m; return `Now +${k}/+${k}.`; },
   },
   Marowak: { on: { fossilRevived: excavate } },
-  Lunatone: { activate: c => c.hastenFossils(c.m), activateIf: c => c.reviving() > 0, activateNone: 'No fossil is reviving' },
+  Lunatone: { activate: c => c.hastenFossils(c.m), activateIf: c => c.reviving() > 0, activateNone: 'No Fossil is Reviving' },
   Solrock: { rest: c => { for (const u of c.friends()) { const k = (u.shiny ? 6 : 2) * c.m; c.buff(u, k, k); } } },
   Excadrill: { tally: { key: 'excavate', goal: 5, count: spent, fire: excavate } },
   Golurk: { on: { itemUsed: c => c.buff(ofEachType(c), 2 * c.m, 2 * c.m) } },
@@ -1014,7 +1014,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Bastiodon: { kw: ['taunt', 'resilient'], onSelf: true, on: { attacked: c => c.buffPerm(c.others(), 3 * c.m, 3 * c.m) } },
   Aerodactyl: {
     kw: ['shield'], perFossil: [5, 5], prankster: c => c.attackNow(c.self),
-    now: (counter, _prog, m) => { const n = counter('revived'); return `Now +${5 * n * m}/+${5 * n * m}, from ${n} fossil${n === 1 ? '' : 's'}.`; },
+    now: (counter, _prog, m) => { const n = counter('revived'); return `Now +${5 * n * m}/+${5 * n * m}, from ${n} Fossil${n === 1 ? '' : 's'}.`; },
   },
 
   // ───────────── Badge 7: Mythicals, never in the Mart (docs/types-bg.md) ─────────────
@@ -1206,7 +1206,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Explorer Kit': { use: c => c.goldNow(1), engine: 'Game.buyItem takes Recoil 3 for it instead of ₽.' },
   'Poké Radar': { use: c => { c.counter('freeRerolls', 2); } },
   'Spicy Curry': { stats: true, use: c => { for (const u of some(c, 4)) c.buff(u, 1, 2); } },
-  'Great Ball': E('Discovers a Pokémon of your badge, Boxed until your next turn.'),
+  'Great Ball': E('Discovers a Pokémon of your Badge, Boxed until your next turn.'),
   'Coin Case': { use: c => c.maxGold(1) },
   'Careful Mint': E('+2/+3 now; +4/+6 at the start of the next turn after a win.', { target: any, mart: true, stats: true }),
   // Badge 3
@@ -1252,7 +1252,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Dire Hit': { use: c => { for (let i = 0; i < 3; i++) c.addItem('X Attack'); } },
   // Badge 5
   'Max Repel': E('Sets armor to 5.'),
-  'Mystery Gift': E('Choose One: Discover a Pokémon of your badge, or a Mart item of your badge.', { chooseOne: true }),
+  'Mystery Gift': E('Choose One: Discover a Pokémon of your Badge, or a Mart item of your Badge.', { chooseOne: true }),
   'Thick Club': E('Adds a Prankster item for the next combat.'),
   'Baton Pass': E('Sells the target and gives its stats to a random friendly Pokémon.', { target: any }),
   'Dusk Ball': E('Discovers an Aftermath Pokémon.'),
@@ -1260,7 +1260,7 @@ export const ITEM_FX: Record<string, ItemFx> = {
   'Sparkling Stone': { stats: true, use: emissaryGift, discarded: c => times(2, () => emissaryGift(c)) },
   'Lava Cookie': { target: t('Fire'), use: (c, u) => { if (u) for (let i = 0; i < 3; i++) c.incinerate(u, 'random'); } },
   'Enigma Berry': E('Choose One: +6/+6 twice on the target, or +2/+2 to your Pokémon.', { target: any, mart: true, stats: true, chooseOne: true }),
-  'Rare Candy': E('Turns the target into a random Pokémon of the next badge (Badge 6: another Badge 6), with the same stats.', { target: (_c, u) => card(u.card).badge <= 6, mart: true }),
+  'Rare Candy': E('Turns the target into a random Pokémon of the next Badge (Badge 6: another Badge 6), with the same stats.', { target: (_c, u) => card(u.card).badge <= 6, mart: true }),
   'Premier Ball': E('Discovers a Debut Pokémon.'),
   Itemfinder: E('Fills the Mart with items until it is refreshed.'),
   'Ability Capsule': E('Offers 3 trainer skills; the one picked replaces yours.'),

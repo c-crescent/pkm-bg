@@ -33,7 +33,7 @@
 | Explorer Kit | 2 | Neutral | 3 | Gain ₽1. You buy this with Recoil 3, not ₽. |
 | Poké Radar | 2 | Neutral | 1 | Your next 2 rerolls are free. |
 | Spicy Curry | 2 | Neutral | 2 | Give 4 random friendly Pokémon +1/+2. |
-| Great Ball | 2 | Neutral | 2 | Discover a Pokémon of your badge. It's Boxed until your next turn. |
+| Great Ball | 2 | Neutral | 2 | Discover a Pokémon of your Badge. It's Boxed until your next turn. |
 | Coin Case | 2 | Neutral | 3 | Your maximum ₽ goes up by 1. |
 | Careful Mint | 2 | Neutral | 2 | Give a Pokémon +2/+3. If you win your next combat, give it another +4/+6 at the start of your next turn. |
 | Relic Coin | 3 | Neutral | 1 | Gain ₽2 next turn. |
@@ -71,7 +71,7 @@
 | Twisted Spoon | 4 | Psychic | 1 | Give your Pokémon +1/+1. If you discard this, use it twice. |
 | Dire Hit | 4 | Neutral | 2 | Get 3 X Attacks. |
 | Max Repel | 5 | Neutral | 3 | Set your armor to 5. |
-| Mystery Gift | 5 | Neutral | 3 | Choose One: Discover a Pokémon of your badge; or Discover a Mart item of your badge. |
+| Mystery Gift | 5 | Neutral | 3 | Choose One: Discover a Pokémon of your Badge; or Discover a Mart item of your Badge. |
 | Thick Club | 5 | Neutral | 2 | Prankster: double your left-most Pokémon's Atk. |
 | Baton Pass | 5 | Neutral | 4 | Sell a friendly Pokémon. Give its stats to a random friendly Pokémon. |
 | Dusk Ball | 5 | Neutral | 3 | Discover an Aftermath Pokémon. |
@@ -79,7 +79,7 @@
 | Sparkling Stone | 5 | Psychic | 1 | Give your Emissary +7/+7. If you discard this, use it twice. |
 | Lava Cookie | 5 | Fire | 4 | Choose a friendly Fire Pokémon. It Incinerates 3 random Mart Pokémon. |
 | Enigma Berry | 5 | Neutral | 2 | Choose One: give a Pokémon +6/+6 twice; or give your Pokémon +2/+2. |
-| Rare Candy | 5 | Neutral | 1 | Choose a Pokémon. Turn it into a random Pokémon of the next badge (a Badge 6 one into another Badge 6). It keeps its stats. |
+| Rare Candy | 5 | Neutral | 1 | Choose a Pokémon. Turn it into a random Pokémon of the next Badge (a Badge 6 one into another Badge 6). It keeps its stats. |
 | Premier Ball | 5 | Neutral | 3 | Discover a Debut Pokémon. |
 | Itemfinder | 5 | Neutral | 2 | Refresh the Mart with Mart items. |
 | Ability Capsule | 5 | Neutral | 3 | Discover a new trainer skill. It replaces your current one. |

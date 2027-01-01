@@ -104,7 +104,7 @@ const TOKENS: { name: string; section: string; atk: number; hp: number; text: st
   { name: 'Rampardos', section: 'Ground', atk: 24, hp: 12, text: 'Moxie: give your Pokémon +6 Atk permanently.', triple: null, badge: 5 },
   { name: 'Shieldon', section: 'Ground', atk: 5, hp: 14, text: 'Taunt. Resilient.', triple: 'Bastiodon', badge: 4 },
   { name: 'Bastiodon', section: 'Ground', atk: 12, hp: 30, text: 'Taunt. Resilient. Whenever this is attacked, give your other Pokémon +3/+3 permanently.', triple: null, badge: 6 },
-  { name: 'Aerodactyl', section: 'Ground', atk: 10, hp: 8, text: "Stalwart. Prankster: attack immediately. Has +5/+5 for each fossil you've revived this game.", triple: null, badge: 5 },
+  { name: 'Aerodactyl', section: 'Ground', atk: 10, hp: 8, text: "Stalwart. Prankster: attack immediately. Has +5/+5 for each Fossil you've Revived this game.", triple: null, badge: 5 },
 ];
 
 /** `Badge 7` holds one card of each type, and a second Normal one (docs/types-bg.md): each one's section is its type. */

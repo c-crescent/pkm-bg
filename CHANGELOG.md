@@ -9,7 +9,8 @@
 - A new summary when a game is over: your trainer and final field, your longest winning streak, the biggest hit you dealt and took, your triples, your HP after every fight, and everyone's place. An endless run shows its rounds in place of the standings.
 
 ### Changed
-- You choose your trainer from 6 instead of 4, in every game.
+- You choose your trainer from 6 instead of 4, in every game. Their cards no longer say the type and "Active" or "Passive" above the skill.
+- The game's terms are capitalised everywhere: Trinket, Fossil, Badge and Revive now match Gem, Mart and the rest.
 - Animations that looked alike, most of them a burst of rays and a white ring, each have a look of their own:
   - Summoned Pokémon hop out and land in a puff of dust. One that Sturdy brings back rises in violet spirit flames.
   - Completed Training closes a dial around its counter. Choose One opens a seam of light down the card. Turning Shiny is all stars, and a Debut is its Poké Ball in a soft flash.

@@ -103,29 +103,29 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 
 | Slot | Kind | Skill | Effect | Armor |
 |---|---|---|---|---|
-| **Flannery** (Fire) | Passive | *Flame Charge* | After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower). | 15 |
+| **Flannery** (Fire) | Passive | *Flame Charge* | After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current Badge or lower). | 15 |
 | **Mela** (Fire) | Active · 2g | *Starfire* | Take a card from the Mart. Recoil 2. | 20 |
 | **Nessa** (Water) | Active · 1g | *Nessa's Ambitions* | Opens once your field has 30 total Atk, and stays open: Discover a Water Pokémon. | 12 |
-| **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random TM (from a Pokémon at your badge or lower). | 16 |
-| **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next badge costs ₽3 less. | 15 |
+| **Lana** (Water) | Passive | *Lana's Aid* | At the start of each turn, get a random TM (from a Pokémon at your Badge or lower). | 16 |
+| **Erika** (Grass) | Passive | *Overgrowth* | After every 3 Grass Pokémon you play, your next Badge costs ₽3 less. | 15 |
 | **Gardenia** (Grass) | Passive | *Solar Power* | Every time you buy 10 cards (Pokémon and items), get an Ogerpon. | 13 |
-| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower). | 10 |
-| **Olympia** (Psychic) | Active · 2g | *Twist of Fate* | Get 2 random Pokémon (at your badge or lower). When you play one, discard the other. | 8 |
+| **Sabrina** (Psychic) | Active · 1g | *Future Sight* | Discard a card, then get a random Psychic Pokémon from the pool (at your current Badge or lower). | 10 |
+| **Olympia** (Psychic) | Active · 2g | *Twist of Fate* | Get 2 random Pokémon (at your Badge or lower). When you play one, discard the other. | 8 |
 | **Maylene** (Fighting) | Active · 1g | *Bulk Up* | Get 2 Gems. Twice per turn. | 18 |
-| **Bea** (Fighting) | Active · 1g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower). | 10 |
+| **Bea** (Fighting) | Active · 1g | *Crossroads* | Opens at Badge 4: Discover a Fighting Pokémon (at your Badge or lower). | 10 |
 | **Karen** (Dark) | Active · 0g | *Revival Blessing* | Give a friendly Pokémon Sturdy until your next turn. | 14 |
-| **Agatha** (Dark) | Active · 1g | *Unnatural Selection* | Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower). | 10 |
+| **Agatha** (Dark) | Active · 1g | *Unnatural Selection* | Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your Badge or lower). | 10 |
 | **Rika** (Ground) | Start-of-game | *Muddy Partner* | Start the game with a 2/2 Paldean Wooper with Toxic that counts as every type. | 16 |
-| **Hapu** (Ground) | Active · 2g | *Grand Trial* | Discover a Pokémon of one type (at your badge or lower). The type changes each turn. | 14 |
+| **Hapu** (Ground) | Active · 2g | *Grand Trial* | Discover a Pokémon of one type (at your Badge or lower). The type changes each turn. | 14 |
 | **Skyla** (Flying) | Passive | *Skyliner* | After you buy a Flying Pokémon, gain ₽1. | 14 |
 | **Kahili** (Flying) | Active · 2g | *On Target* | Opens on turn 3: get a random Feather. | 11 |
-| **Elesa** (Electric) | Passive | *Highway Star* | After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current badge or lower). (5 left!) | 12 |
+| **Elesa** (Electric) | Passive | *Highway Star* | After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current Badge or lower). (5 left!) | 12 |
 | **Iono** (Electric) | Active · 0g | *Electric Streamer* | Opens on turn 4: choose a Pokémon in the Mart, then Discover an Electric Pokémon to replace it. | 15 |
 | **Viola** (Bug) | Passive | *Capture the Moment* | Pokémon you summon in combat get +1/+2 and Taunt. | 18 |
 | **Katy** (Bug) | Passive | *Secret Ingredient* | Prankster: your Pokémon with the lowest Atk gets "Aftermath: give your other Pokémon this Pokémon's Atk and HP." | 15 |
-| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 17 |
+| **Nemona** (Neutral, rival) | Active · 1g | *Copycat* | Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their Badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone. | 17 |
 | **Cynthia** (Neutral, champion) | Active · 3g | *Amulet Coin* | Gain 1 maximum ₽. It arrives empty, so it can't be spent until next turn. | 17 |
-| **Dawn** (Neutral) | Start-of-game | *Grand Festival* | Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge. | 14 |
+| **Dawn** (Neutral) | Start-of-game | *Grand Festival* | Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its Badge. | 14 |
 | **Taunie** (Neutral) | Start-of-game | *Fashionably Late* | Skip your first two turns, then Discover a Badge 3 and a Badge 4 Pokémon. | 13 |
 | **Briar** (Neutral) | Active · 1g | *Educated Guess* | Guess who wins one of the coming fights between two other players. If you're right, get 3 Pearls. | 14 |
 | **Sada** (Neutral, professor) | Active · 2g | *Paradox Rift* | Opens on turn 3: Discover a plain copy of one of your Pokémon that fainted last combat. | 8 |
@@ -137,27 +137,27 @@ Earning a badge raises the shop tier. Each badge's cost **drops by 1 every turn*
 | **Rosa** (Neutral) | Passive | *Encouragement* | At the end of every 3 turns, get a plain copy of the leftmost card on your bench. (3 turns left!) | 15 |
 | **Gwynn** (Neutral) | Active · 0g | *Unveil Secrets* | Refresh the Mart with Mart items. | 14 |
 | **Emma** (Neutral) | Active · 0g | *Solve the Case* | Once per game, make a friendly Pokémon Shiny. | 10 |
-| **Roxie** (Neutral) | Passive | *Ramping Up* | After you earn a badge, gain ₽2. | 6 |
-| **Canari** (Neutral) | Passive | *Follower Reward* | After you buy 20 badges' worth of cards (Pokémon and items), get a Present. (20 left!) | 12 |
-| **Iris** (Dragon) | Active · 1g | *Fighting Spirit* | Opens at Badge 4: Discover a Dragon (at your badge or lower). | 10 |
+| **Roxie** (Neutral) | Passive | *Ramping Up* | After you earn a Badge, gain ₽2. | 6 |
+| **Canari** (Neutral) | Passive | *Follower Reward* | After you buy 20 Badges' worth of cards (Pokémon and items), get a Present. (20 left!) | 12 |
+| **Iris** (Dragon) | Active · 1g | *Fighting Spirit* | Opens at Badge 4: Discover a Dragon (at your Badge or lower). | 10 |
 | **Clair** (Dragon) | Passive | *Rising Current* | Whenever the Mart is refreshed, it offers an extra Dragon. | 17 |
 | **Lyra** (Neutral) | Active · 0g | *How It's Done* | Once per game, summon an exact copy of a friendly Pokémon. | 12 |
-| **Serena** (Neutral) | Active · 1g | *Upgrades, People!* | Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it. | 16 |
+| **Serena** (Neutral) | Active · 1g | *Upgrades, People!* | Choose a Pokémon in the Mart, then Discover a Pokémon one Badge higher to replace it. | 16 |
 | **Drasna** (Neutral) | Active · 0g | *At That Age* | Opens on turn 3: trigger a friendly Pokémon's Debut. | 10 |
 | **Geeta** (Neutral, champion) | Start-of-game | *Champion Assessment* | At the start of the game, Discover a Badge 7 Pokémon to get after you spend ₽60. (60 left!) | 15 |
-| **Poppy** (Steel) | Active · 1g | *Tinker Time* | Opens at Badge 4: Discover a Pokémon with Magnet Pull (at your badge or lower). | 15 |
+| **Poppy** (Steel) | Active · 1g | *Tinker Time* | Opens at Badge 4: Discover a Pokémon with Magnet Pull (at your Badge or lower). | 15 |
 | **Jasmine** (Steel) | Active · 0g | *Steel-Clad Defense* | Choose a Secret to set. | 12 |
 | **Penny** (Neutral) | Passive | *System Hack* | After the Mart is refreshed, give a random Pokémon in it a random combat keyword, twice. | 14 |
-| **Perrin** (Neutral) | Active · 0g | *Retake* | Remove a friendly Pokémon, then Discover one a badge lower. | 14 |
-| **Mallow** (Neutral) | Active · 0g | *Mallow's Kitchen* | Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your badge or lower). (3 left!) | 8 |
+| **Perrin** (Neutral) | Active · 0g | *Retake* | Remove a friendly Pokémon, then Discover one a Badge lower. | 14 |
+| **Mallow** (Neutral) | Active · 0g | *Mallow's Kitchen* | Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your Badge or lower). (3 left!) | 8 |
 | **Hilda** (Neutral) | Passive | *Triple Battle* | Prankster: your left-most and right-most Pokémon get +2/+1 and attack immediately. | 18 |
 | **Whitney** (Neutral) | Passive | *Goldenrod Bargain* | Once per turn, after you buy 3 Pokémon, get a plain copy of one of them. (3 left!) | 16 |
 | **Acerola** (Neutral) | Active · 0g | *Premonition* | Opens on turn 2: look at 2 Pokémon. Guess which one your next opponent had last combat to get a Pearl. | 12 |
 | **Marnie** (Neutral) | Active · 0g | *Hangry Mode* | Sell a friendly Pokémon. Give its Atk and HP to a random other one. | 20 |
 | **Candice** (Neutral) | Passive | *Snow Day* | Pokémon cost ₽2. The Mart offers one fewer Pokémon, and freezes at the end of each turn. | 10 |
 | **Lillie** (Neutral) | Active · 0g | *Lillie's Determination* | Once per game, gain ₽2. This grows by ₽1 each turn. | 14 |
-| **Raifort** (Neutral) | Start-of-game | *Treasure Hunt* | On turn 5, choose a Lesser trinket to buy. (4 turns left!) | 12 |
-| **Lisia** (Neutral) | Start-of-game | *Ribbon Collection* | On turn 8, choose a Greater trinket to buy. (7 turns left!) | 16 |
+| **Raifort** (Neutral) | Start-of-game | *Treasure Hunt* | On turn 5, choose a Lesser Trinket to buy. (4 turns left!) | 12 |
+| **Lisia** (Neutral) | Start-of-game | *Ribbon Collection* | On turn 8, choose a Greater Trinket to buy. (7 turns left!) | 16 |
 
 **Design notes:**
 - **Mix:** 29 active (Mela, Nessa, Sabrina, Olympia, Iono, Maylene, Bea, Karen, Agatha, Kahili, Iris, Nemona, Cynthia, Briar, Sada, Ariana, Gwynn, Emma, Lyra, Serena, Drasna, Poppy, Jasmine, Perrin, Mallow, Acerola, Hapu, Marnie, Lillie), 19 passive (Flannery, Lana, Erika, Gardenia, Elesa, Viola, Katy, Skyla, Clair, Gloria, Zinnia, Lusamine, Rosa, Roxie, Canari, Penny, Hilda, Whitney, Candice), 7 start-of-game (Dawn, Taunie, Sonia, Geeta, Rika, Raifort, Lisia).
@@ -351,6 +351,8 @@ Stealth. **On Kill** (≈ Overkill) is kept in our own form. Avenge, Magnetic, S
 A **Shiny** Pokémon's effect is what its Battlegrounds original's golden card does. Usually the numbers on its text double, and so do implicit counts ("a Gem" becomes 2 Gems). Where the golden card does something else, so does the Shiny: it can repeat the whole effect, Recoil included (Charizard), get twice as many plain tokens (Houndour), or hit two targets (Shelgon). Training goals, improvements and per-turn limits stay the same. Each Shiny's text is in the game (`src/core/shiny.ts`); `docs/prototype.md` §3 rule 5 has the details.
 
 ### 6.3a Themed names
+
+**Capitals:** the game's own terms are capitalised wherever the game shows them, in the middle of a sentence too: every keyword, verbs included (Discover, Excavate, Incinerates, Revived), and Mart, Badge, Trinket (Lesser, Greater), Fossil, Gem, TM, Present, Feather, Secret, Emissary, Shiny and the types. Ordinary words stay lowercase: trainer, skill, item, card, field, bench, turn, reroll, plain copy, knock out, discard. Headings, buttons and labels use sentence case. tests/data.test.ts checks the card, item, trainer and Trinket texts.
 
 Card text uses these names, and the working terms (§6.3) stay as internal and code names.
 

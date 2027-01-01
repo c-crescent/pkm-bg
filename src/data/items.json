@@ -109,7 +109,7 @@
   "kind": "Neutral",
   "type": null,
   "cost": 2,
-  "text": "Discover a Pokémon of your badge. It's Boxed until your next turn."
+  "text": "Discover a Pokémon of your Badge. It's Boxed until your next turn."
  },
  {
   "name": "Coin Case",
@@ -413,7 +413,7 @@
   "kind": "Neutral",
   "type": null,
   "cost": 3,
-  "text": "Choose One: Discover a Pokémon of your badge; or Discover a Mart item of your badge."
+  "text": "Choose One: Discover a Pokémon of your Badge; or Discover a Mart item of your Badge."
  },
  {
   "name": "Thick Club",
@@ -477,7 +477,7 @@
   "kind": "Neutral",
   "type": null,
   "cost": 1,
-  "text": "Choose a Pokémon. Turn it into a random Pokémon of the next badge (a Badge 6 one into another Badge 6). It keeps its stats."
+  "text": "Choose a Pokémon. Turn it into a random Pokémon of the next Badge (a Badge 6 one into another Badge 6). It keeps its stats."
  },
  {
   "name": "Premier Ball",
