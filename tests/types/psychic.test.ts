@@ -112,30 +112,30 @@ describe('what each Psychic card does, plain and Shiny', () => {
   });
 });
 
-describe('Wyrdeer, Normal\'s support card for Psychic', () => {
+describe('Stantler, Normal\'s support card for Psychic', () => {
   it('is in the pool only with Psychic in the lobby', () => {
-    expect(['Wyrdeer' in start().g.pool, 'Wyrdeer' in newGame(1, 'Cynthia', OLD_FIVE).g.pool]).toEqual([true, false]);
+    expect(['Stantler' in start().g.pool, 'Stantler' in newGame(1, 'Cynthia', OLD_FIVE).g.pool]).toEqual([true, false]);
   });
   it('grows with the Emissary on every Mart item used, and nothing else does', () => {
     expect(both(shiny => {
-      const { g, p } = start(); const u = put(g, p, 'Wyrdeer', { shiny }), s = put(g, p, 'Snorlax');
+      const { g, p } = start(); const u = put(g, p, 'Stantler', { shiny }), s = put(g, p, 'Snorlax');
       use(g, p, 'Pearl'); use(g, p, 'Pearl');
       return [stats(u), p.deity, stats(s)];
     })).toEqual([[[3, 6], [3, 5], [2, 3]], [[6, 12], [5, 9], [2, 3]]]);
   });
   it('reacts to each time Oranguru repeats an item', () => {
-    const { g, p } = start(); const u = put(g, p, 'Wyrdeer'), o = put(g, p, 'Oranguru');
+    const { g, p } = start(); const u = put(g, p, 'Stantler'), o = put(g, p, 'Oranguru');
     use(g, p, 'Potion', o);
     expect([stats(u), p.deity]).toEqual([[3, 6], [3, 5]]);
   });
   it('is not a Psychic Pokémon, and doesn\'t react to a discarded item', () => {
-    expect(card('Wyrdeer').types).toEqual(['Normal']);
-    const { g, p } = start(); const u = put(g, p, 'Wyrdeer');
+    expect(card('Stantler').types).toEqual(['Normal']);
+    const { g, p } = start(); const u = put(g, p, 'Stantler');
     junk(p); g.discard(p, 0);
     expect([stats(u), p.deity]).toEqual([[1, 2], [1, 1]]);
   });
   it('takes what both have gained into the fight', () => {
-    const { g, p } = start(); put(g, p, 'Wyrdeer'); use(g, p, 'Pearl');
+    const { g, p } = start(); put(g, p, 'Stantler'); use(g, p, 'Pearl');
     const s = g.side(p), c = battle(g, p);
     expect([c.boards[0][0].atk, c.boards[0][0].hp, s.deity!.atk, s.deity!.hp]).toEqual([2, 4, 2, 3]);
   });

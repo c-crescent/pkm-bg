@@ -517,7 +517,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Porygon: { aftermath: c => { for (const n of c.fallen('Steel').slice(0, 2 * c.m)) c.summon(plainCopy(n), { plain: true }); } },
   Ursaluna: { debut: c => c.refreshCommon() },
-  Wyrdeer: { on: { itemUsed: c => { c.buff(c.self, c.m, 2 * c.m); c.deity(c.m, 2 * c.m); } } },
+  Stantler: { on: { itemUsed: c => { c.buff(c.self, c.m, 2 * c.m); c.deity(c.m, 2 * c.m); } } },
   Dunsparce: { retaliateN: 3, retaliate: c => c.itemBonus(2 * c.m, c.m) },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────

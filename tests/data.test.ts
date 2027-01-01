@@ -47,7 +47,7 @@ describe('roster (docs/types-bg.md)', () => {
   });
   it('gates the Normal type-support cards, and Clay, on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby && !c.clay).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying', 'Ursaluna:Ground', 'Wyrdeer:Psychic']);
+    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying', 'Stantler:Psychic', 'Ursaluna:Ground']);
     expect(CARDS.filter(c => c.clay).every(c => c.lobby === 'Ground')).toBe(true);
   });
 });

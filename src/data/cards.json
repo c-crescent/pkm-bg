@@ -430,7 +430,7 @@
   "lobby": "Ground"
  },
  {
-  "name": "Wyrdeer",
+  "name": "Stantler",
   "badge": 4,
   "types": [
    "Normal"
@@ -438,7 +438,7 @@
   "atk": 1,
   "hp": 2,
   "text": "Whenever you use a Mart item, give this and your Emissary +1/+2.",
-  "dex": 899,
+  "dex": 234,
   "legendary": false,
   "section": "Normal",
   "line": 1017,
