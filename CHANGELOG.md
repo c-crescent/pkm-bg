@@ -4,6 +4,7 @@
 
 ### Added
 - A **Trinkets** switch on the title screen, off by default and not finished. With it on, everyone buys a Lesser trinket at the start of turn 6 and a Greater one at the start of turn 9, 1 of 4 each time. There are 40 in the draft, and they don't do anything yet. Saves and game logs keep the switch, and older logs still load.
+- Stantler, Normal's support card for Psychic at Badge 4: whenever you use a Mart item, it and your Emissary get +1/+2. It only appears with Psychic in the lobby.
 - A new summary when a game is over: your trainer and final field, your longest winning streak, the biggest hit you dealt and took, your triples, your HP after every fight, and everyone's place. An endless run shows its rounds in place of the standings.
 
 ### Changed

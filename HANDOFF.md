@@ -30,7 +30,7 @@
 
 - **Lobby and economy:** 8 players, 30 HP + armor, 7 slots, money 3→12, 6 badges (Badge 7 is cards only). Numbers: [docs/GDD.md](docs/GDD.md) §3.
 - **Types:** 12 plus Normal, 5 to a lobby, no type chart. Their identities are in [docs/types-bg.md](docs/types-bg.md). 21 cards per type at 2-3-4-5-4-3; Normal is larger, with a support card for each type.
-- **Evolution:** full lines only, by triple only; a final's triple is its Shiny, never a Mega, G-Max or regional form. A card's text should read as its type with the name hidden.
+- **Evolution:** full lines only, by triple only; no evolution without its pre-evolution (user, 2027-01-01; Ursaluna and Runerigus came before this); a final's triple is its Shiny, never a Mega, G-Max or regional form. A card's text should read as its type with the name hidden.
 - **Names:** every keyword name is final (GDD §6.3a). TMs are named after real moves, never after their Pokémon.
 - **Items:** the layout, and which items can appear ([docs/items.md](docs/items.md)).
 - **Trainers:** 2 per type, and 3 new neutral ones per release.

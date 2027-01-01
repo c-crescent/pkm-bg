@@ -73,7 +73,7 @@ The game's names for Battlegrounds mechanics:
 
 ## Normal (neutral minions)
 
-29 cards at 2-3-4-12-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21; Porygon at Badge 4, user, 2026-12-23; Ursaluna at Badge 4, user, 2026-12-24). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
+30 cards at 2-3-4-13-5-3 (Silvally added at Badge 5 and Komala at Badge 4, user, 2026-12-18; Squawkabilly at Badge 4, user, 2026-12-19; Audino and Dunsparce at Badge 4, user, 2026-12-20; Drampa moved to Badge 4 as Dragon's support card, and Terapagos took its old card at Badge 5, user, 2026-12-21; Porygon at Badge 4, user, 2026-12-23; Ursaluna at Badge 4, user, 2026-12-24; Stantler at Badge 4, user, 2027-01-01). The user gives the mechanics and picks the Pokémon. **Stats and text copy the Battlegrounds card** (stats from `hsbg-cards.json`), written in the game's terms; the user wrote the four cards with no Battlegrounds name. An evolution has its own effect and never less Atk or HP than its previous stage.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|
@@ -97,6 +97,7 @@ The game's names for Battlegrounds mechanics:
 | 4 | Drampa | 8/4 | Aftermath: give 2 friendly Dragons Stalwart. | Nadina the Red (T6, legacy), at Badge 4 and 2 Dragons instead of 3 (user, 2026-12-21). Only when Dragon is in the lobby |
 | 4 | Porygon | 3/6 | Aftermath: summon plain copies of your first 2 Steel Pokémon that fainted this combat. | Kangor's Apprentice (T5), at Badge 4 (user, 2026-12-23). Only when Steel is in the lobby |
 | 4 | Ursaluna | 4/4 | Debut: refresh the Mart with Pokémon of your most common type. | Archdruid Hamuul (T6, legacy), at Badge 4 (user, 2026-12-24). Only when Ground is in the lobby |
+| 4 | Stantler | 1/2 | Whenever you use a Mart item, give this and your Emissary +1/+2. | Vicious Mindslasher (T3, legacy), at Badge 4 (user, 2027-01-01). Only when Psychic is in the lobby |
 | 4 | Komala | 3/6 | If you lost your last combat, this sells for ₽5. | Tortollan Blue Shell (T4) |
 | 5 | Terapagos | 2/4 | Your Debut effects trigger twice. | Brann Bronzebeard (T5). Drampa's card until 0.7 (user, 2026-12-21) |
 | 5 | Castform | 1/5 | Your Rest effects trigger twice. | Drakkari Enchanter (T5) |
@@ -107,7 +108,7 @@ The game's names for Battlegrounds mechanics:
 | 6 | Tauros | 6/7 | Debut: Discover a Mart item. | Rodeo Performer (T5, 3/4), buffed for Badge 6 |
 | 6 | Regigigas | 10/10 | Debut: get a random Badge 5 Pokémon. | Archaedas (T6) |
 
-**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out; Porygon too: Porygon2 and Porygon-Z stay out; Ursaluna too: Teddiursa and Ursaring stay out).
+**Lines:** Munchlax → Snorlax; Type: Null → Silvally. The rest don't evolve (Audino and Dunsparce included: Dudunsparce stays out; Porygon too: Porygon2 and Porygon-Z stay out; Ursaluna too: Teddiursa and Ursaring stay out; Stantler too: Wyrdeer stays out).
 
 **Dual types:** none (user, 2026-12-19). Every Normal card is Normal only: Normal is never a second type. Squawkabilly still appears only with Flying in the lobby.
 
@@ -127,10 +128,11 @@ The game's names for Battlegrounds mechanics:
 - **Kecleon only improves on the board** and stops at Badge 6 (user).
 - **Avenge** is new to the game; it's called **Retaliate** (user, 2026-12-18).
 - **Training** is the game's name for Mission.
-- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; the nine built types have theirs (Drampa is Dragon's). Stats copy the originals from their own tiers.
+- **Badge 4 is type support** (user): each card is tied to one type and is in the pool only when that type is in the lobby. Each type gets one, added with its type; all 12 have theirs. Stats copy the originals from their own tiers.
 - **Drampa** is Dragon's support card (user, 2026-12-21). Its Aftermath gives Stalwart to 2 random friendly Dragons that don't have it (4 from a Shiny), as Type: Null does.
 - **Terapagos** doubles Debuts, as Drampa did before 0.7.
 - **Ursaluna** is Ground's support card (user, 2026-12-24). It refreshes the Mart's Pokémon and leaves its items, as Poké Flute does, and fossils and Clay count as Ground. Your most common type is counted as for Clever Feather (ties at random), without Ursaluna itself, as Hamuul has no type. With nothing else on the field, the Mart refreshes with any Pokémon. A Shiny does the same, as in Battlegrounds.
+- **Stantler** is Psychic's support card. The user chose the original, Vicious Mindslasher, and the Pokémon (2027-01-01): not Wyrdeer, because an evolution can't be in the game without its pre-evolution. It is Normal only, though the original is an Aberration, so it doesn't count as a Psychic Pokémon. What it gives lasts, and each time Oranguru repeats an item counts. A Shiny gives +2/+4.
 
 ## Fire (Demons)
 
@@ -615,7 +617,7 @@ How they work:
 
 ## Psychic (Aberrations)
 
-21 cards at 2-3-4-5-4-3 (user, 2026-12-23): the user chose the cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms, except for two of the user's changes: Farigiraf is a 4/3 (from 4/2), so that Girafarig can evolve into it, and Reuniclus is Badge 6 and a 6/11 at +5 Atk (from Tier 5, 4/9, +3). Discard cards for power, and wake your Emissary in combat. No Normal support card has been chosen yet; Mew is its Badge 7 card.
+21 cards at 2-3-4-5-4-3 (user, 2026-12-23): the user chose the cards and the Pokémon. Stats and text copy the Battlegrounds card, in the game's terms, except for two of the user's changes: Farigiraf is a 4/3 (from 4/2), so that Girafarig can evolve into it, and Reuniclus is Badge 6 and a 6/11 at +5 Atk (from Tier 5, 4/9, +3). Discard cards for power, and wake your Emissary in combat. Normal's support card is Stantler; Mew is its Badge 7 card.
 
 | Badge | Pokémon | Atk/HP | Text | Copied from |
 |---|---|---|---|---|

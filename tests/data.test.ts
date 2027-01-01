@@ -24,9 +24,9 @@ describe('generated data', () => {
 });
 
 describe('roster (docs/types-bg.md)', () => {
-  it('has 275 Mart cards, 26/39/49/71/53/37 per badge', () => {
-    expect(roster.length).toBe(275);
-    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([26, 39, 49, 71, 53, 37]);
+  it('has 276 Mart cards, 26/39/49/72/53/37 per badge', () => {
+    expect(roster.length).toBe(276);
+    expect([1, 2, 3, 4, 5, 6].map(b => roster.filter(c => c.badge === b).length)).toEqual([26, 39, 49, 72, 53, 37]);
   });
   it('puts each stage above the last, and every evolution is a triple', () => {
     for (const c of CARDS) {
@@ -49,7 +49,7 @@ describe('roster (docs/types-bg.md)', () => {
   });
   it('gates the Normal type-support cards, and Clay, on their type being in the lobby', () => {
     const gated = CARDS.filter(c => c.lobby && !c.clay).map(c => `${c.name}:${c.lobby}`).sort();
-    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying', 'Ursaluna:Ground']);
+    expect(gated).toEqual(['Audino:Electric', 'Cyclizar:Fire', 'Drampa:Dragon', 'Dunsparce:Bug', 'Indeedee:Grass', 'Meowth:Water', 'Miltank:Fighting', 'Porygon:Steel', 'Spinda:Dark', 'Squawkabilly:Flying', 'Stantler:Psychic', 'Ursaluna:Ground']);
     expect(CARDS.filter(c => c.clay).every(c => c.lobby === 'Ground')).toBe(true);
   });
 });
@@ -65,7 +65,7 @@ describe('stats', () => {
   });
   it('has 26 tokens, the 7 Fossil Pokémon included, none of them in the Mart', () => {
     expect(CARDS.filter(c => c.token).map(c => c.name).sort()).toEqual(['Aerodactyl', 'Appletun', 'Applin', 'Bastiodon', 'Combee', 'Cranidos', 'Dipplin', 'Ekans', 'Falinks', 'Flapple', 'Greavard', 'Hydrapple', 'Kabuto', 'Kabutops', 'Klink', 'Kricketot', 'Mienfoo', 'Paldean Wooper', 'Rampardos', 'Rellor', 'Shieldon', 'Solosis', 'Sunkern', 'Unown', 'Weedle', 'Zubat']);
-    expect(SHOP_CARDS.length).toBe(275);
+    expect(SHOP_CARDS.length).toBe(276);
   });
   it('marks every TM, Training and triggered card as one', () => {
     for (const c of CARDS) {
