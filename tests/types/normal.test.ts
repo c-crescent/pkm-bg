@@ -48,7 +48,7 @@ describe('Normal', () => {
   });
   it('twice stays twice: of the cards that say so only the highest counts, and "an extra time" adds to it', () => {
     const times = (kind: ExtraKind, ...names: string[]) => 1 + extraTimes(names.map(n => ({ card: n.replace('*', ''), shiny: n.startsWith('*') })), kind);
-    for (const [n, kind] of [['Terapagos', 'debut'], ['Castform', 'rest'], ['Oranguru', 'use'], ['Corviknight', 'feather'], ['Arceus', 'aftermath']] as const) {
+    for (const [n, kind] of [['Terapagos', 'debut'], ['Castform', 'rest'], ['Oranguru', 'use'], ['Corviknight', 'feather'], ['Arceus', 'aftermath'], ['Maushold', 'summon']] as const) {
       expect([times(kind, n), times(kind, n, n), times(kind, n, `*${n}`), times(kind, `*${n}`, `*${n}`)], n).toEqual([2, 2, 3, 3]);
     }
     expect([times('aftermath', 'Ditto', 'Ditto'), times('aftermath', 'Ditto', 'Arceus'), times('combatUse', 'Kyogre', 'Kyogre')]).toEqual([3, 3, 3]);

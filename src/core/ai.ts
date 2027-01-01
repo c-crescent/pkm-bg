@@ -1550,7 +1550,7 @@ function overflowValue(p: Player, name: string): number {
 }
 /** Whether it would come back from a knock-out: it has Sturdy, and its own summons leave it room. `joining`: Pokémon about to be played first. */
 const comesBack = (g: Game, p: Player, u: Unit, joining = 0) =>
-  sturdy(u) && p.board.length + joining - 1 + summonsOf(u) * (1 + g.extraTimes(p, 'aftermath')) < RULES.boardSize;
+  sturdy(u) && p.board.length + joining - 1 + summonsOf(u) * (1 + g.extraTimes(p, 'aftermath')) * (1 + g.extraTimes(p, 'summon')) < RULES.boardSize;
 /** Cards whose Debut knocks out a friendly Dark Pokémon. */
 const KNOCKS_OUT = ['Spiritomb', 'Spinda'];
 /** What a knock-out card would hit: only a Sturdy Pokémon, the cheapest one. */
@@ -1999,8 +1999,8 @@ function playHand(g: Game, p: Player): boolean {
 
 /** Combat events: a Pokémon that reacts to them strengthens the field while it's on it. */
 const COMBAT_EVENTS = ['shieldLost', 'attack', 'dealt', 'faint', 'revived', 'summon', 'summonFull'];
-/** "Trigger an extra time" kinds that repeat in combat (Ditto, Kyogre, Arceus). */
-const COMBAT_EXTRA: ExtraKind[] = ['aftermath', 'strike', 'retaliate', 'prankster', 'moxie', 'combatUse'];
+/** "Trigger an extra time" kinds that repeat in combat (Ditto, Kyogre, Arceus, Maushold). */
+const COMBAT_EXTRA: ExtraKind[] = ['aftermath', 'strike', 'retaliate', 'prankster', 'moxie', 'combatUse', 'summon'];
 /** Strengthens the field while it's on it: repeats combat triggers, or reacts to what its friends do in combat. */
 export function fieldStrengthener(u: Unit): boolean {
   const fx = CARD_FX[u.card];

@@ -70,8 +70,9 @@ export type TriggerKind = 'debut' | 'chooseOne' | 'rest' | 'anticipation' | 'run
 /**
  * What an "extra time" card can repeat. `use`: Mart items, TMs and Gems from the hand used on a friendly Pokémon.
  * `combatUse`: TMs, Gems and items (Tapu Fini's Muddy Water) used in combat. `feather`: Feathers from the hand.
+ * `summon`: each Pokémon a friendly Pokémon's effect summons (Maushold).
  */
-export type ExtraKind = TriggerKind | 'use' | 'combatUse' | 'feather';
+export type ExtraKind = TriggerKind | 'use' | 'combatUse' | 'feather' | 'summon';
 
 /** `not`: cards or items left out (a Discover never offers a copy of the card or item doing it). */
 /**
@@ -151,7 +152,7 @@ export interface Ctx {
   /** Combat: knocks out a Pokémon whatever protects it, and returns an exact copy of it as it was (Pecharunt). Recruit: nothing. */
   destroy(u: FxUnit | undefined): FxUnit | undefined;
   /** Combat: summons an exact copy (from `destroy`) next to this one, if there is room. Recruit: nothing. */
-  summonCopy(u: FxUnit): FxUnit | undefined;
+  summonCopy(u: FxUnit): void;
   /** Get an Excavation Site, or bring yours `n` turns closer (a Shiny: 2). In combat it opens on your next turn. */
   excavate(n: number): void;
   /** Recruit: your fossils revive `n` turns sooner. */
@@ -192,8 +193,8 @@ export interface Ctx {
   excess(): { n: number; near: FxUnit[] };
   /** Combat: makes the Pokémon that knocked this one out faint. */
   destroyKiller(): void;
-  /** Combat: a token next to this one, if there is room. */
-  summon(name: string, o?: SummonOpts): FxUnit | undefined;
+  /** A Pokémon next to this one, if there is room, and as many more as Maushold adds. Returns the ones that found room. */
+  summon(name: string, o?: SummonOpts): FxUnit[];
   trigger(u: FxUnit | undefined, kind: TriggerKind): void;
   /** Recruit: like `trigger`, but every choice the card asks for is made at random (Electivire's Rest: the turn is over). */
   triggerAtRandom(u: FxUnit | undefined, kind: TriggerKind): void;
@@ -202,7 +203,7 @@ export interface Ctx {
   /** Recruit: a Pokémon in the hand has these stats for good. Combat: nothing. */
   buffHand(u: FxUnit | undefined, atk: number, hp: number): void;
   /** Combat: summons a copy of a Pokémon in the hand (the card stays in the hand, whatever happens to the copy) at the right end of the field. `times`: the copy has its stats this many times over. */
-  summonFromHand(u: FxUnit | undefined, o?: { once?: boolean; times?: number }): FxUnit | undefined;
+  summonFromHand(u: FxUnit | undefined, o?: { once?: boolean; times?: number }): void;
   hasTrigger(u: FxUnit, kind: TriggerKind): boolean;
   /** Combat: the player's Pokémon of this type that fainted so far, in order, by name. None in the recruit phase. */
   fallen(type: PType): string[];
@@ -517,6 +518,7 @@ export const CARD_FX: Record<string, CardFx> = {
   },
   Porygon: { aftermath: c => { for (const n of c.fallen('Steel').slice(0, 2 * c.m)) c.summon(plainCopy(n), { plain: true }); } },
   Ursaluna: { debut: c => c.refreshCommon() },
+  Maushold: { extra: 'summon' },
   Dunsparce: { retaliateN: 3, retaliate: c => c.itemBonus(2 * c.m, c.m) },
 
   // ───────────── Fire: Recoil for power, and Incinerate ─────────────
@@ -666,7 +668,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Riolu: { debut: c => c.gems(2 * c.m) },
   Machoke: { strike: c => c.gems(c.m) },
   Timburr: { debut: gemPower(0, 1) },
-  Mienshao: { aftermath: c => times(2, () => { const u = c.summon('Mienfoo'); if (u) times(c.m, () => c.useGem(u)); }) },
+  Mienshao: { aftermath: c => times(2, () => { for (const u of c.summon('Mienfoo')) times(c.m, () => c.useGem(u)); }) },
   Mankey: { chooseOne: c => c.choose('Mankey: choose one', [{ text: `Your Gems give an extra +${c.m}/+${c.m}`, art: { of: 'gem', stats: [c.m, c.m] } }, { text: `Get ${4 * c.m} Gems`, art: { of: 'gem', times: 4 * c.m } }], i => (i ? c.gems(4 * c.m) : c.gemBonus(c.m, c.m))) },
   Croagunk: { aftermath: gemPower(1, 0) },
   Passimian: { rest: getItem('Gem Day') },
@@ -718,7 +720,7 @@ export const CARD_FX: Record<string, CardFx> = {
   Rotom: { aftermath: c => c.itemBonus(c.m, 0) },
   Absol: { aftermath: c => c.darkBuff((c.mode === 'recruit' ? 6 : 3) * c.m, 0) },
   Marshadow: { strike: c => { const u = c.random(c.enemies()); if (u) times(c.m, () => c.addCard(plainCopy(u.card))); } },
-  Aegislash: { retaliateN: 5, retaliate: c => { const u = c.summon('Alolan Rattata'); if (u) c.attackNow(u); } }, // A Shiny's is one Shiny Rattata (golden).
+  Aegislash: { retaliateN: 5, retaliate: c => { for (const u of c.summon('Alolan Rattata')) c.attackNow(u); } }, // A Shiny's is one Shiny Rattata (golden).
   Honchkrow: { on: { faint: (c, ev) => { if (c.hasTrigger(ev.unit, 'aftermath')) c.darkBuff(3 * c.m, 0); } } },
   Darkrai: { aftermath: getItem('Spell Tag') },
   Hoopa: { kw: ['revive'], aftermath: c => { c.summon('Alolan Rattata'); } },
@@ -934,7 +936,7 @@ export const CARD_FX: Record<string, CardFx> = {
   // ───────────── Steel: Magnet Pull and Stalwart ─────────────
   Klink: {},
   Klang: { kw: ['shield'], aftermath: c => { c.summon('Klink'); } },
-  Klinklang: { room: c => !!c.summon('Durant', { kw: ALL_KEYWORDS.filter(k => c.has(c.self, k)) }) },
+  Klinklang: { room: c => c.summon('Durant', { kw: ALL_KEYWORDS.filter(k => c.has(c.self, k)) }).length > 0 },
   Magnemite: { magnet: ['Steel'], rest: gain(0, 1) },
   Magneton: { magnet: ['Steel'], aftermath: c => { c.summon('Durant'); } },
   Magnezone: { magnet: ['Steel'], itemAura: [1, 1] },
@@ -1029,8 +1031,8 @@ export const CARD_FX: Record<string, CardFx> = {
   Keldeo: {
     // The Falinks has this Pokémon's stats (double on a Shiny, as golden) and hits Keldeo's target before Keldeo does.
     strike: c => {
-      const t = c.attackTarget(), g = c.summon('Falinks', { set: [c.self.atk * c.m, c.self.hp * c.m] });
-      if (g && t) c.attackNow(g, t);
+      const t = c.attackTarget(), all = c.summon('Falinks', { set: [c.self.atk * c.m, c.self.hp * c.m] });
+      if (t) for (const g of all) c.attackNow(g, t);
     },
   },
   Pecharunt: {

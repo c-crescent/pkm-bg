@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- Maushold, Normal's support card for Psychic at Badge 4: your cards that summon Pokémon summon twice as many. It only appears with Psychic in the lobby.
+
 ### Changed
 - Animations that looked alike, most of them a burst of rays and a white ring, each have a look of their own:
   - Summoned Pokémon hop out and land in a puff of dust. One that Sturdy brings back rises in violet spirit flames.

@@ -47,14 +47,15 @@ export function give(g: Game, p: Player, name: string, o: { boxed?: number; shin
   return u;
 }
 
-/** Every copy of every card, wherever it is: the pool, the Marts, the fields and the hands. */
+/** Every pool copy of every card, wherever it is: the pool, the Marts, the fields and the hands. A card outside the pool has none (a Badge 7 Pokémon that Nemona's Copycat put in the Mart). */
 export function poolTotal(g: Game): number {
-  let n = Object.values(g.pool).reduce((a, b) => a + b, 0);
+  const pooled = (copies: Record<string, number>) => Object.entries(copies).reduce((a, [name, k]) => a + (name in g.pool ? k : 0), 0);
+  let n = pooled(g.pool);
   for (const p of g.players) {
-    for (const s of p.shop) if (s) n++;
+    for (const s of p.shop) if (s) n += pooled({ [s.card]: 1 });
     if (!p.alive) continue;
-    for (const r of p.reviving) n += Object.values(r.copies).reduce((a, b) => a + b, 0);
-    for (const u of [...p.board, ...g.handUnits(p)]) n += Object.values(u.copies).reduce((a, b) => a + b, 0);
+    for (const r of p.reviving) n += pooled(r.copies);
+    for (const u of [...p.board, ...g.handUnits(p)]) n += pooled(u.copies);
   }
   return n;
 }

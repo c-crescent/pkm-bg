@@ -18,7 +18,8 @@ What is left. What each release added is in the [CHANGELOG](../CHANGELOG.md). Th
 
 - [ ] **Playtests** by the user of 0.8, 0.9, 0.10 and 0.11.
 - [ ] **Rules to review:** [prototype.md](prototype.md) §3, 31–45 (the type rework), 54 and 56–59 (Psychic), and the Psychic rules in [types-bg.md](types-bg.md).
-- [ ] **A Normal support card for Psychic**, as the other types have. The plan suggested Khadgar ("Your cards that summon minions summon twice as many"), for the Unown build; not tested.
+- [x] **A Normal support card for Psychic:** Maushold is Khadgar ("Your cards that summon Pokémon summon twice as many") at Badge 4, only with Psychic (2027-01-01).
+- [ ] **Maushold, to review:** the Pokémon, and how it works ([types-bg.md](types-bg.md), Normal). Its strength is not measured, and the bots have no plan for it.
 - [ ] **More items for Ground**, for the user to decide.
 - [ ] **Gaps in Psychic:** Alakazam carries every build, as the only card that discards more than one a turn; little makes cards to discard before Badge 4; and no Psychic card gives Stalwart, Double Hit or Toxic, or hits neighbors.
 - **Gaps in Steel, accepted for 0.9** (user, 2026-12-23): no card finds the Steel Pokémon without Magnet Pull, none gives an extra attack or hits neighbors, and Steel has one item. Frantic Alarm-o-Bot and Scavenge for Parts could fill the last two.
