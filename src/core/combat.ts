@@ -427,7 +427,7 @@ export class Combat {
   private sleepAgain(u: CUnit) {
     const d = this.deities[u.side];
     if (d?.unit !== u || !u.dead) return; // A copy, or its Aftermath triggered while it stands.
-    // Evil Experiment: Necrozma hangs on with its Sturdy first, and goes back to sleep the next time.
+    // Ultra Burst: Necrozma hangs on with its Sturdy first, and goes back to sleep the next time.
     if (u.uses.hangsOn && u.kw.has('revive') && !u.revived) return;
     u.asleep = true;
     Object.assign(d, { state: 'asleep', count: 0, unit: undefined });

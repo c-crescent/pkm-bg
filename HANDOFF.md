@@ -10,7 +10,7 @@
 - **Trainers:** the AI always picks its trainer at random (user, 2026-12-18). Armor copies the Battlegrounds heroes (user, 2026-12-19); it is set in 0.12.
 - **Balance:** `scripts/balance.ts` tests each of the AI's builds (`BUILDS`) in combat and over six scripted turns. A new build needs a script in `PLANS`, or the run stops. `npm run balance -- --games 0` plays no AI games. **No balance report until 0.12** (user, 2026-12-19), so there is none in the repository.
 - **Bots:** finishing builds more often is paused; the ideas left are in [docs/ai-plan.md](docs/ai-plan.md), "Open". Measure with the bot lab ([docs/lab.md](docs/lab.md)) against a commit that already cycles (Pass 5 or later): the frozen baseline of `npm run ai-duel` is too weak to show small gains.
-- **Trinkets work, behind their switch**, with Battlegrounds' names and numbers. The effects are in `src/core/trinket-fx.ts`, and no games have been played to balance them. What the user hasn't decided is under 0.12 in the roadmap.
+- **Trinkets work, behind their switch**, with Battlegrounds' numbers and names from Pokémon. The effects are in `src/core/trinket-fx.ts`, and no games have been played to balance them. What the user hasn't decided is under 0.12 in the roadmap.
 - **To review:** rules 31–45, 54 and 56–59 in [docs/prototype.md](docs/prototype.md) §3, after playtesting. The user may revise any rule there, so keep each one easy to change.
 - **Don't run AI games without the user's consent.** That includes `npm run sim`, `npm run balance` and `AI_GAMES=1`. Exception: the bot lab, at up to 10 minutes a test (user, 2026-12-24).
 

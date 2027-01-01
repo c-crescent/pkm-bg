@@ -248,14 +248,14 @@ export class Game {
   /** Turns until a new Excavation Site opens. */
   siteTurns(p: Player): number { return RULES.siteTurns - (trinketHas(p.trinkets, 'siteSooner') ?? 0); }
 
-  /** Escapee Portrait: the Site you already have opens sooner too. It isn't an Excavate. */
+  /** Mold Breaker: the Site you already have opens sooner too. It isn't an Excavate. */
   soonerSites(p: Player, n: number) {
     const s = this.siteOf(p);
     if (s) s.left = Math.max(0, s.left - n);
     this.openSites(p);
   }
 
-  /** A Shiny Pokémon to the bench, with its Present, as an Excavation Site gives (Escapee Portrait). On a full bench it waits for room. */
+  /** A Shiny Pokémon to the bench, with its Present, as an Excavation Site gives (Mold Breaker). On a full bench it waits for room. */
   shinyFor(p: Player, name: string) {
     if (p.hand.length >= RULES.handSize) { p.owedShiny = name; return; }
     delete p.owedShiny;
@@ -1168,7 +1168,7 @@ export class Game {
     return { s, to };
   }
 
-  /** `show`: what a trinket makes this reroll show: only Badge 6 Pokémon (Guiding Candle), or plain copies of the field (Warband Whistle). */
+  /** `show`: what a trinket makes this reroll show: only Badge 6 Pokémon (Victory Road), or plain copies of the field (Mass Outbreak). */
   refreshShop(p: Player, exactBadge = false, show?: 'top' | 'field') {
     for (const s of p.shop) if (s) this.unpool(s.card);
     p.shop = [];
@@ -1389,17 +1389,17 @@ export class Game {
 
   reroll(pid: number): Result {
     const p = this.guard(pid); if (!p) return fail('Not your recruit phase');
-    const whistle = this.whistleReady(p);
-    if (whistle) p.counters.whistle--;
+    const outbreak = this.outbreakReady(p);
+    if (outbreak) p.counters.outbreak--;
     else if (p.counters.freeRerolls) p.counters.freeRerolls--;
     else if (this.recoilReroll(p)) {
       for (const u of p.board) if (CARD_FX[u.card]?.recoilRerolls) p.turn[`recoilRerolls${u.uid}`] = (p.turn[`recoilRerolls${u.uid}`] ?? 0) + 1;
       this.recoil(p, 1);
       if (!p.alive) return ok;
     } else { if (p.gold < RULES.rerollCost) return fail('Not enough ₽'); this.spend(p, RULES.rerollCost); }
-    const top = !whistle && (p.turn.candle ?? 0) < (trinketHas(p.trinkets, 'topRerolls') ?? 0);
-    if (top) p.turn.candle = (p.turn.candle ?? 0) + 1;
-    this.refreshShop(p, false, whistle ? 'field' : top ? 'top' : undefined);
+    const top = !outbreak && (p.turn.victoryRoad ?? 0) < (trinketHas(p.trinkets, 'topRerolls') ?? 0);
+    if (top) p.turn.victoryRoad = (p.turn.victoryRoad ?? 0) + 1;
+    this.refreshShop(p, false, outbreak ? 'field' : top ? 'top' : undefined);
     p.stats.rerolls++;
     for (const [a, h] of p.healing) {
       const s = this.rng.pick(p.shop.filter((x): x is ShopSlot => !!x));
@@ -1410,12 +1410,12 @@ export class Game {
     return ok;
   }
 
-  /** Warband Whistle's reroll is next. It waits for a Pokémon on the field. */
-  whistleReady(p: Player): boolean { return !!p.counters.whistle && p.board.length > 0; }
+  /** Mass Outbreak's reroll is next. It waits for a Pokémon on the field. */
+  outbreakReady(p: Player): boolean { return !!p.counters.outbreak && p.board.length > 0; }
 
   /** What the next reroll costs: free, Recoil 1 or ₽. */
   rerollPrice(p: Player): 'free' | 'recoil' | 'gold' {
-    return p.counters.freeRerolls || this.whistleReady(p) ? 'free' : this.recoilReroll(p) ? 'recoil' : 'gold';
+    return p.counters.freeRerolls || this.outbreakReady(p) ? 'free' : this.recoilReroll(p) ? 'recoil' : 'gold';
   }
 
   /** Whether the next reroll costs Recoil 1 instead of money. Each Charmeleon counts the ones paid while it was on the field, so several don't add up but a new one starts afresh. */
@@ -2334,7 +2334,7 @@ export class Game {
     this.buffShop(p, null, atk, hp);
   }
   buffShop(p: Player, types: PType[] | null, atk: number, hp: number) {
-    if (this.opts.trinkets) p.counters.martBuffed = 1; // What Ur'zul Sticker needs to be offered.
+    if (this.opts.trinkets) p.counters.martBuffed = 1; // What Mt. Chimney needs to be offered.
     for (const s of p.shop) if (s && (!types || isType(s.card, ...types))) { s.atk += atk; s.hp += hp; }
   }
 
@@ -2748,7 +2748,7 @@ export class Game {
     p.shop = chosen.sort((a, b) => a - b).map(i => this.shopSlot(p, names[i]));
   }
 
-  /** Warband Whistle: a Mart slot with a plain copy of each Pokémon on the field, in its order, while the pool has one. */
+  /** Mass Outbreak: a Mart slot with a plain copy of each Pokémon on the field, in its order, while the pool has one. */
   private fieldCopies(p: Player): ShopSlot[] {
     const out: ShopSlot[] = [];
     for (const u of p.board) {

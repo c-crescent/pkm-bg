@@ -3437,7 +3437,7 @@ function recruitScreen() {
   const shopPanel = h('div', { class: 'ctrl' },
     h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(take(['buyBadge'])), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ₽${p.badgeCost}` },
       tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
-    h('button', { disabled: locked, onclick: () => act(take(['reroll'])), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : game.whistleReady(p) ? 'Free reroll: plain copies of the Pokémon on your field' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
+    h('button', { disabled: locked, onclick: () => act(take(['reroll'])), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : game.outbreakReady(p) ? 'Free reroll: plain copies of the Pokémon on your field' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
       'Reroll ', price === 'recoil' ? h('span', { class: 'recoil' }, '−1 HP') : price === 'free' ? h('span', { class: 'free' }, 'Free') : coin(RULES.rerollCost)),
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(take(['freeze'])) }, frozen ? '❄ Frozen' : '❄ Freeze'));
 

@@ -78,9 +78,9 @@ describe('what is offered', () => {
   it('counts the types on your field', () => {
     for (let seed = 1; seed <= 15; seed++) {
       const { offer } = at(6, ['Charmander', 'Litleo', 'Vulpix', 'Froakie'], { seed });
-      expect(offer.options).toContain('Consuming Claw (Lesser)');
-      expect(offer.costs[offer.options.indexOf('Consuming Claw (Lesser)')]).toBe(2); // 3 Fire Pokémon are enough, so it costs what it says.
-      const water = offer.options.indexOf('Lorewalker Scroll (Lesser)');
+      expect(offer.options).toContain('Flash Fire (Lesser)');
+      expect(offer.costs[offer.options.indexOf('Flash Fire (Lesser)')]).toBe(2); // 3 Fire Pokémon are enough, so it costs what it says.
+      const water = offer.options.indexOf('Mystic Water (Lesser)');
       if (water >= 0) expect(offer.costs[water]).toBe(0); // One Water Pokémon isn't enough: ₽2 less.
     }
   });
@@ -89,8 +89,8 @@ describe('what is offered', () => {
     const price = (size: 'Lesser' | 'Greater', n: number) => {
       for (let seed = 1; ; seed++) { const o = drawTrinkets(new Rng(seed), size, ['Water', 'Fire'], t => (t === 'Water' ? n : 0)).find(x => trinket(x.id).type === 'Water'); if (o) return o.cost; }
     };
-    expect([price('Lesser', 1), price('Lesser', 2)]).toEqual([0, 2]); // Lorewalker Scroll
-    expect([price('Greater', 2), price('Greater', 3)]).toEqual([2, 4]); // Charming Panpipes
+    expect([price('Lesser', 1), price('Lesser', 2)]).toEqual([0, 2]); // Mystic Water
+    expect([price('Greater', 2), price('Greater', 3)]).toEqual([2, 4]); // Sparkling Aria
   });
 });
 

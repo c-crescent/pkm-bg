@@ -168,7 +168,7 @@ export function parseTrinkets() {
     const body = read('docs/trinkets.md').match(new RegExp(`^### ${size}\\n([\\s\\S]*?)(?=^#|^---|(?![\\s\\S]))`, 'm'))?.[1];
     if (!body) throw new Error(`trinkets.md: no ${size} section`);
     return body.split('\n').filter(l => /^\|(?!---| Trinket \|)/.test(l)).map(l => {
-      const m = l.match(/^\| ([^|]+) \| (\w+) \| (\d) \| ([^|]+) \|$/);
+      const m = l.match(/^\| ([^|]+) \| (\w+) \| (\d) \| ([^|]+) \| [^|]+ \|$/); // The last is the Battlegrounds trinket it copies.
       if (!m) throw new Error(`trinkets.md: can't read "${l}"`);
       const name = m[1].trim();
       return { id: `${name} (${size})`, name, size, type: m[2] === 'Neutral' ? null : m[2], cost: +m[3], text: plain(m[4]) };
