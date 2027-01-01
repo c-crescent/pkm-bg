@@ -40,7 +40,7 @@ No new types. The cross-cutting work that doesn't belong to any one type:
   - [ ] Your trinkets and your rivals' on the screen, and a How to play entry.
   - [ ] Bots that pick by cost and fit. Now they take the cheapest.
   - [ ] For the user to decide: the other effects, the names, whether the bots get them, and the release. Ground's two trinkets are decided (user, 2027-01-01).
-- [ ] A new ending summary (user), shown when a game is over.
+- [x] A new ending summary (user), shown when a game is over. The user picked the "report card" of three designs (2027-01-01).
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.
 - [ ] Accessibility: a colour-blind cue on types (a shape or letter beside the colour) and a text-size option. Keyboard play is out of scope (user, 2026-12-18); so are screen readers.

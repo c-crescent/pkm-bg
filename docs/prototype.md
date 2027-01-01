@@ -37,6 +37,7 @@
 - **Full storage** drops the oldest games first, and the save goes before the history.
 - **The build matters:** another commit could replay the same steps to a different game. One made with uncommitted changes in `src` ends in `+edits`, and no commit can replay it for sure.
 - **Options of a game** (hard mode, trinkets) are in the log beside the seed. Logs from before trinkets have none and load as games without them.
+- **The ending summary** reads `Journal.rounds`, your fights with the HP each left you, as the game only keeps the last 5. Nothing of it is saved: a replay makes it again. `src/ui/recap.ts` picks the highlights.
 - **A new `Step`** also needs its shape in `log.ts`, or games with it are refused.
 
 ## 2. Built and tested
@@ -55,7 +56,7 @@
 - **Trinkets (0.12, unfinished):** the offers only ([trinkets.md](trinkets.md)). `src/core/trinkets.ts` draws them, with dice of their own (`Game.offerTrinkets`), so they never change the game's. The choice is a `Pending` without a callback, answered by the `choose` step; until then `guard` refuses everything else. `RULES.trinkets` holds the turns and prices.
 - **Every Mart card, token, item and trainer** has a working effect. A test runs every card (normal and Shiny) and item through the shop and a fight.
 - **AI:** Normal difficulty, built from [ai-plan.md](ai-plan.md) (2026-12-18): it tracks every build's core cards, leans toward the furthest and commits once it has them all; each active skill has its own plan (Briar trial-fights the random fight she bets on); passive trainers change how it buys and levels; it counters its next opponent (Zangoose, Bouffalant, Silvally); and its level curve reacts to HP, ₽ and field strength. On a full field it tries close swaps in a fork of its state and trial-fights the field it would get. Avoids lethal Recoil. Picks its trainer at random. `src/core/ai-baseline.ts` is the frozen old AI that `npm run ai-duel` measures against.
-- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice (each can be put aside with "View board" to read the table first), combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters and a Build Planner ([build-planner.md](build-planner.md): `src/ui/builds.ts` holds its rules and storage, under `pkm-builds`), game over with standings.
+- **UI:** title, trainer choice (1 of 4), recruit phase (drag to buy, play, reorder and sell, with a mouse or a finger), an arrow for every effect that picks a target (items, Gems and TMs are cast by dragging it), discard prompts, Absorb choice, Discover and form choice (each can be put aside with "View board" to read the table first), combat playback (×1/×2/×4, skip), lobby with HP bars, each player's most common type and recent fights, a Pokédex with type and tier filters and a Build Planner ([build-planner.md](build-planner.md): `src/ui/builds.ts` holds its rules and storage, under `pkm-builds`), an ending summary (field, highlights, HP after every fight, standings).
 
 ## 3. Rule interpretations
 

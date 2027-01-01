@@ -5,6 +5,7 @@
  */
 import { aiPickTrainer, aiTurn } from './ai';
 import { Game, type GameOptions, type Pairing, type PlayArgs, type Result } from './game';
+import type { Fight } from './types';
 
 /** One thing the human did, as the UI asked the engine for it. Seat 0 is always the human. */
 export type Step =
@@ -57,11 +58,16 @@ export function apply(g: Game, s: Step): Result | Pairing[] {
   }
 }
 
+/** One of your fights, for the ending summary: how it went (`Fight`), and where it left you. */
+export interface Round extends Fight { hp: number; armor: number; badge: number; /** One of the rounds after Keep going. */ endless: boolean }
+
 /** A game and the steps taken in it. Every change the UI makes goes through here, or the save drifts. */
 export class Journal {
   readonly steps: Step[] = [];
   /** The checksum after each turn's fights, for a log (log.ts). */
   readonly checks: string[] = [];
+  /** Your fights, in order. The game itself only keeps the latest few (`Player.fights`). Replaying makes them again, so nothing of it is saved. */
+  readonly rounds: Round[] = [];
   constructor(readonly game: Game, readonly seed: number, readonly name: string, readonly hard = false, readonly trinkets = false) {}
 
   static start(seed: number, name: string, hard = false, trinkets = false) { return new Journal(new Game(gameOptions(seed, name, hard, trinkets)), seed, name, hard, trinkets); }
@@ -76,9 +82,14 @@ export class Journal {
   run(s: Step): Result | Pairing[] {
     // Stored as JSON would give it back, so what replays is exactly what was saved.
     const step = JSON.parse(JSON.stringify(s)) as Step;
+    const { turn, endless } = this.game;
     const r = apply(this.game, step);
     this.steps.push(step);
-    if (step[0] === 'fight') this.checks.push(checksum(this.game));
+    if (step[0] === 'fight') {
+      this.checks.push(checksum(this.game));
+      const p = this.game.players[0], f = p.fights.at(-1);
+      if (f?.turn === turn) this.rounds.push({ ...f, hp: Math.max(0, p.hp), armor: p.armor, badge: p.badge, endless: !!endless }); // None when Recoil ended the game first.
+    }
     return r;
   }
   act(s: Exclude<Step, ['fight']>): Result { return this.run(s) as Result; }
