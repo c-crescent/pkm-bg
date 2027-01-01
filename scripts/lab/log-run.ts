@@ -32,7 +32,7 @@ const copy = (g: Game, bot: Bot): Game => { const c = copyGame(g, [bot]); c.opts
 
 /** Plays the log up to the start of your turn `turn`. */
 function openTurn(log: GameLog, turn: number): Journal {
-  const j = Journal.start(log.seed, 'You', log.hard);
+  const j = Journal.start(log.seed, 'You', log.hard, log.trinkets);
   for (const s of log.steps) { j.run(s); if (s[0] === 'open' && j.game.turn === turn) break; }
   return j;
 }
@@ -41,7 +41,7 @@ interface Point { yours: Game; bots: Game }
 interface Walk { read: LogRead; points: Map<number, Point> }
 /** Replays the game once, and at each of your turns lets the bot play the same turn. */
 export function walk(log: GameLog, bot: Bot = work): Walk {
-  const j = Journal.start(log.seed, 'You', log.hard), g = j.game, you = g.players[0];
+  const j = Journal.start(log.seed, 'You', log.hard, log.trinkets), g = j.game, you = g.players[0];
   const read: LogRead = { broke: null, seats: g.players.map(p => ({ id: p.id, trainer: '', place: null, turns: [] })), choices: [] }, points = new Map<number, Point>();
   const rerolls = g.players.map(() => 0);
   let theirs: { game: Game; lines: string[] } | null = null, open: string[] = [], yours: string[] = [], stop = () => {};

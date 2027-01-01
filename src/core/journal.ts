@@ -30,7 +30,7 @@ const OK: Result = { ok: true };
 const u = (x: number | null | undefined) => x ?? undefined;
 
 /** The options every browser game is made with, so a replay starts from the same place. */
-export const gameOptions = (seed: number, name: string, hard = false): GameOptions => ({ seed, humans: 1, humanName: name, record: 'human', hard });
+export const gameOptions = (seed: number, name: string, hard = false, trinkets = false): GameOptions => ({ seed, humans: 1, humanName: name, record: 'human', hard, trinkets });
 
 /** Runs one step. `fight` gives the pairings; the rest give the engine's result. */
 export function apply(g: Game, s: Step): Result | Pairing[] {
@@ -68,13 +68,13 @@ export class Journal {
   readonly checks: string[] = [];
   /** Your fights, in order. The game itself only keeps the latest few (`Player.fights`). Replaying makes them again, so nothing of it is saved. */
   readonly rounds: Round[] = [];
-  constructor(readonly game: Game, readonly seed: number, readonly name: string, readonly hard = false) {}
+  constructor(readonly game: Game, readonly seed: number, readonly name: string, readonly hard = false, readonly trinkets = false) {}
 
-  static start(seed: number, name: string, hard = false) { return new Journal(new Game(gameOptions(seed, name, hard)), seed, name, hard); }
+  static start(seed: number, name: string, hard = false, trinkets = false) { return new Journal(new Game(gameOptions(seed, name, hard, trinkets)), seed, name, hard, trinkets); }
 
   /** Plays the steps on a fresh game. The engine's hooks are off, so none of it animates. */
-  static replay(seed: number, name: string, steps: Step[], hard = false): Journal {
-    const j = Journal.start(seed, name, hard);
+  static replay(seed: number, name: string, steps: Step[], hard = false, trinkets = false): Journal {
+    const j = Journal.start(seed, name, hard, trinkets);
     for (const s of steps) j.run(s);
     return j;
   }
@@ -103,7 +103,7 @@ export class Journal {
 export function checksum(g: Game): string {
   const s = JSON.stringify([g.rng.state, g.turn, g.phase, g.rested, g.endless, g.players.map(p => [
     p.trainer, p.hp, p.armor, p.gold, p.badge, p.alive, p.placement,
-    p.board.map(x => [x.card, x.atk, x.hp]), p.hand.map(h => (h.kind === 'site' ? h.left : h.kind)), p.shop.map(x => x?.card ?? null), p.pending.length, p.deity, ...(p.reviving.length ? [p.reviving.map(r => [r.fossil, r.left, r.atk, r.hp])] : []),
+    p.board.map(x => [x.card, x.atk, x.hp]), p.hand.map(h => (h.kind === 'site' ? h.left : h.kind)), p.shop.map(x => x?.card ?? null), p.pending.length, p.deity, ...(p.reviving.length ? [p.reviving.map(r => [r.fossil, r.left, r.atk, r.hp])] : []), ...(p.trinkets.length ? [p.trinkets] : []),
   ])]);
   let h = 5381;
   for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0;

@@ -239,6 +239,10 @@ h1, h2, h3, h4 { margin: .3em 0; }
 .prank-strip.turn { background: #3fae6a22; border-color: #3fae6a88; } .turn .prank-label { color: #8fe0ad; }
 .lasting .prank-label { color: #a9c6ff; }
 /* Chips that don't fit wrap out of sight; the count says how many there are, and the details list them all. */
+/* Trinkets bought: L and G for their size, and their names where there is room. */
+.prank-strip.trinkets { flex: 0 1 auto; padding-inline: 3px; background: #ffffff14; border-color: #ffffff4d; } .trinkets .prank-chip { padding-inline: 3px 8px; border: 1px solid var(--c, #ffffff40); cursor: help; }
+.trinket-size { flex: none; width: 14px; height: 14px; border-radius: 50%; display: grid; place-items: center; font-size: 9px; line-height: 1; background: var(--c, #ffffff30); } .prank-chip .trinket-size { color: #fff; }
+.trinket-lines { font-size: .85em; text-align: left; } .trinket-lines p { margin: .4em 0; }
 /* A Deity, off the field: picture, stats, and a dot for each Pokémon that has to faint. */
 .prank-strip.deity { flex: none; padding-inline: 3px 8px; background: #c85fa722; border-color: #e58bc988; color: var(--text, #fff); font-weight: 700; cursor: help; }
 .deity .sprite { flex: none; width: 20px; height: 20px; object-fit: contain; } .deity .sprite.missing { font-size: 10px; display: grid; place-items: center; }
@@ -803,6 +807,10 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .modal-back:has(> .pick):not(:has(.trainers)) .row { gap: 14px; }
   .modal-back:has(> .pick):not(:has(.trainers)) .full { font-size: min(clamp(11px, 2vh, 17px), (100vw - var(--room) - 60px) / 51); }
 }
+/* Four trinkets: a little smaller than a Discover's three, so they fit beside each other. */
+.modal .row.trinkets { flex-wrap: nowrap; gap: 14px; }
+.modal-back:has(> .pick) .trinkets .full.trinket { width: 14em; padding-top: 1.1em; font-size: clamp(7px, min(2vh, (100vw - 212px - 60px) / 57), 17px); }
+.trinket-cost { width: 2.3em; height: 2.3em; margin: 0 auto .5em; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #ffe9a0, var(--gold) 45%, #c98a12); border: 2px solid #7a5200; color: #3a2400; font-weight: 900; font-size: 1.5em; line-height: 1; }
 /* Four trainers stay side by side, even on a landscape phone. */
 .modal .row.trainers { flex-wrap: nowrap; gap: min(22px, 1.6vw); }
 .trainers .full { width: 14em; font-size: clamp(9px, min(2vh, 1.45vw), 17px); }
@@ -1056,6 +1064,7 @@ body.holding, body.holding * { cursor: grabbing !important; user-select: none; -
   .prank-strip:not(.lasting) .prank-label { display: none; }
   .prank-strip { gap: 1px; }
   .prank-strip.deity { gap: 2px; padding-inline: 2px 4px; } .deity-name { display: none; } .deity .sprite { width: 14px; height: 14px; transform: rotate(90deg); } .deity-dots { gap: 1px; } .deity-dots i { width: 5px; height: 5px; }
+  .prank-strip.trinkets { flex: none; padding-inline: 1px; } .trinkets .prank-chip { flex: none; padding-inline: 0; border: 0; } .trinket-size { transform: rotate(90deg); }
   .prank-strip.reviving { padding-inline: 2px; } .reviving .prank-chip { flex: none; } .reviving .prank-chip .sprite { width: 14px; height: 14px; }
   .prank-chip { flex: 0 1 14px; min-inline-size: 0; block-size: 14px; padding-inline: 0; background: none; } .prank-chip .sprite { width: 14px; height: 14px; transform: rotate(90deg); }
   .row.fit { --gap: 12px; }

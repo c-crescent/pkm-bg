@@ -4,6 +4,7 @@ import { buildData } from '../scripts/build-data';
 import cardsJson from '../src/data/cards.json';
 import itemsJson from '../src/data/items.json';
 import trainersJson from '../src/data/trainers.json';
+import trinketsJson from '../src/data/trinkets.json';
 import { CARDS, ITEMS, SHOP_CARDS, TRAINERS, card } from '../src/core/data';
 import { isDeity } from '../src/core/deity';
 import { CARD_FX, ITEM_FX } from '../src/core/effects';
@@ -18,6 +19,7 @@ describe('generated data', () => {
     expect(cardsJson).toEqual(JSON.parse(JSON.stringify(d.cards)));
     expect(itemsJson).toEqual(JSON.parse(JSON.stringify(d.items)));
     expect(trainersJson).toEqual(JSON.parse(JSON.stringify(d.trainers)));
+    expect(trinketsJson).toEqual(JSON.parse(JSON.stringify(d.trinkets)));
   });
 });
 

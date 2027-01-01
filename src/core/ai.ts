@@ -8,6 +8,7 @@ import type { Game, PlayArgs } from './game';
 import type { Secret } from './secrets';
 import type { HandCard, Keyword, PType, Player, Reviving, ShopSlot, Unit } from './types';
 import { alwaysShiny, hasTrigger, isType, itemExtra, leadTypes, cardKeywords, unitKeywords } from './units';
+import { pickTrinket } from './ai-trinkets';
 import { simulate } from './combat';
 import { BREEDERS, holds, followers, follows, inPlace, stalwart, BALLERS, BUILDS, GROWERS, SHIELDS, ECON_ENGINE, FLYING_CORE, FLYING_ENGINE, FORCE_CHANCE, HAND_SUMMONERS, SUMMONERS, TYPE_HELPERS, WING_CARDS, ITEM_CARDS, buildState, buildStates, canFinish, coreCards, earlier, engineOn, isFuel, openSlots, toCommit, tripling, type Build, type BuildState, type Odds } from './ai-builds';
 
@@ -1389,6 +1390,8 @@ export function resolvePending(g: Game, p: Player) {
     const pd = p.pending[0];
     if (pd.kind === 'incinerate') {
       g.choose(p.id, null); // The one with the most stats.
+    } else if (pd.kind === 'trinket') {
+      g.choose(p.id, pickTrinket(g, p, pd.options, pd.costs));
     } else if (pd.kind === 'discover' && pd.what === 'pokemon') {
       let best = 0, bs = -Infinity;
       const onto = pd.title.startsWith('Orthworm'); // The card is merged at once: its stats and text, not what it is to the build.

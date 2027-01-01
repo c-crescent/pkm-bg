@@ -59,6 +59,18 @@ export interface ItemDef {
   evolutions?: { from: string; to: string }[];
 }
 
+export type TrinketSize = 'Lesser' | 'Greater';
+export interface TrinketDef {
+  /** Its name and size: the same name can come in both. */
+  id: string;
+  name: string;
+  size: TrinketSize;
+  /** The type it is offered for, or null for a neutral one. */
+  type: PType | null;
+  cost: number;
+  text: string;
+}
+
 export interface TrainerDef {
   name: string;
   type: PType | null;
@@ -191,6 +203,8 @@ export type Pending =
   /** A plain choice between labels (Porygon). */
   /** `players`: the two players of the fight Briar bets on (option 0 is the first). */
   | { kind: 'option'; title: string; card: string; options: string[]; resolve: (choice: number) => void; players?: [number, number]; /** Choose One: a picture for each option. */ art?: OptionArt[]; /** The options are Pokémon, shown as their cards (Acerola). */ cards?: boolean; /** The Pokémon on the field that asks. */ uid?: number }
+  /** Trinkets, by id, and what each costs this player. It has no callback: Game.choose buys it. null takes the cheapest. */
+  | { kind: 'trinket'; title: string; options: string[]; costs: number[] }
   /** A shop Pokémon to Incinerate. null takes the one with the most stats. */
   | { kind: 'incinerate'; title: string; /** The Pokémon that incinerates. */ uid: number; resolve: (slot: number | null) => void };
 
@@ -270,6 +284,12 @@ export interface Player {
   lastBoard: string[];
   /** Your Pokémon that fainted last combat, by card (Professor Sada). */
   lastFainted: string[];
+  /** The trinkets bought, by id, in order. */
+  trinkets: string[];
+  /** Battle Factory: the Pokémon it makes. */
+  factory?: string;
+  /** Mold Breaker: the Shiny Pokémon waiting for room on the bench. */
+  owedShiny?: string;
   /** Dawn's Grand Festival: Pokémon waiting for a badge. */
   festival: { badge: number; card: string }[];
   /** Briar's Educated Guess: the fight she bet on, and the winner she picked. */

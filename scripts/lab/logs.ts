@@ -115,7 +115,7 @@ const endedOn = (s: Seat) => { const t = s.turns.at(-1); return !t?.plan ? 'none
 export function summarize(all: { log: GameLog; read: LogRead }[]): string {
   const out: string[] = [], placed = all.filter(x => x.log.place);
   out.push(`${all.length} game${all.length === 1 ? '' : 's'}${placed.length ? `, average place ${f(mean(placed.map(x => x.log.place!)), 2)} over the ${placed.length} you finished (4.5 is average, lower is better)` : ''}`, '');
-  out.push(...table(['Game', 'Place', 'Turns', 'Trainer', 'Ended on (as the bots see it)'], all.map(({ log, read }) => [`${day(log)}${log.hard ? ' Hard' : ''}`, log.place ? String(log.place) : log.ended, String(read.seats[0].turns.length), log.trainer, endedOn(read.seats[0])])));
+  out.push(...table(['Game', 'Place', 'Turns', 'Trainer', 'Ended on (as the bots see it)'], all.map(({ log, read }) => [`${day(log)}${log.hard ? ' Hard' : ''}${log.trinkets ? ' Trinkets' : ''}`, log.place ? String(log.place) : log.ended, String(read.seats[0].turns.length), log.trainer, endedOn(read.seats[0])])));
   const last = Math.max(0, ...all.map(x => x.read.seats[0].turns.length));
   const rows: string[][] = [];
   for (let t = 1; t <= last; t++) {
