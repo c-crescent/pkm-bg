@@ -80,11 +80,12 @@ describe('Lesser, neutral', () => {
   });
   it('Nugget Bridge: ₽14 with Badge 6, and it isn\'t offered after that', () => {
     const { g, p } = game();
-    buy(g, p, 'Nugget Bridge (Lesser)');
     expect(canOffer(g, p).has('Nugget Bridge (Lesser)')).toBe(true);
+    buy(g, p, 'Nugget Bridge (Lesser)');
     p.badgeCost = 5;
     g.buyBadge(0);
     expect(p.gold).toBe(30 - 5 + 14);
+    p.trinkets = []; // One you have isn't offered anyway.
     expect(canOffer(g, p).has('Nugget Bridge (Lesser)')).toBe(false);
   });
   it('Tera Orb: ₽1 for each type from the next turn, and a Pokémon is only one of its types', () => {
@@ -323,6 +324,8 @@ describe('Greater, of a type', () => {
     playNamed(g, p, 'Pyroar');
     expect(p.shop[0]).toBeNull();
     expect(plus(p.board[0])).toEqual(baseStats('Heatmor', false));
+    p.trinkets = []; // One you have isn't offered anyway.
+    expect(offered()).toBe(false);
     use(g, p, 'Honey');
     expect(offered()).toBe(true);
   });

@@ -2,13 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { parseTrinkets } from '../scripts/build-data';
 import { LOBBY_POOL, RULES, TRINKETS, trinket } from '../src/core/data';
+import { aiTurn } from '../src/core/ai';
 import { Game } from '../src/core/game';
 import { Journal, checksum, type Step } from '../src/core/journal';
 import { fromFile, logOf, readLog, toFile } from '../src/core/log';
 import { Rng } from '../src/core/rng';
 import { drawTrinkets } from '../src/core/trinkets';
 import type { PType, Pending, Player } from '../src/core/types';
-import { OLD_FIVE, put } from './helpers';
+import { OLD_FIVE, put, use } from './helpers';
 
 type Offer = Extract<Pending, { kind: 'trinket' }>;
 const asked = (p: Player) => p.pending.find((x): x is Offer => x.kind === 'trinket');
@@ -30,12 +31,19 @@ function play(seed: number, turns: number, o: { trinkets?: boolean; hard?: boole
   return j;
 }
 
+/** How many trinkets this player has bought by this turn. */
+const due = (p: Player, turn: number, on: boolean) => {
+  const { turns, trainers } = RULES.trinkets, own = trainers[p.trainer];
+  return (on ? Object.values(turns).filter(t => turn >= t).length : 0) + (own && turn >= own.turn ? 1 : 0);
+};
+
 /** A game as it opens a trinket turn, with this field and nobody having played. */
-function at(turn: number, field: string[], o: { seed?: number; rotation?: PType[] } = {}) {
-  const g = new Game({ seed: o.seed ?? 1, humans: 1, trainers: ['Cynthia'], rotation: o.rotation ?? OLD_FIVE, trinkets: true });
+function at(turn: number, field: string[], o: { seed?: number; rotation?: PType[]; trainer?: string; off?: boolean; had?: string[] } = {}) {
+  const mine = o.trainer ?? 'Cynthia', g = new Game({ seed: o.seed ?? 1, humans: 1, trainers: [mine], rotation: o.rotation ?? OLD_FIVE, trinkets: !o.off });
   for (const q of g.players.slice(1)) { g.offers[q.id] = [g.freeTrainers()[0]]; g.pickTrainer(q.id, g.offers[q.id][0]); }
-  g.pickTrainer(0, 'Cynthia');
+  g.pickTrainer(0, mine);
   const p = g.players[0];
+  p.trinkets.push(...o.had ?? []);
   for (const n of field) put(g, p, n);
   g.turn = turn - 1;
   g.startTurn();
@@ -97,9 +105,9 @@ describe('what is offered', () => {
 describe('the choice', () => {
   it('comes on turns 6 and 9 and no other, to everyone', () => {
     const turns: number[] = [];
-    const j = play(11, 11, { trinkets: true, each: ({ game: g }) => {
+    const j = play(13, 11, { trinkets: true, each: ({ game: g }) => {
       if (asked(g.players[0])) turns.push(g.turn);
-      for (const q of g.alive().slice(1)) expect(q.trinkets).toHaveLength(g.turn >= 9 ? 2 : g.turn >= 6 ? 1 : 0);
+      for (const q of g.alive().slice(1)) expect(q.trinkets).toHaveLength(due(q, g.turn, true));
     } });
     expect(j.game.turn).toBeGreaterThan(9);
     expect(turns).toEqual([6, 9]);
@@ -147,10 +155,10 @@ describe('the choice', () => {
 });
 
 describe('the switch', () => {
-  it('off, there are none, and on, nothing differs until the first offer', () => {
+  it('off, only Raifort and Lisia have any, and on, nothing differs until the first offer', () => {
     const off = play(7, 11), g = off.game;
     expect(g.turn).toBeGreaterThan(6);
-    expect(g.players.every(p => !p.trinkets.length)).toBe(true);
+    for (const p of g.alive()) expect(p.trinkets, p.trainer).toHaveLength(due(p, g.turn, false));
     const on = play(7, 11, { trinkets: true });
     expect(on.checks.slice(0, 4)).toEqual(off.checks.slice(0, 4)); // The fifth is taken as turn 6 opens, with the offer.
     expect(on.checks[4]).not.toBe(off.checks[4]);
@@ -165,7 +173,7 @@ describe('the switch', () => {
   it('replays from the save, also with the choice still open', () => {
     let open = 0;
     const steps = (j: Journal) => JSON.parse(JSON.stringify(j.steps)) as Step[];
-    const j = play(11, 11, { trinkets: true, hard: true, choice: 2, each: x => {
+    const j = play(13, 11, { trinkets: true, hard: true, choice: 2, each: x => {
       const ask = asked(x.game.players[0]);
       if (!ask) return;
       open++;
@@ -188,4 +196,97 @@ describe('the switch', () => {
     expect(readLog(old)).toEqual({ ...old, trinkets: false });
     expect(readLog({ ...old, trinkets: 'yes' })).toBeNull();
   });
+});
+
+describe('Raifort and Lisia', () => {
+  const WHO = [['Raifort', 5, 'Lesser', 'Treasure Hunt'], ['Lisia', 8, 'Greater', 'Ribbon Collection']] as const;
+
+  it.each(WHO)('%s buys one on turn %i, with the switch on or off', (trainer, turn, size, skill) => {
+    for (const off of [true, false]) for (let seed = 1; seed <= 10; seed++) {
+      const { g, p, offer } = at(turn, ['Charmander'], { seed, trainer, off }), gold = p.gold;
+      expect(offer.title).toBe(`${skill}: choose a ${size} trinket`);
+      expect(new Set(offer.options).size).toBe(4);
+      expect(offer.options.every(id => trinket(id).size === size)).toBe(true);
+      expect(Math.max(...offer.costs)).toBeLessThanOrEqual(gold); // There is no skip.
+      expect(g.reroll(0).ok).toBe(false);
+      const dear = offer.costs.indexOf(Math.max(...offer.costs));
+      g.choose(0, dear);
+      expect([p.trinkets, p.gold]).toEqual([[offer.options[dear]], gold - offer.costs[dear]]);
+    }
+  });
+
+  it.each(WHO)('%s has no other turn of their own, and the usual two only with the switch on', (trainer, own) => {
+    const asks = (off: boolean) => Array.from({ length: 12 }, (_, i) => i + 1).filter(t => at(t, [], { trainer, off }).offer);
+    expect(asks(true)).toEqual([own]);
+    expect(asks(false)).toEqual([own, 6, 9].sort((a, b) => a - b));
+  });
+
+  it('are never offered a trinket they have', () => {
+    for (const [trainer, turn, size] of [['Raifort', 6, 'Lesser'], ['Lisia', 9, 'Greater']] as const) for (const had of TRINKETS.filter(t => t.size === size)) for (let seed = 1; seed <= 5; seed++) {
+      const { offer } = at(turn, ['Charmander', 'Litleo', 'Vulpix'], { seed, trainer, had: [had.id] });
+      expect(offer.options).toHaveLength(4);
+      expect(offer.options).not.toContain(had.id);
+    }
+  });
+
+  it('give the place of a type whose trinket they have to the next most common type', () => {
+    for (let seed = 1; seed <= 10; seed++) {
+      const { offer } = at(6, ['Charmander', 'Litleo', 'Vulpix', 'Froakie', 'Froakie'], { seed, trainer: 'Raifort', had: ['Flash Fire (Lesser)'] });
+      expect(offer.options).toContain('Mystic Water (Lesser)');
+    }
+  });
+
+  it('can be offered Mt. Chimney without the switch, once the Mart was buffed', () => {
+    const offered = (buffed: boolean) => {
+      const g = new Game({ seed: 3, humans: 1, trainers: ['Lisia'], rotation: OLD_FIVE }), p = g.players[0];
+      for (const q of g.players.slice(1)) { g.offers[q.id] = [g.freeTrainers()[0]]; g.pickTrainer(q.id, g.offers[q.id][0]); }
+      g.pickTrainer(0, 'Lisia');
+      for (const n of ['Charmander', 'Litleo', 'Vulpix']) put(g, p, n);
+      if (buffed) g.martBuff(p, 1, 1);
+      g.turn = 7; g.startTurn();
+      return asked(p)!.options.includes('Mt. Chimney (Greater)');
+    };
+    expect([offered(false), offered(true)]).toEqual([false, true]);
+  });
+
+  it.each(WHO)('%s still buys it after Ability Capsule, which never offers the skill', (trainer, turn) => {
+    const { g, p } = at(2, [], { trainer, off: true });
+    for (let i = 0; i < 40; i++) {
+      p.hand = []; use(g, p, 'Ability Capsule');
+      expect((p.pending[0] as { options: string[] }).options.some(o => o.includes('Treasure Hunt') || o.includes('Ribbon Collection'))).toBe(false);
+      p.pending.length = 0;
+    }
+    p.skill = 'Cynthia';
+    g.turn = turn - 1; g.startTurn();
+    expect(asked(p)).toBeDefined();
+  });
+
+  it.each(WHO)('a bot playing %s buys theirs, even where the bots get no others', (trainer, turn) => {
+    RULES.trinkets.bots = false;
+    try {
+      const { g, p } = at(turn, ['Charmander'], { trainer });
+      p.human = false;
+      aiTurn(g, p);
+      expect(p.trinkets).toHaveLength(1);
+    } finally { RULES.trinkets.bots = true; }
+  });
+
+  it('replay from the save, with the switch off', () => {
+    for (const [trainer, turns] of [['Raifort', 6], ['Lisia', 9]] as const) {
+      const seed = Array.from({ length: 400 }, (_, i) => i + 1).find(s => Journal.start(s, 'You').game.offers[0].includes(trainer))!;
+      const j = Journal.start(seed, 'You'), p = j.game.players[0];
+      j.act(['trainer', trainer]);
+      for (let t = 0; t < turns && j.game.phase === 'recruit' && p.alive; t++) {
+        j.act(['open']);
+        while (p.pending.length) j.act(['choose', 0]);
+        for (let i = 0; i < 2; i++) { j.act(['buy', i]); if (p.hand.length) j.act(['play', 0, {}]); while (p.pending.length) j.act(['choose', 0]); }
+        j.act(['endShop']);
+        j.fight();
+      }
+      expect(p.trinkets).toHaveLength(1);
+      const r = Journal.replay(seed, 'You', JSON.parse(JSON.stringify(j.steps)) as Step[]);
+      expect(checksum(r.game)).toBe(checksum(j.game));
+      expect(r.game.players[0].trinkets).toEqual(p.trinkets);
+    }
+  }, 30_000);
 });

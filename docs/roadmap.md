@@ -41,6 +41,7 @@ No new types. The cross-cutting work that doesn't belong to any one type:
   - [x] Bots that pick by cost and fit. Not measured: no games have been played to tune it or to balance the trinkets.
   - [x] Names from Pokémon (user, 2027-01-01: "go with this for now").
   - [ ] For the user to decide: whether the bots get them, and the release. Ground's two trinkets are decided (user, 2027-01-01).
+- [ ] The release's 3 new neutral trainers. Raifort and Lisia, who buy a trinket of their own, are in (user, 2027-01-01); the third is open.
 - [x] A new ending summary (user), shown when a game is over. The user picked the "report card" of three designs (2027-01-01).
 - [ ] A stats screen and run history in local storage.
 - [ ] Performance on phones, settings, sound if wanted.

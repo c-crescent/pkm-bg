@@ -559,17 +559,20 @@ export class Game {
     }
   }
 
-  /** On a trinket turn, the choice of one comes before any other, and nothing can be done until it is made (`guard`). */
+  /** On a trinket turn, everyone's or the trainer's own (Raifort, Lisia), the choice of one comes before any other, and nothing can be done until it is made (`guard`). */
   private offerTrinkets(p: Player) {
-    const { turns, bots } = RULES.trinkets;
-    if (!this.opts.trinkets || (!p.human && !bots)) return;
-    const size = (Object.keys(turns) as TrinketSize[]).find(s => turns[s] === this.turn);
+    const { turns, trainers, bots } = RULES.trinkets, own = trainers[p.trainer], mine = own?.turn === this.turn;
+    const usual = this.opts.trinkets && (p.human || bots) ? (Object.keys(turns) as TrinketSize[]).find(s => turns[s] === this.turn) : undefined;
+    const size = mine ? own!.size : usual;
     if (!size) return;
     // Dice of their own, by turn and player, so an offer never changes what the game's own dice give.
     const rng = new Rng(Math.imul(this.opts.seed ^ 0x3c6ef372, 31) + this.turn * RULES.players + p.id), types = this.typeCounts(p);
     const offer = drawTrinkets(rng, size, this.rotation, t => types.get(t) ?? 0, canOffer(this, p));
-    p.pending.unshift({ kind: 'trinket', title: `Choose a ${size} trinket`, options: offer.map(o => o.id), costs: offer.map(o => o.cost) });
+    p.pending.unshift({ kind: 'trinket', title: `${mine ? `${trainer(p.trainer).skill}: choose` : 'Choose'} a ${size} trinket`, options: offer.map(o => o.id), costs: offer.map(o => o.cost) });
   }
+
+  /** Raifort and Lisia: the turns left until the trinket of their own, 0 once it has come. */
+  trinketWait(name: string): number { return Math.max(0, (RULES.trinkets.trainers[name]?.turn ?? 0) - this.turn); }
 
   /** Runs what this player's trinkets do at this point, in the order they were bought. */
   private trinketHook(p: Player, when: 'turnStart' | 'turnEnd') {
@@ -2334,7 +2337,7 @@ export class Game {
     this.buffShop(p, null, atk, hp);
   }
   buffShop(p: Player, types: PType[] | null, atk: number, hp: number) {
-    if (this.opts.trinkets) p.counters.martBuffed = 1; // What Mt. Chimney needs to be offered.
+    p.counters.martBuffed = 1; // What Mt. Chimney needs to be offered.
     for (const s of p.shop) if (s && (!types || isType(s.card, ...types))) { s.atk += atk; s.hp += hp; }
   }
 

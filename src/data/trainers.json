@@ -528,5 +528,25 @@
   "text": "Once per game, gain ₽2. This grows by ₽1 each turn.",
   "armor": 14,
   "mvp": true
+ },
+ {
+  "name": "Raifort",
+  "type": null,
+  "kind": "start",
+  "cost": 0,
+  "skill": "Treasure Hunt",
+  "text": "On turn 5, choose a Lesser trinket to buy. (4 turns left!)",
+  "armor": 12,
+  "mvp": true
+ },
+ {
+  "name": "Lisia",
+  "type": null,
+  "kind": "start",
+  "cost": 0,
+  "skill": "Ribbon Collection",
+  "text": "On turn 8, choose a Greater trinket to buy. (7 turns left!)",
+  "armor": 16,
+  "mvp": true
  }
 ]
