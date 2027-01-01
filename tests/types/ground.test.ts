@@ -243,7 +243,7 @@ describe('what each Ground card does, plain and Shiny', () => {
   });
   it('Lunatone brings fossils closer, and needs one', () => {
     const { g, p } = start({ badge: 5 }); const u = put(g, p, 'Lunatone');
-    expect(g.activate(0, u.uid)).toMatchObject({ ok: false, error: 'No fossil is reviving' });
+    expect(g.activate(0, u.uid)).toMatchObject({ ok: false, error: 'No Fossil is Reviving' });
     buy(g, p, 'Dome Fossil'); buy(g, p, 'Old Amber');
     expect(g.activate(0, u.uid).ok).toBe(true);
     expect([names(p), fossils(p)]).toEqual([['Kabuto'], [['Old Amber', 1]]]);

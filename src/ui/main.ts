@@ -154,7 +154,7 @@ function persist() {
   if (!keepable(game)) return clearSave();
   writeSave({
     ...logOf(journal!, gameId, BUILD), name: journal!.name,
-    label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : '') + (journal!.trinkets ? ' · Trinkets' : ''),
+    label: (game.phase === 'trainer' ? 'Choosing a trainer' : `${p.trainer} · Turn ${game.turn} · ${Math.max(0, p.hp)} HP`) + (journal!.hard ? ' · Hard' : '') + (journal!.trinkets ? ' · Trinkets' : ''),
     timerLeft: ui.view === 'recruit' && !game.rested && !ui.untimed ? Math.max(0, ui.timerEnd - Date.now()) : null,
   });
 }
@@ -235,7 +235,7 @@ const itemArt = (name: string) => art(itemSprite(name), name, name === GEM ? '�
 /** The fossils reviving, on the bench's label: each one's picture and the turns left. They take no place on the bench. */
 function revivingStrip(p: Player): HTMLElement | null {
   if (!p.reviving.length) return null;
-  return h('span', { class: 'prank-strip reviving' }, h('span', { class: 'prank-label', title: 'Fossils you are reviving. They take no room on your bench.' }, 'Reviving'),
+  return h('span', { class: 'prank-strip reviving' }, h('span', { class: 'prank-label', title: 'Fossils you are Reviving. They take no room on your bench.' }, 'Reviving'),
     p.reviving.map((r, i) => {
       const { into } = card(r.fossil).fossil!, when = r.left ? `in ${r.left} turn${r.left === 1 ? '' : 's'}` : 'as soon as your bench has room';
       const more = [r.atk || r.hp ? `+${r.atk}/+${r.hp}` : '', ...r.kw.map(k => KEYWORD_NAMES[k])].filter(Boolean).join(' and ');
@@ -318,7 +318,7 @@ function trinketStrip(ids: readonly string[], key: string, owner?: Player): HTML
   if (!ids.length) return null;
   return h('span', { class: 'prank-strip trinkets' }, ids.map((id, i) => {
     const t = trinket(id);
-    return inspectable(h('span', { class: `prank-chip ${t.type ? `t-${t.type}` : ''}`, 'aria-label': `${t.size} trinket: ${t.name}` }, h('b', { class: 'trinket-size' }, t.size[0]), h('span', { class: 'prank-text' }, t.name)),
+    return inspectable(h('span', { class: `prank-chip ${t.type ? `t-${t.type}` : ''}`, 'aria-label': `${t.size} Trinket: ${t.name}` }, h('b', { class: 'trinket-size' }, t.size[0]), h('span', { class: 'prank-text' }, t.name)),
       `trinket-${key}-${i}`, { detail: { kind: 'trinket', id, cost: t.cost, owner: owner ?? me() } });
   }));
 }
@@ -552,15 +552,15 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'present') {
     return h('div', {}, h('h3', {}, 'Present'), h('div', { class: 'muted' }, d.from === 'Excavation Site' ? 'From an Excavation Site' : `From evolving ${d.from}`),
       h('p', { html: richText(presentText(d.badge)) }),
-      h('p', { class: 'muted' }, 'Keep it as long as you like. Its badge stays the same.'));
+      h('p', { class: 'muted' }, 'Keep it as long as you like. Its Badge stays the same.'));
   }
   if (d.kind === 'site') {
-    return h('div', {}, h('h3', {}, 'Excavation Site'), h('p', { html: richText(`Opens ${siteWhen(d.left)}. You get a random Shiny Pokémon of your badge or lower, of any type in this game, and a Present.`) }),
+    return h('div', {}, h('h3', {}, 'Excavation Site'), h('p', { html: richText(`Opens ${siteWhen(d.left)}. You get a random Shiny Pokémon of your Badge or lower, of any type in this game, and a Present.`) }),
       h('p', { class: 'muted' }, 'It can\'t be played or discarded. Every time you Excavate, it opens 1 turn sooner.'));
   }
   if (d.kind === 'trainer') {
     const t = trainer(d.name);
-    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · costs ${(d.player && priceNow(d.player, d.name)) ?? t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
+    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? `Active · Costs ${(d.player && priceNow(d.player, d.name)) ?? t.cost}` : t.kind === 'passive' ? 'Passive' : 'Start of game'} · ${t.armor} armor`),
       h('p', { html: `<b>${esc(t.skill)}:</b> ${richText(skillText(t.name, d.player))}` }));
   }
   if (d.kind === 'gem') {
@@ -573,18 +573,18 @@ function detailBody(d: Detail): HTMLElement {
   if (d.kind === 'option') return h('div', {}, h('h3', {}, d.from), h('p', { html: richText(d.text) }));
   if (d.kind === 'move') {
     const mv = moveOf(d.from);
-    return h('div', {}, h('h3', {}, mv.name), h('div', { class: 'muted' }, `TM item · from ${d.m > 1 ? 'Shiny ' : ''}${d.from}`),
+    return h('div', {}, h('h3', {}, mv.name), h('div', { class: 'muted' }, `TM item · From ${d.m > 1 ? 'Shiny ' : ''}${d.from}`),
       h('p', { html: richText(moveText(d.from, d.lvl, d.m)) }),
       h('p', { class: 'muted' }, 'Counts as an item used. Lost at the end of the turn if you don\'t use it.'));
   }
   if (d.kind === 'trinket') {
     const t = trinket(d.id);
-    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.size} trinket · ${t.type ?? 'Neutral'}`), h('p', { html: richText(t.text) }),
+    return h('div', {}, h('h3', {}, t.name), h('div', { class: 'muted' }, `${t.size} Trinket · ${t.type ?? 'Neutral'}`), h('p', { html: richText(t.text) }),
       d.owner ? trinketNow(d.owner, d.id) : d.cost < t.cost ? h('p', { class: 'muted' }, `₽${t.cost - d.cost} off: you have fewer than ${RULES.trinkets.inType[t.size]} ${t.type} Pokémon.`) : null);
   }
   if (d.kind === 'item') {
     const i = item(d.name);
-    return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `Mart item · ${i.kind === 'Type' ? i.type : i.kind} · costs ${i.cost}`),
+    return h('div', {}, h('h3', {}, i.name), h('div', { class: 'muted' }, `Mart item · ${i.kind === 'Type' ? i.type : i.kind} · Costs ${i.cost}`),
       h('p', { html: richText(i.text) }),
       itemExtra(me()).some(Boolean) && /\+\d/.test(i.text) ? h('p', {}, `Your Mart items give an extra +${itemExtra(me()).join('/+')}.`) : null,
       i.kind === 'Evolution' ? h('p', { class: 'muted' }, 'Used automatically when you own 2 copies of a Pokémon that uses it.') : null);
@@ -730,7 +730,7 @@ function dexPanel() {
   return h('div', { class: 'dex' }, plannerPanel(),
     h('div', { class: 'dex-filters' },
       h('div', { role: 'group', 'aria-label': 'Type' }, ['All', ...DEX_TYPES, 'Items'].map(x => filter(x, t === x, () => { ui.dexType = x; }))),
-      h('div', { role: 'group', 'aria-label': 'Badge' }, [0, 1, 2, 3, 4, 5, 6, 7].map(n => filter(n ? `Badge ${n}` : 'All badges', tier === n, () => { ui.dexTier = n; })))),
+      h('div', { role: 'group', 'aria-label': 'Badge' }, [0, 1, 2, 3, 4, 5, 6, 7].map(n => filter(n ? `Badge ${n}` : 'All Badges', tier === n, () => { ui.dexTier = n; })))),
     h('div', { class: 'dex-list', onscroll: (e: Event) => { ui.dexScroll = (e.target as HTMLElement).scrollTop; if (pop?.pinned) closePop(); } },
       sections.length ? sections : h('p', { class: 'muted' }, 'No cards match these filters.')),
     planDialog());
@@ -869,7 +869,7 @@ function buildChip(where: 'dex' | 'mart') {
   const on = builds.selected;
   return h('span', { class: `bp-chip ${on ? '' : 'none'}` },
     h('button', { class: 'bp-open', 'data-focus': 'chip', 'aria-haspopup': 'menu', 'aria-expanded': String(plan.menu === where), title: on ? `${on.name}: press to switch builds` : 'Choose a build', onclick: () => toggleMenu(where) },
-      on ? [h('i'), h('span', { class: 'bp-chip-name' }, on.name), where === 'mart' ? h('span', { class: 'bp-here-n' }, `${hereNow(on)} here`) : builds.dirty ? h('span', {}, '· edited') : null] : 'Choose a build',
+      on ? [h('i'), h('span', { class: 'bp-chip-name' }, on.name), where === 'mart' ? h('span', { class: 'bp-here-n' }, `${hereNow(on)} here`) : builds.dirty ? h('span', {}, '· Edited') : null] : 'Choose a build',
       h('span', { class: 'bp-caret', 'aria-hidden': 'true' }, '▾')),
     on ? h('button', { class: 'bp-unselect', 'aria-label': 'Unselect the build', title: 'Unselect', onclick: () => planned(() => builds.unselect()) }, '✕') : null);
 }
@@ -1119,6 +1119,8 @@ function openPop(el: HTMLElement, pinned: boolean) {
   const shown = info.kwOnly ? null : fullCard(info.detail);
   if (info.player && shown && info.detail.kind === 'trainer') {
     const { title, badge, health } = info.player;
+    const t = trainer(info.detail.name);
+    shown.querySelector('.muted')!.textContent = `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? 'Active' : t.kind === 'passive' ? 'Passive' : 'Start of game'}`;
     addTrainerHead(shown, info.detail.name, [tierGem(badge), h('span', {}, title)], health, info.detail.player && priceNow(info.detail.player, info.detail.name));
   }
   if (info.types) shown?.querySelector('.full-body')?.append(typeLine(info.types));
@@ -2971,8 +2973,8 @@ const RULES_TEXT = [
   'Buy Pokémon (₽3) by dragging them out of the Mart. They go to your bench; drag them onto your field (7 slots) to play them.',
   'When a card needs a target, an arrow points from it to your cursor. Drag an item, Gem or TM straight onto its target; right-click or Esc cancels.',
   'TMs are free cards some Pokémon give you each turn. Use them before the turn ends, or they are lost.',
-  'Three copies of the same Pokémon evolve, or turn into one Shiny (your choice), and you get a Present: play it now or later to Discover a Pokémon from one badge higher.',
-  'Earn Gym Badges to unlock stronger Pokémon. A badge gets ₽1 cheaper each turn.',
+  'Three copies of the same Pokémon evolve, or turn into one Shiny (your choice), and you get a Present: play it now or later to Discover a Pokémon from one Badge higher.',
+  'Earn Gym Badges to unlock stronger Pokémon. A Badge gets ₽1 cheaper each turn.',
   'Each game has 5 types, drawn at random, plus Normal. They are listed when you choose your trainer, and under the player list after that (on a phone, tap Log).',
   'With Trinkets on, everyone chooses 1 of 4 on turn 6 and again on turn 9, and keeps its effect for the rest of the game. Yours are beside your field, and the others\' are in the player list. Raifort and Lisia buy one more, and have it with Trinkets off too.',
   'Combat is automatic. There are no type weaknesses: each type is a family of cards that work together.',
@@ -3006,7 +3008,7 @@ function titleScreen() {
           h('input', { value: ui.name, maxlength: '16', placeholder: 'You', oninput: (e: Event) => { ui.name = (e.target as HTMLInputElement).value; localStorage.setItem('pkm-name', ui.name); } })),
         h('label', { class: 'chip', title: `From turn ${RULES.hardGold.from}, the other trainers' money grows by ₽${RULES.hardGold.step} a turn, up to ₽${RULES.hardGold.cap}` }, h('span', {}, 'Hard mode'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.hard, onchange: (e: Event) => { ui.hard = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-hard', ui.hard ? 'on' : 'off'); } })),
-        h('label', { class: 'chip', title: `Everyone buys a trinket on turn ${RULES.trinkets.turns.Lesser} and a greater one on turn ${RULES.trinkets.turns.Greater}, each an effect for the rest of the game` }, h('span', {}, 'Trinkets'),
+        h('label', { class: 'chip', title: `Everyone buys a Lesser Trinket on turn ${RULES.trinkets.turns.Lesser} and a Greater one on turn ${RULES.trinkets.turns.Greater}, each an effect for the rest of the game` }, h('span', {}, 'Trinkets'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.trinkets, onchange: (e: Event) => { ui.trinkets = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-trinkets', ui.trinkets ? 'on' : 'off'); } })),
         h('label', { class: 'chip', title: 'Turns last until you end them, instead of 45s to 90s' }, h('span', {}, 'No time limit'),
           h('input', { type: 'checkbox', class: 'toggle', checked: ui.untimed, onchange: (e: Event) => { ui.untimed = (e.target as HTMLInputElement).checked; localStorage.setItem('pkm-timer', ui.untimed ? 'off' : 'on'); } })),
@@ -3191,7 +3193,7 @@ function lobby() {
     ps.map(p => inspectable(h('div', {
       class: `lobby-row ${p.alive ? '' : 'dead'} ${p.human ? 'me' : ''} ${p.id === nextId ? 'next' : ''}`,
     },
-    h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'next: ghost' : 'next') : null),
+    h('div', { class: 'lobby-name' }, p.alive ? '' : '☠ ', p.name, p.id === nextId ? h('span', { class: 'next-tag' }, foe === 'ghost' ? 'Next: ghost' : 'Next') : null),
     h('div', { class: 'lobby-meta' }, !p.trainer ? (p.human ? 'Choosing…' : 'Waiting…') : p.human ? `${p.trainer} · B${p.badge}` : `Badge ${p.badge}${g().endlessGold(p) ? ` · +₽${g().endlessGold(p)}` : ''}`),
     h('div', { class: 'lobby-health', role: 'img', 'aria-label': `${Math.max(0, p.hp)} HP, ${p.armor} armor` }, healthBadges(Math.max(0, p.hp), p.armor)),
     last.has(p.id) ? h('div', { class: 'lobby-last' }, last.get(p.id)!) : null), `lobby-${p.id}`, { detail: { kind: 'trainer', name: p.trainer, player: p }, player: { title: fullName(p), badge: p.badge, health: { hp: Math.max(0, p.hp), armor: p.armor } }, types: commonTypes(p), deity: deityAtRest(p) ?? undefined, trinkets: p.trinkets, fights: [...p.fights] })),
@@ -3347,6 +3349,7 @@ function pickModal(of: object, ribbon: string, options: HTMLElement[], cls = '',
 function trainerModal() {
   return pickModal(g(), 'Choose your trainer', g().offers[0].map((n, i) => {
     const el = option({ kind: 'trainer', name: n }, i, `pick-${n}`);
+    el.querySelector('.muted')!.remove(); // Only the skill matters here: its tile already tells an active one from a passive.
     return addTrainerHead(el, n, n, { hp: RULES.startHp, armor: trainer(n).armor });
   }), 'trainers', gameTypes());
 }
@@ -3437,8 +3440,8 @@ function recruitScreen() {
 
   const price = game.rerollPrice(p);
   const shopPanel = h('div', { class: 'ctrl' },
-    h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(take(['buyBadge'])), 'aria-label': p.badge >= 6 ? 'Top badge' : `Earn Badge ${p.badge + 1} for ₽${p.badgeCost}` },
-      tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
+    h('button', { class: 'upgrade', disabled: locked || p.badge >= 6 || p.gold < p.badgeCost, onclick: () => act(take(['buyBadge'])), 'aria-label': p.badge >= 6 ? 'Top Badge' : `Earn Badge ${p.badge + 1} for ₽${p.badgeCost}` },
+      tierGem(p.badge), p.badge >= 6 ? h('span', {}, 'Top Badge') : [h('span', { class: 'arrow' }, '➜'), tierGem(p.badge + 1), coin(p.badgeCost)]),
     h('button', { disabled: locked, onclick: () => act(take(['reroll'])), title: price === 'recoil' ? 'This reroll costs Recoil 1 instead of ₽' : game.outbreakReady(p) ? 'Free reroll: plain copies of the Pokémon on your field' : price === 'free' ? `Free reroll (${p.counters.freeRerolls} left)` : null },
       'Reroll ', price === 'recoil' ? h('span', { class: 'recoil' }, '−1 HP') : price === 'free' ? h('span', { class: 'free' }, 'Free') : coin(RULES.rerollCost)),
     h('button', { class: frozen ? 'on' : '', disabled: locked, onclick: () => act(take(['freeze'])) }, frozen ? '❄ Frozen' : '❄ Freeze'));
@@ -3565,9 +3568,7 @@ const trainerCard = (cls: string, name: string | null, title: Kid, health: Kid, 
 
 /** Tops a trainer's full card with their portrait and name, and ends it with their armor, health and skill, so the portrait stays clear. */
 function addTrainerHead(el: HTMLElement, name: string, title: Kid, health: Vitals, cost?: number) {
-  const t = trainer(name);
   el.querySelector('h3')!.remove();
-  el.querySelector('.muted')!.textContent = `${t.type ?? 'Neutral'} · ${t.kind === 'active' ? 'Active' : t.kind === 'passive' ? 'Passive' : 'Start of game'}`;
   el.prepend(h('div', { class: 'trainer-card trainer-head' },
     h('div', { class: 'portrait' }, portrait(name)), h('div', { class: 'trainer-name' }, title)));
   el.append(h('div', { class: 'trainer-card trainer-foot' }, vitals(health), skillTile(name, { show: true, cost })));
@@ -4091,17 +4092,17 @@ function overScreen() {
     ended?.log.checks.length ? h('button', { onclick: () => exportGames([ended!.log]) }, 'Export log') : null,
     h('button', { class: canGo ? '' : 'big', onclick: leaveGame }, 'New game'));
   const hls = [
-    highlight(r.streak, 'longest winning streak', `${r.won} won, ${r.lost} lost, ${r.drew} drawn`),
-    r.best ? highlight(r.best.damage, 'biggest hit', `on ${r.best.opponent}, turn ${r.best.turn}`) : null,
-    r.worst ? highlight(r.worst.damage, 'hardest hit taken', `from ${r.worst.opponent}, turn ${r.worst.turn}`) : null,
-    highlight(p.stats.triples, p.stats.triples === 1 ? 'triple' : 'triples', `${p.stats.pokemonBought} Pokémon bought, ${p.stats.rerolls} rerolls`),
+    highlight(r.streak, 'Longest winning streak', `${r.won} won, ${r.lost} lost, ${r.drew} drawn`),
+    r.best ? highlight(r.best.damage, 'Biggest hit', `On ${r.best.opponent}, turn ${r.best.turn}`) : null,
+    r.worst ? highlight(r.worst.damage, 'Hardest hit taken', `From ${r.worst.opponent}, turn ${r.worst.turn}`) : null,
+    highlight(p.stats.triples, p.stats.triples === 1 ? 'Triple' : 'Triples', `${p.stats.pokemonBought} Pokémon bought, ${p.stats.rerolls} rerolls`),
   ];
   const turns = ended?.log.turn ?? game.turn; // Yours: "Simulate the rest" plays on.
   // The places were settled before Keep going, so an endless run shows its score instead.
   const side = e ? h('div', { class: 'score' }, h('b', {}, e.rounds), h('span', {}, `round${e.rounds === 1 ? '' : 's'} survived`))
     : h('ol', { class: 'places' }, standings.map(x => {
       const on = x.alive && !finished;
-      return h('li', { class: x.human ? 'me' : '', title: `${fullName(x)}${on ? ' (still playing)' : ''}` }, h('b', {}, on ? '–' : x.placement), h('div', { class: 'face' }, portrait(x.trainer)), h('span', {}, x.name), on ? h('small', {}, 'playing') : null);
+      return h('li', { class: x.human ? 'me' : '', title: `${fullName(x)}${on ? ' (still playing)' : ''}` }, h('b', {}, on ? '–' : x.placement), h('div', { class: 'face' }, portrait(x.trainer)), h('span', {}, x.name), on ? h('small', {}, 'Playing') : null);
     }));
   return h('div', { class: 'ending' },
     h('div', { inert: 'true' }, ui.endedInFight ? combatScreen() : recruitScreen()),
@@ -4109,7 +4110,7 @@ function overScreen() {
       title,
       h('div', { class: 'report' },
         h('div', { class: 'who' }, h('div', { class: 'who-face' }, portrait(p.trainer)),
-          h('div', { class: 'facts' }, h('b', {}, p.trainer), h('span', {}, `Badge ${p.badge}`), h('span', {}, `${turns} turn${turns === 1 ? '' : 's'}`), journal?.hard ? h('span', {}, 'Hard') : null, h('span', { class: 'muted' }, `seed ${ui.seed}`))),
+          h('div', { class: 'facts' }, h('b', {}, p.trainer), h('span', {}, `Badge ${p.badge}`), h('span', {}, `${turns} turn${turns === 1 ? '' : 's'}`), journal?.hard ? h('span', {}, 'Hard') : null, h('span', { class: 'muted' }, `Seed ${ui.seed}`))),
         h('div', { class: 'mid' }, p.board.length ? h('div', { class: 'row' }, p.board.map(u => unitCard(u, 'board'))) : null, h('div', { class: 'hls' }, hls), hpChart(rounds)),
         side),
       canGo ? h('div', { class: 'muted go-note' }, 'Keep going and last as long as you can. #2 and #3 can\'t be hurt, and get more ₽ every turn.') : null,

@@ -204,7 +204,7 @@ describe('Raifort and Lisia', () => {
   it.each(WHO)('%s buys one on turn %i, with the switch on or off', (trainer, turn, size, skill) => {
     for (const off of [true, false]) for (let seed = 1; seed <= 10; seed++) {
       const { g, p, offer } = at(turn, ['Charmander'], { seed, trainer, off }), gold = p.gold;
-      expect(offer.title).toBe(`${skill}: choose a ${size} trinket`);
+      expect(offer.title).toBe(`${skill}: choose a ${size} Trinket`);
       expect(new Set(offer.options).size).toBe(4);
       expect(offer.options.every(id => trinket(id).size === size)).toBe(true);
       expect(Math.max(...offer.costs)).toBeLessThanOrEqual(gold); // There is no skip.

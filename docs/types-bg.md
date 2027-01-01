@@ -80,7 +80,7 @@ The game's names for Battlegrounds mechanics:
 | 1 | Munchlax | 2/3 | Training (buy 4 cards): gain +4/+4. | Gluttonous Trogg (T1) |
 | 1 | Chatot | 2/3 | Training (fill your board): give your Pokémon +2/+1 permanently. | Patron Gatherer (T1) |
 | 2 | Smeargle | 3/3 | Training (buy 5 cards): Discover a Badge 4 Pokémon. | Obsessive Artisan (T2) |
-| 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
+| 2 | Kecleon | 1/1 | Runaway: Discover a Badge 1 Pokémon. Improves by 1 Badge at the start of each turn it's on your board (up to Badge 6). | Patient Scout (T2) |
 | 2 | Type: Null | 2/1 | Aftermath: give a friendly Pokémon Stalwart. | Selfless Hero (T2) (was Audino's; replaced by Type: Null, user, 2026-12-18) |
 | 3 | Zangoose | 1/1 | Toxic. | Deadly Spore (T3) |
 | 3 | Snorlax | 2/3 | Debut: get 2 Poké Dolls. | Iron Groundskeeper (T3, 2/2) |
@@ -153,7 +153,7 @@ The game's names for Battlegrounds mechanics:
 | 3 | Heatmor | 1/1 | Rest: Incinerate a random Mart Pokémon. | False Implicator (T3) |
 | 4 | Ninetales | 8/8 | Whenever you take Recoil damage, undo it and give Mart Pokémon +1/+1 this turn. | Ashen Corruptor (T4) |
 | 4 | Pyroar | 4/3 | Taunt. Aftermath: get a Honey. | Shadowdancer (T4) |
-| 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its badge. | Imposing Percussionist (T4) |
+| 4 | Torkoal | 4/4 | Debut: Discover a Fire Pokémon. Recoil equal to its Badge. | Imposing Percussionist (T4) |
 | 4 | Scovillain | 4/5 | Rest: Incinerate the Mart Pokémon with the most HP. | Flaming Enforcer (T4). Grass/Fire, in Grass's list too; replaced Turtonator (Pain Promoter) |
 | 4 | Blacephalon | 6/2 | Taunt. Aftermath: deal 2 damage to all other Pokémon except friendly Fire Pokémon. | Silent Enforcer (T4) |
 | 5 | Charizard | 5/5 | Whenever you use a Mart item, Recoil 1 and give your Fire Pokémon +1/+1. | Dream Inquisitor (T5) |
@@ -196,7 +196,7 @@ The game's names for Battlegrounds mechanics:
 | 4 | Delibird | 3/3 | TM: Bestow. | Rimescale Priestess (T4) |
 | 4 | Cloyster | 4/6 | Taunt. TM: Protect. | Glowscale (T5), moved to Badge 4 to make room for Tranquil Meditative (user, 2026-12-19) |
 | 4 | Alomomola | 5/1 | TM: Aqua Ring. | Weary Mage (T4) |
-| 5 | Quaquaval | 4/5 | TM: Aqua Step. Aqua Step improves by 1 badge at the start of each turn this is on your board (up to Badge 6). | Darkcrest Strategist (T5) |
+| 5 | Quaquaval | 4/5 | TM: Aqua Step. Aqua Step improves by 1 Badge at the start of each turn this is on your board (up to Badge 6). | Darkcrest Strategist (T5) |
 | 5 | Golduck | 3/8 | TM: Rain Dance. | Tranquil Meditative (T5) (replaced Volcanic Visitor at Badge 4, user, 2026-12-19; the Pokémon was Lapras until 2026-12-20, user) |
 | 5 | Wishiwashi | 4/2 | Aftermath: give your Water Pokémon +2/+1. Improves by +2/+1 for every 3 items you've used from your hand this game. | Showy Cyclist (T5) |
 | 5 | Kyogre | 2/7 | Your items used in combat trigger an extra time. | Maelstrom Emergent (T5) |
@@ -674,23 +674,23 @@ How they work:
 
 | Badge | Pokémon | Atk/HP | Text | Borrowed from |
 |---|---|---|---|---|
-| 1 | Diglett | 2/3 | After you Excavate or get a fossil, gain +1/+1. | – |
+| 1 | Diglett | 2/3 | After you Excavate or get a Fossil, gain +1/+1. | – |
 | 1 | Baltoy | 2/2 | Debut: give a friendly Pokémon of each type +1/+1. | Menagerie Mug (T2) |
 | 2 | Drilbur | 3/2 | Debut: Excavate. | Bilgewater Breakout (T2) |
 | 2 | Dome Fossil | 0/0 | Revive (1): Kabuto. | – |
-| 2 | Cubone | 3/3 | Debut: if you're reviving a fossil, Excavate. | – |
+| 2 | Cubone | 3/3 | Debut: if you're Reviving a Fossil, Excavate. | – |
 | 3 | Dugtrio | 6/3 | Aftermath: Excavate. | Locked-up Mutineer (T3) |
-| 3 | Onix | 2/4 | Debut: get a random fossil. | – |
+| 3 | Onix | 2/4 | Debut: get a random Fossil. | – |
 | 3 | Golett | 3/3 | Taunt. Aftermath: give a friendly Pokémon of each type +2/+2 permanently. | Motley Phalanx (T4, legacy) |
 | 3 | Skull Fossil | 0/0 | Revive (1): Cranidos. | – |
 | 4 | Claydol | 5/7 | Rest: give a friendly Pokémon of each type +2/+2. Improves by +1/+1 each time, permanently. | Eclectic Musician (T5) |
-| 4 | Marowak | 6/7 | After you revive a fossil, Excavate. | – |
-| 4 | Lunatone | 5/6 | Activate (₽0): your fossils revive 1 turn sooner. | – |
+| 4 | Marowak | 6/7 | After you Revive a Fossil, Excavate. | – |
+| 4 | Lunatone | 5/6 | Activate (₽0): your Fossils Revive 1 turn sooner. | – |
 | 4 | Solrock | 5/6 | Rest: give your Pokémon +2/+2. Shiny ones get +6/+6 instead. | Yorik Smite (T5, legacy) |
 | 4 | Armor Fossil | 0/0 | Revive (1): Shieldon. | – |
 | 5 | Excadrill | 7/5 | After you spend ₽5, Excavate. | Enterprising Escapee (T5, legacy) |
 | 5 | Golurk | 5/6 | Whenever you use a Mart item, give a friendly Pokémon of each type +2/+2. | Nalaa the Redeemer (T5, legacy) |
-| 5 | Relicanth | 6/9 | Rest: get a random fossil. After you revive a fossil, give your Pokémon +7/+7. | – |
+| 5 | Relicanth | 6/9 | Rest: get a random Fossil. After you Revive a Fossil, give your Pokémon +7/+7. | – |
 | 5 | Old Amber | 0/0 | Revive (2): Aerodactyl. | – |
 | 6 | Groudon | 10/10 | Your Excavation Sites give you an extra Shiny Pokémon. After you get a Shiny Pokémon, give your Pokémon +6/+6. | – |
 | 6 | Steelix | 8/8 | After you Discover a card, give your other Ground Pokémon +2/+2. Improves by +2/+2 for each Shiny Pokémon you've played this game. | Hooktusk, Master Marauder (T6), at +2/+2 a Shiny (user, 2026-12-24) |

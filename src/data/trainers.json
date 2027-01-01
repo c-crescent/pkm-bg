@@ -5,7 +5,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Flame Charge",
-  "text": "After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current badge or lower).",
+  "text": "After your Pokémon deal 150 damage, at the start of each turn, get 2 random Fire Pokémon (at your current Badge or lower).",
   "armor": 15,
   "mvp": true
  },
@@ -35,7 +35,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Lana's Aid",
-  "text": "At the start of each turn, get a random TM (from a Pokémon at your badge or lower).",
+  "text": "At the start of each turn, get a random TM (from a Pokémon at your Badge or lower).",
   "armor": 16,
   "mvp": true
  },
@@ -45,7 +45,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Overgrowth",
-  "text": "After every 3 Grass Pokémon you play, your next badge costs ₽3 less.",
+  "text": "After every 3 Grass Pokémon you play, your next Badge costs ₽3 less.",
   "armor": 15,
   "mvp": true
  },
@@ -65,7 +65,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Future Sight",
-  "text": "Discard a card, then get a random Psychic Pokémon from the pool (at your current badge or lower).",
+  "text": "Discard a card, then get a random Psychic Pokémon from the pool (at your current Badge or lower).",
   "armor": 10,
   "mvp": true
  },
@@ -75,7 +75,7 @@
   "kind": "active",
   "cost": 2,
   "skill": "Twist of Fate",
-  "text": "Get 2 random Pokémon (at your badge or lower). When you play one, discard the other.",
+  "text": "Get 2 random Pokémon (at your Badge or lower). When you play one, discard the other.",
   "armor": 8,
   "mvp": true
  },
@@ -95,7 +95,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Crossroads",
-  "text": "Opens at Badge 4: Discover a Fighting Pokémon (at your badge or lower).",
+  "text": "Opens at Badge 4: Discover a Fighting Pokémon (at your Badge or lower).",
   "armor": 10,
   "mvp": true
  },
@@ -115,7 +115,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Unnatural Selection",
-  "text": "Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your badge or lower).",
+  "text": "Opens at Badge 2: knock out a friendly Dark Pokémon to get a random Dark Pokémon (at your Badge or lower).",
   "armor": 10,
   "mvp": true
  },
@@ -135,7 +135,7 @@
   "kind": "active",
   "cost": 2,
   "skill": "Grand Trial",
-  "text": "Discover a Pokémon of one type (at your badge or lower). The type changes each turn.",
+  "text": "Discover a Pokémon of one type (at your Badge or lower). The type changes each turn.",
   "armor": 14,
   "mvp": true
  },
@@ -165,7 +165,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Highway Star",
-  "text": "After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current badge or lower). (5 left!)",
+  "text": "After you sell 5 Pokémon (sales made by items count too), get a random Electric Pokémon (at your current Badge or lower). (5 left!)",
   "armor": 12,
   "mvp": true
  },
@@ -205,7 +205,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Copycat",
-  "text": "Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone.",
+  "text": "Replace your Mart with plain copies of Pokémon from your last opponent's field, whatever their Badge (no Shiny or Mega forms). It fills as many slots as it can, and the items in the Mart are gone.",
   "armor": 17,
   "mvp": true
  },
@@ -225,7 +225,7 @@
   "kind": "start",
   "cost": 0,
   "skill": "Grand Festival",
-  "text": "Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its badge.",
+  "text": "Skip your first turn. At the start of the game, Discover a Badge 6, a Badge 4 and a Badge 2 Pokémon; each one arrives when you earn its Badge.",
   "armor": 14,
   "mvp": true
  },
@@ -345,7 +345,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Ramping Up",
-  "text": "After you earn a badge, gain ₽2.",
+  "text": "After you earn a Badge, gain ₽2.",
   "armor": 6,
   "mvp": true
  },
@@ -355,7 +355,7 @@
   "kind": "passive",
   "cost": 0,
   "skill": "Follower Reward",
-  "text": "After you buy 20 badges' worth of cards (Pokémon and items), get a Present. (20 left!)",
+  "text": "After you buy 20 Badges' worth of cards (Pokémon and items), get a Present. (20 left!)",
   "armor": 12,
   "mvp": true
  },
@@ -365,7 +365,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Fighting Spirit",
-  "text": "Opens at Badge 4: Discover a Dragon (at your badge or lower).",
+  "text": "Opens at Badge 4: Discover a Dragon (at your Badge or lower).",
   "armor": 10,
   "mvp": true
  },
@@ -395,7 +395,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Upgrades, People!",
-  "text": "Choose a Pokémon in the Mart, then Discover a Pokémon one badge higher to replace it.",
+  "text": "Choose a Pokémon in the Mart, then Discover a Pokémon one Badge higher to replace it.",
   "armor": 16,
   "mvp": true
  },
@@ -425,7 +425,7 @@
   "kind": "active",
   "cost": 1,
   "skill": "Tinker Time",
-  "text": "Opens at Badge 4: Discover a Pokémon with Magnet Pull (at your badge or lower).",
+  "text": "Opens at Badge 4: Discover a Pokémon with Magnet Pull (at your Badge or lower).",
   "armor": 15,
   "mvp": true
  },
@@ -455,7 +455,7 @@
   "kind": "active",
   "cost": 0,
   "skill": "Retake",
-  "text": "Remove a friendly Pokémon, then Discover one a badge lower.",
+  "text": "Remove a friendly Pokémon, then Discover one a Badge lower.",
   "armor": 14,
   "mvp": true
  },
@@ -465,7 +465,7 @@
   "kind": "active",
   "cost": 0,
   "skill": "Mallow's Kitchen",
-  "text": "Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your badge or lower). (3 left!)",
+  "text": "Throw a Pokémon from the Mart into your pot. After 3, Discover a Pokémon of their types (at your Badge or lower). (3 left!)",
   "armor": 8,
   "mvp": true
  },
@@ -535,7 +535,7 @@
   "kind": "start",
   "cost": 0,
   "skill": "Treasure Hunt",
-  "text": "On turn 5, choose a Lesser trinket to buy. (4 turns left!)",
+  "text": "On turn 5, choose a Lesser Trinket to buy. (4 turns left!)",
   "armor": 12,
   "mvp": true
  },
@@ -545,7 +545,7 @@
   "kind": "start",
   "cost": 0,
   "skill": "Ribbon Collection",
-  "text": "On turn 8, choose a Greater trinket to buy. (7 turns left!)",
+  "text": "On turn 8, choose a Greater Trinket to buy. (7 turns left!)",
   "armor": 16,
   "mvp": true
  }
